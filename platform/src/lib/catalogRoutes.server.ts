@@ -6,7 +6,6 @@ import { mods as seedMods } from "@/lib/data/mods";
 import { mongoVisibleFilter } from "@/lib/catalogStatus";
 import { instanceMemo } from "@/lib/instanceMemo";
 import { catalogDocumentPath, officialEditionBasePath } from "@/lib/catalogRouteGuard";
-import type { Game } from "@/lib/data/types";
 
 const publicModSeeds = new Set(seedMods.filter((m) => m.published).map((m) => m.slug));
 
@@ -43,10 +42,13 @@ export async function catalogOfficialRedirect(path: string): Promise<string | nu
   const base = officialEditionBasePath(path);
   if (!base) return null;
   await dbConnect();
-  const game = await CatalogGame.findOne({ $and: [mongoVisibleFilter(), { slug: base.slice("/games/".length) }] })
-    .select("slug launcherInstall browserPlayable steamAppId installSteps")
-    .lean<Pick<Game, "slug" | "launcherInstall" | "browserPlayable" | "steamAppId" | "installSteps">>();
-  if (!game) return null;
-  const { hasSyntheticOfficialEdition } = await import("@/lib/editions");
-  return await hasSyntheticOfficialEdition(game) ? base : null;
+  const slug = base.slice("/games/".length);
+  if (!await CatalogGame.exists({ $and: [mongoVisibleFilter(), { slug }] })) return null;
+  const [{ getGame }, { hasSyntheticOfficialEdition }] = await Promise.all([
+    import("@/lib/catalog"), import("@/lib/editions"),
+  ]);
+  // Use the same resolved installation metadata as the page. Older stored
+  // recipes may omit enabled/kind, which catalog normalization supplies.
+  const game = await getGame(slug);
+  return game && await hasSyntheticOfficialEdition(game) ? base : null;
 }
