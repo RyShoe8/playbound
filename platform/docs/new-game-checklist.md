@@ -63,9 +63,10 @@ Prefer a verified install for the player's platform, including free downloads an
      `locomalito.com/files/hydorah.zip`).
   2. A **ModDB file page** is valid as the recipe `url`: the launcher resolves
      the signed CDN link and verifies the page's MD5 at install time
-     (`launcher/services/moddbDownload.js`). RAR is extracted through the 7-Zip
-     path, so use `direct-7z` for `.rar` (Wings of Dawn) and `direct-zip` for
-     `.zip` (Wreckage).
+     (`launcher/services/moddbDownload.js`). On Windows, RAR archives are
+     extracted with the bundled OS `tar.exe` (the packaged 7za lacks a RAR
+     decoder). Use `direct-7z` for `.rar` (Wings of Dawn) and `direct-zip` for
+     `.zip` (Wreckage); the recipe kind still selects the download/install flow.
   3. GitHub release asset → `github-zip` / `github-installer` / `github-jar`.
   4. itch.io page with a free build → `itch-zip`.
   5. Free-to-play Steam title → `steamcmd` only if an anonymous SteamCMD
