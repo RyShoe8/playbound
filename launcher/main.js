@@ -1395,7 +1395,7 @@ async function fetchModInstall(slug) {
   });
   if (!res.ok) throw new Error(`Couldn't load mod (${res.status})`);
   const data = await res.json();
-  if (!data?.install) throw new Error("Invalid mod response");
+  if (!data?.install) throw new Error(data?.installUnavailableReason || "Invalid mod response");
   // Game catalog entries and edition install configs already authorize their
   // own download hosts this way; mods did not, so every new mod host needed a
   // hardcoded allowlist entry and therefore a fresh signed launcher release.

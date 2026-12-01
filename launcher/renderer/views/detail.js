@@ -2083,7 +2083,9 @@ async function renderGameDetailView(slug, opts = {}) {
         </div>
         <div class="mod-card-actions">
           ${
-            mod.installed && !external
+            mod.installUnavailableReason && !mod.installed
+              ? `<span class="view-sub">Download unavailable</span>`
+              : mod.installed && !external
               ? `
                 <div style="display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between">
                   <div style="display:flex;gap:6px">
@@ -2363,6 +2365,7 @@ async function renderModDetailView(slug) {
     .join("");
 
   const external = detail.downloadKind === "external";
+  const sourceNotice = detail.installUnavailableReason;
   const baseTitle = detail.baseGame?.title || detail.baseGame?.slug || "";
 
   container.innerHTML = `
@@ -2427,13 +2430,13 @@ async function renderModDetailView(slug) {
         <section class="detail-section">
           <h2 class="detail-section-title">${external ? "Download" : "Install"}</h2>
           <p class="view-sub">${
-            external
-              ? "This mod opens an external download page. Place files in the game mods folder afterward."
+            sourceNotice ? escapeHtml(sourceNotice) : external
+              ? "Follow the author’s installation instructions. This project may use its own installer or an in-game content manager."
               : `Installs into ${escapeHtml(detail.installRelativePath || "mods")} for ${escapeHtml(
                   baseTitle || "the base game"
                 )}.`
           }</p>
-          ${installSteps || "<p class=\"view-sub\">No extra install steps listed.</p>"}
+          ${sourceNotice ? "" : installSteps || "<p class=\"view-sub\">No extra install steps listed.</p>"}
         </section>
       </div>
       <div class="detail-tab-panel ${state.modDetailActiveTab === "media" ? "active" : ""}" data-panel="media">
@@ -2519,7 +2522,12 @@ async function renderModDetailView(slug) {
   const actions = document.getElementById("mod-detail-actions");
   if (!actions) return;
 
-  if (detail.installed && !external) {
+  if (sourceNotice && !detail.installed) {
+    actions.innerHTML = `<p class="view-sub" role="status">${escapeHtml(sourceNotice)}</p>`;
+    return;
+  }
+
+  if (detail.installed && (!external || sourceNotice)) {
     actions.innerHTML = `
       <button class="btn-success" id="mod-act-play">Play</button>
       ${

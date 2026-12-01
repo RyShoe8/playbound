@@ -45,6 +45,8 @@ const CatalogModSchema = new Schema(
     // Public duplicate consolidation only. The original identity, installs and
     // community records remain intact; targets must be another mod of this game.
     canonicalModSlug: { type: String, default: null },
+    sourceReviewStatus: { type: String, enum: ["unverified", null], default: null },
+    sourceReviewNote: { type: String, maxlength: 1000, default: null },
     license: { type: String, required: true },
     releaseYear: { type: Number, required: true },
     sizeMB: { type: Number, required: true, default: 0 },

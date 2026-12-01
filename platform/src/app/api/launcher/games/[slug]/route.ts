@@ -1,3 +1,4 @@
+import { modSourceNotice } from "@/lib/modSourceReview";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getGame } from "@/lib/catalog";
@@ -44,6 +45,7 @@ export async function GET(
       approxSize: sizeLabelFromMB(m.sizeMB) || null,
       art: [m.art.from, m.art.to] as [string, string],
       downloadKind: m.downloadKind,
+          installUnavailableReason: modSourceNotice(m),
       platforms: Array.isArray(m.platforms) ? m.platforms : [],
       status: m.status || "published",
       testing: m.status === "testing",

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getMod, toInstallMeta } from "@/lib/mods";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
+import { modSourceNotice } from "@/lib/modSourceReview";
 
 export async function GET(
   req: Request,
@@ -18,6 +19,7 @@ export async function GET(
     {
       mod,
       install: toInstallMeta(mod),
+      installUnavailableReason: modSourceNotice(mod),
     },
     {
       headers: {

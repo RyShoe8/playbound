@@ -1,3 +1,4 @@
+import { modSourceNotice } from "@/lib/modSourceReview";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getMod } from "@/lib/mods";
@@ -38,6 +39,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
         website: mod.website || null,
         githubRepo: mod.githubRepo || null,
         downloadKind: mod.downloadKind,
+          installUnavailableReason: modSourceNotice(mod),
         installRelativePath: mod.installRelativePath || null,
         platforms: Array.isArray(mod.platforms) ? mod.platforms : [],
         tags: mod.tags || [],

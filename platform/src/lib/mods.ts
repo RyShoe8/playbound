@@ -10,6 +10,7 @@ import ModClassification from "@/lib/models/ModClassification";
 import { getDescendantClassificationIds } from "@/lib/modClassifications";
 import { modBaseGameSlugsForCatalogGame } from "@/lib/catalogGameAliases";
 import { canonicalModIn } from "@/lib/modCanonical";
+import { modSourceUnavailable, type ModSourceReview } from "@/lib/modSourceReview";
 
 const seedBySlug = new Map(seedMods.map((s) => [s.slug, s]));
 
@@ -19,7 +20,7 @@ function usableSeedMedia(url?: string): string | undefined {
   return value;
 }
 
-export type CatalogModPublic = {
+export type CatalogModPublic = ModSourceReview & {
   slug: string;
   title: string;
   tagline: string;
@@ -133,6 +134,8 @@ function toMod(doc: LeanMod): CatalogModPublic {
     developerSlug: String(doc.developerSlug),
     developerName: (doc.developerName as string) || undefined,
     canonicalModSlug: (doc.canonicalModSlug as string) || undefined,
+    sourceReviewStatus: doc.sourceReviewStatus === "unverified" ? "unverified" : null,
+    sourceReviewNote: (doc.sourceReviewNote as string) || null,
     license: String(doc.license),
     releaseYear: Number(doc.releaseYear),
     sizeMB: Number(doc.sizeMB),
@@ -185,7 +188,8 @@ function sizeLabel(sizeMB: number): string | null {
   return sizeMB >= 1000 ? `~${(sizeMB / 1000).toFixed(1)} GB` : `~${sizeMB} MB`;
 }
 
-export function toInstallMeta(mod: CatalogModPublic): ModInstallMeta {
+export function toInstallMeta(mod: CatalogModPublic): ModInstallMeta | null {
+  if (modSourceUnavailable(mod)) return null;
   return {
     slug: mod.slug,
     title: mod.title,
@@ -266,7 +270,7 @@ export async function listMods(opts?: ListModsOptions): Promise<CatalogModPublic
     includeAliases: Boolean(opts?.includeAliases),
   });
 
-  return unstable_cache(() => listModsUncached(opts), ["mods-list", key], {
+  return unstable_cache(() => listModsUncached(opts), ["mods-list-source-review", key], {
     revalidate: 300,
     tags: ["mods"],
   })();
@@ -392,6 +396,7 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
 
   const bySlug = new Map(dbMods.map((mod) => [mod.slug, mod]));
   return dbMods
+    .filter((mod) => opts?.includeUnpublished || opts?.includeAliases || !modSourceUnavailable(mod))
     .filter((mod) => opts?.includeUnpublished || opts?.includeAliases || canonicalModIn(mod, bySlug).slug === mod.slug)
     .sort((a, b) => a.title.localeCompare(b.title));
 }
@@ -479,6 +484,7 @@ export async function getMod(
     }
   } catch (err) {
     console.error("[mods] getMod failed:", err);
+    throw err;
   }
 
   // Only fall back to seed if the mod does NOT exist in MongoDB at all

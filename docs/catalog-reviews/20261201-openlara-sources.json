@@ -1,0 +1,539 @@
+[
+  {
+    "slug": "openlara-first-person",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/camera.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-gamepad-haptics",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/input.h",
+      "https://github.com/XProger/OpenLara/blob/master/src/platform/win/main.cpp",
+      "https://github.com/XProger/OpenLara/blob/master/src/inventory.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-hd-water",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/shaders/water.glsl",
+      "https://github.com/XProger/OpenLara/blob/master/src/core.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-shadows-rt",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/shaders/shadow.glsl",
+      "https://github.com/XProger/OpenLara/blob/master/src/cache.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-splitscreen",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/core.h",
+      "https://github.com/XProger/OpenLara/blob/master/src/level.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-vr-mode",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/platform/win/main.cpp",
+      "https://github.com/XProger/OpenLara/blob/master/src/camera.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-uncapped-fps",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/issues/353",
+      "https://github.com/XProger/OpenLara/blob/master/src/game.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-custom-levels",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/format.h",
+      "https://github.com/XProger/OpenLara/issues/353"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-demo-levels",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/README.md",
+      "https://github.com/XProger/OpenLara/blob/master/LICENSE"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-hd-textures",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/texture.h",
+      "https://github.com/XProger/OpenLara/blob/master/README.md"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-hud-clean",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/inventory.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-lara-models",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/mesh.h",
+      "https://core-design.com/community_tr1customanimations.html"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-photo-mode",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/game.h",
+      "https://github.com/XProger/OpenLara/blob/master/src/camera.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-rebalance-movement",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/lara.h",
+      "https://github.com/XProger/OpenLara/blob/master/src/controller.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-soundtrack-remaster",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/level.h",
+      "https://github.com/XProger/OpenLara/blob/master/src/sound.h"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-tr2-support",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/format.h",
+      "https://github.com/XProger/OpenLara/issues/353"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-tr3-support",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/format.h",
+      "https://github.com/XProger/OpenLara/issues/353"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-tr4-support",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/format.h",
+      "https://github.com/XProger/OpenLara/issues/353"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-tr5-support",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/XProger/OpenLara/blob/master/src/format.h",
+      "https://github.com/XProger/OpenLara/issues/353"
+    ],
+    "finding": "Linked repository is engine source; separate named package and previous claims unverified. No publication-state or identity changes.",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "autoUpdatePinned",
+      "developerName",
+      "license",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openlara-glidos-audio",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.glidos.net/audio.html"
+    ],
+    "finding": "Identified actual Glidos audio restoration; corrected engine, credit and setup.",
+    "fields": [
+      "title",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "platforms",
+      "developerName",
+      "developerSlug",
+      "license",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  }
+]

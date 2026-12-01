@@ -20,6 +20,7 @@ beforeAll(async () => {
     { ...base, slug: "current-mod" },
     { ...base, slug: "unrelated-mod" },
     { ...base, slug: "hidden-mod", status: "draft" },
+    { ...base, slug: "unverified-mod", sourceReviewStatus: "unverified", sourceReviewNote: "This is an engine feature, not a separate package." },
   ]);
   await CatalogGame.collection.insertMany([
     { slug: "public-game", status: "published", previousSlugs: ["renamed-game"] },
@@ -29,6 +30,22 @@ beforeAll(async () => {
 afterAll(async () => { await mongoose.disconnect(); await mongo?.stop(); });
 
 describe("non-destructive catalog consolidation", () => {
+  it("does not revive a seed installer when Mongo cannot confirm its review status", async () => {
+    const query = vi.spyOn(CatalogMod, "findOne").mockImplementationOnce(() => { throw new Error("Database unavailable"); });
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      await expect(getMod("openlara-first-person")).rejects.toThrow("Database unavailable");
+    } finally { query.mockRestore(); log.mockRestore(); }
+  });
+  it("blocks an unverified download without deleting its identity or library visibility", async () => {
+    const mod = (await getMod("unverified-mod"))!;
+    expect(mod.sourceReviewStatus).toBe("unverified");
+    expect(toInstallMeta(mod)).toBeNull();
+    expect((await listMods({ baseGameSlug: "canonical-fixture", includeAliases: true })).map(m => m.slug)).toContain(mod.slug);
+    expect((await listMods({ baseGameSlug: "canonical-fixture" })).map(m => m.slug)).not.toContain(mod.slug);
+    expect(await catalogRouteExists(`/mods/${mod.slug}`)).toBe(true);
+    expect(await CatalogMod.countDocuments({ slug: mod.slug, status: "published" })).toBe(1);
+  });
   it("lists one public project but retains the old installed-library identity and installer", async () => {
     expect((await listMods({ baseGameSlug: "canonical-fixture" })).map((m) => m.slug)).toEqual(["current-mod", "unrelated-mod"]);
     expect((await listMods({ baseGameSlug: "canonical-fixture", includeAliases: true })).map((m) => m.slug)).toContain("old-mod");

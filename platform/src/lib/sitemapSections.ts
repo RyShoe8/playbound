@@ -5,6 +5,7 @@ import { listCollections } from "@/lib/collections";
 import { listAllPublicEditions } from "@/lib/editions";
 import { listDevelopers } from "@/lib/developers";
 import { listMods } from "@/lib/mods";
+import { modSourceUnavailable } from "@/lib/modSourceReview";
 import { alternativePages } from "@/lib/data/alternatives";
 import { availableComparisons } from "@/lib/comparisonsAvailable";
 import { listWeeklyIssues } from "@/lib/weekly";
@@ -175,7 +176,7 @@ async function modsSection(): Promise<Entries> {
   // off a game that is not publicly visible. /mods drops those from the grid, so
   // they are not advertised here either.
   return mods
-    .filter((m) => slugs.has(m.baseGameSlug))
+    .filter((m) => slugs.has(m.baseGameSlug) && !modSourceUnavailable(m))
     .map((m) => ({
       url: `${SITE_URL}/mods/${m.slug}`,
       changeFrequency: "monthly" as const,

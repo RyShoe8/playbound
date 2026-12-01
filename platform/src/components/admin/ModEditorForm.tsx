@@ -756,6 +756,20 @@ export function ModEditorForm({
         )}
       </AdminCollapsibleSection>
 
+      <fieldset className="space-y-3 rounded-xl border border-border p-4">
+        <legend className="px-2 font-semibold">Download source review</legend>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={form.sourceReviewStatus === "unverified"}
+            onChange={(event) => patch("sourceReviewStatus", event.target.checked ? "unverified" : null)} />
+          Pause downloads until this mod’s source is verified
+        </label>
+        <p className="text-sm text-muted-foreground">Keeps the record and existing libraries. Removes it from discovery and the sitemap, and marks its page noindex.</p>
+        <label className={label} htmlFor="mod-source-review-note">Reason shown to players</label>
+        <textarea id="mod-source-review-note" className={field} maxLength={1000}
+          value={form.sourceReviewNote ?? ""}
+          onChange={(event) => patch("sourceReviewNote", event.target.value || null)} />
+      </fieldset>
+
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label className={label}>Download kind</label>

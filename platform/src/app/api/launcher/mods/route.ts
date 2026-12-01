@@ -1,3 +1,4 @@
+import { modSourceNotice } from "@/lib/modSourceReview";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { absoluteMediaUrl, sizeLabelFromMB } from "@/lib/launcherInstall";
@@ -49,6 +50,7 @@ export async function GET(req: Request) {
           coverImage: absoluteMediaUrl(m.coverImage, origin),
           baseGameCoverImage: absoluteMediaUrl(base?.coverImage, origin),
           downloadKind: m.downloadKind,
+          installUnavailableReason: modSourceNotice(m),
           approxSize: sizeLabelFromMB(m.sizeMB) || null,
           art: [m.art.from, m.art.to] as [string, string],
           platforms: Array.isArray(m.platforms) ? m.platforms : [],

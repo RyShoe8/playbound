@@ -24,6 +24,8 @@ export const modPayloadSchema = z.object({
   baseGameSlug: z.string().trim().min(1).max(80),
   developerSlug: z.string().trim().min(1).max(80),
   developerName: z.string().trim().max(120).optional().nullable(),
+  sourceReviewStatus: z.literal("unverified").optional().nullable(),
+  sourceReviewNote: z.string().trim().max(1000).optional().nullable(),
   license: z.string().trim().min(1).max(120),
   releaseYear: z.number().int().min(1970).max(2100),
   sizeMB: z.number().min(0).max(1_000_000),

@@ -67,6 +67,8 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
+import { modSourceNotice, modSourceUnavailable } from "@/lib/modSourceReview";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const includeTesting = await viewerCanSeeTesting();
@@ -79,7 +81,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const base = baseGame?.title ?? mod.baseGameSlug;
 
   return pageMetadata({
-    title: `${mod.title} — Free ${base} ${modNounFor(mod.baseGameSlug).one.replace(/^./, (c) => c.toUpperCase())}`,
+    title: modSourceUnavailable(mod) ? `${mod.title} — ${base}` : `${mod.title} — Free ${base} ${modNounFor(mod.baseGameSlug).one.replace(/^./, (c) => c.toUpperCase())}`,
     description: buildDescription([
       mod.whatItChanges || mod.tagline,
       `Free add-on for ${base}${mod.sizeMB ? `, roughly ${sizeLabel(mod.sizeMB)}` : ""}.`,
@@ -88,6 +90,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       mod.downloadKind === "external" ? "Find the project's download and setup details." : "Download and setup details for the PlayBound launcher.",
     ]),
     path: `/mods/${canonical.slug}`,
+    noIndex: modSourceUnavailable(mod),
     images: (() => {
       const visual = resolveModVisual(mod, baseGame);
       return visual.kind === "image" ? [visual.url] : undefined;
@@ -140,6 +143,7 @@ export default async function ModPage({
   }
 
   const base = baseGame?.title ?? mod.baseGameSlug;
+  const sourceNotice = modSourceNotice(mod);
   const showPlay = modInstalled && canOneClickBase;
   const liveStats = await getModLiveStats(mod.slug).catch((error) => {
     console.warn("Mod activity unavailable:", error);
@@ -157,7 +161,7 @@ export default async function ModPage({
     <div>
       <JsonLd
         data={graph(
-          {
+          sourceNotice ? null : {
             /*
              * A mod is a game modification, so it is typed VideoGame rather than
              * SoftwareApplication: Google validates a SoftwareApplication as a
@@ -188,7 +192,7 @@ export default async function ModPage({
                 }
               : {}),
           },
-          mod.installSteps?.length
+          !sourceNotice && mod.installSteps?.length
             ? {
                 "@type": "HowTo",
                 name: `How to install ${mod.title} for ${base}`,
@@ -255,6 +259,7 @@ export default async function ModPage({
               </p>
             );
           })()}
+          {sourceNotice && <p role="status" className="rounded-xl border border-border bg-card p-4 text-sm"><strong>Download unavailable.</strong> {sourceNotice}</p>}
           {liveStats && <PlayingNowBadge count={liveStats.playingNow} />}
           {baseGame && (
             <p className="text-sm text-muted-foreground">
@@ -346,15 +351,15 @@ export default async function ModPage({
 
               <div className="space-y-3 rounded-xl border border-border bg-card p-4">
                 <p className="text-sm font-semibold">
-                  {mod.downloadKind === "external"
+                  {sourceNotice ? "Download unavailable" : mod.downloadKind === "external"
                     ? "Download page"
                     : "Install with the PlayBound Launcher"}
                 </p>
                 <p className="text-sm text-muted-foreground">
-                  {mod.downloadKind === "external" ? (
+                  {sourceNotice ? sourceNotice : mod.downloadKind === "external" ? (
                     <>
-                      This package isn&apos;t one-click yet. Open the official download page in your
-                      browser, then place files in the game&apos;s mods folder.
+                      Follow the author’s instructions for this project. Some downloads are
+                      standalone tools or use an in-game manager rather than a mods folder.
                     </>
                   ) : (
                     <>
@@ -375,7 +380,7 @@ export default async function ModPage({
                     >
                       <Play className="size-4 fill-current" /> Play {base}
                     </a>
-                  ) : mod.downloadKind === "external" ? (
+                  ) : sourceNotice ? null : mod.downloadKind === "external" ? (
                     <ModManualDownloadLink
                       href={withOutboundUtm(mod.website, {
                         campaign: "mod_page",
@@ -394,7 +399,7 @@ export default async function ModPage({
                       className="border-transparent bg-play text-play-foreground"
                     />
                   )}
-                  {mod.downloadKind !== "external" && manualUrl && (
+                  {!sourceNotice && mod.downloadKind !== "external" && manualUrl && (
                     <ModManualDownloadLink
                       href={manualUrl === mod.directUrl
                         ? manualUrl
@@ -422,7 +427,7 @@ export default async function ModPage({
                 </div>
               </div>
 
-              {mod.installSteps?.length ? (
+              {!sourceNotice && mod.installSteps?.length ? (
                 <section>
                   <h2 className="text-xl font-bold">How to install {mod.title}</h2>
                   <ol className="mt-4 space-y-3">

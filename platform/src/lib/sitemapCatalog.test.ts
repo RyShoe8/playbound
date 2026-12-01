@@ -15,6 +15,7 @@ vi.mock("@/lib/editions", () => ({
 vi.mock("@/lib/mods", () => ({ listMods: async () => [
   { slug: "openra-combined-arms", baseGameSlug: "openra" },
   { slug: "hidden-mod", baseGameSlug: "hidden-game" },
+  { slug: "unverified-package", baseGameSlug: "openra", sourceReviewStatus: "unverified" },
 ] }));
 vi.mock("@/lib/gear", () => ({ listPublishedGear: async () => [
   { slug: "example-controller", category: "Controllers" },

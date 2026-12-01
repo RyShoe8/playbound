@@ -32,6 +32,8 @@ export default async function AdminEditModPage({ params }: { params: Promise<{ s
     baseGameSlug: String(doc.baseGameSlug),
     developerSlug: String(doc.developerSlug),
     developerName: doc.developerName ? String(doc.developerName) : null,
+    sourceReviewStatus: doc.sourceReviewStatus === "unverified" ? "unverified" : null,
+    sourceReviewNote: doc.sourceReviewNote ? String(doc.sourceReviewNote) : null,
     license: String(doc.license),
     releaseYear: Number(doc.releaseYear),
     sizeMB: Number(doc.sizeMB),
