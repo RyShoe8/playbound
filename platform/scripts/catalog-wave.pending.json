@@ -8,13 +8,13 @@
         "developerName": "PippleCultist",
         "tagline": "Co-op HoloCure over a Steam friend lobby or a LAN session.",
         "description": "PippleCultist's multiplayer mod for HoloCure. One player hosts and the others join, either through a Steam friend lobby or a LAN session bound to a network adapter you pick in-game. Built on the Aurie framework and YYToolkit, and distributed by its author under AGPL-3.0.",
-        "longDescription": "HoloCure Multiplayer is a community add-on for HoloCure - Save the Fans!. Brings co-op multiplayer to HoloCure with support for online lobbies and synchronized combat. Use PlayBound Launcher or PlayBound Edition to automatically configure the multiplayer mod into your HoloCure installation. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "HoloCure Multiplayer is a community add-on for HoloCure - Save the Fans!. Brings co-op multiplayer to HoloCure with support for online lobbies and synchronized combat. Use PlayBound Launcher or PlayBound Edition to automatically configure the multiplayer mod into your HoloCure installation. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Adds host/join multiplayer to a game that ships single-player only, over Steam lobbies or LAN.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install HoloCure - Save the Fans! first if you have not already â€” HoloCure Multiplayer Mod is an add-on and needs the base game.",
+            "text": "Install HoloCure - Save the Fans! first if you have not already — HoloCure Multiplayer Mod is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -49,7 +49,7 @@
           },
           {
             "q": "How do I install HoloCure Multiplayer Mod?",
-            "a": "The PlayBound Launcher installs it in one click from HoloCure - Save the Fans!'s mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from HoloCure - Save the Fans!'s mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is HoloCure Multiplayer Mod?",
@@ -112,13 +112,13 @@
         "developerName": "PippleCultist",
         "tagline": "Framework for adding new playable characters to HoloCure.",
         "description": "PippleCultist's character creator mod, which allows new characters to be added to HoloCure. The author asks that anyone making or distributing a character follows Cover Corp's guidelines. Note that the author currently reports it does not work alongside their other mods while the mod framework is being reworked. AGPL-3.0.",
-        "longDescription": "Community Character Expansion is a community add-on for HoloCure - Save the Fans!. Unlocks additional community-created idol characters with custom movesets. Access the character selection screen to pick from the expanded community idol roster. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Community Character Expansion is a community add-on for HoloCure - Save the Fans!. Unlocks additional community-created idol characters with custom movesets. Access the character selection screen to pick from the expanded community idol roster. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Adds a framework for loading new playable characters.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install HoloCure - Save the Fans! first if you have not already â€” HoloCure Character Creator Mod is an add-on and needs the base game.",
+            "text": "Install HoloCure - Save the Fans! first if you have not already — HoloCure Character Creator Mod is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -153,7 +153,7 @@
           },
           {
             "q": "How do I install HoloCure Character Creator Mod?",
-            "a": "The PlayBound Launcher installs it in one click from HoloCure - Save the Fans!'s mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from HoloCure - Save the Fans!'s mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is HoloCure Character Creator Mod?",
@@ -218,13 +218,13 @@
         "developerName": "PippleCultist",
         "tagline": "Sandbox tools for tracking DPS and building runs.",
         "description": "PippleCultist's sandbox mod for HoloCure, described by its author as adding sandbox tools to make it easier to track DPS and create builds. Built on the Aurie framework and distributed under AGPL-3.0.",
-        "longDescription": "HoloCure Sandbox Mode is a community add-on for HoloCure - Save the Fans!. Allows instant experimentation with any weapon, item, stamp, or character build. Toggle the sandbox menu in-game to access developer spawn tools and custom build testing. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "HoloCure Sandbox Mode is a community add-on for HoloCure - Save the Fans!. Allows instant experimentation with any weapon, item, stamp, or character build. Toggle the sandbox menu in-game to access developer spawn tools and custom build testing. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Adds sandbox tooling for DPS tracking and build testing.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install HoloCure - Save the Fans! first if you have not already â€” HoloCure Sandbox Mod is an add-on and needs the base game.",
+            "text": "Install HoloCure - Save the Fans! first if you have not already — HoloCure Sandbox Mod is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -259,7 +259,7 @@
           },
           {
             "q": "How do I install HoloCure Sandbox Mod?",
-            "a": "The PlayBound Launcher installs it in one click from HoloCure - Save the Fans!'s mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from HoloCure - Save the Fans!'s mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is HoloCure Sandbox Mod?",
@@ -322,13 +322,13 @@
         "developerName": "daavko",
         "tagline": "Longturn-tuned Amplio tiles.",
         "description": "Isosquare tileset tweaks popular on Longturn.net.",
-        "longDescription": "AmplioLT tileset is a community add-on for Freeciv. Amplio variant for Longturn play. Use the PlayBound launcher to drop the archive into the correct Freeciv content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "AmplioLT tileset is a community add-on for Freeciv. Amplio variant for Longturn play. Use the PlayBound launcher to drop the archive into the correct Freeciv content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Clearer units and HP bars.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Freeciv first if you have not already â€” AmplioLT tileset is an add-on and needs the base game.",
+            "text": "Install Freeciv first if you have not already — AmplioLT tileset is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -363,7 +363,7 @@
           },
           {
             "q": "How do I install AmplioLT tileset?",
-            "a": "The PlayBound Launcher installs it in one click from Freeciv's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Freeciv's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is AmplioLT tileset?",
@@ -420,13 +420,13 @@
         "developerSlug": "dftec-es",
         "tagline": "Earth-tuned Civ2Civ3 ruleset.",
         "description": "Fork of civ2civ3 optimized for Earth maps with amplio_earth tiles.",
-        "longDescription": "Civ2Civ3 Earth is a community add-on for Freeciv. Earth-tuned Civ2Civ3 ruleset pack. Use the PlayBound launcher to drop the archive into the correct Freeciv content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Civ2Civ3 Earth is a community add-on for Freeciv. Earth-tuned Civ2Civ3 ruleset pack. Use the PlayBound launcher to drop the archive into the correct Freeciv content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Earth map balance and tilesets.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Freeciv first if you have not already â€” Civ2Civ3 Earth is an add-on and needs the base game.",
+            "text": "Install Freeciv first if you have not already — Civ2Civ3 Earth is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -461,7 +461,7 @@
           },
           {
             "q": "How do I install Civ2Civ3 Earth?",
-            "a": "The PlayBound Launcher installs it in one click from Freeciv's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Freeciv's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is Civ2Civ3 Earth?",
@@ -524,13 +524,13 @@
         "developerSlug": "riot",
         "tagline": "Open-source custom skin installer and client-side modding framework.",
         "description": "CSLoL-Manager is the definitive open-source custom skin manager for League of Legends. It provides a clean graphical interface to install, manage, and toggle client-side custom champion models, custom sound effects, and UI theme overlays without modifying base game archives.",
-        "longDescription": "CSLoL Custom Skin & Sound Manager is a community add-on for League of Legends. Manages client-side cosmetic skins and custom audio mods safely in accordance with Riot's cosmetic mod guidelines. Launch CSLoL-Manager before queueing and click Run to mount active skin packages. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "CSLoL Custom Skin & Sound Manager is a community add-on for League of Legends. Manages client-side cosmetic skins and custom audio mods safely in accordance with Riot's cosmetic mod guidelines. Launch CSLoL-Manager before queueing and click Run to mount active skin packages. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Enables non-destructive loading of client-side `.fantome` and `.wad` custom skin packages.",
         "compatibility": "League of Legends PC Client",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install League of Legends first if you have not already â€” CSLoL Custom Skin & Sound Manager is an add-on and needs the base game.",
+            "text": "Install League of Legends first if you have not already — CSLoL Custom Skin & Sound Manager is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -565,7 +565,7 @@
           },
           {
             "q": "How do I install CSLoL Custom Skin & Sound Manager?",
-            "a": "The PlayBound Launcher installs it in one click from League of Legends's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from League of Legends's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is CSLoL Custom Skin & Sound Manager?",
@@ -637,13 +637,13 @@
         "developerName": "SilentNightSound",
         "tagline": "Open-source 3DMigoto modding framework for custom character skins and shaders.",
         "description": "The standard open-source client-side shader and 3D model injector for Genshin Impact. Loads custom character textures, interface skins, and custom lighting models into memory without altering original game files.",
-        "longDescription": "3DMigoto GIMI (Model Importer) is a community add-on for Genshin Impact. Essential mod loader for community character models, texture packs, and UI modifications. Extract to a dedicated directory and run 3DMigoto Loader.exe before starting the game client. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "3DMigoto GIMI (Model Importer) is a community add-on for Genshin Impact. Essential mod loader for community character models, texture packs, and UI modifications. Extract to a dedicated directory and run 3DMigoto Loader.exe before starting the game client. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Enables in-memory 3DMigoto shader injection, hot-reloading (F10), and custom mesh replacement.",
         "compatibility": "Windows 10 / 11 64-bit",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Genshin Impact first if you have not already â€” 3DMigoto GIMI (Model Importer) is an add-on and needs the base game.",
+            "text": "Install Genshin Impact first if you have not already — 3DMigoto GIMI (Model Importer) is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -678,7 +678,7 @@
           },
           {
             "q": "How do I install 3DMigoto GIMI (Model Importer)?",
-            "a": "The PlayBound Launcher installs it in one click from Genshin Impact's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Genshin Impact's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is 3DMigoto GIMI (Model Importer)?",
@@ -739,13 +739,13 @@
         "developerSlug": "zero-to-heroes",
         "tagline": "Overlay tracker (policy check).",
         "description": "Overlay tracker (policy check).",
-        "longDescription": "Firestone is a community add-on for Hearthstone. Overlay tracker (policy check). Use the PlayBound launcher to drop the archive into the correct Hearthstone content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Firestone is a community add-on for Hearthstone. Overlay tracker (policy check). Use the PlayBound launcher to drop the archive into the correct Hearthstone content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Overlay tracker (policy check).",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Hearthstone first if you have not already â€” Firestone is an add-on and needs the base game.",
+            "text": "Install Hearthstone first if you have not already — Firestone is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -780,7 +780,7 @@
           },
           {
             "q": "How do I install Firestone?",
-            "a": "The PlayBound Launcher installs it in one click from Hearthstone's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Hearthstone's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is Firestone?",
@@ -847,13 +847,13 @@
         "developerSlug": "jagex",
         "tagline": "Open-source RuneLite visual overhaul with dynamic lighting, shadows, and water reflections.",
         "description": "The landmark visual modernization plugin for RuneLite. Adds GPU-accelerated real-time lighting passes, dynamic atmospheric shadows, seasonal environmental effects, procedural water reflections, and customizable color grading profiles while retaining classic OSRS aesthetics.",
-        "longDescription": "117 HD Plugin is a community add-on for Old School RuneScape. Visual engine overhaul rendering dynamic atmospheric lighting and reflections inside RuneLite. In RuneLite, open the Plugin Hub (wrench icon -> Plugin Hub) and install 117 HD with one click. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "117 HD Plugin is a community add-on for Old School RuneScape. Visual engine overhaul rendering dynamic atmospheric lighting and reflections inside RuneLite. In RuneLite, open the Plugin Hub (wrench icon -> Plugin Hub) and install 117 HD with one click. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Dynamic lighting, shadow mapping, atmospheric fog, procedural water, and seasonal color presets.",
         "compatibility": "Old School RuneScape PC",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Old School RuneScape first if you have not already â€” 117 HD Plugin is an add-on and needs the base game.",
+            "text": "Install Old School RuneScape first if you have not already — 117 HD Plugin is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -863,7 +863,7 @@
           },
           {
             "platform": "all",
-            "text": "117 HD Plugin is distributed through https://github.com/117_hd/117hd. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "text": "117 HD Plugin is distributed through https://github.com/117_hd/117hd. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
             "command": null
           },
           {
@@ -883,7 +883,7 @@
           },
           {
             "q": "How do I install 117 HD Plugin?",
-            "a": "The PlayBound Launcher installs it in one click from Old School RuneScape's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Old School RuneScape's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is 117 HD Plugin?",
@@ -935,13 +935,13 @@
         "developerName": "Brood War API Team",
         "tagline": "AI research API (advanced).",
         "description": "AI research API (advanced).",
-        "longDescription": "BWAPI is a community add-on for StarCraft. AI research API (advanced). Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "BWAPI is a community add-on for StarCraft. AI research API (advanced). Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "AI research API (advanced).",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install StarCraft first if you have not already â€” BWAPI is an add-on and needs the base game.",
+            "text": "Install StarCraft first if you have not already — BWAPI is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -976,7 +976,7 @@
           },
           {
             "q": "How do I install BWAPI?",
-            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is BWAPI?",
@@ -1040,7 +1040,7 @@
         "developerSlug": "shieldbattery-team",
         "tagline": "Modern competitive platform with rollback netcode and 60fps interpolation.",
         "description": "ShieldBattery is the state-of-the-art open-source community client for StarCraft: Brood War, featuring modern rollback netcode, integrated ladder, and automated matchmaking.",
-        "longDescription": "ShieldBattery Client is a community add-on for StarCraft. Upgrades classic StarCraft into a modern competitive esports title. Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "ShieldBattery Client is a community add-on for StarCraft. Upgrades classic StarCraft into a modern competitive esports title. Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "60fps frame interpolation, rollback netcode, integrated ladder ranking, web profiles, cloud replays.",
         "compatibility": null,
         "installSteps": [
@@ -1071,7 +1071,7 @@
           },
           {
             "q": "How do I install ShieldBattery Client?",
-            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is ShieldBattery Client?",
@@ -1136,13 +1136,13 @@
         "developerSlug": "blizzard",
         "tagline": "The legendary total conversion bringing Mobile Suit Gundam to StarCraft.",
         "description": "One of the most famous total conversions in StarCraft history, completely replacing all three races with Mobile Suit mecha, Zeon armadas, and Federation forces.",
-        "longDescription": "Gundam Century is a community add-on for StarCraft. Replaces StarCraft armies with anime-inspired giant mecha combat. Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Gundam Century is a community add-on for StarCraft. Replaces StarCraft armies with anime-inspired giant mecha combat. Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Complete unit model and sprite overhaul, custom laser and beam saber audio, custom Gundam tech trees.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install StarCraft first if you have not already â€” Gundam Century is an add-on and needs the base game.",
+            "text": "Install StarCraft first if you have not already — Gundam Century is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -1152,7 +1152,7 @@
           },
           {
             "platform": "all",
-            "text": "Gundam Century is distributed through https://www.moddb.com/mods/gundam-century. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "text": "Gundam Century is distributed through https://www.moddb.com/mods/gundam-century. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
             "command": null
           },
           {
@@ -1172,7 +1172,7 @@
           },
           {
             "q": "How do I install Gundam Century?",
-            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is Gundam Century?",
@@ -1227,13 +1227,13 @@
         "developerSlug": "mass-recall-team",
         "tagline": "The complete StarCraft and Brood War campaigns in modern high definition.",
         "description": "Mass Recall is an epic fan project recreating all 6 original StarCraft and Brood War campaigns with high-definition assets, voiceovers, and modern camera controls.",
-        "longDescription": "StarCraft: Mass Recall is a community add-on for StarCraft. Relive the legendary StarCraft storyline with modernized graphics and UI. Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "StarCraft: Mass Recall is a community add-on for StarCraft. Relive the legendary StarCraft storyline with modernized graphics and UI. Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "68 original campaign missions, cinematic cutscenes, updated unit abilities, difficulty settings.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install StarCraft first if you have not already â€” StarCraft: Mass Recall is an add-on and needs the base game.",
+            "text": "Install StarCraft first if you have not already — StarCraft: Mass Recall is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -1243,7 +1243,7 @@
           },
           {
             "platform": "all",
-            "text": "StarCraft: Mass Recall is distributed through https://www.moddb.com/mods/starcraft-mass-recall. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "text": "StarCraft: Mass Recall is distributed through https://www.moddb.com/mods/starcraft-mass-recall. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
             "command": null
           },
           {
@@ -1263,7 +1263,7 @@
           },
           {
             "q": "How do I install StarCraft: Mass Recall?",
-            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is StarCraft: Mass Recall?",
@@ -1317,13 +1317,13 @@
         "developerSlug": "new-world-computing",
         "tagline": "Essential high-resolution rendering, 60 FPS animation smoothing, and streamlined UI.",
         "description": "The definitive engine and UI enhancement for Heroes of Might and Magic III. Adds native support for high-definition widescreen display resolutions up to 4K, 32-bit True Color rendering, 60 FPS animation interpolation, quick army-splitting hotkeys, and tournament template management.",
-        "longDescription": "HoMM3 HD Mod is a community add-on for Heroes of Might and Magic III: Complete. Must-have engine modernization bringing high resolutions, 60 FPS fluidity, and clean inventory management. Run HD_Launcher.exe located in your Heroes III install directory to choose resolution and launch. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "HoMM3 HD Mod is a community add-on for Heroes of Might and Magic III: Complete. Must-have engine modernization bringing high resolutions, 60 FPS fluidity, and clean inventory management. Run HD_Launcher.exe located in your Heroes III install directory to choose resolution and launch. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Adds arbitrary resolution support, smooth animation interpolation, and fast army management hotkeys.",
         "compatibility": "Heroes of Might and Magic III: Complete PC",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Heroes of Might and Magic III: Complete first if you have not already â€” HoMM3 HD Mod is an add-on and needs the base game.",
+            "text": "Install Heroes of Might and Magic III: Complete first if you have not already — HoMM3 HD Mod is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -1358,7 +1358,7 @@
           },
           {
             "q": "How do I install HoMM3 HD Mod?",
-            "a": "The PlayBound Launcher installs it in one click from Heroes of Might and Magic III: Complete's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Heroes of Might and Magic III: Complete's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is HoMM3 HD Mod?",
@@ -1419,13 +1419,13 @@
         "developerSlug": "bethesda",
         "tagline": "The monumental community project seamlessly reconstructing the entire Morrowind mainland.",
         "description": "Two decades in development, Tamriel Rebuilt is one of the most ambitious modding endeavors in gaming history. It seamlessly expands Morrowind beyond Vvardenfell to reconstruct the entire provincial mainland with thousands of hand-crafted quests, lore-accurate factions, bustling metropolises like Necrom and Old Ebonheart, and perilous subterranean ruins.",
-        "longDescription": "Tamriel Rebuilt is a community add-on for The Elder Scrolls III: Morrowind. Massive community mega-expansion adding the entire continental mainland of Morrowind. Extract data archives into your Morrowind/Data Files or add the data directory to openmw.cfg. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Tamriel Rebuilt is a community add-on for The Elder Scrolls III: Morrowind. Massive community mega-expansion adding the entire continental mainland of Morrowind. Extract data archives into your Morrowind/Data Files or add the data directory to openmw.cfg. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Adds mainland Telvanni peninsula, sacred Necrom city, Old Ebonheart capital, and hundreds of mainland quests.",
         "compatibility": "The Elder Scrolls III: Morrowind PC",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install The Elder Scrolls III: Morrowind first if you have not already â€” Tamriel Rebuilt is an add-on and needs the base game.",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already — Tamriel Rebuilt is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -1435,7 +1435,7 @@
           },
           {
             "platform": "all",
-            "text": "Tamriel Rebuilt is distributed through https://www.nexusmods.com/morrowind/mods/42145. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "text": "Tamriel Rebuilt is distributed through https://www.nexusmods.com/morrowind/mods/42145. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
             "command": null
           },
           {
@@ -1455,7 +1455,7 @@
           },
           {
             "q": "How do I install Tamriel Rebuilt?",
-            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is Tamriel Rebuilt?",
@@ -1510,13 +1510,13 @@
         "developerSlug": "opentesarena-team",
         "tagline": "Modern open-source C++ engine reimplementation for TES: Arena.",
         "description": "OpenTESArena is an ongoing open-source engine rewrite that executes original Arena game files with modern hardware-accelerated 3D rendering and smooth controls.",
-        "longDescription": "OpenTESArena Engine is a community add-on for The Elder Scrolls: Arena. Modern engine for The Elder Scrolls: Arena featuring hardware rendering and cross-platform support. Requires original Arena 1.06 game data files in the data directory. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "OpenTESArena Engine is a community add-on for The Elder Scrolls: Arena. Modern engine for The Elder Scrolls: Arena featuring hardware rendering and cross-platform support. Requires original Arena 1.06 game data files in the data directory. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Native 60+ FPS rendering, free look mouse controls, multi-threaded audio, widescreen support.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install The Elder Scrolls: Arena first if you have not already â€” OpenTESArena Engine is an add-on and needs the base game.",
+            "text": "Install The Elder Scrolls: Arena first if you have not already — OpenTESArena Engine is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -1551,7 +1551,7 @@
           },
           {
             "q": "How do I install OpenTESArena Engine?",
-            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls: Arena's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls: Arena's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is OpenTESArena Engine?",
@@ -1622,13 +1622,13 @@
         "developerSlug": "ecwolf-team",
         "tagline": "Source and releases.",
         "description": "Source and releases.",
-        "longDescription": "ECWolf GitHub is a community add-on for Wolfenstein. Source and releases. Use the PlayBound launcher to drop the archive into the correct Wolfenstein content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "ECWolf GitHub is a community add-on for Wolfenstein. Source and releases. Use the PlayBound launcher to drop the archive into the correct Wolfenstein content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Source and releases.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Wolfenstein first if you have not already â€” ECWolf GitHub is an add-on and needs the base game.",
+            "text": "Install Wolfenstein first if you have not already — ECWolf GitHub is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -1663,7 +1663,7 @@
           },
           {
             "q": "How do I install ECWolf GitHub?",
-            "a": "The PlayBound Launcher installs it in one click from Wolfenstein's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Wolfenstein's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is ECWolf GitHub?",
@@ -1728,13 +1728,13 @@
         "developerSlug": "linuxdoom",
         "tagline": "Alternate port lineage.",
         "description": "Alternate port lineage.",
-        "longDescription": "Wolf4SDL is a community add-on for Wolfenstein. Alternate port lineage. Use the PlayBound launcher to drop the archive into the correct Wolfenstein content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Wolf4SDL is a community add-on for Wolfenstein. Alternate port lineage. Use the PlayBound launcher to drop the archive into the correct Wolfenstein content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Alternate port lineage.",
         "compatibility": null,
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Wolfenstein first if you have not already â€” Wolf4SDL is an add-on and needs the base game.",
+            "text": "Install Wolfenstein first if you have not already — Wolf4SDL is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -1744,7 +1744,7 @@
           },
           {
             "platform": "all",
-            "text": "Wolf4SDL is distributed through https://github.com/LinuxDoom/Wolf4SDL. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "text": "Wolf4SDL is distributed through https://github.com/LinuxDoom/Wolf4SDL. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
             "command": null
           },
           {
@@ -1764,7 +1764,7 @@
           },
           {
             "q": "How do I install Wolf4SDL?",
-            "a": "The PlayBound Launcher installs it in one click from Wolfenstein's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Wolfenstein's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is Wolf4SDL?",
@@ -1817,13 +1817,13 @@
         "developerSlug": "rvgl-team",
         "tagline": "Curated collection of 100+ tournament-grade custom RC cars and tracks with calibrated physics.",
         "description": "The competitive gold standard pack for online RVGL lobbies. Compiles over 100 tournament-tested community tracks, balanced RC car classes, HD surface textures, custom soundtrack modules, and optimized collision meshes for intense multiplayer racing.",
-        "longDescription": "RVGL I/O Community Track & Car Pack is a community add-on for Re-Volt (RVGL). Standard competitive track and vehicle library for online multiplayer RVGL matches. Extract the zip contents directly into your RVGL root directory. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "RVGL I/O Community Track & Car Pack is a community add-on for Re-Volt (RVGL). Standard competitive track and vehicle library for online multiplayer RVGL matches. Extract the zip contents directly into your RVGL root directory. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Adds 100+ vetted community race tracks, tournament car balance profiles, and custom track SFX.",
         "compatibility": "Re-Volt (RVGL) PC",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Re-Volt (RVGL) first if you have not already â€” RVGL I/O Community Track & Car Pack is an add-on and needs the base game.",
+            "text": "Install Re-Volt (RVGL) first if you have not already — RVGL I/O Community Track & Car Pack is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -1858,7 +1858,7 @@
           },
           {
             "q": "How do I install RVGL I/O Community Track & Car Pack?",
-            "a": "The PlayBound Launcher installs it in one click from Re-Volt (RVGL)'s mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Re-Volt (RVGL)'s mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is RVGL I/O Community Track & Car Pack?",
@@ -1915,13 +1915,13 @@
         "developerSlug": "valve",
         "tagline": "The original 8-player tactical drafting auto-battler created by Drodo Studio.",
         "description": "The genre-defining custom game that spawned the auto-battler phenomenon. 8 players draft, upgrade, and position chess pieces (Dota heroes) on an 8x8 board, triggering class and species synergy buffs to survive waves of neutral monsters and player duels.",
-        "longDescription": "Dota Auto Chess is a community add-on for Dota 2. The foundational auto-battler mod featuring hero synergies, courier economics, and round-based PvP rounds. Click Subscribe on Steam Workshop or launch directly from the in-game Arcade tab. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Dota Auto Chess is a community add-on for Dota 2. The foundational auto-battler mod featuring hero synergies, courier economics, and round-based PvP rounds. Click Subscribe on Steam Workshop or launch directly from the in-game Arcade tab. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Adds complete 8-player auto-battler drafting, economy management, and board combat systems.",
         "compatibility": "Dota 2 Arcade tab",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Dota 2 first if you have not already â€” Dota Auto Chess is an add-on and needs the base game.",
+            "text": "Install Dota 2 first if you have not already — Dota Auto Chess is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -1931,7 +1931,7 @@
           },
           {
             "platform": "all",
-            "text": "Dota Auto Chess is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=1613886175. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "text": "Dota Auto Chess is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=1613886175. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
             "command": null
           },
           {
@@ -1951,7 +1951,7 @@
           },
           {
             "q": "How do I install Dota Auto Chess?",
-            "a": "The PlayBound Launcher installs it in one click from Dota 2's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Dota 2's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is Dota Auto Chess?",
@@ -1997,13 +1997,13 @@
         "developerSlug": "valve",
         "tagline": "Roguelike ability drafting arena with betting, wave defense, and PvP duels.",
         "description": "A massive custom game mode where players choose a base hero model and draft custom active/passive ability combinations across rounds. Players defend against increasingly difficult PvE creep waves, place bets on automated 1v1 duels, and fight to be the last survivor standing.",
-        "longDescription": "Custom Hero Chaos is a community add-on for Dota 2. One of the most popular roguelike ability draft modes in the Dota 2 Arcade with endless build variety. Subscribe on Steam Workshop and select Custom Hero Chaos in the Arcade browser. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Custom Hero Chaos is a community add-on for Dota 2. One of the most popular roguelike ability draft modes in the Dota 2 Arcade with endless build variety. Subscribe on Steam Workshop and select Custom Hero Chaos in the Arcade browser. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Adds random ability draft pools, PvE defense waves, duel gambling systems, and custom scaling items.",
         "compatibility": "Dota 2 Arcade tab",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Dota 2 first if you have not already â€” Custom Hero Chaos is an add-on and needs the base game.",
+            "text": "Install Dota 2 first if you have not already — Custom Hero Chaos is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -2013,7 +2013,7 @@
           },
           {
             "platform": "all",
-            "text": "Custom Hero Chaos is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=1841893245. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "text": "Custom Hero Chaos is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=1841893245. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
             "command": null
           },
           {
@@ -2033,7 +2033,7 @@
           },
           {
             "q": "How do I install Custom Hero Chaos?",
-            "a": "The PlayBound Launcher installs it in one click from Dota 2's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Dota 2's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is Custom Hero Chaos?",
@@ -2086,13 +2086,13 @@
         "developerSlug": "valve",
         "tagline": "Fast-paced multi-team arena brawler with Midas throne and item crates.",
         "description": "The community-maintained remaster of Valve's classic Overthrow arena game mode. Multiple teams (2v2v2v2, 3v3v3, 5v5v5, or Free For All) battle around the central Midas throne for XP/gold bonuses and falling item delivery crates in accelerated 15-minute brawls.",
-        "longDescription": "Overthrow 3.0 is a community add-on for Dota 2. Instant-action teamfight brawler perfect for quick 15-minute matches without laning or farming phases. Launch from the in-game Arcade custom games lobby. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Overthrow 3.0 is a community add-on for Dota 2. Instant-action teamfight brawler perfect for quick 15-minute matches without laning or farming phases. Launch from the in-game Arcade custom games lobby. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Multi-team arena brawler with central king-of-the-hill throne, bonus neutral drops, and accelerated kill objectives.",
         "compatibility": "Dota 2 Steam client",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Dota 2 first if you have not already â€” Overthrow 3.0 is an add-on and needs the base game.",
+            "text": "Install Dota 2 first if you have not already — Overthrow 3.0 is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -2102,7 +2102,7 @@
           },
           {
             "platform": "all",
-            "text": "Overthrow 3.0 is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=2882236302. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "text": "Overthrow 3.0 is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=2882236302. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
             "command": null
           },
           {
@@ -2122,7 +2122,7 @@
           },
           {
             "q": "How do I install Overthrow 3.0?",
-            "a": "The PlayBound Launcher installs it in one click from Dota 2's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Dota 2's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is Overthrow 3.0?",
@@ -2175,13 +2175,13 @@
         "developerSlug": "blue-mammoth-games",
         "tagline": "Community training overlay for practicing active frames, stun windows, and true combo strings.",
         "description": "An offline training suite companion for labbing weapon strings. Highlights startup frames, active hitboxes, dodge windows, and recovery duration to master consistent true combo execution.",
-        "longDescription": "Frame Data Overlay & Hitbox Visualizer Tools is a community add-on for Brawlhalla. Essential labbing tool for competitive players mastering weapon signature frame data. Launch alongside Brawlhalla in offline training mode. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "longDescription": "Frame Data Overlay & Hitbox Visualizer Tools is a community add-on for Brawlhalla. Essential labbing tool for competitive players mastering weapon signature frame data. Launch alongside Brawlhalla in offline training mode. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
         "whatItChanges": "Provides frame data inspection tools and visual hitbox cues for offline practice.",
         "compatibility": "Brawlhalla Steam PC (Offline Training)",
         "installSteps": [
           {
             "platform": "all",
-            "text": "Install Brawlhalla first if you have not already â€” Frame Data Overlay & Hitbox Visualizer Tools is an add-on and needs the base game.",
+            "text": "Install Brawlhalla first if you have not already — Frame Data Overlay & Hitbox Visualizer Tools is an add-on and needs the base game.",
             "command": null
           },
           {
@@ -2216,7 +2216,7 @@
           },
           {
             "q": "How do I install Frame Data Overlay & Hitbox Visualizer Tools?",
-            "a": "The PlayBound Launcher installs it in one click from Brawlhalla's mods list. You can also install it by hand â€” full steps are on this page."
+            "a": "The PlayBound Launcher installs it in one click from Brawlhalla's mods list. You can also install it by hand — full steps are on this page."
           },
           {
             "q": "How big is Frame Data Overlay & Hitbox Visualizer Tools?",
