@@ -1,6 +1,7 @@
 import { Schema, model, models } from "mongoose";
 import { HardwareRequirementsBlockSchema } from "@/lib/models/hardwareRequirementsSchema";
 import { LAUNCHER_INSTALL_KINDS } from "@/lib/launcherInstall";
+import { CATALOG_STATUSES } from "@/lib/catalogStatus";
 
 const GameArtSchema = new Schema(
   {
@@ -275,7 +276,7 @@ const CatalogGameSchema = new Schema(
     },
     status: {
       type: String,
-      enum: ["draft", "watchlist", "testing", "ready", "published"],
+      enum: CATALOG_STATUSES,
       default: "published",
       index: true,
     },

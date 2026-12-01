@@ -1103,9 +1103,9 @@ export async function editionControllerSupportByGame(): Promise<Record<string, b
  * appear. Independent of the catalog module, so search can join the results
  * to games itself without creating an import cycle.
  */
-export async function searchEditions(query: string, limit = 20): Promise<Edition[]> {
+export async function searchEditions(query: string, limit = 20, gameSlugs?: string[]): Promise<Edition[]> {
   const q = query.trim();
-  if (!q) return [];
+  if (!q || gameSlugs?.length === 0) return [];
   try {
     await dbConnect();
     const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -1113,6 +1113,9 @@ export async function searchEditions(query: string, limit = 20): Promise<Edition
     const docs = await EditionModel.find({
       suppressesSeed: { $ne: true },
       visibility: { $ne: "hidden" },
+      // Public callers scope parents before limit, so private editions cannot
+      // crowd visible results out of the first page.
+      ...(gameSlugs ? { gameSlug: { $in: gameSlugs } } : {}),
       $or: [
         { name: rx },
         { shortDescription: rx },

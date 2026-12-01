@@ -11,6 +11,8 @@ import { isNewGameAssignment, notifyCatalogItemAssigned, resolveGameOwnerUserId 
 import { getEditionById, isVirtualId, parseSeedEditionId } from "@/lib/editions";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { requestDiscordProvision } from "@/lib/discordProvision";
+import { getGame } from "@/lib/catalog";
+import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 
 /** A virtual edition has no document, so nothing can be read, edited or deleted by id. */
 function virtualRejection() {
@@ -24,13 +26,17 @@ function virtualRejection() {
 }
 
 /** GET /api/editions/:id */
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     if (isVirtualId(id)) return virtualRejection();
 
     const edition = await getEditionById(id);
     if (!edition || edition.visibility === "hidden") {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    const includeTesting = await requestIncludesTesting(req);
+    if (!await getGame(edition.gameSlug, { includeTesting })) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     return NextResponse.json({

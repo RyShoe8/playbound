@@ -331,11 +331,11 @@ export function AdminGamesTable({
           className="h-9 rounded-lg border border-input bg-secondary/50 px-3 text-sm font-medium outline-none focus:border-ring focus:ring-2 focus:ring-ring/40"
         >
           <option value="all">All statuses</option>
-          <option value="published">Published</option>
-          <option value="ready">Ready</option>
-          <option value="testing">Testing</option>
-          <option value="watchlist">Watchlist</option>
-          <option value="draft">Draft</option>
+          {[...CATALOG_STATUSES].reverse().map((status) => (
+            <option key={status} value={status}>
+              {status.charAt(0).toUpperCase() + status.slice(1)}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -504,6 +504,8 @@ export function AdminGamesTable({
                         className={`rounded-md border px-2 py-1 text-xs font-bold outline-none cursor-pointer transition-colors disabled:opacity-50 ${
                           currentStatus === "published"
                             ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                            : currentStatus === "playtest"
+                              ? "border-primary/30 bg-primary/10 text-primary"
                             : currentStatus === "testing"
                               ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400"
                               : currentStatus === "ready"

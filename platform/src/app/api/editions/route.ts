@@ -10,7 +10,7 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import { editionPayloadSchema } from "@/lib/editionPayload";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import { notifyCatalogItemAssigned, resolveGameOwnerUserId } from "@/lib/gameOwnerAssignment";
-import { getGame } from "@/lib/catalog";
+import { getGame, listGamesForJoin } from "@/lib/catalog";
 import { searchEditions } from "@/lib/editions";
 import { requestDiscordProvision } from "@/lib/discordProvision";
 
@@ -23,7 +23,9 @@ import { requestDiscordProvision } from "@/lib/discordProvision";
 export async function GET(req: Request) {
   try {
     const q = new URL(req.url).searchParams.get("q") ?? "";
-    const editions = await searchEditions(q);
+    if (!q.trim()) return NextResponse.json({ editions: [] });
+    const games = await listGamesForJoin({ includeTesting: false });
+    const editions = await searchEditions(q, 20, games.map((game) => game.slug));
     return NextResponse.json({ editions });
   } catch (err) {
     // Let Next's own control-flow errors through — see unstable_rethrow.

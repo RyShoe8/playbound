@@ -2,6 +2,7 @@ import type { LauncherInstall } from "@/lib/launcherInstall";
 import type { HardwareRequirementsBlock } from "@/lib/hardware/types";
 import type { GameControls } from "@/lib/controls/types";
 import type { GameAccess } from "@/lib/access/types";
+import type { CatalogStatus } from "@/lib/catalogStatus";
 
 export type LaunchMethod = "browser" | "install" | "server";
 
@@ -114,8 +115,9 @@ export interface Game {
   /**
    * Catalog visibility. Omitted/undefined on seed rows treated as published.
    * `testing` and `ready` are only returned when the caller loaded with includeTesting.
+   * `playtest` is an unreleased playable game/demo, currently CMS-only.
    */
-  status?: "draft" | "watchlist" | "testing" | "ready" | "published";
+  status?: CatalogStatus;
   platforms: string[];
   features: string[];
   /** Explicit controller / gamepad support override. When undefined, derived from features/tags. */

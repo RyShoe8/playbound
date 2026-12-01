@@ -1,9 +1,11 @@
 /**
- * Catalog visibility: draft / watchlist (CMS only), testing / ready (admins), published (everyone).
+ * Catalog visibility: draft / watchlist / playtest (CMS only), testing / ready (admins), published (everyone).
  * Boolean `published` remains synced as status === "published" for legacy filters.
  */
 
-export const CATALOG_STATUSES = ["draft", "watchlist", "testing", "ready", "published"] as const;
+/** Playtest is a playable unreleased game/demo, not an internal QA milestone.
+ * It stays CMS-only until the public Playtest section is explicitly launched. */
+export const CATALOG_STATUSES = ["draft", "watchlist", "testing", "ready", "playtest", "published"] as const;
 /** Mods do not have a release-ready state; it is a game editorial milestone. */
 export const MOD_STATUSES = ["draft", "watchlist", "testing", "published"] as const;
 export type CatalogStatus = (typeof CATALOG_STATUSES)[number];
