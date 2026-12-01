@@ -1,14 +1,16 @@
 /**
  * Match UGC that belongs to a game (or edition), not a catalog mod or gear.
  * Documents with modSlug / gearSlug unset or null are game/edition-scoped.
- * Game-scoped content also requires editionSlug null (excludes edition pages).
+ * The synthetic "official" page used to accept base-game content under its
+ * own slug. Include those existing posts after that duplicate page redirects
+ * to the game; real named editions remain separate. No data migration needed.
  */
 export function gameScopedUgcFilter(): {
   modSlug: null;
-  editionSlug: null;
+  editionSlug: { $in: (string | null)[] };
   gearSlug: null;
 } {
-  return { modSlug: null, editionSlug: null, gearSlug: null };
+  return { modSlug: null, editionSlug: { $in: [null, "official"] }, gearSlug: null };
 }
 
 /** UGC posted from an edition page (still not a catalog mod or gear). */

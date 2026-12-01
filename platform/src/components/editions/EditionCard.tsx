@@ -16,6 +16,7 @@ import {
 import { withOutboundUtm } from "@/lib/utm";
 import { CardCategoryTags } from "@/components/CardCategoryTags";
 import { supportsController } from "@/lib/controller/support";
+import { editionPagePath } from "@/lib/editionRedirects";
 
 /**
  * One edition in the game page's Editions list.
@@ -34,7 +35,7 @@ export function EditionCard({
 }) {
   const action = resolveInstallAction(edition);
   const telemetryProps = editionTelemetryProps(game, edition);
-  const href = `/games/${game.slug}/editions/${edition.slug}`;
+  const href = editionPagePath(game.slug, edition);
   const discord = edition.links.discord;
   const heroSrc =
     edition.branding.heroImage || edition.branding.logo || game.coverImage || null;

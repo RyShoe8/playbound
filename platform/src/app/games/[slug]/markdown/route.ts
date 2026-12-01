@@ -185,6 +185,7 @@ export async function GET(
   return new Response(out.join("\n"), {
     headers: {
       "content-type": "text/markdown; charset=utf-8",
+      "link": `<${SITE_URL}/games/${game.slug}>; rel="canonical"`,
       "cache-control": "public, max-age=3600, s-maxage=3600",
     },
   });

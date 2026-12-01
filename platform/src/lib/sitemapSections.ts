@@ -14,6 +14,8 @@ import { MULTIPLAYER_ADAPTERS } from "@/lib/multiplayer/adapters";
 import { SITE_URL } from "@/lib/site";
 import { lastMod, newestUpdate } from "@/lib/sitemapDates";
 import { HOSTING_TIER_TAG, loadPublicTier, publicGames } from "@/lib/dedicatedHosting/publicTier";
+import { editionPagePath } from "@/lib/editionRedirects";
+import { gearPagePath } from "@/lib/pagePaths";
 
 /**
  * The sitemap is split into sections so no single request has to read the whole
@@ -144,9 +146,9 @@ async function editionsSection(): Promise<Entries> {
   // Only real, active editions are indexed. Unlisted, draft and hidden ones, and
   // the generated Official edition that would duplicate its game page, are not.
   const editionRoutes = editions
-    .filter((e) => slugs.has(e.gameSlug) && (e.status === "active" || e.status === "coming_soon"))
+    .filter((e) => !e.virtual && e.visibility === "public" && slugs.has(e.gameSlug) && (e.status === "active" || e.status === "coming_soon"))
     .map((e) => ({
-      url: `${SITE_URL}/games/${e.gameSlug}/editions/${e.slug}`,
+      url: `${SITE_URL}${editionPagePath(e.gameSlug, e)}`,
       changeFrequency: "weekly" as const,
       priority: 0.7,
       ...lastMod(e.updatedAt),
@@ -190,13 +192,13 @@ async function gearSection(): Promise<Entries> {
   return [
     // Category hubs, derived from what is published: an empty category 404s.
     ...[...new Set(gear.map((g) => g.category.toLowerCase()))].map((category) => ({
-      url: `${SITE_URL}/gear/${category}`,
+      url: `${SITE_URL}${gearPagePath(category)}`,
       changeFrequency: "weekly" as const,
       priority: 0.6,
       ...lastMod(newestUpdate(gear.filter((g) => g.category.toLowerCase() === category))),
     })),
     ...gear.map((g) => ({
-      url: `${SITE_URL}/gear/${g.category.toLowerCase()}/${g.slug}`,
+      url: `${SITE_URL}${gearPagePath(g.category, g.slug)}`,
       changeFrequency: "monthly" as const,
       priority: 0.5,
       ...lastMod(g.updatedAt),

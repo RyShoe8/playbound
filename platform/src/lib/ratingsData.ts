@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import dbConnect from "@/lib/db";
 import EditorialReview from "@/lib/models/EditorialReview";
 import Review from "@/lib/models/Review";
+import { gameScopedUgcFilter, editionScopedUgcFilter } from "@/lib/ugcTarget";
 import {
   aggregateCommunity,
   aggregateEditorial,
@@ -44,7 +45,12 @@ async function loadRatings(gameSlug: string, editorialSlug: string | null, commu
   const [docs, community] = await Promise.all([
     EditorialReview.find({ gameSlug, editionSlug: editorialSlug, status: "published" }).lean(),
     Review.aggregate<{ sum: number; count: number }>([
-      { $match: { gameSlug, editionSlug: communitySlug, modSlug: null, gearSlug: null } },
+      { $match: {
+        gameSlug,
+        ...(communitySlug === null || (communitySlug === "official" && editorialSlug === null)
+          ? gameScopedUgcFilter()
+          : editionScopedUgcFilter(communitySlug)),
+      } },
       { $group: { _id: null, sum: { $sum: "$rating" }, count: { $sum: 1 } } },
     ]),
   ]);
@@ -72,8 +78,8 @@ async function loadRatings(gameSlug: string, editorialSlug: string | null, commu
  * Editorial and Community Rating for a game (editionSlug null) or one edition.
  *
  * `baseGame` marks the synthesized base-game edition: outlet reviews of the
- * base game are stored against the game itself, while player reviews written
- * on that edition page carry its slug, as they always have.
+ * base game are stored against the game itself. Player reviews written on the
+ * former synthetic "official" page are included in the base-game aggregate.
  *
  * Cached per target and tagged per game, so the hero badge on a busy page does
  * not query Mongo on every view; admin edits and new player reviews revalidate
@@ -88,7 +94,7 @@ export async function getRatings(
   try {
     return await unstable_cache(
       () => loadRatings(gameSlug, editorialSlug, editionSlug),
-      ["ratings", gameSlug, editionSlug ?? "_game", baseGame ? "base" : "own"],
+      ["ratings-v2-base-edition", gameSlug, editionSlug ?? "_game", baseGame ? "base" : "own"],
       { tags: [ratingsTag(gameSlug)], revalidate: 600 }
     )();
   } catch (err) {

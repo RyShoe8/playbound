@@ -289,8 +289,13 @@ export function gameTitle(game: Game): string {
  * shorter whole alternatives lets the fitter pick one that ends cleanly.
  */
 export function editionTitleOptions(edition: Edition, game: Game): string[] {
-  const typeLabel = EDITION_TYPE_LABELS[edition.type] || "Edition";
-  return [...new Set([editionTitle(edition, game), `${edition.name} — ${typeLabel}`, edition.name])];
+  // Keep the parent identity in every fallback: labels such as "Browser
+  // Edition" and "Steam" occur on many different games.
+  const name = edition.name.replace(/\s*\(Default\)\s*$/i, "").trim();
+  const qualified = name.toLowerCase().includes(game.title.toLowerCase())
+    ? name
+    : `${game.title} — ${name}`;
+  return [...new Set([editionTitle(edition, game), qualified])];
 }
 
 export function editionTitle(edition: Edition, game: Game): string {

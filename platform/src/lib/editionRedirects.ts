@@ -40,6 +40,14 @@ export function currentEditionSlug(gameSlug: string, editionSlug: string): strin
   return RENAMED_EDITION_SLUGS[`${gameSlug}/${editionSlug}`] ?? editionSlug;
 }
 
+/** The generated base edition is the game itself, not a second public page. */
+export function editionPagePath(gameSlug: string, edition: { slug: string; virtual: boolean }): string {
+  const base = `/games/${gameSlug}`;
+  return edition.virtual || !edition.slug
+    ? base
+    : `${base}/editions/${currentEditionSlug(gameSlug, edition.slug)}`;
+}
+
 /**
  * The base game is synthesized, never stored. A row for it has to be curated
  * twice and adds a choice that is not one, so new ones are refused.

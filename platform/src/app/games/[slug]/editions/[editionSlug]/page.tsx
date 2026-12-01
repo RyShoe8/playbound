@@ -53,7 +53,8 @@ import { SectionHeader } from "@/components/ui/bits";
 import { Badge, EmptyHint } from "@/components/ui/bits";
 import { JsonLd, graph, breadcrumbSchema, faqSchema } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
-import { retiredEditionRedirect } from "@/lib/editionRedirects";
+import { editionPagePath, retiredEditionRedirect } from "@/lib/editionRedirects";
+import { withPageQuery } from "@/lib/pagePaths";
 import { TelemetryOnce } from "@/components/TelemetryOnce";
 import { EditionLibraryButton } from "@/components/EditionLibraryButton";
 import {
@@ -113,7 +114,10 @@ async function safeQuery<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-export async function generateMetadata({ params }: { params: Params }) {
+export async function generateMetadata({ params, searchParams }: {
+  params: Params;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { slug, editionSlug } = await params;
   const includeTesting = await viewerCanSeeTesting();
   const game = await getGame(slug, { includeTesting });
@@ -121,14 +125,16 @@ export async function generateMetadata({ params }: { params: Params }) {
     // A renamed game redirects from the page body; anything else is a real 404.
     // Raised here, before the loading skeleton streams, so crawlers get a 404
     // status rather than a 200 whose visible content is the skeleton.
-    if (await canonicalSlugFor(slug)) return privateMetadata("Edition Not Found");
+    const canonical = await canonicalSlugFor(slug);
+    if (canonical) permanentRedirect(withPageQuery(`/games/${canonical}/editions/${editionSlug}`, await searchParams));
     notFound();
   }
 
   const edition = await getEditionBySlug(game, editionSlug, { includeHidden: includeTesting });
   if (!edition) {
     // Retired editions send their old URL to the edition that replaced them.
-    if (retiredEditionRedirect(game.slug, editionSlug)) return privateMetadata("Edition moved");
+    const moved = retiredEditionRedirect(game.slug, editionSlug);
+    if (moved) permanentRedirect(withPageQuery(moved, await searchParams));
     notFound();
   }
 
@@ -137,10 +143,19 @@ export async function generateMetadata({ params }: { params: Params }) {
     return privateMetadata(`${edition.name} · ${game.title}`);
   }
 
+  // Use the same redirect in metadata and content. Partial prerendering may
+  // serialize it as an instant HTML redirect after streaming its shell.
+  // Only generated editions collapse; stored official/store/community releases
+  // retain their own pages.
+  const canonicalPath = editionPagePath(game.slug, edition);
+  if (canonicalPath !== `/games/${game.slug}/editions/${editionSlug}`) {
+    permanentRedirect(withPageQuery(canonicalPath, await searchParams));
+  }
+
   return pageMetadata({
     title: editionTitleOptions(edition, game),
     description: editionDescription(edition, game),
-    path: `/games/${game.slug}/editions/${edition.slug}`,
+    path: canonicalPath,
     images: edition.branding.heroImage
       ? [edition.branding.heroImage]
       : game.coverImage
@@ -172,10 +187,7 @@ export default async function EditionPage({
     // Follow a game rename rather than 404ing every indexed edition URL.
     const canonical = await canonicalSlugFor(slug);
     if (canonical) {
-      const qs = new URLSearchParams(
-        Object.entries(sp).filter(([, v]) => typeof v === "string") as [string, string][]
-      ).toString();
-      permanentRedirect(`/games/${canonical}/editions/${editionSlug}${qs ? `?${qs}` : ""}`);
+      permanentRedirect(withPageQuery(`/games/${canonical}/editions/${editionSlug}`, sp));
     }
     notFound();
   }
@@ -183,11 +195,13 @@ export default async function EditionPage({
   const edition = await getEditionBySlug(game, editionSlug, { includeHidden: includeTesting });
   if (!edition) {
     const moved = retiredEditionRedirect(game.slug, editionSlug);
-    if (moved) permanentRedirect(moved);
+    if (moved) permanentRedirect(withPageQuery(moved, sp));
     notFound();
   }
-  // Reached through a slug the edition has since changed from.
-  if (edition.slug !== editionSlug) permanentRedirect(`/games/${game.slug}/editions/${edition.slug}`);
+  const pageBase = editionPagePath(game.slug, edition);
+  if (pageBase !== `/games/${game.slug}/editions/${editionSlug}`) {
+    permanentRedirect(withPageQuery(pageBase, sp));
+  }
 
   const tab: Tab = tabs.includes(rawTab as Tab) ? (rawTab as Tab) : "overview";
   const action = resolveInstallAction(edition);
@@ -200,7 +214,6 @@ export default async function EditionPage({
     return null;
   });
   const session = await getServerSession(authOptions);
-  const pageBase = `/games/${game.slug}/editions/${edition.slug}`;
 
   const ugcScope = editionScopedUgcFilter(edition.slug);
   // Base-game edition: outlet reviews of the base game are the game's own.
@@ -944,7 +957,7 @@ function OverviewTab({
               {siblings.slice(0, 3).map((sib) => (
                 <Link
                   key={sib.id}
-                  href={`/games/${game.slug}/editions/${sib.slug}`}
+                  href={editionPagePath(game.slug, sib)}
                   className="block rounded-xl border border-border/60 bg-secondary/30 p-2.5 transition-colors hover:border-primary/50 hover:bg-secondary/60"
                 >
                   <p className="text-sm font-bold text-foreground truncate">{sib.name}</p>

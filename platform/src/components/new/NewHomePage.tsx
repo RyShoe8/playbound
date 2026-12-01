@@ -41,7 +41,7 @@ export default async function NewHomePage() {
     .map(({ game, edition }) => ({
       game: toHomeCardGame(game),
       edition: {
-        id: edition.id, slug: edition.slug, name: edition.name, shortDescription: edition.shortDescription,
+        id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription,
         platforms: edition.platforms, branding: { heroImage: edition.branding.heroImage, logo: edition.branding.logo },
       },
     }));
@@ -66,8 +66,8 @@ export default async function NewHomePage() {
         <NewHomeFeature games={newestForClient} />
         <NewHomeEditions title="Most Popular · Last 14 Days" candidates={popular.map(({ game, edition }) => ({
           game: toHomeCardGame(game),
-          edition: edition ? { id: edition.id, slug: edition.slug, name: edition.name, shortDescription: edition.shortDescription, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
-            : { id: game.slug, slug: "", name: game.title, shortDescription: game.tagline || "", platforms: game.platforms, branding: {} },
+          edition: edition ? { id: edition.id, slug: edition.slug, virtual: edition.virtual, name: edition.name, shortDescription: edition.shortDescription, platforms: edition.platforms, branding: {heroImage: edition.branding.heroImage, logo: edition.branding.logo} }
+            : { id: game.slug, slug: "", virtual: true, name: game.title, shortDescription: game.tagline || "", platforms: game.platforms, branding: {} },
         }))} />
         <section className="new-home-event"><div className="new-section-heading"><h2>Next game night</h2><Link href="/events">Full schedule →</Link></div>{nextNight ? <EventCard event={nextNight} gameTitle={nextNight.gameSlug ? bySlug.get(nextNight.gameSlug)?.title : null} /> : <div className="new-panel new-pad"><h3>Make the next game night happen</h3><p>Gather your friends around a game you love.</p><Link className="new-button primary" href="/events/create">Create event</Link></div>}</section>
         <Suspense fallback={<FreeGamesSectionFallback />}><FreeGamesSection diversifyStores /></Suspense>

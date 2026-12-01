@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -17,6 +17,6 @@ export default async function ServersPage({ searchParams }: Props) {
     }
   }
   const qs = params.toString();
-  redirect(`/multiplayer?${qs}`);
+  permanentRedirect(`/multiplayer?${qs}`);
 }
 

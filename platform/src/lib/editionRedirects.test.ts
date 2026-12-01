@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { currentEditionSlug, isBaseGameEditionRow, retiredEditionRedirect } from "./editionRedirects";
+import { currentEditionSlug, editionPagePath, isBaseGameEditionRow, retiredEditionRedirect } from "./editionRedirects";
+import { withPageQuery } from "./pagePaths";
 import { editionPayloadSchema } from "./editionPayload";
 
 describe("retired edition redirects", () => {
@@ -55,5 +56,25 @@ describe("base game rows", () => {
   it("sends retired duplicates to their game page", () => {
     expect(retiredEditionRedirect("trigger-rally", "trigger-rally-portable")).toBe("/games/trigger-rally");
     expect(retiredEditionRedirect("quake-champions", "qc-steam")).toBe("/games/quake-champions");
+  });
+});
+
+describe("canonical edition destinations", () => {
+  it("links a synthetic official edition directly to its parent game", () => {
+    expect(editionPagePath("openra", { slug: "official", virtual: true })).toBe("/games/openra");
+  });
+
+  it.each(["ra2", "combined-arms", "crystallized-nexus", "tiberian-dawn-hd", "official", "epic", "browser"])("preserves a stored %s edition", (slug) => {
+    expect(editionPagePath("openra", { slug, virtual: false })).toBe(`/games/openra/editions/${slug}`);
+  });
+
+  it("links to a renamed edition without an extra redirect", () => {
+    expect(editionPagePath("team-fortress-2", { slug: "tf2-classic", virtual: false })).toBe("/games/team-fortress-2/editions/tf2-classified");
+  });
+
+  it("keeps install tabs, filters, repeated values and escaping through consolidation", () => {
+    expect(withPageQuery("/games/openra", { tab: "install", q: "a & b", filter: ["one", "two"], sort: undefined }))
+      .toBe("/games/openra?tab=install&q=a+%26+b&filter=one&filter=two");
+    expect(withPageQuery("/games/openra")).toBe("/games/openra");
   });
 });

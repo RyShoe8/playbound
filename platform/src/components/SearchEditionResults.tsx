@@ -7,6 +7,7 @@ import { SectionHeader } from "@/components/ui/bits";
 import { EditionTypeBadge, VerificationBadge } from "@/components/editions/EditionBadges";
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { isEditionCompatible } from "@/lib/compatibility/compatibility";
+import { editionPagePath } from "@/lib/editionRedirects";
 
 export function SearchEditionResults({ hits }: { hits: EditionSearchHit[] }) {
   const { mode, device } = useCompatibilityFilter();
@@ -31,7 +32,7 @@ export function SearchEditionResults({ hits }: { hits: EditionSearchHit[] }) {
         {visible.map(({ edition, game }) => (
           <Link
             key={edition.id}
-            href={`/games/${game.slug}/editions/${edition.slug}`}
+            href={editionPagePath(game.slug, edition)}
             className="new-game-card flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/40"
           >
             <div className="new-card-art relative w-full shrink-0 overflow-hidden">

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { listGearByCategory, listPublishedGear, resolveGearCategory } from "@/lib/gear";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { GearCard } from "@/components/gear/GearCard";
 import { pageMetadata } from "@/lib/seo";
+import { gearPagePath, withPageQuery } from "@/lib/pagePaths";
 import { JsonLd, graph, breadcrumbSchema } from "@/components/JsonLd";
 
 /*
@@ -29,7 +30,12 @@ export async function generateStaticParams() {
   return categories.map((category) => ({ category }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
+type CategoryProps = {
+  params: Promise<{ category: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata({ params, searchParams }: CategoryProps): Promise<Metadata> {
   const { category } = await params;
   /*
    * The real category name, not a capitalised URL segment. An unknown segment
@@ -39,14 +45,17 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   const name = resolveGearCategory(category);
   if (!name) return { title: "Not Found", robots: { index: false, follow: false } };
 
+  const path = gearPagePath(name);
+  if (path !== `/gear/${category}`) permanentRedirect(withPageQuery(path, await searchParams));
+
   return pageMetadata({
     title: `${name} — Gaming ${name} We Recommend`,
     description: `Tested ${name.toLowerCase()} picks from PlayBound, matched to the games you already play. What each one is good at, and who it is not for.`,
-    path: `/gear/${name.toLowerCase()}`,
+    path,
   });
 }
 
-export default async function GearCategoryPage({ params }: { params: Promise<{ category: string }> }) {
+export default async function GearCategoryPage({ params, searchParams }: CategoryProps) {
   const { category } = await params;
   const items = await listGearByCategory(category);
 
@@ -55,6 +64,8 @@ export default async function GearCategoryPage({ params }: { params: Promise<{ c
   }
 
   const categoryName = items[0].category;
+  const path = gearPagePath(categoryName);
+  if (path !== `/gear/${category}`) permanentRedirect(withPageQuery(path, await searchParams));
 
   return (
     <div className="space-y-8 px-4 py-8 sm:px-6 lg:px-8">

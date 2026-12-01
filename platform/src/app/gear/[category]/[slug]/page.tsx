@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getServerSession } from "next-auth/next";
 import { ShoppingCart } from "lucide-react";
 import { authOptions } from "@/lib/auth";
@@ -20,6 +20,7 @@ import { HlsVideo } from "@/components/HlsVideo";
 import { cn } from "@/lib/utils";
 import { getGear } from "@/lib/gear";
 import { pageMetadata } from "@/lib/seo";
+import { gearPagePath, withPageQuery } from "@/lib/pagePaths";
 import { JsonLd, graph, gearProductSchema, breadcrumbSchema } from "@/components/JsonLd";
 
 const TABS = ["overview", "reviews", "discussion"] as const;
@@ -31,27 +32,28 @@ const GEAR_DISCUSSION_CATEGORIES = (
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string; category: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
   const { slug, category } = await params;
-  const gear = await getGear(slug, { includeUnpublished: true });
+  const gear = await getGear(slug);
 
   if (!gear) {
     return { title: "Not Found", robots: { index: false, follow: false } };
   }
 
-  /*
-   * The canonical is built from the stored category rather than the one in the
-   * URL. Both resolve to the same document, so without this a product reachable
-   * under two category paths would present each as its own canonical.
-   */
+  const path = gearPagePath(gear.category, gear.slug);
+  if (path !== `/gear/${category}/${slug}`) {
+    permanentRedirect(withPageQuery(path, await searchParams));
+  }
   return pageMetadata({
     title: `${gear.title} Review — Is It Worth It?`,
     description:
       gear.description ||
       `${gear.title}${gear.manufacturer ? ` from ${gear.manufacturer}` : ""} — what it is good at, who it is not for, and where to get it.`,
-    path: `/gear/${gear.category || category}/${gear.slug}`,
+    path,
     images: gear.coverImage ? [gear.coverImage] : undefined,
   });
 }
@@ -76,6 +78,11 @@ export default async function GearProductPage({
   const gear = await getGear(slug);
   if (!gear) {
     notFound();
+  }
+
+  const productPath = gearPagePath(gear.category, gear.slug);
+  if (productPath !== `/gear/${category}/${slug}`) {
+    permanentRedirect(withPageQuery(productPath, sp));
   }
 
   const session = await getServerSession(authOptions);
@@ -115,8 +122,6 @@ export default async function GearProductPage({
     ...gearScopedUgcFilter(gear.slug),
     status: { $ne: "removed" },
   });
-
-  const productPath = `/gear/${categoryPath}/${gear.slug}`;
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">

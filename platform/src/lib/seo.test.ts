@@ -4,6 +4,7 @@ import {
   gameTitle,
   gameDescription,
   editionTitle,
+  editionTitleOptions,
   editionDescription,
   buildOgImageUrl,
   pageMetadata,
@@ -297,5 +298,16 @@ describe("tidyCut", () => {
       "Heroes of Might and Magic III: In the Wake of Gods"
     );
     expect(tidyCut("Plain title")).toBe("Plain title");
+  });
+});
+
+describe("edition identity in search titles", () => {
+  it("does not collapse two games with the same browser edition label", () => {
+    const edition = createMockEdition({ name: "Web Browser Edition (Default)", type: "official" });
+    const pix = fitTitle(editionTitleOptions(edition, createMockGame({ title: "PixReveal" })));
+    const buddies = fitTitle(editionTitleOptions(edition, createMockGame({ title: "GameBuddies.io" })));
+    expect(pix.text).toContain("PixReveal");
+    expect(buddies.text).toContain("GameBuddies.io");
+    expect(pix.text).not.toBe(buddies.text);
   });
 });
