@@ -99,6 +99,7 @@ def prepare(root, value):
 
 def server_args(value, port):
     return ['/game-data/PoseidonServer', '--config', '/server/config/server.cfg',
+            '--password', value['password'],
             '--pid', '/server/server.pid', '--port', str(port), '--bind-address', '0.0.0.0', '--private', '--max-threads', '2',
             '--log-file', '/server/server.log', '--mods-dir', '/game-data/mods',
             '--workshop-dir', '/server/workshop', '--mod', ';'.join(folders(value))]

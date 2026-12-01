@@ -3,7 +3,21 @@
   "engineVersion": "3.05",
   "date": "2026-12-01",
   "environment": "isolated VPS staging",
-  "productionDeployed": false,
+  "productionDeployed": true,
+  "productionVerification": {
+    "preservedManagedServers": 5,
+    "temporaryServersStopped": true,
+    "passwordProtectedStartup": true,
+    "publicUdpQuery": true,
+    "configurations": [
+      { "key": "base", "customerOwned": false, "players": 0, "maxPlayers": 8, "mod": "" },
+      { "key": "fdfmod", "customerOwned": true, "players": 0, "maxPlayers": 8, "mod": "fdf-mod-1.3" }
+    ],
+    "catalogWaveRun": "46769624936",
+    "catalogFieldsChanged": ["archiveSha256"],
+    "catalogRecordsChanged": 4,
+    "publicationStatusChanged": false
+  },
   "humanJoinTested": false,
   "lifecycleChecks": [
     "fresh private UID start",

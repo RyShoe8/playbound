@@ -39,6 +39,12 @@ class ArmaContract(unittest.TestCase):
         text=cwr.config(value)
         for line in ['maxPlayers=12;','equalModRequired=1;','voiceOverNet=0;','voteThreshold=0.75;','voteMissionPlayers=3;','cadetMode=0;']:
             self.assertIn(line,text)
+    def test_password_is_shared_with_the_native_internal_peer(self):
+        for password in ('', 'friends together'):
+            value = cwr.settings(json.dumps(fixture(password=password)),1985)
+            args = cwr.server_args(value,1985)
+            self.assertEqual(args[args.index('--password')+1],password)
+            self.assertIn('password="'+password+'";',cwr.config(value))
     @unittest.skipIf(os.name=='nt','Linux owner and symlink semantics')
     def test_private_config_refuses_links_and_preserves_existing_data(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -54,3 +54,13 @@ test('selects reviewed editions, caps slots and rejects config injection', () =>
   assert.throws(() => buildCwrConfig({ settings: { mission: '../world' } }));
   assert.throws(() => createCwrRecipe({ gamesRoot: '/games', homeRoot: '/data', playerLimit: () => 16 }).prepareSpawn(1985, { customerOwned: true }), /isolation/);
 });
+
+test('password-protected startup authenticates the native internal peer too', () => {
+  const recipe = createCwrRecipe({ gamesRoot: '/games', homeRoot: '/data', playerLimit: () => 8 });
+  for (const password of ['', 'friends together']) {
+    const ctx = { partyId: 'password-test', settings: { password } };
+    assert.match(buildCwrConfig(ctx), new RegExp(`password="${password}";`));
+    const args = recipe.args(1985, ctx);
+    assert.equal(args[args.indexOf('--password') + 1], password);
+  }
+});

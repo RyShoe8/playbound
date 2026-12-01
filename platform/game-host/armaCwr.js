@@ -81,6 +81,8 @@ export function createCwrRecipe({ gamesRoot, homeRoot, playerLimit }) {
     args: (port, ctx) => {
       const folders = cwrModFolders(ctx.editionSlug, ctx.mod);
       return ['--config', path.join(roomDir(ctx), 'server.cfg'), '--port', String(port), '--bind-address', '0.0.0.0',
+        // Remastered's internal peer also needs the CLI password to connect.
+        '--password', ctx.settings?.password || '',
         ctx.managed ? '--public' : '--private', '--max-threads', '2', '--log-file', path.join(roomDir(ctx), 'server.log'),
         '--mods-dir', path.join(base, 'mods'), '--workshop-dir', path.join(roomDir(ctx), 'workshop'),
         '--mod', folders.join(';')];

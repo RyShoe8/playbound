@@ -1,7 +1,26 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const dgram = require('node:dgram');
-const { buildLocalCwrConfig, waitForLocalCwr } = require('./armaCwrServer');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { buildLocalCwrConfig, prepareLocalCwr, waitForLocalCwr } = require('./armaCwrServer');
+
+test('self-hosted password reaches both the server config and its internal peer', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-cwr-password-'));
+  try {
+    const gameDir = path.join(root,'game');
+    for (const dir of ['BIN','DTA']) fs.mkdirSync(path.join(gameDir,dir),{recursive:true});
+    fs.writeFileSync(path.join(gameDir,'PoseidonGame.exe'),'fixture');
+    for (const password of ['', 'friends together']) {
+      const result = prepareLocalCwr({gameDir,runtimeRoot:path.join(root,'runtime'),partyId:'test',port:1985,
+        settings:{password},platform:'win32'});
+      assert.equal(result.args[result.args.indexOf('--password')+1],password);
+      const config = fs.readFileSync(result.args[result.args.indexOf('--config')+1],'utf8');
+      assert.ok(config.includes(`password="${password}";`));
+    }
+  } finally { fs.rmSync(root,{recursive:true,force:true}); }
+});
 test('self-hosted and VPS ARMA settings produce the same native configuration', async () => {
   const { buildCwrConfig } = await import('../../platform/game-host/armaCwr.js');
   for (const settings of [{}, {maxPlayers:12,mission:'01Cooperative.Abel',difficulty:'veteran',password:'friends',voiceOverNet:false,votePercent:75,voteMissionPlayers:3}]) {

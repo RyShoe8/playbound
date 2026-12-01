@@ -54,7 +54,15 @@ module.exports.verifyInstallPaths = function verifyInstallPaths(root) {
     },
   } });
   const fixes = require('../../services/main/gameFixes');
+  if (process.platform === 'darwin') {
+    // The UI is cross-platform; this retail engine only ships Windows/Linux.
+    require('node:assert/strict').throws(() => fixes.resolveModTargetDir(
+      'arma-cold-war-assault-remastered', '.', null, 'arma-cwr-mfcti'), /supports Windows and Linux/);
+    fs.writeFileSync(path.join(root, 'arma-install-paths.json'), JSON.stringify({ supported: false }));
+    return;
+  }
   fs.writeFileSync(path.join(root, 'arma-install-paths.json'), JSON.stringify({
+    supported: true,
     target: fixes.resolveModTargetDir('arma-cold-war-assault-remastered', '.', null, 'arma-cwr-mfcti'),
     ready: fixes.isBaseGameReady('arma-cold-war-assault-remastered'), official,
   }));

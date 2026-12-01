@@ -13,10 +13,17 @@ test('ARMA party picker uses the shared dropdown and a missing mod does not rein
     if (process.platform === 'linux' && process.env.CI) args.push('--no-sandbox');
     application = await _electron.launch({ args, env });
     const pathsFile = path.join(root, 'arma-install-paths.json');
-    await expect.poll(() => fs.existsSync(pathsFile)).toBe(true);
+    await expect.poll(() => {
+      const errorsFile = path.join(root, 'runtime-errors.log');
+      if (fs.existsSync(errorsFile)) throw new Error(fs.readFileSync(errorsFile, 'utf8'));
+      return fs.existsSync(pathsFile);
+    }).toBe(true);
     const installPaths = JSON.parse(fs.readFileSync(pathsFile, 'utf8'));
-    expect(installPaths.target).toBe(installPaths.official);
-    expect(installPaths.ready).toBe(true);
+    expect(installPaths.supported).toBe(process.platform !== 'darwin');
+    if (installPaths.supported) {
+      expect(installPaths.target).toBe(installPaths.official);
+      expect(installPaths.ready).toBe(true);
+    }
     const page = await application.firstWindow();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));

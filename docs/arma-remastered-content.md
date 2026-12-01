@@ -88,7 +88,7 @@ are subtracted from the advertised maximum.
 - The complete platform suite passed 2,314 tests. Two temporary MongoDB suites
   initially hit C: drive's free-space threshold; all 38 affected tests passed
   when rerun with private temporary storage on D:. No production database was
-  used. Launcher unit tests: 703 passed. Agent suite: 401 passed, 49 skipped by
+  used. Launcher unit tests: 704 passed before the password regression check. Agent suite: 401 passed, 49 skipped by
   the Windows test run. Package path/overlap validation passed.
 - TypeScript, changed-file lint, and the production build passed (855 static
   pages). Electron smoke checks exercised signed-in/signed-out navigation plus
@@ -116,28 +116,42 @@ are subtracted from the advertised maximum.
   4 ARMA configuration, 2 fresh-enrollment and 26 asset-boundary tests. The
   typed ARMA identity and readiness tests passed on Linux as well.
 
-## Release state and remaining gates
+## Production release and remaining publication limits
 
 The six curated catalog entries and hosted packages exist. FDF/ČSLA remain
 hidden; the four mods remain Testing. The corrected `requiresBaseDir` recipe
-field is saved for both editions. A four-record, checksum-only catalog wave is
-prepared; it requires the prior hash to be empty and changes no editorial,
-publication, game or unrelated fields.
+field is saved for both editions. The four-record, checksum-only catalog wave
+completed successfully in GitHub Actions run `46769624936`. It required the
+prior hash to be empty and changed no editorial, publication, game or unrelated
+fields. The applied wave was cleared by the workflow's own commit.
 
-The website/launcher integration and new VPS recipe are staged in the
-`codex/arma-editions-hosting` worktree. They have not been released. The live
-agent has not been restarted or changed. Release the platform and launcher
-together, install the licensed engine and approved mod directories privately
-under `/opt/playbound-host/games/arma-cold-war-assault-remastered`, deploy the
-two new agent modules plus recipe/query wiring, and then expose the editions.
-Avoid publishing a catalog install option before its corresponding launcher
-support reaches users.
+The website integration was deployed from `44261cde` through the authorized
+main-branch release. The licensed engine and approved content were installed
+privately under `/opt/playbound-host/games/arma-cold-war-assault-remastered`.
+The live agent and root helpers are deployed. Both agent restarts retained all
+five existing managed servers with their original PIDs; no party rooms were
+active. UDP ports 1985–2005 have the matching firewall rule.
 
-Paid customer hosting's separate Unix identity/resource profile is implemented
-and accepted in staging. Enabling it remains an explicit operator rollout:
-install the root helpers and publish the pinned licensed bundle, then select
-the intended ARMA profiles in the hosting tier. Existing subscriptions, tier
-games and unrelated catalog rows were not changed by these checks.
+Production checks passed for a base community server and an isolated FDFMOD
+customer server. Both returned 0/8 and the correct content ID from the live
+agent and from a separate machine across the public Internet. Both temporary
+servers were stopped afterward. Password-protected startup also passed: engine
+3.05 requires the password in `--password` as well as the configuration so its
+internal peer can authenticate. This correction is included in hosted and
+launcher self-hosted servers. These checks do not certify a human client match.
+
+Unsigned launcher 0.3.243 was uploaded to the admin Blob channel. Version
+0.3.244 supersedes it with the password correction and the macOS smoke-fixture
+fix. The cross-platform party UI is tested on macOS, but the owned Remastered
+engine remains Windows/Linux only. Public signed launcher users remain on the
+existing release; the hidden editions and Testing mods have not been promoted.
+Avoid publishing their install options before matching launcher support reaches
+the intended users.
+
+Paid customer hosting's separate Unix identity/resource profile and pinned
+9,543-file licensed bundle are installed and verified on the live VPS. Selecting
+ARMA profiles in a hosting tier is a separate catalog/configuration change;
+existing subscriptions, tier games and unrelated catalog rows were not changed.
 
 The root-only publisher is `platform/game-host/tools/install-cwr-customer-assets.py`.
 Run it from a root-owned checkout containing `customerArmaCwrAssets.json` after
@@ -155,8 +169,8 @@ licensed retail package. Arbitrary Workshop/executable uploads and world-data
 backups are not offered. Config restore points use the existing typed settings
 path; mission-defined saving does not establish a generic world-backup format.
 
-Release order: private server assets/helpers, agent code, platform/checksum
-wave, then a launcher build containing this integration. Only then expose FDF
-and ČSLA and enable the requested hosting profiles. The live agent still has
-seven rooms and was not restarted during acceptance. Temporary staging sudo
-access is removed after testing; test identities remain reserved permanently.
+Temporary staging sudo access is removed; test identities remain reserved
+permanently. Python entrypoints now explicitly use LF in Windows checkouts so
+copying them to Linux cannot corrupt their interpreter arguments. Deployment
+backups and verification records are retained in the root-only
+`/usr/local/libexec/playbound-cwr-staging-20261201` audit directory.

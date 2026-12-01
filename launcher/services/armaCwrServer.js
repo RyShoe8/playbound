@@ -44,6 +44,7 @@ function prepareLocalCwr({ gameDir, runtimeRoot, partyId, port, settings, server
   return {
     cwd: root,
     args: ['--config', config, '--port', String(port), '--bind-address', '0.0.0.0', '--private', '--max-threads', '2',
+      '--password', settings?.password || '',
       '--log-file', path.join(home, 'server.log'), '--mods-dir', path.join(root, 'mods'), '--workshop-dir', path.join(home, 'workshop'), '--mod', folders.join(';')],
     env: { ...process.env, HOME: home, XDG_CONFIG_HOME: path.join(home,'config'), XDG_CACHE_HOME: path.join(home,'cache'),
       POSEIDON_USER_DIR: path.join(home,'user'), POSEIDON_CACHE_DIR: path.join(home,'cache'), POSEIDON_TEMP_DIR: path.join(home,'temp') },
