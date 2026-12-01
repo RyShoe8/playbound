@@ -1,4 +1,2279 @@
 {
-  "id": null,
-  "operations": []
+  "id": "20261201-community-tools-editorial-depth",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "holocure-multiplayer",
+      "expected": {
+        "developerName": "PippleCultist",
+        "tagline": "Co-op HoloCure over a Steam friend lobby or a LAN session.",
+        "description": "PippleCultist's multiplayer mod for HoloCure. One player hosts and the others join, either through a Steam friend lobby or a LAN session bound to a network adapter you pick in-game. Built on the Aurie framework and YYToolkit, and distributed by its author under AGPL-3.0.",
+        "longDescription": "HoloCure Multiplayer is a community add-on for HoloCure - Save the Fans!. Brings co-op multiplayer to HoloCure with support for online lobbies and synchronized combat. Use PlayBound Launcher or PlayBound Edition to automatically configure the multiplayer mod into your HoloCure installation. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds host/join multiplayer to a game that ships single-player only, over Steam lobbies or LAN.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install HoloCure - Save the Fans! first if you have not already â€” HoloCure Multiplayer Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open HoloCure - Save the Fans!, find HoloCure Multiplayer Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/PippleCultist/HoloCureMultiplayerMod/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your HoloCure - Save the Fans! installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start HoloCure - Save the Fans! and enable HoloCure Multiplayer Mod from the in-game mods or add-ons menu. The download is roughly 25 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is HoloCure Multiplayer Mod free?",
+            "a": "Yes. HoloCure Multiplayer Mod is released under AGPL-3.0 and costs nothing. Neither it nor HoloCure - Save the Fans! has any paid content."
+          },
+          {
+            "q": "What do I need to run HoloCure Multiplayer Mod?",
+            "a": "HoloCure - Save the Fans!, which is itself free. HoloCure Multiplayer Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install HoloCure Multiplayer Mod?",
+            "a": "The PlayBound Launcher installs it in one click from HoloCure - Save the Fans!'s mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is HoloCure Multiplayer Mod?",
+            "a": "Roughly 25 MB, on top of the base HoloCure - Save the Fans! installation."
+          },
+          {
+            "q": "Is HoloCure Multiplayer Mod open source?",
+            "a": "Yes. The source is published at github.com/PippleCultist/HoloCureMultiplayerMod under AGPL-3.0."
+          }
+        ],
+        "downloadKind": "github-zip",
+        "githubRepo": "PippleCultist/HoloCureMultiplayerMod",
+        "assetPattern": ".*\\.zip$",
+        "sizeMB": 25,
+        "platforms": []
+      },
+      "set": {
+        "developerName": "PippleCultist and contributors",
+        "tagline": "Survive the crowd together. Getting into the lobby is only half the setup.",
+        "description": "PippleCultist’s HoloCure Multiplayer Mod adds LAN and Steam-lobby play through Aurie, with an extra host invitation required after a player joins the Steam lobby.",
+        "longDescription": "HoloCure already knows how to fill a screen. Bringing friends into the same run gives all that chaos somebody else to blame. This is a substantial gameplay modification, and its author explicitly warns about bugs and crashes. Treat it as a community experiment rather than an official multiplayer mode.\n\nThe joining detail worth knowing is that a Steam lobby is not the game itself: the host still selects a joined player and invites them into the run. LAN play instead asks you to choose the network adapter. Everyone needs compatible game and mod files.\n\nInstallation uses Aurie plus multiple DLLs and an emote archive. Downloading Emotes.zip alone does not install multiplayer; our old generic ZIP recipe could not represent that setup correctly.",
+        "whatItChanges": "Adds cooperative multiplayer menus, LAN sessions, Steam lobbies and shared emotes.",
+        "compatibility": "Windows HoloCure with the author’s matching Aurie/mod release. Experimental; do not assume compatibility with other HoloCure mods.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Follow the current release instructions, including migration from old AurieManager installations when applicable.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use AurieInstaller with HoloCure.exe, then install the listed multiplayer, menu and callback DLLs and the Emotes folder in their documented locations.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "For Steam play, join the host’s lobby and wait for their in-mod invitation. For LAN, select the correct adapter before hosting or joining.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why am I in the Steam lobby but not playing?",
+            "a": "The host must select your name in the mod’s lobby list and invite you into the game."
+          }
+        ],
+        "downloadKind": "external",
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "platforms": [
+          "Windows"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "holocure-character-pack",
+      "expected": {
+        "developerName": "PippleCultist",
+        "tagline": "Framework for adding new playable characters to HoloCure.",
+        "description": "PippleCultist's character creator mod, which allows new characters to be added to HoloCure. The author asks that anyone making or distributing a character follows Cover Corp's guidelines. Note that the author currently reports it does not work alongside their other mods while the mod framework is being reworked. AGPL-3.0.",
+        "longDescription": "Community Character Expansion is a community add-on for HoloCure - Save the Fans!. Unlocks additional community-created idol characters with custom movesets. Access the character selection screen to pick from the expanded community idol roster. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds a framework for loading new playable characters.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install HoloCure - Save the Fans! first if you have not already â€” HoloCure Character Creator Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open HoloCure - Save the Fans!, find HoloCure Character Creator Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/PippleCultist/HoloCureCharacterCreatorMod/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your HoloCure - Save the Fans! installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start HoloCure - Save the Fans! and enable HoloCure Character Creator Mod from the in-game mods or add-ons menu. The download is roughly 35 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is HoloCure Character Creator Mod free?",
+            "a": "Yes. HoloCure Character Creator Mod is released under AGPL-3.0 and costs nothing. Neither it nor HoloCure - Save the Fans! has any paid content."
+          },
+          {
+            "q": "What do I need to run HoloCure Character Creator Mod?",
+            "a": "HoloCure - Save the Fans!, which is itself free. HoloCure Character Creator Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install HoloCure Character Creator Mod?",
+            "a": "The PlayBound Launcher installs it in one click from HoloCure - Save the Fans!'s mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is HoloCure Character Creator Mod?",
+            "a": "Roughly 35 MB, on top of the base HoloCure - Save the Fans! installation."
+          },
+          {
+            "q": "Is HoloCure Character Creator Mod open source?",
+            "a": "Yes. The source is published at github.com/PippleCultist/HoloCureCharacterCreatorMod under AGPL-3.0."
+          }
+        ],
+        "downloadKind": "github-zip",
+        "githubRepo": "PippleCultist/HoloCureCharacterCreatorMod",
+        "assetPattern": ".*\\.zip$",
+        "sizeMB": 35,
+        "title": "HoloCure Character Creator Mod",
+        "platforms": []
+      },
+      "set": {
+        "developerName": "PippleCultist and contributors",
+        "tagline": "Make the next character yourself, instead of waiting for the roster update.",
+        "description": "HoloCure Character Creator is a character-making framework with a GUI, editable character data and a node editor. It is not a ready-made pack of official characters.",
+        "longDescription": "The interesting part here is authorship. Character Creator gives you a way to build a new character rather than merely choose another portrait from a finished pack. It includes a GUI and editable character data, with a sample YAGOO character to show the structure. The node editor is where a creator starts defining what their character actually does.\n\nArtwork still needs preparation: animation strips must have evenly sized frames, and character folders follow the author’s naming convention. This is a tool for making and sharing work, not a promise that a large extra roster appears automatically.\n\nThe current README also warns against combining it with the author’s other mods during their migration. Follow that release’s dependency list rather than assuming the Multiplayer and Sandbox packages can all be stacked.",
+        "whatItChanges": "Adds a framework for custom characters, their data and artwork; creators supply the content.",
+        "compatibility": "Windows HoloCure with the documented Aurie dependencies. Current author instructions warn against mixing with their other mods.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install the current Character Creator release and its listed Aurie, menu, callback and toolkit dependencies.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start with the supplied char_YAGOO example inside the documented CharacterCreatorMod directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use the project wiki for the node editor and follow Cover’s fan-content guidelines when distributing characters.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this a character bundle?",
+            "a": "No. It provides the tools and an example character; additional characters must be created or obtained separately."
+          }
+        ],
+        "downloadKind": "external",
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "title": "HoloCure Character Creator",
+        "platforms": [
+          "Windows"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "holocure-sandbox",
+      "expected": {
+        "developerName": "PippleCultist",
+        "tagline": "Sandbox tools for tracking DPS and building runs.",
+        "description": "PippleCultist's sandbox mod for HoloCure, described by its author as adding sandbox tools to make it easier to track DPS and create builds. Built on the Aurie framework and distributed under AGPL-3.0.",
+        "longDescription": "HoloCure Sandbox Mode is a community add-on for HoloCure - Save the Fans!. Allows instant experimentation with any weapon, item, stamp, or character build. Toggle the sandbox menu in-game to access developer spawn tools and custom build testing. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds sandbox tooling for DPS tracking and build testing.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install HoloCure - Save the Fans! first if you have not already â€” HoloCure Sandbox Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open HoloCure - Save the Fans!, find HoloCure Sandbox Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/PippleCultist/HoloCureSandboxMod/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your HoloCure - Save the Fans! installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start HoloCure - Save the Fans! and enable HoloCure Sandbox Mod from the in-game mods or add-ons menu. The download is roughly 15 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is HoloCure Sandbox Mod free?",
+            "a": "Yes. HoloCure Sandbox Mod is released under AGPL-3.0 and costs nothing. Neither it nor HoloCure - Save the Fans! has any paid content."
+          },
+          {
+            "q": "What do I need to run HoloCure Sandbox Mod?",
+            "a": "HoloCure - Save the Fans!, which is itself free. HoloCure Sandbox Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install HoloCure Sandbox Mod?",
+            "a": "The PlayBound Launcher installs it in one click from HoloCure - Save the Fans!'s mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is HoloCure Sandbox Mod?",
+            "a": "Roughly 15 MB, on top of the base HoloCure - Save the Fans! installation."
+          },
+          {
+            "q": "Is HoloCure Sandbox Mod open source?",
+            "a": "Yes. The source is published at github.com/PippleCultist/HoloCureSandboxMod under AGPL-3.0."
+          }
+        ],
+        "downloadKind": "github-zip",
+        "githubRepo": "PippleCultist/HoloCureSandboxMod",
+        "assetPattern": ".*\\.zip$",
+        "sizeMB": 15,
+        "platforms": []
+      },
+      "set": {
+        "developerName": "PippleCultist and contributors",
+        "tagline": "Find out what your build does before another run gets away from you.",
+        "description": "HoloCure Sandbox provides build-testing and damage-analysis tools, including enemy pausing and frame-by-frame stepping.",
+        "longDescription": "Sometimes you want a good run. Sometimes you want to know whether that upgrade actually did anything. Sandbox is for the second mood: it gives you controlled ways to inspect builds and damage instead of trying to read every number while the screen disappears under enemies.\n\nIts menu exposes weapons and items you have already unlocked. The documented controls include pausing enemies and advancing a paused game one frame at a time, which makes it useful for looking closely at behaviour that normal play rushes past. It is not advertised as an automatic unlock-everything pack.\n\nThe installation depends on Aurie and the callback mod. Use the author’s matching files, particularly if you are migrating an older modded installation.",
+        "whatItChanges": "Adds a sandbox menu, enemy pausing and single-frame stepping for build and DPS experiments.",
+        "compatibility": "Windows HoloCure; install the matching Sandbox, CallbackManager and Aurie releases.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Follow the current Aurie migration instructions if you used an older AurieManager setup.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install Aurie for HoloCure.exe, then place the release’s Sandbox and CallbackManager DLLs in the documented Aurie folder.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The author documents Y for the sandbox menu, P for enemy pause, N for frame-step mode and M for the next frame.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this unlock every weapon?",
+            "a": "The documented menu uses your currently unlocked weapons and items."
+          }
+        ],
+        "downloadKind": "external",
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "platforms": [
+          "Windows"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "freeciv-ampliolt",
+      "expected": {
+        "developerName": "daavko",
+        "tagline": "Longturn-tuned Amplio tiles.",
+        "description": "Isosquare tileset tweaks popular on Longturn.net.",
+        "longDescription": "AmplioLT tileset is a community add-on for Freeciv. Amplio variant for Longturn play. Use the PlayBound launcher to drop the archive into the correct Freeciv content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Clearer units and HP bars.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Freeciv first if you have not already â€” AmplioLT tileset is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Freeciv, find AmplioLT tileset in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/daavko/amplioLT/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"data\" folder inside your Freeciv installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Freeciv and enable AmplioLT tileset from the in-game mods or add-ons menu. The download is roughly 60 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is AmplioLT tileset free?",
+            "a": "Yes. AmplioLT tileset is released under Community / External hub and costs nothing. Neither it nor Freeciv has any paid content."
+          },
+          {
+            "q": "What do I need to run AmplioLT tileset?",
+            "a": "Freeciv, which is itself free. AmplioLT tileset is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install AmplioLT tileset?",
+            "a": "The PlayBound Launcher installs it in one click from Freeciv's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is AmplioLT tileset?",
+            "a": "Roughly 60 MB, on top of the base Freeciv installation."
+          },
+          {
+            "q": "Is AmplioLT tileset open source?",
+            "a": "Yes. The source is published at github.com/daavko/amplioLT under Community / External hub."
+          }
+        ],
+        "downloadKind": "github-zip",
+        "githubRepo": "daavko/amplioLT",
+        "assetPattern": "\\.zip$",
+        "sizeMB": 60,
+        "license": "Community / External hub"
+      },
+      "set": {
+        "developerName": "daavko; based on hugomflavio’s AmplioLT with contributions from other tilesets",
+        "tagline": "Give the long-turn ruleset the artwork and health bars it expects.",
+        "description": "daavko’s AmplioLT variant supplies graphics for the LTT ruleset and revised unit health bars, building on hugomflavio’s work and other community tilesets.",
+        "longDescription": "A tileset earns its keep when you can read a busy map without stopping to decode every unit. This AmplioLT variant focuses on long-turn play, with graphics for LTT units, buildings and wonders and health bars adapted from RoundSquare. Those are practical changes to how the map communicates, not a new set of victory rules.\n\nThe exact variant matters. daavko describes this as a modification of hugomflavio’s AmplioLT and notes only older LTX compatibility; newer LTX buildings are not all supplied. Do not assume every similarly named tileset supports every long-turn ruleset. Use the project’s modpack URL with Freeciv’s own installer so the files land in the expected user-data location.",
+        "whatItChanges": "Provides LTT-oriented tile graphics and improved unit health bars without changing game rules.",
+        "compatibility": "Freeciv with the matching LTT ruleset. The author describes only older LTX compatibility.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open Freeciv’s modpack installer and use the AmplioLT modpack link in the project README.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select the installed tileset in the client’s graphics settings and use a supported ruleset.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this a new ruleset?",
+            "a": "No. It supplies graphics for rulesets such as LTT; install the ruleset separately."
+          }
+        ],
+        "downloadKind": "external",
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "license": "GPL-3.0-or-later"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "freeciv-civ2civ3-earth",
+      "expected": {
+        "developerName": "David Fernandez",
+        "developerSlug": "dftec-es",
+        "tagline": "Earth-tuned Civ2Civ3 ruleset.",
+        "description": "Fork of civ2civ3 optimized for Earth maps with amplio_earth tiles.",
+        "longDescription": "Civ2Civ3 Earth is a community add-on for Freeciv. Earth-tuned Civ2Civ3 ruleset pack. Use the PlayBound launcher to drop the archive into the correct Freeciv content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Earth map balance and tilesets.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Freeciv first if you have not already â€” Civ2Civ3 Earth is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Freeciv, find Civ2Civ3 Earth in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/dftec-es/civ2civ3_earth/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"data\" folder inside your Freeciv installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Freeciv and enable Civ2Civ3 Earth from the in-game mods or add-ons menu. The download is roughly 80 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Civ2Civ3 Earth free?",
+            "a": "Yes. Civ2Civ3 Earth is released under Community / External hub and costs nothing. Neither it nor Freeciv has any paid content."
+          },
+          {
+            "q": "What do I need to run Civ2Civ3 Earth?",
+            "a": "Freeciv, which is itself free. Civ2Civ3 Earth is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Civ2Civ3 Earth?",
+            "a": "The PlayBound Launcher installs it in one click from Freeciv's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is Civ2Civ3 Earth?",
+            "a": "Roughly 80 MB, on top of the base Freeciv installation."
+          },
+          {
+            "q": "Is Civ2Civ3 Earth open source?",
+            "a": "Yes. The source is published at github.com/dftec-es/civ2civ3_earth under Community / External hub."
+          }
+        ],
+        "downloadKind": "github-zip",
+        "githubRepo": "dftec-es/civ2civ3_earth",
+        "assetPattern": "\\.zip$",
+        "sizeMB": 80,
+        "license": "Community / External hub"
+      },
+      "set": {
+        "developerName": "dftec and contributors",
+        "developerSlug": "dftec",
+        "tagline": "An Earth campaign deserves rules built with the map in mind.",
+        "description": "Civ2Civ3 Earth is a Freeciv ruleset fork with balance changes, matching square and hex tilesets, and Earth-scenario support.",
+        "longDescription": "Playing on Earth changes the question from where to found a city to what you can do with a very familiar bit of coastline. Civ2Civ3 Earth is designed around that kind of scenario, extending the bundled civ2civ3 rules rather than simply replacing the map image.\n\nThe package pairs its rules with matching artwork, including square and hex tilesets. Use the release that matches your Freeciv branch; the project publishes separate modpack descriptors for different engine versions. Its Rhye-derived Earth scenario has a separate download and separate rights, so the ruleset’s licence should not be copied onto that map. Start a new game with the intended ruleset and load the matching tileset when prompted.",
+        "whatItChanges": "Adds Earth-oriented rules and balance changes plus compatible artwork; the optional Earth scenario is a separate download.",
+        "compatibility": "Use the project release and modpack descriptor for your exact Freeciv branch.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose the matching version link from the README and install it through Freeciv’s modpack installer.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select civ2civ3_earth for a new game and the matching amplio_earth or ampliohex_earth tileset.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download the optional Earth scenario separately if wanted; respect its distinct permissions.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is the Earth map included under the same licence?",
+            "a": "No. The project identifies the Rhye-derived scenario as a separate download that cannot use an open licence."
+          }
+        ],
+        "downloadKind": "external",
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "license": "Ruleset and assets have their own licences; Rhye-derived scenario has separate restrictions"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cslol-manager",
+      "expected": {
+        "developerName": "Riot Games",
+        "developerSlug": "riot",
+        "tagline": "Open-source custom skin installer and client-side modding framework.",
+        "description": "CSLoL-Manager is the definitive open-source custom skin manager for League of Legends. It provides a clean graphical interface to install, manage, and toggle client-side custom champion models, custom sound effects, and UI theme overlays without modifying base game archives.",
+        "longDescription": "CSLoL Custom Skin & Sound Manager is a community add-on for League of Legends. Manages client-side cosmetic skins and custom audio mods safely in accordance with Riot's cosmetic mod guidelines. Launch CSLoL-Manager before queueing and click Run to mount active skin packages. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Enables non-destructive loading of client-side `.fantome` and `.wad` custom skin packages.",
+        "compatibility": "League of Legends PC Client",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install League of Legends first if you have not already â€” CSLoL Custom Skin & Sound Manager is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open League of Legends, find CSLoL Custom Skin & Sound Manager in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/League-Custom-Skin/CS-LoL-Manager/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"cslol\" folder inside your League of Legends installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start League of Legends and enable CSLoL Custom Skin & Sound Manager from the in-game mods or add-ons menu. The download is roughly 45 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is CSLoL Custom Skin & Sound Manager free?",
+            "a": "Yes. CSLoL Custom Skin & Sound Manager is released under GPL-3.0 and costs nothing. Neither it nor League of Legends has any paid content."
+          },
+          {
+            "q": "What do I need to run CSLoL Custom Skin & Sound Manager?",
+            "a": "League of Legends, which is itself free. CSLoL Custom Skin & Sound Manager is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install CSLoL Custom Skin & Sound Manager?",
+            "a": "The PlayBound Launcher installs it in one click from League of Legends's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is CSLoL Custom Skin & Sound Manager?",
+            "a": "Roughly 45 MB, on top of the base League of Legends installation."
+          },
+          {
+            "q": "Is CSLoL Custom Skin & Sound Manager open source?",
+            "a": "Yes. The source is published at github.com/League-Custom-Skin/CS-LoL-Manager under GPL-3.0."
+          }
+        ],
+        "website": "https://github.com/League-Custom-Skin/CS-LoL-Manager",
+        "downloadKind": "github-zip",
+        "githubRepo": "League-Custom-Skin/CS-LoL-Manager",
+        "sizeMB": 45,
+        "platforms": [],
+        "license": "GPL-3.0",
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "developerName": "League Toolkit Organization and contributors",
+        "developerSlug": "league-toolkit",
+        "tagline": "Keep custom skins organised—and know which manager you are installing.",
+        "description": "CSLoL Manager handles League of Legends custom content in Fantome format, with profiles and creation tools. The project is now in maintenance mode while development moves to LTK Manager.",
+        "longDescription": "A folder full of custom skins gets confusing surprisingly quickly. CSLoL gives that collection profiles, metadata and a proper manager, with tools for creating packages as well as installing them. It supports the Fantome format and can work with the WAD files used by the game’s assets.\n\nThere is an important catch before you download: its maintainers now describe CSLoL as being in maintenance/deprecation mode and point new development toward LTK Manager. Those are related projects, not two names for the same release.\n\nUse the packaged Windows application, not the source archive. This is an unofficial tool, not Riot approval or an account-safety guarantee; check the current project guidance and game rules before using custom content.",
+        "whatItChanges": "Manages custom-content packages and profiles and provides packaging/editing tools; does not grant ownership of paid skins.",
+        "compatibility": "Windows 10/11 64-bit with League of Legends. CSLoL is in maintenance mode; check current patch compatibility.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Read the current maintenance notice and decide whether you need this legacy manager or its separately maintained successor.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download the packaged application from the project’s releases, then point it to the League game executable.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Import only content you have permission to use and follow the manager’s current compatibility instructions.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is LTK Manager the same download?",
+            "a": "No. It is the successor named by the maintainers. This catalog record remains CSLoL Manager."
+          }
+        ],
+        "website": "https://github.com/LeagueToolkit/cslol-manager",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "platforms": [
+          "Windows"
+        ],
+        "license": "GPL-3.0 core; included injection DLL has additional terms",
+        "coverImage": "https://raw.githubusercontent.com/LeagueToolkit/cslol-manager/master/docs/manager-0.png",
+        "screenshots": [
+          "https://raw.githubusercontent.com/LeagueToolkit/cslol-manager/master/docs/manager-0.png"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "genshin-gimi-framework",
+      "expected": {
+        "developerName": "SilentNightSound",
+        "tagline": "Open-source 3DMigoto modding framework for custom character skins and shaders.",
+        "description": "The standard open-source client-side shader and 3D model injector for Genshin Impact. Loads custom character textures, interface skins, and custom lighting models into memory without altering original game files.",
+        "longDescription": "3DMigoto GIMI (Model Importer) is a community add-on for Genshin Impact. Essential mod loader for community character models, texture packs, and UI modifications. Extract to a dedicated directory and run 3DMigoto Loader.exe before starting the game client. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Enables in-memory 3DMigoto shader injection, hot-reloading (F10), and custom mesh replacement.",
+        "compatibility": "Windows 10 / 11 64-bit",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Genshin Impact first if you have not already â€” 3DMigoto GIMI (Model Importer) is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Genshin Impact, find 3DMigoto GIMI (Model Importer) in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/SilentNightSound/GI-Model-Importer/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tools/gimi\" folder inside your Genshin Impact installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Genshin Impact and enable 3DMigoto GIMI (Model Importer) from the in-game mods or add-ons menu. The download is roughly 35 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is 3DMigoto GIMI (Model Importer) free?",
+            "a": "Yes. 3DMigoto GIMI (Model Importer) is released under Open Source / MIT and costs nothing. Neither it nor Genshin Impact has any paid content."
+          },
+          {
+            "q": "What do I need to run 3DMigoto GIMI (Model Importer)?",
+            "a": "Genshin Impact, which is itself free. 3DMigoto GIMI (Model Importer) is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install 3DMigoto GIMI (Model Importer)?",
+            "a": "The PlayBound Launcher installs it in one click from Genshin Impact's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is 3DMigoto GIMI (Model Importer)?",
+            "a": "Roughly 35 MB, on top of the base Genshin Impact installation."
+          },
+          {
+            "q": "Is 3DMigoto GIMI (Model Importer) open source?",
+            "a": "Yes. The source is published at github.com/SilentNightSound/GI-Model-Importer under Open Source / MIT."
+          }
+        ],
+        "downloadKind": "github-zip",
+        "githubRepo": "SilentNightSound/GI-Model-Importer",
+        "sizeMB": 35,
+        "platforms": []
+      },
+      "set": {
+        "developerName": "SilentNightSound and contributors; built on 3DMigoto",
+        "tagline": "A model-modding toolkit, with a very real compatibility and account caveat.",
+        "description": "GIMI provides model-importing tools and documentation for Genshin Impact. Its standalone loader is deprecated, and the author warns against using it on official servers.",
+        "longDescription": "GIMI is for people who want to change or create visual assets, not a ready-made character bundle. It combines a model-importing workflow with 3DMigoto-based rendering overrides, and separates a player-oriented package from development tools. Artists also need the relevant Blender workflow; installing a loader does not create a model for you.\n\nThe project’s current notice matters more than an old installation video: standalone GIMI is deprecated, its guides are described as outdated, and the author points users toward XXMI Loader. That is a separate project, not something PlayBound should silently swap into this record.\n\nThe author also specifically warns of account-ban risk on official Genshin servers. We cannot describe this as an approved or universally safe cosmetic upgrade.",
+        "whatItChanges": "Provides a legacy model-importing and rendering-override workflow; individual cosmetic mods are separate.",
+        "compatibility": "Legacy Windows toolkit. Standalone GIMI is deprecated; official-server use carries the account risk stated by its author.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Read the deprecation and official-server warning on the project page before downloading.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "For development or historical use, follow the release-specific documentation and distinguish the player loader from the Blender tools.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this include replacement character models?",
+            "a": "No. It is tooling; model assets and their permissions are separate."
+          },
+          {
+            "q": "Is this endorsed by the game developer?",
+            "a": "No endorsement or account-safety guarantee is established. The toolkit author warns against official-server use."
+          }
+        ],
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "platforms": [
+          "Windows"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "hearthstone-firestone",
+      "expected": {
+        "developerName": "Firestone / Zero to Heroes",
+        "developerSlug": "zero-to-heroes",
+        "tagline": "Overlay tracker (policy check).",
+        "description": "Overlay tracker (policy check).",
+        "longDescription": "Firestone is a community add-on for Hearthstone. Overlay tracker (policy check). Use the PlayBound launcher to drop the archive into the correct Hearthstone content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Overlay tracker (policy check).",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Hearthstone first if you have not already â€” Firestone is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Hearthstone, find Firestone in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/Zero-to-Heroes/firestone/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"external\" folder inside your Hearthstone installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Hearthstone and enable Firestone from the in-game mods or add-ons menu. The download is roughly 40 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Firestone free?",
+            "a": "Yes. Firestone is released under Community / External hub and costs nothing. Neither it nor Hearthstone has any paid content."
+          },
+          {
+            "q": "What do I need to run Firestone?",
+            "a": "Hearthstone, which is itself free. Firestone is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Firestone?",
+            "a": "The PlayBound Launcher installs it in one click from Hearthstone's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is Firestone?",
+            "a": "Roughly 40 MB, on top of the base Hearthstone installation."
+          },
+          {
+            "q": "Is Firestone open source?",
+            "a": "Yes. The source is published at github.com/Zero-to-Heroes/firestone under Community / External hub."
+          }
+        ],
+        "website": "https://github.com/Zero-to-Heroes/firestone",
+        "downloadKind": "github-zip",
+        "githubRepo": "Zero-to-Heroes/firestone",
+        "assetPattern": "\\.zip$",
+        "sizeMB": 40,
+        "platforms": []
+      },
+      "set": {
+        "developerName": "Sébastien Tromp and contributors",
+        "developerSlug": "sebastien-tromp",
+        "tagline": "Spend less time remembering what was played and more time deciding what comes next.",
+        "description": "Firestone is an Overwolf companion for Hearthstone with deck tracking, mode-specific overlays, match information and personal statistics.",
+        "longDescription": "The useful question after a loss is usually more specific than whether the deck is bad. Firestone helps you look at what happened: it combines live tracking with match records and statistics, giving you something better than a hazy recollection of the card you probably should have kept.\n\nIt has tools for several Hearthstone modes rather than one universal overlay. Constructed tracking and Battlegrounds information serve different decisions, so choose the panels that actually help you instead of filling every corner of the screen.\n\nThis is a companion application installed through Overwolf, not a mod copied into Hearthstone’s directory. Some features are premium-only. Check the current feature list before treating every screenshot as part of the free offering.",
+        "whatItChanges": "Adds external tracking, overlays and post-match statistics without replacing Hearthstone game files.",
+        "compatibility": "Windows Hearthstone with Overwolf. Features and premium access vary by mode.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Firestone from its official Overwolf listing.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch Hearthstone with the companion running, then enable the overlays for the modes you play.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Check the project’s feature and premium-feature pages when comparing available tools.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Do I put the GitHub files in Hearthstone’s folder?",
+            "a": "No. The repository is development source; players install the Overwolf application."
+          }
+        ],
+        "website": "https://www.overwolf.com/app/sebastien_tromp-firestone",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "platforms": [
+          "Windows"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "osrs-117hd",
+      "expected": {
+        "developerName": "Jagex",
+        "developerSlug": "jagex",
+        "tagline": "Open-source RuneLite visual overhaul with dynamic lighting, shadows, and water reflections.",
+        "description": "The landmark visual modernization plugin for RuneLite. Adds GPU-accelerated real-time lighting passes, dynamic atmospheric shadows, seasonal environmental effects, procedural water reflections, and customizable color grading profiles while retaining classic OSRS aesthetics.",
+        "longDescription": "117 HD Plugin is a community add-on for Old School RuneScape. Visual engine overhaul rendering dynamic atmospheric lighting and reflections inside RuneLite. In RuneLite, open the Plugin Hub (wrench icon -> Plugin Hub) and install 117 HD with one click. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Dynamic lighting, shadow mapping, atmospheric fog, procedural water, and seasonal color presets.",
+        "compatibility": "Old School RuneScape PC",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Old School RuneScape first if you have not already â€” 117 HD Plugin is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Old School RuneScape, find 117 HD Plugin in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "117 HD Plugin is distributed through https://github.com/117_hd/117hd. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Old School RuneScape and enable 117 HD Plugin from the in-game mods or add-ons menu. The download is roughly 30 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is 117 HD Plugin free?",
+            "a": "Yes. 117 HD Plugin is released under Open Source / Community and costs nothing. Neither it nor Old School RuneScape has any paid content."
+          },
+          {
+            "q": "What do I need to run 117 HD Plugin?",
+            "a": "Old School RuneScape, which is itself free. 117 HD Plugin is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install 117 HD Plugin?",
+            "a": "The PlayBound Launcher installs it in one click from Old School RuneScape's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is 117 HD Plugin?",
+            "a": "Roughly 30 MB, on top of the base Old School RuneScape installation."
+          }
+        ],
+        "website": "https://github.com/117_hd/117hd",
+        "sizeMB": 30
+      },
+      "set": {
+        "developerName": "117 and the 117 HD contributors",
+        "developerSlug": "117-hd",
+        "tagline": "Keep the old shapes. Give the world a different kind of light.",
+        "description": "117 HD is a GPU renderer for RuneLite with graphical enhancements for Old School RuneScape, installed through RuneLite’s Plugin Hub.",
+        "longDescription": "There is a fine line between freshening up an old game and sanding away the bits people came back for. 117 HD approaches Old School RuneScape through the renderer: the familiar world remains, while the plugin changes how it is presented. It is an option for players who want a more elaborate visual treatment without moving to a different game.\n\nInstallation happens in RuneLite’s Plugin Hub. You are not replacing the official client’s files or dropping a GitHub source ZIP into an OSRS mods folder. Start with the plugin’s settings at a level your GPU handles comfortably and adjust from there; a visual upgrade is not automatically a performance upgrade. Credit belongs to original creator 117 and the contributors maintaining the project.",
+        "whatItChanges": "Replaces RuneLite’s rendering path with 117 HD’s graphical enhancements; gameplay content remains OSRS.",
+        "compatibility": "Requires RuneLite and a compatible GPU/driver. Not an installable plugin for the official mobile client.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install RuneLite from runelite.net and open its settings.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open Plugin Hub, search for 117 HD and install the matching plugin.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Configure its graphics options for your hardware through RuneLite.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I install this in the official mobile client?",
+            "a": "No. This project is a RuneLite plugin, installed through that client’s Plugin Hub."
+          }
+        ],
+        "website": "https://github.com/117HD/RLHD",
+        "sizeMB": 0
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "starcraft-bw-api",
+      "expected": {
+        "developerName": "Brood War API Team",
+        "tagline": "AI research API (advanced).",
+        "description": "AI research API (advanced).",
+        "longDescription": "BWAPI is a community add-on for StarCraft. AI research API (advanced). Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "AI research API (advanced).",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install StarCraft first if you have not already â€” BWAPI is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open StarCraft, find BWAPI in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/bwapi/bwapi/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"maps\" folder inside your StarCraft installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start StarCraft and enable BWAPI from the in-game mods or add-ons menu. The download is roughly 40 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is BWAPI free?",
+            "a": "Yes. BWAPI is released under Community / External hub and costs nothing. Neither it nor StarCraft has any paid content."
+          },
+          {
+            "q": "What do I need to run BWAPI?",
+            "a": "StarCraft, which is itself free. BWAPI is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install BWAPI?",
+            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is BWAPI?",
+            "a": "Roughly 40 MB, on top of the base StarCraft installation."
+          },
+          {
+            "q": "Is BWAPI open source?",
+            "a": "Yes. The source is published at github.com/bwapi/bwapi under Community / External hub."
+          }
+        ],
+        "downloadKind": "github-zip",
+        "githubRepo": "bwapi/bwapi",
+        "assetPattern": "\\.zip$",
+        "sizeMB": 40,
+        "platforms": []
+      },
+      "set": {
+        "developerName": "BWAPI contributors",
+        "tagline": "Build an opponent that has to live with the fog of war too.",
+        "description": "BWAPI is a programming framework for StarCraft: Brood War AI agents and replay analysis. It targets the classic 1.16.1 game setup, not a generic current-client mod folder.",
+        "longDescription": "If you have ever watched your own replay and thought a computer should be able to make fewer mistakes, BWAPI lets you test that theory. It exposes Brood War to code so researchers and hobbyists can write agents, study unit behaviour and analyse replays frame by frame.\n\nIts default information limits are an important distinction: an AI does not automatically get to see through the fog of war. That makes scouting and uncertainty part of the problem, rather than giving every experimental bot a magical map.\n\nThis is developer tooling, not a ready-made opponent installed by copying a ZIP. The documented setup uses Brood War 1.16.1 and a compatible launch/injection workflow. Choose a bot or build one separately, and keep the required classic environment distinct from your normal current client.",
+        "whatItChanges": "Provides a C++ interface for AI control, game-state access and replay research.",
+        "compatibility": "Classic StarCraft: Brood War 1.16.1 with the BWAPI release’s documented environment; not a universal Remastered plugin.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Read the release’s setup guide and arrange the required Brood War version.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the BWAPI release and the bot or example module you intend to use.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the documented local-game workflow; ordinary online play is not the purpose of this AI framework.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does BWAPI come with a complete competitive bot?",
+            "a": "It is a framework with examples. Individual AI agents are separate projects."
+          }
+        ],
+        "downloadKind": "external",
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "platforms": [
+          "Windows"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "starcraft-shieldbattery",
+      "expected": {
+        "developerName": "ShieldBattery Team",
+        "developerSlug": "shieldbattery-team",
+        "tagline": "Modern competitive platform with rollback netcode and 60fps interpolation.",
+        "description": "ShieldBattery is the state-of-the-art open-source community client for StarCraft: Brood War, featuring modern rollback netcode, integrated ladder, and automated matchmaking.",
+        "longDescription": "ShieldBattery Client is a community add-on for StarCraft. Upgrades classic StarCraft into a modern competitive esports title. Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "60fps frame interpolation, rollback netcode, integrated ladder ranking, web profiles, cloud replays.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install StarCraft: Remastered from Battle.net first. ShieldBattery runs the real StarCraft client; it does not replace it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download the ShieldBattery installer from shieldbattery.net/download and run it. PlayBound opens that page for you when you press Install.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Sign in to ShieldBattery and point it at your StarCraft folder if it does not find it on its own. Matchmaking, lobbies and replays all run through its client.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is ShieldBattery Client free?",
+            "a": "Yes. ShieldBattery Client is released under MIT and costs nothing. Neither it nor StarCraft has any paid content."
+          },
+          {
+            "q": "What do I need to run ShieldBattery Client?",
+            "a": "StarCraft, which is itself free. ShieldBattery Client is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install ShieldBattery Client?",
+            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is ShieldBattery Client?",
+            "a": "Roughly 110 MB, on top of the base StarCraft installation."
+          },
+          {
+            "q": "Is ShieldBattery Client open source?",
+            "a": "Yes. The source is published at github.com/ShieldBattery/ShieldBattery under MIT."
+          }
+        ],
+        "githubRepo": "ShieldBattery/ShieldBattery",
+        "assetPattern": "\\.zip$",
+        "sizeMB": 110,
+        "platforms": [],
+        "license": "MIT"
+      },
+      "set": {
+        "developerName": "ShieldBattery contributors",
+        "developerSlug": "shieldbattery",
+        "tagline": "A community front door to Brood War, with the actual game still underneath.",
+        "description": "ShieldBattery provides a community-run server and launcher client for StarCraft: Remastered. It uses the real game client rather than recreating StarCraft inside a mod.",
+        "longDescription": "The point of ShieldBattery is getting people into StarCraft through a community-built service. Its own launcher talks to its own server infrastructure, then uses the actual game client for the match. That distinction matters: downloading ShieldBattery does not supply Blizzard’s game assets or turn another engine into Brood War.\n\nUse the player download from the project website. The GitHub repository also contains the web service, application and development setup, which is not a folder of game modifications to extract into StarCraft.\n\nIt makes sense if you want this community’s way of arranging games. Get the required game installation working first, then let the client handle its own account and setup flow. We are keeping the launcher project’s credits separate from Blizzard’s original game.",
+        "whatItChanges": "Adds a separate community service and launcher around the existing StarCraft game client.",
+        "compatibility": "Requires the StarCraft client supported by ShieldBattery’s current player setup. Windows client; check the project download page.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install the required StarCraft client and confirm it runs.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download ShieldBattery’s player application from its website, not the GitHub source archive.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow its account and game-location setup before joining its community matches.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this replace StarCraft’s engine?",
+            "a": "No. ShieldBattery’s project describes a custom service and launcher that uses the real game client."
+          }
+        ],
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "platforms": [
+          "Windows"
+        ],
+        "license": "MIT code; assets and third-party components have separate notices"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "starcraft-gundam-century",
+      "expected": {
+        "developerName": "Blizzard Entertainment",
+        "developerSlug": "blizzard",
+        "tagline": "The legendary total conversion bringing Mobile Suit Gundam to StarCraft.",
+        "description": "One of the most famous total conversions in StarCraft history, completely replacing all three races with Mobile Suit mecha, Zeon armadas, and Federation forces.",
+        "longDescription": "Gundam Century is a community add-on for StarCraft. Replaces StarCraft armies with anime-inspired giant mecha combat. Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Complete unit model and sprite overhaul, custom laser and beam saber audio, custom Gundam tech trees.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install StarCraft first if you have not already â€” Gundam Century is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open StarCraft, find Gundam Century in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Gundam Century is distributed through https://www.moddb.com/mods/gundam-century. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start StarCraft and enable Gundam Century from the in-game mods or add-ons menu. The download is roughly 90 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Gundam Century free?",
+            "a": "Yes. Gundam Century is released under Freeware / Fan Project and costs nothing. Neither it nor StarCraft has any paid content."
+          },
+          {
+            "q": "What do I need to run Gundam Century?",
+            "a": "StarCraft, which is itself free. Gundam Century is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Gundam Century?",
+            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is Gundam Century?",
+            "a": "Roughly 90 MB, on top of the base StarCraft installation."
+          }
+        ],
+        "sizeMB": 90,
+        "platforms": []
+      },
+      "set": {
+        "developerName": "Kuren and the Gundam Century team",
+        "developerSlug": "gundam-century",
+        "tagline": "Replace the familiar war machines with mobile suits, then relearn the matchup.",
+        "description": "Gundam Century is a classic StarCraft total conversion that changes graphics, sounds, unit statistics and gameplay around Gundam’s mobile-suit warfare.",
+        "longDescription": "StarCraft has plenty of giant war machines already. Gundam Century takes that familiarity and swaps the war itself, using mobile suits and a different audiovisual identity rather than just giving a Marine a new portrait. The project describes changes to graphics, sound, statistics and gameplay, so this belongs in total-conversion territory.\n\nIt is also a piece of classic modding history, with old packages that need their own compatibility instructions. The download archive distinguishes a 1.06b mod release from a package labelled for StarCraft 1.15. Those version numbers are not interchangeable, and neither proves compatibility with today’s Battle.net installation.\n\nUse a separate supported game setup and read the chosen package’s instructions. The ModDB project credits Kuren; the uploader of an archived file should not automatically be treated as its original creator.",
+        "whatItChanges": "Replaces substantial StarCraft presentation and unit behaviour with a Gundam-themed conversion.",
+        "compatibility": "Legacy StarCraft/Brood War modification. Use the exact game version required by the selected archive; current-client compatibility is not established.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose the appropriate release from the project’s file list and read its included instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Keep a backup and a separate compatible game installation before applying the conversion.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use matching mod and game versions for multiplayer.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Will it work in the newest Remastered client?",
+            "a": "The available legacy packages do not establish that. Follow their specific version requirements."
+          }
+        ],
+        "sizeMB": 0,
+        "platforms": [
+          "Windows"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "starcraft-mass-recall",
+      "expected": {
+        "developerName": "Mass Recall Team",
+        "developerSlug": "mass-recall-team",
+        "tagline": "The complete StarCraft and Brood War campaigns in modern high definition.",
+        "description": "Mass Recall is an epic fan project recreating all 6 original StarCraft and Brood War campaigns with high-definition assets, voiceovers, and modern camera controls.",
+        "longDescription": "StarCraft: Mass Recall is a community add-on for StarCraft. Relive the legendary StarCraft storyline with modernized graphics and UI. Use the PlayBound launcher to drop the archive into the correct StarCraft content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "68 original campaign missions, cinematic cutscenes, updated unit abilities, difficulty settings.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install StarCraft first if you have not already â€” StarCraft: Mass Recall is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open StarCraft, find StarCraft: Mass Recall in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "StarCraft: Mass Recall is distributed through https://www.moddb.com/mods/starcraft-mass-recall. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start StarCraft and enable StarCraft: Mass Recall from the in-game mods or add-ons menu. The download is roughly 1.4 GB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is StarCraft: Mass Recall free?",
+            "a": "Yes. StarCraft: Mass Recall is released under Freeware / Community and costs nothing. Neither it nor StarCraft has any paid content."
+          },
+          {
+            "q": "What do I need to run StarCraft: Mass Recall?",
+            "a": "StarCraft, which is itself free. StarCraft: Mass Recall is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install StarCraft: Mass Recall?",
+            "a": "The PlayBound Launcher installs it in one click from StarCraft's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is StarCraft: Mass Recall?",
+            "a": "Roughly 1.4 GB, on top of the base StarCraft installation."
+          }
+        ],
+        "website": "https://www.moddb.com/mods/starcraft-mass-recall",
+        "sizeMB": 1400,
+        "sourceReviewStatus": null,
+        "sourceReviewNote": null,
+        "autoUpdatePinned": true
+      },
+      "set": {
+        "developerName": "StarCraft: Mass Recall team, including Jones, Telenil, Jimm and contributors",
+        "developerSlug": "starcraft-mass-recall",
+        "tagline": "The old campaigns, rebuilt inside StarCraft II—not patched into StarCraft I.",
+        "description": "Mass Recall recreates StarCraft and Brood War’s campaigns and classic gameplay in the StarCraft II engine, with additional historical missions.",
+        "longDescription": "The appeal is getting those campaigns back with a different engine doing the work. Mass Recall rebuilds the original StarCraft and Brood War campaign experience inside StarCraft II, rather than merely sharpening the old sprites. Its mission collection also includes material beyond the standard campaign sequence.\n\nThe installation has several moving pieces: campaign maps, shared mods, assets and localisation need to sit in the directories specified by the project. A localisation update appearing at the top of a file list is not necessarily the complete game package.\n\nOur catalog associated this with StarCraft I, which is the story it recreates but not the game it runs in. Installation is paused here until that dependency is represented correctly. The team’s instructions remain the source for a manual StarCraft II setup.",
+        "whatItChanges": "Recreates classic campaigns as StarCraft II maps with their required shared assets and mods.",
+        "compatibility": "Requires StarCraft II. It does not install into StarCraft I or Brood War.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the project’s full installation guide for StarCraft II and choose a complete, matching set of campaign and shared-mod files.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Keep maps, shared mods and localisation in the separate directories the guide specifies; do not install them into StarCraft I.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Which base game does it actually require?",
+            "a": "StarCraft II. The story and missions come from the original games, but the engine dependency is different."
+          }
+        ],
+        "website": "https://www.curseforge.com/sc2/maps/starcraft-mass-recall",
+        "sizeMB": 0,
+        "sourceReviewStatus": "unverified",
+        "sourceReviewNote": "This project requires StarCraft II, while this catalog record is attached to StarCraft I. Installation is paused until the correct base-game dependency is available.",
+        "autoUpdatePinned": false
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "homm3-hd-mod",
+      "expected": {
+        "developerName": "New World Computing",
+        "developerSlug": "new-world-computing",
+        "tagline": "Essential high-resolution rendering, 60 FPS animation smoothing, and streamlined UI.",
+        "description": "The definitive engine and UI enhancement for Heroes of Might and Magic III. Adds native support for high-definition widescreen display resolutions up to 4K, 32-bit True Color rendering, 60 FPS animation interpolation, quick army-splitting hotkeys, and tournament template management.",
+        "longDescription": "HoMM3 HD Mod is a community add-on for Heroes of Might and Magic III: Complete. Must-have engine modernization bringing high resolutions, 60 FPS fluidity, and clean inventory management. Run HD_Launcher.exe located in your Heroes III install directory to choose resolution and launch. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds arbitrary resolution support, smooth animation interpolation, and fast army management hotkeys.",
+        "compatibility": "Heroes of Might and Magic III: Complete PC",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Heroes of Might and Magic III: Complete first if you have not already â€” HoMM3 HD Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Heroes of Might and Magic III: Complete, find HoMM3 HD Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://sites.google.com/site/heroes3hd/files/HoMM3_HD_Latest.exe.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into your Heroes of Might and Magic III: Complete installation directory, replacing files if prompted.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Heroes of Might and Magic III: Complete and enable HoMM3 HD Mod from the in-game mods or add-ons menu. The download is roughly 25 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is HoMM3 HD Mod free?",
+            "a": "Yes. HoMM3 HD Mod is released under Open Source / Community and costs nothing. Neither it nor Heroes of Might and Magic III: Complete has any paid content."
+          },
+          {
+            "q": "What do I need to run HoMM3 HD Mod?",
+            "a": "Heroes of Might and Magic III: Complete, which is itself free. HoMM3 HD Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install HoMM3 HD Mod?",
+            "a": "The PlayBound Launcher installs it in one click from Heroes of Might and Magic III: Complete's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is HoMM3 HD Mod?",
+            "a": "Roughly 25 MB, on top of the base Heroes of Might and Magic III: Complete installation."
+          }
+        ],
+        "website": "https://sites.google.com/site/heroes3hd/",
+        "downloadKind": "direct-zip",
+        "directUrl": "https://sites.google.com/site/heroes3hd/files/HoMM3_HD_Latest.exe",
+        "sizeMB": 25,
+        "platforms": []
+      },
+      "set": {
+        "developerName": "Alexander Barinov (baratorch)",
+        "developerSlug": "baratorch",
+        "tagline": "More room for the kingdom, fewer clicks between the decisions.",
+        "description": "HoMM3 HD improves the classic Heroes III interface, resolution handling and usability while preserving its visual style. It is separate from Ubisoft’s commercial HD Edition.",
+        "longDescription": "Heroes III can eat an evening without help. HD Mod makes that evening more comfortable: the adventure map has more room, the interface is less cramped, and everyday management gets useful shortcuts. Its purpose is to keep the classic game comfortable on modern displays, not replace its art with an unrelated remake.\n\nThe project also separates the basic HD improvements from HD+, which adds fixes and features relevant to online play. Check that distinction when arranging a game with friends. Its compatibility list explicitly includes Complete, The Shadow of Death and Horn of the Abyss; other variants have limitations.\n\nFor a fresh purchase, the original Complete release on GOG is the relevant starting point. The store product called Heroes III HD Edition is a different thing, despite the confusingly similar name.",
+        "whatItChanges": "Adds higher-resolution presentation, interface conveniences and optional HD+ functionality for compatible classic Heroes III versions.",
+        "compatibility": "Classic Heroes III Complete/Shadow of Death or supported HotA setup. Do not confuse this with the commercial HD Edition.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use a supported classic installation, such as Heroes III Complete from GOG.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download the HD Mod installer from the author’s site and select that game directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose the appropriate executable and HD+ settings in its launcher; match the setup with multiplayer partners.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this the Steam HD Edition?",
+            "a": "No. This fan-made tool targets supported classic Heroes III installations."
+          }
+        ],
+        "website": "https://sites.google.com/site/heroes3hd/eng",
+        "downloadKind": "external",
+        "directUrl": null,
+        "sizeMB": 0,
+        "platforms": [
+          "Windows"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-tamriel-rebuilt",
+      "expected": {
+        "developerName": "Bethesda Softworks",
+        "developerSlug": "bethesda",
+        "tagline": "The monumental community project seamlessly reconstructing the entire Morrowind mainland.",
+        "description": "Two decades in development, Tamriel Rebuilt is one of the most ambitious modding endeavors in gaming history. It seamlessly expands Morrowind beyond Vvardenfell to reconstruct the entire provincial mainland with thousands of hand-crafted quests, lore-accurate factions, bustling metropolises like Necrom and Old Ebonheart, and perilous subterranean ruins.",
+        "longDescription": "Tamriel Rebuilt is a community add-on for The Elder Scrolls III: Morrowind. Massive community mega-expansion adding the entire continental mainland of Morrowind. Extract data archives into your Morrowind/Data Files or add the data directory to openmw.cfg. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds mainland Telvanni peninsula, sacred Necrom city, Old Ebonheart capital, and hundreds of mainland quests.",
+        "compatibility": "The Elder Scrolls III: Morrowind PC",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already â€” Tamriel Rebuilt is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls III: Morrowind, find Tamriel Rebuilt in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Tamriel Rebuilt is distributed through https://www.nexusmods.com/morrowind/mods/42145. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls III: Morrowind and enable Tamriel Rebuilt from the in-game mods or add-ons menu. The download is roughly 650 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Tamriel Rebuilt free?",
+            "a": "Yes. Tamriel Rebuilt is released under Open Source / Community and costs nothing. Neither it nor The Elder Scrolls III: Morrowind has any paid content."
+          },
+          {
+            "q": "What do I need to run Tamriel Rebuilt?",
+            "a": "The Elder Scrolls III: Morrowind, which is itself free. Tamriel Rebuilt is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Tamriel Rebuilt?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is Tamriel Rebuilt?",
+            "a": "Roughly 650 MB, on top of the base The Elder Scrolls III: Morrowind installation."
+          }
+        ],
+        "website": "https://www.nexusmods.com/morrowind/mods/42145",
+        "directUrl": "https://www.tamriel-rebuilt.org/releases/mainland",
+        "sizeMB": 650
+      },
+      "set": {
+        "developerName": "Tamriel Rebuilt team",
+        "developerSlug": "tamriel-rebuilt",
+        "tagline": "Vvardenfell was never the whole province.",
+        "description": "Tamriel Rebuilt expands Morrowind onto its mainland, with new places, stories and communities built by a long-running volunteer team.",
+        "longDescription": "You know that mainland across the water? Tamriel Rebuilt makes it somewhere to go. Its appeal is not just more land to cross, but more Morrowind to get caught up in: towns, local concerns and reasons to take a detour instead of racing back to the main quest. It is a continuing community project, so distinguish released, playable content from plans for the whole province.\n\nThe dependency that catches people is Tamriel_Data. Manual installations need the compatible resource package as well as the main release; those assets are not optional decoration. The project also distinguishes the original-engine setup, which requires Morrowind Code Patch, from OpenMW.\n\nThere is now a GOG-packaged route documented by the team that bundles Tamriel_Data. Follow the instructions for the route you choose instead of mixing files from different setups.",
+        "whatItChanges": "Adds released mainland regions and their quests, settlements and characters to Morrowind.",
+        "compatibility": "Morrowind with its required expansions, matching Tamriel_Data, and either the supported OpenMW setup or original engine with Morrowind Code Patch. Follow current release requirements.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose the team’s documented manual installation or GOG package route.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "For a manual setup, install the main release and the required Tamriel_Data version, then follow the engine-specific data and plugin instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Keep saves and load order backed up when updating; consult release notes for existing characters.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are objects missing or showing error markers?",
+            "a": "Check the required Tamriel_Data version and its engine-specific installation. The main release alone is not a complete manual setup."
+          }
+        ],
+        "website": "https://www.tamriel-rebuilt.org/downloads/main-release",
+        "directUrl": null,
+        "sizeMB": 0
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tes-arena-opentesarena",
+      "expected": {
+        "developerName": "OpenTESArena Team",
+        "developerSlug": "opentesarena-team",
+        "tagline": "Modern open-source C++ engine reimplementation for TES: Arena.",
+        "description": "OpenTESArena is an ongoing open-source engine rewrite that executes original Arena game files with modern hardware-accelerated 3D rendering and smooth controls.",
+        "longDescription": "OpenTESArena Engine is a community add-on for The Elder Scrolls: Arena. Modern engine for The Elder Scrolls: Arena featuring hardware rendering and cross-platform support. Requires original Arena 1.06 game data files in the data directory. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Native 60+ FPS rendering, free look mouse controls, multi-threaded audio, widescreen support.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls: Arena first if you have not already â€” OpenTESArena Engine is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls: Arena, find OpenTESArena Engine in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/aep93/OpenTESArena/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"OpenTESArena\" folder inside your The Elder Scrolls: Arena installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls: Arena and enable OpenTESArena Engine from the in-game mods or add-ons menu. The download is roughly 25 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is OpenTESArena Engine free?",
+            "a": "Yes. OpenTESArena Engine is released under MIT and costs nothing. Neither it nor The Elder Scrolls: Arena has any paid content."
+          },
+          {
+            "q": "What do I need to run OpenTESArena Engine?",
+            "a": "The Elder Scrolls: Arena, which is itself free. OpenTESArena Engine is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install OpenTESArena Engine?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls: Arena's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is OpenTESArena Engine?",
+            "a": "Roughly 25 MB, on top of the base The Elder Scrolls: Arena installation."
+          },
+          {
+            "q": "Is OpenTESArena Engine open source?",
+            "a": "Yes. The source is published at github.com/aep93/OpenTESArena under MIT."
+          }
+        ],
+        "website": "https://github.com/aep93/OpenTESArena",
+        "downloadKind": "github-zip",
+        "githubRepo": "aep93/OpenTESArena",
+        "assetPattern": "\\.zip$",
+        "sizeMB": 25,
+        "license": "MIT",
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "developerName": "afritz1 and OpenTESArena contributors",
+        "developerSlug": "afritz1",
+        "tagline": "A fascinating Arena rebuild, with an important unfinished-game warning.",
+        "description": "OpenTESArena rebuilds The Elder Scrolls: Arena’s engine from scratch with modern controls. It remains incomplete and is not yet a replacement for a full campaign playthrough.",
+        "longDescription": "Arena is a fascinating place to revisit, and OpenTESArena is an attempt to make its machinery understandable and usable on modern systems. You can explore, interact with townspeople and shops, and fight enemies; the project is building toward recreating the original game rather than supplying a new set of quests.\n\nThe missing pieces are essential, though. The current project status lists quests, spells and saving/loading among unfinished systems. That makes this an engine-development project to explore, not the version to recommend for a long character you expect to save tonight and resume tomorrow.\n\nOriginal game data is required separately. Download a platform build from the real afritz1 repository, point it at Arena’s assets as documented, and keep expectations tied to that build’s status.",
+        "whatItChanges": "Reimplements Arena’s engine and offers modern interaction controls; major campaign and persistence systems remain unfinished.",
+        "compatibility": "Requires Arena game data. Development-stage engine; check the current status and platform build before use.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Obtain Arena from a legitimate source such as GOG and retain its game data.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download the appropriate OpenTESArena build from afritz1’s release page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the project’s ArenaPaths and optional music setup instructions; review its incomplete-feature list before starting.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I use this for a complete saved campaign?",
+            "a": "The checked project status says quests, spells and saving/loading are not yet implemented. Do not treat it as a complete replacement."
+          }
+        ],
+        "website": "https://github.com/afritz1/OpenTESArena",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "license": "MIT engine code; original game assets are separate",
+        "coverImage": "https://raw.githubusercontent.com/afritz1/OpenTESArena/main/Preview.PNG",
+        "screenshots": [
+          "https://raw.githubusercontent.com/afritz1/OpenTESArena/main/Preview.PNG"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "wolfenstein-ecwolf-gh",
+      "expected": {
+        "developerName": "ECWolf Team",
+        "developerSlug": "ecwolf-team",
+        "tagline": "Source and releases.",
+        "description": "Source and releases.",
+        "longDescription": "ECWolf GitHub is a community add-on for Wolfenstein. Source and releases. Use the PlayBound launcher to drop the archive into the correct Wolfenstein content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Source and releases.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Wolfenstein first if you have not already â€” ECWolf GitHub is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Wolfenstein, find ECWolf GitHub in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/ECWolfEngine/ECWolf/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your Wolfenstein installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Wolfenstein and enable ECWolf GitHub from the in-game mods or add-ons menu. The download is roughly 40 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is ECWolf GitHub free?",
+            "a": "Yes. ECWolf GitHub is released under Community / External hub and costs nothing. Neither it nor Wolfenstein has any paid content."
+          },
+          {
+            "q": "What do I need to run ECWolf GitHub?",
+            "a": "Wolfenstein, which is itself free. ECWolf GitHub is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install ECWolf GitHub?",
+            "a": "The PlayBound Launcher installs it in one click from Wolfenstein's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is ECWolf GitHub?",
+            "a": "Roughly 40 MB, on top of the base Wolfenstein installation."
+          },
+          {
+            "q": "Is ECWolf GitHub open source?",
+            "a": "Yes. The source is published at github.com/ECWolfEngine/ECWolf under Community / External hub."
+          }
+        ],
+        "website": "https://github.com/ECWolfEngine/ECWolf",
+        "downloadKind": "github-zip",
+        "githubRepo": "ECWolfEngine/ECWolf",
+        "assetPattern": "\\.zip$",
+        "sizeMB": 40,
+        "title": "ECWolf GitHub"
+      },
+      "set": {
+        "developerName": "Blzut3 and ECWolf contributors",
+        "developerSlug": "blzut3",
+        "tagline": "Old corridors, better controls, and room for much more ambitious mods.",
+        "description": "ECWolf is a Wolfenstein 3D source port based on Wolf4SDL, with modern controls, an automap, display options and support for packaged mods.",
+        "longDescription": "Wolfenstein’s corridors are still recognisable. ECWolf makes navigating them more comfortable while giving mod authors more freedom than the original engine allowed. Controls, display handling, an automap and plentiful save slots are useful on their own; the larger change is how new content can be packaged without replacing an entire game’s data.\n\nIt is an engine, not a level pack. Bring compatible Wolfenstein 3D, Spear of Destiny or other explicitly supported game data, then add content made for ECWolf. A project’s future wish list is not its current compatibility list.\n\nUse the release download from the author’s site. The old catalog title “ECWolf GitHub” described a location rather than the tool, and copying repository source into a mods directory was not a valid installation.",
+        "whatItChanges": "Replaces the engine while adding control/display conveniences and more flexible mod support.",
+        "compatibility": "Requires supported original game data and a build for your platform. Individual ECWolf mods may require a specific engine version.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download an ECWolf release for your platform from the official site.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Make the supported original game data available as documented.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Load only mods that list ECWolf compatibility and follow their engine-version requirements.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this include the paid game?",
+            "a": "No. The source port and the original game data are separate."
+          }
+        ],
+        "website": "https://maniacsvault.net/ecwolf/",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "assetPattern": null,
+        "sizeMB": 0,
+        "title": "ECWolf"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "wolfenstein-sdl",
+      "expected": {
+        "developerName": "Abdul Al Mamun",
+        "developerSlug": "linuxdoom",
+        "tagline": "Alternate port lineage.",
+        "description": "Alternate port lineage.",
+        "longDescription": "Wolf4SDL is a community add-on for Wolfenstein. Alternate port lineage. Use the PlayBound launcher to drop the archive into the correct Wolfenstein content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Alternate port lineage.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Wolfenstein first if you have not already â€” Wolf4SDL is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Wolfenstein, find Wolf4SDL in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Wolf4SDL is distributed through https://github.com/LinuxDoom/Wolf4SDL. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Wolfenstein and enable Wolf4SDL from the in-game mods or add-ons menu. The download is roughly 40 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Wolf4SDL free?",
+            "a": "Yes. Wolf4SDL is released under Community / External hub and costs nothing. Neither it nor Wolfenstein has any paid content."
+          },
+          {
+            "q": "What do I need to run Wolf4SDL?",
+            "a": "Wolfenstein, which is itself free. Wolf4SDL is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Wolf4SDL?",
+            "a": "The PlayBound Launcher installs it in one click from Wolfenstein's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is Wolf4SDL?",
+            "a": "Roughly 40 MB, on top of the base Wolfenstein installation."
+          }
+        ],
+        "website": "https://github.com/LinuxDoom/Wolf4SDL",
+        "sizeMB": 40
+      },
+      "set": {
+        "developerName": "Moritz “Ripper” Kroll; subsequent contributors and KS-Presto maintenance",
+        "developerSlug": "wolf4sdl",
+        "tagline": "Keep the pixels sharp and the original game’s character intact.",
+        "description": "Wolf4SDL ports Wolfenstein 3D to SDL, preserving its classic presentation while adding platform support, audio improvements and controller-friendly play.",
+        "longDescription": "Some source ports want to turn an old game into a modding playground. Wolf4SDL leans toward keeping the original feel, right down to sharp, unfiltered pixels. Its documented improvements include higher display resolutions, emulated AdLib audio and multiple channels for digitised sounds, so a busy fight does not have to collapse into one sound at a time.\n\nIt also supports controller-only play, though you still need to configure a device the chosen build recognises. The executable and game data must match; not every Wolfenstein release uses the same data files.\n\nThe checked GitHub maintenance fork is archived and directs development to KS-Presto’s Bitbucket repository. Use the maintained project’s build instructions or a suitable packaged release, not an unrelated GitHub URL or a source archive dropped into a mods folder.",
+        "whatItChanges": "Runs the original game through SDL with sharper display options, multichannel sound and configurable controller input.",
+        "compatibility": "Needs matching Wolfenstein/Spear game data and the corresponding executable. Platform and build availability vary.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Follow the maintained Wolf4SDL project linked by the archived repository.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose or build an executable matching your game-data version.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Configure video, sound and controller input before beginning a full playthrough.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does the source archive contain a ready-to-run game?",
+            "a": "No. Source code needs building, and the original game data is separate."
+          }
+        ],
+        "website": "https://bitbucket.org/ks-presto/wolf4sdl",
+        "sizeMB": 0
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "re-volt-io-pack",
+      "expected": {
+        "developerName": null,
+        "developerSlug": "rvgl-team",
+        "tagline": "Curated collection of 100+ tournament-grade custom RC cars and tracks with calibrated physics.",
+        "description": "The competitive gold standard pack for online RVGL lobbies. Compiles over 100 tournament-tested community tracks, balanced RC car classes, HD surface textures, custom soundtrack modules, and optimized collision meshes for intense multiplayer racing.",
+        "longDescription": "RVGL I/O Community Track & Car Pack is a community add-on for Re-Volt (RVGL). Standard competitive track and vehicle library for online multiplayer RVGL matches. Extract the zip contents directly into your RVGL root directory. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds 100+ vetted community race tracks, tournament car balance profiles, and custom track SFX.",
+        "compatibility": "Re-Volt (RVGL) PC",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Re-Volt (RVGL) first if you have not already â€” RVGL I/O Community Track & Car Pack is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Re-Volt (RVGL), find RVGL I/O Community Track & Car Pack in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://distribute.re-volt.io/packs/io_tracks.zip.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into your Re-Volt (RVGL) installation directory, replacing files if prompted.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Re-Volt (RVGL) and enable RVGL I/O Community Track & Car Pack from the in-game mods or add-ons menu. The download is roughly 350 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is RVGL I/O Community Track & Car Pack free?",
+            "a": "Yes. RVGL I/O Community Track & Car Pack is released under Open Source / Community and costs nothing. Neither it nor Re-Volt (RVGL) has any paid content."
+          },
+          {
+            "q": "What do I need to run RVGL I/O Community Track & Car Pack?",
+            "a": "Re-Volt (RVGL), which is itself free. RVGL I/O Community Track & Car Pack is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install RVGL I/O Community Track & Car Pack?",
+            "a": "The PlayBound Launcher installs it in one click from Re-Volt (RVGL)'s mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is RVGL I/O Community Track & Car Pack?",
+            "a": "Roughly 350 MB, on top of the base Re-Volt (RVGL) installation."
+          }
+        ],
+        "website": "https://www.re-volt.io/packs",
+        "downloadKind": "direct-zip",
+        "directUrl": "https://distribute.re-volt.io/packs/io_tracks.zip",
+        "sizeMB": 350
+      },
+      "set": {
+        "developerName": "Re-Volt I/O community and the credited car/track authors",
+        "developerSlug": "re-volt-io",
+        "tagline": "Bring the same toy cars and tracks as the people you are racing.",
+        "description": "Re-Volt I/O’s content collections add community tracks and R/C cars used in organised RVGL races, with separate packs for bonus content and other modes.",
+        "longDescription": "There is a practical reason to install these before race night: everyone needs the same track and car content. The main I/O collections gather community work that fits Re-Volt’s toy-car world, making it easier to arrive with the right files instead of discovering a missing course at the starting line.\n\nThey are not one enormous interchangeable pack. Main cars and tracks, bonus content, loading screens, extra music and mode-specific collections are separate choices. A Battle Tag or Last Man Standing session may ask for content that an ordinary race does not need.\n\nFollow the event’s version requirements and the current update notes. The collections deserve credit as curation, while the individual creators retain credit for their cars, tracks and artwork.",
+        "whatItChanges": "Adds shared community cars, race tracks and optional mode-specific content for RVGL.",
+        "compatibility": "RVGL with the pack versions required by your event or host. Optional collections are separate from the main race packs.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the current I/O content-packs page and choose the collections required by your event.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the package instructions for the RVGL installation or package manager you use.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Check current update notes and match the host’s content versions before joining.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Do the main packs contain every extra mode?",
+            "a": "No. Battle Tag, LMS, stunts and other optional collections have separate packages."
+          }
+        ],
+        "website": "https://re-volt.io/downloads/packs",
+        "downloadKind": "external",
+        "directUrl": null,
+        "sizeMB": 0
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "dota-auto-chess",
+      "expected": {
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "tagline": "The original 8-player tactical drafting auto-battler created by Drodo Studio.",
+        "description": "The genre-defining custom game that spawned the auto-battler phenomenon. 8 players draft, upgrade, and position chess pieces (Dota heroes) on an 8x8 board, triggering class and species synergy buffs to survive waves of neutral monsters and player duels.",
+        "longDescription": "Dota Auto Chess is a community add-on for Dota 2. The foundational auto-battler mod featuring hero synergies, courier economics, and round-based PvP rounds. Click Subscribe on Steam Workshop or launch directly from the in-game Arcade tab. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds complete 8-player auto-battler drafting, economy management, and board combat systems.",
+        "compatibility": "Dota 2 Arcade tab",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Dota 2 first if you have not already â€” Dota Auto Chess is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Dota 2, find Dota Auto Chess in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Dota Auto Chess is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=1613886175. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Dota 2 and enable Dota Auto Chess from the in-game mods or add-ons menu. The download is roughly 250 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Dota Auto Chess free?",
+            "a": "Yes. Dota Auto Chess is released under Steam Workshop / Free and costs nothing. Neither it nor Dota 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Dota Auto Chess?",
+            "a": "Dota 2, which is itself free. Dota Auto Chess is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Dota Auto Chess?",
+            "a": "The PlayBound Launcher installs it in one click from Dota 2's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is Dota Auto Chess?",
+            "a": "Roughly 250 MB, on top of the base Dota 2 installation."
+          }
+        ],
+        "sizeMB": 250
+      },
+      "set": {
+        "developerName": "Dota Auto Chess team and credited Workshop contributors",
+        "developerSlug": "dota-auto-chess",
+        "tagline": "Your team does the fighting. You have to make the shopping decisions.",
+        "description": "Dota Auto Chess turns Dota heroes into an automatically fighting squad on an 8×8 board, shifting the work toward assembling and arranging a team.",
+        "longDescription": "The first adjustment is letting go of direct control. You are choosing a squad and deciding where it belongs, then watching your decisions survive—or fall apart—once the fight starts. Dota Auto Chess uses familiar heroes as pieces, but the appeal is managing the team rather than landing every spell yourself.\n\nIt is a Dota 2 custom game with its own Workshop entry, not the separate standalone Auto Chess game. Install it through the route supported by its current Workshop page and let Dota handle the content.\n\nThis is also the sort of community mode that changes over time. Use current in-game instructions for units and rules instead of assuming a guide from its early popularity describes the present build. Everyone joining a session should use the same current item.",
+        "whatItChanges": "Adds a squad-building auto-battler inside Dota 2 rather than modifying standard Dota matches.",
+        "compatibility": "Requires Dota 2 and its current compatible custom-game release. Separate from standalone Auto Chess products.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the official DOTA AUTO CHESS Workshop item and follow its current play instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Let Steam/Dota download the custom-game content, then join through the supported custom-game interface.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this the standalone Auto Chess client?",
+            "a": "No. This record is the Dota 2 Workshop custom game."
+          }
+        ],
+        "sizeMB": 0
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "dota-custom-hero-chaos",
+      "expected": {
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "tagline": "Roguelike ability drafting arena with betting, wave defense, and PvP duels.",
+        "description": "A massive custom game mode where players choose a base hero model and draft custom active/passive ability combinations across rounds. Players defend against increasingly difficult PvE creep waves, place bets on automated 1v1 duels, and fight to be the last survivor standing.",
+        "longDescription": "Custom Hero Chaos is a community add-on for Dota 2. One of the most popular roguelike ability draft modes in the Dota 2 Arcade with endless build variety. Subscribe on Steam Workshop and select Custom Hero Chaos in the Arcade browser. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds random ability draft pools, PvE defense waves, duel gambling systems, and custom scaling items.",
+        "compatibility": "Dota 2 Arcade tab",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Dota 2 first if you have not already â€” Custom Hero Chaos is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Dota 2, find Custom Hero Chaos in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Custom Hero Chaos is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=1841893245. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Dota 2 and enable Custom Hero Chaos from the in-game mods or add-ons menu. The download is roughly 200 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Custom Hero Chaos free?",
+            "a": "Yes. Custom Hero Chaos is released under Steam Workshop / Free and costs nothing. Neither it nor Dota 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Custom Hero Chaos?",
+            "a": "Dota 2, which is itself free. Custom Hero Chaos is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Custom Hero Chaos?",
+            "a": "The PlayBound Launcher installs it in one click from Dota 2's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is Custom Hero Chaos?",
+            "a": "Roughly 200 MB, on top of the base Dota 2 installation."
+          }
+        ],
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=1841893245",
+        "sizeMB": 200
+      },
+      "set": {
+        "developerName": "EOM Studio and NoobHumiliator",
+        "developerSlug": "eom-studio",
+        "tagline": "Build the hero that normal Dota would never let you draft.",
+        "description": "Custom Hero Chaos combines freely chosen hero models and abilities with survival-focused custom-game modes. Its current project page directs players through the VG custom launcher.",
+        "longDescription": "The attraction is getting to ask what happens if those abilities belong to the same hero. Custom Hero Chaos lets players mix models and skills, then puts the resulting creations into survival and team formats. The fun is in making a combination work, not preserving a standard Dota hero’s carefully fenced-in kit.\n\nThe project lists solo, paired and team modes, but its launch instructions have changed. The current Workshop page says to use the VG custom launcher, connect Steam and create a lobby. We should not keep telling people that subscribing to an old Workshop ID is the entire setup.\n\nUse the current creator page for the hand-off and account requirements. This entry now links to the identified project rather than the unrelated ID it previously used.",
+        "whatItChanges": "Adds custom hero/ability combinations and separate survival or team game modes.",
+        "compatibility": "Dota 2 custom-game ecosystem; the current creator page requires its VG launch route. Follow the author’s current instructions.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the identified Custom Hero Chaos Workshop page and read the current launch instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use only the creator’s documented VG route and review its Steam-account requirements.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Create or join a compatible lobby through that route; the old Workshop ID in this catalog was incorrect.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is subscribing to the Workshop item enough?",
+            "a": "The checked creator page now directs players through VG. Follow its current instructions instead of an older subscription-only guide."
+          }
+        ],
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=1999002498",
+        "sizeMB": 0
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "dota-overthrow-3",
+      "expected": {
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "tagline": "Fast-paced multi-team arena brawler with Midas throne and item crates.",
+        "description": "The community-maintained remaster of Valve's classic Overthrow arena game mode. Multiple teams (2v2v2v2, 3v3v3, 5v5v5, or Free For All) battle around the central Midas throne for XP/gold bonuses and falling item delivery crates in accelerated 15-minute brawls.",
+        "longDescription": "Overthrow 3.0 is a community add-on for Dota 2. Instant-action teamfight brawler perfect for quick 15-minute matches without laning or farming phases. Launch from the in-game Arcade custom games lobby. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Multi-team arena brawler with central king-of-the-hill throne, bonus neutral drops, and accelerated kill objectives.",
+        "compatibility": "Dota 2 Steam client",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Dota 2 first if you have not already â€” Overthrow 3.0 is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Dota 2, find Overthrow 3.0 in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Overthrow 3.0 is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=2882236302. Follow the instructions there â€” some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Dota 2 and enable Overthrow 3.0 from the in-game mods or add-ons menu. The download is roughly 180 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Overthrow 3.0 free?",
+            "a": "Yes. Overthrow 3.0 is released under Steam Workshop / Free and costs nothing. Neither it nor Dota 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Overthrow 3.0?",
+            "a": "Dota 2, which is itself free. Overthrow 3.0 is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Overthrow 3.0?",
+            "a": "The PlayBound Launcher installs it in one click from Dota 2's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is Overthrow 3.0?",
+            "a": "Roughly 180 MB, on top of the base Dota 2 installation."
+          }
+        ],
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=2882236302",
+        "sizeMB": 180
+      },
+      "set": {
+        "developerName": "Spirit Bear Productions, Draze22 and Sanctus Animus",
+        "developerSlug": "spirit-bear-productions",
+        "tagline": "Get to the fighting—and keep an eye on those upgrade orbs.",
+        "description": "Overthrow 3.0 is a Dota 2 arena custom game built around hero kills, contested rewards and ability upgrades, with free-for-all and team formats.",
+        "longDescription": "Overthrow gets to the part where heroes start causing trouble. Kills drive the contest, but the middle of the arena gives you reasons to take risks: the Midas Throne rewards proximity, and captured orbs can improve your abilities. Standing somewhere safe forever is a poor way to win the race.\n\nThe current project offers free-for-all and several team formats. Its upgrades make a hero’s build part of the match’s progression, rather than asking you to repeat an ordinary lane phase. Use the mode’s own rules and balance notes; familiar Dota abilities do not make this standard Dota.\n\nThe creator’s lobby guidance identifies their community servers. Those are the project’s servers, not PlayBound-hosted instances. This catalog now points to the correct Overthrow 3.0 Workshop item.",
+        "whatItChanges": "Adds kill-focused arena matches, contested rewards and ability upgrades in separate custom-game modes.",
+        "compatibility": "Requires Dota 2 and the current Overthrow 3.0 custom-game build. Match the creator’s supported lobby route.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the identified Overthrow 3.0 Workshop item and let Dota install the required content.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use the mode’s lobby list and current instructions to choose a supported match.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Check the format and upgrade rules before joining; community hosting is managed by the project.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Are these PlayBound dedicated servers?",
+            "a": "No. The Workshop page describes the Overthrow project’s own server and lobby arrangement."
+          }
+        ],
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=2760533777",
+        "sizeMB": 0
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "brawlhalla-training-helper",
+      "expected": {
+        "developerName": "Blue Mammoth Games",
+        "developerSlug": "blue-mammoth-games",
+        "tagline": "Community training overlay for practicing active frames, stun windows, and true combo strings.",
+        "description": "An offline training suite companion for labbing weapon strings. Highlights startup frames, active hitboxes, dodge windows, and recovery duration to master consistent true combo execution.",
+        "longDescription": "Frame Data Overlay & Hitbox Visualizer Tools is a community add-on for Brawlhalla. Essential labbing tool for competitive players mastering weapon signature frame data. Launch alongside Brawlhalla in offline training mode. Mods are versioned separately from the base game â€” match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Provides frame data inspection tools and visual hitbox cues for offline practice.",
+        "compatibility": "Brawlhalla Steam PC (Offline Training)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Brawlhalla first if you have not already â€” Frame Data Overlay & Hitbox Visualizer Tools is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Brawlhalla, find Frame Data Overlay & Hitbox Visualizer Tools in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/Brawlhalla/TrainingTools/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tools\" folder inside your Brawlhalla installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Brawlhalla and enable Frame Data Overlay & Hitbox Visualizer Tools from the in-game mods or add-ons menu. The download is roughly 15 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Frame Data Overlay & Hitbox Visualizer Tools free?",
+            "a": "Yes. Frame Data Overlay & Hitbox Visualizer Tools is released under Community Free and costs nothing. Neither it nor Brawlhalla has any paid content."
+          },
+          {
+            "q": "What do I need to run Frame Data Overlay & Hitbox Visualizer Tools?",
+            "a": "Brawlhalla, which is itself free. Frame Data Overlay & Hitbox Visualizer Tools is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Frame Data Overlay & Hitbox Visualizer Tools?",
+            "a": "The PlayBound Launcher installs it in one click from Brawlhalla's mods list. You can also install it by hand â€” full steps are on this page."
+          },
+          {
+            "q": "How big is Frame Data Overlay & Hitbox Visualizer Tools?",
+            "a": "Roughly 15 MB, on top of the base Brawlhalla installation."
+          },
+          {
+            "q": "Is Frame Data Overlay & Hitbox Visualizer Tools open source?",
+            "a": "Yes. The source is published at github.com/Brawlhalla/TrainingTools under Community Free."
+          }
+        ],
+        "website": "https://github.com/Brawlhalla/TrainingTools",
+        "downloadKind": "github-zip",
+        "githubRepo": "Brawlhalla/TrainingTools",
+        "sizeMB": 15,
+        "sourceReviewStatus": null,
+        "sourceReviewNote": null,
+        "autoUpdatePinned": true,
+        "license": "Community Free"
+      },
+      "set": {
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "tagline": "Start with the training tools already inside Brawlhalla.",
+        "description": "Brawlhalla already offers training and frame-inspection tools. The separate TrainingTools download previously linked here could not be verified.",
+        "longDescription": "When an attack looks like it should connect, slowing the situation down is more useful than guessing. Brawlhalla’s own training tools let players inspect attacks and work through timing without turning every experiment into another online loss. Its official update history documents improvements to frame stepping and the training interface.\n\nThis catalog entry incorrectly presented a separate helper package and linked to a GitHub repository that does not resolve. We have not verified an independent mod with the advertised name. Use the game’s built-in training mode rather than installing files from an unrelated mirror.\n\nWe have paused the download and removed the implied third-party author credit. Built-in training features belong to Brawlhalla; they are not proof that this extra package exists.",
+        "whatItChanges": "Corrects an unverified external-tool listing; directs players to Brawlhalla’s built-in practice features.",
+        "compatibility": "No separate package verified. Training functionality depends on the game mode and current Brawlhalla release.",
+        "installSteps": [],
+        "faq": [
+          {
+            "q": "Do I need to install a mod to practice with frame stepping?",
+            "a": "The official game already documents training and frame-step tools. This separate mod download is unverified."
+          }
+        ],
+        "website": "https://store.steampowered.com/news/posts/?appids=291550&enddate=1559686863",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "sourceReviewStatus": "unverified",
+        "sourceReviewNote": "The linked TrainingTools repository does not resolve, and no separate release was verified. Use Brawlhalla’s built-in training tools.",
+        "autoUpdatePinned": false,
+        "license": "Separate package unverified; Brawlhalla remains proprietary"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-pyro-anims",
+      "expected": {
+        "sourceReviewStatus": null,
+        "sourceReviewNote": null,
+        "autoUpdatePinned": true
+      },
+      "set": {
+        "sourceReviewStatus": "unverified",
+        "sourceReviewNote": "We have not verified a Paysus Pyro animation release matching this listing. The previous download pointed to an unrelated configuration project.",
+        "autoUpdatePinned": false
+      }
+    }
+  ]
 }

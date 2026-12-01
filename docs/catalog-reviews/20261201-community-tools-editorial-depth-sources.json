@@ -1,0 +1,557 @@
+[
+  {
+    "slug": "holocure-multiplayer",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/PippleCultist/HoloCureMultiplayerMod",
+      "https://github.com/PippleCultist/HoloCureMultiplayerMod/releases"
+    ],
+    "fields": [
+      "developerName",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "platforms"
+    ]
+  },
+  {
+    "slug": "holocure-character-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/PippleCultist/HoloCureCharacterCreatorMod",
+      "https://github.com/PippleCultist/HoloCureCharacterCreatorMod/wiki",
+      "https://github.com/PippleCultist/HoloCureCharacterCreatorMod/releases"
+    ],
+    "fields": [
+      "developerName",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "title",
+      "platforms"
+    ]
+  },
+  {
+    "slug": "holocure-sandbox",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/PippleCultist/HoloCureSandboxMod",
+      "https://github.com/PippleCultist/HoloCureSandboxMod/releases"
+    ],
+    "fields": [
+      "developerName",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "platforms"
+    ]
+  },
+  {
+    "slug": "freeciv-ampliolt",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/daavko/amplioLT",
+      "https://github.com/hugomflavio/amplioLT"
+    ],
+    "fields": [
+      "developerName",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "license"
+    ]
+  },
+  {
+    "slug": "freeciv-civ2civ3-earth",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/dftec-es/civ2civ3_earth",
+      "https://github.com/dftec-es/civ2civ3_earth/releases"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "license"
+    ]
+  },
+  {
+    "slug": "cslol-manager",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/LeagueToolkit/cslol-manager",
+      "https://github.com/LeagueToolkit/cslol-manager/releases"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "platforms",
+      "license",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "genshin-gimi-framework",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/SilentNightSound/GI-Model-Importer",
+      "https://github.com/SilentNightSound/GI-Model-Importer/releases"
+    ],
+    "fields": [
+      "developerName",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "platforms"
+    ]
+  },
+  {
+    "slug": "hearthstone-firestone",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.overwolf.com/app/sebastien_tromp-firestone",
+      "https://github.com/Zero-to-Heroes/firestone",
+      "https://github.com/Zero-to-Heroes/firestone/wiki/Firestone-features",
+      "https://github.com/Zero-to-Heroes/firestone/wiki/Premium-features"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "platforms"
+    ]
+  },
+  {
+    "slug": "osrs-117hd",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/117HD/RLHD",
+      "https://runelite.net/plugin-hub/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "sizeMB"
+    ]
+  },
+  {
+    "slug": "starcraft-bw-api",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/bwapi/bwapi",
+      "https://github.com/bwapi/bwapi/releases"
+    ],
+    "fields": [
+      "developerName",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "platforms"
+    ]
+  },
+  {
+    "slug": "starcraft-shieldbattery",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://shieldbattery.net/download",
+      "https://github.com/ShieldBattery/ShieldBattery"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "platforms",
+      "license"
+    ]
+  },
+  {
+    "slug": "starcraft-gundam-century",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/gundam-century",
+      "https://www.moddb.com/mods/gundam-century/downloads"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "platforms"
+    ]
+  },
+  {
+    "slug": "starcraft-mass-recall",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.curseforge.com/sc2/maps/starcraft-mass-recall",
+      "https://mediafilez.forgecdn.net/files/783/133/Starcraft_Mass_Recall_Installation_Guide.pdf"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "sizeMB",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "autoUpdatePinned"
+    ]
+  },
+  {
+    "slug": "homm3-hd-mod",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://sites.google.com/site/heroes3hd/eng",
+      "https://sites.google.com/site/heroes3hd/eng/functionality",
+      "https://sites.google.com/site/heroes3hd/eng/hd",
+      "https://sites.google.com/site/heroes3hd/eng/author"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "platforms"
+    ]
+  },
+  {
+    "slug": "morrowind-tamriel-rebuilt",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.tamriel-rebuilt.org/downloads/main-release",
+      "https://www.tamriel-rebuilt.org/content/how-install-tamriel-rebuilt",
+      "https://www.tamriel-rebuilt.org/downloads/resources",
+      "https://www.tamriel-rebuilt.org/about/frequently-asked-questions"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "directUrl",
+      "sizeMB"
+    ]
+  },
+  {
+    "slug": "tes-arena-opentesarena",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/afritz1/OpenTESArena",
+      "https://github.com/afritz1/OpenTESArena/releases"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "license",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "wolfenstein-ecwolf-gh",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://maniacsvault.net/ecwolf/",
+      "https://github.com/ECWolfEngine/ECWolf",
+      "https://maniacsvault.net/entry77"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "assetPattern",
+      "sizeMB",
+      "title"
+    ]
+  },
+  {
+    "slug": "wolfenstein-sdl",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bitbucket.org/ks-presto/wolf4sdl",
+      "https://github.com/KS-Presto/Wolf4SDL"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "sizeMB"
+    ]
+  },
+  {
+    "slug": "re-volt-io-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://re-volt.io/downloads/packs",
+      "https://online.re-volt.io/",
+      "https://office.re-volt.io/",
+      "https://re-volt.io/blog/october-content-pack-update-2026"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "directUrl",
+      "sizeMB"
+    ]
+  },
+  {
+    "slug": "dota-auto-chess",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=1613886175"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB"
+    ]
+  },
+  {
+    "slug": "dota-custom-hero-chaos",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=1999002498"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "sizeMB"
+    ]
+  },
+  {
+    "slug": "dota-overthrow-3",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=2760533777",
+      "https://steamcommunity.com/sharedfiles/filedetails/changelog/2760533777"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "sizeMB"
+    ]
+  },
+  {
+    "slug": "brawlhalla-training-helper",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://store.steampowered.com/news/posts/?appids=291550&enddate=1559686863",
+      "https://github.com/Brawlhalla/TrainingTools"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "autoUpdatePinned",
+      "license"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-pyro-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/members/1353324"
+    ],
+    "fields": [
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "autoUpdatePinned"
+    ]
+  }
+]
