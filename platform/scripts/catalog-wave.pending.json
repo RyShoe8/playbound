@@ -6,7 +6,7 @@
       "key": "luanti-technic",
       "expected": {
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "tagline": "Machines, power, and industrial progression.",
         "description": "Technic adds generators, quarries, alloy furnaces, and a full tech tree. Pair with Mesecons for factories. One-click from ContentDB.",
         "longDescription": null,
@@ -109,7 +109,7 @@
       "expected": {
         "title": "VoxeLibre / MineClone",
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "tagline": "Minecraft-like game for Luanti.",
         "description": "VoxeLibre (formerly MineClone2) is a full game package recreating a familiar voxel survival experience on Luanti. One-click installs into your Luanti games folder.",
         "longDescription": null,
@@ -213,7 +213,7 @@
       "expected": {
         "title": "Progressed Materials",
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "tagline": "Advanced materials and endgame tech.",
         "description": "Progressed Materials (Meepscellanious Concepts) adds deeper material tiers, factories, and late-game content to Mindustry. Install via Mindustry’s built-in Mod browser or grab the GitHub release jar.",
         "longDescription": null,
@@ -316,7 +316,7 @@
       "key": "openra-ra-plus",
       "expected": {
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "tagline": "Massive Red Alert content expansion.",
         "description": "Red Alert Plus expands OpenRA's Red Alert with more countries, units, and gameplay options. Multiplayer-ready content expansion for veterans who want denser skirmishes.",
         "longDescription": null,
@@ -418,7 +418,7 @@
       "key": "mindustry-unlimited-armament",
       "expected": {
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "tagline": "Turrets, units, and industrial firepower.",
         "description": "A large content expansion adding turrets, units, and factories. Popular with players who want denser defense lines and more production chains.",
         "longDescription": null,
@@ -520,7 +520,7 @@
       "key": "mindustry-uaw",
       "expected": {
         "canonicalModSlug": null,
-        "developerName": null,
+        "developerName": "Eschatologue",
         "tagline": "Arsenal sequel.",
         "description": "Java arsenal expansion sequel.",
         "longDescription": "Unlimited Armament Works is a community add-on for Mindustry. Install jar from Releases. Use the PlayBound launcher to drop the archive into the correct Mindustry content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
@@ -616,7 +616,7 @@
       "kind": "mod",
       "key": "0ad-millennium-ad",
       "expected": {
-        "developerName": null,
+        "developerName": "0ADMods",
         "tagline": "Early medieval TC.",
         "description": "Charlemagne-Viking age conversion.",
         "longDescription": "Millennium A.D. is a community add-on for 0 A.D.. Flagship period conversion. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
@@ -718,7 +718,7 @@
       "expected": {
         "canonicalModSlug": null,
         "developerSlug": "wildfire-games",
-        "developerName": null,
+        "developerName": "Wildfire Games",
         "tagline": "Medieval sequel era for 0 A.D.",
         "description": "Millennium A.D. pushes 0 A.D. into the medieval period with new civilizations and units. One-click installs the latest GitHub release source archive into your 0 A.D. mods folder (releases also ship a .pyromod for manual install).",
         "longDescription": null,
@@ -820,7 +820,7 @@
       "kind": "mod",
       "key": "0ad-hyrule-conquest-revival",
       "expected": {
-        "developerName": null,
+        "developerName": "Perzival123 (original by The Undying Nephalim)",
         "tagline": "Legend of Zelda factions, races and mythology brought to 0 A.D.",
         "description": "Hyrule Conquest: Revival adds features, races and mythology from the Legend of Zelda series to 0 A.D. It is a revival by Perzival123 of the original Hyrule Conquest mod by The Undying Nephalim, updated for Alpha 27 and released under the GPL-3.0.\n\nVersion 0.6.0 is a Factions mod of about 1.5 GB that needs 0 A.D. 0.27. It installs as the Hyrule-Conquest folder in your 0 A.D. user mods directory, then you enable it from the game's Mod Selection screen.",
         "longDescription": "Hyrule Conquest: Revival brings Hyrule's races and mythology into 0 A.D. as new playable factions, with new art, audio, maps and campaigns. It is the community revival of the original Hyrule Conquest mod, brought up to date for 0 A.D. Alpha 27, and the 0.6.0 release weighs about 1.5 GB. The package unpacks to a Hyrule-Conquest folder with its own mod.json, which you then turn on in 0 A.D.'s Mod Selection screen. It requires 0 A.D. 0.27.0.",
@@ -922,7 +922,7 @@
       "expected": {
         "canonicalModSlug": null,
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "tagline": "Legend of Zelda total conversion.",
         "description": "Hyrule Conquest: Revival recreates the Zelda RTS total conversion for modern 0 A.D. builds. Large download from GitHub Releases — enable the mod in 0 A.D. Settings → Mod Selection after install.",
         "longDescription": null,
@@ -1024,7 +1024,7 @@
       "kind": "mod",
       "key": "tf2-mastercomfig",
       "expected": {
-        "developerName": null,
+        "developerName": "mastercoms",
         "title": "Mastercomfig Performance Suite",
         "tagline": "The gold standard performance optimization framework and FPS preset suite for TF2.",
         "description": "Mastercomfig completely modernizes TF2 engine parameters, optimizing graphics pipelines, network interp settings, thread pools, and memory allocation for smooth framerates.",
@@ -1127,7 +1127,7 @@
       "key": "team-fortress-2-mastercomfig",
       "expected": {
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "title": "mastercomfig releases",
         "tagline": "Performance config packs.",
         "description": "mastercomfig GitHub release zips for FPS configs.",
@@ -1233,7 +1233,7 @@
       "key": "team-fortress-2-cfg",
       "expected": {
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "title": "mastercoms cfg",
         "tagline": "Popular FPS configs.",
         "description": "Popular FPS configs.",
@@ -1339,7 +1339,7 @@
       "key": "openra-ymca",
       "expected": {
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "tagline": "Base-building comedy.",
         "description": "Humorous base-building mod.",
         "website": "https://www.moddb.com/mods/you-must-construct-additional",
@@ -1434,7 +1434,7 @@
       "key": "openra-charred-earth",
       "expected": {
         "developerSlug": "calvinist-dev-team",
-        "developerName": null,
+        "developerName": "Calvinist dev team",
         "title": "Red Alert Charred Earth",
         "tagline": "RA overhaul.",
         "description": "RA balance and units overhaul.",
@@ -1530,7 +1530,7 @@
       "expected": {
         "canonicalModSlug": null,
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "title": "Anthras Horizon",
         "tagline": "Cross-franchise FFA.",
         "description": "Cross-franchise free-for-all.",
@@ -1628,7 +1628,7 @@
       "key": "openra-apocalyptic-doom",
       "expected": {
         "developerSlug": "indie-web",
-        "developerName": null,
+        "developerName": "Indie Web",
         "tagline": "Large C&C-style TC.",
         "description": "Large community TC.",
         "website": "https://www.moddb.com/mods/apocalyptic-doom",
@@ -1717,7 +1717,7 @@
       "kind": "mod",
       "key": "openttd-opengfx",
       "expected": {
-        "developerName": null,
+        "developerName": "OpenTTD Team",
         "tagline": "Free base graphics set.",
         "description": "OpenGFX provides freely licensed base graphics so OpenTTD runs without original Transport Tycoon assets. One-click installs the official OpenTTD CDN zip into your baseset folder.",
         "longDescription": null,
