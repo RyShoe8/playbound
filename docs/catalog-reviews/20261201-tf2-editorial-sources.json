@@ -1,0 +1,446 @@
+[
+  {
+    "slug": "tf2-budhud",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/rbjaxter/budhud",
+      "https://github.com/rbjaxter/budhud/wiki",
+      "https://github.com/rbjaxter/budhud/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "tf2-cleantf2plus",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/JarateKing/CleanTF2plus"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "tf2-flawhud",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/CriticalFlaw/flawhud",
+      "https://github.com/CriticalFlaw/flawhud/wiki/Screenshots"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "tf2-toonhud",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://toonhud.com/",
+      "https://toonhud.com/guide",
+      "https://toonhud.com/credits"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-engineer-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/mods/206285",
+      "https://gamebanana.com/apiv11/Mod/206285/ProfilePage"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-demo-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/mods/206246",
+      "https://gamebanana.com/apiv11/Mod/206246/ProfilePage"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-heavy-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/mods/206261",
+      "https://gamebanana.com/apiv11/Mod/206261/ProfilePage"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-medic-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/mods/206300",
+      "https://gamebanana.com/apiv11/Mod/206300/ProfilePage"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-scout-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/mods/206352",
+      "https://gamebanana.com/apiv11/Mod/206352/ProfilePage"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-sniper-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/mods/206371",
+      "https://gamebanana.com/apiv11/Mod/206371/ProfilePage"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-soldier-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/mods/206396",
+      "https://gamebanana.com/apiv11/Mod/206396/ProfilePage"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-spy-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/mods/206431",
+      "https://gamebanana.com/apiv11/Mod/206431/ProfilePage"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "tf2-paysus-pyro-anims",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gamebanana.com/members/1353324"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "license"
+    ]
+  },
+  {
+    "slug": "tf2-visual-fix-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/agrastiOs/Ultimate-TF2-Visual-Fix-Pack",
+      "https://github.com/agrastiOs/Ultimate-TF2-Visual-Fix-Pack/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "title",
+      "coverImage"
+    ]
+  },
+  {
+    "slug": "tf2-jump-academy",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://jumpacademy.tf/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "tf2-mvm-moonlight",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moonlight.tf/",
+      "https://potato.tf/",
+      "https://steamcommunity.com/groups/moonlightmvm",
+      "https://store.steampowered.com/oldnews/?appgroupname=Garry%27s+Mod%2C+Team+Fortress+2&appids=4000%2C440&enddate=1704096000&feed=steam_community_announcements"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "tf2-prop-hunt",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/groups/PropHunt",
+      "https://forums.alliedmods.net/archive/index.php/t-107104.html"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "tf2-vsh-saxton-hale",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://forums.alliedmods.net/showthread.php?t=244209",
+      "https://github.com/Chdata/Versus-Saxton-Hale",
+      "https://github.com/redsunservers/VSH-Rewrite"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "tf2-zombie-fortress",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/groups/zombie_fortress_redux",
+      "https://github.com/redsunservers/SuperZombieFortress"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  }
+]

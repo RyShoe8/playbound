@@ -1,4 +1,1979 @@
 {
-  "id": null,
-  "operations": []
+  "id": "20261201-tf2-editorial-source-repairs",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "tf2-budhud",
+      "expected": {
+        "tagline": "Streamlined competitive HUD with customizable crosshairs and tournament layouts.",
+        "description": "budhud delivers a clutter-free, highly readable user interface with comprehensive support for MvM, competitive match modes, custom crosshairs, and detailed damage logs.",
+        "longDescription": "budhud is a community add-on for Team Fortress 2. Versatile competitive HUD with deep tournament feature support and crisp typography. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Custom crosshair font system, MvM scoreboard enhancements, Ubercharge percentage tracking.",
+        "compatibility": null,
+        "developerName": "Bud (budhud)",
+        "website": "https://github.com/Raver2097/budhud",
+        "downloadKind": "github-zip",
+        "githubRepo": "Raver2097/budhud",
+        "sizeMB": 22,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — budhud is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find budhud in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/Raver2097/budhud/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/budhud\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable budhud from the in-game mods or add-ons menu. The download is roughly 22 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is budhud free?",
+            "a": "Yes. budhud is released under MIT and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run budhud?",
+            "a": "Team Fortress 2, which is itself free. budhud is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install budhud?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is budhud?",
+            "a": "Roughly 22 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is budhud open source?",
+            "a": "Yes. The source is published at github.com/Raver2097/budhud under MIT."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Keep your eyes on the fight. Let the HUD do its job.",
+        "description": "budhud rebuilds TF2’s interface with a restrained layout, extensive customization and support for the game’s different modes.",
+        "longDescription": "There is enough happening in TF2 without the interface joining the argument. budhud gives health, ammunition and match information a cleaner home, then lets you adjust the details instead of accepting one designer’s entire setup. Its influences include yahud and rayshud, but this is a separately maintained HUD with its own structure and community.\n\nThe useful part is how much you can tune after installation: the project wiki covers customization, and the optional TF2HUD Editor offers another way in. Keep one HUD installed at a time. If nothing changes, check the folder before blaming TF2: resource and scripts must sit directly inside the HUD folder, not inside a second nested copy. The game is surprisingly particular about where you put its new clothes.",
+        "whatItChanges": "Replaces HUD layouts and menus; offers documented customizations and optional editor support.",
+        "compatibility": "Team Fortress 2. Remove other full HUDs first; game updates can require a newer HUD release.",
+        "developerName": "bud / rbjaxter and contributors",
+        "website": "https://github.com/rbjaxter/budhud",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the packaged budhud ZIP from the author’s latest release, rather than a source-code archive.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract one HUD folder into tf/custom; resource and scripts must be directly inside it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch TF2 and use the author’s wiki for customizations. Keep a copy of personal settings before updating.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I combine two HUDs?",
+            "a": "Avoid it. Their interface files overlap; install one full HUD at a time."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-cleantf2plus",
+      "expected": {
+        "tagline": "Removes visual clutter, bloom, and noise for maximum combat clarity.",
+        "description": "CleanTF2+ streamlines map textures, simplifies explosion particles, and removes distracting environment decals to deliver peak visual clarity and framerate consistency in heated firefights.",
+        "longDescription": "CleanTF2+ Texture & Visual De-Clutter Mod is a community add-on for Team Fortress 2. Visual clarity pack eliminating distracting particle clutter and background noise. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Simplified explosion effects, de-cluttered environment props, high-visibility player silhouettes.",
+        "compatibility": null,
+        "developerName": "mastercoms",
+        "developerSlug": "mastercoms",
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 45,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — CleanTF2+ Texture & Visual De-Clutter Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find CleanTF2+ Texture & Visual De-Clutter Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/cleantf2\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable CleanTF2+ Texture & Visual De-Clutter Mod from the in-game mods or add-ons menu. The download is roughly 45 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is CleanTF2+ Texture & Visual De-Clutter Mod free?",
+            "a": "Yes. CleanTF2+ Texture & Visual De-Clutter Mod is released under MIT and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run CleanTF2+ Texture & Visual De-Clutter Mod?",
+            "a": "Team Fortress 2, which is itself free. CleanTF2+ Texture & Visual De-Clutter Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install CleanTF2+ Texture & Visual De-Clutter Mod?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is CleanTF2+ Texture & Visual De-Clutter Mod?",
+            "a": "Roughly 45 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is CleanTF2+ Texture & Visual De-Clutter Mod open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under MIT."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Less scenery competing with the people shooting at you.",
+        "description": "CleanTF2+ generates a configurable set of visual simplifications for TF2, including flatter textures and optional removal of hats, gibs and other effects.",
+        "longDescription": "CleanTF2+ is for the player who looks at a room full of hats, debris and explosions and thinks: could we have a little less of that? Its generator builds the changes you choose, from flat textures to removing shell ejections, weapon gibs or cosmetic clutter. That makes it a toolkit for deciding what to keep, rather than a single magic performance preset.\n\nRead the options before enabling the whole lot. The surface-properties option also removes footsteps, which is a real gameplay cue to lose in pursuit of a cleaner scene. The project includes a VPK-packing route and separate Windows and Linux generation instructions. Server file restrictions can limit what appears, and a quieter picture is not a guaranteed FPS improvement on every computer.",
+        "whatItChanges": "Generates selectable texture, model, particle and sound simplifications.",
+        "compatibility": "TF2 custom content. Generation requires the project’s tools; Linux instructions require ImageMagick and Wine. Server restrictions still apply.",
+        "developerName": "JarateKing and contributors",
+        "developerSlug": "jarateking",
+        "website": "https://github.com/JarateKing/CleanTF2plus",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download CleanTF2+ from JarateKing’s project, not mastercomfig.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Read the generator options, then follow generate.bat on Windows or the documented Linux setup and generate.sh.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the generated content as documented. If packing VPKs, follow the cleanup instructions so the unpacked copy does not defeat the purpose.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it only change graphics?",
+            "a": "No. Some options affect audio; surface-properties removal also removes footsteps."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-flawhud",
+      "expected": {
+        "tagline": "High-contrast esports tournament HUD tailored for fast combat readability.",
+        "description": "FlawHUD is an ultra-clean, minimalist interface designed specifically for competitive 6v6, Highlander, and high-intensity match play, keeping critical combat information centered.",
+        "longDescription": "FlawHUD is a community add-on for Team Fortress 2. Esports-tailored HUD with high-contrast health numbers and centered combat status. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Centered health and ammo counters, clean Killfeed icons, lightweight spectator layout.",
+        "compatibility": null,
+        "developerName": "CriticalFlaw",
+        "downloadKind": "github-zip",
+        "githubRepo": "CriticalFlaw/flawhud",
+        "sizeMB": 20,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — FlawHUD is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find FlawHUD in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/CriticalFlaw/flawhud/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/flawhud\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable FlawHUD from the in-game mods or add-ons menu. The download is roughly 20 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is FlawHUD free?",
+            "a": "Yes. FlawHUD is released under MIT and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run FlawHUD?",
+            "a": "Team Fortress 2, which is itself free. FlawHUD is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install FlawHUD?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is FlawHUD?",
+            "a": "Roughly 20 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is FlawHUD open source?",
+            "a": "Yes. The source is published at github.com/CriticalFlaw/flawhud under MIT."
+          }
+        ],
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "tagline": "A darker, cleaner control room for TF2.",
+        "description": "FlawHUD gives TF2 a dark-themed interface with redesigned menus and in-game information panels, maintained by CriticalFlaw and contributors.",
+        "longDescription": "FlawHUD’s pitch is easy to understand once you look at its screenshots: a darker interface, clear panels and less of the default menu furniture. It changes the way TF2 presents its information, not the weapons or the rules of a match. You do not need to be playing organized competition to appreciate a menu you actually like using.\n\nBrowse the current screenshot set before replacing your HUD; a layout that looks tidy in a preview still has to suit your screen and habits. Installation is a custom-folder job, with one complete HUD active at a time. Keep personal edits backed up and check the project when a TF2 update moves or breaks an interface element. The screenshots are a better guide to the design than promises about making you play better.",
+        "whatItChanges": "Reworks TF2 menus and HUD presentation around a dark visual theme.",
+        "compatibility": "Team Fortress 2. Do not combine with another complete HUD.",
+        "developerName": "CriticalFlaw and contributors",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the current FlawHUD package from CriticalFlaw’s project.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Place its HUD folder in tf/custom with the resource and scripts directories directly inside. Remove the previous HUD from that folder.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Restart TF2 and check menus and in-game panels at your usual resolution.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it change gameplay?",
+            "a": "It changes the interface, not weapon damage or match rules."
+          }
+        ],
+        "coverImage": "https://github.com/CriticalFlaw/flawhud/assets/6818236/a50b5ce1-249d-4ff4-9212-40b354bb11dd",
+        "screenshots": [
+          "https://github.com/user-attachments/assets/f4c40612-b115-4289-928e-6f798fd8d7d7",
+          "https://github.com/user-attachments/assets/582d92f1-5d48-42a6-901c-ce4db27f86d6",
+          "https://github.com/user-attachments/assets/989f1d9d-2635-49a1-a461-e859e031d968"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-toonhud",
+      "expected": {
+        "tagline": "Clean, highly customizable user interface and HUD overhaul.",
+        "description": "ToonHUD transforms the default TF2 user interface with modern typography, clear health and ammo status, customizable damage numbers, and streamlined tournament scoreboards.",
+        "longDescription": "ToonHUD is a community add-on for Team Fortress 2. A sleek, highly readable HUD designed for both casual and competitive players. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Custom central combat HUD, animated charge bars, streamlined class selection, transparent target IDs.",
+        "compatibility": null,
+        "developerName": "Griever (ToonHUD)",
+        "website": "https://github.com/ToonHUD/ToonHUD",
+        "downloadKind": "github-zip",
+        "githubRepo": "ToonHUD/ToonHUD",
+        "sizeMB": 25,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — ToonHUD is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find ToonHUD in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/ToonHUD/ToonHUD/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/toonhud\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable ToonHUD from the in-game mods or add-ons menu. The download is roughly 25 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is ToonHUD free?",
+            "a": "Yes. ToonHUD is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run ToonHUD?",
+            "a": "Team Fortress 2, which is itself free. ToonHUD is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install ToonHUD?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is ToonHUD?",
+            "a": "Roughly 25 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is ToonHUD open source?",
+            "a": "Yes. The source is published at github.com/ToonHUD/ToonHUD under Freeware / Community."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Build a HUD that looks like yours.",
+        "description": "ToonHUD lets you choose or edit a TF2 interface theme in your browser, then download a package with those choices already included.",
+        "longDescription": "ToonHUD makes picking a HUD feel less like accepting somebody else’s desktop. Start with a premade theme, browse what other players have made, or copy a public theme and adjust it. The site packages your selected theme into the download, so the file you install reflects those choices.\n\nThat browser step matters. A random repository ZIP is not a substitute for your customized download, and the theme does not update itself inside TF2 when you edit it online. Download the new package and replace the installed copy. Keep only one full HUD in tf/custom, then check your preferred theme at the resolution you actually play. A stylish health display still needs to be readable in the middle of a fight.",
+        "whatItChanges": "Adds a customizable HUD and a browser-based theme workflow.",
+        "compatibility": "Use a currently supported TF2 desktop installation. Older OS X instructions on the project site are not a promise of modern macOS game support.",
+        "developerName": "Griever",
+        "website": "https://toonhud.com/",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a theme on ToonHUD, or copy and edit a public theme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download the themed ZIP and put the toonhud folder in TF2’s tf/custom directory. Move any other full HUD out first.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download and replace the package again after changing your online theme or updating ToonHUD.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Do online theme edits apply automatically?",
+            "a": "No. Download the updated themed package and install it again."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-engineer-anims",
+      "expected": {
+        "tagline": "Detailed wrench, shotgun, and PDA construction animations for Engineer.",
+        "description": "Reanimates Engineer's toolkit with realistic Wrench hammering cadences, crisp Rescue Ranger bolt cycles, and tactile PDA button presses.",
+        "longDescription": "Paysus Engineer First-Person Animation Overhaul is a community add-on for Team Fortress 2. Tactile, detailed viewmodel animations for Engineer's tools and building PDAs. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Refined Wrench swing arcs, detailed Construction PDA thumbing, realistic Pistol magazine changes.",
+        "compatibility": null,
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 22,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Paysus Engineer First-Person Animation Overhaul is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Paysus Engineer First-Person Animation Overhaul in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/paysus_engineer\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Paysus Engineer First-Person Animation Overhaul from the in-game mods or add-ons menu. The download is roughly 22 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Paysus Engineer First-Person Animation Overhaul free?",
+            "a": "Yes. Paysus Engineer First-Person Animation Overhaul is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Paysus Engineer First-Person Animation Overhaul?",
+            "a": "Team Fortress 2, which is itself free. Paysus Engineer First-Person Animation Overhaul is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Paysus Engineer First-Person Animation Overhaul?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Paysus Engineer First-Person Animation Overhaul?",
+            "a": "Roughly 22 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Paysus Engineer First-Person Animation Overhaul open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Freeware / Community."
+          }
+        ],
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "tagline": "New hands on the tools. Same Engineer underneath.",
+        "description": "Paysus replaces Engineer’s first-person animation set, with current and legacy releases and support for the author’s specified viewmodel settings.",
+        "longDescription": "Engineer spends a lot of time looking at his own equipment. This overhaul gives that familiar routine a different performance through Paysus’s replacement first-person animations. The appeal is the motion you see while playing, not a new building or a more powerful wrench. Watch the author’s previews before choosing between the newer release and the older version still offered on the page.\n\nField of view is part of the setup, not an afterthought. Paysus supports viewmodel FOV 54 and 70, says minmode works reasonably, and advises against going above 70. A larger number can reveal parts of an animation that were never framed to be seen. Install the appropriate package on its own before adding other Engineer model changes.",
+        "whatItChanges": "Replaces Engineer first-person animations; no intended gameplay rebalance.",
+        "compatibility": "Team Fortress 2 cosmetic viewmodels. Server restrictions, game updates and overlapping model replacements can affect compatibility.",
+        "website": "https://gamebanana.com/mods/206285",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the author’s package from the linked GameBanana release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the chosen VPK file(s) into TF2’s tf/custom folder, following the package readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose the author’s release and keep viewmodel FOV at 54 or 70; the author advises against higher values.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this make the weapons stronger?",
+            "a": "No. It changes their first-person presentation, not their intended damage or rules."
+          }
+        ],
+        "coverImage": "https://images.gamebanana.com/img/ss/mods/5a9c8714e7548.jpg",
+        "screenshots": [
+          "https://images.gamebanana.com/img/ss/mods/63406e204c8d2.jpg",
+          "https://images.gamebanana.com/img/ss/mods/63406e205c80d.jpg",
+          "https://images.gamebanana.com/img/ss/mods/63406e206078d.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-demo-anims",
+      "expected": {
+        "tagline": "Tactile grenade and stickybomb launcher reload animations for Demoman.",
+        "description": "Brings natural drum-loading animations to the Grenade Launcher and crisp projectile placement to the Stickybomb Launcher.",
+        "longDescription": "Paysus Demoman First-Person Animation Overhaul is a community add-on for Team Fortress 2. Complete animation refresh for Demoman's explosive arsenal and swords. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Smooth Grenade Launcher pipe reload, Sticky Launcher chamber cycling, Eyelander two-handed stances.",
+        "compatibility": null,
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 19,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Paysus Demoman First-Person Animation Overhaul is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Paysus Demoman First-Person Animation Overhaul in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/paysus_demo\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Paysus Demoman First-Person Animation Overhaul from the in-game mods or add-ons menu. The download is roughly 19 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Paysus Demoman First-Person Animation Overhaul free?",
+            "a": "Yes. Paysus Demoman First-Person Animation Overhaul is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Paysus Demoman First-Person Animation Overhaul?",
+            "a": "Team Fortress 2, which is itself free. Paysus Demoman First-Person Animation Overhaul is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Paysus Demoman First-Person Animation Overhaul?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Paysus Demoman First-Person Animation Overhaul?",
+            "a": "Roughly 19 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Paysus Demoman First-Person Animation Overhaul open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Freeware / Community."
+          }
+        ],
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "tagline": "Give the demolition routine a fresh set of movements.",
+        "description": "Paysus’s Demoman overhaul replaces the class’s first-person animations and supplies separate packages for viewmodel FOV 54 and 70.",
+        "longDescription": "Demoman has enough going on without an animation pack pretending to rewrite his weapons. Paysus’s remake concentrates on the first-person performance: the movements you watch while handling the class’s equipment. The author’s preview is the useful test here. Look at the timing and screen space, then decide whether this version suits how you like the class to feel.\n\nChoose the VPK for viewmodel FOV 54 or 70 instead of installing both and hoping TF2 chooses for you. Other replacements that touch the same models can interfere. The author also documents a preload method for restricted servers, with caveats about bugs and non-Windows systems. Treat that as historical troubleshooting guidance, not a guarantee that every current server will display every animation.",
+        "whatItChanges": "Replaces Demoman first-person animations; no intended gameplay rebalance.",
+        "compatibility": "Team Fortress 2 cosmetic viewmodels. Server restrictions, game updates and overlapping model replacements can affect compatibility.",
+        "website": "https://gamebanana.com/mods/206246",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the author’s package from the linked GameBanana release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the chosen VPK file(s) into TF2’s tf/custom folder, following the package readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the VPK matching viewmodel FOV 54 or 70, and test without competing Demoman replacements.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this make the weapons stronger?",
+            "a": "No. It changes their first-person presentation, not their intended damage or rules."
+          }
+        ],
+        "coverImage": "https://images.gamebanana.com/img/ss/mods/5b3d2e3893154.jpg",
+        "screenshots": [
+          "https://images.gamebanana.com/img/ss/mods/58fbacf4ae1c0.jpg",
+          "https://images.gamebanana.com/img/ss/mods/58fbacf061eed.jpg",
+          "https://images.gamebanana.com/img/ss/mods/58fbacf047139.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-heavy-anims",
+      "expected": {
+        "tagline": "Weighty minigun windup and shotgun cycling animations for Heavy.",
+        "description": "Enhances Heavy's massive presence with weighty Sasha minigun barrel spins, crisp Sandvich eating animations, and punch impacts.",
+        "longDescription": "Paysus Heavy First-Person Animation Overhaul is a community add-on for Team Fortress 2. Weighty and fluid viewmodel animations for Heavy Weapons Guy. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Realistic Minigun recoil and barrel vibration, crisp Shotgun handling, dynamic boxing glove punches.",
+        "compatibility": null,
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 16,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Paysus Heavy First-Person Animation Overhaul is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Paysus Heavy First-Person Animation Overhaul in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/paysus_heavy\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Paysus Heavy First-Person Animation Overhaul from the in-game mods or add-ons menu. The download is roughly 16 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Paysus Heavy First-Person Animation Overhaul free?",
+            "a": "Yes. Paysus Heavy First-Person Animation Overhaul is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Paysus Heavy First-Person Animation Overhaul?",
+            "a": "Team Fortress 2, which is itself free. Paysus Heavy First-Person Animation Overhaul is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Paysus Heavy First-Person Animation Overhaul?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Paysus Heavy First-Person Animation Overhaul?",
+            "a": "Roughly 16 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Paysus Heavy First-Person Animation Overhaul open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Freeware / Community."
+          }
+        ],
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "tagline": "Heavy’s guns have weight. Let the hands sell it.",
+        "description": "Paysus reanimates Heavy’s first-person equipment, with two selectable sets for the minigun and fists and packages for different viewmodel framing.",
+        "longDescription": "The interesting choice in Heavy’s overhaul is not simply whether to install it. Paysus includes two sets of minigun and fist animations, so you can compare their presentation and keep the one you prefer. The result is a different performance around familiar weapons, rather than new damage, spin-up rules or a class rebalance.\n\nUse the included readme to match the chosen set with its 54 or 70-plus FOV package. There are limits worth knowing before you build a loadout around it: the author notes imperfect transitions, occasional melee-animation switching and sound imperfections. Watch the preview and try the weapons you actually use. A good-looking idle pose is only one part of an animation set.",
+        "whatItChanges": "Replaces Heavy first-person animations; no intended gameplay rebalance.",
+        "compatibility": "Team Fortress 2 cosmetic viewmodels. Server restrictions, game updates and overlapping model replacements can affect compatibility.",
+        "website": "https://gamebanana.com/mods/206261",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the author’s package from the linked GameBanana release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the chosen VPK file(s) into TF2’s tf/custom folder, following the package readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose one minigun/fists option and the matching FOV package using the included readme.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this make the weapons stronger?",
+            "a": "No. It changes their first-person presentation, not their intended damage or rules."
+          }
+        ],
+        "coverImage": "https://images.gamebanana.com/img/ss/mods/59baa2a7ea8be.jpg",
+        "screenshots": [
+          "https://images.gamebanana.com/img/ss/mods/59baa30035b3f.jpg",
+          "https://images.gamebanana.com/img/ss/mods/59baa379cfcf0.jpg",
+          "https://images.gamebanana.com/img/ss/mods/59baa304cbdb8.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-medic-anims",
+      "expected": {
+        "tagline": "Fluid Medigun beam stabilization and syringe gun reload animations.",
+        "description": "Enhances Medic gameplay with responsive Medigun nozzle adjustments, Ubercharge gauge visibility, and crisp Crossbow bolt loading.",
+        "longDescription": "Paysus Medic First-Person Animation Overhaul is a community add-on for Team Fortress 2. Modernized first-person weapon animations for Medic. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Clear Crusader's Crossbow loading motion, Medigun nozzle recoil, Bonesaw melee impacts.",
+        "compatibility": null,
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 20,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Paysus Medic First-Person Animation Overhaul is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Paysus Medic First-Person Animation Overhaul in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/paysus_medic\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Paysus Medic First-Person Animation Overhaul from the in-game mods or add-ons menu. The download is roughly 20 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Paysus Medic First-Person Animation Overhaul free?",
+            "a": "Yes. Paysus Medic First-Person Animation Overhaul is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Paysus Medic First-Person Animation Overhaul?",
+            "a": "Team Fortress 2, which is itself free. Paysus Medic First-Person Animation Overhaul is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Paysus Medic First-Person Animation Overhaul?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Paysus Medic First-Person Animation Overhaul?",
+            "a": "Roughly 20 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Paysus Medic First-Person Animation Overhaul open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Freeware / Community."
+          }
+        ],
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "tagline": "A little more personality between keeping everyone alive.",
+        "description": "Paysus replaces Medic’s first-person animations, with distinct 54- and 70-FOV packages and documented limits for melee transitions and special modes.",
+        "longDescription": "Medic’s equipment is on screen through a lot of other people’s best moments. Paysus gives that first-person routine a new animation set, with different weapon origins for the 54- and 70-FOV packages. Those versions alter how close the equipment sits in the frame; they are not separate gameplay upgrades.\n\nThere are useful specifics behind the download. Grappling-hook and PASS Time animations are not reworked, and the author notes Bonesaw transitions that can switch mid-swing or expose an arm cutoff at 70 FOV. Start with the appropriate package and no competing Medic skins. If a replacement fails to appear, check file conflicts before piling on more fixes. This is a cosmetic change with visible boundaries, not an all-purpose animation repair.",
+        "whatItChanges": "Replaces Medic first-person animations; no intended gameplay rebalance.",
+        "compatibility": "Team Fortress 2 cosmetic viewmodels. Server restrictions, game updates and overlapping model replacements can affect compatibility.",
+        "website": "https://gamebanana.com/mods/206300",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the author’s package from the linked GameBanana release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the chosen VPK file(s) into TF2’s tf/custom folder, following the package readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose the 54- or 70-FOV VPK. Grappling-hook and PASS Time animations are outside this pack.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this make the weapons stronger?",
+            "a": "No. It changes their first-person presentation, not their intended damage or rules."
+          }
+        ],
+        "coverImage": "https://images.gamebanana.com/img/ss/mods/584b61fd80f69.jpg",
+        "screenshots": [
+          "https://images.gamebanana.com/img/ss/mods/584a684978fd4.jpg",
+          "https://images.gamebanana.com/img/ss/mods/584a684c1909e.jpg",
+          "https://images.gamebanana.com/img/ss/mods/584a684b44913.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-scout-anims",
+      "expected": {
+        "tagline": "Fluid, high-detail first-person reload and inspection animations for Scout.",
+        "description": "Completely replaces Scout's original 2007 first-person viewmodel animations with fluid, high-frame-rate reload sequences, crisp weapon handling, and satisfying tactile sound sync.",
+        "longDescription": "Paysus Scout First-Person Animation Overhaul is a community add-on for Team Fortress 2. Replaces all Scout primary, secondary, and melee viewmodel animations with smooth modern animations. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Handcrafted Scattergun, Pistol, and Bat reload and draw animations with natural inertia.",
+        "compatibility": null,
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 18,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Paysus Scout First-Person Animation Overhaul is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Paysus Scout First-Person Animation Overhaul in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/paysus_scout\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Paysus Scout First-Person Animation Overhaul from the in-game mods or add-ons menu. The download is roughly 18 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Paysus Scout First-Person Animation Overhaul free?",
+            "a": "Yes. Paysus Scout First-Person Animation Overhaul is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Paysus Scout First-Person Animation Overhaul?",
+            "a": "Team Fortress 2, which is itself free. Paysus Scout First-Person Animation Overhaul is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Paysus Scout First-Person Animation Overhaul?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Paysus Scout First-Person Animation Overhaul?",
+            "a": "Roughly 18 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Paysus Scout First-Person Animation Overhaul open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Freeware / Community."
+          }
+        ],
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "tagline": "Fresh movements for the class that barely stops moving.",
+        "description": "Paysus’s Scout overhaul replaces first-person animations with separate VPKs for viewmodel FOV 54 and 70.",
+        "longDescription": "Scout is already restless. This pack changes how that energy reads from behind the weapons, replacing his first-person animations with Paysus’s own set. It is the kind of mod worth judging in motion: watch the preview, especially the equipment you use most, rather than choosing from a single posed screenshot.\n\nThe download’s FOV choices are there for a reason. Paysus says the 54-FOV version sits too far out when paired with a 70-FOV setting, so match the package to your intended view. Keep other Scout viewmodel replacements out while checking it. Server restrictions and later game updates can affect custom animations; the author’s documented preload workaround should not be read as a universal compatibility promise.",
+        "whatItChanges": "Replaces Scout first-person animations; no intended gameplay rebalance.",
+        "compatibility": "Team Fortress 2 cosmetic viewmodels. Server restrictions, game updates and overlapping model replacements can affect compatibility.",
+        "website": "https://gamebanana.com/mods/206352",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the author’s package from the linked GameBanana release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the chosen VPK file(s) into TF2’s tf/custom folder, following the package readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Match the VPK to viewmodel FOV 54 or 70; the author warns that mixing those choices changes the framing.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this make the weapons stronger?",
+            "a": "No. It changes their first-person presentation, not their intended damage or rules."
+          }
+        ],
+        "coverImage": "https://images.gamebanana.com/img/ss/mods/5b3430a835f28.jpg",
+        "screenshots": [
+          "https://images.gamebanana.com/img/ss/mods/5b3430e8d2b78.jpg",
+          "https://images.gamebanana.com/img/ss/mods/5b3430e97dc4f.jpg",
+          "https://images.gamebanana.com/img/ss/mods/5b3430ead569e.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-sniper-anims",
+      "expected": {
+        "tagline": "Crisp bolt-cycling and SMG reload animations for Sniper.",
+        "description": "Replaces Sniper's viewmodel motions with realistic bolt-action chambering, crisp Kukri blade flourishes, and smooth Jarate tosses.",
+        "longDescription": "Paysus Sniper First-Person Animation Overhaul is a community add-on for Team Fortress 2. Precision bolt-action and secondary weapon animations for Sniper. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Tactile Sniper Rifle bolt cycle, SMG reload with mag tap, Kukri draw animations.",
+        "compatibility": null,
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 17,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Paysus Sniper First-Person Animation Overhaul is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Paysus Sniper First-Person Animation Overhaul in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/paysus_sniper\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Paysus Sniper First-Person Animation Overhaul from the in-game mods or add-ons menu. The download is roughly 17 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Paysus Sniper First-Person Animation Overhaul free?",
+            "a": "Yes. Paysus Sniper First-Person Animation Overhaul is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Paysus Sniper First-Person Animation Overhaul?",
+            "a": "Team Fortress 2, which is itself free. Paysus Sniper First-Person Animation Overhaul is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Paysus Sniper First-Person Animation Overhaul?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Paysus Sniper First-Person Animation Overhaul?",
+            "a": "Roughly 17 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Paysus Sniper First-Person Animation Overhaul open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Freeware / Community."
+          }
+        ],
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "tagline": "A different view from behind the rifle.",
+        "description": "Paysus’s Sniper overhaul changes first-person animations, supports the author’s stated 54–90 viewmodel FOV range, and documents compatible companion fixes.",
+        "longDescription": "A Sniper animation pack lives in the moments around the shot as much as the shot itself. Paysus replaces the first-person movements while leaving the class’s underlying weapon behavior alone. The preview and FOV comparison screenshots let you inspect the actual framing rather than guess whether a nice-looking pose will crowd your view.\n\nThis release lists support from viewmodel FOV 54 through 90, a wider stated range than several of the author’s other class packs. It also names the Realistic Bolt Overhaul and the Fixed Sniper Arms 70-FOV pack as compatible companions. That is a specific compatibility note, not permission to stack every rifle or arm replacement. Start with this pack, then add only the companion versions you have checked.",
+        "whatItChanges": "Replaces Sniper first-person animations; no intended gameplay rebalance.",
+        "compatibility": "Team Fortress 2 cosmetic viewmodels. Server restrictions, game updates and overlapping model replacements can affect compatibility.",
+        "website": "https://gamebanana.com/mods/206371",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the author’s package from the linked GameBanana release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the chosen VPK file(s) into TF2’s tf/custom folder, following the package readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use the documented 54–90 viewmodel FOV range; consult the named companion-mod links before combining replacements.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this make the weapons stronger?",
+            "a": "No. It changes their first-person presentation, not their intended damage or rules."
+          }
+        ],
+        "coverImage": "https://images.gamebanana.com/img/ss/mods/5d4d62f798db8.webp",
+        "screenshots": [
+          "https://images.gamebanana.com/img/ss/mods/5d4d64384b1c0.webp",
+          "https://images.gamebanana.com/img/ss/mods/5d4d642da3716.webp",
+          "https://images.gamebanana.com/img/ss/mods/5d4d643e47df1.webp"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-soldier-anims",
+      "expected": {
+        "tagline": "Modernized rocket launcher and shotgun reload animations for Soldier.",
+        "description": "Overhauls Soldier's weapon viewmodels with authentic individual rocket loading, crisp Shotgun pumps, and realistic recoils that enhance situational awareness.",
+        "longDescription": "Paysus Soldier First-Person Animation Overhaul is a community add-on for Team Fortress 2. Smooth, tactile weapon animations for Soldier's complete arsenal. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Individual rocket insert animations for Rocket Launcher and Black Box, refined Shotgun cycling.",
+        "compatibility": null,
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 20,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Paysus Soldier First-Person Animation Overhaul is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Paysus Soldier First-Person Animation Overhaul in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/paysus_soldier\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Paysus Soldier First-Person Animation Overhaul from the in-game mods or add-ons menu. The download is roughly 20 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Paysus Soldier First-Person Animation Overhaul free?",
+            "a": "Yes. Paysus Soldier First-Person Animation Overhaul is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Paysus Soldier First-Person Animation Overhaul?",
+            "a": "Team Fortress 2, which is itself free. Paysus Soldier First-Person Animation Overhaul is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Paysus Soldier First-Person Animation Overhaul?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Paysus Soldier First-Person Animation Overhaul?",
+            "a": "Roughly 20 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Paysus Soldier First-Person Animation Overhaul open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Freeware / Community."
+          }
+        ],
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "tagline": "A fresh rocket-launching routine, without touching the rockets.",
+        "description": "Paysus’s Soldier remake replaces first-person animations and offers separate VPKs for viewmodel FOV 54 and 70.",
+        "longDescription": "Soldier does not need a new rulebook to feel a little different. This remake changes the first-person animation set around the equipment you already use, giving the familiar routine a new presentation. It is cosmetic: choose it because you like the movements, not because a reload looks as though it ought to be faster.\n\nPick the VPK intended for your viewmodel FOV, either 54 or 70. If another Soldier skin replaces the same files, one can hide the other; establish that the pack works on its own before combining them. The author provides a local-map preload workaround for server restrictions, but that advice comes from the release’s own era. Check current behavior on the server you use rather than assuming an old compatibility claim is permanent.",
+        "whatItChanges": "Replaces Soldier first-person animations; no intended gameplay rebalance.",
+        "compatibility": "Team Fortress 2 cosmetic viewmodels. Server restrictions, game updates and overlapping model replacements can affect compatibility.",
+        "website": "https://gamebanana.com/mods/206396",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the author’s package from the linked GameBanana release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the chosen VPK file(s) into TF2’s tf/custom folder, following the package readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the 54- or 70-FOV version that matches your setup. Check conflicts with other Soldier viewmodels.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this make the weapons stronger?",
+            "a": "No. It changes their first-person presentation, not their intended damage or rules."
+          }
+        ],
+        "coverImage": "https://images.gamebanana.com/img/ss/mods/5838b388e316f.jpg",
+        "screenshots": [
+          "https://images.gamebanana.com/img/ss/mods/56b1473beb872.jpg",
+          "https://images.gamebanana.com/img/ss/mods/56b147894af82.jpg",
+          "https://images.gamebanana.com/img/ss/mods/56b1479677f79.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-spy-anims",
+      "expected": {
+        "tagline": "Smooth butterfly knife flourishes, revolver reloads, and Sapper placement.",
+        "description": "Gives the Spy elite espionage finesse with authentic balisong knife twirls, smooth Revolver cylinder speeds, and realistic Invisibility Watch activations.",
+        "longDescription": "Paysus Spy First-Person Animation Overhaul is a community add-on for Team Fortress 2. Sophisticated viewmodel animations for Spy's knife, revolver, sapper, and disguise kit. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Fluid Butterfly Knife open/close twirls, Revolver speedloader sequences, detailed Sapper arming.",
+        "compatibility": null,
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 21,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Paysus Spy First-Person Animation Overhaul is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Paysus Spy First-Person Animation Overhaul in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/paysus_spy\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Paysus Spy First-Person Animation Overhaul from the in-game mods or add-ons menu. The download is roughly 21 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Paysus Spy First-Person Animation Overhaul free?",
+            "a": "Yes. Paysus Spy First-Person Animation Overhaul is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Paysus Spy First-Person Animation Overhaul?",
+            "a": "Team Fortress 2, which is itself free. Paysus Spy First-Person Animation Overhaul is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Paysus Spy First-Person Animation Overhaul?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Paysus Spy First-Person Animation Overhaul?",
+            "a": "Roughly 21 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Paysus Spy First-Person Animation Overhaul open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Freeware / Community."
+          }
+        ],
+        "coverImage": null,
+        "screenshots": null
+      },
+      "set": {
+        "tagline": "Spy can reload with flair. Or skip the flourish.",
+        "description": "Paysus reworks Spy’s first-person animations and revolver presentation, including visible ammunition, a speed loader and an optional non-spinning draw.",
+        "longDescription": "Spy’s overhaul has a particularly good little choice: keep the revolver spin, or install the alternative draw without it. Paysus also edits revolver models to show ammunition and a speed loader, with shells actually leaving the gun during the reload. It is character work you can see from the player’s seat, without turning the weapon into something else.\n\nThe original framing targets viewmodel FOV 54. Follow the package instructions carefully because the non-spinning option uses the main VPK plus its alternative, rather than two competing full installs. The author also documents limits: grappling-hook animations remain Valve’s, and disguise-kit and watch replacements do not work under the stated sv_pure 1 restriction. Those exceptions matter more than a blanket claim that the whole pack works everywhere.",
+        "whatItChanges": "Replaces Spy first-person animations; no intended gameplay rebalance.",
+        "compatibility": "Team Fortress 2 cosmetic viewmodels. Server restrictions, game updates and overlapping model replacements can affect compatibility.",
+        "website": "https://gamebanana.com/mods/206431",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download the author’s package from the linked GameBanana release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the chosen VPK file(s) into TF2’s tf/custom folder, following the package readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "For the non-spinning revolver draw, follow the author’s instruction to install the main VPK plus the alternate file; the original target is FOV 54.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this make the weapons stronger?",
+            "a": "No. It changes their first-person presentation, not their intended damage or rules."
+          }
+        ],
+        "coverImage": "https://images.gamebanana.com/img/ss/mods/5728a4b3cf6d4.jpg",
+        "screenshots": [
+          "https://images.gamebanana.com/img/ss/mods/5585d22128f9b.jpg",
+          "https://images.gamebanana.com/img/ss/mods/5585d225ad1fb.jpg",
+          "https://images.gamebanana.com/img/ss/mods/5585d22f02808.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-paysus-pyro-anims",
+      "expected": {
+        "tagline": "Dynamic flamethrower, flare gun, and shotgun handling animations for Pyro.",
+        "description": "Reanimates Pyro's complete loadout with realistic trigger handling, satisfying Flare Gun cocking sequences, and weighty melee weapon swings.",
+        "longDescription": "Paysus Pyro First-Person Animation Overhaul is a community add-on for Team Fortress 2. High-quality first-person animation replacements for Pyro's weapons. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Detailed Flamethrower pilot light shake, Flare Gun cylinder spin, Fire Axe swinging inertia.",
+        "compatibility": null,
+        "developerName": "Paysus",
+        "developerSlug": "paysus",
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 18,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Paysus Pyro First-Person Animation Overhaul is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Paysus Pyro First-Person Animation Overhaul in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/paysus_pyro\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Paysus Pyro First-Person Animation Overhaul from the in-game mods or add-ons menu. The download is roughly 18 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Paysus Pyro First-Person Animation Overhaul free?",
+            "a": "Yes. Paysus Pyro First-Person Animation Overhaul is released under Freeware / Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Paysus Pyro First-Person Animation Overhaul?",
+            "a": "Team Fortress 2, which is itself free. Paysus Pyro First-Person Animation Overhaul is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Paysus Pyro First-Person Animation Overhaul?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Paysus Pyro First-Person Animation Overhaul?",
+            "a": "Roughly 18 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Paysus Pyro First-Person Animation Overhaul open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Freeware / Community."
+          }
+        ],
+        "license": "Freeware / Community"
+      },
+      "set": {
+        "tagline": "This Pyro listing needs an identifiable release.",
+        "description": "The earlier listing pointed to mastercomfig, not a Paysus Pyro animation release. A matching author-published package has not been verified.",
+        "longDescription": "A performance configuration is not a Pyro animation pack. The old download source led to mastercomfig, which cannot substantiate the animations this entry promised. Paysus has identifiable releases for other TF2 classes, but that does not establish a matching Pyro release.\n\nThis record is retained so existing library references are not lost. Until a specific author page and package can be identified, there is no verified installation route or supported weapon list to recommend. Other creators have made Pyro animations; those are separate projects and should carry their own names and credits rather than be silently substituted here.",
+        "whatItChanges": "No verified changes can be attributed to a matching release.",
+        "compatibility": "Unverified project identity; do not use the old mastercomfig link as an animation download.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "website": "https://gamebanana.com/members/1353324",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No matching release has been verified for this entry. The linked author profile is a reference, not an install package.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is mastercomfig the missing animation pack?",
+            "a": "No. It is a separate performance/configuration project."
+          }
+        ],
+        "license": null
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-visual-fix-pack",
+      "expected": {
+        "tagline": "Fixes hundreds of broken VTF textures, UV maps, and lighting glitches across TF2.",
+        "description": "A monumental community restoration fixing hundreds of broken texture mipmaps, mismatched specular masks, and weapon LOD seams left unaddressed in official game files over the years.",
+        "longDescription": "Ultimate Visual & Model Fix Pack is a community add-on for Team Fortress 2. Community fix collection correcting hundreds of visual bugs and broken materials across all classes. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Restores broken weapon sheen shaders, fixes class model seams, corrects misaligned UV maps.",
+        "compatibility": null,
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "website": "https://github.com/mastercoms/mastercomfig",
+        "downloadKind": "github-zip",
+        "githubRepo": "mastercoms/mastercomfig",
+        "sizeMB": 110,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Ultimate Visual & Model Fix Pack is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Ultimate Visual & Model Fix Pack in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/mastercoms/mastercomfig/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/custom/visual_fixes\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Ultimate Visual & Model Fix Pack from the in-game mods or add-ons menu. The download is roughly 110 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Ultimate Visual & Model Fix Pack free?",
+            "a": "Yes. Ultimate Visual & Model Fix Pack is released under Community / MIT and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Ultimate Visual & Model Fix Pack?",
+            "a": "Team Fortress 2, which is itself free. Ultimate Visual & Model Fix Pack is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Ultimate Visual & Model Fix Pack?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Ultimate Visual & Model Fix Pack?",
+            "a": "Roughly 110 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Ultimate Visual & Model Fix Pack open source?",
+            "a": "Yes. The source is published at github.com/mastercoms/mastercomfig under Community / MIT."
+          }
+        ],
+        "title": "Ultimate Visual & Model Fix Pack",
+        "coverImage": null
+      },
+      "set": {
+        "tagline": "Fix the little things that years of updates left behind.",
+        "description": "Ultimate TF2 Visual Fix Pack repairs inconsistent materials, lighting, particles and models while trying to preserve TF2’s original art direction.",
+        "longDescription": "This is less about making TF2 look like a different game and more about noticing where the existing one has frayed. Weapon reflections, missing crit glows, team-colored materials and cosmetic lighting all get attention. Some fixes come from the original item creators; the project aims for consistency instead of an across-the-board texture makeover.\n\nThe details are the attraction: minigun casings gain a more convincing appearance, troublesome flame and explosion effects are adjusted, and items with broken shading receive another pass. Choose the release variant for your server environment. The author offers a version without most model fixes for servers whose file restrictions cause problems. Install the packaged VPK rather than the repository’s editable source files, and do not assume every fix is visible on Valve Casual servers.",
+        "whatItChanges": "Repairs selected materials, particles, weapon/cosmetic shading and models.",
+        "compatibility": "TF2 custom content. sv_pure restrictions can block fixes; use the documented no-model-fixes variant where needed.",
+        "developerName": "agrastiOs and contributors",
+        "developerSlug": "agrastios",
+        "website": "https://github.com/agrastiOs/Ultimate-TF2-Visual-Fix-Pack",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the project’s Releases section and choose the appropriate packaged VPK variant.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Put the VPK in TF2’s tf/custom folder, following the current release instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "If a restricted server has problems with model fixes, use the author’s no-model-fixes version; do not stack both variants.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this a total graphics replacement?",
+            "a": "No. The stated aim is consistency and repairs within TF2’s visual style."
+          }
+        ],
+        "title": "Ultimate TF2 Visual Fix Pack",
+        "coverImage": "https://repository-images.githubusercontent.com/137119799/07c36100-c67c-11e9-8e64-0a7d96c86704"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-jump-academy",
+      "expected": {
+        "tagline": "Comprehensive rocket jumping, sticky jumping, and air strafe obstacle courses.",
+        "description": "The official map progression suite used to train rocket jumping, sticky jumping, ramp sliding, and strafing mechanics from beginner basics to pro tournament mobility.",
+        "longDescription": "Jump Academy Training Maps is a community add-on for Team Fortress 2. The ultimate obstacle course maps for mastering TF2 movement physics. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Tiered jump courses for Soldier and Demo, automated checkpoint resets, visual jump path markers.",
+        "compatibility": null,
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "website": "https://github.com/TF2-JumpAcademy/JumpAcademy-Maps",
+        "downloadKind": "github-zip",
+        "githubRepo": "TF2-JumpAcademy/JumpAcademy-Maps",
+        "sizeMB": 120,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Jump Academy Training Maps is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Jump Academy Training Maps in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/TF2-JumpAcademy/JumpAcademy-Maps/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/maps\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Jump Academy Training Maps from the in-game mods or add-ons menu. The download is roughly 120 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Jump Academy Training Maps free?",
+            "a": "Yes. Jump Academy Training Maps is released under Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Jump Academy Training Maps?",
+            "a": "Team Fortress 2, which is itself free. Jump Academy Training Maps is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Jump Academy Training Maps?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Jump Academy Training Maps?",
+            "a": "Roughly 120 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Jump Academy Training Maps open source?",
+            "a": "Yes. The source is published at github.com/TF2-JumpAcademy/JumpAcademy-Maps under Community."
+          }
+        ],
+        "title": "Jump Academy Training Maps"
+      },
+      "set": {
+        "tagline": "The floor is optional. Learning why takes practice.",
+        "description": "Jump Academy provides a community and training servers for learning TF2 rocket and sticky jumping, with courses and help from other jumpers.",
+        "longDescription": "Rocket jumping looks ridiculous right up until someone uses it to land exactly where you did not want them. Jump Academy gives that movement room to breathe: courses to repeat, servers organized around jumping, and other players who are there to work on the same skill. Soldier and Demoman have their own techniques, so choose the appropriate server rather than treating every explosive jump as the same lesson.\n\nThe simplest way in is the community’s current server list. A local map can be useful for repetition, but it does not automatically reproduce the teaching, server settings or additional tools available online. The old catalog link described a single GitHub map suite that could not be verified. This entry now points to Jump Academy itself, where the available maps and servers are actually maintained.",
+        "whatItChanges": "Provides access to jumping courses and community practice servers.",
+        "compatibility": "Team Fortress 2; use the community’s current server and map instructions.",
+        "developerName": "Jump Academy community and map authors",
+        "developerSlug": "jump-academy",
+        "website": "https://jumpacademy.tf/",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open Jump Academy and choose a current training server for Soldier or Demoman.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Join through TF2 and allow the server’s required map download.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "For offline practice, use a map linked by its creator and follow that map’s instructions; a map alone does not install the server’s plugins.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this one downloadable map pack?",
+            "a": "No verified single package matches the old listing. The community offers multiple maps and servers."
+          }
+        ],
+        "title": "Jump Academy — Training Maps and Servers"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-mvm-moonlight",
+      "expected": {
+        "tagline": "Challenging custom Mann vs. Machine robot waves and community tours.",
+        "description": "An expansive collection of custom community-crafted Mann vs. Machine missions featuring unique boss mechanics, custom robot squad compositions, and rebalanced upgrade stations.",
+        "longDescription": "Moonlight MvM Community Mission Pack is a community add-on for Team Fortress 2. Expertly crafted community PvE horde defense missions and custom robot armies. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Dozens of custom population files, advanced robot minibosses, custom wave pacing.",
+        "compatibility": null,
+        "developerName": "Moonlight MvM Team",
+        "website": "https://github.com/MoonlightMvM/Moonlight-MvM-Missions",
+        "downloadKind": "github-zip",
+        "githubRepo": "MoonlightMvM/Moonlight-MvM-Missions",
+        "sizeMB": 140,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Moonlight MvM Community Mission Pack is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Moonlight MvM Community Mission Pack in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/MoonlightMvM/Moonlight-MvM-Missions/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/scripts/population\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Moonlight MvM Community Mission Pack from the in-game mods or add-ons menu. The download is roughly 140 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Moonlight MvM Community Mission Pack free?",
+            "a": "Yes. Moonlight MvM Community Mission Pack is released under Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Moonlight MvM Community Mission Pack?",
+            "a": "Team Fortress 2, which is itself free. Moonlight MvM Community Mission Pack is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Moonlight MvM Community Mission Pack?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Moonlight MvM Community Mission Pack?",
+            "a": "Roughly 140 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Moonlight MvM Community Mission Pack open source?",
+            "a": "Yes. The source is published at github.com/MoonlightMvM/Moonlight-MvM-Missions under Community."
+          }
+        ],
+        "title": "Moonlight MvM Community Mission Pack"
+      },
+      "set": {
+        "tagline": "The robots have learned a few new tricks.",
+        "description": "Moonlight MvM created community Mann vs. Machine maps and missions. Its former web address now leads to Potato MvM, which provides a mission archive and server browser.",
+        "longDescription": "Once you know the regular robot waves by heart, a new mission is a good excuse to assemble the team again. Moonlight MvM built community tours around custom maps and missions, including events with advanced and expert challenges. The interesting change is what the team must prepare for, rather than simply replaying the same wave with bigger numbers.\n\nThis is a community-content listing, not a verified all-in-one mission ZIP. Moonlight’s former website now redirects to Potato MvM, where archive servers are available. Check the actual mission and server before planning a session, and do not expect expired event rewards: the archive explicitly does not award medals. A finished event can still leave worthwhile missions behind without remaining an active promotion forever.",
+        "whatItChanges": "Introduces community-created MvM maps and mission schedules through supported servers.",
+        "compatibility": "Team Fortress 2 MvM. Availability depends on the current archive/server; historical event dates and medals do not remain active.",
+        "developerName": "Moonlight MvM community and mission creators",
+        "website": "https://moonlight.tf/",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the linked community site and browse its current archive/server list.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose a mission and join its TF2 server; use the server’s required downloads.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "If hosting privately, obtain that mission’s actual map, population files and dependencies. No verified single Moonlight package is provided by this entry.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Will archived missions award event medals?",
+            "a": "No. The current archive explicitly says it does not award medals."
+          }
+        ],
+        "title": "Moonlight MvM — Community Missions"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-prop-hunt",
+      "expected": {
+        "tagline": "Hilarious hide-and-seek mod where RED disguises as furniture and BLU hunts them down.",
+        "description": "RED players disguise as random world props (barrels, traffic cones, crates, chairs) attempting to blend into maps while BLU Pyros and Scouts hunt them with flamethrowers and shotguns.",
+        "longDescription": "Prop Hunt (Hide and Seek) is a community add-on for Team Fortress 2. The legendary party hide-and-seek gamemode for casual multiplayer fun. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Prop disguise menu with lock-in-place rotation, hunter damage penalties for missed shots, taunt audio.",
+        "compatibility": null,
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "website": "https://github.com/Geek-Tware/TF2-PropHunt",
+        "downloadKind": "github-zip",
+        "githubRepo": "Geek-Tware/TF2-PropHunt",
+        "sizeMB": 65,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Prop Hunt (Hide and Seek) is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Prop Hunt (Hide and Seek) in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/Geek-Tware/TF2-PropHunt/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/maps\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Prop Hunt (Hide and Seek) from the in-game mods or add-ons menu. The download is roughly 65 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Prop Hunt (Hide and Seek) free?",
+            "a": "Yes. Prop Hunt (Hide and Seek) is released under Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Prop Hunt (Hide and Seek)?",
+            "a": "Team Fortress 2, which is itself free. Prop Hunt (Hide and Seek) is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Prop Hunt (Hide and Seek)?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Prop Hunt (Hide and Seek)?",
+            "a": "Roughly 65 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Prop Hunt (Hide and Seek) open source?",
+            "a": "Yes. The source is published at github.com/Geek-Tware/TF2-PropHunt under Community."
+          }
+        ],
+        "title": "Prop Hunt (Hide and Seek)"
+      },
+      "set": {
+        "tagline": "Try to look like a completely innocent barrel.",
+        "description": "TF2 PropHunt turns one team into scenery while the other hunts for players hiding among the map’s props. It is a server-run mode, not a client-side map toggle.",
+        "longDescription": "A barrel is only suspicious after it starts running. PropHunt turns that little joke into a round: disguised players try to pass for scenery while the hunters inspect a map full of perfectly ordinary objects. Choosing a believable hiding place and resisting the urge to move become more useful than a familiar deathmatch routine.\n\nDarkimmortal created the original TF2 mode for Gaming Masters, with mapping and community contributions from people including Geit. Later implementations have their own rules and maintainers, so check the server rather than assuming every PropHunt has identical classes or abilities. Joining a compatible server is the player’s route in. Dropping a plugin archive into tf/maps, as the old instructions suggested, does not create a working PropHunt server.",
+        "whatItChanges": "Adds a server-controlled hide-and-seek mode using disguised map props.",
+        "compatibility": "TF2 community server mode. Rules, supported maps and dependencies vary by implementation.",
+        "developerName": "Darkimmortal; Gaming Masters and community contributors",
+        "developerSlug": "darkimmortal",
+        "website": "https://steamcommunity.com/groups/PropHunt",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use TF2’s community server browser to find an active PropHunt server.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Join and allow its required map and content downloads.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Server owners must choose a specific maintained implementation and install its documented server dependencies; this listing is not a one-click hosting bundle.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I enable it by copying a map?",
+            "a": "No. The game rules require the server-side mode as well as appropriate maps."
+          }
+        ],
+        "title": "PropHunt — TF2 Community Mode"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-vsh-saxton-hale",
+      "expected": {
+        "tagline": "Play as the Australian CEO boss or team up as mercenaries to take him down.",
+        "description": "The definitive community boss battle gamemode where one player controls Saxton Hale with super jumps, brave sweeps, and massive health against the entire opposing mercenary team.",
+        "longDescription": "Versus Saxton Hale (VSH) Community Arena Pack is a community add-on for Team Fortress 2. Iconic asymmetric 1-vs-All boss arena pack featuring Saxton Hale. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Custom boss abilities (Brave Jump, Mighty Slam), boss rage mechanics, custom arena arenas.",
+        "compatibility": null,
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "website": "https://github.com/ScrappyDoo/VSESaxtonHale",
+        "downloadKind": "github-zip",
+        "githubRepo": "ScrappyDoo/VSESaxtonHale",
+        "sizeMB": 85,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Versus Saxton Hale (VSH) Community Arena Pack is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Versus Saxton Hale (VSH) Community Arena Pack in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/ScrappyDoo/VSESaxtonHale/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/maps\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Versus Saxton Hale (VSH) Community Arena Pack from the in-game mods or add-ons menu. The download is roughly 85 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Versus Saxton Hale (VSH) Community Arena Pack free?",
+            "a": "Yes. Versus Saxton Hale (VSH) Community Arena Pack is released under Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Versus Saxton Hale (VSH) Community Arena Pack?",
+            "a": "Team Fortress 2, which is itself free. Versus Saxton Hale (VSH) Community Arena Pack is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Versus Saxton Hale (VSH) Community Arena Pack?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Versus Saxton Hale (VSH) Community Arena Pack?",
+            "a": "Roughly 85 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Versus Saxton Hale (VSH) Community Arena Pack open source?",
+            "a": "Yes. The source is published at github.com/ScrappyDoo/VSESaxtonHale under Community."
+          }
+        ],
+        "title": "Versus Saxton Hale (VSH) Community Arena Pack"
+      },
+      "set": {
+        "tagline": "One boss. An entire team. A very uneven argument.",
+        "description": "Versus Saxton Hale is the community boss-battle mode that puts a powerful player-controlled character against the opposing mercenary team.",
+        "longDescription": "The team has guns. The boss has the confidence of someone who thinks that is a fair arrangement. Versus Saxton Hale makes the imbalance the point: ordinary class roles have to work together against a player with a much larger health pool and abilities designed to keep the fight moving.\n\nThere are several generations of VSH. Eggman created the original mode, with later SourceMod work by FlaminSarge, Chdata and other contributors; newer rewrites and TF2’s bundled implementation are separate versions. This listing covers the community mode, not a verified universal arena pack. Choose an active server for its particular rules. If hosting, select one implementation and follow its own dependency and configuration instructions instead of mixing files from different branches.",
+        "whatItChanges": "Adds asymmetrical, player-controlled boss battles through a compatible server mode.",
+        "compatibility": "TF2; community SourceMod branches and the game’s bundled VSH implementation are distinct. Do not mix their setup instructions.",
+        "developerName": "Eggman; FlaminSarge, Chdata and community contributors",
+        "developerSlug": "vsh-community",
+        "website": "https://forums.alliedmods.net/showthread.php?t=244209",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Join a community server running the VSH implementation you want to play.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Allow its required content downloads and read the server’s boss and class rules.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "For private hosting, use the selected project’s server instructions and current compatible dependencies. A client map installation alone is insufficient.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Are all VSH versions identical?",
+            "a": "No. Bosses, abilities, balance and dependencies vary between implementations."
+          }
+        ],
+        "title": "Versus Saxton Hale — Community Mode"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "tf2-zombie-fortress",
+      "expected": {
+        "tagline": "Asymmetric survivor vs. zombie horde survival gamemode.",
+        "description": "Survivors fortify bases with Engineer sentries and heavy firepower while fallen players reanimate as specialized fast-moving infected classes trying to wipe out the remaining humans.",
+        "longDescription": "Zombie Fortress Infection Pack is a community add-on for Team Fortress 2. Popular community survival mode pitting survivors against growing waves of undead players. Use the PlayBound launcher to drop the archive into the correct Team Fortress 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Custom survivor fortification mechanics, zombie class mutation perks, atmospheric dark maps.",
+        "compatibility": null,
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "website": "https://github.com/TF2-Zombie-Fortress/Zombie-Fortress",
+        "downloadKind": "github-zip",
+        "githubRepo": "TF2-Zombie-Fortress/Zombie-Fortress",
+        "sizeMB": 95,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Team Fortress 2 first if you have not already — Zombie Fortress Infection Pack is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Team Fortress 2, find Zombie Fortress Infection Pack in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/TF2-Zombie-Fortress/Zombie-Fortress/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"tf/maps\" folder inside your Team Fortress 2 installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Team Fortress 2 and enable Zombie Fortress Infection Pack from the in-game mods or add-ons menu. The download is roughly 95 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Zombie Fortress Infection Pack free?",
+            "a": "Yes. Zombie Fortress Infection Pack is released under Community and costs nothing. Neither it nor Team Fortress 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Zombie Fortress Infection Pack?",
+            "a": "Team Fortress 2, which is itself free. Zombie Fortress Infection Pack is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Zombie Fortress Infection Pack?",
+            "a": "The PlayBound Launcher installs it in one click from Team Fortress 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Zombie Fortress Infection Pack?",
+            "a": "Roughly 95 MB, on top of the base Team Fortress 2 installation."
+          },
+          {
+            "q": "Is Zombie Fortress Infection Pack open source?",
+            "a": "Yes. The source is published at github.com/TF2-Zombie-Fortress/Zombie-Fortress under Community."
+          }
+        ],
+        "title": "Zombie Fortress Infection Pack"
+      },
+      "set": {
+        "tagline": "Every fallen teammate makes the other side stronger.",
+        "description": "Zombie Fortress is a family of TF2 infection modes: survivors try to finish a round or objective while deaths swell the opposing zombie team.",
+        "longDescription": "The unpleasant part of losing a teammate is that they may immediately become your problem. Zombie Fortress builds its rounds around that reversal, asking survivors to hold together while the infected side grows. Different branches change the available classes, objectives, equipment and special abilities, so the server’s rules are part of choosing the experience.\n\nThis catalog entry previously promised an Infection Pack from a repository that could not be verified. It now describes the mode without pretending that one universal package exists. Dirtyminuth’s Vanilla branch, Zombie Fortress Redux and Red Sun’s Super Zombie Fortress have distinct histories and features. Join a server for the version you want; do not assume a particular perk, boss or weapon system belongs to all of them.",
+        "whatItChanges": "Adds infection rounds whose rules and objectives depend on the server’s chosen implementation.",
+        "compatibility": "TF2 community server mode. Vanilla, Redux and Super Zombie Fortress are distinct projects.",
+        "developerName": null,
+        "developerSlug": "zombie-fortress-community",
+        "website": "https://steamcommunity.com/groups/zombie_fortress_redux",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Find a TF2 community server running the Zombie Fortress branch you want.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Join and read its survivor, infected and objective rules.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Private hosts need the selected branch’s actual server package and dependencies; the former generic repository is not a verified download.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does every version have special infected?",
+            "a": "No. Features differ by branch; Super Zombie Fortress documents its own special-infected system."
+          }
+        ],
+        "title": "Zombie Fortress — Community Modes"
+      }
+    }
+  ]
 }
