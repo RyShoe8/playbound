@@ -9,6 +9,17 @@ function configure() {
 }
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllEnvs();});
 describe('Nucleas creative access on existing game storage',()=>{
+  it('isolates video uploads and cleanup from games and animation sources',async()=>{
+    configure();const commands:{type:string;input:Record<string,unknown>}[]=[];
+    vi.spyOn(S3Client.prototype,'send').mockImplementation((async(command:{constructor:{name:string};input:Record<string,unknown>})=>{commands.push({type:command.constructor.name,input:command.input});return {};}) as never);
+    const video={...scope,kind:'video',extension:'mp4'};
+    expect(creativeScope(video).source).toBe(`nucleas/creative/organizations/${scope.organizationId}/companies/${scope.companyId}/videos/${scope.assetId}/source.mp4`);
+    await nucleasCreativeAction({...video,action:'remove-video'});
+    expect(commands).toEqual([{type:'DeleteObjectCommand',input:{Bucket:'playbound',Key:creativeScope(video).source}}]);
+    await expect(nucleasCreativeAction({...scope,action:'remove-video'})).rejects.toThrow();
+    for(const extension of ['../../game.zip','exe','rigby','js'])expect(()=>creativeScope({...video,extension})).toThrow();
+    await expect(nucleasCreativeAction({...video,action:'upload',size:501*1024*1024})).rejects.toThrow();
+  });
   it('accepts the existing signature only for its exact path, body and fresh timestamp',()=>{
     const secret='synthetic-existing-secret', now=1800000000000, timestamp=String(now/1000), path='/api/integrations/nucleas/creative-storage', body=JSON.stringify({...scope,action:'upload',size:1024});
     const signature=createHmac('sha256',secret).update(`${timestamp}.POST.${path}.${body}`).digest('hex');

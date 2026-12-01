@@ -4,10 +4,16 @@ import { s3ArchiveClient, s3ArchiveConfig } from './mirrors/s3Archive';
 
 export const CREATIVE_PREFIX = 'nucleas/creative/';
 export const CREATIVE_LIMIT = 64 * 1024 * 1024;
+export const VIDEO_LIMIT = 500 * 1024 * 1024;
 let setupUntil = 0;
 export function creativeScope(input: Record<string, unknown>) {
   const { organizationId: org, companyId: company, assetId: asset } = input;
   if (![org, company, asset].every(id => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id))) throw Error('Invalid creative scope');
+  if (input.kind === 'video') {
+    if (typeof input.extension !== 'string' || !['fcproj','ecproj','mp4','webm','mov','wav','mp3','ogg','m4a','png','jpg','jpeg','webp','gif','srt','vtt'].includes(input.extension)) throw Error('Unsupported video file');
+    return { staging: `${CREATIVE_PREFIX}staging/${org}/${company}/${asset}.${input.extension}`, source: `${CREATIVE_PREFIX}organizations/${org}/companies/${company}/videos/${asset}/source.${input.extension}` };
+  }
+  if (input.kind !== undefined) throw Error('Unsupported creative kind');
   return { staging: `${CREATIVE_PREFIX}staging/${org}/${company}/${asset}.rigby`, source: `${CREATIVE_PREFIX}organizations/${org}/companies/${company}/animations/${asset}/project.rigby` };
 }
 const missingConfig = (error: unknown) => (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404;
@@ -39,13 +45,14 @@ export async function nucleasCreativeAction(input: Record<string, unknown>) {
     }
     const keys = creativeScope(input), base = { Bucket: config.bucket };
     if (input.action === 'upload') {
-      if (!Number.isInteger(input.size) || Number(input.size) < 22 || Number(input.size) > CREATIVE_LIMIT) throw Error('Invalid creative upload size');
+      if (!Number.isInteger(input.size) || Number(input.size) < (input.kind === 'video' ? 1 : 22) || Number(input.size) > (input.kind === 'video' ? VIDEO_LIMIT : CREATIVE_LIMIT)) throw Error('Invalid creative upload size');
       await ensureBrowserAccess(s3, config.bucket);
       const url = await getSignedUrl(s3, new PutObjectCommand({ ...base, Key: keys.staging, ContentType: 'application/octet-stream', ContentLength: Number(input.size) }), { expiresIn: 600, signableHeaders: new Set(['content-length', 'content-type']) });
       return { url };
     }
     if (input.action === 'download') {
-      const url = await getSignedUrl(s3, new GetObjectCommand({ ...base, Key: input.staging === true ? keys.staging : keys.source, ResponseContentDisposition: 'attachment; filename="animation.rigby"' }), { expiresIn: 300 });
+      const filename = input.kind === 'video' ? `source.${input.extension}` : 'animation.rigby';
+      const url = await getSignedUrl(s3, new GetObjectCommand({ ...base, Key: input.staging === true ? keys.staging : keys.source, ResponseContentDisposition: `attachment; filename="${filename}"` }), { expiresIn: 300 });
       return { url };
     }
     if (input.action === 'promote') {
@@ -55,6 +62,12 @@ export async function nucleasCreativeAction(input: Record<string, unknown>) {
     }
     if (input.action === 'remove-staging') {
       await s3.send(new DeleteObjectCommand({ ...base, Key: keys.staging }));
+      return { completed: true };
+    }
+    // Only the authenticated Nucleas retention service selects these private video objects.
+    // Never accepts a raw object key, game path, animation key or bucket.
+    if (input.action === 'remove-video' && input.kind === 'video') {
+      await s3.send(new DeleteObjectCommand({ ...base, Key: keys.source }));
       return { completed: true };
     }
     throw Error('Unknown creative storage operation');
