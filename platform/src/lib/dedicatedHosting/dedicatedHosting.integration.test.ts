@@ -33,7 +33,10 @@ vi.mock("@/lib/communityHosting/playerQuery", () => ({
 
 import CommunityServer from "@/lib/models/CommunityServer";
 import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
-import { createServer, deleteServer, startServer, stopServer, updateServer } from "./servers";
+import { createServer, deleteServer, offeredGames, startServer, stopServer, updateServer } from "./servers";
+import CatalogGame from "@/lib/models/CatalogGame";
+import Edition from "@/lib/models/Edition";
+import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import { reconcileAllocations } from "./entitlement";
 import { reconcileDedicatedServers } from "./reconcile";
 import { saveTier, getTier } from "./tier";
@@ -71,6 +74,44 @@ async function make(profileKey: string, slots: number, name = `${profileKey} ${s
 const used = async () => Number((await DedicatedSubscription.findById(subId).lean())?.allocatedSlots);
 
 describe("PlayBound Dedicated Basic slot pool", () => {
+  it("offers ready editions and blocked community games without offering offline Re-Volt", async () => {
+    await CatalogGame.collection.insertMany([
+      { slug: "deus-ex-goty-edition", title: "Deus Ex GOTY", maxPlayers: 1 },
+      { slug: "openra", title: "OpenRA", maxPlayers: 8 },
+      { slug: "warzone-2100", title: "Warzone 2100", maxPlayers: 8 },
+      { slug: "bombsquad", title: "BombSquad", maxPlayers: 8 },
+      { slug: "mindustry", title: "Mindustry", maxPlayers: 8 },
+      { slug: "openhv", title: "OpenHV", maxPlayers: 8 },
+      { slug: "teeworlds", title: "Teeworlds", maxPlayers: 8 },
+      { slug: "re-volt-rvgl", title: "Re-Volt (RVGL)", maxPlayers: 4 },
+    ]);
+    await Edition.collection.insertMany([
+      { gameSlug: "openra", slug: "combined-arms", name: "Combined Arms", status: "active", visibility: "public" },
+      { gameSlug: "openra", slug: "singleplayer-mod", name: "Singleplayer Mod", status: "active", visibility: "public" },
+      { gameSlug: "deus-ex-goty-edition", slug: "playbound-hx-coop", name: "HX Co-op", status: "active", visibility: "public" },
+    ]);
+    const communityBlockedSlugs = ["bombsquad", "mindustry", "openhv", "teeworlds", "warzone-2100"];
+    await CommunityServerProfile.collection.insertMany(communityBlockedSlugs.map((slug) => ({ key: `${slug}:base`, gameSlug: slug, verification: "blocked" })));
+    const tier = await getTier();
+    const withHx = await saveTier("basic", { games: [
+      ...tier.games,
+      ...["openhv", "teeworlds"].map((slug) => ({ ...tier.games[0], profileKey: `${slug}:base`, enabled: true, newServerCreationEnabled: true, existingServerStartEnabled: true })),
+      { ...tier.games[0], profileKey: "deus-ex-goty-edition:playbound-hx-coop", enabled: true, newServerCreationEnabled: true, existingServerStartEnabled: true },
+    ] });
+    const offered = await offeredGames(withHx, "us-central", 4);
+    const keys = offered.map((game) => game.profileKey);
+    expect(keys).toContain("openra:combined-arms");
+    expect(keys).not.toContain("openra:singleplayer-mod");
+    expect(keys).toContain("deus-ex-goty-edition:playbound-hx-coop");
+    for (const slug of communityBlockedSlugs) expect(keys).toContain(`${slug}:base`);
+    expect(keys).not.toContain("re-volt-rvgl:base");
+    expect(await createServer(userId, { profileKey: "deus-ex-goty-edition:playbound-hx-coop", slots: 4, name: "HX co-op" })).toMatchObject({ status: 201 });
+    expect(await createServer(userId, { profileKey: "re-volt-rvgl:base", slots: 4, name: "Offline RVGL" })).toMatchObject({ status: 400 });
+    await CatalogGame.deleteMany({ slug: { $in: ["deus-ex-goty-edition", "openra", "re-volt-rvgl", ...communityBlockedSlugs] } });
+    await Edition.deleteMany({ gameSlug: { $in: ["deus-ex-goty-edition", "openra"] } });
+    await CommunityServerProfile.deleteMany({ key: { $in: communityBlockedSlugs.map((slug) => `${slug}:base`) } });
+    await saveTier("basic", { games: tier.games });
+  });
   it("runs four 4-slot servers and refuses a fifth", async () => {
     const ids = await Promise.all([1, 2, 3, 4, 5].map((n) => make("xonotic:base", 4, `X ${n}`)));
     for (const id of ids.slice(0, 4)) expect(await startServer(userId, id)).toMatchObject({ ok: true });

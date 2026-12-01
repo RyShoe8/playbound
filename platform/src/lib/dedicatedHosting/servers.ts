@@ -20,7 +20,7 @@ import { listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } fro
 import { allocateSlots, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
 import { authorizeServer, recordActivity } from "./access";
 import { applyLiveState } from "./liveControl";
-import { allowedSlotSizes, getTier, slotCapEnforced, tierGame, type HostingTier } from "./tier";
+import { allowedSlotSizes, getTier, OPENRA_HOSTED_EDITIONS, slotCapEnforced, tierGame, type HostingTier } from "./tier";
 import { getHostableGame } from "@/lib/gameHost/catalog";
 import { isPendingDedicatedProfile } from "./pendingGames";
 import { customerRuntimeAllocation } from "./runtimeAllocation";
@@ -74,9 +74,12 @@ export async function sharedServers(userId: string) {
 
 /** Games this tier offers for new servers in a region, with their allowed sizes. */
 export async function offeredGames(tier: HostingTier, regionKey: string, purchasedSlots: number) {
-  const games = tier.games.filter(
-    (g) => g.enabled && g.newServerCreationEnabled && !isPendingDedicatedProfile(g.profileKey) && (!g.supportedRegions.length || g.supportedRegions.includes(regionKey))
-  );
+  const openraEditions = await Edition.find({ gameSlug: "openra", slug: { $in: [...OPENRA_HOSTED_EDITIONS] }, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } })
+    .select("gameSlug slug name").lean();
+  const games = [...tier.games, ...openraEditions.map((edition) => tierGame(tier, `openra:${edition.slug}`))
+    .filter((game): game is NonNullable<typeof game> => Boolean(game))]
+    .filter((game, index, all) => all.findIndex((other) => other.profileKey === game.profileKey) === index)
+    .filter((g) => g.profileKey !== "re-volt-rvgl:base" && g.enabled && g.newServerCreationEnabled && !isPendingDedicatedProfile(g.profileKey) && (!g.supportedRegions.length || g.supportedRegions.includes(regionKey)));
   const profiles = await CommunityServerProfile.find({ key: { $in: games.map((g) => g.profileKey) } })
     .select({ key: 1, gameSlug: 1, editionSlug: 1, recipeSlug: 1, blockedReason: 1, verification: 1 })
     .lean();
@@ -98,10 +101,9 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
       editionTitle: editionNames.get(`${slug}:${profile?.editionSlug ?? edition}`) || (edition === "base" ? null : edition?.replace(/-/g, " ")),
       editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition),
       capEnforced: slotCapEnforced(profileRecipeSlug({ gameSlug: slug, editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition), recipeSlug: profile?.recipeSlug })),
-      sizes: allowedSlotSizes(tier, g, purchasedSlots, gameCaps.get(slug)).filter(n => n >= 2),
-      blocked: profile?.verification === "blocked",
+      sizes: allowedSlotSizes(tier, g, purchasedSlots, edition === "base" ? gameCaps.get(slug) : null).filter(n => n >= 2),
     };
-  }).filter((g) => g.sizes.length && !g.blocked).sort((a, b) => a.gameTitle.localeCompare(b.gameTitle, undefined, { sensitivity: "base" }) || (a.editionTitle || "").localeCompare(b.editionTitle || ""));
+  }).filter((g) => g.sizes.length).sort((a, b) => a.gameTitle.localeCompare(b.gameTitle, undefined, { sensitivity: "base" }) || (a.editionTitle || "").localeCompare(b.editionTitle || ""));
 }
 
 export async function createServer(
@@ -112,6 +114,7 @@ export async function createServer(
   if (!sub) return fail("You need a PlayBound Dedicated subscription to create servers.", 403);
   const tier = await getTier(sub.tier);
   const game = tierGame(tier, String(input.profileKey || ""));
+  if (input.profileKey === "re-volt-rvgl:base") return fail("Choose the Re-Volt Community Online edition for a dedicated server.");
   if (isPendingDedicatedProfile(String(input.profileKey || ""))) return fail("This game is planned for Dedicated Basic but is not ready to host yet.");
   if (!game || !game.enabled || !game.newServerCreationEnabled) return fail("That game isn't available for new servers.");
   if (game.supportedRegions.length && !game.supportedRegions.includes(sub.regionKey)) {
@@ -119,8 +122,12 @@ export async function createServer(
   }
   const slots = Number(input.slots);
   const gameSlug = game.profileKey.split(":")[0];
+  const [, editionSlug] = game.profileKey.split(":");
+  if (gameSlug === "openra" && editionSlug !== "base" && !(await Edition.exists({ gameSlug, slug: editionSlug, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } }))) {
+    return fail("That OpenRA edition isn't available for hosting.");
+  }
   const catalogGame = await CatalogGame.findOne({ slug: gameSlug }).select("maxPlayers").lean();
-  if (!allowedSlotSizes(tier, game, sub.slotCapacity, catalogGame?.maxPlayers).includes(slots)) return fail("That server size isn't available for this game.");
+  if (!allowedSlotSizes(tier, game, sub.slotCapacity, editionSlug === "base" ? catalogGame?.maxPlayers : null).includes(slots) || slots < 2) return fail("That server size isn't available for this game.");
   if (slots > sub.slotCapacity) return fail(`Your plan has ${sub.slotCapacity} slots; this server needs ${slots}.`);
   const name = cleanServerName(input.name);
   if (!name) return fail(`Server name must be 2–${SERVER_NAME_MAX} characters.`);
@@ -194,7 +201,7 @@ export async function updateServer(
       const tier = await getTier(sub?.tier || "basic");
       const game = tierGame(tier, server.profileKey);
       const catalogGame = await CatalogGame.findOne({ slug: server.gameSlug }).select("maxPlayers").lean();
-      if (!game || !allowedSlotSizes(tier, game, sub?.slotCapacity || 0, catalogGame?.maxPlayers).includes(slots)) return fail("That server size isn't available for this game.");
+      if (!game || !allowedSlotSizes(tier, game, sub?.slotCapacity || 0, server.editionSlug ? null : catalogGame?.maxPlayers).includes(slots)) return fail("That server size isn't available for this game.");
       changes.push(`size ${server.allocatedSlots} → ${slots} slots`);
       server.allocatedSlots = slots;
     }
@@ -259,7 +266,7 @@ export async function launchRoom(server: {
     return { status: "failed" as const, error: "This game is planned for Dedicated Basic but is not ready to host yet." };
   }
   const catalogGame = await CatalogGame.findOne({ slug: server.gameSlug }).select("maxPlayers").lean();
-  if (catalogGame?.maxPlayers && server.allocatedSlots > catalogGame.maxPlayers) {
+  if (!server.editionSlug && catalogGame?.maxPlayers && server.allocatedSlots > catalogGame.maxPlayers) {
     return { status: "failed" as const, error: `This game supports at most ${catalogGame.maxPlayers} players. Stop this server and reduce its slots.` };
   }
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();

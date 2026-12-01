@@ -113,4 +113,14 @@ describe("ready published hosting catalog", () => {
     expect(readyPublishedHostableCatalog(games, editions, stored, new Set(["team-fortress-2"])).editions).toEqual([]);
     expect(readyPublishedHostableCatalog(games, editions, stored, new Set(["team-fortress-2", "open-fortress"])).editions).toEqual(editions);
   });
+  it("enrolls only OpenRA editions with a supported dedicated recipe", () => {
+    const games = [{ slug: "openra", title: "OpenRA", status: "published" }];
+    const editions = [
+      { gameSlug: "openra", slug: "combined-arms", features: ["Multiplayer"] },
+      { gameSlug: "openra", slug: "ra2", features: ["Multiplayer"] },
+      { gameSlug: "openra", slug: "singleplayer-mod", features: ["Singleplayer"] },
+    ];
+    expect(readyPublishedHostableCatalog(games, editions, [], new Set(["openra"]))
+      .editions.map((edition) => edition.slug)).toEqual(["combined-arms", "ra2"]);
+  });
 });
