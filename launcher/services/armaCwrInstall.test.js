@@ -26,5 +26,12 @@ test('failed ARMA overlay preserves the existing edition and retail copy; succes
     assert.equal(await fs.readFile(path.join(source,'mods/@AmazingAnimation/mod.json'),'utf8'),'{}');
     assert.deepEqual((await fs.readdir(root)).sort(),['edition','retail']);
     await assert.rejects(installCwrEdition({sourceDir:source,gameDir:source,edition:'fdfmod',platform:'win32'}), /separate/);
+    // Runner temp roots and user install folders may resolve through junctions.
+    const alias = path.join(root, 'retail-alias');
+    await fs.symlink(source, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    for (const destination of [alias, path.join(alias, 'new-edition')]) {
+      await assert.rejects(installCwrEdition({sourceDir:source,gameDir:destination,edition:'fdfmod',platform:'win32'}), /separate/);
+    }
+    assert.equal(await fs.readFile(path.join(source,'PoseidonGame.exe'),'utf8'),'retail');
   } finally { await fs.rm(root,{recursive:true,force:true}); }
 });
