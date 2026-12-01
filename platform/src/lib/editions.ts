@@ -738,9 +738,10 @@ export async function hasSyntheticOfficialEdition(game: BaseEditionGame): Promis
   const occupied = new Set(docs.map((doc) => String(doc.slug)));
   const stored = mergeStoredAndSeedEditions(game.slug,
     docs.filter((doc) => doc.suppressesSeed !== true).map((doc) => toEdition(doc as LeanEdition)), occupied);
-  // Even a hidden real Official is a separate identity, not a duplicate page.
-  if (stored.some((edition) => edition.slug === "official" && !edition.virtual)) return false;
   const visible = stored.filter(isReachable);
+  // Match the anonymous page's visibility rules. An admin can still access a
+  // hidden stored Official; middleware never applies this redirect to sessions.
+  if (visible.some((edition) => edition.slug === "official" && !edition.virtual)) return false;
   return visible.length === 0 || (!storedCoversBaseGame(visible) && gameInstallsOnItsOwn(game));
 }
 

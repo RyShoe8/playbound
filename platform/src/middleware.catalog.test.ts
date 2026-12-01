@@ -9,6 +9,7 @@ vi.mock("@/lib/catalogRouteGuard", async (original) => ({
 }));
 import { syntheticOfficialRedirect, missingCatalogDocument } from "@/lib/catalogRouteGuard";
 import { middleware } from "./middleware";
+import { getToken } from "next-auth/jwt";
 
 beforeEach(() => {
   vi.mocked(syntheticOfficialRedirect).mockReset().mockResolvedValue(null);
@@ -31,6 +32,12 @@ describe("catalog HTTP responses before page streaming", () => {
   });
   it("leaves RSC navigation to the page redirect", async () => {
     const response = await middleware(new NextRequest("https://playbound.club/games/openra/editions/official", { headers: { rsc: "1" } }));
+    expect(response.status).toBe(200);
+    expect(syntheticOfficialRedirect).not.toHaveBeenCalled();
+  });
+  it("leaves signed-in access to hidden stored editions to the page authorization", async () => {
+    vi.mocked(getToken).mockResolvedValue({ needsUsername: false });
+    const response = await middleware(new NextRequest("https://playbound.club/games/openra/editions/official", { headers: { cookie: "next-auth.session-token=test-session" } }));
     expect(response.status).toBe(200);
     expect(syntheticOfficialRedirect).not.toHaveBeenCalled();
   });

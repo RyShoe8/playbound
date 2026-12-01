@@ -44,7 +44,7 @@ describe("base page consolidation preserves community content boundaries", () =>
   it("redirects only a confirmed virtual Official, including an admin tombstone", async () => {
     expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "openra", installSteps: [{ platform: "all", text: "Download" }] })).toBe(true);
     expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "ugc-real" })).toBe(false);
-    expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "ugc-hidden" })).toBe(false);
+    expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "ugc-hidden" })).toBe(true);
     expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "ugc-community-only" })).toBe(false);
     expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "holocure" })).toBe(false); // Real seed Official still exists.
     expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "ugc-no-editions" })).toBe(true);
