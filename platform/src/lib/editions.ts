@@ -710,7 +710,9 @@ export interface EditionQuery {
  * treating that fallback as installable would list an Official edition whose
  * only action is "visit the homepage" beside a working community edition.
  */
-function gameInstallsOnItsOwn(game: Game): boolean {
+type BaseEditionGame = Pick<Game, "slug" | "launcherInstall" | "browserPlayable" | "steamAppId" | "installSteps">;
+
+function gameInstallsOnItsOwn(game: BaseEditionGame): boolean {
   const recipe = (game.launcherInstall as LauncherInstall | undefined) || launcherInstallBySlug[game.slug];
   if (recipe?.enabled && recipe.kind) return true;
   return Boolean(game.browserPlayable || game.steamAppId || game.installSteps?.length);
@@ -726,6 +728,20 @@ function storedCoversBaseGame(stored: Edition[]): boolean {
   // An official release from another store (Valorant on Epic) is an alternative,
   // not the base game: only the slug "official" or the default stands for it.
   return stored.some((e) => e.slug === "official" || (e.type === "official" && e.isDefault));
+}
+
+/** Strict, fresh identity check for permanent HTTP redirects. Unlike display
+ * fallbacks, a failed read must never turn a real edition into a base alias. */
+export async function hasSyntheticOfficialEdition(game: BaseEditionGame): Promise<boolean> {
+  await dbConnect();
+  const docs = await EditionModel.find({ gameSlug: game.slug }).lean();
+  const occupied = new Set(docs.map((doc) => String(doc.slug)));
+  const stored = mergeStoredAndSeedEditions(game.slug,
+    docs.filter((doc) => doc.suppressesSeed !== true).map((doc) => toEdition(doc as LeanEdition)), occupied);
+  // Even a hidden real Official is a separate identity, not a duplicate page.
+  if (stored.some((edition) => edition.slug === "official" && !edition.virtual)) return false;
+  const visible = stored.filter(isReachable);
+  return visible.length === 0 || (!storedCoversBaseGame(visible) && gameInstallsOnItsOwn(game));
 }
 
 export function listedEditionsFromStored(

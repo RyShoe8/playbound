@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { catalogDocumentPath, createCatalogRouteGuard } from "./catalogRouteGuard";
+import { catalogDocumentPath, createCatalogRouteGuard, createOfficialEditionRedirectGuard, officialEditionBasePath } from "./catalogRouteGuard";
 
 const json = (value: unknown, status = 200) => Promise.resolve(Response.json(value, { status }));
 describe("catalog status before streaming", () => {
@@ -28,5 +28,40 @@ describe("catalog status before streaming", () => {
       .mockImplementationOnce(() => scenario === "outage" ? Promise.reject(new Error("Timeout")) : json(scenario === "malformed" ? { paths: [] } : { version: 1, paths: [] }))
       .mockImplementationOnce(() => scenario === "wrong path" ? json({ version: 1, path: "/games/other", exists: false }) : json({}, 503));
     expect(await createCatalogRouteGuard(fetcher)("/games/missing", "https://example.com")).toBe(false);
+  });
+});
+
+describe("synthetic Official HTTP redirects", () => {
+  const path = "/games/openra/editions/official";
+  it("only considers the exact Official route", () => {
+    expect(officialEditionBasePath(`${path}/`)).toBe("/games/openra");
+    for (const value of ["/games/openra", "/games/openra/editions/combined-arms", `${path}/discussion`, "/games/%2F/editions/official"]) {
+      expect(officialEditionBasePath(value)).toBeNull();
+    }
+  });
+  it("confirms each request freshly and preserves a newly stored Official", async () => {
+    const fetcher = vi.fn().mockImplementationOnce(() => json({ version: 1, path, redirectTo: "/games/openra" }))
+      .mockImplementationOnce(() => json({ version: 1, path, redirectTo: null }));
+    const check = createOfficialEditionRedirectGuard(fetcher);
+    expect(await check(path, "https://example.com")).toBe("/games/openra");
+    expect(await check(path, "https://example.com")).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ cache: "no-store", redirect: "error" });
+  });
+  it.each([
+    { version: 1, path, redirectTo: "https://attacker.invalid" },
+    { version: 1, path, redirectTo: "/games/another" },
+    { version: 1, path: "/games/another/editions/official", redirectTo: "/games/openra" },
+    { path, redirectTo: "/games/openra" },
+  ])("rejects an unconfirmed or unrelated target", async (response) => {
+    expect(await createOfficialEditionRedirectGuard(() => json(response))(path, "https://example.com")).toBeNull();
+  });
+  it("fails open on API failures and never fetches named editions", async () => {
+    const fetcher = vi.fn(() => Promise.reject(new Error("Timeout")));
+    const check = createOfficialEditionRedirectGuard(fetcher);
+    expect(await check(path, "https://example.com")).toBeNull();
+    expect(await check("/games/openra/editions/combined-arms", "https://example.com")).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(await createOfficialEditionRedirectGuard(() => json({}, 503))(path, "https://example.com")).toBeNull();
   });
 });

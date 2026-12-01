@@ -1,4 +1,17 @@
 {
-  "id": null,
-  "operations": []
+  "id": "20261201-tank-sight-image-delivery-correction",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "wt-realistic-tank-sights-pack",
+      "expected": {
+        "screenshots": [
+          "https://live.warthunder.com/dl/bc6c076c95761a607bb392168b5a380d951151b2/"
+        ]
+      },
+      "set": {
+        "screenshots": []
+      }
+    }
+  ]
 }

@@ -4,6 +4,33 @@ export function catalogDocumentPath(pathname: string): string | null {
     ? pathname.replace(/\/$/, "") : null;
 }
 
+export function officialEditionBasePath(pathname: string): string | null {
+  const match = /^\/games\/([a-z0-9][a-z0-9_-]{0,149})\/editions\/official\/?$/.exec(pathname);
+  return match ? `/games/${match[1]}` : null;
+}
+
+/** Only a confirmed synthetic Official may redirect before React streams.
+ * No result is cached: a newly stored real edition must remain reachable. */
+export function createOfficialEditionRedirectGuard(fetcher: typeof fetch = fetch) {
+  return async (pathname: string, origin: string): Promise<string | null> => {
+    const target = officialEditionBasePath(pathname);
+    if (!target) return null;
+    const path = `${target}/editions/official`;
+    try {
+      const response = await fetcher(`${origin}/api/catalog/routes?path=${encodeURIComponent(path)}`, {
+        cache: "no-store", signal: AbortSignal.timeout(1500), redirect: "error",
+      });
+      if (!response.ok) return null;
+      const data = await response.json();
+      return data.version === 1 && data.path === path && data.redirectTo === target ? target : null;
+    } catch {
+      return null;
+    }
+  };
+}
+
+export const syntheticOfficialRedirect = createOfficialEditionRedirectGuard();
+
 /** One small route inventory per warm instance. Negative results are always
  * confirmed fresh, so a recently published page cannot get a cached 404. */
 export function createCatalogRouteGuard(fetcher: typeof fetch = fetch) {

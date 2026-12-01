@@ -10,6 +10,7 @@ import Review from "./models/Review";
 import Edition from "./models/Edition";
 import { getRatings } from "./ratingsData";
 import { resolvedGameUgcFilter } from "./gameUgcScope";
+import { hasSyntheticOfficialEdition } from "./editions";
 
 let mongo: MongoMemoryServer;
 beforeAll(async () => {
@@ -19,6 +20,8 @@ beforeAll(async () => {
   await Edition.collection.insertMany([
     { gameSlug: "ugc-real", slug: "official", name: "Actual edition", listed: true },
     { gameSlug: "openra", slug: "official", suppressesSeed: true },
+    { gameSlug: "ugc-hidden", slug: "official", name: "Hidden actual edition", visibility: "hidden" },
+    { gameSlug: "ugc-community-only", slug: "community", name: "Only installable edition", visibility: "public", status: "active" },
   ]);
   const fixtures = [
     { gameSlug: "openra", title: "Legacy game", rating: 5 },
@@ -38,6 +41,20 @@ beforeAll(async () => {
 afterAll(async () => { await mongoose.disconnect(); await mongo?.stop(); });
 
 describe("base page consolidation preserves community content boundaries", () => {
+  it("redirects only a confirmed virtual Official, including an admin tombstone", async () => {
+    expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "openra", installSteps: [{ platform: "all", text: "Download" }] })).toBe(true);
+    expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "ugc-real" })).toBe(false);
+    expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "ugc-hidden" })).toBe(false);
+    expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "ugc-community-only" })).toBe(false);
+    expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "holocure" })).toBe(false); // Real seed Official still exists.
+    expect(await hasSyntheticOfficialEdition({ browserPlayable: false, slug: "ugc-no-editions" })).toBe(true);
+  });
+
+  it("never infers a permanent redirect from an edition read failure", async () => {
+    const spy = vi.spyOn(Edition, "find").mockImplementationOnce(() => { throw new Error("Unavailable"); });
+    await expect(hasSyntheticOfficialEdition({ browserPlayable: false, slug: "openra" })).rejects.toThrow("Unavailable");
+    spy.mockRestore();
+  });
   it("includes legacy base/Official posts but excludes mods, named editions, gear and other games", async () => {
     const posts = await Review.find({ gameSlug: "openra", ...await resolvedGameUgcFilter("openra") }).lean();
     expect(posts.map((post) => post.title).sort()).toEqual(["Game", "Generated official", "Legacy game"]);
