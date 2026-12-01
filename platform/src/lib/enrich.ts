@@ -638,7 +638,7 @@ export function deriveModInstallSteps(
     text: `Install ${base} first if you have not already — ${mod.title} is an add-on and needs the base game.`,
   });
 
-  steps.push({
+  if (mod.downloadKind !== "external") steps.push({
     platform: "all",
     text: `The quickest route is the PlayBound Launcher: open ${base}, find ${mod.title} in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.`,
   });
@@ -671,7 +671,7 @@ export function deriveModInstallSteps(
 
   steps.push({
     platform: "all",
-    text: `Start ${base} and enable ${mod.title} from the in-game mods or add-ons menu.${
+    text: `Follow ${mod.title}'s own activation instructions before starting ${base}; not every game has an in-game mod menu.${
       mod.sizeMB ? ` The download is roughly ${sizeLabel(mod.sizeMB)}.` : ""
     }`,
   });
@@ -684,15 +684,15 @@ export function deriveModFaq(mod: ModFaqSource, baseGameTitle?: string): GameFaq
   const faq: GameFaq[] = [
     {
       q: `Is ${mod.title} free?`,
-      a: `Yes. ${mod.title} is released under ${mod.license} and costs nothing. Neither it nor ${base} has any paid content.`,
+      a: `${mod.title} is listed under ${mod.license}. Check the linked project for its download terms; the base game's purchase requirements are separate.`,
     },
     {
       q: `What do I need to run ${mod.title}?`,
-      a: `${base}, which is itself free. ${mod.title} is an add-on and will not run standalone.`,
+      a: `This project is listed for ${base}. Consult its compatibility and setup notes for the required game version and any additional dependencies.`,
     },
     {
       q: `How do I install ${mod.title}?`,
-      a: `The PlayBound Launcher installs it in one click from ${base}'s mods list. You can also install it by hand — full steps are on this page.`,
+      a: mod.downloadKind === "external" ? `Open the linked project page and follow its download instructions. The launcher opens that page; it does not install the files automatically.` : `Use the install option on this page, then follow the project-specific setup steps.`,
     },
   ];
 
@@ -705,8 +705,8 @@ export function deriveModFaq(mod: ModFaqSource, baseGameTitle?: string): GameFaq
 
   if (mod.githubRepo) {
     faq.push({
-      q: `Is ${mod.title} open source?`,
-      a: `Yes. The source is published at github.com/${mod.githubRepo} under ${mod.license}.`,
+      q: `Where is ${mod.title}'s project repository?`,
+      a: `The linked repository is github.com/${mod.githubRepo}. Check its license files for the permissions applying to code and assets.`,
     });
   }
 
@@ -730,13 +730,14 @@ export type ModReadinessSource = {
 
 export function modEditorialReadiness(mod: ModReadinessSource): ModReadiness {
   const words = (mod.longDescription ?? "").trim().split(/\s+/).filter(Boolean).length;
+  const hasPadding = /Mods are versioned separately from the base game|PlayBound only lists projects that publish redistributable archives/.test(mod.longDescription ?? "");
 
   const fields: ReadinessField[] = [
     {
       key: "longDescription",
       label: `Long description (${MIN_MOD_DESCRIPTION_WORDS}+ words)`,
-      why: `Currently ${words} words. A one-line tagline copied from the project page is duplicate content.`,
-      done: words >= MIN_MOD_DESCRIPTION_WORDS,
+      why: hasPadding ? "Replace the generic import template with details about this specific project." : `Currently ${words} words. Explain what this project changes and who it is for.`,
+      done: words >= MIN_MOD_DESCRIPTION_WORDS && !hasPadding,
     },
     {
       key: "whatItChanges",

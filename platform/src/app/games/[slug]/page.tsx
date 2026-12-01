@@ -39,7 +39,7 @@ import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { GameUpcomingEvents } from "@/components/events/GameUpcomingEvents";
 import { ScrollActiveTab } from "@/components/discussion/ScrollActiveTab";
 import { visibleCategories } from "@/lib/discussion/categories";
-import { gameScopedUgcFilter } from "@/lib/ugcTarget";
+import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 import { getDiscordPresence } from "@/lib/discordPresence";
 import { withOutboundUtm } from "@/lib/utm";
 import { GameFriendsWidget } from "@/components/friends/GameFriendsWidget";
@@ -1064,8 +1064,8 @@ async function GuidesTabAsync({
   isSignedIn: boolean;
 }) {
   const items = await safeQuery(
-    () =>
-      GuidePost.find({ gameSlug, ...gameScopedUgcFilter() })
+    async () =>
+      GuidePost.find({ gameSlug, ...await resolvedGameUgcFilter(gameSlug) })
         .sort({ createdAt: -1 })
         .limit(30)
         .lean(),
@@ -1096,8 +1096,8 @@ async function ReviewsTabAsync({
 }) {
   const [items, ratings] = await Promise.all([
     safeQuery(
-      () =>
-        Review.find({ gameSlug, ...gameScopedUgcFilter() })
+      async () =>
+        Review.find({ gameSlug, ...await resolvedGameUgcFilter(gameSlug) })
           .sort({ createdAt: -1 })
           .limit(30)
           .lean(),
@@ -1208,7 +1208,7 @@ async function DiscussionTabSection({
 
   const mongoQuery: Record<string, unknown> = {
     gameSlug: game.slug,
-    ...gameScopedUgcFilter(),
+    ...await resolvedGameUgcFilter(game.slug),
     status: { $ne: "removed" },
   };
   if (category && category !== "all") mongoQuery.category = category;

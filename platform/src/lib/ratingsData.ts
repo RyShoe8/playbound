@@ -2,7 +2,8 @@ import { unstable_cache } from "next/cache";
 import dbConnect from "@/lib/db";
 import EditorialReview from "@/lib/models/EditorialReview";
 import Review from "@/lib/models/Review";
-import { gameScopedUgcFilter, editionScopedUgcFilter } from "@/lib/ugcTarget";
+import { editionScopedUgcFilter } from "@/lib/ugcTarget";
+import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 import {
   aggregateCommunity,
   aggregateEditorial,
@@ -48,7 +49,7 @@ async function loadRatings(gameSlug: string, editorialSlug: string | null, commu
       { $match: {
         gameSlug,
         ...(communitySlug === null || (communitySlug === "official" && editorialSlug === null)
-          ? gameScopedUgcFilter()
+          ? await resolvedGameUgcFilter(gameSlug)
           : editionScopedUgcFilter(communitySlug)),
       } },
       { $group: { _id: null, sum: { $sum: "$rating" }, count: { $sum: 1 } } },
@@ -94,8 +95,8 @@ export async function getRatings(
   try {
     return await unstable_cache(
       () => loadRatings(gameSlug, editorialSlug, editionSlug),
-      ["ratings-v2-base-edition", gameSlug, editionSlug ?? "_game", baseGame ? "base" : "own"],
-      { tags: [ratingsTag(gameSlug)], revalidate: 600 }
+      ["ratings-v3-edition-scope", gameSlug, editionSlug ?? "_game", baseGame ? "base" : "own"],
+      { tags: [ratingsTag(gameSlug), "editions"], revalidate: 600 }
     )();
   } catch (err) {
     console.error("Ratings load failed:", err);

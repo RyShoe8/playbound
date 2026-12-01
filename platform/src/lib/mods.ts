@@ -9,6 +9,7 @@ import { mods as seedMods } from "@/lib/data/mods";
 import ModClassification from "@/lib/models/ModClassification";
 import { getDescendantClassificationIds } from "@/lib/modClassifications";
 import { modBaseGameSlugsForCatalogGame } from "@/lib/catalogGameAliases";
+import { canonicalModIn } from "@/lib/modCanonical";
 
 const seedBySlug = new Map(seedMods.map((s) => [s.slug, s]));
 
@@ -27,6 +28,8 @@ export type CatalogModPublic = {
   /** When set, mod is scoped to one edition; null/absent = base-game-wide. */
   editionSlug?: string | null;
   developerSlug: string;
+  developerName?: string;
+  canonicalModSlug?: string;
   license: string;
   releaseYear: number;
   sizeMB: number;
@@ -128,6 +131,8 @@ function toMod(doc: LeanMod): CatalogModPublic {
     baseGameSlug: String(doc.baseGameSlug),
     editionSlug: (doc.editionSlug as string) || null,
     developerSlug: String(doc.developerSlug),
+    developerName: (doc.developerName as string) || undefined,
+    canonicalModSlug: (doc.canonicalModSlug as string) || undefined,
     license: String(doc.license),
     releaseYear: Number(doc.releaseYear),
     sizeMB: Number(doc.sizeMB),
@@ -215,6 +220,8 @@ const CARD_EXCLUDED_FIELDS = [
 const CARD_PROJECTION = CARD_EXCLUDED_FIELDS.map((f) => `-${f}`).join(" ");
 
 export type ListModsOptions = {
+  /** Retain old identities when resolving a user's existing installed library. */
+  includeAliases?: boolean;
   baseGameSlug?: string;
   /** null = base-wide only; string = that edition; omit = any edition. */
   editionSlug?: string | null;
@@ -256,6 +263,7 @@ export async function listMods(opts?: ListModsOptions): Promise<CatalogModPublic
     classification: opts?.classification ?? null,
     includeTesting: Boolean(opts?.includeTesting),
     view: opts?.view ?? "full",
+    includeAliases: Boolean(opts?.includeAliases),
   });
 
   return unstable_cache(() => listModsUncached(opts), ["mods-list", key], {
@@ -382,7 +390,10 @@ async function listModsUncached(opts?: ListModsOptions): Promise<CatalogModPubli
 
   dbMods = [...dbMods, ...matchingSeeds];
 
-  return dbMods.sort((a, b) => a.title.localeCompare(b.title));
+  const bySlug = new Map(dbMods.map((mod) => [mod.slug, mod]));
+  return dbMods
+    .filter((mod) => opts?.includeUnpublished || opts?.includeAliases || canonicalModIn(mod, bySlug).slug === mod.slug)
+    .sort((a, b) => a.title.localeCompare(b.title));
 }
 
 export async function listAllMods(): Promise<

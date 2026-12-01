@@ -675,6 +675,19 @@ const loadStoredForGame = cache(async (gameSlug: string): Promise<Edition[]> => 
   }
 });
 
+/** Never infer a synthetic Official from a failed catalog read. Reuses the
+ * shared edition snapshot, so UGC islands do not add per-game Mongo queries. */
+export const baseGameIncludesOfficialUgc = cache(async (gameSlug: string): Promise<boolean> => {
+  try {
+    const bucket = (await loadStoredEditionSnapshot())[gameSlug];
+    const editions = mergeStoredAndSeedEditions(gameSlug, bucket?.editions ?? [], new Set(bucket?.occupiedSeedSlugs ?? []));
+    return !editions.some((edition) => edition.slug === "official" && !edition.virtual);
+  } catch {
+    // Keep the narrower scope when identity cannot be established.
+    return false;
+  }
+});
+
 export interface EditionQuery {
   /** Include hidden editions (admin surfaces). */
   includeHidden?: boolean;

@@ -34,7 +34,7 @@ export type ModSeed = {
   faq?: GameFaq[];
 };
 
-/** Publish-ready editorial (~90+ words) so seed mods clear admin gates. */
+/** Preserve the supplied project copy. Padding is not editorial readiness. */
 function modCopy(opts: {
   title: string;
   baseTitle: string;
@@ -42,15 +42,7 @@ function modCopy(opts: {
   changes: string;
   installHint?: string;
 }): { longDescription: string; whatItChanges: string } {
-  const install =
-    opts.installHint ||
-    `Use the PlayBound launcher to drop the archive into the correct ${opts.baseTitle} content folder, then enable the mod from the game's mod or content menu.`;
-  const longDescription = [
-    `${opts.title} is a community add-on for ${opts.baseTitle}. ${opts.summary}`,
-    install,
-    `Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once.`,
-    `PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.`,
-  ].join(" ");
+  const longDescription = [...new Set([opts.summary.trim(), opts.changes.trim()])].filter(Boolean).join("\n\n");
   return { longDescription, whatItChanges: opts.changes };
 }
 

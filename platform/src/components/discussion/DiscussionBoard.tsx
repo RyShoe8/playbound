@@ -12,6 +12,8 @@ import type { GameCommunityLinks } from "@/lib/data/types";
 export type TopicListItem = {
   _id: string;
   slug: string;
+  /** Original scope when a canonical mod board includes a legacy mod's topics. */
+  modSlug?: string | null;
   title: string;
   category: DiscussionCategory;
   replyCount: number;
@@ -69,12 +71,12 @@ export function DiscussionBoard({
         ? `/games/${gameSlug}/editions/${editionSlug}`
         : `/games/${gameSlug}`;
   const base = `${root}?tab=discussion`;
-  const topicPath = (topicSlug: string) =>
+  const topicPath = (topic: TopicListItem) =>
     gearSlug
-      ? `/gear/${categoryPath}/${gearSlug}/discussion/${topicSlug}`
+      ? `/gear/${categoryPath}/${gearSlug}/discussion/${topic.slug}`
       : modSlug
-        ? `/mods/${modSlug}/discussion/${topicSlug}`
-        : `/games/${gameSlug}/discussion/${topicSlug}`;
+        ? `/mods/${topic.modSlug || modSlug}/discussion/${topic.slug}`
+        : `/games/${gameSlug}/discussion/${topic.slug}`;
   const withParams = (extra: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     p.set("tab", "discussion");
@@ -194,7 +196,7 @@ export function DiscussionBoard({
           </h3>
           <div className="divide-y divide-border rounded-xl border border-border bg-card">
             {pinned.map((t) => (
-              <TopicRow key={String(t._id)} href={topicPath(t.slug)} topic={t} />
+              <TopicRow key={String(t._id)} href={topicPath(t)} topic={t} />
             ))}
           </div>
         </section>
@@ -222,7 +224,7 @@ export function DiscussionBoard({
                   {topics.map((t) => (
                     <tr key={String(t._id)} className="hover:bg-secondary/20">
                       <td className="px-4 py-3">
-                        <Link href={topicPath(t.slug)} className="font-semibold hover:text-primary">
+                        <Link href={topicPath(t)} className="font-semibold hover:text-primary">
                           {t.isPinned && <Pin className="mr-1 inline size-3.5 text-primary" />}
                           {t.title}
                         </Link>
@@ -246,7 +248,7 @@ export function DiscussionBoard({
               {topics.map((t) => (
                 <Link
                   key={String(t._id)}
-                  href={topicPath(t.slug)}
+                  href={topicPath(t)}
                   className="block rounded-xl border border-border bg-card p-4"
                 >
                   <p className="font-semibold">{t.title}</p>

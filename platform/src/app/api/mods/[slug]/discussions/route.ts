@@ -8,6 +8,7 @@ import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import { DISCUSSION_CATEGORIES, CATEGORY_META, isValidCategory, visibleCategories } from "@/lib/discussion/categories";
 import User from "@/lib/models/User";
 import { getMod } from "@/lib/mods";
+import { modCanonicalContext } from "@/lib/modCanonical.server";
 import { getGame } from "@/lib/catalog";
 import { loadPosterGate } from "@/lib/discussion/permissions";
 import { assertTopicRateLimit } from "@/lib/discussion/rateLimit";
@@ -51,7 +52,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   await dbConnect();
 
   const query: Record<string, unknown> = {
-    modSlug: slug,
+    modSlug: { $in: (await modCanonicalContext(mod)).communitySlugs },
     status: { $ne: "removed" },
   };
 

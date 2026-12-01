@@ -173,7 +173,7 @@ export default async function LibraryPage() {
   const orphanEntries = entries.filter((e) => !knownSlugs.has(e.gameSlug));
   const hasAny = entries.length > 0;
 
-  const allMods = await listMods();
+  const allMods = await listMods({ includeAliases: true });
   const modBySlug = new Map(allMods.map((m) => [m.slug, m]));
   const modsByBase: Record<string, { slug: string; title: string }[]> = {};
   for (const entry of modEntries) {

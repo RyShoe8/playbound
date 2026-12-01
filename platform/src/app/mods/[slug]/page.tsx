@@ -12,6 +12,7 @@ import Review from "@/lib/models/Review";
 import GuidePost from "@/lib/models/GuidePost";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
 import { getMod } from "@/lib/mods";
+import { modCanonicalContext } from "@/lib/modCanonical.server";
 import { getModAuthor } from "@/lib/modAuthors";
 import { developersBySlug } from "@/lib/data/developers";
 import { getModClassificationsWithAncestry } from "@/lib/modClassifications";
@@ -70,8 +71,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const includeTesting = await viewerCanSeeTesting();
   const mod = await getMod(slug, { includeTesting });
-  if (!mod) return { title: "Mod Not Found" };
+  if (!mod) notFound();
   if (mod.status === "testing") return privateMetadata(mod.title);
+  const { canonical } = await modCanonicalContext(mod);
 
   const baseGame = await getGame(mod.baseGameSlug, { includeTesting });
   const base = baseGame?.title ?? mod.baseGameSlug;
@@ -83,10 +85,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       `Free add-on for ${base}${mod.sizeMB ? `, roughly ${sizeLabel(mod.sizeMB)}` : ""}.`,
       mod.compatibility && `Works with ${mod.compatibility}.`,
       mod.license && `Released under ${mod.license}.`,
-      "Install it in one click with the PlayBound launcher.",
-      "Free to download, no account and no paid tier.",
+      mod.downloadKind === "external" ? "Find the project's download and setup details." : "Download and setup details for the PlayBound launcher.",
     ]),
-    path: `/mods/${mod.slug}`,
+    path: `/mods/${canonical.slug}`,
     images: (() => {
       const visual = resolveModVisual(mod, baseGame);
       return visual.kind === "image" ? [visual.url] : undefined;
@@ -113,6 +114,7 @@ export default async function ModPage({
   const includeTesting = await viewerCanSeeTesting();
   const mod = await getMod(slug, { includeTesting });
   if (!mod) notFound();
+  const { canonical, communitySlugs } = await modCanonicalContext(mod);
 
   const session = await getServerSession(authOptions);
   const baseGame = await getGame(mod.baseGameSlug, { includeTesting });
@@ -163,7 +165,7 @@ export default async function ModPage({
              */
             "@type": "VideoGame",
             name: mod.title,
-            url: absoluteUrl(`/mods/${mod.slug}`),
+            url: absoluteUrl(`/mods/${canonical.slug}`),
             description: mod.longDescription || mod.description,
             applicationCategory: "Game",
             applicationSubCategory: "Game Modification",
@@ -237,17 +239,18 @@ export default async function ModPage({
               mod, which is also what left the author pages unreachable. A
               studio links to /developers, a modder to /mod-authors. */}
           {(() => {
-            const studio = developersBySlug.get(mod.developerSlug);
-            const author = studio ? null : getModAuthor(mod.developerSlug);
-            if (!studio && !author) return null;
+            const studio = mod.developerSlug === "indie-web" ? undefined : developersBySlug.get(mod.developerSlug);
+            const author = studio || mod.developerSlug === "indie-web" ? null : getModAuthor(mod.developerSlug);
+            const name = mod.developerName || studio?.name || author?.name;
+            if (!name || name === "Indie Web") return null;
             const href = studio
               ? `/developers/${studio.slug}`
-              : `/mod-authors/${author!.slug}`;
+              : author ? `/mod-authors/${author.slug}` : mod.website;
             return (
               <p className="text-sm text-muted-foreground">
                 By{" "}
                 <Link href={href} className="font-semibold text-primary hover:underline">
-                  {studio ? studio.name : author!.name}
+                  {name}
                 </Link>
               </p>
             );
@@ -501,7 +504,7 @@ export default async function ModPage({
             {await (async () => {
               const items = await safeQuery(
                 () =>
-                  GuidePost.find({ modSlug: mod.slug }).sort({ createdAt: -1 }).limit(30).lean(),
+                  GuidePost.find({ modSlug: { $in: communitySlugs } }).sort({ createdAt: -1 }).limit(30).lean(),
                 []
               );
               if (!items.length) {
@@ -532,7 +535,7 @@ export default async function ModPage({
             gameSlug={mod.baseGameSlug}
             isSignedIn={isSignedIn}
             items={await safeQuery(
-              () => Review.find({ modSlug: mod.slug }).sort({ createdAt: -1 }).limit(30).lean(),
+              () => Review.find({ modSlug: { $in: communitySlugs } }).sort({ createdAt: -1 }).limit(30).lean(),
               []
             )}
           />
@@ -541,6 +544,7 @@ export default async function ModPage({
         {tab === "discussion" && (
           <ModDiscussionTab
             modSlug={mod.slug}
+            communitySlugs={communitySlugs}
             modTitle={mod.title}
             baseGameSlug={mod.baseGameSlug}
             isSignedIn={isSignedIn}
@@ -559,12 +563,14 @@ export default async function ModPage({
 
 async function ModDiscussionTab({
   modSlug,
+  communitySlugs,
   modTitle,
   baseGameSlug,
   isSignedIn,
   query,
 }: {
   modSlug: string;
+  communitySlugs: string[];
   modTitle: string;
   baseGameSlug: string;
   isSignedIn: boolean;
@@ -583,7 +589,7 @@ async function ModDiscussionTab({
   const q = query.q?.trim() ?? "";
 
   const mongoQuery: Record<string, unknown> = {
-    modSlug,
+    modSlug: { $in: communitySlugs },
     status: { $ne: "removed" },
   };
   if (category && category !== "all") mongoQuery.category = category;
@@ -611,6 +617,7 @@ async function ModDiscussionTab({
   const mapTopic = (t: (typeof all)[number]) => ({
     _id: String(t._id),
     slug: t.slug,
+    modSlug: t.modSlug,
     title: t.title,
     category: t.category,
     replyCount: t.replyCount,

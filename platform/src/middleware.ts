@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { previewPagePath } from "@/lib/designPreview";
 import { getToken } from "next-auth/jwt";
+import { catalogDocumentPath, missingCatalogDocument, CATALOG_NOT_FOUND_HTML } from "@/lib/catalogRouteGuard";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Holds OAuth signups on /welcome until they choose a PlayBound username.
@@ -57,7 +59,22 @@ export async function middleware(req: NextRequest) {
     return proceed();
   }
 
-  if (!hasSessionCookie(req)) return proceed();
+  if (!hasSessionCookie(req)) {
+    if (!previewPath && (req.method === "GET" || req.method === "HEAD") &&
+        !req.headers.has("rsc") && !req.headers.has("next-router-prefetch") && catalogDocumentPath(pathname)) {
+      // Fixed trusted origin, never an arbitrary incoming Host header. Local
+      // development talks to its own route handler; previews fail open if gated.
+      const origin = process.env.NODE_ENV === "development" && ["localhost", "127.0.0.1"].includes(req.nextUrl.hostname)
+        ? req.nextUrl.origin : SITE_URL;
+      if (await missingCatalogDocument(pathname, origin)) {
+        return new NextResponse(req.method === "HEAD" ? null : CATALOG_NOT_FOUND_HTML, {
+          status: 404,
+          headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex, follow", "Cache-Control": "private, no-store" },
+        });
+      }
+    }
+    return proceed();
+  }
 
   const token = await getToken({
     req,

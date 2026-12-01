@@ -15,6 +15,7 @@ export async function GET(req: Request) {
     const classification = new URL(req.url).searchParams.get("classification") || undefined;
     const [mods, games] = await Promise.all([
       listMods({
+        includeAliases: true, // Older installed libraries still reference these IDs.
         ...(baseGameSlug ? { baseGameSlug } : {}),
         ...(classification ? { classification } : {}),
         includeTesting,

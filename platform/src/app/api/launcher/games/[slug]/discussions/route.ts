@@ -3,7 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { getGame } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
 import DiscussionTopic from "@/lib/models/DiscussionTopic";
-import { gameScopedUgcFilter } from "@/lib/ugcTarget";
+import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 
 /**
@@ -25,7 +25,7 @@ export async function GET(
     await dbConnect();
     const docs = await DiscussionTopic.find({
       gameSlug: slug,
-      ...gameScopedUgcFilter(),
+      ...await resolvedGameUgcFilter(slug),
       status: { $ne: "removed" },
     })
       .sort({ isPinned: -1, lastReplyAt: -1, createdAt: -1 })

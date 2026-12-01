@@ -42,6 +42,9 @@ const CatalogModSchema = new Schema(
     editionSlug: { type: String, default: null, index: true },
     developerSlug: { type: String, required: true },
     developerName: { type: String, default: null },
+    // Public duplicate consolidation only. The original identity, installs and
+    // community records remain intact; targets must be another mod of this game.
+    canonicalModSlug: { type: String, default: null },
     license: { type: String, required: true },
     releaseYear: { type: Number, required: true },
     sizeMB: { type: Number, required: true, default: 0 },

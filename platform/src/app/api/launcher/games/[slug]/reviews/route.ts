@@ -3,7 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { getGame } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
-import { gameScopedUgcFilter } from "@/lib/ugcTarget";
+import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 
 /**
@@ -23,7 +23,7 @@ export async function GET(
     }
 
     await dbConnect();
-    const docs = await Review.find({ gameSlug: slug, ...gameScopedUgcFilter() })
+    const docs = await Review.find({ gameSlug: slug, ...await resolvedGameUgcFilter(slug) })
       .sort({ createdAt: -1 })
       .limit(30)
       .lean();

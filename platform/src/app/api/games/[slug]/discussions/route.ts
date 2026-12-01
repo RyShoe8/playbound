@@ -15,7 +15,8 @@ import { assertTopicRateLimit } from "@/lib/discussion/rateLimit";
 import { accountAllowsLinks, sanitizeTopicInput } from "@/lib/discussion/sanitize";
 import { uniqueTopicSlug } from "@/lib/discussion/slugify";
 import { recaptchaErrorMessage, verifyRecaptcha } from "@/lib/recaptcha";
-import { editionScopedUgcFilter, gameScopedUgcFilter } from "@/lib/ugcTarget";
+import { editionScopedUgcFilter } from "@/lib/ugcTarget";
+import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 
 const createSchema = z.object({
   title: z.string().min(3).max(150),
@@ -46,7 +47,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
 
   const query: Record<string, unknown> = {
     gameSlug: slug,
-    ...(edition ? editionScopedUgcFilter(edition) : gameScopedUgcFilter()),
+    ...(edition ? editionScopedUgcFilter(edition) : await resolvedGameUgcFilter(slug)),
     status: { $ne: "removed" },
   };
 

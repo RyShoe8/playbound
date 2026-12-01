@@ -16,7 +16,7 @@ import {
   getGameTopPlayers,
   getEditionLiveStats,
 } from "@/lib/liveActivity";
-import { gameScopedUgcFilter } from "@/lib/ugcTarget";
+import { resolvedGameUgcFilter } from "@/lib/gameUgcScope";
 import { issueForGame } from "@/lib/weekly";
 import { LocateGameButton } from "@/components/LocateGameButton";
 import { PlayCta } from "@/components/GameCard";
@@ -191,16 +191,16 @@ export async function GameTabCount({
   const count =
     kind === "discussion"
       ? await safeQuery(
-          () =>
+          async () =>
             DiscussionTopic.countDocuments({
               gameSlug,
-              ...gameScopedUgcFilter(),
+              ...await resolvedGameUgcFilter(gameSlug),
               status: { $ne: "removed" },
             }),
           0
         )
       : await safeQuery(
-          () => Review.countDocuments({ gameSlug, ...gameScopedUgcFilter() }),
+          async () => Review.countDocuments({ gameSlug, ...await resolvedGameUgcFilter(gameSlug) }),
           0
         );
   if (count <= 0) return null;
