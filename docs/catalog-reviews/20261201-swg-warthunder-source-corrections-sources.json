@@ -1,0 +1,949 @@
+[
+  {
+    "slug": "swg-sytner-satellite-maps",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/twistedatrocity/SWG-Mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "title"
+    ]
+  },
+  {
+    "slug": "swg-60fps-animation-unlocker",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-60fps-client-patch",
+      "https://www.moddb.com/games/star-wars-galaxies/mods",
+      "https://swgawakening.com/viewtopic.php?f=31&t=11208"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-blaster-weapon-audio-overhaul",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-blaster-audio-overhaul",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-bounty-hunter-tracking-hud",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-bounty-hunter-tracking-hud",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-cantina-music-orchestral-remaster",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-orchestral-music-remaster",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-classic-blue-ui-theme",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-classic-blue-ui",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-crafting-resource-survey-hud",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-resource-survey-hud",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-creature-handler-pet-hud",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-creature-handler-hud",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-dark-carbon-ui-theme",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-dark-carbon-ui",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-doctor-buff-timer-macro-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-doctor-buff-timer-hud",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-flora-grass-hd-textures",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-lush-flora-remaster",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-hd-terrain-lod-expander",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-extended-terrain-lod",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-hd-vehicle-landspeeder-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-hd-vehicles-pack",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-high-res-ui-hud-scaling",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-high-res-ui-hud",
+      "https://www.moddb.com/games/star-wars-galaxies/mods",
+      "https://github.com/twistedatrocity/SWG-Mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-holocron-jedi-artifacts-hd",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-jedi-holocrons-hd",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-housing-furniture-grid-aligner",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-housing-alignment-grid",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-jtl-cockpit-hud-overhaul",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-jtl-hud-overhaul",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-mandalorian-armor-remaster",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-mandalorian-armor-remaster",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-planetary-skyboxes-double-suns",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-planetary-skyboxes-hd",
+      "https://www.moddb.com/games/star-wars-galaxies/mods"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "swg-reshade-cinematic-presets",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://moddb.com/mods/swg-cinematic-reshade",
+      "https://www.moddb.com/games/star-wars-galaxies/mods",
+      "https://www.nexusmods.com/starwarsgalaxies/mods/4"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "sourceReviewStatus",
+      "sourceReviewNote"
+    ]
+  },
+  {
+    "slug": "wt-epic-thunder-sound-mod",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.epicthunder.net/",
+      "https://www.patreon.com/epicthunder/about"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-iwsms-sound-mod",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://opex-sound-mod.com/",
+      "https://forum.warthunder.com/t/opex-sound-mod/122350",
+      "https://www.patreon.com/patreon_OPEX_Sound_Mod/about"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "sizeMB",
+      "autoUpdatePinned",
+      "title",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-realistic-tank-sights-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/851372/en/",
+      "https://live.warthunder.com/post/1034369/en/",
+      "https://live.warthunder.com/post/1071757/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "title",
+      "license",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "wt-a10a-thunderbolt-desert-warthog",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1012345/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-ah64d-apache-longbow-gunship",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1045678/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-b17g-flying-fortress-memphis-belle",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/765432/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-custom-kill-sound-radio-chatter",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1067890/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-f14a-tomcat-topgun-maverick",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1023456/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-f16c-viper-aggressor-skin",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1089234/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-f4-phantom-jolly-rogers",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/987123/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-leopard-2a7v-bundeswehr-camo",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1087654/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-m1a2-sepv2-tusk-woodland",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1085431/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-mig29-fulcrum-ghost-of-kyiv",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1056789/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-modern-custom-hangar-airbase",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/965103/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-panzer-iv-ausf-h-afrika-korps",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/876543/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-spitfire-mk-ix-battle-of-britain",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/945678/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-su27-flanker-digital-blue",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1090123/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-t80bvm-camo-arena-active-protection",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1078901/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-tiger-h1-kursk-zimmerit",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/897654/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "wt-uss-iowa-battleship-measure-22",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://live.warthunder.com/post/1098765/en/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  }
+]
