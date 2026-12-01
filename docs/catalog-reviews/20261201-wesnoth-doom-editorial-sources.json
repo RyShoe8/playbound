@@ -1,0 +1,308 @@
+[
+  {
+    "slug": "wesnoth-invasion-from-the-unknown",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/project-ethea/Invasion_from_the_Unknown",
+      "https://github.com/project-ethea/Invasion_from_the_Unknown/blob/master/_server.pbl.in"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "wesnoth-after-the-storm",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/project-ethea/After_the_Storm",
+      "https://github.com/project-ethea/After_the_Storm/blob/master/_server.pbl.in"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "wesnoth-ageless-era",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://wiki.wesnoth.org/Ageless_Era",
+      "https://wiki.wesnoth.org/Ageless_Era_Credits",
+      "https://github.com/ProditorMagnus/Ageless-for-1-14"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "wesnoth-legend-of-the-invincibles",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Dugy/Legend_of_the_Invincibles",
+      "https://github.com/Dugy/Legend_of_the_Invincibles/blob/master/_main.cfg"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage"
+    ]
+  },
+  {
+    "slug": "wesnoth-era-of-magic",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/inferno8/wesnoth-Era_of_Magic",
+      "https://github.com/inferno8/wesnoth-Era_of_Magic/blob/master/_main.cfg"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "githubRepo",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "wesnoth-to-lands-unknown",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/inferno8/wesnoth-To_Lands_Unknown",
+      "https://addons.wesnoth.org/1.18/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "wesnoth-orocia",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://addons.wesnoth.org/1.18/",
+      "https://r.wesnoth.org/t39116"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "wesnoth-survival-extreme",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://addons.wesnoth.org/1.18/",
+      "https://r.wesnoth.org/t31221"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "freedoom-brutal",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/brutal-doom",
+      "https://www.moddb.com/mods/brutal-doom/downloads/",
+      "https://www.moddb.com/members/sergeant-mark-iv/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "freedoom-dsda",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/dsda-org/dsda-doom",
+      "https://github.com/dsda-org/dsda-doom/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "freedoom-gzdoom",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://zdoom.org/",
+      "https://github.com/ZDoom/gzdoom"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "freedoom-launcher",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/nstlaurent/DoomLauncher",
+      "https://github.com/nstlaurent/DoomLauncher/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "freedoom-obaddon",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/caligari87/ObAddon",
+      "https://github.com/caligari87/ObAddon/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "freedoom-project-brutality",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/project-brutality",
+      "https://github.com/pa1nki113r/Project_Brutality",
+      "https://github.com/pa1nki113r/Project_Brutality/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "githubRepo",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ]
+  }
+]
