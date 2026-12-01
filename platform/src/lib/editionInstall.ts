@@ -34,6 +34,8 @@ export interface InstallAction {
   unavailableReason?: string;
   /** Telemetry discriminator; mirrors the method that produced this. */
   method: InstallMethod;
+  /** Desktop platforms supported by this specific edition. */
+  platforms?: string[];
 }
 
 type Resolver = (edition: Edition) => InstallAction;
@@ -66,6 +68,7 @@ const RESOLVERS: Record<InstallMethod, Resolver> = {
       // The launcher resolves edition metadata from the API by this path.
       href: `playbound://install/${edition.gameSlug}?edition=${encodeURIComponent(edition.slug)}`,
       method: "playbound_installer",
+      platforms: edition.platforms,
       note: cfg.note ?? undefined,
       steps: Array.isArray(cfg.steps) && cfg.steps.length ? cfg.steps : undefined,
     };

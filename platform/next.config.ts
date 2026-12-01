@@ -208,6 +208,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/games/resident-evil-shattered",
+        destination: "/games/resident-evil/editions/shattered",
+        permanent: true,
+      },
       // Collections and developers were previously redirect stubs pointing at
       // /discover. They are now real index pages; these catch stale inbound
       // links to the old anchor targets.

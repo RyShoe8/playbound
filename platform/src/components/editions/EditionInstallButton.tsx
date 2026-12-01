@@ -82,9 +82,19 @@ export function EditionInstallButton({
   // Phones/tablets never get the launcher, so hide this path entirely.
   if (action.kind === "launcher") {
     if (!shouldOfferLauncher(device.type)) {
+      const platforms = action.platforms?.length
+        ? action.platforms
+            .map((platform) => {
+              if (platform === "macos") return "macOS";
+              if (platform === "windows") return "Windows";
+              if (platform === "linux") return "Linux";
+              return platform;
+            })
+            .join(", ")
+        : "Windows, macOS, or Linux";
       return (
         <p className="max-w-xs text-sm text-muted-foreground">
-          Install this edition with the PlayBound Launcher on a Windows, Mac, or Linux computer.
+          Install this edition with the PlayBound Launcher on {platforms}.
         </p>
       );
     }
