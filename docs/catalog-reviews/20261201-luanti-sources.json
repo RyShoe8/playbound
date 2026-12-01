@@ -1,0 +1,429 @@
+[
+  {
+    "slug": "luanti-3d-armor",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/stu/3d_armor/",
+      "https://github.com/minetest-mods/3d_armor"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-animalia",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/ElCeejo/animalia/",
+      "https://github.com/ElCeejo/animalia"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-asuna",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/EmptyStar/asuna/",
+      "https://github.com/asuna-mt/asuna"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "game"
+  },
+  {
+    "slug": "luanti-backrooms",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/Sumianvoice/backroomtest/",
+      "https://codeberg.org/SumianVoice/backroomtest.git"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "game"
+  },
+  {
+    "slug": "luanti-digtron",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/FaceDeer/digtron/",
+      "https://github.com/minetest-mods/digtron"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-draconis",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/ElCeejo/draconis/",
+      "https://github.com/ElCeejo/draconis"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-ethereal",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/TenPlus1/ethereal/",
+      "https://codeberg.org/tenplus1/ethereal"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-everness",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/SaKeL/everness/",
+      "https://bitbucket.org/minetest_gamers/everness/src/master/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-exile",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/Mantar/exile/",
+      "https://codeberg.org/Mantar/Exile"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "game"
+  },
+  {
+    "slug": "luanti-farming-redo",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/TenPlus1/farming/",
+      "https://codeberg.org/tenplus1/farming"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-i3",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/mt-mods/i3/",
+      "https://github.com/mt-historical/i3"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-mesecons",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/Jeija/mesecons/",
+      "https://github.com/minetest-mods/mesecons",
+      "https://mesecons.net/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-mineclonia",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/ryvnf/mineclonia/",
+      "https://codeberg.org/mineclonia/mineclonia",
+      "https://codeberg.org/mineclonia/mineclonia/src/branch/main/MIGRATING.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "game"
+  },
+  {
+    "slug": "luanti-minetest-game",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/Luanti/minetest_game/",
+      "https://github.com/luanti-org/minetest_game"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "game"
+  },
+  {
+    "slug": "luanti-mobs-animal",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/TenPlus1/mobs_animal/",
+      "https://codeberg.org/tenplus1/mobs_animal",
+      "https://content.luanti.org/packages/TenPlus1/mobs/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-mobs-monster",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/TenPlus1/mobs_monster/",
+      "https://codeberg.org/tenplus1/mobs_monster"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-mobs-redo",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/TenPlus1/mobs/",
+      "https://codeberg.org/tenplus1/mobs_redo"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-nodecore",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/Warr1024/nodecore/",
+      "https://gitlab.com/sztest/nodecore"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "game"
+  },
+  {
+    "slug": "luanti-pipeworks",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/mt-mods/pipeworks/",
+      "https://github.com/mt-mods/pipeworks",
+      "https://github.com/mt-mods/pipeworks/wiki"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-techage",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/joe7575/techage_modpack/",
+      "https://github.com/joe7575/techage_modpack.git",
+      "https://github.com/joe7575/techage/blob/master/manuals/QSG.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-voxelibre",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/Wuzzy/mineclone2/",
+      "https://git.minetest.land/VoxeLibre/VoxeLibre"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "game"
+  },
+  {
+    "slug": "luanti-worldedit",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/packages/sfan5/worldedit/",
+      "https://github.com/Uberi/Minetest-WorldEdit",
+      "https://github.com/Uberi/Minetest-WorldEdit/blob/master/Tutorial.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ],
+    "upstreamPackageType": "mod"
+  },
+  {
+    "slug": "luanti-mineclone",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://content.luanti.org/api/packages/Wuzzy/mineclone2/"
+    ],
+    "fields": [
+      "canonicalModSlug"
+    ],
+    "reason": "Same ContentDB package as luanti-voxelibre; upstream explicitly records MineClone 2 rename. Mineclonia remains separate."
+  }
+]
