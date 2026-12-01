@@ -4,8 +4,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { verifyNativePackageInstallation, prepareNativePackage, stageNativePackageRelease, NATIVE_PACKAGE_PROFILES } from "./nativePackageUpdates.js";
 
 function fixture(t) {
@@ -65,10 +63,6 @@ test("promotion never accepts caller-selected paths or unsupported games", async
     await assert.rejects(stageNativePackageRelease(stage, game, { run: assert.fail }), /reviewed worker/);
   }
 });
-test("real Debian extraction and root promotion reject unsafe fixtures", { skip: process.platform !== "linux" }, () => {
-  execFileSync("/usr/bin/python3", [fileURLToPath(new URL("./nativePackageBoundary.test.py", import.meta.url))], { timeout: 30000, stdio: "pipe" });
-});
-
 test("legacy alias engines block native validation before dependency execution", { skip: process.platform !== "linux" }, t => {
   const { root, profile } = fixture(t);
   const legacy = path.join(root, "old-engine");

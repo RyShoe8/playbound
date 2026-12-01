@@ -5,8 +5,6 @@ import path from "node:path";
 import os from "node:os";
 import { createHash, randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { validInstallationComponent, verifyReviewedComponent, stageReviewedComponent, REVIEWED_COMPONENTS } from "./reviewedComponentUpdates.js";
 
 function fixture(t) {
@@ -52,10 +50,6 @@ test("staging validates downloaded and extracted bytes without touching saved da
     assert.equal(command, "/usr/bin/python3"); assert.equal(args[1], "morrowind"); fs.writeFileSync(args[3], f.data, { mode: 0o755 });
   } });
   assert.equal(fs.readFileSync(path.join(f.stage, "world.json"), "utf8"), "save");
-});
-
-test("archive reader rejects duplicate, special and changed members", { skip: process.platform !== "linux" }, () => {
-  execFileSync("/usr/bin/python3", [fileURLToPath(new URL("./reviewedComponentArchive.test.py", import.meta.url))], { timeout: 30_000, maxBuffer: 8192 });
 });
 
 test("reviewed alternate engines require exact compatible data and never accept modified baselines", t => {

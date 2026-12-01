@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
-    "test": "node --test *.test.js tes3mp/*.test.cjs"
+    "test": "node --test *.test.js tes3mp/*.test.cjs && node runLinuxBoundaryTests.js",
+    "test:linux-boundaries": "node runLinuxBoundaryTests.js"
   },
   "engines": {
     "node": ">=18"

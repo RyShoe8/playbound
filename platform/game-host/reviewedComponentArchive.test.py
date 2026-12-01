@@ -17,7 +17,7 @@ class ArchiveTests(unittest.TestCase):
                 for name,contents in [(profile['member'],data),('../../outside',b'not extracted')]:
                     info=tarfile.TarInfo(name);info.size=len(contents);bundle.addfile(info,io.BytesIO(contents))
             (root/'debian-binary').write_text('2.0\n');archive=root/'engine.deb'
-            subprocess.run(['/usr/bin/ar','rc',str(archive),str(root/'debian-binary'),str(payload)],check=True)
+            subprocess.run(['/usr/bin/ar','rc',str(archive),str(root/'debian-binary'),str(payload)],check=True,timeout=10)
             extract(archive,root/'fresh',profile)
             self.assertEqual((root/'fresh').read_bytes(),data)
     def test_engine_only_preserves_package_paths(self):

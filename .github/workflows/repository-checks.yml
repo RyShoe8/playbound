@@ -65,7 +65,13 @@ jobs:
         shell: bash -o pipefail {0}
       - if: failure()
         run: |
-          grep -A8 -E '^ *not ok' /tmp/game-host-tests.tap | grep -E 'not ok|error:|location:' | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+          grep -A8 -E '^ *not ok' /tmp/game-host-tests.tap | grep -E 'not ok|error:|location:' | head -30 | while IFS= read -r line; do echo "::error::$line"; done || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: game-host-test-failure
+          path: /tmp/game-host-tests.tap
+          retention-days: 7
       - run: python3 tools/customer_resources_test.py
       - run: python3 tools/customer_identities_test.py
       - run: sudo python3 tools/customer_runtime_test.py
