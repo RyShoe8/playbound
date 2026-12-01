@@ -1,0 +1,501 @@
+[
+  {
+    "slug": "et-splatterladder-hd-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/splatterladder-wolfet-hd-pack"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "openarena-oaremix",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/oaremix",
+      "https://www.moddb.com/mods/oaremix/downloads/oaremix-095-win-linux"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "quake-ii-call-of-the-void",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/quake-ii-call-of-the-void",
+      "https://www.moddb.com/mods/quake-ii-call-of-the-void/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "quake-ii-cinematic-mod",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/cinematic-mod-for-quake-ii-rtx",
+      "https://www.moddb.com/mods/cinematic-mod-for-quake-ii-rtx/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "quake-ii-codered-battle-for-earth",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/codered-battle-for-earth/",
+      "https://www.gamingonlinux.com/2013/06/alien-arena-an-indepth-developers-interview-part-i/page%3D1/",
+      "https://planetquake.gamespy.com/pagetools/pagetools6e08.html?act=printnews&id=76771",
+      "https://www.moddb.com/mods/codered-battle-for-earth/images"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps",
+      "developerName",
+      "coverImage",
+      "screenshots"
+    ],
+    "mediaNote": "Creator screenshot shows the 1.3 visual update; catalog installer remains the preserved 1.1 package. Direct image HTTP200; site serves this host unoptimized via CoverImage."
+  },
+  {
+    "slug": "quake-ii-dawn-of-darkness",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/dawn-of-darkness1",
+      "https://quake2-dawn-of-darkness.blogspot.com/2021/01/quake-2-dawn-of-darkness-review.html",
+      "https://www.moddb.com/mods/dawn-of-darkness1/images"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName",
+      "installSteps",
+      "coverImage",
+      "screenshots"
+    ],
+    "mediaNote": "Project promo image; direct image HTTP200; site serves this host unoptimized via CoverImage."
+  },
+  {
+    "slug": "quake-ii-project-vortex",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/project-vortex",
+      "https://www.moddb.com/mods/project-vortex/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "quake-ii-psx",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/quake-ii-psx",
+      "https://www.moddb.com/mods/quake-ii-psx/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "shadow-warrior-high-definition-wang",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/shadow-warrior-high-definition-wang",
+      "https://www.moddb.com/mods/shadow-warrior-high-definition-wang/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "shadow-warrior-red-dragon-clan",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/the-red-dragon-clan",
+      "https://www.moddb.com/mods/the-red-dragon-clan/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "starcraft-burning-ground",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/burningground",
+      "https://www.moddb.com/mods/burningground/features"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "starcraft-coop-campaign",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/starcraft-coop-campaign/features/starcraft-coop-campaign-features",
+      "https://www.moddb.com/mods/starcraft-coop-campaign/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "starcraft-cosmonarchy",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/cosmonarchy",
+      "https://www.fraudsclub.com/cosmonarchy-bw/sites/setup/",
+      "https://www.fraudsclub.com/cosmonarchy-bw/sites/game-setup/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "starcraft-dark-evolution",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.gamepressure.com/download/starcraft-brood-war-dark-evolution-v12-mod/zaf9b9"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "starcraft-dawn-of-change",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/scdoc",
+      "https://www.moddb.com/mods/scdoc/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "starcraft-huncraft-genocide",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/huncraft-genocide",
+      "https://www.moddb.com/mods/huncraft-genocide/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "starcraft-sc-revolution",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/sc-revolution-mod",
+      "https://www.moddb.com/mods/sc-revolution-mod/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "starcraft-shadow-of-the-infestation",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/soti/downloads",
+      "https://www.moddb.com/mods/soti"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "stronghold-crusader-gmb-mod",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/gmb-mod/downloads",
+      "https://www.moddb.com/mods/gmb-mod"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "stronghold-crusader-stronghold-europe",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/stronghold-europe/downloads",
+      "https://www.moddb.com/mods/stronghold-europe"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "thief-gold-hd-texture-mod",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/thief-gold-hd-texture-mod/downloads/thief-1-hd-mod-12-full-version-installer1",
+      "https://www.moddb.com/mods/thief-gold-hd-texture-mod/news/thief-gold-hd-mod-v090-is-out"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "wolfenstein-3d-hd",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/wolfenstein-3d-hd/downloads/wolf3d-hd",
+      "https://www.moddb.com/mods/wolfenstein-3d-hd"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "wolfenstein-enemy-territory-etxreal",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/etxreal",
+      "https://www.moddb.com/mods/etxreal/downloads/etxreal-030"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "wolfenstein-enemy-territory-navy-seals-covert-operations",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/navy-seals-covert-operations-et",
+      "https://www.moddb.com/mods/navy-seals-covert-operations-et/downloads/nsco-etl-mod-alpha-8"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "wolfenstein-extreme-wolfenstein-3d",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/extreme-wolfenstein-3d/downloads/extreme-wolfenstein-3d-latest",
+      "https://www.moddb.com/mods/extreme-wolfenstein-3d"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "wolfenstein-operation-serpent",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/operation-serpent",
+      "https://wolfenstein3d.nl/2015-2/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "website",
+      "installSteps",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "wolfenstein-orb-of-dilaaria",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/the-orb-of-dilaaria",
+      "https://www.moddb.com/mods/the-orb-of-dilaaria/downloads/orb-of-dilaaria-v106-windows"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "wolfenstein-unsung",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/unsung",
+      "https://www.moddb.com/mods/unsung/downloads/unsung-v11-pc"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "installSteps"
+    ]
+  }
+]
