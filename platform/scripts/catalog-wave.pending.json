@@ -1,4 +1,1649 @@
 {
-  "id": null,
-  "operations": []
+  "id": "20261201-cs2-editorial-source-repairs",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "cs2-aim-botz",
+      "expected": {
+        "tagline": "The premier warmup and flick-aim practice map in Counter-Strike history.",
+        "description": "Ulletical's definitive aiming range for CS2. Spawn 360-degree bot arenas, customize bot movement speed, place Kevlar/helmet armor, adjust peek walls, and track kills-per-minute (KPM) records.",
+        "longDescription": "Aim Botz - Training Warm-Up Map is a community add-on for Counter-Strike 2. The gold standard aim warm-up and bot flick practice range. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds interactive 360-degree training arena with bot speed control and KPM challenge mode.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 45,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Aim Botz - Training Warm-Up Map is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Aim Botz - Training Warm-Up Map in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Aim Botz - Training Warm-Up Map is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3070244462. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Aim Botz - Training Warm-Up Map from the in-game mods or add-ons menu. The download is roughly 45 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Aim Botz - Training Warm-Up Map free?",
+            "a": "Yes. Aim Botz - Training Warm-Up Map is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Aim Botz - Training Warm-Up Map?",
+            "a": "Counter-Strike 2, which is itself free. Aim Botz - Training Warm-Up Map is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Aim Botz - Training Warm-Up Map?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Aim Botz - Training Warm-Up Map?",
+            "a": "Roughly 45 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ],
+        "coverImage": null,
+        "title": "Aim Botz - Training Warm-Up Map"
+      },
+      "set": {
+        "tagline": "A room full of targets. Pick something to practice.",
+        "description": "Aim Botz provides a configurable CS2 practice arena with bots, weapon selection and controls for movement, armor, ammunition and shooting angles.",
+        "longDescription": "Sometimes a warm-up needs fewer menus and more targets. Aim Botz surrounds you with bots and puts the important settings within shooting distance: choose a weapon, change their armor, turn movement on or off and close sections of the arena. Peek walls give you something more deliberate to practice than spinning in place.\n\nUse those controls to give a session a purpose. Stationary targets suit measured first shots; moving targets ask for tracking and adjustment. Unlimited ammunition is optional, which is useful when you want to practice actual bursts. uLLeticaL’s CS2 version is its own Workshop release, and the author still directs players to its discussion threads for bugs and unfinished behavior.",
+        "whatItChanges": "Adds a configurable bot practice arena with weapons and peek/spray walls.",
+        "compatibility": "Counter-Strike 2 Workshop map. Use the CS2 release and follow the creator’s current instructions.",
+        "developerName": "uLLeticaL",
+        "developerSlug": "ulletical",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the creator’s Steam Workshop page and subscribe with the Steam account used for CS2.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Wait for Steam to download the map, then select it from CS2’s Workshop maps.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose a small set of settings for the drill you want instead of changing everything between attempts.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I make the bots move?",
+            "a": "Yes. Bot movement can be toggled."
+          }
+        ],
+        "coverImage": "https://images.steamusercontent.com/ugc/13267759808892368230/B93D15EA78C923D0ECC0D8357643C723D77986B8/",
+        "title": "Aim Botz - Aim Training (CS2)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-recoil-master",
+      "expected": {
+        "tagline": "Dynamic ghost crosshair and spray compensation trainer.",
+        "description": "Master spray control patterns for AK-47, M4A4, M4A1-S, Galil, and SMGs. Displays an animated ghost crosshair guiding your mouse movement in real-time with bullet grouping spread analysis.",
+        "longDescription": "Recoil Master - Spray Training is a community add-on for Counter-Strike 2. Weapon spray pattern trainer with ghost crosshair assistance. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Provides visual ghost path overlay showing exact recoil compensation curve.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 32,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Recoil Master - Spray Training is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Recoil Master - Spray Training in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Recoil Master - Spray Training is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3100869952. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Recoil Master - Spray Training from the in-game mods or add-ons menu. The download is roughly 32 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Recoil Master - Spray Training free?",
+            "a": "Yes. Recoil Master - Spray Training is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Recoil Master - Spray Training?",
+            "a": "Counter-Strike 2, which is itself free. Recoil Master - Spray Training is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Recoil Master - Spray Training?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Recoil Master - Spray Training?",
+            "a": "Roughly 32 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ],
+        "coverImage": null,
+        "title": "Recoil Master - Spray Training"
+      },
+      "set": {
+        "tagline": "Follow the ghosthair until the spray stops feeling like a surprise.",
+        "description": "Recoil Master teaches weapon-specific spray compensation through a moving guide, adjustable range and repeatable CS2 firing drills.",
+        "longDescription": "Pulling down is the beginning of recoil control, not the whole lesson. Recoil Master places a ghosthair on the wall to show the compensation pattern while you fire. Different weapons, distances and automatic resets let you repeat the same problem until the movement starts making sense.\n\nIts slower bullet-time option helps break the pattern into something you can actually watch. Spread and ammunition settings let you isolate recoil from other variables, but remember to return to normal conditions when checking what you have learned. This is uLLeticaL’s CS2 Workshop version, not the older CS:GO map. A tidy wall pattern is useful practice; it does not supply positioning or judgment in a live round.",
+        "whatItChanges": "Adds guided spray-pattern drills, adjustable range and bullet-time practice.",
+        "compatibility": "Counter-Strike 2 Workshop map. Use the CS2 release and follow the creator’s current instructions.",
+        "developerName": "uLLeticaL",
+        "developerSlug": "ulletical",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the creator’s Steam Workshop page and subscribe with the Steam account used for CS2.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Wait for Steam to download the map, then select it from CS2’s Workshop maps.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose a weapon and range, practice with the guide, then check the same spray at normal speed.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "What is the ghosthair for?",
+            "a": "It shows the aim movement used to compensate for the weapon’s recoil."
+          }
+        ],
+        "coverImage": "https://images.steamusercontent.com/ugc/12889963121978701241/98AD245A07CBA0E033F358DAE3647D7CA78AB750/",
+        "title": "Recoil Master - Spray Training (CS2)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-fast-aim-reflex",
+      "expected": {
+        "tagline": "360-degree running bot reaction speed and tracking practice.",
+        "description": "Bots rush your central platform from 360 degrees across customizable terrain ramps, forcing fast reflex tracking, horizontal micro-adjustments, and quick weapon switching under pressure.",
+        "longDescription": "Fast Aim / Reflex Training is a community add-on for Counter-Strike 2. High-tempo reflex drill with fast-moving bot waves. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Spawns continuous waves of running bots for reaction speed and dynamic tracking.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 38,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Fast Aim / Reflex Training is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Fast Aim / Reflex Training in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Fast Aim / Reflex Training is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3070758981. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Fast Aim / Reflex Training from the in-game mods or add-ons menu. The download is roughly 38 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Fast Aim / Reflex Training free?",
+            "a": "Yes. Fast Aim / Reflex Training is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Fast Aim / Reflex Training?",
+            "a": "Counter-Strike 2, which is itself free. Fast Aim / Reflex Training is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Fast Aim / Reflex Training?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Fast Aim / Reflex Training?",
+            "a": "Roughly 38 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ],
+        "coverImage": null,
+        "title": "Fast Aim / Reflex Training"
+      },
+      "set": {
+        "tagline": "The targets move. Your crosshair needs to keep up.",
+        "description": "Fast Aim/Reflex Training is yolokas’ CS2 remake of the moving-bot practice map, focused on repeated target acquisition and tracking.",
+        "longDescription": "Static targets are useful, but they are unusually polite. Fast Aim/Reflex Training gives you moving bots to follow and reacquire, making it a different sort of warm-up from a wall of stationary heads. The repetition is the attraction: less waiting for the next fight, more time working on the movement between shots.\n\nThe creator identifies this as an official remake and still describes some convenience features and bot movement as work in progress. Bot count can be changed with the documented bot_quota command. Start with a manageable number and concentrate on clean movement rather than treating a crowded screen as proof of a better practice session.",
+        "whatItChanges": "Adds a moving-bot arena for tracking and reflex drills.",
+        "compatibility": "Counter-Strike 2 Workshop map. Use the CS2 release and follow the creator’s current instructions.",
+        "developerName": "yolokas",
+        "developerSlug": "yolokas",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the creator’s Steam Workshop page and subscribe with the Steam account used for CS2.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Wait for Steam to download the map, then select it from CS2’s Workshop maps.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use the map’s instructions to adjust bot count; the author documents bot_quota for this purpose.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is every feature finished?",
+            "a": "The creator still describes the remake as work in progress."
+          }
+        ],
+        "coverImage": "https://images.steamusercontent.com/ugc/2504647575817453236/912361512EA66F5B6302A8BF83648D6D6AEA3100/",
+        "title": "Fast Aim/Reflex Training (CS2)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-fps-benchmark",
+      "expected": {
+        "tagline": "Automated benchmark fly-through measuring average FPS and 1% low frame times.",
+        "description": "Runs a reproducible cinematic fly-through filled with volumetric smoke grenades, molotov flames, HE explosions, and player models to calculate average FPS and 1% low frame stuttering.",
+        "longDescription": "CS2 FPS Benchmark Map is a community add-on for Counter-Strike 2. Standardized performance and frame rate benchmark tool. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Executes repeatable graphic stress test and outputs framerate statistics.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 60,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — CS2 FPS Benchmark Map is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find CS2 FPS Benchmark Map in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "CS2 FPS Benchmark Map is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3240880604. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable CS2 FPS Benchmark Map from the in-game mods or add-ons menu. The download is roughly 60 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is CS2 FPS Benchmark Map free?",
+            "a": "Yes. CS2 FPS Benchmark Map is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run CS2 FPS Benchmark Map?",
+            "a": "Counter-Strike 2, which is itself free. CS2 FPS Benchmark Map is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install CS2 FPS Benchmark Map?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is CS2 FPS Benchmark Map?",
+            "a": "Roughly 60 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ],
+        "coverImage": null,
+        "title": "CS2 FPS Benchmark Map"
+      },
+      "set": {
+        "tagline": "Change a setting. Measure whether it actually helped.",
+        "description": "CS2 FPS Benchmark Dust2 runs a repeatable local performance scenario with gunfire, grenades and other round events, reporting average FPS and low-frame performance.",
+        "longDescription": "The settings menu has plenty of ways to make a number move. This benchmark helps you find out whether the change did anything useful. Its Dust2 scenario includes effects such as gunfire, smoke and bomb activity, then reports performance across the run. Compare the average with the slower end of the results instead of celebrating only the biggest number.\n\nThe authors make an important distinction: your client is simulating the scenario locally, unlike an online match where the server does part of that work. Use it to compare the same test before and after a change, with the same resolution and conditions. It is not a guarantee of the frame rate you will get in Premier.",
+        "whatItChanges": "Adds a repeatable local benchmark with average FPS and one-percent-low results.",
+        "compatibility": "Counter-Strike 2 Workshop map. Use the CS2 release and follow the creator’s current instructions.",
+        "developerName": "elias and Angel",
+        "developerSlug": "cs2-fps-benchmark-creators",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the creator’s Steam Workshop page and subscribe with the Steam account used for CS2.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Wait for Steam to download the map, then select it from CS2’s Workshop maps.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Keep resolution and test conditions consistent, and change one setting at a time.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Will this predict my exact online FPS?",
+            "a": "No. Compare this benchmark against itself, not against an online match."
+          }
+        ],
+        "coverImage": "https://images.steamusercontent.com/ugc/17428748105228436916/17DBEC13E16C8744AD8D84B2EB40ED915F5D2B2B/",
+        "title": "CS2 FPS Benchmark Dust2"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-crosshair-generator",
+      "expected": {
+        "tagline": "Interactive in-game crosshair testing chamber with pro player presets.",
+        "description": "Test and customize crosshairs in real-time. Features walls of pro esports team crosshairs (s1mple, ZywOo, m0NESY, NiKo, donk), background color testing chambers, and custom crosshair export commands.",
+        "longDescription": "Crashz' Crosshair Generator v4 is a community add-on for Counter-Strike 2. In-game crosshair generator with esports pro presets. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds crosshair customization room with 150+ professional tournament player profiles.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=3070193532",
+        "sizeMB": 28,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Crashz' Crosshair Generator v4 is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Crashz' Crosshair Generator v4 in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Crashz' Crosshair Generator v4 is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3070193532. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Crashz' Crosshair Generator v4 from the in-game mods or add-ons menu. The download is roughly 28 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Crashz' Crosshair Generator v4 free?",
+            "a": "Yes. Crashz' Crosshair Generator v4 is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Crashz' Crosshair Generator v4?",
+            "a": "Counter-Strike 2, which is itself free. Crashz' Crosshair Generator v4 is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Crashz' Crosshair Generator v4?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Crashz' Crosshair Generator v4?",
+            "a": "Roughly 28 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ],
+        "coverImage": null,
+        "title": "Crashz' Crosshair Generator v4"
+      },
+      "set": {
+        "tagline": "Find a crosshair you can see, then try shooting with it.",
+        "description": "crashz’ Crosshair Generator v4 lets you edit and preview CS2 crosshairs, try community presets and test the result against bots.",
+        "longDescription": "Copying a professional’s crosshair is easy. Knowing whether you can actually see it against the map is the useful part. crashz’ generator puts editing and testing in the same place, with live previews, preset choices and bots for a quick sanity check. You can save your own choices rather than losing the good one in a pile of experiments.\n\nIt also exposes crosshair codes and console settings for carrying the result elsewhere. Treat named presets as starting points, not a promise that a player still uses those exact settings today. A crosshair can improve readability and comfort; it cannot do the aiming. This listing now links to the creator’s actual v4 Workshop item.",
+        "whatItChanges": "Adds interactive crosshair editing, presets, saving and bot testing.",
+        "compatibility": "Counter-Strike 2 Workshop map. Use the CS2 release and follow the creator’s current instructions.",
+        "developerName": "crashz",
+        "developerSlug": "crashz",
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=3070193546",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the creator’s Steam Workshop page and subscribe with the Steam account used for CS2.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Wait for Steam to download the map, then select it from CS2’s Workshop maps.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Preview against different backgrounds, save your preferred crosshair and record its code.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I keep my own design?",
+            "a": "Yes. The map includes save/load options and crosshair-code output."
+          }
+        ],
+        "coverImage": "https://images.steamusercontent.com/ugc/14985876673558404105/580425E127C0D02266557F04FCAADDBD88C56BFF/",
+        "title": "crashz’ Crosshair Generator v4"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-viewmodel-generator",
+      "expected": {
+        "tagline": "Interactive 3D viewmodel position, FOV, and weapon bobbing tuner.",
+        "description": "Easily adjust weapon X/Y/Z offsets, field of view (FOV), and weapon sway without typing console commands. Includes classic CS 1.6, Quake centered, and desktop preset configurations.",
+        "longDescription": "Crashz' Viewmodel Generator is a community add-on for Counter-Strike 2. Interactive viewmodel position and FOV customization map. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds interactive buttons to adjust weapon viewmodel X/Y/Z offsets and FOV.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=3070284539",
+        "sizeMB": 20,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Crashz' Viewmodel Generator is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Crashz' Viewmodel Generator in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Crashz' Viewmodel Generator is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3070284539. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Crashz' Viewmodel Generator from the in-game mods or add-ons menu. The download is roughly 20 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Crashz' Viewmodel Generator free?",
+            "a": "Yes. Crashz' Viewmodel Generator is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Crashz' Viewmodel Generator?",
+            "a": "Counter-Strike 2, which is itself free. Crashz' Viewmodel Generator is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Crashz' Viewmodel Generator?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Crashz' Viewmodel Generator?",
+            "a": "Roughly 20 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ],
+        "coverImage": null,
+        "title": "Crashz' Viewmodel Generator"
+      },
+      "set": {
+        "tagline": "Move the gun until the screen feels like yours.",
+        "description": "crashz’ Viewmodel Generator CS2 provides live control over weapon-view placement and side, with community presets and console-setting output.",
+        "longDescription": "The weapon in the corner of the screen is something you look past for an entire match. This map lets you arrange it without repeatedly typing offsets and wondering what changed. Move the viewmodel, compare presets and see the result immediately. It also provides a space for screenshots of your weapon skins.\n\nThe effect is on your first-person presentation, not the weapon’s damage, accuracy or world position. Use the displayed commands and the creator’s saving instructions to keep a setup you like. Community presets give you starting points, but the useful choice is the one that feels comfortable on your own screen. There is no reason your rifle has to sit exactly where somebody else prefers it.",
+        "whatItChanges": "Adds interactive viewmodel placement, side selection, presets and settings output.",
+        "compatibility": "Counter-Strike 2 Workshop map. Use the CS2 release and follow the creator’s current instructions.",
+        "developerName": "crashz",
+        "developerSlug": "crashz",
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=3070284069",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the creator’s Steam Workshop page and subscribe with the Steam account used for CS2.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Wait for Steam to download the map, then select it from CS2’s Workshop maps.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Save the chosen setup using the map controls and the creator’s current instructions.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this change weapon stats?",
+            "a": "No. It adjusts the first-person presentation."
+          }
+        ],
+        "coverImage": "https://images.steamusercontent.com/ugc/9926418515389422119/1BBC3D601C5A4A430C518FB6FCC150BE6EA7602E/",
+        "title": "crashz’ Viewmodel Generator CS2"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-surf-utopia",
+      "expected": {
+        "tagline": "The quintessential smooth beginner-to-intermediate ramp surfing course.",
+        "description": "The legendary surf_utopia recreated in Source 2. Features silky-smooth ramp physics, checkpoint timers, speedometers, and soothing ambient lighting.",
+        "longDescription": "Surf Utopia CS2 is a community add-on for Counter-Strike 2. Classic beginner and intermediate ramp surfing map. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Ports iconic surf_utopia map to Source 2 with custom airaccelerate settings.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=3072233145",
+        "sizeMB": 40,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Surf Utopia CS2 is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Surf Utopia CS2 in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Surf Utopia CS2 is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3072233145. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Surf Utopia CS2 from the in-game mods or add-ons menu. The download is roughly 40 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Surf Utopia CS2 free?",
+            "a": "Yes. Surf Utopia CS2 is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Surf Utopia CS2?",
+            "a": "Counter-Strike 2, which is itself free. Surf Utopia CS2 is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Surf Utopia CS2?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Surf Utopia CS2?",
+            "a": "Roughly 40 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ],
+        "coverImage": null,
+        "title": "Surf Utopia CS2"
+      },
+      "set": {
+        "tagline": "Leave the gun alone. The next ramp is the problem.",
+        "description": "Surf Utopia NJV is a CS2 port of Panzer’s classic linear surf course, with its jail removed for skill-surf play.",
+        "longDescription": "Counter-Strike can be about a bombsite, or it can be about persuading your momentum to survive one more ramp. Utopia is the second kind. This Tier 1 linear course gives newcomers an approachable route while leaving plenty of room to improve how smoothly they carry speed through it. The layout includes three checkpoints.\n\nPanzer created the original map; xen’s CS2 port was made with permission as part of CS2Surf. NJV means the jail has been removed. Use appropriate surf-server settings or the port’s setup guidance rather than expecting ordinary competitive movement settings to produce the intended experience. The Workshop page documents its zone conventions and velocity limit for server operators.",
+        "whatItChanges": "Adds the non-jail Utopia surf course for CS2.",
+        "compatibility": "Counter-Strike 2 Workshop map. Use the CS2 release and follow the creator’s current instructions.",
+        "developerName": "Panzer; CS2 port by xen",
+        "developerSlug": "surf-utopia-creators",
+        "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=3073875025",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the creator’s Steam Workshop page and subscribe with the Steam account used for CS2.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Wait for Steam to download the map, then select it from CS2’s Workshop maps.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use a configured surf server or the port’s documented local settings.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "What does NJV mean?",
+            "a": "Non-jail version: the original jail was removed for skill surfing."
+          }
+        ],
+        "coverImage": "https://images.steamusercontent.com/ugc/12527376807886635292/DD5B5303B5A81AFD0C7BD030B44A2B76F1338065/",
+        "title": "Surf Utopia NJV (CS2)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-deathmatch-bot-cfg",
+      "expected": {
+        "tagline": "Instant offline warmup deathmatch with fast respawns and infinite ammo.",
+        "description": "One-click workshop training map that spawns a private offline deathmatch arena with instant respawns, headshot-only toggle, infinite ammo reserves, and customizable bot movement paths.",
+        "longDescription": "Aim Arena & Offline Warmup Hub is a community add-on for Counter-Strike 2. Offline practice arena with instant bot respawns. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Configures private local bot deathmatch with headshot-only and infinite ammo modes.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 35,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Aim Arena & Offline Warmup Hub is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Aim Arena & Offline Warmup Hub in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Aim Arena & Offline Warmup Hub is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3070265432. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Aim Arena & Offline Warmup Hub from the in-game mods or add-ons menu. The download is roughly 35 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Aim Arena & Offline Warmup Hub free?",
+            "a": "Yes. Aim Arena & Offline Warmup Hub is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Aim Arena & Offline Warmup Hub?",
+            "a": "Counter-Strike 2, which is itself free. Aim Arena & Offline Warmup Hub is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Aim Arena & Offline Warmup Hub?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Aim Arena & Offline Warmup Hub?",
+            "a": "Roughly 35 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The old description promised an offline deathmatch hub with rapid respawns, but the supplied Workshop ID does not establish that project.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-jumpthrow-config",
+      "expected": {
+        "tagline": "Consistent sub-tick jumpthrow practice and trajectory visualization.",
+        "description": "A dedicated utility practice map featuring real-time grenade trajectory trails, jumpthrow consistency scoring, and automatic smoke/flashbang landing cameras.",
+        "longDescription": "Pro Jumpthrow & Utility Alignment Map is a community add-on for Counter-Strike 2. Utility lineup and jumpthrow trajectory practice map. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds visual grenade landing cameras and jumpthrow consistency tracker.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 25,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Pro Jumpthrow & Utility Alignment Map is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Pro Jumpthrow & Utility Alignment Map in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Pro Jumpthrow & Utility Alignment Map is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3070758988. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Pro Jumpthrow & Utility Alignment Map from the in-game mods or add-ons menu. The download is roughly 25 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Pro Jumpthrow & Utility Alignment Map free?",
+            "a": "Yes. Pro Jumpthrow & Utility Alignment Map is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Pro Jumpthrow & Utility Alignment Map?",
+            "a": "Counter-Strike 2, which is itself free. Pro Jumpthrow & Utility Alignment Map is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Pro Jumpthrow & Utility Alignment Map?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Pro Jumpthrow & Utility Alignment Map?",
+            "a": "Roughly 25 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The old description promised a utility-alignment map and jumpthrow setup. We have not identified a creator release that supports those claims.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-kz-training",
+      "expected": {
+        "tagline": "Climb maps, ladder strafing, bunnyhopping, and long jump measurement.",
+        "description": "Master Source 2 movement mechanics with precision block jumps, ladder hops, LJ distance measurement HUD, and timer leaderboards.",
+        "longDescription": "GOKZ Movement & Long Jump Training is a community add-on for Counter-Strike 2. KreedZ movement, bunnyhopping, and long jump practice course. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds obstacle courses and real-time jump distance statistics.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 48,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — GOKZ Movement & Long Jump Training is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find GOKZ Movement & Long Jump Training in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "GOKZ Movement & Long Jump Training is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3078923312. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable GOKZ Movement & Long Jump Training from the in-game mods or add-ons menu. The download is roughly 48 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is GOKZ Movement & Long Jump Training free?",
+            "a": "Yes. GOKZ Movement & Long Jump Training is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run GOKZ Movement & Long Jump Training?",
+            "a": "Counter-Strike 2, which is itself free. GOKZ Movement & Long Jump Training is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install GOKZ Movement & Long Jump Training?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is GOKZ Movement & Long Jump Training?",
+            "a": "Roughly 48 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "KZ movement servers and training maps exist, but this listing’s ID does not identify the claimed GOKZ training package. A server plugin and a Workshop map are not interchangeable.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-prefire-ancient",
+      "expected": {
+        "tagline": "Practice Donut control, Cave entries, and Mid ramp duels on Ancient.",
+        "description": "Master difficult angle clears on de_ancient with pre-placed bots covering Donut, Main, Cave, B Ramp, and Temple corners.",
+        "longDescription": "Ancient Pre-Fire & Cave Clearing Drill is a community add-on for Counter-Strike 2. Cave and Donut prefire training for Ancient. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Systematic angle-clearing training course for de_ancient.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 92,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Ancient Pre-Fire & Cave Clearing Drill is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Ancient Pre-Fire & Cave Clearing Drill in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Ancient Pre-Fire & Cave Clearing Drill is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3115678891. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Ancient Pre-Fire & Cave Clearing Drill from the in-game mods or add-ons menu. The download is roughly 92 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Ancient Pre-Fire & Cave Clearing Drill free?",
+            "a": "Yes. Ancient Pre-Fire & Cave Clearing Drill is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Ancient Pre-Fire & Cave Clearing Drill?",
+            "a": "Counter-Strike 2, which is itself free. Ancient Pre-Fire & Cave Clearing Drill is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Ancient Pre-Fire & Cave Clearing Drill?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Ancient Pre-Fire & Cave Clearing Drill?",
+            "a": "Roughly 92 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The supplied link was not a verified Ancient training map. Its previous claims about specific Cave and Donut drills are unsubstantiated.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-prefire-anubis",
+      "expected": {
+        "tagline": "Practice Bridge control, B Site palace entries, and Canal peeks on Anubis.",
+        "description": "Master the tight vertical angles and water canal peek timings on de_anubis with pre-placed bot defenses covering Bridge, B Main, Alley, and A Heaven.",
+        "longDescription": "Anubis Pre-Fire & Mid Canal Training is a community add-on for Counter-Strike 2. Bridge and Canal prefire training for Anubis. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Guides players through optimal angle clearing routes on de_anubis.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 88,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Anubis Pre-Fire & Mid Canal Training is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Anubis Pre-Fire & Mid Canal Training in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Anubis Pre-Fire & Mid Canal Training is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3112345519. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Anubis Pre-Fire & Mid Canal Training from the in-game mods or add-ons menu. The download is roughly 88 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Anubis Pre-Fire & Mid Canal Training free?",
+            "a": "Yes. Anubis Pre-Fire & Mid Canal Training is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Anubis Pre-Fire & Mid Canal Training?",
+            "a": "Counter-Strike 2, which is itself free. Anubis Pre-Fire & Mid Canal Training is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Anubis Pre-Fire & Mid Canal Training?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Anubis Pre-Fire & Mid Canal Training?",
+            "a": "Roughly 88 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The supplied Workshop ID does not identify the claimed Anubis drill. The old list of Canal and site-entry exercises has not been verified.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-prefire-dust2",
+      "expected": {
+        "tagline": "Master Long A corner fights, Short cat pushes, and B Tunnels entries.",
+        "description": "Train crosshair placement for Long A doors, Pit, A Site goose, Mid doors, and B window across de_dust2 with customizable bot reaction speeds.",
+        "longDescription": "Dust II Pre-Fire & Long A Peeking Drill is a community add-on for Counter-Strike 2. Long A and B-tunnels prefire practice for Dust II. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Dedicated angle-clearing training course for de_dust2.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 78,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Dust II Pre-Fire & Long A Peeking Drill is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Dust II Pre-Fire & Long A Peeking Drill in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Dust II Pre-Fire & Long A Peeking Drill is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3105672231. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Dust II Pre-Fire & Long A Peeking Drill from the in-game mods or add-ons menu. The download is roughly 78 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Dust II Pre-Fire & Long A Peeking Drill free?",
+            "a": "Yes. Dust II Pre-Fire & Long A Peeking Drill is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Dust II Pre-Fire & Long A Peeking Drill?",
+            "a": "Counter-Strike 2, which is itself free. Dust II Pre-Fire & Long A Peeking Drill is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Dust II Pre-Fire & Long A Peeking Drill?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Dust II Pre-Fire & Long A Peeking Drill?",
+            "a": "Roughly 78 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The supplied Workshop ID does not resolve to a verified Dust II prefire map. We cannot confirm the advertised Long A drill or practice routes.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-prefire-inferno",
+      "expected": {
+        "tagline": "Master Banana takes, Apartments pushes, and Pit site clearing on Inferno.",
+        "description": "Drills prefire timings for Banana car, Sandbags, B Site coffins, Pit, Balcony, and Boiler on de_inferno with automated damage feedback and reaction timer scoring.",
+        "longDescription": "Inferno Pre-Fire & Banana Control Drill is a community add-on for Counter-Strike 2. Banana and A-site prefire clearing drill for Inferno. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Interactive prefire route training for all major choke points on de_inferno.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 90,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Inferno Pre-Fire & Banana Control Drill is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Inferno Pre-Fire & Banana Control Drill in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Inferno Pre-Fire & Banana Control Drill is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3104523314. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Inferno Pre-Fire & Banana Control Drill from the in-game mods or add-ons menu. The download is roughly 90 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Inferno Pre-Fire & Banana Control Drill free?",
+            "a": "Yes. Inferno Pre-Fire & Banana Control Drill is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Inferno Pre-Fire & Banana Control Drill?",
+            "a": "Counter-Strike 2, which is itself free. Inferno Pre-Fire & Banana Control Drill is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Inferno Pre-Fire & Banana Control Drill?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Inferno Pre-Fire & Banana Control Drill?",
+            "a": "Roughly 90 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The supplied Workshop ID does not resolve to a verified Inferno training release. Its claimed Banana-control exercises cannot currently be substantiated.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-prefire-mirage",
+      "expected": {
+        "tagline": "Systematic angle clearing practice across all key Mirage locations.",
+        "description": "Place static and reaction bots at every standard defender angle on Mirage (A Site, Palace, Ramp, Connector, Window, Catwalk, B Apartments). Practice crosshair placement and jiggle-peeking.",
+        "longDescription": "Mirage Pre-Fire & Peeking Drill Map is a community add-on for Counter-Strike 2. Comprehensive angle clearing and prefire drill for Mirage. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Teaches optimal crosshair placement and clearing angles across de_mirage.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 85,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Mirage Pre-Fire & Peeking Drill Map is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Mirage Pre-Fire & Peeking Drill Map in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Mirage Pre-Fire & Peeking Drill Map is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3102435532. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Mirage Pre-Fire & Peeking Drill Map from the in-game mods or add-ons menu. The download is roughly 85 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Mirage Pre-Fire & Peeking Drill Map free?",
+            "a": "Yes. Mirage Pre-Fire & Peeking Drill Map is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Mirage Pre-Fire & Peeking Drill Map?",
+            "a": "Counter-Strike 2, which is itself free. Mirage Pre-Fire & Peeking Drill Map is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Mirage Pre-Fire & Peeking Drill Map?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Mirage Pre-Fire & Peeking Drill Map?",
+            "a": "Roughly 85 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The supplied Workshop ID does not identify the promised Mirage prefire course. We cannot confirm its routes, bot positions or scoring features.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-prefire-nuke",
+      "expected": {
+        "tagline": "Practice Yard duels, Ramp control, and Upper/Lower bomb site takes.",
+        "description": "Simulates common defender holds on de_nuke: Garage AWP angles, Secret stairs, Ramp head-glitches, and Hut peeks to build muscle memory for clean entries.",
+        "longDescription": "Nuke Pre-Fire & Ramp Clearing Drill is a community add-on for Counter-Strike 2. Yard, Ramp, and Site entry prefire drill for Nuke. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Simulates competitive defense positions across de_nuke with route timers.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 95,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Nuke Pre-Fire & Ramp Clearing Drill is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Nuke Pre-Fire & Ramp Clearing Drill in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Nuke Pre-Fire & Ramp Clearing Drill is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3108923341. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Nuke Pre-Fire & Ramp Clearing Drill from the in-game mods or add-ons menu. The download is roughly 95 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Nuke Pre-Fire & Ramp Clearing Drill free?",
+            "a": "Yes. Nuke Pre-Fire & Ramp Clearing Drill is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Nuke Pre-Fire & Ramp Clearing Drill?",
+            "a": "Counter-Strike 2, which is itself free. Nuke Pre-Fire & Ramp Clearing Drill is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Nuke Pre-Fire & Ramp Clearing Drill?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Nuke Pre-Fire & Ramp Clearing Drill?",
+            "a": "Roughly 95 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The supplied Workshop ID does not identify the claimed Nuke training map. The previous ramp-clearing and angle-practice claims remain unverified.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-pro-hud-clean",
+      "expected": {
+        "tagline": "Clean, high-visibility tournament HUD layout with centered radar.",
+        "description": "Maximizes peripheral awareness with high-contrast health numbers, transparent weapon inventory slots, and enlarged radar showing bomb carrier icons clearly.",
+        "longDescription": "Tournament Minimalist HUD & Radar Map is a community add-on for Counter-Strike 2. High-visibility tournament HUD and radar customization range. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Optimizes HUD scale, radar zoom, and visual clarity for competitive play.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 18,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Tournament Minimalist HUD & Radar Map is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Tournament Minimalist HUD & Radar Map in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Tournament Minimalist HUD & Radar Map is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3070498754. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Tournament Minimalist HUD & Radar Map from the in-game mods or add-ons menu. The download is roughly 18 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Tournament Minimalist HUD & Radar Map free?",
+            "a": "Yes. Tournament Minimalist HUD & Radar Map is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Tournament Minimalist HUD & Radar Map?",
+            "a": "Counter-Strike 2, which is itself free. Tournament Minimalist HUD & Radar Map is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Tournament Minimalist HUD & Radar Map?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Tournament Minimalist HUD & Radar Map?",
+            "a": "Roughly 18 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "No verified creator release supports the claimed tournament HUD package at the supplied ID. It should not be presented as a Valve-made interface upgrade.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-smoke-lineups",
+      "expected": {
+        "tagline": "Visual trajectory arcs, landing spot cameras, and lineup alignment markers.",
+        "description": "Learn every essential Smoke, Flashbang, and Molotov lineup for the Active Duty map pool. Includes picture-in-picture landing cameras and rethrow hotkeys.",
+        "longDescription": "Smoke & Utility Lineup Practice Hub is a community add-on for Counter-Strike 2. Utility lineup trainer with grenade trajectory prediction. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Visualizes grenade flight arcs and provides landing preview cameras.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 55,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Smoke & Utility Lineup Practice Hub is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Smoke & Utility Lineup Practice Hub in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Smoke & Utility Lineup Practice Hub is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3074523319. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Smoke & Utility Lineup Practice Hub from the in-game mods or add-ons menu. The download is roughly 55 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Smoke & Utility Lineup Practice Hub free?",
+            "a": "Yes. Smoke & Utility Lineup Practice Hub is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Smoke & Utility Lineup Practice Hub?",
+            "a": "Counter-Strike 2, which is itself free. Smoke & Utility Lineup Practice Hub is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Smoke & Utility Lineup Practice Hub?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Smoke & Utility Lineup Practice Hub?",
+            "a": "Roughly 55 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The supplied Workshop ID does not establish a utility-training hub. The old promises of trajectory displays, landing cameras and lineup markers cannot be confirmed.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-sound-optimizer",
+      "expected": {
+        "tagline": "Enhanced footstep localization and audio spatial positioning practice.",
+        "description": "Interactive acoustic testing facility to calibrate CS2 3D audio perspective correction, natural EQ balance, and pinpoint enemy footsteps across vertical terrain.",
+        "longDescription": "Sound Chamber & Footstep Spatial Trainer is a community add-on for Counter-Strike 2. Acoustic calibration chamber for footstep localization. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Provides interactive sound emitters at multiple distances and elevation levels.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 22,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Sound Chamber & Footstep Spatial Trainer is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Sound Chamber & Footstep Spatial Trainer in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Sound Chamber & Footstep Spatial Trainer is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3070549211. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Sound Chamber & Footstep Spatial Trainer from the in-game mods or add-ons menu. The download is roughly 22 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Sound Chamber & Footstep Spatial Trainer free?",
+            "a": "Yes. Sound Chamber & Footstep Spatial Trainer is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Sound Chamber & Footstep Spatial Trainer?",
+            "a": "Counter-Strike 2, which is itself free. Sound Chamber & Footstep Spatial Trainer is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Sound Chamber & Footstep Spatial Trainer?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Sound Chamber & Footstep Spatial Trainer?",
+            "a": "Roughly 22 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The supplied Workshop ID does not identify a verified audio-training chamber. The previous positional-audio features and Valve attribution are unsubstantiated.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cs2-subtick-tweaker",
+      "expected": {
+        "tagline": "Optimized input polling and network packet benchmark map.",
+        "description": "Tests system input latency, micro-stuttering, frametime consistency, and hit registration across demanding high-density visual and particle loadouts.",
+        "longDescription": "Sub-Tick Input & Latency Benchmark Range is a community add-on for Counter-Strike 2. Input latency and subtick performance test chamber. Use the PlayBound launcher to drop the archive into the correct Counter-Strike 2 content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Measures real-time frametime variance, mouse input latency, and sub-tick packet delivery.",
+        "compatibility": "Counter-Strike 2 / Steam",
+        "developerName": "Valve",
+        "developerSlug": "valve",
+        "sizeMB": 28,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Counter-Strike 2 first if you have not already — Sub-Tick Input & Latency Benchmark Range is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Counter-Strike 2, find Sub-Tick Input & Latency Benchmark Range in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Sub-Tick Input & Latency Benchmark Range is distributed through https://steamcommunity.com/sharedfiles/filedetails/?id=3070389104. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Counter-Strike 2 and enable Sub-Tick Input & Latency Benchmark Range from the in-game mods or add-ons menu. The download is roughly 28 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Sub-Tick Input & Latency Benchmark Range free?",
+            "a": "Yes. Sub-Tick Input & Latency Benchmark Range is released under Community / Steam Workshop and costs nothing. Neither it nor Counter-Strike 2 has any paid content."
+          },
+          {
+            "q": "What do I need to run Sub-Tick Input & Latency Benchmark Range?",
+            "a": "Counter-Strike 2, which is itself free. Sub-Tick Input & Latency Benchmark Range is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Sub-Tick Input & Latency Benchmark Range?",
+            "a": "The PlayBound Launcher installs it in one click from Counter-Strike 2's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Sub-Tick Input & Latency Benchmark Range?",
+            "a": "Roughly 28 MB, on top of the base Counter-Strike 2 installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Workshop source unverified; installation is unavailable.",
+        "description": "A working Workshop release has not been verified for this listing. Its previous feature and creator claims should not be relied upon.",
+        "longDescription": "The supplied Workshop ID does not identify a verified latency-testing tool. We cannot substantiate its previous claims to measure input latency or sub-tick packet delivery.\n\nThere is no verified installation to recommend here. A similarly named Workshop upload may be a different project, so check its creator and CS2 compatibility before subscribing. If you already have a working map or configuration, keep its files and creator information intact.",
+        "whatItChanges": "Unverified: the listed Workshop source does not establish this project.",
+        "compatibility": "No verified CS2 package or compatibility information.",
+        "developerName": null,
+        "developerSlug": "indie-web",
+        "sizeMB": 0,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "No verified installation is available for this listing. Do not copy unrelated map files or configuration scripts as a substitute.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are the old installation instructions gone?",
+            "a": "They promised a working package that the supplied Workshop source does not verify."
+          }
+        ]
+      }
+    }
+  ]
 }

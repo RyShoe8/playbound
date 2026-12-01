@@ -1,0 +1,459 @@
+[
+  {
+    "slug": "cs2-aim-botz",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3070244462",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3070244462",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "title"
+    ],
+    "sourceReview": "identified"
+  },
+  {
+    "slug": "cs2-recoil-master",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3100869952",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3100869952",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "title"
+    ],
+    "sourceReview": "identified"
+  },
+  {
+    "slug": "cs2-fast-aim-reflex",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3070758981",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3070758981",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "title"
+    ],
+    "sourceReview": "identified"
+  },
+  {
+    "slug": "cs2-fps-benchmark",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3240880604",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3240880604",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "title"
+    ],
+    "sourceReview": "identified"
+  },
+  {
+    "slug": "cs2-crosshair-generator",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3070193546",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3070193546",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "title"
+    ],
+    "sourceReview": "identified"
+  },
+  {
+    "slug": "cs2-viewmodel-generator",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3070284069",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3070284069",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "title"
+    ],
+    "sourceReview": "identified"
+  },
+  {
+    "slug": "cs2-surf-utopia",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3073875025",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3073875025",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "website",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "coverImage",
+      "title"
+    ],
+    "sourceReview": "identified"
+  },
+  {
+    "slug": "cs2-deathmatch-bot-cfg",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3070265432",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3070265432",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-jumpthrow-config",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3070758988",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3070758988",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-kz-training",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3078923312",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3078923312",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-prefire-ancient",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3115678891",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3115678891",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-prefire-anubis",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3112345519",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3112345519",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-prefire-dust2",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3105672231",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3105672231",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-prefire-inferno",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3104523314",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3104523314",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-prefire-mirage",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3102435532",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3102435532",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-prefire-nuke",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3108923341",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3108923341",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-pro-hud-clean",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3070498754",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3070498754",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-smoke-lineups",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3074523319",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3074523319",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-sound-optimizer",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3070549211",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3070549211",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  },
+  {
+    "slug": "cs2-subtick-tweaker",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=3070389104",
+      "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    ],
+    "workshopId": "3070389104",
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "developerSlug",
+      "sizeMB",
+      "installSteps",
+      "faq"
+    ],
+    "sourceReview": "unverified: supplied item ID did not resolve to this project; no substitute assumed"
+  }
+]
