@@ -117,6 +117,30 @@ export function filterFor(op: Operation) {
     : { slug: op.key, ...(op.requireStatus ? { status: op.requireStatus } : {}) };
 }
 
+/** Validate only reviewed fields, offline, before any record can be written. */
+export async function validateWaveValues(wave: Wave): Promise<void> {
+  const problems: string[] = [];
+  for (const op of wave.operations) {
+    const Model = op.kind === "game"
+      ? (await import("../src/lib/models/CatalogGame")).default
+      : op.kind === "edition"
+        ? (await import("../src/lib/models/Edition")).default
+        : (await import("../src/lib/models/CatalogMod")).default;
+    try {
+      const fields = Object.keys(op.set);
+      for (const field of fields) {
+        if (!Model.schema.path(field)) throw new Error(`Unknown schema field ${field}`);
+      }
+      const candidate = new Model();
+      candidate.set(op.set, undefined, { strict: "throw" });
+      await candidate.validate(fields);
+    } catch (error) {
+      problems.push(`${op.kind}:${op.key}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  if (problems.length) throw new Error(`Catalog wave schema validation failed before writes:\n${problems.join("\n")}`);
+}
+
 async function main() {
   const command = process.argv[2];
   if ((command !== "--check" && command !== "--apply") || process.argv.length !== 3) {
@@ -128,6 +152,7 @@ async function main() {
     return;
   }
   console.log(`Catalog wave ${wave.id}: ${wave.operations.length} named record(s)`);
+  await validateWaveValues(wave);
   if (command === "--check") return;
   if (process.env.GITHUB_ACTIONS !== "true" || !/^mongodb(\+srv)?:\/\//.test(process.env.MONGODB_URI ?? "")) {
     throw new Error("Catalog wave apply requires GitHub Actions and its configured MongoDB URI");

@@ -27,7 +27,9 @@ Production Mongo credentials are not for local shells, `vercel env pull`, or
    both its reviewed current value (`expected`) and proposed value (`set`).
    Use `null` in `expected` for an absent field. Never include credentials.
 2. Run `npm run insert:catalog-wave -- --check` locally to validate the file
-   without connecting to the database. Review the diff, then push the pending
+   and every proposed field against its catalog schema without connecting to
+   the database. Required values, nested validators and unknown fields are
+   checked before an apply can write any record. Review the diff, then push the pending
    file to `main`. This is the only push path that starts the Action.
 3. The Action checks all old values before its first write. It then updates
    only the named records and fields, with no upserts or deletes. If an Admin
