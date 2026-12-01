@@ -1,0 +1,726 @@
+[
+  {
+    "slug": "triplea-great-war-1914",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/triplea-maps/great_war",
+      "https://github.com/triplea-maps/great_war/blob/master/map/games/great_war.xml"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "title",
+      "license"
+    ]
+  },
+  {
+    "slug": "triplea-middle-earth",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/triplea-maps/middle_earth",
+      "https://github.com/triplea-maps/middle_earth/blob/master/map/games/middle_earth_12player.xml"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "triplea-wwii-global-1940",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/triplea-maps/world_war_ii_global",
+      "https://github.com/triplea-game/triplea/blob/main/triplea_maps.yaml"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "license",
+      "coverImage",
+      "screenshots"
+    ]
+  },
+  {
+    "slug": "zerok-altair-crossing",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://zero-k.info/Maps/Detail/59858"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "title",
+      "license"
+    ]
+  },
+  {
+    "slug": "zerok-comet-catcher-redux",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://zero-k.info/Maps/Detail/55646"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "title",
+      "license"
+    ]
+  },
+  {
+    "slug": "zerok-tangerine-oasis",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://zero-k.info/Maps/Detail/7858"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "title",
+      "license"
+    ]
+  },
+  {
+    "slug": "thief-gold-tfix",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.ttlg.com/forums/showthread.php?t=134733",
+      "https://www.moddb.com/downloads/tfix-127d"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "platforms",
+      "license"
+    ]
+  },
+  {
+    "slug": "stk-cocoa-temple-2k",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/supertuxkart/stk-addons",
+      "https://online.supertuxkart.net/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "stk-olivers-math-class",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/supertuxkart/stk-addons",
+      "https://online.supertuxkart.net/",
+      "https://supertuxkart.net/History_of_SuperTuxKart"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "stk-neon-highway",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/supertuxkart/stk-addons",
+      "https://online.supertuxkart.net/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "stk-snow-peak-circuit",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/supertuxkart/stk-addons",
+      "https://online.supertuxkart.net/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "stk-subway-battle-arena",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/supertuxkart/stk-addons",
+      "https://online.supertuxkart.net/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "stk-tux-racer-3000",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/supertuxkart/stk-addons",
+      "https://online.supertuxkart.net/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "stk-volcanic-island",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/supertuxkart/stk-addons",
+      "https://online.supertuxkart.net/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "zerok-speed-metal-remastered",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://zero-k.info/Maps?search=SpeedMetal",
+      "https://github.com/ZeroK-RTS/Zero-K"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "zerok-hud-overlay-suite",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/ZeroK-RTS/Zero-K",
+      "https://github.com/ZeroK-RTS/Zero-K"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "zerok-tactical-nukes-mutator",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://zero-k.info/Mods",
+      "https://github.com/ZeroK-RTS/Zero-K"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "gemini-gold-hd-maps",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://privateer.sourceforge.net/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "gemini-gold-orchestral-soundtrack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://privateer.sourceforge.net/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "gemini-gold-speech-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://privateer.sourceforge.net/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "trigger-community-tracks",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://trigger-rally.sourceforge.io/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "trigger-high-res-terrain",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://trigger-rally.sourceforge.io/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "trigger-super-car-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://trigger-rally.sourceforge.io/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "ysoccer-classic-world-cup-pack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://ysoccer.sourceforge.io/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "ysoccer-retro-stadiums-pitches",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://ysoccer.sourceforge.io/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "ysoccer-swos-tactics-suite",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://ysoccer.sourceforge.io/"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "directUrl",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "mrboom-classic-ost",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Javanaise/mrboom-libretro"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  },
+  {
+    "slug": "mrboom-retro-arenas",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Javanaise/mrboom-libretro"
+    ],
+    "fields": [
+      "developerName",
+      "developerSlug",
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "downloadKind",
+      "githubRepo",
+      "sizeMB",
+      "autoUpdatePinned",
+      "sourceReviewStatus",
+      "sourceReviewNote",
+      "license"
+    ]
+  }
+]
