@@ -1,0 +1,534 @@
+[
+  {
+    "slug": "dfu-archaeologists-guild",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/14",
+      "https://github.com/ajrb/dfunity-mods"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-basic-roads",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/134",
+      "https://github.com/ajrb/dfunity-mods/tree/master/BasicRoads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-bestiary",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/222",
+      "https://github.com/Shapur1234/DFU-Bestiary"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug",
+      "coverImage",
+      "screenshots"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-convenient-clock",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/25"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-distant-terrain",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/128",
+      "https://www.nexusmods.com/daggerfallunity/mods/249",
+      "https://www.nexusmods.com/daggerfallunity/mods/1284"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-dream",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/5",
+      "https://www.dfworkshop.net/daggerfall-unity-1-0-release/",
+      "https://www.nexusmods.com/daggerfallunity/mods/911"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "title"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-dynamic-skies",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/376",
+      "https://github.com/drcarademono/dynamic-skies"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-expanded-textures",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/307"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "sizeMB",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-handpainted-models",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/9"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-levelup-adjuster",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/68",
+      "https://github.com/Ralzar81/LevelUp"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-quest-pack-1",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/2",
+      "https://github.com/JayH2971/dfunity-questpacks",
+      "https://www.dfworkshop.net/daggerfall-unity-1-0-release/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-real-grass",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/20"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-roleplay-realism",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/16",
+      "https://github.com/ajrb/dfunity-mods"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-roleplay-realism-items",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/61",
+      "https://github.com/ajrb/dfunity-mods"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug",
+      "title"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-taverns-redone",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/43"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-travel-options",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/122",
+      "https://github.com/ajrb/dfunity-mods/tree/master/TravelOptions"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-vanilla-enhanced",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/273",
+      "https://github.com/drcarademono/vanilla-enhanced"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug",
+      "title"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-warm-ashes",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/520",
+      "https://www.nexusmods.com/daggerfallunity/mods/6"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug",
+      "title"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-world-of-daggerfall",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.nexusmods.com/daggerfallunity/mods/249",
+      "https://github.com/drcarademono/wod-terrain",
+      "https://github.com/drcarademono/world-of-daggerfall"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-ambient-sounds",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.dfworkshop.net/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-hotkey-casting",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.dfworkshop.net/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  },
+  {
+    "slug": "dfu-read-the-rooms",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.dfworkshop.net/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB",
+      "license",
+      "installSteps",
+      "faq",
+      "developerSlug"
+    ],
+    "installReview": "Former engine-repository download is not a compiled mod release. Use the identified author release; no tested one-click claim."
+  }
+]
