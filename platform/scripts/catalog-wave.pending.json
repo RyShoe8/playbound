@@ -1,4 +1,1809 @@
 {
-  "id": null,
-  "operations": []
+  "id": "20261201-0ad-editorial-depth",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "0ad-10ad",
+      "expected": {
+        "tagline": "Fast progression.",
+        "description": "Fast upgrades and phases.",
+        "longDescription": "10ad is a community add-on for 0 A.D.. Casual shorter matches. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Accelerates tech unlocks.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — 10ad is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find 10ad in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "10ad is distributed through https://mod.io/g/0ad/m/10ad. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable 10ad from the in-game mods or add-ons menu. The download is roughly 15 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is 10ad free?",
+            "a": "Yes. 10ad is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run 10ad?",
+            "a": "0 A.D., which is itself free. 10ad is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install 10ad?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is 10ad?",
+            "a": "Roughly 15 MB, on top of the base 0 A.D. installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Get the economy moving before the evening disappears.",
+        "description": "10ad starts 0 A.D. with the storehouse, farmstead and house upgrades researched for free, and makes town and city advancement fast and free.",
+        "longDescription": "Sometimes you want the battle without quite so much opening bookkeeping. 10ad takes several economic upgrades off the shopping list before the match begins: the storehouse, farmstead and house improvements are already researched, and the town and city phase upgrades cost nothing and finish quickly.\n\nThat changes the early decisions. Resources you would have reserved for advancement can go toward the things you actually want to build, and a familiar opening order may need a rethink. It is a focused rules change, not a new civilization pack. Agree on it before starting a multiplayer session; a friend expecting the standard economic buildup is playing a different game in their head.",
+        "whatItChanges": "Pre-researches the specified economic upgrades and accelerates phase advancement without its usual resource cost.",
+        "compatibility": "Requires a matching 0 A.D. release and the same gameplay mod for a shared session.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable 10ad before creating the match. Check the opening economy and phase costs in a fresh skirmish rather than loading an existing save.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this unlock every military upgrade?",
+            "a": "The project specifically names storehouse, farmstead and house upgrades. Do not confuse it with the separate Deathmatch Gamemode."
+          },
+          {
+            "q": "Does it add civilizations?",
+            "a": "Its purpose is changing the economic opening and phase progression."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-aristeia",
+      "expected": {
+        "tagline": "Bronze/Iron Age TC.",
+        "description": "Bronze and Iron Age conversion.",
+        "longDescription": "Aristeia is a community add-on for 0 A.D.. Classic community TC. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Earlier antiquity civs.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Aristeia is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Aristeia in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ADMods/aristeia/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Aristeia from the in-game mods or add-ons menu. The download is roughly 400 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Aristeia free?",
+            "a": "Yes. Aristeia is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Aristeia?",
+            "a": "0 A.D., which is itself free. Aristeia is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Aristeia?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Aristeia?",
+            "a": "Roughly 400 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is Aristeia open source?",
+            "a": "Yes. The source is published at github.com/0ADMods/aristeia under Open Source / Community."
+          }
+        ],
+        "developerName": "0ADMods"
+      },
+      "set": {
+        "tagline": "Move the battle lines back into the Bronze and Iron Ages.",
+        "description": "Aristeia Bronziron is a community civilization project exploring earlier ancient warfare, with Bronze Age roots and a broader Bronze/Iron Age scope.",
+        "longDescription": "0 A.D. already goes back a long way. Aristeia reaches further, into the civilizations and warfare of the Bronze and Iron Ages. The project began as a Bronze Age conversion from Fallen Empires Studios and continued through the Council of Modders, with the current package carrying the Aristeia Bronziron: Peril of Nations name.\n\nThe appeal is a different historical cast, not simply another set of standard skirmish maps. Its long development history also makes the download choice important: a very old Egyptian demo and a newer repository package are not interchangeable releases. Read the package requirements before planning a group session, and treat unfinished content as part of the project rather than expecting a polished commercial expansion.",
+        "whatItChanges": "Adds civilization content drawing on the Bronze and Iron Ages.",
+        "compatibility": "The current repository manifest declares 0 A.D. 0.27.0 or newer. Older demos target much older releases; check the package you actually download.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable Aristeia and start a new skirmish with its available civilizations. Use matching packages for multiplayer.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are old downloads so different?",
+            "a": "Aristeia has evolved from its original Bronze Age demos into the Bronziron project. Engine requirements and included content vary by release."
+          },
+          {
+            "q": "Who created it?",
+            "a": "Fallen Empires Studios began the project; the Council of Modders repository carries its subsequent community development."
+          }
+        ],
+        "developerName": "Fallen Empires Studios and the 0 A.D. Council of Modders"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-bigger-minimap",
+      "expected": {
+        "tagline": "UI scale.",
+        "description": "Larger minimap polish.",
+        "longDescription": "Bigger Minimap is a community add-on for 0 A.D.. Readability tweak. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Enlarges minimap UI.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Bigger Minimap is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Bigger Minimap in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Bigger Minimap is distributed through https://mod.io/g/0ad/m/bigger-minimap. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Bigger Minimap from the in-game mods or add-ons menu. The download is roughly 10 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Bigger Minimap free?",
+            "a": "Yes. Bigger Minimap is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Bigger Minimap?",
+            "a": "0 A.D., which is itself free. Bigger Minimap is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Bigger Minimap?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Bigger Minimap?",
+            "a": "Roughly 10 MB, on top of the base 0 A.D. installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Spot the raid before it becomes a rebuilding project.",
+        "description": "Bigger Minimap enlarges 0 A.D.'s minimap and hero portraits, with texture adjustments aimed at making the interface easier to read.",
+        "longDescription": "The enemy army should be the problem, not finding the tiny dots that represent it. Bigger Minimap gives the map more room, enlarges hero portraits and adjusts interface textures. Its author built on earlier Better UI work because the standard minimap was hard to use on a laptop.\n\nThis is a practical choice if you spend too much time squinting at the corner of the screen. It does not reveal unexplored territory or replace scouting. Screen resolution and GUI scaling still matter: the author notes that some setups need a scale adjustment before the enlargement feels useful. Try it on its own before stacking several mods that replace the same interface.",
+        "whatItChanges": "Enlarges the minimap and hero portraits and adjusts UI textures.",
+        "compatibility": "Use the release matching your 0 A.D. version. Other interface replacements may overlap; check GUI scale on your display.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open a skirmish after enabling it and adjust GUI scale if needed. Check that the minimap and portraits fit your display.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it expose enemies through fog of war?",
+            "a": "No such feature is advertised. This is a display and readability mod."
+          },
+          {
+            "q": "Why does it still look small?",
+            "a": "The author specifically advises checking GUI scaling on setups where the relative enlargement is insufficient."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-community-maps-2",
+      "expected": {
+        "tagline": "Skirmish map pack.",
+        "description": "Community skirmish maps.",
+        "longDescription": "Community Maps 2 is a community add-on for 0 A.D.. Map variety for competitive play. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds vetted multiplayer maps.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Community Maps 2 is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Community Maps 2 in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ad-matters/community-maps-2/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Community Maps 2 from the in-game mods or add-ons menu. The download is roughly 150 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Community Maps 2 free?",
+            "a": "Yes. Community Maps 2 is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Community Maps 2?",
+            "a": "0 A.D., which is itself free. Community Maps 2 is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Community Maps 2?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Community Maps 2?",
+            "a": "Roughly 150 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is Community Maps 2 open source?",
+            "a": "Yes. The source is published at github.com/0ad-matters/community-maps-2 under Open Source / Community."
+          }
+        ],
+        "developerName": "0ad Matters"
+      },
+      "set": {
+        "tagline": "Give your usual opponents some unfamiliar ground.",
+        "description": "Community Maps 2 collects 0 A.D. maps and scenarios shared by community creators, with a dedicated in-game filter to find them.",
+        "longDescription": "If everybody in your group knows the usual maps by heart, change the ground under their feet. Community Maps 2 brings together random maps, skirmishes and scenarios from the Wildfire Games community. The collection includes Death Canyon, Carpathian, Alpine Mountains and Volcanic Island, among many others.\n\nThe variety comes from different authors rather than one new global ruleset. Some maps are built for particular player arrangements or scenarios, so read the map description before filling a lobby. This is the continuation of cwrtl's Community Maps collection, maintained through 0ad Matters, and its README credits the individual creators. Once enabled, use the Community Maps filter instead of hunting through the entire map browser.",
+        "whatItChanges": "Adds community-created random maps, skirmishes and scenarios, grouped under the Community Maps filter.",
+        "compatibility": "Use a package matching the engine release. Individual scenarios have their own player and civilization assumptions.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In match setup, select the Community Maps filter and read the selected map's player requirements before inviting the group.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Where do the maps appear?",
+            "a": "Use the Community Maps filter in game setup."
+          },
+          {
+            "q": "Who made the collection?",
+            "a": "0ad Matters maintains this fork of cwrtl's collection. Individual maps are credited to creators including andy5995, Feldfeld, nani, norjay and others."
+          }
+        ],
+        "developerName": "0ad Matters and the credited community map authors"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-community-mod",
+      "expected": {
+        "tagline": "Balance pack.",
+        "description": "Community balance pack.",
+        "longDescription": "0 A.D. Community Mod is a community add-on for 0 A.D.. Competitive lobby staple. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Version-pinned MP balance.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — 0 A.D. Community Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find 0 A.D. Community Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "0 A.D. Community Mod is distributed through https://mod.io/g/0ad/m/community-mod. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable 0 A.D. Community Mod from the in-game mods or add-ons menu. The download is roughly 30 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is 0 A.D. Community Mod free?",
+            "a": "Yes. 0 A.D. Community Mod is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run 0 A.D. Community Mod?",
+            "a": "0 A.D., which is itself free. 0 A.D. Community Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install 0 A.D. Community Mod?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is 0 A.D. Community Mod?",
+            "a": "Roughly 30 MB, on top of the base 0 A.D. installation."
+          }
+        ],
+        "developerName": "Wildfire Games"
+      },
+      "set": {
+        "tagline": "Try the balance changes the community is putting through their paces.",
+        "description": "The 0 A.D. Community Mod distributes gameplay and balance adjustments between major game releases, with support from the core development team.",
+        "longDescription": "A small change to a unit's cost can turn yesterday's brilliant strategy into today's very expensive mistake. The Community Mod gives 0 A.D. players a way to try balance and gameplay adjustments between full engine releases, and gives the developers a place to gather feedback on them. It was introduced alongside Alpha 26 with official core-team support.\n\nUse it when your group wants to play the current community rules and compare what works. The version is important: an old description mentioning Alpha 26 is not a reason to install that package into a newer engine. Match both the game and Community Mod versions with the host. This is an evolving balance branch, not a promise that every experimental change becomes permanent.",
+        "whatItChanges": "Applies community gameplay and balance changes separately from the base game release.",
+        "compatibility": "Download the Community Mod release intended for your engine version and match the host's package.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable the matching Community Mod release before joining a lobby that uses it. Disable older conflicting versions.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this an unrelated fan conversion?",
+            "a": "No. It is a community balance project supported by the core 0 A.D. team."
+          },
+          {
+            "q": "Should I install the Alpha 26 package on a newer game?",
+            "a": "Choose the package for your installed release. The original announcement describes the project's beginnings, not universal compatibility."
+          }
+        ],
+        "developerName": "0 A.D. community contributors and the Wildfire Games team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-deathmatch",
+      "expected": {
+        "tagline": "Instant DM.",
+        "description": "Deathmatch with upgrades unlocked.",
+        "longDescription": "Deathmatch Gamemode is a community add-on for 0 A.D.. Quick multiplayer scrapes. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds deathmatch mode.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Deathmatch Gamemode is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Deathmatch Gamemode in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ADMods/deathmatch_gamemode/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Deathmatch Gamemode from the in-game mods or add-ons menu. The download is roughly 40 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Deathmatch Gamemode free?",
+            "a": "Yes. Deathmatch Gamemode is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Deathmatch Gamemode?",
+            "a": "0 A.D., which is itself free. Deathmatch Gamemode is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Deathmatch Gamemode?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Deathmatch Gamemode?",
+            "a": "Roughly 40 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is Deathmatch Gamemode open source?",
+            "a": "Yes. The source is published at github.com/0ADMods/deathmatch_gamemode under Open Source / Community."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Skip the research queue. Bring an army.",
+        "description": "Deathmatch Gamemode adds a 0 A.D. match type that starts with upgrades researched, shifting attention toward building and using your army.",
+        "longDescription": "You have an evening free and a perfectly unreasonable number of units in mind. Deathmatch Gamemode removes the research wait by starting the match with upgrades already unlocked. The decisions move toward what to build, where to commit it and how to keep the pressure on.\n\nThere is one easy setup trap: this mod adds Death Match under Game Type. The similarly named Starting Resources preset is a separate setting and does not activate the mod's rules. Pick the game type explicitly, then choose the resources and other match settings your group wants. It is a small rules mod with a big effect on the opening, rather than a new army roster.",
+        "whatItChanges": "Adds a match type with upgrades researched at the beginning of play.",
+        "compatibility": "Requires a compatible 0 A.D. version and matching gameplay content for multiplayer.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose Game Type → Death Match. Starting Resources → DeathMatch is a different option and does not enable this game mode.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why are upgrades still locked?",
+            "a": "Check the Game Type setting. Selecting the DeathMatch resource preset alone does not select this mod's mode."
+          },
+          {
+            "q": "Does it add new factions?",
+            "a": "No. The advertised change is the starting research state and match type."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-delenda-est",
+      "expected": {
+        "tagline": "Major overhaul.",
+        "description": "New civs, techs, and resources.",
+        "longDescription": "Delenda Est is a community add-on for 0 A.D.. Among the largest 0 A.D. overhauls. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Overhauls Empires Ascendant systems.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Delenda Est is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Delenda Est in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Delenda Est is distributed through https://mod.io/g/0ad/m/delenda-est. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Delenda Est from the in-game mods or add-ons menu. The download is roughly 400 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Delenda Est free?",
+            "a": "Yes. Delenda Est is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Delenda Est?",
+            "a": "0 A.D., which is itself free. Delenda Est is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Delenda Est?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Delenda Est?",
+            "a": "Roughly 400 MB, on top of the base 0 A.D. installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "A familiar ancient world with a much bigger list of decisions.",
+        "description": "Delenda Est reworks 0 A.D. with new civilizations, technology trees, units, buildings and balance changes, rather than simply adding another map pack.",
+        "longDescription": "Knowing the base game helps. Assuming every familiar decision still has the same answer will get you into trouble. Delenda Est reworks the shape of 0 A.D., adding civilizations and rebuilding parts of its technology trees, unit rosters and economy. Buildings such as archery ranges and cult statues are part of that wider design.\n\nThe project has also been a testing ground for ideas and content that can influence the base game. That makes it interesting for players who enjoy learning an RTS again without abandoning its underlying style. Use the current project release and its own civilization information; older videos, archived pages and vanilla build orders will not necessarily describe the version in front of you.",
+        "whatItChanges": "Overhauls civilizations, technologies, buildings, units, artwork and gameplay balance.",
+        "compatibility": "Use the engine version required by the chosen Delenda Est package. Avoid assuming compatibility with other gameplay overhauls.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable Delenda Est on its own first, then inspect its civilization trees before starting a new match.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this only extra civilizations?",
+            "a": "No. It also changes technology trees, units, buildings and balance."
+          },
+          {
+            "q": "Will a standard 0 A.D. strategy work unchanged?",
+            "a": "Do not count on it. This is a broad rules and content overhaul, so inspect the mod's current trees and settings."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-feldmap",
+      "expected": {
+        "tagline": "Balanced MP maps.",
+        "description": "Balanced multiplayer maps.",
+        "longDescription": "Feldmap is a community add-on for 0 A.D.. Pairs with Community Mod. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Popular MP map variants.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Feldmap is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Feldmap in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Feldmap is distributed through https://mod.io/g/0ad/m/feldmap. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Feldmap from the in-game mods or add-ons menu. The download is roughly 80 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Feldmap free?",
+            "a": "Yes. Feldmap is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Feldmap?",
+            "a": "0 A.D., which is itself free. Feldmap is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Feldmap?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Feldmap?",
+            "a": "Roughly 80 MB, on top of the base 0 A.D. installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "A fairer starting position. Your decisions are still your problem.",
+        "description": "Feldmap adds balanced variants of 0 A.D. maps, including Mainland Balanced, alongside maps such as Alpine Mountains and Slopes.",
+        "longDescription": "Losing a close match because your economy fell apart is one thing. Feeling that the map handed your opponent the better start is another. Feldmap focuses on resource distribution and fairer starts while keeping variety in the terrain. Mainland Balanced is the centerpiece, with Alpine Mountains and Slopes offering other places to fight.\n\nBalanced does not have to mean identical. Feldfeld describes the newer resource-balancing work as preserving variation while bringing the overall opportunities into line. This is a useful pick for a group that wants the match decided more by play than by a particularly generous patch of ground. Select the actual Feldmap map in setup; enabling the pack alone does not transform every stock map.",
+        "whatItChanges": "Adds maps and map variants with resource-balancing work intended for competitive and shared matches.",
+        "compatibility": "Use the package for your 0 A.D. release. All players need the selected map content.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose Mainland Balanced or another included map in game setup, then agree on size, biome and teams.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is every start an exact mirror?",
+            "a": "The author aims to retain resource variety while balancing opportunity, rather than making all ground identical."
+          },
+          {
+            "q": "Does it rebalance every map automatically?",
+            "a": "Choose an included map such as Mainland Balanced. Other stock maps are not automatically replaced."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-han-china",
+      "expected": {
+        "tagline": "Han faction pack.",
+        "description": "Han Chinese faction content.",
+        "longDescription": "Han China is a community add-on for 0 A.D.. Focused civilization pack. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds Han China faction.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Han China is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Han China in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ADMods/han_china/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Han China from the in-game mods or add-ons menu. The download is roughly 200 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Han China free?",
+            "a": "Yes. Han China is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Han China?",
+            "a": "0 A.D., which is itself free. Han China is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Han China?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Han China?",
+            "a": "Roughly 200 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is Han China open source?",
+            "a": "Yes. The source is published at github.com/0ADMods/han_china under Open Source / Community."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "The community roots of a civilization now in the main game.",
+        "description": "Han China is a legacy 0 A.D. civilization package. Modern 0 A.D. already includes the Han, so this separate mod is for players exploring its older community development.",
+        "longDescription": "Before the Han joined 0 A.D.'s official roster, community projects were building out their architecture, units and identity. This separate Han China package belongs to that history. Its roster includes crossbows, cavalry, chariots and siege equipment, giving the project a broader ambition than a cosmetic civilization swap.\n\nFor most players, the important detail is simpler: the Han entered the base game in Alpha 26. You do not need this download to select them in a current installation. The standalone repository declares an Alpha 26 dependency, so treat it as a specific legacy package rather than an upgrade everybody should add. If you just want a Han skirmish tonight, start with the civilization already supplied by the game.",
+        "whatItChanges": "Provides a separate legacy Han civilization package; modern base-game Han content does not require it.",
+        "compatibility": "The repository declares 0 A.D. 0.0.26. Do not assume the legacy package works on newer releases or improves the built-in Han civilization.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "If you only want to play the Han, use the base game's civilization selector. Install this separate package only with its declared compatible engine.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Do I need it to play the Han?",
+            "a": "No. The Han became an official base-game civilization in Alpha 26."
+          },
+          {
+            "q": "Why keep a separate package?",
+            "a": "It documents and preserves a distinct community civilization project; it is not a requirement for the current built-in faction."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-localratings",
+      "expected": {
+        "tagline": "Local ladders.",
+        "description": "Local ranking utility.",
+        "longDescription": "LocalRatings is a community add-on for 0 A.D.. LAN and club nights. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Tracks local ratings.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — LocalRatings is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find LocalRatings in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "LocalRatings is distributed through https://mod.io/g/0ad/m/localratings. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable LocalRatings from the in-game mods or add-ons menu. The download is roughly 15 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is LocalRatings free?",
+            "a": "Yes. LocalRatings is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run LocalRatings?",
+            "a": "0 A.D., which is itself free. LocalRatings is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install LocalRatings?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is LocalRatings?",
+            "a": "Roughly 15 MB, on top of the base 0 A.D. installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "A second opinion on who should be on which team.",
+        "description": "LocalRatings evaluates 0 A.D. players using statistics from previous matches, with adjustable weights and filters rather than relying only on the lobby rating.",
+        "longDescription": "Everybody says the teams look fair. Then one side is rebuilding its civic center while the other is arguing about who got the most kills. LocalRatings gives you another way to judge the matchup, using performance statistics from earlier games and weights you can adjust. Match filters let you decide which kinds of games should count.\n\nTreat the result as evidence, not a verdict. The author is clear that a rating is not a win percentage: it compares performance statistics with the game's averages, and different weights can produce different answers. It is useful for a regular group trying to make better teams, provided you remember that the available match history shapes what it can tell you.",
+        "whatItChanges": "Adds locally calculated player-performance ratings with configurable statistics and match filters.",
+        "compatibility": "Use the LocalRatings release intended for your engine version. Its results are separate from the official lobby rating.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open the mod's options, review the statistic weights and select which match types to include before comparing players.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is a 20% rating a 20% win rate?",
+            "a": "No. The author explicitly distinguishes relative performance from win rate."
+          },
+          {
+            "q": "Does it replace the official lobby rating?",
+            "a": "No. It is a separate local statistical view, useful alongside other information."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-mainland-twilight",
+      "expected": {
+        "tagline": "Biome maps.",
+        "description": "Mainland biome variants.",
+        "longDescription": "Mainland Twilight is a community add-on for 0 A.D.. Fresh Mainland layouts. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Biome map variants.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Mainland Twilight is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Mainland Twilight in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Mainland Twilight is distributed through https://mod.io/g/0ad/m/mainland-twilight. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Mainland Twilight from the in-game mods or add-ons menu. The download is roughly 90 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Mainland Twilight free?",
+            "a": "Yes. Mainland Twilight is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Mainland Twilight?",
+            "a": "0 A.D., which is itself free. Mainland Twilight is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Mainland Twilight?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Mainland Twilight?",
+            "a": "Roughly 90 MB, on top of the base 0 A.D. installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Your next team battle has an evening appointment.",
+        "description": "Mainland Twilight builds on Mainland Balanced with new biomes and evening or night presentation, plus a map inspired by the Belgian Uplands.",
+        "longDescription": "Same appetite for a team battle, rather different lighting. Mainland Twilight takes the Mainland Balanced foundation and gives it new biomes, including Rhine Valley settings for an autumn evening or a dark night. A Belgian Uplands-inspired map expands the scenery beyond that single variation.\n\nThe appeal is atmosphere without needing to learn an entirely new faction roster. Pick the map and biome deliberately in setup; the name of the installed mod alone does not choose the evening scene for you. There are later packages and forks using similar names, so keep your group on the same download rather than mixing files from unrelated versions.",
+        "whatItChanges": "Adds Mainland-based map and biome variations with evening and night settings, plus Belgian Uplands-inspired terrain.",
+        "compatibility": "Use a compatible package and the same map release as the host. Similarly named forks may contain different maps or requirements.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select Mainland Twilight in game setup, then choose a supported biome such as Rhine Valley Fall Evening or Dark Night.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "How do I get the evening lighting?",
+            "a": "Select the matching biome after choosing the map; installing the mod does not select it automatically."
+          },
+          {
+            "q": "Is it a new civilization pack?",
+            "a": "The linked package focuses on maps, biomes and presentation."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-moderngui",
+      "expected": {
+        "tagline": "UI QoL.",
+        "description": "Expanded modern UI.",
+        "longDescription": "ModernGUI is a community add-on for 0 A.D.. Battle readability. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Clearer stats widgets.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — ModernGUI is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find ModernGUI in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "ModernGUI is distributed through https://mod.io/g/0ad/m/moderngui. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable ModernGUI from the in-game mods or add-ons menu. The download is roughly 25 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is ModernGUI free?",
+            "a": "Yes. ModernGUI is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run ModernGUI?",
+            "a": "0 A.D., which is itself free. ModernGUI is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install ModernGUI?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is ModernGUI?",
+            "a": "Roughly 25 MB, on top of the base 0 A.D. installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Keep the useful numbers close to the action.",
+        "description": "ModernGUI reworks 0 A.D.'s interface with interactive statistics, configurable layouts and optional economic production panels, bringing together work from boonGUI and proGUI.",
+        "longDescription": "An RTS can give you all the information in the world and still make the useful bit awkward to find. ModernGUI reorganizes 0 A.D.'s interface around more accessible statistics and controls. Atrik's project brings together features from boonGUI and proGUI, then adds its own tools, including kill counts and a live layout configuration assistant.\n\nThe optional economic production panels are a particular reason to look at it if managing queues has become a chore. There is a lot to configure, though, so start with the parts you need rather than switching on everything at once. The extra information also needs screen space; check scaling and panel placement on a smaller display before your next match.",
+        "whatItChanges": "Reworks the game overlay, adds interactive statistics and optional production panels, and provides GUI configuration tools.",
+        "compatibility": "Use the ModernGUI package matching your 0 A.D. release. Check for overlapping changes before combining it with other GUI mods.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use the configuration assistant to choose your layout, then review optional production panels and scaling in a test skirmish.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it only change the colors?",
+            "a": "No. It also adds statistics, interactive controls and optional production-management panels."
+          },
+          {
+            "q": "Who deserves credit?",
+            "a": "Atrik develops ModernGUI, building on contributions from the boonGUI and proGUI projects and other credited modders."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-no-blood",
+      "expected": {
+        "tagline": "Family visuals.",
+        "description": "Removes blood and gore.",
+        "longDescription": "No Blood and Gore is a community add-on for 0 A.D.. Family-friendly filter. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Strips gore sprites.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — No Blood and Gore is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find No Blood and Gore in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ADMods/no-blood-and-gore-mod/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable No Blood and Gore from the in-game mods or add-ons menu. The download is roughly 20 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is No Blood and Gore free?",
+            "a": "Yes. No Blood and Gore is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run No Blood and Gore?",
+            "a": "0 A.D., which is itself free. No Blood and Gore is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install No Blood and Gore?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is No Blood and Gore?",
+            "a": "Roughly 20 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is No Blood and Gore open source?",
+            "a": "Yes. The source is published at github.com/0ADMods/no-blood-and-gore-mod under Open Source / Community."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Keep the strategy. Lose the blood effects.",
+        "description": "No Blood and Gore removes blood from 0 A.D. for players who prefer a cleaner battlefield presentation.",
+        "longDescription": "Sometimes a mod only needs to do one thing. This one removes the blood from 0 A.D., letting you keep the empire-building and battles without those visual effects. It is a straightforward presentation preference rather than a new way to play.\n\nThe units are still fighting, and the subject is still warfare. Removing blood does not turn the game into a nonviolent building simulator or establish an age recommendation. Use a package compatible with your engine, and try it without other visual replacements first if effects do not appear as expected.",
+        "whatItChanges": "Removes blood effects from the battlefield presentation.",
+        "compatibility": "Requires a compatible 0 A.D. release; other mods that replace the same visual assets can overlap.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable the mod and inspect the effects in a skirmish. If another visual pack overrides it, review the active mod combination.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it remove combat?",
+            "a": "No. The change concerns blood effects, not the underlying battles."
+          },
+          {
+            "q": "Is it a full visual overhaul?",
+            "a": "No. The upstream project describes a focused removal of blood."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-ponies",
+      "expected": {
+        "tagline": "Novelty TC.",
+        "description": "Pony civilization conversion.",
+        "longDescription": "Ponies Ascendant is a community add-on for 0 A.D.. Tongue-in-cheek conversion. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Novelty pony factions.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Ponies Ascendant is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Ponies Ascendant in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ADMods/ponies-ascendant/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Ponies Ascendant from the in-game mods or add-ons menu. The download is roughly 250 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Ponies Ascendant free?",
+            "a": "Yes. Ponies Ascendant is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Ponies Ascendant?",
+            "a": "0 A.D., which is itself free. Ponies Ascendant is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Ponies Ascendant?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Ponies Ascendant?",
+            "a": "Roughly 250 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is Ponies Ascendant open source?",
+            "a": "Yes. The source is published at github.com/0ADMods/ponies-ascendant under Open Source / Community."
+          }
+        ],
+        "developerName": "0ADMods"
+      },
+      "set": {
+        "tagline": "Friendship is magic. So is a properly supplied army.",
+        "description": "Ponies Ascendant replaces 0 A.D.'s standard civilizations with medieval pony factions, backed by extensive custom art, animation, sound and music.",
+        "longDescription": "There is something wonderfully unreasonable about putting medieval pony factions in charge of an RTS war. Ponies Ascendant commits to the idea, replacing the standard civilizations with its own cast and a substantial body of custom models, animation, textures, sound and music. Lordgood created much of that material, with gameplay and maintenance contributions from s0600204 and the wider team.\n\nThe published project offers three factions, but some buildings remain placeholders. Go in for the unusual setting and the work behind it, not the expectation that every corner is finished. The current package targets 0 A.D. Release 28; everybody joining a match should use the same engine and mod release.",
+        "whatItChanges": "Replaces the standard factions with medieval pony factions and custom audiovisual content.",
+        "compatibility": "The current manifest targets 0 A.D. 0.28.0. Some buildings remain placeholders.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable Ponies Ascendant, start a new match and select one of its factions. Match engine and mod versions with the group.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "How many factions does the project offer?",
+            "a": "The upstream README lists three available factions and notes remaining placeholder buildings."
+          },
+          {
+            "q": "Who made the custom artwork?",
+            "a": "Lordgood created most models, animation, sound, music and textures, with additional credited contributors maintaining and extending the mod."
+          }
+        ],
+        "developerName": "Lordgood, s0600204 and the Ponies Ascendant contributors"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-pre-colonial",
+      "expected": {
+        "tagline": "Americas civs.",
+        "description": "Pre-colonial Americas content.",
+        "longDescription": "Pre-Colonial is a community add-on for 0 A.D.. Geographic expansion pack. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds Americas civilizations.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Pre-Colonial is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Pre-Colonial in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ADMods/pre-colonial-mod/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Pre-Colonial from the in-game mods or add-ons menu. The download is roughly 300 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Pre-Colonial free?",
+            "a": "Yes. Pre-Colonial is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Pre-Colonial?",
+            "a": "0 A.D., which is itself free. Pre-Colonial is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Pre-Colonial?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Pre-Colonial?",
+            "a": "Roughly 300 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is Pre-Colonial open source?",
+            "a": "Yes. The source is published at github.com/0ADMods/pre-colonial-mod under Open Source / Community."
+          }
+        ],
+        "developerName": "0ADMods"
+      },
+      "set": {
+        "tagline": "Build an empire in the Americas, with the scaffolding still showing.",
+        "description": "Americas Ancient Empires, also cataloged as Pre-Colonial Americas, develops civilizations and maps covering roughly AD 900–1520 for 0 A.D.",
+        "longDescription": "This project turns 0 A.D.'s attention toward the Americas between roughly AD 900 and 1520. New civilizations and maps are the core attraction: a setting that deserves more room in historical strategy than a token appearance on somebody else's campaign map.\n\nIt is also unfinished, and the practical limitations matter. The project removes the standard civilizations, warns that the original scenario maps do not work with that change, and lists further faction work and a water resource among its outstanding tasks. Treat it as a developing conversion to explore in a separate setup. Do not assume a promised mechanic is complete because it appears in the development plan.",
+        "whatItChanges": "Develops a replacement civilization roster and maps centered on the pre-colonial Americas.",
+        "compatibility": "The repository manifest targets 0 A.D. 0.0.26. Original scenario maps are documented as incompatible with the replaced civilization roster.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start a new mod-specific skirmish. Avoid stock scenarios and keep existing vanilla saves separate.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is the water-resource feature finished?",
+            "a": "The README lists finishing the water resource among development tasks; it should not be treated as a completed feature."
+          },
+          {
+            "q": "Why do original scenarios fail?",
+            "a": "The mod replaces the base civilizations that those scenarios expect."
+          }
+        ],
+        "developerName": "0 A.D. Council of Modders and Americas Ancient Empires contributors"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-terra-magna",
+      "expected": {
+        "tagline": "Eastern civs.",
+        "description": "Eastern/Asian civilization expansion.",
+        "longDescription": "Terra Magna is a community add-on for 0 A.D.. Expands antiquity roster eastward. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds eastern factions.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Terra Magna is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Terra Magna in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ADMods/terra_magna/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Terra Magna from the in-game mods or add-ons menu. The download is roughly 350 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Terra Magna free?",
+            "a": "Yes. Terra Magna is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Terra Magna?",
+            "a": "0 A.D., which is itself free. Terra Magna is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Terra Magna?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Terra Magna?",
+            "a": "Roughly 350 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is Terra Magna open source?",
+            "a": "Yes. The source is published at github.com/0ADMods/terra_magna under Open Source / Community."
+          }
+        ],
+        "developerName": "0ADMods"
+      },
+      "set": {
+        "tagline": "Expand the ancient world beyond the usual lineup.",
+        "description": "Terra Magna expands 0 A.D.'s civilization selection, with a project history covering the Han, Xiongnu and Zapotecs and roots in Rise of the East.",
+        "longDescription": "If choosing a civilization is half the fun, Terra Magna gives you more history to browse before the first building goes down. The project grew from Rise of the East and brings together civilization work including the Han, Xiongnu and Zapotecs. That broader geographical spread is its reason to exist.\n\nIts history needs a little context now. The Han eventually joined the base game, while Terra Magna continued as a separate community package. Old descriptions and installation notes may therefore describe a different relationship to vanilla 0 A.D. than the release you download today. Check the actual package requirements and roster, especially before combining it with another civilization overhaul.",
+        "whatItChanges": "Adds community civilization content with a wider geographical scope than the original roster.",
+        "compatibility": "Check the selected package's dependency declaration. The repository manifest has advanced beyond the Alpha 23 instructions still present in its README.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable Terra Magna and inspect the available civilizations in a new skirmish. Avoid stacking conflicting civilization overhauls.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Do I need Terra Magna just to play the Han?",
+            "a": "No. Modern 0 A.D. includes the Han in the base roster."
+          },
+          {
+            "q": "Which compatibility note should I trust?",
+            "a": "Use the requirements in the package you download. The repository contains older README instructions alongside newer manifest data."
+          }
+        ],
+        "developerName": "0 A.D. Council of Modders and Terra Magna contributors"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-theban-greeks",
+      "expected": {
+        "tagline": "Extra Greek faction.",
+        "description": "Adds Theban Greeks.",
+        "longDescription": "Theban Greeks is a community add-on for 0 A.D.. Hellenic roster expansion. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds Thebes faction.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Theban Greeks is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Theban Greeks in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Theban Greeks is distributed through https://mod.io/g/0ad/m/theban-greeks. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Theban Greeks from the in-game mods or add-ons menu. The download is roughly 120 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Theban Greeks free?",
+            "a": "Yes. Theban Greeks is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Theban Greeks?",
+            "a": "0 A.D., which is itself free. Theban Greeks is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Theban Greeks?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Theban Greeks?",
+            "a": "Roughly 120 MB, on top of the base 0 A.D. installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Give Athens and Sparta another rival to worry about.",
+        "description": "Theban Greeks adds Thebes as a playable civilization for 0 A.D. Release 28, offering another faction choice within the ancient setting.",
+        "longDescription": "There is more to the Greek world than choosing Athens or Sparta again. Theban Greeks makes Thebes a playable faction in 0 A.D., giving your next skirmish a different banner without moving the whole game into another era.\n\nThis is the focused option if another civilization sounds more appealing than installing a full overhaul. Read the faction's in-game tree before planning your opening, rather than assuming its roster behaves exactly like the other Greek civilizations. The linked package is specifically for Release 28, and your multiplayer group needs the same civilization content. A faction mod is not something only the host can quietly add halfway through a vanilla session.",
+        "whatItChanges": "Adds the Theban Greeks as a selectable civilization.",
+        "compatibility": "The linked mod.io package specifies 0 A.D. Release 28. Use matching faction content for multiplayer.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable the mod and choose Theban Greeks in a new match. Review its civilization tree before choosing your strategy.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this a complete replacement of 0 A.D.?",
+            "a": "The listing describes an additional playable faction, not a full conversion."
+          },
+          {
+            "q": "Which engine release does the package target?",
+            "a": "The linked listing specifies 0 A.D. Release 28."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-tower-defense",
+      "expected": {
+        "tagline": "Wave defense.",
+        "description": "Wave-defense mode.",
+        "longDescription": "Tower Defense is a community add-on for 0 A.D.. Different pacing from RTS. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds tower-defense mode.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Tower Defense is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Tower Defense in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Tower Defense is distributed through https://mod.io/g/0ad/m/tower-defense. Follow the instructions there — some add-ons install through the base game's own content browser rather than as a file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Tower Defense from the in-game mods or add-ons menu. The download is roughly 60 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Tower Defense free?",
+            "a": "Yes. Tower Defense is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Tower Defense?",
+            "a": "0 A.D., which is itself free. Tower Defense is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Tower Defense?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Tower Defense?",
+            "a": "Roughly 60 MB, on top of the base 0 A.D. installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Build the line. Then find out where you got it wrong.",
+        "description": "Tower Defense turns 0 A.D. into a defense challenge where increasingly strong invaders attack your base and towers can be upgraded for different threats.",
+        "longDescription": "The next wave is coming whether you are happy with the defenses or not. Tower Defense puts the emphasis on holding your base against stronger and stronger attackers, using towers that can be upgraded in different directions to handle different unit types.\n\nThe interesting decision is how to prepare for what is coming, rather than simply filling every space with the same building. A defense that handles one threat may need different support against the next. This is a change of game mode and priorities, so use the mod's intended setup instead of expecting an ordinary stock skirmish to become a wave-defense map automatically.",
+        "whatItChanges": "Adds escalating enemy waves and tower upgrades suited to different invading units.",
+        "compatibility": "Use the Tower Defense release matching your engine and follow its included scenario or mode instructions.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select the Tower Defense setup provided by the package and review the tower upgrade choices before beginning.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Do the attackers stay the same strength?",
+            "a": "No. The project describes increasingly stronger waves."
+          },
+          {
+            "q": "Can towers specialize?",
+            "a": "Yes. Different upgrades are intended to help defend against different unit types."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-xiii-century",
+      "expected": {
+        "tagline": "High medieval.",
+        "description": "1200-1300 factions.",
+        "longDescription": "XIII Century AD is a community add-on for 0 A.D.. Strong period conversion. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "High medieval era content.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — XIII Century AD is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find XIII Century AD in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ADMods/xiiiad/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable XIII Century AD from the in-game mods or add-ons menu. The download is roughly 380 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is XIII Century AD free?",
+            "a": "Yes. XIII Century AD is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run XIII Century AD?",
+            "a": "0 A.D., which is itself free. XIII Century AD is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install XIII Century AD?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is XIII Century AD?",
+            "a": "Roughly 380 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is XIII Century AD open source?",
+            "a": "Yes. The source is published at github.com/0ADMods/xiiiad under Open Source / Community."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Trade antiquity for a medieval battlefield.",
+        "description": "XIII Century A.D. is a community faction project moving 0 A.D. toward the medieval period, with Eastern, Western and steppe civilization data in its repository.",
+        "longDescription": "If you like 0 A.D.'s foundations but want to move the calendar forward, XIII Century A.D. explores the medieval battlefield. The repository includes Eastern, Western and steppe faction data, rather than limiting the change to a new set of textures for the ancient armies.\n\nThe documentation is sparse and even the manifest's display label is inconsistent with the repository name. We would approach it as a community project to investigate, not a fully documented historical campaign. Its current manifest explicitly requires Release 28. Start with a separate skirmish and inspect the available factions before organizing a group around assumptions about what the mod includes.",
+        "whatItChanges": "Provides medieval faction content, including Eastern, Western and steppe civilization definitions.",
+        "compatibility": "The current repository manifest requires 0 A.D. 0.28.0. Documentation and display naming are inconsistent.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable the package on Release 28 and inspect its faction selection in a new skirmish before sharing the setup with friends.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does the repository document a complete campaign?",
+            "a": "No verified campaign is documented in the material reviewed. The confirmed content is a medieval faction project."
+          },
+          {
+            "q": "Why might its displayed name look different?",
+            "a": "The manifest label is inconsistent with the repository name. Identify the package by the linked xiiiad project and its version."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "0ad-yayoi-japan",
+      "expected": {
+        "tagline": "Yayoi Japan civ.",
+        "description": "Yayoi-period Japanese content.",
+        "longDescription": "Yayoi Japan is a community add-on for 0 A.D.. Focused civ pack. Use the PlayBound launcher to drop the archive into the correct 0 A.D. content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds Yayoi Japan units.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install 0 A.D. first if you have not already — Yayoi Japan is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open 0 A.D., find Yayoi Japan in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/0ADMods/yayoi_japan/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods\" folder inside your 0 A.D. installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start 0 A.D. and enable Yayoi Japan from the in-game mods or add-ons menu. The download is roughly 180 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Yayoi Japan free?",
+            "a": "Yes. Yayoi Japan is released under Open Source / Community and costs nothing. Neither it nor 0 A.D. has any paid content."
+          },
+          {
+            "q": "What do I need to run Yayoi Japan?",
+            "a": "0 A.D., which is itself free. Yayoi Japan is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Yayoi Japan?",
+            "a": "The PlayBound Launcher installs it in one click from 0 A.D.'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Yayoi Japan?",
+            "a": "Roughly 180 MB, on top of the base 0 A.D. installation."
+          },
+          {
+            "q": "Is Yayoi Japan open source?",
+            "a": "Yes. The source is published at github.com/0ADMods/yayoi_japan under Open Source / Community."
+          }
+        ],
+        "developerName": "0ADMods"
+      },
+      "set": {
+        "tagline": "An earlier Japan than the usual samurai battlefield.",
+        "description": "Yayoi Japan adds an ancient Japanese civilization to 0 A.D., with the project describing a setting around 300 BC–AD 100 and using Yamatai or Wakoku naming.",
+        "longDescription": "This is Japan well before the familiar samurai setting. The Yayoi project builds an ancient Japanese civilization for 0 A.D., with its README placing the historical focus around 300 BC–AD 100. Custom units and buildings give it a visual identity of its own rather than dressing up an existing faction.\n\nIt is still a developing project. The documentation credits historical research, translation and art contributors individually, and identifies further unit-texture work as unfinished. That makes it a good candidate for players interested in the setting and the craft behind a community civilization. Check the package requirements before installing; the same content archive can serve supported desktop systems, but it still needs a compatible engine.",
+        "whatItChanges": "Adds an ancient Japanese civilization with custom artwork and historically themed content.",
+        "compatibility": "The repository manifest declares 0 A.D. 0.0.27 or newer. Use the requirements of the selected package; unit-texture work is documented as ongoing.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Choose a release compatible with your installed 0 A.D. version. The mod's package requirements take precedence over an older download description.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0 A.D.'s Download Mods screen if this package is available there. For a manual ZIP, put the extracted mod folder in your user mods directory with mod.json directly inside it, then enable it in Settings → Mod Selection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable the package and look for the Yamatai/Yayoi civilization in a new skirmish. Match the package with the other players.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this a samurai-era mod?",
+            "a": "No. The documented focus is ancient Japan, around 300 BC–AD 100."
+          },
+          {
+            "q": "Who contributes to the project?",
+            "a": "The README credits Carltonus, Lion.Kansen, Stan, Welton Lopes and RadioTraining for research, translation, code and art, alongside forum contributors."
+          }
+        ],
+        "developerName": "Welton Lopes, Stan and the Yayoi Japan contributors"
+      }
+    }
+  ]
 }

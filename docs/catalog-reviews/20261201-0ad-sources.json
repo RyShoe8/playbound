@@ -1,0 +1,352 @@
+[
+  {
+    "slug": "0ad-10ad",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/10ad",
+      "https://github.com/0ad-matters/10ad"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-aristeia",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ADMods/aristeia",
+      "https://sourceforge.net/p/aristeia/wiki/Home/",
+      "https://www.moddb.com/mods/aristeia-civilization-bronze-pack",
+      "https://github.com/0ADMods/aristeia/blob/HEAD/mod.json"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "0ad-bigger-minimap",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/bigger-minimap",
+      "https://wildfiregames.com/forum/topic/133578-bigger-minimap-%E2%80%94-mod-better-ui-a26-error-fixes/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-community-maps-2",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ad-matters/community-maps-2"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "0ad-community-mod",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/community-mod",
+      "https://play0ad.itch.io/0ad/devlog/431554/new-release-0-ad-alpha-26-zhuangzi",
+      "https://gitea.wildfiregames.com/0ad/0ad-community-mod/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "0ad-deathmatch",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ADMods/deathmatch_gamemode"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-delenda-est",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/delenda-est",
+      "https://www.moddb.com/mods/0-ad-delenda-est",
+      "https://github.com/JustusAvramenko/delenda_est"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-feldmap",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/feldmap",
+      "https://wildfiregames.com/forum/topic/53880-feldmap/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-han-china",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ADMods/han_china",
+      "https://play0ad.itch.io/0ad/devlog/431554/new-release-0-ad-alpha-26-zhuangzi",
+      "https://github.com/0ADMods/han_china/blob/HEAD/mod.json"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-localratings",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/localratings",
+      "https://wildfiregames.com/forum/profile/36839-mentula/content/page/5/?all_activity=1"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-mainland-twilight",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/mainland-twilight",
+      "https://wildfiregames.com/forum/topic/96802-mainland-twilight-new-mod-for-team-games/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-moderngui",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/moderngui",
+      "https://gitlab.com/4trik/ModernGUI",
+      "https://wildfiregames.com/forum/topic/126717-moderngui-r28/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-no-blood",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ADMods/no-blood-and-gore-mod"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-ponies",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ADMods/ponies-ascendant",
+      "https://github.com/0ADMods/ponies-ascendant/blob/HEAD/mod.json"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "0ad-pre-colonial",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ADMods/pre-colonial-mod",
+      "https://github.com/0ADMods/pre-colonial-mod/blob/HEAD/mod.json"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "0ad-terra-magna",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ADMods/terra_magna",
+      "https://github.com/0ADMods/terra_magna/blob/HEAD/mod.json",
+      "https://play0ad.itch.io/0ad/devlog/431554/new-release-0-ad-alpha-26-zhuangzi"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "0ad-theban-greeks",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/theban-greeks"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-tower-defense",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://mod.io/g/0ad/m/tower-defense"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-xiii-century",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ADMods/xiiiad",
+      "https://github.com/0ADMods/xiiiad/blob/HEAD/mod.json",
+      "https://github.com/0ADMods/xiiiad/tree/HEAD/simulation/data/civs"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "0ad-yayoi-japan",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/0ADMods/yayoi_japan",
+      "https://github.com/0ADMods/yayoi_japan/blob/HEAD/mod.json"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  }
+]
