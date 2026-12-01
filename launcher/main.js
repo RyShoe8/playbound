@@ -2796,6 +2796,16 @@ async function extractArchive(archivePath, destDir) {
         code === 0 ? resolve() : reject(new Error(`tar extract failed: ${err || code}`))
       );
     });
+  } else if (lower.endsWith(".rar") && process.platform === "win32") {
+    // The bundled 7za is built without the RAR decoder. Windows tar is
+    // libarchive and can extract RAR without installing another program.
+    await new Promise((resolve, reject) => {
+      const child = spawn("tar.exe", ["-xf", String(archivePath), "-C", String(destDir)], { windowsHide: true });
+      let err = "";
+      child.stderr?.on("data", (d) => (err += d));
+      child.on("error", reject);
+      child.on("close", (code) => code === 0 ? resolve() : reject(new Error(`RAR extract failed: ${err || code}`)));
+    });
   } else if (sevenZipBinary()) {
     try {
       await extract7z(archivePath, destDir, (pct) =>
@@ -6803,6 +6813,11 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     entry.baseExeHint ||
     (/eqgame/i.test(entry.exeHint) ? "eqgame" : entry.exeHint) ||
     "eqgame";
+  const hasRequiredBaseDirs = (dir) =>
+    !Array.isArray(entry.baseCopySubdirs) || entry.baseCopySubdirs.every((name) => {
+      const required = resolveInsideGameDir(dir, name);
+      return required && fs.existsSync(required) && fs.statSync(required).isDirectory();
+    });
 
   let sourceDir = null;
   const state = loadState();
@@ -6820,7 +6835,7 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     for (const cand of candidates) {
       if (path.resolve(cand) === path.resolve(gameDir)) continue;
       if (fs.existsSync(cand)) {
-        if (findExecutable(cand, baseExeHint)) {
+        if (hasRequiredBaseDirs(cand) && findExecutable(cand, baseExeHint)) {
           sourceDir = cand;
           break;
         }
@@ -6829,7 +6844,7 @@ async function installLocateThenZip(slug, entry, editionExtra) {
             .readdirSync(cand, { withFileTypes: true })
             .filter((d) => d.isDirectory())
             .map((d) => path.join(cand, d.name))
-            .find((dir) => Boolean(findExecutable(dir, baseExeHint)));
+            .find((dir) => hasRequiredBaseDirs(dir) && Boolean(findExecutable(dir, baseExeHint)));
           if (nested) {
             sourceDir = nested;
             break;
@@ -6854,12 +6869,12 @@ async function installLocateThenZip(slug, entry, editionExtra) {
       if (
         path.basename(parentDir).toLowerCase() === "system" &&
         fs.existsSync(grandParent) &&
-        findExecutable(grandParent, baseExeHint)
+        hasRequiredBaseDirs(grandParent) && findExecutable(grandParent, baseExeHint)
       ) {
         sourceDir = grandParent;
-      } else if (findExecutable(parentDir, baseExeHint)) {
+      } else if (hasRequiredBaseDirs(parentDir) && findExecutable(parentDir, baseExeHint)) {
         sourceDir = parentDir;
-      } else if (findExecutable(grandParent, baseExeHint)) {
+      } else if (hasRequiredBaseDirs(grandParent) && findExecutable(grandParent, baseExeHint)) {
         sourceDir = grandParent;
       }
     }
@@ -6896,11 +6911,15 @@ async function installLocateThenZip(slug, entry, editionExtra) {
       .readdirSync(sourceDir, { withFileTypes: true })
       .filter((d) => d.isDirectory())
       .map((d) => path.join(sourceDir, d.name))
-      .find((dir) => Boolean(findExecutable(dir, baseExeHint)));
+      .find((dir) => hasRequiredBaseDirs(dir) && Boolean(findExecutable(dir, baseExeHint)));
     if (nested) sourceDir = nested;
     else {
       throw new Error(`That folder does not contain ${baseExeHint}. Pick the installed base-game folder.`);
     }
+  }
+
+  if (!hasRequiredBaseDirs(sourceDir)) {
+    throw new Error(`The owned base-game folder is missing ${entry.baseCopySubdirs.join(", ")}. Locate a complete installation and retry.`);
   }
 
   if (entry.kind === "locate-then-nsis") {
@@ -6919,6 +6938,13 @@ async function installLocateThenZip(slug, entry, editionExtra) {
       name: entry.overlayFileName || entry.fileName || "overlay.zip",
       version: entry.versionLabel || "located+overlay",
     };
+    const moddb = require("./services/moddbDownload");
+    if (moddb.isModdbFilePage(configuredOverlayUrl)) {
+      const resolved = await moddb.resolveModdbDownload(configuredOverlayUrl);
+      overlay.url = resolved.url;
+      overlay.name = resolved.filename || overlay.name;
+      overlay.md5 = resolved.md5;
+    }
   } else if (entry.repo) {
     overlay = await resolveDownload(entry);
   } else {
@@ -6928,7 +6954,19 @@ async function installLocateThenZip(slug, entry, editionExtra) {
   sendProgress({ phase: "extracting" });
   await fsp.rm(gameDir, { recursive: true, force: true });
   await fsp.mkdir(path.dirname(gameDir), { recursive: true });
-  await fsp.cp(sourceDir, gameDir, { recursive: true });
+  if (Array.isArray(entry.baseCopySubdirs) && entry.baseCopySubdirs.length) {
+    await fsp.mkdir(gameDir, { recursive: true });
+    for (const subdir of entry.baseCopySubdirs) {
+      const source = resolveInsideGameDir(sourceDir, subdir);
+      const target = resolveInsideGameDir(gameDir, subdir);
+      if (!source || !target || !fs.existsSync(source) || !fs.statSync(source).isDirectory()) {
+        throw new Error(`The owned base-game folder is missing ${subdir}. Locate a complete installation and retry.`);
+      }
+      await fsp.cp(source, target, { recursive: true });
+    }
+  } else {
+    await fsp.cp(sourceDir, gameDir, { recursive: true });
+  }
 
   sendProgress({ phase: "resolving" });
   const overlayName = entry.overlayFileName || overlay.name || "overlay.zip";
@@ -6943,7 +6981,7 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     directUrl: overlay.url,
     dest: downloadPath,
   });
-  if (entry.checksumMd5) await verifyChecksumMd5(downloadPath, entry.checksumMd5);
+  if (entry.checksumMd5 || overlay.md5) await verifyChecksumMd5(downloadPath, entry.checksumMd5 || overlay.md5);
   sendProgress({ phase: "extracting" });
   // Merge overlay into the copied base game tree (do not delete gameDir).
   // Some overlays are game mods rather than root-level engine files. RimWorld

@@ -728,6 +728,7 @@ function catalogEntryFromEdition(edition) {
       needsDirectDrawWrapper: Boolean(cfg.needsDirectDrawWrapper),
       requiresBaseDir: Boolean(cfg.requiresBaseDir),
       baseExeHint: cfg.baseExeHint || undefined,
+      baseCopySubdirs: Array.isArray(cfg.baseCopySubdirs) ? cfg.baseCopySubdirs : undefined,
       overlayBrowseUrl: cfg.overlayBrowseUrl || undefined,
       checksumMd5: cfg.checksumMd5 || cfg.md5 || undefined,
       modLoader: cfg.modLoader || undefined,

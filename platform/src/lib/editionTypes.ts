@@ -228,6 +228,8 @@ export interface EditionInstallConfig {
      * already-located install directory.  Defaults to exeHint when absent.
      */
     baseExeHint?: string;
+    /** Copy only these owned base-game folders before applying the edition archive. */
+    baseCopySubdirs?: string[];
     /**
      * Browse URL opened in the player's browser when no direct download link
      * is available (e.g. ModDB interstitial pages).  After the player manually

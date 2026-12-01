@@ -60,6 +60,16 @@ test("installLocateThenZip supports baseExeHint separate from target exeHint", (
   );
 });
 
+test("owned-base overlay resolves ModDB and copies only required folders", () => {
+  const body = fn("installLocateThenZip");
+  assert.match(body, /hasRequiredBaseDirs\(cand\)/);
+  assert.match(body, /moddb\.resolveModdbDownload\(configuredOverlayUrl\)/);
+  assert.match(body, /entry\.baseCopySubdirs/);
+  assert.match(body, /fsp\.cp\(source, target, \{ recursive: true \}\)/);
+  assert.match(body, /verifyChecksumMd5\(downloadPath, entry\.checksumMd5 \|\| overlay\.md5\)/);
+  assert.match(MAIN, /lower\.endsWith\("\.rar"\) && process\.platform === "win32"[\s\S]*?spawn\("tar\.exe"/);
+});
+
 test("installLocateThenZip merges nested GAME folder if overlay contains one", () => {
   const body = fn("installLocateThenZip");
   assert.match(

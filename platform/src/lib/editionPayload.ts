@@ -140,6 +140,7 @@ const installConfigSchema = z
         needsDosBox: z.boolean().optional(),
         requiresBaseDir: z.boolean().optional(),
         baseExeHint: z.string().trim().max(200).optional(),
+        baseCopySubdirs: z.array(z.string().trim().regex(/^[A-Za-z0-9._-]+$/)).min(1).max(8).optional(),
         overlayBrowseUrl: z.string().trim().max(500).nullish(),
         steps: z.array(installStepSchema).max(30).optional(),
       })
