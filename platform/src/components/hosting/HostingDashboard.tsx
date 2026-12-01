@@ -25,6 +25,11 @@ type Server = {
 };
 
 type Game = { editionTitle?: string | null; profileKey: string; gameSlug: string; gameTitle: string; editionSlug: string | null; sizes: number[]; capEnforced: boolean };
+function hostingEditionName(game: Game): string {
+  const name = game.editionTitle || game.editionSlug?.replace(/-/g, " ") || "Base game";
+  const prefix = `${game.gameTitle} — `;
+  return name.startsWith(prefix) ? name.slice(prefix.length) : name;
+}
 
 type Me = {
   subscription: null | {
@@ -305,6 +310,8 @@ function CreateServer({
 }) {
   const [profileKey, setProfileKey] = useState(games[0]?.profileKey || "");
   const game = games.find((g) => g.profileKey === profileKey);
+  const gameGroups = [...new Map(games.map((g) => [g.gameSlug, g.gameTitle])).entries()];
+  const editionsForGame = games.filter((g) => g.gameSlug === game?.gameSlug);
   const sizes = (game?.sizes || []).filter((n) => n >= 2 && n <= capacity);
   const [slots, setSlots] = useState<number>(sizes[0] || 2);
   const [name, setName] = useState("");
@@ -320,15 +327,18 @@ function CreateServer({
       <h2 className="text-lg font-semibold">Create a server</h2>
       <label className="block text-sm">
         Game
-        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={profileKey} onChange={(e) => setProfileKey(e.target.value)}>
-          {games.map((g) => (
-            <option key={g.profileKey} value={g.profileKey}>
-              {g.gameTitle}
-              {g.editionSlug ? ` — ${g.editionTitle || g.editionSlug.replace(/-/g, " ")}` : ""}
-            </option>
-          ))}
+        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={game?.gameSlug || ""} onChange={(e) => setProfileKey(games.find((g) => g.gameSlug === e.target.value)?.profileKey || "")}>
+          {gameGroups.map(([slug, title]) => <option key={slug} value={slug}>{title}</option>)}
         </select>
       </label>
+      {editionsForGame.length > 1 ? <label className="block text-sm">
+        Edition
+        <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={profileKey} onChange={(e) => setProfileKey(e.target.value)}>
+          {editionsForGame.map((g) => <option key={g.profileKey} value={g.profileKey}>
+            {hostingEditionName(g)}
+          </option>)}
+        </select>
+      </label> : game?.editionSlug ? <p className="text-sm text-muted-foreground">Edition: {hostingEditionName(game)}</p> : null}
       <label className="block text-sm">
         {game?.capEnforced ? "Player count" : "Server capacity"} ({free} slots free now)
         <select className="mt-1 w-full rounded border border-border bg-background px-2 py-1.5" value={size || ""} onChange={(e) => setSlots(Number(e.target.value))}>

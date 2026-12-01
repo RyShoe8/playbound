@@ -175,5 +175,15 @@ export function allowedSlotSizes(tier: HostingTier, _game: TierGame, purchasedSl
 }
 
 export function tierGame(tier: HostingTier, profileKey: string): TierGame | null {
-  return tier.games.find((g) => g.profileKey === profileKey) || null;
+  const explicit = tier.games.find((g) => g.profileKey === profileKey);
+  if (explicit) return explicit;
+  // OpenRA's supported server editions share the base recipe and package.
+  // An explicit edition row in admin still overrides this inheritance.
+  if (profileKey.startsWith("openra:") && OPENRA_HOSTED_EDITIONS.has(profileKey.slice("openra:".length))) {
+    const base = tier.games.find((g) => g.profileKey === "openra:base");
+    return base ? { ...base, profileKey } : null;
+  }
+  return null;
 }
+
+export const OPENRA_HOSTED_EDITIONS = new Set(["combined-arms", "tiberian-dawn-hd", "openhv", "ra2", "romanovs-vengeance", "crystallized-nexus"]);
