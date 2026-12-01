@@ -1,0 +1,456 @@
+[
+  {
+    "slug": "openttd-av8-aircraft",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/44440a01",
+      "http://users.tt-forums.net/pikka/wiki/index.php?title=Aviators_Aircraft_Set",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-axis",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/4a4b8808",
+      "https://github.com/EmperorJake/AXIS",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-chips-1",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/43485053",
+      "http://www.tt-forums.net/viewtopic.php?f=67&t=53362",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-chips-2",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/43485054",
+      "https://www.tt-forums.net/viewtopic.php?f=67&t=53362",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-cztr-graphics",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/4d490320",
+      "https://www.tt-forums.net/viewtopic.php?f=26&t=76558",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "title"
+    ]
+  },
+  {
+    "slug": "openttd-egrvts-v2",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/41560103",
+      "https://www.tt-forums.net/viewtopic.php?p=1245766#p1245766",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-firs-5",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/f1250009",
+      "https://grf.farm/firs/index.html",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-heqs",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/41501202",
+      "http://www.tt-forums.net/viewtopic.php?f=67&t=37912",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-iron-horse-4",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/43411223",
+      "https://grf.farm/iron-horse/index.html",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-iti",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/54540401",
+      "https://github.com/2TallTyler/improved_town_industries",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-multi-aspect-signals",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/4a475281",
+      "https://github.com/JGRennison/multi-aspect-signals-grf",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-nuts",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/48410101",
+      "http://dev.openttdcoop.org/projects/nuts",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openttd-opengfx-airports",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/43415000",
+      "https://dev.openttdcoop.org/projects/airportsplus",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-opengfx-landscape",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/4f472b34",
+      "http://dev.openttdcoop.org/projects/ogfx-landscape",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-opengfx-stations",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/454e1401",
+      "https://www.tt-forums.net/viewtopic.php?f=67&t=86995",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openttd-opengfx-towns",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/7a677902",
+      "https://github.com/GraionDilach/opengfx-towns",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-opengfx-trains",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/4f472b31",
+      "http://dev.openttdcoop.org/projects/ogfx-trains",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-rattroads",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/415a1001",
+      "https://www.tt-forums.net/viewtopic.php?f=26&t=76183",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openttd-road-hog",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/9787eafe",
+      "http://www.tt-forums.net/viewtopic.php?f=26&t=70241",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-swedish-rails",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/53455230",
+      "http://dev.openttdcoop.org/projects/swedishrails",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-timberwolf-rv",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/5457460a",
+      "https://github.com/mattkimber/timberwolfs_road_vehicles",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-timberwolf-stations",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/54574608",
+      "https://github.com/mattkimber/timberwolfs_stations",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-timberwolf-tracks",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/54574606",
+      "https://github.com/mattkimber/timberwolfs_tracks",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openttd-timberwolf-trains",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://bananas.openttd.org/package/newgrf/54574607",
+      "https://github.com/mattkimber/timberwolfs_trains",
+      "https://wiki.openttd.org/en/Manual/NewGRF"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  }
+]
