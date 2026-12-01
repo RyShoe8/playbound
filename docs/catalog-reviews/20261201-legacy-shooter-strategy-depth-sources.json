@@ -1,0 +1,392 @@
+[
+  {
+    "slug": "battlefield-1942-battlefield-1918",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/battlefield-1918",
+      "https://www.moddb.com/mods/battlefield-1918/downloads/battlefield-1918-34-full"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "battlefield-1942-battlefield-40k",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/battlefield40k-bf1942/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  },
+  {
+    "slug": "battlefield-1942-desert-combat-0-7",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/desert-combat/features",
+      "https://archive.org/details/desert-combat-0.7-full-install"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  },
+  {
+    "slug": "battlefield-1942-desert-combat-final",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://archive.org/details/dc_final_client",
+      "https://www.moddb.com/mods/desert-combat/features"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "battlefield-1942-forgotten-hope-secret-weapon",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/forgotten-hope-secret-weapon/news/fhsw-08-released",
+      "https://www.moddb.com/mods/forgotten-hope-secret-weapon/news/fhsw-081-hotfix-released"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "battlefield-1942-galactic-conquest",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/battlefield-galactic-conquest",
+      "https://battlefieldgalacticconquest.com/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "battlefield-1942-high-definition-remaster",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/high-definition-remaster"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  },
+  {
+    "slug": "battlefield-1942-widescreen-patch",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://oldgamesdownload.com/file/884ed652-a1ed-4d3e-ac51-834517659b9f/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  },
+  {
+    "slug": "cry-of-fear-alone-custom-story",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/alone-cry-of-fear-custom-story"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  },
+  {
+    "slug": "cry-of-fear-jackies-tapes",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/jackies-tapes/news/jackie-tapes-full-release",
+      "https://www.moddb.com/mods/jackies-tapes"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "heroes-3-advanced-classes-mod",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/advanced-classes-mod/downloads",
+      "https://www.moddb.com/news/advanced-classes-mod-107-update"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "heroes-3-all-official-campaigns",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/heroes-3-all-official-campaigns"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  },
+  {
+    "slug": "heroes-3-succession-wars",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/h3sw/features",
+      "https://heroes2.forumactif.com/f24-development-board"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  },
+  {
+    "slug": "mohaa-cooperative-gameplay",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/medal-of-honor-cooperative-gameplay/news/its-released2/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mohaa-hazardmodding-coop",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/HaZardModding/hzm-mohaa-coop-mod"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  },
+  {
+    "slug": "mohaa-hell-in-the-pacific",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/hell-in-the-pacific-total-conversion"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "morrowind-arktwend-the-forgotten-realm",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/arktwend-the-forgotten-realm"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "morrowind-ashes-of-apocalypse",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/ashes-of-apocalypse",
+      "https://github.com/Mindwerks/aoa"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "website",
+      "downloadKind",
+      "githubRepo",
+      "directUrl",
+      "installSteps"
+    ]
+  },
+  {
+    "slug": "morrowind-chaos-heart-reshaped",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/chaos-heart",
+      "https://www.moddb.com/mods/chaos-heart/downloads/chaos-heart-17-full-version"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "morrowind-project-atlas",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/MelchiorDahrk/Project-Atlas"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "morrowind-sea-of-destiny",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/sea-of-destiny",
+      "https://www.nexusmods.com/morrowind/mods/51875?tab=docs"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "website",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "morrowind-solstheim-tomb-of-the-snow-prince",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/ellnz/Tomb-of-The-Snow-Prince"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "morrowind-sotha-sil-expanded",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/sotha-sil-expanded"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  },
+  {
+    "slug": "morrowind-stargate",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/morrowind-stargate"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "faq"
+    ]
+  }
+]

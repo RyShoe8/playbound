@@ -1,4 +1,1100 @@
 {
-  "id": null,
-  "operations": []
+  "id": "20261201-legacy-shooter-strategy-depth",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-battlefield-1918",
+      "expected": {
+        "tagline": "The World War I total conversion for Battlefield 1942.",
+        "description": "Battlefield 1918 takes Battlefield 1942 to the trenches of the First World War, with period weapons, vehicles, tanks and aircraft across large multiplayer maps. Version 3.4b is a complete package of about 3.7 GB, laid out as a bf1918 mod folder with its own archives and levels. It is mirrored from GamePressure's download library.\n\nPlayBound extracts it into a mod folder; copy the bf1918 folder into your Battlefield 1942 Mods directory if it isn't picked up automatically.",
+        "longDescription": "Battlefield 1918 recasts the series in 1914-1918, with trench warfare, early armour and biplanes. The 3.4b package is a full mod folder with its own game archives, animations and level files, around 3.7 GB, and it was updated as recently as late 2023. It arrives as a zip containing a bf1918 directory, ready to place in the game's Mods folder.",
+        "whatItChanges": "Turns Battlefield 1942 into a World War I game with new weapons, vehicles, maps and aircraft.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Battlefield 1918 free?",
+            "a": "Yes. Battlefield 1918 is released under Freeware fan mod and costs nothing. Neither it nor Battlefield 1942 Anthology has any paid content."
+          },
+          {
+            "q": "What do I need to run Battlefield 1918?",
+            "a": "Battlefield 1942 Anthology, which is itself free. Battlefield 1918 is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Battlefield 1918?",
+            "a": "The PlayBound Launcher installs it in one click from Battlefield 1942 Anthology's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Battlefield 1918?",
+            "a": "Roughly 3.6 GB, on top of the base Battlefield 1942 Anthology installation."
+          }
+        ],
+        "developerName": "Battlefield 1918 team"
+      },
+      "set": {
+        "tagline": "Artillery first. Heroics are a distant second.",
+        "description": "Battlefield’s combined-arms sandbox moves to the First World War, where trenches and teamwork set the pace.",
+        "longDescription": "Charging across open ground still looks tempting. Battlefield 1918 gives you plenty of reasons to reconsider. Period rifles, artillery, early armour and aircraft turn Battlefield 1942 into a slower, more deliberate struggle for position.\n\nInside1918's conversion puts the machinery and battlefields of the First World War at the centre. The 3.4 line adds front-sight aiming and revised weapon animations; its full package also includes the Russian Civil War expansion. Those are actual release features, distinct from armies or equipment announced for later updates.\n\nCheck the version your group or server uses before downloading. A full release and a patch are different packages, and the older 3.4b mirror is not automatically the newest project build. The mod needs Battlefield 1942 and belongs in its Mods directory.",
+        "whatItChanges": "First World War armies, weapons, vehicles and maps, with slower combat and a stronger emphasis on support.",
+        "compatibility": "Battlefield 1942; match the server’s exact mod version and required patches.",
+        "faq": [
+          {
+            "q": "Does the mod include Battlefield 1942?",
+            "a": "No. The fan conversion requires a separate compatible base installation."
+          }
+        ],
+        "developerName": "Inside1918 / Battlefield 1918 team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-battlefield-40k",
+      "expected": {
+        "tagline": "This mod is for battlefield 1942.",
+        "description": "Battlefield 40K - BF1942 is a fan-made total conversion for Battlefield 1942, created by Battlefield 40K Developers. This mod is for battlefield 1942. It's parent mod for Bf2/2142 can be found here: It's Upcoming Release Battlefield 40k - Extended will be released October 13th, 2006. That's right, Friday the 13th. It'll feature the dark forces of Chaos and the Emperor's...\n\nThis mod is for battlefield 1942. It's parent mod for Bf2/2142 can be found here:\nwww.battlefield40k.com\n\nIt's Upcoming Release\n\nBattlefield 40k - Extended will be released October 13th, 2006. That's right, Friday the 13th. It'll feature the dark forces of Chaos and the Emperor's Space Marines, on multiple maps with all-new weaponary.\n\nA Universe of Total War\n\nBattlefield 40k is a total conversion of Battlefield 1942 based on Games Workshops table top war-game - Warhammer 40,000. Set in the future, in the year 40,000 AD. Worlds are at war, the Empire heroically battles the forces of evil with devastating results.\n\nFeaturing the Space Marines, humanity's strongest and most elite warriors, the\n\nCredit for this mod belongs to Battlefield 40K Developers. It is distributed from its ModDB page (https://www.moddb.com/mods/battlefield40k-bf1942).",
+        "longDescription": "Battlefield 40K - BF1942 is a first person shooter, sci-fi, single & multiplayer total conversion for Battlefield 1942 created by Battlefield 40K Developers. This mod is for battlefield 1942. It's parent mod for Bf2/2142 can be found here: It's Upcoming Release Battlefield 40k - Extended will be released October 13th, 2006. That's right, Friday the 13th. It'll feature the dark forces of Chaos and the Emperor's... The current download offered here is BF40k.zip (345 MB), uploaded Oct 13th, 2006 by [bf40k]Fireball. PlayBound downloads the archive and unpacks it into a mod folder inside your Battlefield 1942 install; follow the included readme to enable it.",
+        "whatItChanges": "This mod is for battlefield 1942. It's parent mod for Bf2/2142 can be found here: It's Upcoming Release Battlefield 40k - Extended will be released October 13th, 2006. That's right, Friday the 13th. It'll feature the dark forces of Chaos and the Emperor's...",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Battlefield 40K - BF1942 free?",
+            "a": "Yes. Battlefield 40K - BF1942 is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Battlefield 1942 Anthology has any paid content."
+          },
+          {
+            "q": "What do I need to run Battlefield 40K - BF1942?",
+            "a": "Battlefield 1942 Anthology, which is itself free. Battlefield 40K - BF1942 is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Battlefield 40K - BF1942?",
+            "a": "The PlayBound Launcher installs it in one click from Battlefield 1942 Anthology's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Battlefield 40K - BF1942?",
+            "a": "Roughly 345 MB, on top of the base Battlefield 1942 Anthology installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "The Emperor has requisitioned your Battlefield server.",
+        "description": "Space Marines and Chaos fight across a Warhammer 40,000 conversion of Battlefield 1942.",
+        "longDescription": "Battlefield's open maps were practically asking for oversized armour and an unreasonable amount of firepower. Battlefield 40K puts Space Marines and Chaos into that space, replacing the Second World War setting with shattered cities, deserts and future warfare.\n\nThis listing is specifically the Battlefield 1942 project. The team's Battlefield 2/2142 ambitions are a different branch; a preview promising Tau or other factions there should not be mistaken for content in this download. The 2006 client and its dedicated-server packages are clearly separated on the project page.\n\nIt is an old multiplayer conversion, so organising a group matters more than assuming a busy public browser. Get everyone onto the same client build, use the corresponding server files if hosting, and follow the included readme. The download is not a standalone Warhammer game.",
+        "whatItChanges": "Warhammer-themed factions, weapons and battlefields for Battlefield 1942 multiplayer.",
+        "compatibility": "Battlefield 1942 client and matching mod/server build; not the Battlefield 2 or 2142 project.",
+        "faq": [
+          {
+            "q": "Is this an official Warhammer release?",
+            "a": "No. It is an independent fan conversion by the Battlefield 40K developers."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-desert-combat-0-7",
+      "expected": {
+        "tagline": "The legendary modern-warfare total conversion that defined mod-era Battlefield 1942.",
+        "description": "Desert Combat is the best-known Battlefield 1942 mod, built by Trauma Studios, and it inspired Battlefield 2. It moves the series to a modern Gulf War setting with new vehicles, weapons, maps and sounds. This is the version 0.7 full installer, a 620 MB Windows executable hosted on the Internet Archive.\n\nRun the installer and point it at your Battlefield 1942 folder. Desert Combat Final, listed separately, is a later update that requires 0.7 to be installed first.",
+        "longDescription": "Desert Combat reset Battlefield 1942 in the modern Gulf with helicopters, jets, tanks and infantry weapons of the 2000s. Its maps and vehicle design were so influential that the developer was hired to build Battlefield 2. Version 0.7 is the full installer, a single executable that sets up the mod beside your base game. It is also the required starting point for the Final update.",
+        "whatItChanges": "Turns Battlefield 1942 into a modern Gulf War conflict with new vehicles, weapons, maps and sounds.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Desert Combat 0.7 free?",
+            "a": "Yes. Desert Combat 0.7 is released under Freeware fan mod and costs nothing. Neither it nor Battlefield 1942 Anthology has any paid content."
+          },
+          {
+            "q": "What do I need to run Desert Combat 0.7?",
+            "a": "Battlefield 1942 Anthology, which is itself free. Desert Combat 0.7 is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Desert Combat 0.7?",
+            "a": "The PlayBound Launcher installs it in one click from Battlefield 1942 Anthology's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Desert Combat 0.7?",
+            "a": "Roughly 620 MB, on top of the base Battlefield 1942 Anthology installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "The war has changed. The scramble for the next flag has not.",
+        "description": "Trauma Studios brings Gulf War-era weapons and vehicles to Battlefield 1942’s open battlefields.",
+        "longDescription": "Desert Combat keeps Battlefield's best social problem: somebody needs to capture the flag while everybody else wants the vehicle. Trauma Studios moves that tug-of-war into a Gulf War setting, with modern equipment replacing the original game's Second World War arsenal.\n\nThis is the full 0.7 release, credited to Frank DeLise, Brian Holinka, Tim Brophy and the wider team. It is also the foundation required by DC Final. Keeping those names straight matters when friends arrive with different downloads and wonder why the server will not let them in.\n\nInstall it against a working Battlefield 1942 copy, then choose the build your group intends to play. A full mod installer does not include a base-game licence, and 0.7 by itself is not the same version as Final.",
+        "whatItChanges": "A Gulf War-era total conversion with modern weapons, vehicles and a separate multiplayer ruleset.",
+        "compatibility": "Battlefield 1942; DC Final requires this 0.7 installation first.",
+        "faq": [
+          {
+            "q": "Should I install Final as well?",
+            "a": "Only when playing a Final server or group. Final is an additional update, not a replacement for this full package."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-desert-combat-final",
+      "expected": {
+        "tagline": "The last official update for Desert Combat, adding the final maps and fixes.",
+        "description": "Desert Combat Final is the closing release of Trauma Studios' Desert Combat mod for Battlefield 1942. It carries the last fixes and content and must be installed over Desert Combat 0.7. The 378 MB client installer is hosted on the Internet Archive.",
+        "longDescription": "The Final release rounds out Desert Combat after 0.7, bringing the last set of changes to the mod. It is a client installer, so you need Desert Combat 0.7 installed first, then run this one against the same Battlefield 1942 folder.",
+        "whatItChanges": "Updates Desert Combat 0.7 to the final release; requires 0.7 installed first.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Desert Combat Final free?",
+            "a": "Yes. Desert Combat Final is released under Freeware fan mod and costs nothing. Neither it nor Battlefield 1942 Anthology has any paid content."
+          },
+          {
+            "q": "What do I need to run Desert Combat Final?",
+            "a": "Battlefield 1942 Anthology, which is itself free. Desert Combat Final is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Desert Combat Final?",
+            "a": "The PlayBound Launcher installs it in one click from Battlefield 1942 Anthology's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Desert Combat Final?",
+            "a": "Roughly 378 MB, on top of the base Battlefield 1942 Anthology installation."
+          }
+        ],
+        "developerName": "Trauma Studios"
+      },
+      "set": {
+        "tagline": "The last update, not the whole download.",
+        "description": "DC Final builds on Desert Combat 0.7 for the version of the modern-war conversion many groups still organise around.",
+        "longDescription": "The word Final makes this sound like the obvious single download. There is a catch: it is the 0.8 update to Desert Combat, and it needs the full 0.7 installation underneath it.\n\nYou are still playing Battlefield 1942's modern-war conversion, with the same appeal of coordinated infantry and vehicle fighting across an open map. The practical reason to choose this entry is version compatibility. If your friends or server use DC Final, everyone needs that same update rather than an assortment of similarly named Desert Combat builds.\n\nInstall Battlefield 1942, then Desert Combat 0.7, then Final. Keep the original installers or a clean backup if you intend to switch between versions. This is a historical mod release, not a current standalone game or a promise that public servers are populated.",
+        "whatItChanges": "The Final/0.8 update to Desert Combat; adds to an existing 0.7 setup.",
+        "compatibility": "Battlefield 1942 plus Desert Combat 0.7. Match the server’s build.",
+        "faq": [
+          {
+            "q": "Can I install only Final?",
+            "a": "No. Its release explicitly requires Desert Combat 0.7 first."
+          }
+        ],
+        "developerName": "DC Final team / Trauma Studios"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-forgotten-hope-secret-weapon",
+      "expected": {
+        "tagline": "The long-running realism overhaul that adds late-war prototypes and hundreds of vehicles.",
+        "description": "Forgotten Hope: Secret Weapon is the realism-focused Battlefield 1942 total conversion, built around late-war and prototype weapons and a huge selection of period vehicles and maps. Version 0.621 is distributed as a split installer: three multi-gigabyte .bin parts and a Setup.exe, about 4.6 GB in all, mirrored from GamePressure.\n\nExtract the zip so all four files sit together, then run Setup.exe and point it at Battlefield 1942.",
+        "longDescription": "Forgotten Hope: Secret Weapon expands Battlefield 1942 with a broad set of maps, vehicles and weapons from across the Second World War, with a focus on historical accuracy. The 0.621 release from 2021 is a split installer, with three .bin files and Setup.exe, so the full 4.6 GB must be extracted into one folder before you run the setup program.",
+        "whatItChanges": "Adds a realism-focused overhaul with many new World War II maps, vehicles and weapons to Battlefield 1942.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Forgotten Hope: Secret Weapon free?",
+            "a": "Yes. Forgotten Hope: Secret Weapon is released under Freeware fan mod and costs nothing. Neither it nor Battlefield 1942 Anthology has any paid content."
+          },
+          {
+            "q": "What do I need to run Forgotten Hope: Secret Weapon?",
+            "a": "Battlefield 1942 Anthology, which is itself free. Forgotten Hope: Secret Weapon is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Forgotten Hope: Secret Weapon?",
+            "a": "The PlayBound Launcher installs it in one click from Battlefield 1942 Anthology's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Forgotten Hope: Secret Weapon?",
+            "a": "Roughly 4.4 GB, on top of the base Battlefield 1942 Anthology installation."
+          }
+        ],
+        "developerName": "Forgotten Hope team"
+      },
+      "set": {
+        "tagline": "Someone approved the experimental weapons budget.",
+        "description": "A Forgotten Hope expansion that brings unusual hardware and speculative battles to Battlefield 1942.",
+        "longDescription": "Forgotten Hope supplies the historical backbone. Secret Weapon asks what else might have reached the battlefield. The expansion adds unusual weapons and vehicles alongside scenarios that explore battles which never happened, including an invasion of Japan.\n\nIts fascination is the hardware: recent project releases document new warships, anti-tank and anti-aircraft weapons, and guided ordnance. That makes the release number important. An older archived package should not be described as containing every vehicle shown in a newer development article.\n\nThis is a mod for a mod. The project's installation notes require Forgotten Hope and its Map Pack 6 as well as the matching FHSW client. Agree on that stack with your group before download night. Forgotten Hope 2 for Battlefield 2 is a different project entirely.",
+        "whatItChanges": "Additional Forgotten Hope weapons, vehicles, maps and historically speculative scenarios.",
+        "compatibility": "Battlefield 1942, Forgotten Hope and the required map pack; follow the selected FHSW release’s dependency list.",
+        "faq": [
+          {
+            "q": "Will this work with Forgotten Hope 2?",
+            "a": "No. This entry targets the original Battlefield 1942 mod."
+          }
+        ],
+        "developerName": "FHSW development team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-galactic-conquest",
+      "expected": {
+        "tagline": "Battlefield: Galactic Conquest will put you in the role of an every day soldier in the Star Wars universe.",
+        "description": "Battlefield: Galactic Conquest is a fan-made mod for Battlefield 1942, created by Wrafe. Battlefield: Galactic Conquest will put you in the role of an every day soldier in the Star Wars universe. You will be able to choose between the Galactic Civil war and The Clone Wars and fight by either means of Land or Air in many of the Vehicles you...\n\nBattlefield: Galactic Conquest will put you in the role of an every day soldier in the Star Wars universe. You will be able to choose between the Galactic Civil war and The Clone Wars and fight by either means of Land or Air in many of the Vehicles you can see throughout the Star Wars universe.\n\nTake out AT AT walkers with your snowspeeder or battle around huge star destroyers in space, whatever takes your fancy!\n\nthe 2nd most anticipated Battlefield 1942 modification after Desert Combat! (official)\n\nCredit for this mod belongs to Wrafe. It is distributed from its ModDB page (https://www.moddb.com/mods/battlefield-galactic-conquest).",
+        "longDescription": "Battlefield: Galactic Conquest is a first person shooter, fighter, multiplayer mod for Battlefield 1942 created by Wrafe. Battlefield: Galactic Conquest will put you in the role of an every day soldier in the Star Wars universe. You will be able to choose between the Galactic Civil war and The Clone Wars and fight by either means of Land or Air in many of the Vehicles you... The current download offered here is Galactic_Conquest_8.5.exe (1.2 GB), uploaded Nov 2nd, 2022 by Arkyliën. PlayBound downloads the installer into a mod folder; run it and point it at your Battlefield 1942 folder.",
+        "whatItChanges": "Battlefield: Galactic Conquest will put you in the role of an every day soldier in the Star Wars universe. You will be able to choose between the Galactic Civil war and The Clone Wars and fight by either means of Land or Air in many of the Vehicles you...",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Battlefield: Galactic Conquest free?",
+            "a": "Yes. Battlefield: Galactic Conquest is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Battlefield 1942 Anthology has any paid content."
+          },
+          {
+            "q": "What do I need to run Battlefield: Galactic Conquest?",
+            "a": "Battlefield 1942 Anthology, which is itself free. Battlefield: Galactic Conquest is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Battlefield: Galactic Conquest?",
+            "a": "The PlayBound Launcher installs it in one click from Battlefield 1942 Anthology's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Battlefield: Galactic Conquest?",
+            "a": "Roughly 1.2 GB, on top of the base Battlefield 1942 Anthology installation."
+          }
+        ],
+        "developerName": "Wrafe"
+      },
+      "set": {
+        "tagline": "You are the soldier, not the chosen one.",
+        "description": "Star Wars battles on land and in space, built around Battlefield 1942’s vehicles and team play.",
+        "longDescription": "There is plenty to do in Star Wars without being handed a lightsaber. Galactic Conquest puts you among the ordinary combatants, with vehicles and teamwork taking the lead across battles inspired by the Galactic Civil War and Clone Wars.\n\nThe pitch is wonderfully direct: fly a snowspeeder against walkers, or take the fight around enormous Star Destroyers. Battlefield's ability to put infantry, pilots and vehicle crews into the same messy plan does the heavy lifting. It is a conversion for a group to play together, not a Jedi adventure with a quest log.\n\nUse the community's current download instructions and match the server version. Old 8.1 announcements and newer packages coexist on the project page; downloading the first file you find is a good way to spend the evening troubleshooting instead of flying.",
+        "whatItChanges": "Star Wars infantry, vehicles and battlefields, including ground and space combat.",
+        "compatibility": "Battlefield 1942 with the same Galactic Conquest build as the host.",
+        "faq": [
+          {
+            "q": "Is this a standalone Star Wars game?",
+            "a": "No. This is a fan-made Battlefield 1942 conversion."
+          }
+        ],
+        "developerName": "Galactic Conquest team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-high-definition-remaster",
+      "expected": {
+        "tagline": "High resolution textures, higher render distance, better LOD quality, reflection and specular light tweaks.",
+        "description": "High-Definition Remaster is a fan-made mod for Battlefield 1942, created by ScureHD. High resolution textures, higher render distance, better LOD quality, reflection and specular light tweaks.\n\n\n\nCredit for this mod belongs to ScureHD. It is distributed from its ModDB page (https://www.moddb.com/mods/high-definition-remaster). This is the 2023 custom graphics build, a very large download.",
+        "longDescription": "High-Definition Remaster is a first person shooter, history, single player mod for Battlefield 1942 created by ScureHD. High resolution textures, higher render distance, better LOD quality, reflection and specular light tweaks. The current download offered here is BF1942customgraphicsmod2023.zip (3.3 GB), uploaded Feb 27th, 2023 by ScureHD. PlayBound downloads the archive and unpacks it into a mod folder inside your Battlefield 1942 install; follow the included readme to enable it. This is the 2023 custom graphics build, a very large download.",
+        "whatItChanges": "High resolution textures, higher render distance, better LOD quality, reflection and specular light tweaks.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is High-Definition Remaster free?",
+            "a": "Yes. High-Definition Remaster is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Battlefield 1942 Anthology has any paid content."
+          },
+          {
+            "q": "What do I need to run High-Definition Remaster?",
+            "a": "Battlefield 1942 Anthology, which is itself free. High-Definition Remaster is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install High-Definition Remaster?",
+            "a": "The PlayBound Launcher installs it in one click from Battlefield 1942 Anthology's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is High-Definition Remaster?",
+            "a": "Roughly 3.3 GB, on top of the base Battlefield 1942 Anthology installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Keep the battlefield. Improve the view.",
+        "description": "Sharper textures and rendering tweaks freshen up Battlefield 1942 without pretending it is a new engine.",
+        "longDescription": "The old maps still have work left in them. High-Definition Remaster improves textures, draw distance, level-of-detail behaviour and surface lighting, making a familiar Battlefield 1942 match easier on modern eyes.\n\nPackage choices matter. The base graphics pack is described as compatible with original multiplayer servers; the additional mod applies further changes through Custom Game. Expansion packs have their own files, and the optional multiplayer skybox only works on certain servers. Those are separate components, not a licence to throw every download into one folder.\n\nThe author also documents optional dgVoodoo and graphics-driver adjustments. Treat those as tuning choices, not automatic performance improvements. Higher detail can cost frames, and aggressive mipmap settings can produce shimmering. Start with the base pack and add only what your setup needs.",
+        "whatItChanges": "Texture replacements and rendering improvements, with separate optional and expansion components.",
+        "compatibility": "Battlefield 1942; compatibility depends on the selected pack and server restrictions.",
+        "faq": [
+          {
+            "q": "Is it an RTX remaster?",
+            "a": "No. The project explicitly states it is not using RTX Remix."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-widescreen-patch",
+      "expected": {
+        "tagline": "Give the original battlefield room to breathe on a modern display.",
+        "description": "An optional Windows patch for higher-resolution, widescreen Battlefield 1942 play. Requires an installed copy of Battlefield 1942: World War II Anthology.",
+        "longDescription": "Battlefield 1942 was drawn for the monitors of its time. On a modern widescreen display, its original presentation can feel cramped or stretched. This optional patch opens up higher-resolution play while leaving the battles, vehicles, classes, and maps you remember intact. PlayBound fetches the archive from its existing distributor, checks it against the exact file supplied for curation, and opens the patch installer for your installed World War II Anthology. Windows may ask you to approve the installer; finish its setup before launching the game again. Keep your original game installer handy if you ever want to restore the unpatched files.",
+        "whatItChanges": "Runs the community widescreen patch installer against an existing Battlefield 1942 installation. It does not include the game or either expansion.",
+        "compatibility": "Windows Battlefield 1942: World War II Anthology, version 1.61. The patch installer may request administrator approval.",
+        "faq": [
+          {
+            "q": "Does this include Battlefield 1942?",
+            "a": "No. It patches an existing Anthology installation."
+          },
+          {
+            "q": "Can PlayBound undo the patch?",
+            "a": "The installer does not expose a verified automatic rollback. Keep your original game installer if you want to restore the unpatched files."
+          },
+          {
+            "q": "Will Windows ask for administrator approval?",
+            "a": "Yes. The supplied patch executable requests elevation, so Windows shows its normal approval prompt before setup starts."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Give the old battlefield room to fit your monitor.",
+        "description": "A small display patch for Battlefield 1942, separate from texture packs and gameplay conversions.",
+        "longDescription": "Not every useful mod needs several gigabytes and a new faction. This archived widescreen patch has a much narrower job: help Battlefield 1942 fit a wider display.\n\nThat makes it a setup tool rather than a new way to play. It does not add maps, modernise the weapons or replace the game's art. If your problem is the shape of the picture, start here; if you want new scenery, a graphics pack is a separate decision.\n\nThe archive identifies a Windows patch but provides little version detail on its landing page. Read the included instructions and back up the files it replaces before applying it, particularly if your installation already uses a community executable or display fix. A tiny download still needs to match the game build underneath it.",
+        "whatItChanges": "Widescreen display adjustments; no added game content.",
+        "compatibility": "Windows Battlefield 1942. Confirm executable and patch compatibility from the archive’s readme.",
+        "faq": [
+          {
+            "q": "Will it remaster the graphics?",
+            "a": "No. It is a display patch, not a texture or lighting overhaul."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cry-of-fear-alone-custom-story",
+      "expected": {
+        "tagline": "Since the very beginning of Cry of Fear, it was apparent that Simon was severely depressed, and had no one to turn to.",
+        "description": "Alone - Cry of Fear Custom Story is a fan-made mod for Cry of Fear, created by WolfSushi. Since the very beginning of Cry of Fear, it was apparent that Simon was severely depressed, and had no one to turn to. It was even said by Doctor Purnell that Simon had been deeply disturbed individual since long before \"the accident\". But how did Simon...\n\n\n\nCredit for this mod belongs to WolfSushi. It is distributed from its ModDB page (https://www.moddb.com/mods/alone-cry-of-fear-custom-story). Only a demo of this custom story is published.",
+        "longDescription": "Alone - Cry of Fear Custom Story is a first person shooter, horror, single player mod for Cry of Fear created by WolfSushi. Since the very beginning of Cry of Fear, it was apparent that Simon was severely depressed, and had no one to turn to. It was even said by Doctor Purnell that Simon had been deeply disturbed individual since long before \"the accident\". But how did Simon... The current download offered here is alone_demo_install.exe (60 MB), uploaded Dec 22nd, 2016 by WolfSushi. PlayBound downloads the installer into a mod folder; run it and point it at your Cry of Fear folder. Only a demo of this custom story is published.",
+        "whatItChanges": "Since the very beginning of Cry of Fear, it was apparent that Simon was severely depressed, and had no one to turn to. It was even said by Doctor Purnell that Simon had been deeply disturbed individual since long before \"the accident\". But how did Simon...",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Alone - Cry of Fear Custom Story free?",
+            "a": "Yes. Alone - Cry of Fear Custom Story is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Cry of Fear has any paid content."
+          },
+          {
+            "q": "What do I need to run Alone - Cry of Fear Custom Story?",
+            "a": "Cry of Fear, which is itself free. Alone - Cry of Fear Custom Story is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Alone - Cry of Fear Custom Story?",
+            "a": "The PlayBound Launcher installs it in one click from Cry of Fear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Alone - Cry of Fear Custom Story?",
+            "a": "Roughly 60 MB, on top of the base Cry of Fear installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Another bad night. This one is still a demo.",
+        "description": "A custom Cry of Fear story with its own environments and scripted horror sequences.",
+        "longDescription": "If Cry of Fear left you suspicious of every quiet corridor, Alone has more corridors to offer. The custom-story project builds its own maps, encounters and scripted sequences within that familiar survival-horror framework.\n\nThe useful distinction is release scope. The available v2.0 package is an expanded demo, not the completed multi-chapter story. Development posts show further work, but a planned chapter is not something we should promise in an install description.\n\nChoose it as a smaller fan-made horror detour and follow the demo's included setup instructions. The self-extracting package is separate from the project's source files and unrelated bonus downloads, so make sure you select Alone itself. Cry of Fear is required; this is not another copy of the base game.",
+        "whatItChanges": "A custom single-player horror story with new maps and scripted encounters.",
+        "compatibility": "Cry of Fear; verified release is the v2.0 demo.",
+        "faq": [
+          {
+            "q": "Is the full campaign finished?",
+            "a": "The project page offers an expanded demo. Later development reports do not establish a complete release."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cry-of-fear-jackies-tapes",
+      "expected": {
+        "tagline": "Jackie's Tapes - a set of three favorite tapes of the villain Cry of Fear: Epilogue.",
+        "description": "Jackie's Tapes is a fan-made mod for Cry of Fear, created by Sitnikov Valeriy. Jackie's Tapes - a set of three favorite tapes of the villain Cry of Fear: Epilogue. Learn the Doctor's story during the events of Epilogue in three expansion packs. Explore the burned-out asylum for answers in SINNER, fight in an abandoned hotel in...\n\n\n\nCredit for this mod belongs to Sitnikov Valeriy. It is distributed from its ModDB page (https://www.moddb.com/mods/jackies-tapes). Patches and a survival pack are separate downloads on the ModDB page.",
+        "longDescription": "Jackie's Tapes is a first person shooter, horror, single player mod for Cry of Fear created by Sitnikov Valeriy. Jackie's Tapes - a set of three favorite tapes of the villain Cry of Fear: Epilogue. Learn the Doctor's story during the events of Epilogue in three expansion packs. Explore the burned-out asylum for answers in SINNER, fight in an abandoned hotel in... The current download offered here is JackieTapesFullRelease.1.rar (360 MB), uploaded Dec 9th, 2024 by valerik909. The release is a .rar archive, which PlayBound downloads into a mod folder for you to extract with 7-Zip or WinRAR. Patches and a survival pack are separate downloads on the ModDB page.",
+        "whatItChanges": "Jackie's Tapes - a set of three favorite tapes of the villain Cry of Fear: Epilogue. Learn the Doctor's story during the events of Epilogue in three expansion packs. Explore the burned-out asylum for answers in SINNER, fight in an abandoned hotel in...",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Jackie's Tapes free?",
+            "a": "Yes. Jackie's Tapes is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Cry of Fear has any paid content."
+          },
+          {
+            "q": "What do I need to run Jackie's Tapes?",
+            "a": "Cry of Fear, which is itself free. Jackie's Tapes is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Jackie's Tapes?",
+            "a": "The PlayBound Launcher installs it in one click from Cry of Fear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Jackie's Tapes?",
+            "a": "Roughly 360 MB, on top of the base Cry of Fear installation."
+          }
+        ],
+        "developerName": "Sitnikov Valeriy"
+      },
+      "set": {
+        "tagline": "The doctor has his own nightmares to work through.",
+        "description": "Three connected horror chapters follow Doctor Purnell through the world of Cry of Fear: Epilogue.",
+        "longDescription": "Jackie's favourite tapes are not relaxing viewing. This Cry of Fear story follows Doctor Purnell through a burned asylum, an abandoned hotel and a final attempt to stop Jackie, linking the chapters SINNER, EVICTION and THE MARTYR.\n\nThe attraction is a different perspective on Epilogue's events, with new characters, voice work and distorted spaces. Valerik909 credits Nikita Shvyryaev for major art, animation and scripting contributions, and MELATEEN for music that carries much of the atmosphere.\n\nUse the full Jackie Tapes release and its applicable patch. The later Survival Pack adds separate survival maps; The Burning Man: Draft is another prologue download requiring Jackie Tapes, not a replacement for it. The files page contains all of these, so choosing the newest upload alone will not necessarily get you the main story.",
+        "whatItChanges": "Three story chapters, new characters, environments, voice work and music.",
+        "compatibility": "Cry of Fear; follow Jackie Tapes release instructions and distinguish the main package from later add-ons.",
+        "faq": [
+          {
+            "q": "Is The Burning Man the same download?",
+            "a": "No. Draft is a later prologue package that requires Jackie Tapes."
+          }
+        ],
+        "developerName": "Valerik909, Nikita Shvyryaev and the Jackie Tapes team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "heroes-3-advanced-classes-mod",
+      "expected": {
+        "tagline": "We're happy to present you Advanced Classes Mod, a gameplay enhancing mod, that features revamped skill and spell systems, new artifacts and artifacts",
+        "description": "Advanced Classes Mod is a fan-made mod for Heroes of Might and Magic III, created by PerryR. We're happy to present you Advanced Classes Mod, a gameplay enhancing mod, that features revamped skill and spell systems, new artifacts and artifacts set, 2 dozens of new and reworked specialties, 6 new subclasses with unique abilities and more. The...\n\nA Mod by Perry R, AlfWithCake and anti-victor\n\nWe're happy to present you Advanced Classes Mod, a gameplay enhancing mod, that features revamped skill and spell systems, new artifacts and artifacts set, 2 dozens of new and reworked specialties, 6 new subclasses with unique abilities, upgrades for Warmachines and more. The idea of this mod was to create 2 new skill ranks - Master and Grandmaster, which are gained right after Expert rank, as well as a completely new hero class - adventurer. You can only advance in your class if you have enough class points. So if you want to archive the highest ranks as a legendary warrior you should only pick warrior skills.\n\nThis mod offers:\n- New Master and\n\nCredit for this mod belongs to PerryR. It is distributed from its ModDB page (https://www.moddb.com/mods/advanced-classes-mod).",
+        "longDescription": "Advanced Classes Mod is a turn based strategy, fantasy, single, multiplayer & co-op mod for Heroes of Might and Magic III created by PerryR. We're happy to present you Advanced Classes Mod, a gameplay enhancing mod, that features revamped skill and spell systems, new artifacts and artifacts set, 2 dozens of new and reworked specialties, 6 new subclasses with unique abilities and more. The... The current download offered here is Gameplay_Advanced_Classes_Mod_1.094.exe (21 MB), uploaded Aug 19th, 2021 by PerryR. PlayBound downloads the installer into a mod folder; run it and point it at your Heroes of Might and Magic III folder.",
+        "whatItChanges": "We're happy to present you Advanced Classes Mod, a gameplay enhancing mod, that features revamped skill and spell systems, new artifacts and artifacts set, 2 dozens of new and reworked specialties, 6 new subclasses with unique abilities and more. The...",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Advanced Classes Mod free?",
+            "a": "Yes. Advanced Classes Mod is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Heroes of Might and Magic III: Complete has any paid content."
+          },
+          {
+            "q": "What do I need to run Advanced Classes Mod?",
+            "a": "Heroes of Might and Magic III: Complete, which is itself free. Advanced Classes Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Advanced Classes Mod?",
+            "a": "The PlayBound Launcher installs it in one click from Heroes of Might and Magic III: Complete's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Advanced Classes Mod?",
+            "a": "Roughly 21 MB, on top of the base Heroes of Might and Magic III: Complete installation."
+          }
+        ],
+        "developerName": "PerryR"
+      },
+      "set": {
+        "tagline": "Expert is no longer the end of the lesson.",
+        "description": "ERA-based hero progression with Master and Grandmaster skills, new subclasses and revised spells.",
+        "longDescription": "A hero build should still have interesting decisions left after reaching Expert. Advanced Classes Mod extends the ladder with Master and Grandmaster ranks, then adds subclasses and an Adventurer path to give those choices a different shape.\n\nReworked specialties, spells and artifacts make it a substantial rules change rather than a bigger number beside the same skill. Later updates add commander classes and further war-machine options. It is for players who enjoy building a hero as much as building an army.\n\nThis is an ERA mod, not a drop-in HotA patch. Match the release to its required ERA version and enable it through that installation's mod manager. Remove an old package as instructed before upgrading, and keep a separate setup if you also play other Heroes III rulesets.",
+        "whatItChanges": "Expanded skill ranks, classes, specialties, spells and equipment for an ERA-based Heroes III setup.",
+        "compatibility": "Heroes III with the required ERA version; not Ubisoft’s HD Edition or an interchangeable HotA add-on.",
+        "faq": [
+          {
+            "q": "Does it include Heroes III?",
+            "a": "No. The base game is a separate purchase."
+          }
+        ],
+        "developerName": "Perry R, AlfWithCake and anti-victor"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "heroes-3-all-official-campaigns",
+      "expected": {
+        "tagline": "These are all the official campaigns released by 3DO, which include Restoration of Erathia, Armageddon's Blade, Shadow of Death and Heroes Chronicles.",
+        "description": "Heroes 3 all official campaigns is a fan-made mod for Heroes of Might and Magic III, created by stf911. These are all the official campaigns released by 3DO, which include Restoration of Erathia, Armageddon's Blade, Shadow of Death and Heroes Chronicles.\n\nThese are all the official campaigns released by 3DO, which include Restoration of Erathia, Armageddon's Blade, Shadow of Death and Heroes Chronicles.\n\nIt's compatible with most likely any version of Heroes of Might and Magic III Complete.\nNot compatible with Heroes of Might and Magic III HD Edition, unless the company adds all the features and content from the Complete edition to it.\n\nIncluded features:\n* They are compatible with the Horn of the Abyss mod, the HD+ mod and perhaps other mods.\n* They are custom campaigns so you don't have to complete previous campaigns to unlock them.\n* I have sorted them inin chronological order, so you can better follow the plots.\n* I made it so that you ca\n\nCredit for this mod belongs to stf911. It is distributed from its ModDB page (https://www.moddb.com/mods/heroes-3-all-official-campaigns).",
+        "longDescription": "Heroes 3 all official campaigns is a turn based strategy, fantasy, single, multiplayer & co-op mod for Heroes of Might and Magic III created by stf911. These are all the official campaigns released by 3DO, which include Restoration of Erathia, Armageddon's Blade, Shadow of Death and Heroes Chronicles. The current download offered here is Heroes_3_all_official_campaigns.3.rar (3 MB), uploaded Oct 24th, 2020 by stf911. The release is a .rar archive, which PlayBound downloads into a mod folder for you to extract with 7-Zip or WinRAR.",
+        "whatItChanges": "These are all the official campaigns released by 3DO, which include Restoration of Erathia, Armageddon's Blade, Shadow of Death and Heroes Chronicles.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Heroes 3 all official campaigns free?",
+            "a": "Yes. Heroes 3 all official campaigns is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Heroes of Might and Magic III: Complete has any paid content."
+          },
+          {
+            "q": "What do I need to run Heroes 3 all official campaigns?",
+            "a": "Heroes of Might and Magic III: Complete, which is itself free. Heroes 3 all official campaigns is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Heroes 3 all official campaigns?",
+            "a": "The PlayBound Launcher installs it in one click from Heroes of Might and Magic III: Complete's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Heroes 3 all official campaigns?",
+            "a": "Roughly 3 MB, on top of the base Heroes of Might and Magic III: Complete installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Pick the campaign you came to play.",
+        "description": "Official Heroes III campaigns repackaged for the custom-campaign menu, with selectable difficulty and chronological ordering.",
+        "longDescription": "Sometimes you want to replay a particular chapter, not earn your way back through the menu. This collection presents the official Heroes III and Heroes Chronicles campaigns as custom campaigns, removing the usual unlock sequence.\n\nThe organiser also puts them in chronological order, exposes difficulty choices on campaigns that originally locked them, and corrects some campaign-start music. The maps themselves are described as unaltered. The appeal is convenient access to familiar adventures, not newly written quests.\n\nUse Heroes III Complete and place the supplied Maps content as instructed. The project documents HotA and community HD+ compatibility, but Ubisoft's HD Edition lacks the required Complete content. These are still official campaign materials: a fan's packaging work does not turn the commercial originals into a new free base game.",
+        "whatItChanges": "Custom-menu access, chronological organisation and difficulty selection for existing official campaigns.",
+        "compatibility": "Heroes III Complete; not Ubisoft’s Heroes III HD Edition.",
+        "faq": [
+          {
+            "q": "Are these new fan campaigns?",
+            "a": "No. They are reorganised official campaigns with menu and setup changes."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "heroes-3-succession-wars",
+      "expected": {
+        "tagline": "The Succession Wars Mod is a massive ERA-based mod for Heroes of Might and Magic III, which brings warm HMMII-style pixel graphics to HMMIII, also add",
+        "description": "Heroes of Might and Magic III: The Succession Wars is a fan-made mod for Heroes of Might and Magic III, created by H3SW Team. The Succession Wars Mod is a massive ERA-based mod for Heroes of Might and Magic III, which brings warm HMMII-style pixel graphics to HMMIII, also adding new various content.\n\n\n\nCredit for this mod belongs to H3SW Team. It is distributed from its ModDB page (https://www.moddb.com/mods/h3sw). It builds on the ERA modification, so install ERA first if the installer asks for it.",
+        "longDescription": "Heroes of Might and Magic III: The Succession Wars is a turn based strategy, fantasy, single & multiplayer mod for Heroes of Might and Magic III created by H3SW Team. The Succession Wars Mod is a massive ERA-based mod for Heroes of Might and Magic III, which brings warm HMMII-style pixel graphics to HMMIII, also adding new various content. The current download offered here is H3SW_v0.8.2_Installer.exe (680 MB), uploaded Dec 31st, 2022 by Sir_Albe. PlayBound downloads the installer into a mod folder; run it and point it at your Heroes of Might and Magic III folder. It builds on the ERA modification, so install ERA first if the installer asks for it.",
+        "whatItChanges": "The Succession Wars Mod is a massive ERA-based mod for Heroes of Might and Magic III, which brings warm HMMII-style pixel graphics to HMMIII, also adding new various content.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Heroes of Might and Magic III: The Succession Wars free?",
+            "a": "Yes. Heroes of Might and Magic III: The Succession Wars is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Heroes of Might and Magic III: Complete has any paid content."
+          },
+          {
+            "q": "What do I need to run Heroes of Might and Magic III: The Succession Wars?",
+            "a": "Heroes of Might and Magic III: Complete, which is itself free. Heroes of Might and Magic III: The Succession Wars is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Heroes of Might and Magic III: The Succession Wars?",
+            "a": "The PlayBound Launcher installs it in one click from Heroes of Might and Magic III: Complete's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Heroes of Might and Magic III: The Succession Wars?",
+            "a": "Roughly 680 MB, on top of the base Heroes of Might and Magic III: Complete installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Heroes II’s fairy tale, with Heroes III under the bonnet.",
+        "description": "A total conversion combining painted pixel-art charm with the later game’s strategic framework.",
+        "longDescription": "Those bright castles and storybook creatures have a different sort of pull from Heroes III's rendered world. The Succession Wars brings that Heroes II character into the later engine, then builds beyond a straight art swap.\n\nThe H3SW team adds creatures, objects and factions that fit the earlier game's visual language. Witch and Dervish concepts sit alongside the familiar classes, making this a hybrid to explore rather than a preservation project that promises exact Heroes II rules.\n\nIt uses ERA and has its own release packages and compatibility instructions. Keep it separate from HotA or a heavily modified WoG setup, and remember that public builds labelled beta can still have rough edges. The commercial Heroes III base remains a requirement; this is not the original Heroes II executable in disguise.",
+        "whatItChanges": "Heroes II-style art and factions within a Heroes III total conversion, with additional content.",
+        "compatibility": "Heroes III with the project’s required ERA setup; follow the selected beta’s instructions.",
+        "faq": [
+          {
+            "q": "Is this an exact Heroes II remake?",
+            "a": "No. It combines the earlier game’s style with Heroes III mechanics and new material."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "mohaa-cooperative-gameplay",
+      "expected": {
+        "tagline": "I work on the missing cooperative mod for the classic Medal of Honor.",
+        "description": "Medal of Honor: Cooperative is a fan-made mod for Medal of Honor: Allied Assault, created by MOHAA Cooperative team. I work on the missing cooperative mod for the classic Medal of Honor. The future depends on the postgamespy age and the popularity of the mod.\n\nGreetings Dear Old COOP Fans,\n\nTHE FULL COOPERATIVE MOD HAS BEEN RELEASED!\n\nCheck the Files section!\n\nThe mod includes:\n- Cooperative version of the full ALLIED ASSAULT, SPEARHEAD and BREAKTHROUGH Campaigns,\n- New menus,\n- New, fully automatic respawn system, (Many thanks for Gabor)\n- New exe files with working ingame browsers like before, (thanks to x-null.net)\n- You can start visible servers, but don't forget to open the needed ports!\n- You can use the old SP-Style Objectives window by using TAB (Many thanks for Chrissstrahl )\n- The mod has 3 skill levels: Easy (original amount of enemies), Normal (more), Hard (many)\n- If you play SPEARHEAD, you can choose your side! In Normandy you fight \n\nCredit for this mod belongs to MOHAA Cooperative team. It is distributed from its ModDB page (https://www.moddb.com/mods/medal-of-honor-cooperative-gameplay). Version 1.21 covers Allied Assault and Breakthrough; a separate Spearhead build is on the ModDB page.",
+        "longDescription": "Medal of Honor: Cooperative is a first person shooter, war, co-op mod for Medal of Honor: Allied Assault created by MOHAA Cooperative team. I work on the missing cooperative mod for the classic Medal of Honor. The future depends on the postgamespy age and the popularity of the mod. The current download offered here is MOHAA_Coop_Full_AA_BT_v1.21.zip (11 MB), uploaded Apr 30th, 2016 by Giskard_hun. PlayBound downloads the archive and unpacks it into a mod folder inside your Medal of Honor: Allied Assault install; follow the included readme to enable it. Version 1.21 covers Allied Assault and Breakthrough; a separate Spearhead build is on the ModDB page.",
+        "whatItChanges": "I work on the missing cooperative mod for the classic Medal of Honor. The future depends on the postgamespy age and the popularity of the mod.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Medal of Honor: Cooperative free?",
+            "a": "Yes. Medal of Honor: Cooperative is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Medal of Honor: Allied Assault War Chest has any paid content."
+          },
+          {
+            "q": "What do I need to run Medal of Honor: Cooperative?",
+            "a": "Medal of Honor: Allied Assault War Chest, which is itself free. Medal of Honor: Cooperative is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Medal of Honor: Cooperative?",
+            "a": "The PlayBound Launcher installs it in one click from Medal of Honor: Allied Assault War Chest's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Medal of Honor: Cooperative?",
+            "a": "Roughly 11 MB, on top of the base Medal of Honor: Allied Assault War Chest installation."
+          }
+        ],
+        "developerName": "MOHAA Cooperative team"
+      },
+      "set": {
+        "tagline": "Take backup into the campaign this time.",
+        "description": "Giskard’s cooperative conversion adapts Allied Assault and Spearhead missions for a squad.",
+        "longDescription": "Those campaign objectives were written for one soldier. Bringing friends means somebody has to teach the scripts to cope. Giskard's mod does that work, with a documented release covering Allied Assault's first two chapters and Spearhead's campaign through the Spearhead executable.\n\nRespawn zones move through large grey smoke markers, and difficulty settings adjust more than damage: higher settings add enemies. That gives a group a reason to coordinate instead of simply multiplying the original firepower.\n\nUse the release's actual supported mission list rather than assuming every Allied Assault expansion is included. The author also warns about dedicated-server stalls in that build. This is a separate project from HaZardModding's co-op conversion; do not mix their instructions or files. Spearhead and the required base game must already be installed.",
+        "whatItChanges": "Cooperative mission scripts, respawn checkpoints and difficulty adjustments.",
+        "compatibility": "Allied Assault and Spearhead; this project runs through Spearhead.",
+        "faq": [
+          {
+            "q": "Is this HaZardModding Coop?",
+            "a": "No. They are different projects with different executable and setup requirements."
+          }
+        ],
+        "developerName": "Giskard_hun"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "mohaa-hazardmodding-coop",
+      "expected": {
+        "tagline": "Play Allied Assault's campaign missions together, online, with friends.",
+        "description": "HaZardModding Coop adds cooperative play to Medal of Honor: Allied Assault War Chest. Instead of the usual deathmatch lobbies, you and your friends load into the single-player campaign missions and fight through them as a squad.\n\nThe mod is an independent, non-commercial fan project developed by Chrissstrahl and the HaZardModding team, with contributions from 1337Smithy, Crimewavezz and MiaCosa. Release 2.04 adds two missions (e2l2 and e2l3), puts the developer menu and login into the keybind list, and fixes a script conflict that stopped player models showing correctly when entities were unglued. It requires a legitimate copy of the game and is built and tested against the GOG version of War Chest (Breakthrough).",
+        "longDescription": "Medal of Honor: Allied Assault was built around a lone soldier, and its multiplayer never extended to the campaign. HaZardModding Coop changes that. It runs on top of the War Chest edition, adds a Coop button to the multiplayer start-game screen, and lets a group load the single-player missions together. A callvote add-on is included so players can vote on map changes and quitting, and the download ships cvar and network setup notes for hosting your own server. The project is fan-made and non-commercial, maintained in the open on GitHub, and a public release server is available for anyone who wants to try it without hosting. You need your own copy of the game; the mod only adds files to the Breakthrough folder.",
+        "whatItChanges": "Adds a cooperative multiplayer mode that plays the campaign missions with friends, plus a callvote add-on, and installs into the game's maintt (Breakthrough) folder.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is HaZardModding Coop free?",
+            "a": "Yes. HaZardModding Coop is released under Non-commercial fan project (see hzm_legal.txt in the download) and costs nothing. Neither it nor Medal of Honor: Allied Assault War Chest has any paid content."
+          },
+          {
+            "q": "What do I need to run HaZardModding Coop?",
+            "a": "Medal of Honor: Allied Assault War Chest, which is itself free. HaZardModding Coop is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install HaZardModding Coop?",
+            "a": "The PlayBound Launcher installs it in one click from Medal of Honor: Allied Assault War Chest's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is HaZardModding Coop?",
+            "a": "Roughly 7 MB, on top of the base Medal of Honor: Allied Assault War Chest installation."
+          },
+          {
+            "q": "Is HaZardModding Coop open source?",
+            "a": "Yes. The source is published at github.com/HaZardModding/hzm-mohaa-coop-mod under Non-commercial fan project (see hzm_legal.txt in the download)."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "The campaign finally has room for your friends.",
+        "description": "HaZardModding adds cooperative play to Allied Assault War Chest through Breakthrough.",
+        "longDescription": "Allied Assault gave you plenty of memorable missions and rather fewer opportunities to bring another human along. HaZardModding addresses that gap with a cooperative conversion built for the War Chest release.\n\nThe key setup detail is Breakthrough. The project runs through that expansion and adds its own co-op control to Multiplayer → Start Game. It is not the separate Spearhead-based Cooperative Gameplay mod, even though both aim to put a squad into familiar missions.\n\nPrefer a packaged release unless you deliberately want a development build. The repository explains how to pack its source into a PK3 under maintt, but cloning source is not the same as installing a finished release. Everyone should use matching files. War Chest remains a separate purchase; the mod does not include it.",
+        "whatItChanges": "Cooperative gameplay and a dedicated co-op launch option for the War Chest setup.",
+        "compatibility": "Medal of Honor: Allied Assault War Chest; launch through Breakthrough.",
+        "faq": [
+          {
+            "q": "Where do I start it?",
+            "a": "In Breakthrough, open Multiplayer → Start Game and select the HaZardModding Coop Mod control."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "mohaa-hell-in-the-pacific",
+      "expected": {
+        "tagline": "Hell in the Pacific (total conversion for Medal of Honor: Allied Assault) 2.0 consists of 17 deathmatch maps, 7 objective maps, 4 new gameplay modes,",
+        "description": "Hell in the Pacific Total Conversion is a fan-made total conversion for Medal of Honor: Allied Assault, created by killerwhale. Hell in the Pacific (total conversion for Medal of Honor: Allied Assault) 2.0 consists of 17 deathmatch maps, 7 objective maps, 4 new gameplay modes, 2 new active classes, Japanese axis taunts, Japanese axis weapons, and too many new skins for both the...\n\nIt's with great joy that the Hell in the Pacific TC team for MOH:AA brings you version 2.0. It has been a very long road in development of this project but it finally comes to the end. Now we are excited to see if the playing community will pick up this mod and support it.\n\nHell in the Pacific 2.0 consists of 17 deathmatch maps, 7 objective maps, 4 new gameplay modes, 2 new active classes, Japanese axis taunts, Japanese axis weapons, and too many new skins for both the allies and axis to even count. All of this material is set in the pacific theater of WW2.\n\nWhat the team wanted to accomplish was to take the best MOH title and diverge the WW2 focus to that of the pacific theater. At the time\n\nCredit for this mod belongs to killerwhale. It is distributed from its ModDB page (https://www.moddb.com/mods/hell-in-the-pacific-total-conversion). The 2.0.2 incremental patch is a separate download on the ModDB page.",
+        "longDescription": "Hell in the Pacific Total Conversion is a first person shooter, war, single & multiplayer total conversion for Medal of Honor: Allied Assault created by killerwhale. Hell in the Pacific (total conversion for Medal of Honor: Allied Assault) 2.0 consists of 17 deathmatch maps, 7 objective maps, 4 new gameplay modes, 2 new active classes, Japanese axis taunts, Japanese axis weapons, and too many new skins for both the... The current download offered here is Hell_in_the_Pacific_2_0.exe (396 MB), uploaded Mar 14th, 2008 by GameWatcher. PlayBound downloads the installer into a mod folder; run it and point it at your Medal of Honor: Allied Assault folder. The 2.0.2 incremental patch is a separate download on the ModDB page.",
+        "whatItChanges": "Hell in the Pacific (total conversion for Medal of Honor: Allied Assault) 2.0 consists of 17 deathmatch maps, 7 objective maps, 4 new gameplay modes, 2 new active classes, Japanese axis taunts, Japanese axis weapons, and too many new skins for both the...",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Hell in the Pacific Total Conversion free?",
+            "a": "Yes. Hell in the Pacific Total Conversion is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Medal of Honor: Allied Assault War Chest has any paid content."
+          },
+          {
+            "q": "What do I need to run Hell in the Pacific Total Conversion?",
+            "a": "Medal of Honor: Allied Assault War Chest, which is itself free. Hell in the Pacific Total Conversion is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Hell in the Pacific Total Conversion?",
+            "a": "The PlayBound Launcher installs it in one click from Medal of Honor: Allied Assault War Chest's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Hell in the Pacific Total Conversion?",
+            "a": "Roughly 396 MB, on top of the base Medal of Honor: Allied Assault War Chest installation."
+          }
+        ],
+        "developerName": "killerwhale"
+      },
+      "set": {
+        "tagline": "Same Allied Assault heart. A different theatre of war.",
+        "description": "A multiplayer conversion with Pacific maps, Japanese equipment and additional modes.",
+        "longDescription": "Hell in the Pacific takes Allied Assault's familiar multiplayer feel somewhere else. Its 2.0 release brings seventeen deathmatch maps and seven objective maps to a Pacific setting, alongside new weapons, player appearances and Japanese taunts.\n\nFour additional modes and two active classes give the conversion more to do than change the uniforms. The team deliberately kept Allied Assault's core feel, so the interest is a fresh set of places and match situations rather than a completely different shooter.\n\nThis is not EA's separate Pacific Assault game and should not be sold as a solo campaign. Use the full mod before the incremental patches, and match the host's version. Windows and Mac patch files are listed separately; choose the one for your actual installation.",
+        "whatItChanges": "Twenty-four multiplayer maps, additional modes and classes, and Pacific-themed weapons and presentation.",
+        "compatibility": "Medal of Honor: Allied Assault; full mod plus the appropriate platform’s incremental patches.",
+        "faq": [
+          {
+            "q": "Is it Medal of Honor: Pacific Assault?",
+            "a": "No. It is a fan conversion for Allied Assault."
+          }
+        ],
+        "developerName": "Hell in the Pacific TC team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-arktwend-the-forgotten-realm",
+      "expected": {
+        "tagline": "\"Arktwend - The Forgotten Realm\" is a total conversion to The Elder Scrolls 3: Morrowind, and it's english now!",
+        "description": "Arktwend - The Forgotten Realm is a fan-made total conversion for The Elder Scrolls III: Morrowind, created by SureAI Team. \"Arktwend - The Forgotten Realm\" is a total conversion to The Elder Scrolls 3: Morrowind, and it's english now!\n\nARKTWEND, the prequel to \"Nehrim - At Fate's Edge\" TC translated into English by Golden Thief and\n\nenhanced by john.moonsugar.\n\nAbout Arktwend\n\nArktwend is a total conversion to The Elder Scrolls 3: Morrowind.\n\nArktwend is the name of the country in which the game is played. The size of the continent is around 30 square kilometers, making it larger than Morrowind. The player traverses idyllic forests, birds are flying through the air, animals such as sheep, deer, hares, wild boars and wolves cavort on the ground and fish swim in the underwater. Leaves fall from trees, grass and grain sway in the wind.\n\nIn between, there are always settlements, the largest city in the game is about the size o\n\nCredit for this mod belongs to SureAI Team. It is distributed from its ModDB page (https://www.moddb.com/mods/arktwend-the-forgotten-realm). This is the German-language installer; an English patch is listed on the ModDB page.",
+        "longDescription": "Arktwend - The Forgotten Realm is a role playing, fantasy, single player total conversion for The Elder Scrolls III: Morrowind created by SureAI Team. \"Arktwend - The Forgotten Realm\" is a total conversion to The Elder Scrolls 3: Morrowind, and it's english now! The current download offered here is Arktwend_DvR_Install_v2.0.0.de.exe (397 MB), uploaded Mar 2nd, 2013 by theunbeholden. PlayBound downloads the installer into a mod folder; run it and point it at your The Elder Scrolls III: Morrowind folder. This is the German-language installer; an English patch is listed on the ModDB page.",
+        "whatItChanges": "\"Arktwend - The Forgotten Realm\" is a total conversion to The Elder Scrolls 3: Morrowind, and it's english now!",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Arktwend - The Forgotten Realm free?",
+            "a": "Yes. Arktwend - The Forgotten Realm is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor The Elder Scrolls III: Morrowind has any paid content."
+          },
+          {
+            "q": "What do I need to run Arktwend - The Forgotten Realm?",
+            "a": "The Elder Scrolls III: Morrowind, which is itself free. Arktwend - The Forgotten Realm is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Arktwend - The Forgotten Realm?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Arktwend - The Forgotten Realm?",
+            "a": "Roughly 397 MB, on top of the base The Elder Scrolls III: Morrowind installation."
+          }
+        ],
+        "developerName": "SureAI Team"
+      },
+      "set": {
+        "tagline": "Leave the monastery. Find a whole new world of trouble.",
+        "description": "SureAI’s Morrowind conversion offers a separate realm, guilds and story, well outside the Nerevarine’s itinerary.",
+        "longDescription": "Morrowind's engine can take you somewhere that does not involve another ash storm. Arktwend begins in a monastery and opens into a different fantasy realm, with forests, settlements and the city of Stormwend at the centre of its political trouble.\n\nGuilds give you different ways into that world, from guards and clerics to thieves and gladiators. Crafting and gathering systems include mining, woodwork and food preparation, while dimension doors offer stranger excursions. It is a full conversion, not an extra island intended for your established Nerevarine.\n\nSureAI created the original project; Golden Thief translated the English version and john.moonsugar enhanced it. Keep those release variants straight when following instructions. Start with a separate installation and saves, and check the selected package's Morrowind and expansion requirements before beginning.",
+        "whatItChanges": "A separate world, main story, guilds and gathering/crafting systems.",
+        "compatibility": "Morrowind total conversion; use the requirements of the selected language release and separate saves.",
+        "faq": [
+          {
+            "q": "Can I add it to my current Morrowind run?",
+            "a": "Treat it as a separate campaign, not an ordinary quest plug-in."
+          }
+        ],
+        "developerName": "SureAI; English translation by Golden Thief, enhancements by john.moonsugar"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-ashes-of-apocalypse",
+      "expected": {
+        "tagline": "A post-apocalyptic total conversion that turns Vvardenfell into a wasteland.",
+        "description": "Ashes of Apocalypse is a total conversion for The Elder Scrolls III: Morrowind that recasts Vvardenfell as a post-apocalyptic wasteland, with new items, creatures, characters and scripts. Version 1.1 is distributed from the project's open GitHub repository under the Mindwerks organisation, which keeps long-abandoned Morrowind mods available.\n\nThe package carries its own Data Files folder, plus the original readme and install instructions. PlayBound extracts it into a dedicated mod folder and registers it with OpenMW so you can enable it from the launcher.",
+        "longDescription": "Ashes of Apocalypse takes Morrowind's setting and burns it down. Built in the mid-2000s by a community team, it replaces the fantasy island with a ruined, post-apocalyptic world and adds its own items, creatures, characters and scripts, shipped as an ESM plus meshes, textures and icons. Version 1.1 is hosted on GitHub by the Mindwerks organisation. The download includes the original readme and install notes, and the content is registered with OpenMW automatically.",
+        "whatItChanges": "Replaces Vvardenfell with a post-apocalyptic wasteland, with new items, creatures, characters and scripts.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Ashes of Apocalypse free?",
+            "a": "Yes. Ashes of Apocalypse is released under See the included ReadMe and costs nothing. Neither it nor The Elder Scrolls III: Morrowind has any paid content."
+          },
+          {
+            "q": "What do I need to run Ashes of Apocalypse?",
+            "a": "The Elder Scrolls III: Morrowind, which is itself free. Ashes of Apocalypse is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Ashes of Apocalypse?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Ashes of Apocalypse?",
+            "a": "Roughly 31 MB, on top of the base The Elder Scrolls III: Morrowind installation."
+          },
+          {
+            "q": "Is Ashes of Apocalypse open source?",
+            "a": "Yes. The source is published at github.com/Mindwerks/aoa under See the included ReadMe."
+          }
+        ],
+        "website": "https://github.com/Mindwerks/aoa",
+        "downloadKind": "github-zip",
+        "githubRepo": "Mindwerks/aoa",
+        "directUrl": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already — Ashes of Apocalypse is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls III: Morrowind, find Ashes of Apocalypse in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/Mindwerks/aoa/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/morrowind-ashes-of-apocalypse\" folder inside your The Elder Scrolls III: Morrowind installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls III: Morrowind and enable Ashes of Apocalypse from the in-game mods or add-ons menu. The download is roughly 31 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Vvardenfell is a long way behind you.",
+        "description": "A post-nuclear Morrowind conversion about humanity’s barrier cities and a returning machine threat.",
+        "longDescription": "There are no comforting silt-strider rides in this pitch. Ashes of Apocalypse: Zero-One moves into a post-nuclear wasteland where surviving humans shelter in barrier cities and machines are beginning to advance again.\n\nIts own world has rifles, armour, military missions and lore books rather than a coat of grey paint over Morrowind's usual quests. The appeal is seeing how far an early total conversion could push Bethesda's tools toward another kind of RPG.\n\nOne correction matters before downloading: the Mindwerks GitHub repository is an asset-validation project, not a playable 1.1 release. Its own audit identifies original-game assets that would need replacing for a freely redistributable OpenMW game. Use the original project's release instructions and required Morrowind data; do not treat that repository as a complete standalone installer.",
+        "whatItChanges": "A separate post-apocalyptic setting, weapons, armour and missions.",
+        "compatibility": "Original Morrowind conversion; the Mindwerks validation repository is not the playable game package.",
+        "faq": [
+          {
+            "q": "Does the GitHub ZIP install the mod?",
+            "a": "No. That repository contains validation manifests and tooling, not the complete playable content."
+          }
+        ],
+        "website": "https://www.moddb.com/mods/ashes-of-apocalypse",
+        "downloadKind": "external",
+        "githubRepo": null,
+        "directUrl": "https://www.moddb.com/mods/ashes-of-apocalypse/downloads",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the original Ashes of Apocalypse project’s Files page and read the release requirements. The Mindwerks GitHub archive is validation data, not an installer.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Prepare a separate compatible Morrowind installation and follow the playable release’s included instructions. Do not assume standalone OpenMW support or automatic content registration.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-chaos-heart-reshaped",
+      "expected": {
+        "tagline": "Chaos Heart Reshaped is series of mods based on Chaos Heart project and other concepts planned to be included in it.",
+        "description": "Chaos Heart Reshaped is a fan-made mod for The Elder Scrolls III: Morrowind, created by Chaos Heart Dev Group. Chaos Heart Reshaped is series of mods based on Chaos Heart project and other concepts planned to be included in it. As Chaos Heart is currently abandoned, this new project was made to reanimate some ideas which the old mod tried to implement in Morrowind...\n\nWelcome, Moon-and-Star.\n\nChaos Heart Reshaped is series of mods based on Chaos Heart project and other concepts planned to be included in it. As Chaos Heart is currently abandoned, this new project was made to reanimate some ideas which the old mod tried to implement in Morrowind. This project is aimed to take the best features of CH and divide them into separate plug-ins. Mods will be uploaded on Morrowind Nexus and Fullrest sites. This page will be used to post news of the project and describe ways of project's progress.\n\nList of mods:\n\n1) Bonemold armor retexture;\nNexusmods.com\n\n2) Dreams (in progress).\n\nCredit for this mod belongs to Chaos Heart Dev Group. It is distributed from its ModDB page (https://www.moddb.com/mods/chaos-heart). The package is a 7z archive that contains the setup program; the mod's text is in Russian.",
+        "longDescription": "Chaos Heart Reshaped is a role playing, fantasy, single player mod for The Elder Scrolls III: Morrowind created by Chaos Heart Dev Group. Chaos Heart Reshaped is series of mods based on Chaos Heart project and other concepts planned to be included in it. As Chaos Heart is currently abandoned, this new project was made to reanimate some ideas which the old mod tried to implement in Morrowind... The current download offered here is Chaos_Heart_1.7_Setup.exe.7z (101 MB), uploaded Jun 8th, 2019 by Du}{. PlayBound downloads the archive and unpacks it into a mod folder inside your The Elder Scrolls III: Morrowind install; follow the included readme to enable it. The package is a 7z archive that contains the setup program; the mod's text is in Russian.",
+        "whatItChanges": "Chaos Heart Reshaped is series of mods based on Chaos Heart project and other concepts planned to be included in it. As Chaos Heart is currently abandoned, this new project was made to reanimate some ideas which the old mod tried to implement in Morrowind...",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Chaos Heart Reshaped free?",
+            "a": "Yes. Chaos Heart Reshaped is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor The Elder Scrolls III: Morrowind has any paid content."
+          },
+          {
+            "q": "What do I need to run Chaos Heart Reshaped?",
+            "a": "The Elder Scrolls III: Morrowind, which is itself free. Chaos Heart Reshaped is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Chaos Heart Reshaped?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Chaos Heart Reshaped?",
+            "a": "Roughly 101 MB, on top of the base The Elder Scrolls III: Morrowind installation."
+          }
+        ],
+        "title": "Chaos Heart Reshaped"
+      },
+      "set": {
+        "tagline": "Know which Chaos Heart you are opening.",
+        "description": "The archived Russian Chaos Heart 1.7 release is distinct from the later modular Reshaped project.",
+        "longDescription": "Chaos Heart's name now covers two different things on the same project page. The original was a broad Morrowind overhaul; Reshaped is a later effort to salvage selected ideas as smaller, more compatible plug-ins.\n\nThe downloadable 1.7 setup is the original project's final 2013 release, uploaded to the page later. It is entirely in Russian. Reshaped's page separately describes modular work such as a bonemold retexture and planned dream content. Those plans should not be presented as a completed feature list for the old installer.\n\nChoose this with that distinction in mind. Back up your game and use the original release documentation before running its setup program. If you wanted one specific Reshaped component, follow that component's own link instead. Neither project includes a free Morrowind licence.",
+        "whatItChanges": "The legacy Chaos Heart overhaul; separate Reshaped components are not bundled promises.",
+        "compatibility": "Morrowind; archived 1.7 content is Russian-language and requires its own setup instructions.",
+        "faq": [
+          {
+            "q": "Is this the complete Reshaped collection?",
+            "a": "No. The linked archive is Chaos Heart 1.7, not the later modular collection."
+          }
+        ],
+        "title": "Chaos Heart 1.7 (Legacy Russian Release)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-project-atlas",
+      "expected": {
+        "tagline": "Merges Morrowind's heaviest meshes onto texture atlases to lift frame rates.",
+        "description": "Project Atlas targets one of Morrowind's biggest performance bottlenecks. The vanilla game splits many objects into dozens of separate shapes, each with its own texture, and every shape costs a draw call. With close to 5,000 textures in the game's data, many of them near-identical, that adds up fast.\n\nThe project finds the most performance-heavy areas of the base game and popular mods, then reworks the UVs of high-usage meshes so they share a single texture atlas. The download is a collection of sub-packages: a core set of completed atlases, pregenerated atlas textures (made from vanilla textures, Intelligent Textures or Morrowind Enhanced Textures, of which you need only one), and optional smoothed mesh replacers and patches for mods such as Glow in the Dahrk, Graphic Herbalism and ILFAS.\n\nProject Atlas is led by revenorror and MelchiorDahrk, with contributions from benjaminwinger, MwGek, Greatness7, Pop000100, annalithic and hemaris-tr, and is released into the public domain under the Unlicense.",
+        "longDescription": "Morrowind is a CPU-bound game, and much of its slowdown comes from draw calls rather than raw graphics power. Project Atlas attacks that directly. It rebuilds the UV maps of the meshes used most heavily in demanding areas and points them at shared texture atlases, so one object needs far fewer draw calls. The result is a faster game with the same look. It is delivered as a set of sub-packages, so you choose a core set, one matching atlas texture set and any optional patches. The download is a 7z archive with Wrye Mash style sub-packages, and the project's own readme gives the recommended load order against mods like Morrowind Optimization Patch and Morrowind Enhanced Textures.",
+        "whatItChanges": "Replaces heavy Morrowind meshes with atlased versions that cut draw calls; delivered as optional sub-packages for Wrye Mash or manual install.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Project Atlas free?",
+            "a": "Yes. Project Atlas is released under Unlicense (public domain) and costs nothing. Neither it nor The Elder Scrolls III: Morrowind has any paid content."
+          },
+          {
+            "q": "What do I need to run Project Atlas?",
+            "a": "The Elder Scrolls III: Morrowind, which is itself free. Project Atlas is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Project Atlas?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Project Atlas?",
+            "a": "Roughly 190 MB, on top of the base The Elder Scrolls III: Morrowind installation."
+          },
+          {
+            "q": "Is Project Atlas open source?",
+            "a": "Yes. The source is published at github.com/MelchiorDahrk/Project-Atlas under Unlicense (public domain)."
+          }
+        ],
+        "developerName": "Project Atlas Team"
+      },
+      "set": {
+        "tagline": "Less work for the renderer. The same strange island.",
+        "description": "Mesh and texture atlasing targets Morrowind’s draw-call overhead, with choices for popular texture setups.",
+        "longDescription": "A simple-looking Morrowind building can ask the renderer to draw far more separate pieces than you would expect. Project Atlas combines suitable mesh parts and texture references, reducing that overhead without turning the island into a different art project.\n\nIt is the quiet kind of mod whose best result is that you stop thinking about it. Install the core meshes and one matching atlas texture option, then the patches your other mods actually need. Vanilla, Intelligent Textures and MET choices are alternatives, not three layers to stack.\n\nMesh and texture order matters. Cosmetic replacers can overwrite atlased assets, and unrelated texture packs may need compatible atlases. The current project no longer supports the old self-generation batch files. Performance gains depend on the scene and setup, so there is no honest universal FPS promise here.",
+        "whatItChanges": "Atlased meshes and textures to reduce rendering overhead, with optional appearance and compatibility packages.",
+        "compatibility": "Morrowind; match atlas textures and patches to your mesh/texture loadout.",
+        "faq": [
+          {
+            "q": "Will every texture pack work automatically?",
+            "a": "No. Atlased meshes need matching textures; consult the project’s compatibility and installation order."
+          }
+        ],
+        "developerName": "Project Atlas team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-sea-of-destiny",
+      "expected": {
+        "tagline": "A naval adventure total conversion for Morrowind.",
+        "description": "Sea of Destiny is a large Morrowind total conversion that adds ships, seafaring and a new world to explore. It is distributed as an 83 MB Windows installer, mirrored from LoneBullet's archive. Run the installer and point it at your Morrowind Data Files folder.",
+        "longDescription": "Sea of Destiny turns Morrowind towards the water, with ships and a naval adventure over new lands. The download is a single setup executable of about 83 MB that installs the plugin and data files into your Morrowind folder.",
+        "whatItChanges": "Adds seafaring, ships and a new naval adventure to Morrowind.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Sea of Destiny free?",
+            "a": "Yes. Sea of Destiny is released under Freeware fan mod and costs nothing. Neither it nor The Elder Scrolls III: Morrowind has any paid content."
+          },
+          {
+            "q": "What do I need to run Sea of Destiny?",
+            "a": "The Elder Scrolls III: Morrowind, which is itself free. Sea of Destiny is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Sea of Destiny?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Sea of Destiny?",
+            "a": "Roughly 79 MB, on top of the base The Elder Scrolls III: Morrowind installation."
+          }
+        ],
+        "website": "https://www.lonebullet.com/mods/download-sea-of-destiny-elder-scrolls-iii-morrowind-mod-free-43259.htm",
+        "developerName": "Sea of Destiny team"
+      },
+      "set": {
+        "tagline": "Another prophecy. At least this one comes with new islands.",
+        "description": "An early Morrowind landmass adventure with sprawling settlements, caves and its own threatened realm.",
+        "longDescription": "Being an outlander is apparently enough to get nominated for everybody's ancient prophecy. Sea of Destiny sends you into islands ruled by three gods, where one god's actions have left the inhabitants looking for a saviour.\n\nThe draw is exploration: mountain settlements, underground spaces and the large capital of Regar, with new equipment and quests along the way. It is an ambitious piece of early Morrowind modding rather than a modern promise of a perfectly polished, densely scripted world.\n\nTribunal is required. Be careful with landmass combinations: the original, Complete/Frost Fall and later relocated PMR packages are not interchangeable. Pick the version and compatibility patches appropriate to your map setup, and keep a backup before moving an established character into it.",
+        "whatItChanges": "New islands, settlements, equipment and a separate quest line.",
+        "compatibility": "Morrowind and Tribunal; check the exact package when combining landmass mods.",
+        "faq": [
+          {
+            "q": "Is this a naval-combat mod?",
+            "a": "Its documented focus is new lands and quests, not a verified ship-combat system."
+          }
+        ],
+        "website": "https://www.moddb.com/mods/sea-of-destiny",
+        "developerName": "Clone / Sea of Destiny team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-solstheim-tomb-of-the-snow-prince",
+      "expected": {
+        "tagline": "A full overhaul of Bloodmoon's Solstheim with better terrain, environment and gameplay.",
+        "description": "Solstheim: Tomb of the Snow Prince (TOTSP) aims to bring the Bloodmoon expansion's island up to the standard of modern Morrowind projects such as Tamriel Rebuilt and Project Tamriel, improving its graphical fidelity, environmental design and gameplay.\n\nThe release is split into two independent packages. The main package, Solstheim Tomb of the Snow Prince, holds the landmass overhaul and some optional gameplay mods, in numbered sub-packages such as the core files, interior variants for use with or without Glow in the Dahrk, and Tamriel Data integration that adds animals and items to Solstheim's level lists. A separate Solstheim Graphical Replacer package holds only graphical replacers and is available from the same GitHub releases page.\n\nTOTSP requires Tamriel Data and is best added once you have a stable base install. The project is maintained by Ellnz and jamrt, with credits to Wollirollo, Atrayonis, Chef, Odika, MinerMan60101, Stripes, Lucevar, Bluttier and Grumple.",
+        "longDescription": "Bloodmoon's island of Solstheim is atmospheric but dated next to what the Morrowind modding community builds today. Tomb of the Snow Prince reworks it. The project improves the terrain and environmental design, raises graphical fidelity and adds gameplay changes, aiming to match the quality of large community projects like Tamriel Rebuilt. It is organised as numbered sub-packages: a required core, interior variants depending on whether you use Glow in the Dahrk, optional Tamriel Data integration that adds moose, goats, squirrels, large spiders and fish, and patches for Patch for Purists and abot's Boats. The graphical replacers live in a separate package, so you can play with vanilla textures if you prefer. Tamriel Data is a required dependency, and the authors recommend a stable baseline install first.",
+        "whatItChanges": "Overhauls Solstheim's landmass, environment and gameplay in sub-packages; requires Tamriel Data, with graphical replacers in a separate download.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Solstheim: Tomb of the Snow Prince free?",
+            "a": "Yes. Solstheim: Tomb of the Snow Prince is released under Free fan mod (see the GitHub repository) and costs nothing. Neither it nor The Elder Scrolls III: Morrowind has any paid content."
+          },
+          {
+            "q": "What do I need to run Solstheim: Tomb of the Snow Prince?",
+            "a": "The Elder Scrolls III: Morrowind, which is itself free. Solstheim: Tomb of the Snow Prince is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Solstheim: Tomb of the Snow Prince?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Solstheim: Tomb of the Snow Prince?",
+            "a": "Roughly 4 MB, on top of the base The Elder Scrolls III: Morrowind installation."
+          },
+          {
+            "q": "Is Solstheim: Tomb of the Snow Prince open source?",
+            "a": "Yes. The source is published at github.com/ellnz/Tomb-of-The-Snow-Prince under Free fan mod (see the GitHub repository)."
+          }
+        ],
+        "developerName": "TOTSP Team"
+      },
+      "set": {
+        "tagline": "Bloodmoon’s island deserves a proper second look.",
+        "description": "A Solstheim landscape overhaul with separate visual replacements and carefully chosen optional additions.",
+        "longDescription": "Solstheim should feel like a place worth crossing, not just the snow between quest markers. Tomb of the Snow Prince revisits Bloodmoon's landscape and settlements with environmental work intended to sit comfortably beside modern projects such as Tamriel Rebuilt.\n\nThe packaging is unusually useful. The landmass overhaul and the graphical replacer are separate, so you can keep the original textures while changing the island, or choose the visual treatment independently. Optional components add things such as Tamriel Data animals and missing snow-armour pieces.\n\nTamriel Data is required for the main overhaul. Other components have their own needs: some replacement windows use Glow in the Dahrk, while the groundcover option needs its separate art files and correct engine setup. Build a stable Morrowind installation first, then add the pieces you want rather than enabling every checkbox.",
+        "whatItChanges": "Reworked Solstheim environments, separate visual replacements and optional gameplay/compatibility components.",
+        "compatibility": "Morrowind/Bloodmoon plus Tamriel Data; optional packages have additional requirements.",
+        "faq": [
+          {
+            "q": "Do I have to use the new textures?",
+            "a": "No. The landmass overhaul and graphical-replacer packages are independent."
+          }
+        ],
+        "developerName": "Wollirollo, Atrayonis and the Tomb of the Snow Prince team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-sotha-sil-expanded",
+      "expected": {
+        "tagline": "Adds over 300 new cells, over 30 new quests, and an entire city and culture to the Clockwork City of Sotha Sil.",
+        "description": "Sotha Sil Expanded is a fan-made mod for The Elder Scrolls III: Morrowind, created by Trainwiz. Adds over 300 new cells, over 30 new quests, and an entire city and culture to the Clockwork City of Sotha Sil.\n\nSSE does not change the ending of Tribunal, only expands upon it. Sotha Sil will still be dead, though there is, as we say, more to it. The only things SSE will modify is the end dungeon in Tribunal, and Barilzar's Mazed Band. Any mods that make changes to these will be incompatible, otherwise you'll be fine. If you have already beaten Tribunal and have the Mazed Band in your inventory, equipping it and teleporting to Sotha Sil will begin SSE, including the fights with the new Imperfect and Almalexia. Tribunal and Bloodmoon are required for SSE, though no other mods or plugins are. We still recommend Saint_Jiub's Clockwork City Reborn for textures, as SSE was built with it in mind. As for sy\n\nCredit for this mod belongs to Trainwiz. It is distributed from its ModDB page (https://www.moddb.com/mods/sotha-sil-expanded). Version 2.0 is the last full release; the 2.1 patch is a separate download on the ModDB page.",
+        "longDescription": "Sotha Sil Expanded is a cinematic, fantasy, single player mod for The Elder Scrolls III: Morrowind created by Trainwiz. Adds over 300 new cells, over 30 new quests, and an entire city and culture to the Clockwork City of Sotha Sil. The current download offered here is SothaSilExpanded2_0.rar (150 MB), uploaded Mar 8th, 2014 by Trainwiz. The release is a .rar archive, which PlayBound downloads into a mod folder for you to extract with 7-Zip or WinRAR. Version 2.0 is the last full release; the 2.1 patch is a separate download on the ModDB page.",
+        "whatItChanges": "Adds over 300 new cells, over 30 new quests, and an entire city and culture to the Clockwork City of Sotha Sil.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Sotha Sil Expanded free?",
+            "a": "Yes. Sotha Sil Expanded is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor The Elder Scrolls III: Morrowind has any paid content."
+          },
+          {
+            "q": "What do I need to run Sotha Sil Expanded?",
+            "a": "The Elder Scrolls III: Morrowind, which is itself free. Sotha Sil Expanded is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Sotha Sil Expanded?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Sotha Sil Expanded?",
+            "a": "Roughly 150 MB, on top of the base The Elder Scrolls III: Morrowind installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "A clockwork god should leave more than a short corridor.",
+        "description": "Tribunal’s final dungeon becomes a much larger mechanical city, with side quests and strange inhabitants.",
+        "longDescription": "Sotha Sil's machinery deserves some time in the spotlight. This expansion turns Tribunal's final dungeon into a larger Clockwork City, with robotic inhabitants, side quests and additional equipment giving you reasons to look beyond the next story objective.\n\nIt expands the setting without rewriting Tribunal's ending. That distinction matters if you are expecting an alternate fate for its characters. The project also allows a return through Barilzar's Mazed Band after finishing Tribunal, though its instructions explain how the expanded encounters begin.\n\nBoth Tribunal and Bloodmoon are required. Other mods changing the final dungeon or the Mazed Band can conflict. The recommended Clockwork City texture pack is optional, not another mandatory expansion. Back up your save before revisiting a sequence that other mods may also have edited.",
+        "whatItChanges": "An expanded Clockwork City, side quests, inhabitants and equipment while preserving Tribunal’s ending.",
+        "compatibility": "Morrowind, Tribunal and Bloodmoon; conflicts with edits to the same dungeon or Mazed Band.",
+        "faq": [
+          {
+            "q": "Does this replace Tribunal’s ending?",
+            "a": "No. It expands the journey and location while retaining the ending."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-stargate",
+      "expected": {
+        "tagline": "Morrowind Stargate is a mod for The Elder Scrolls 3 Morrowind.",
+        "description": "Morrowind Stargate is a fan-made mod for The Elder Scrolls III: Morrowind, created by confridin. Morrowind Stargate is a mod for The Elder Scrolls 3 Morrowind. Based on stargate universe, the mod adds a full quest trought the Stargate. Morrowind Stargate intend to be a real RPG mod for Stargate, and not only a FPS\n\n\n\nCredit for this mod belongs to confridin. It is distributed from its ModDB page (https://www.moddb.com/mods/morrowind-stargate).",
+        "longDescription": "Morrowind Stargate is a first person shooter, sci-fi, single player mod for The Elder Scrolls III: Morrowind created by confridin. Morrowind Stargate is a mod for The Elder Scrolls 3 Morrowind. Based on stargate universe, the mod adds a full quest trought the Stargate. Morrowind Stargate intend to be a real RPG mod for Stargate, and not only a FPS The current download offered here is morrowind-stargate.7z (226 MB), uploaded May 16th, 2009 by Henley. PlayBound downloads the archive and unpacks it into a mod folder inside your The Elder Scrolls III: Morrowind install; follow the included readme to enable it.",
+        "whatItChanges": "Morrowind Stargate is a mod for The Elder Scrolls 3 Morrowind. Based on stargate universe, the mod adds a full quest trought the Stargate. Morrowind Stargate intend to be a real RPG mod for Stargate, and not only a FPS",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Morrowind Stargate free?",
+            "a": "Yes. Morrowind Stargate is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor The Elder Scrolls III: Morrowind has any paid content."
+          },
+          {
+            "q": "What do I need to run Morrowind Stargate?",
+            "a": "The Elder Scrolls III: Morrowind, which is itself free. Morrowind Stargate is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Morrowind Stargate?",
+            "a": "The PlayBound Launcher installs it in one click from The Elder Scrolls III: Morrowind's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Morrowind Stargate?",
+            "a": "Roughly 226 MB, on top of the base The Elder Scrolls III: Morrowind installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "The next door out of Morrowind goes considerably farther.",
+        "description": "Find a Stargate, travel to other worlds and bring a very different kind of weapon back into the adventure.",
+        "longDescription": "Morrowind already has a generous interpretation of normal. Stargate pushes it a little further: investigate a gate hidden within the game's world, step through it, and trade familiar threats for Jaffa and other planets.\n\nThe project folds its opening search into Morrowind before embracing the crossover, including staff weapons and new destinations. It is a fan-made collision of settings, not a lore-preserving texture pack.\n\nLanguage is the first thing to check. The original 2009 client is explicitly a French release; its announcement's promised English version is not proof that one shipped. The later Stargate+ 1.1 download is separately labelled a demo/addition. Follow the requirements for the file you choose and do not assume every package or translation is interchangeable.",
+        "whatItChanges": "A Stargate discovery quest, new destinations, Jaffa enemies and themed equipment.",
+        "compatibility": "Morrowind; verify language and prerequisites of the original client versus Stargate+ packages.",
+        "faq": [
+          {
+            "q": "Is the original download in English?",
+            "a": "The verified original client is French. Confirm any translation separately before installing."
+          }
+        ]
+      }
+    }
+  ]
 }
