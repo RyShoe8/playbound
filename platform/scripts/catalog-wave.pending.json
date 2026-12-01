@@ -1,4 +1,1076 @@
 {
-  "id": null,
-  "operations": []
+  "id": "20261201-legacy-mod-editorial-depth",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "heroes-3-horn-of-the-abyss",
+      "expected": {
+        "tagline": "The community expansion that adds a ninth town, new creatures and artifacts to Heroes III.",
+        "description": "Horn of the Abyss is the community expansion for Heroes of Might and Magic III, built by the HotA Crew. It adds the Cove town, a new campaign, dozens of creatures and artifacts, new maps and online play. Version 1.8.0 is offered as the official setup from the project's site.\n\nThe installer needs a copy of Heroes III Complete or SoD and its launcher keeps HotA beside the base game.",
+        "longDescription": "Horn of the Abyss is the largest Heroes III expansion, with years of work from the HotA Crew. It adds the Cove, a new campaign, more creatures, artifacts and map objects, plus online multiplayer. Version 1.8.0 is a standalone setup executable which finds your Heroes III copy and installs HotA beside it.",
+        "whatItChanges": "Adds the Cove town, new creatures, artifacts, maps and a campaign, with online play, to Heroes of Might and Magic III.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Horn of the Abyss free?",
+            "a": "Yes. Horn of the Abyss is released under Freeware fan mod and costs nothing. Neither it nor Heroes of Might and Magic III: Complete has any paid content."
+          },
+          {
+            "q": "What do I need to run Horn of the Abyss?",
+            "a": "Heroes of Might and Magic III: Complete, which is itself free. Horn of the Abyss is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Horn of the Abyss?",
+            "a": "The PlayBound Launcher installs it in one click from Heroes of Might and Magic III: Complete's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Horn of the Abyss?",
+            "a": "Roughly 342 MB, on top of the base Heroes of Might and Magic III: Complete installation."
+          }
+        ],
+        "website": "https://h3hota.com/en/download"
+      },
+      "set": {
+        "tagline": "The next expansion Heroes III never got.",
+        "description": "New towns, campaigns and a sharper random-map game, built to belong beside Shadow of Death.",
+        "longDescription": "Heroes III has a remarkable ability to turn one more turn into tomorrow morning. Horn of the Abyss gives it fresh ammunition. The HotA Crew builds around the original game's art, rules and adventure-map rhythm, aiming for the expansion New World Computing might have made next.\n\nCove brings pirates and sea creatures; Factory mixes machinery with a frontier flavour. Current documentation also includes Bulwark, so the old description of HotA as just the pirate-town mod sells it short. Campaigns give these factions stories, while new objects, artifacts and balance changes reshape familiar map decisions.\n\nThe less glamorous work matters too: interface fixes, a stronger random-map generator and extra tools for mapmakers. This is a substantial ruleset, so multiplayer groups should agree on a version before setting off. Install it beside a clean Heroes III Complete or Shadow of Death copy. WoG is a different project, and the two do not stack.",
+        "whatItChanges": "New factions and campaigns, map objects, balance revisions, interface improvements and expanded mapmaking tools.",
+        "compatibility": "Heroes III Complete or Shadow of Death; not Restoration of Erathia alone, Ubisoft’s HD Edition, or a WoG installation.",
+        "faq": [
+          {
+            "q": "Is the base game included?",
+            "a": "No. HotA is a free fan expansion; Heroes III Complete or Shadow of Death is a separate purchase."
+          },
+          {
+            "q": "Can I use HD Mod?",
+            "a": "Yes. HotA supports the community HD Mod. That is different from Ubisoft’s Heroes III HD Edition."
+          }
+        ],
+        "website": "https://h3hota.com/en/"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "quake-ii-gloom",
+      "expected": {
+        "tagline": "A team-based Quake II mod: play as aliens or humans in an asymmetric battle.",
+        "description": "Gloom is a team multiplayer total conversion for Quake II in which alien and human teams fight, with distinct classes on each side. The 1.3 Easy Install is a single 42 MB Windows installer, packaged in a zip.",
+        "longDescription": "Gloom pits two asymmetric teams against each other: aliens that evolve through classes and humans that build and defend. Version 1.3 Easy Install bundles everything into one setup executable. Run it from the mod folder and point it at your Quake II installation.",
+        "whatItChanges": "Adds an asymmetric alien-versus-human team mode to Quake II.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Gloom free?",
+            "a": "Yes. Gloom is released under Open-source fan mod and costs nothing. Neither it nor Quake II Enhanced has any paid content."
+          },
+          {
+            "q": "What do I need to run Gloom?",
+            "a": "Quake II Enhanced, which is itself free. Gloom is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Gloom?",
+            "a": "The PlayBound Launcher installs it in one click from Quake II Enhanced's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Gloom?",
+            "a": "Roughly 42 MB, on top of the base Quake II Enhanced installation."
+          }
+        ],
+        "website": "https://www.gamepressure.com/download/quake-ii-1997-gloom-v13-mod/z0f3b5"
+      },
+      "set": {
+        "tagline": "Protect the eggs. Break the teleporters.",
+        "description": "Alien melee classes and human firepower collide in a team shooter where destroying spawns wins the match.",
+        "longDescription": "A good kill is useful. Taking away the enemy's next life is better. Gloom builds its Quake II matches around that distinction: humans respawn through teleporters, aliens hatch from eggs, and your team loses when its players and spawn points are gone.\n\nEngineers and Breeders build the bases under a limited construction budget. Other players fight their way into stronger classes by earning frags. The resulting tug-of-war is about keeping a fragile foothold alive as much as shooting accurately. Aliens lean into ambushes and melee; humans bring the guns.\n\nBring friends or check the community's organised games. This is a multiplayer conversion, not an extra solo campaign. The original Quake II 3.20 setup and the 2023 rerelease are different targets: follow the Gloom package's client instructions rather than dropping its files into Enhanced and hoping for the best.",
+        "whatItChanges": "Class-based human-versus-alien matches, buildable defences and destructible team spawn points.",
+        "compatibility": "Classic Quake II with the required 3.20-compatible client; do not assume Enhanced DLL compatibility.",
+        "faq": [
+          {
+            "q": "Does the mod include Quake II?",
+            "a": "No. The project recommends full Quake II data; demo data leaves textures missing."
+          },
+          {
+            "q": "Can I win on kills alone?",
+            "a": "Eliminate the opposing players and their spawns. Some maps add their own objectives."
+          }
+        ],
+        "website": "https://www.moddb.com/mods/gloom"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-extended-enclave",
+      "expected": {
+        "tagline": "Restores extra dialogue and scenes to the Enclave confrontation with Kreia.",
+        "description": "Extended Enclave is an add-on for the Sith Lords Restored Content Mod that restores several minutes of material to the confrontation with Kreia and the Jedi Masters. Brianna now approaches Kreia before the Masters' dialogue; the sequence with the Masters is extended, with mind-reading lines for most of your party; and Kreia's confrontation with the Exile gains several minutes of new dialogue that changes with your influence over her. Further new scenes follow when the Handmaidens report the Exile's end aboard the Hawk.\n\nIt requires TSLRCM 1.8.6 and is by DarthHayze. Install it after PartySwap if you use that, and read the M4-78 notes on the file page if you use M4-78EP. The version offered is 2.5.2, a .rar archive that you extract yourself.",
+        "longDescription": "The Enclave finale in The Sith Lords was famously cut short, and the Restored Content Mod brought much of it back. Extended Enclave goes further, restoring and expanding the scene where the Exile faces Kreia and the Jedi Masters. You get extra lines for Brianna and the Masters, mind-reading responses for most of your party, and several minutes of new dialogue between Kreia and the Exile that varies with how much influence you built with her. It requires TSLRCM 1.8.6 and should be installed after PartySwap and before the Extended Enclave Tweaks patch. The download is a .rar archive.",
+        "whatItChanges": "Adds several minutes of restored and expanded dialogue and scenes to the Enclave confrontation; requires TSLRCM 1.8.6.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Extended Enclave free?",
+            "a": "Yes. Extended Enclave is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ has any paid content."
+          },
+          {
+            "q": "What do I need to run Extended Enclave?",
+            "a": "STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, which is itself free. Extended Enclave is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Extended Enclave?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Extended Enclave?",
+            "a": "Roughly 14 MB, on top of the base STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation."
+          }
+        ],
+        "developerName": "DarthHayze"
+      },
+      "set": {
+        "tagline": "Give the Enclave confrontation room to breathe.",
+        "description": "Restored dialogue and character reactions deepen one of The Sith Lords’ most important sequences.",
+        "longDescription": "Kreia was never going to let you leave with a simple congratulations. Extended Enclave gives the rebuilt Enclave confrontation more room, restoring dialogue and reshaping scenes around material and developer notes examined by danil-ch and Darth Hayze.\n\nYour history with the party matters here. Kreia's lines can change with influence, and expanded mind-reading scenes give more companions a voice. Brianna, the Jedi Masters and the events surrounding the confrontation receive additional attention. It is for the player who wants the argument, not just the next quest marker.\n\nThis builds on TSLRCM 1.8.6. Install that first, then use Extended Enclave's installer. An M4-78 setup needs the separate compatibility option. It is a focused story restoration, not a new planet or a replacement for the restored-content mod.",
+        "whatItChanges": "Expanded Enclave dialogue, influence-sensitive Kreia scenes and additional companion reactions.",
+        "compatibility": "KotOR II plus TSLRCM 1.8.6; apply the supplied M4-78 compatibility patch when needed.",
+        "faq": [
+          {
+            "q": "Is TSLRCM optional?",
+            "a": "No. Extended Enclave is an add-on for TSLRCM, not a standalone restoration."
+          },
+          {
+            "q": "Is KotOR II free with this?",
+            "a": "No. The fan mod and the separately purchased base game are different downloads."
+          }
+        ],
+        "developerName": "danil-ch and Darth Hayze"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "deus-ex-nihilum",
+      "expected": {
+        "tagline": "Over 22,222 downloads within ten years of release!",
+        "description": "DXN - Deus Ex: Nihilum is a fan-made mod for Deus Ex, created by FastGamerr. Over 22,222 downloads within ten years of release! DXN - Deus Ex: Nihilum is a First Person Shooter mod set in an alternate Deus Ex continuity. It features made-from-scratch original content while also extensively featuring material from the UNATCO Born...\n\nMod Of The Year 2013 Editors Choice - Best Singleplayer Mod\n\n- DOWNLOAD | SOUNDTRACK | SOUNDTRACK 2 -\n\nPlease install the Microsoft Visual C++ 2012 runtimes before installing the mod itself!\n\nInitial Story\nIn 2049, unsavory conditions are rampant throughout the world. As soon as it becomes clear that a terrorist attack in Shenzhen, China, was carried out by perpetrators with ties to international groups and that Hong Kong may be their next target - the United Nations Anti-Terrorist Coalition (UNATCO) dispatches their first nano-augmented agent, Mad Ingram, into the city to prevent the situation from escalating any further.\n\nDXN - Deus Ex: Nihilum is a First Person Shooter mod set in an alter\n\nCredit for this mod belongs to FastGamerr. It is distributed from its ModDB page (https://www.moddb.com/mods/nihilum). Nihilum is a full-length campaign, so start a new game after installing.",
+        "longDescription": "DXN - Deus Ex: Nihilum is a first person shooter, sci-fi, single player mod for Deus Ex created by FastGamerr. Over 22,222 downloads within ten years of release! DXN - Deus Ex: Nihilum is a First Person Shooter mod set in an alternate Deus Ex continuity. It features made-from-scratch original content while also extensively featuring material from the UNATCO Born... The current download offered here is DXN_1.2.0.0.7z (464 MB), uploaded Nov 22nd, 2021 by FastGamerr. PlayBound downloads the archive and unpacks it into a mod folder inside your Deus Ex install; follow the included readme to enable it. Nihilum is a full-length campaign, so start a new game after installing.",
+        "whatItChanges": "Over 22,222 downloads within ten years of release! DXN - Deus Ex: Nihilum is a First Person Shooter mod set in an alternate Deus Ex continuity. It features made-from-scratch original content while also extensively featuring material from the UNATCO Born...",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is DXN - Deus Ex: Nihilum free?",
+            "a": "Yes. DXN - Deus Ex: Nihilum is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Deus Ex GOTY Edition has any paid content."
+          },
+          {
+            "q": "What do I need to run DXN - Deus Ex: Nihilum?",
+            "a": "Deus Ex GOTY Edition, which is itself free. DXN - Deus Ex: Nihilum is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install DXN - Deus Ex: Nihilum?",
+            "a": "The PlayBound Launcher installs it in one click from Deus Ex GOTY Edition's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is DXN - Deus Ex: Nihilum?",
+            "a": "Roughly 464 MB, on top of the base Deus Ex GOTY Edition installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "A different agent. Another very bad day at UNATCO.",
+        "description": "Mad Ingram heads to Hong Kong in an alternate-continuity Deus Ex campaign by FastGamerr.",
+        "longDescription": "UNATCO has sent its first nano-augmented agent to investigate a threat to Hong Kong. Sensible people might ask why one man is handling an international crisis. Deus Ex players know this is where the interesting part starts.\n\nNihilum follows Mad Ingram in 2049, after an attack in Shenzhen raises fears that Hong Kong is next. This is an alternate continuity, giving FastGamerr room to build a separate campaign rather than squeeze another errand into JC Denton's story. New environments and original material sit alongside credited contributions from UNATCO Born and an earlier Revision build.\n\nTreat it as its own playthrough. The creator calls out Microsoft's Visual C++ 2012 runtimes as a prerequisite, and the files page distinguishes current releases from older 1.2 archives. Use the instructions for the package you actually download; an old archive should not masquerade as the latest edition.",
+        "whatItChanges": "A separate campaign, protagonist and continuity, with original levels and credited community assets.",
+        "compatibility": "Original Deus Ex; follow the release’s runtime and installation requirements. Start the mod’s campaign separately.",
+        "faq": [
+          {
+            "q": "Is this a continuation of JC Denton’s story?",
+            "a": "No. It follows Mad Ingram in an alternate Deus Ex continuity."
+          },
+          {
+            "q": "Does the free mod include Deus Ex?",
+            "a": "No. You need a separate compatible Deus Ex installation."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "deus-ex-the-nameless-mod",
+      "expected": {
+        "tagline": "A huge fan-made Deus Ex campaign, with new locations, voice acting and branching paths.",
+        "description": "The Nameless Mod (TNM) is the largest fan campaign for Deus Ex, a long, humorous and heavily voiced adventure through new locations with its own story and choices. This listing delivers the original 1.4 GB ISO from the Internet Archive, released under CC BY-NC-SA 3.0.\n\nMount the ISO and run its installer against your Deus Ex folder. The 1.0.4 patch is a separate 107 MB download on the same Internet Archive page and should be applied afterwards.",
+        "longDescription": "The Nameless Mod took years to build and delivers a full-length campaign for Deus Ex with its own locations, characters and voice acting. The Internet Archive copy is the full installer disc image of about 1.4 GB. PlayBound downloads the ISO; mount it, run the installer pointed at your Deus Ex directory, then apply the 1.0.4 patch from the same archive page.",
+        "whatItChanges": "Adds a long, fully voiced fan-made campaign to Deus Ex.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is The Nameless Mod free?",
+            "a": "Yes. The Nameless Mod is released under CC BY-NC-SA 3.0 and costs nothing. Neither it nor Deus Ex GOTY Edition has any paid content."
+          },
+          {
+            "q": "What do I need to run The Nameless Mod?",
+            "a": "Deus Ex GOTY Edition, which is itself free. The Nameless Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install The Nameless Mod?",
+            "a": "The PlayBound Launcher installs it in one click from Deus Ex GOTY Edition's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is The Nameless Mod?",
+            "a": "Roughly 1.4 GB, on top of the base Deus Ex GOTY Edition installation."
+          }
+        ],
+        "developerName": "The Nameless Mod team",
+        "website": "https://archive.org/details/TheNamelessMod"
+      },
+      "set": {
+        "tagline": "The forum drama has become a national emergency.",
+        "description": "Investigate a missing moderator in a full Deus Ex campaign where an online community is an actual city.",
+        "longDescription": "A moderator disappears and an entire city starts coming apart. Somehow, that is an extremely believable premise. The Nameless Mod turns internet forums into Forum City, then gives their rivalries the weapons, conspiracies and branching choices of Deus Ex.\n\nYou play Trestkon, a returning intelligence agent whose loyalties are still up for negotiation. Two story paths split early, with side missions and competing factions giving you reasons to come back. New weapons, fist fighting and nano-augmented enemies change more than the scenery; EMP attacks and your targeting augmentation have fresh work to do.\n\nThe jokes are deliberately odd, but there is a substantial campaign underneath them. It is a good fit if exploring, reading suspicious emails and deciding who deserves your trust were the reasons you loved Deus Ex. Keep its saves and installation instructions separate from an ordinary JC Denton run.",
+        "whatItChanges": "Forum City, two branching campaign paths, new weapons, unarmed combat and augmented enemies.",
+        "compatibility": "Original Deus Ex; use the requirements and installer for the chosen TNM release.",
+        "faq": [
+          {
+            "q": "Do I need to know the original forum?",
+            "a": "The premise comes from that community, but the mod provides its own characters and investigation."
+          },
+          {
+            "q": "Does this include the base game?",
+            "a": "No. The Nameless Mod is a fan campaign for a separate Deus Ex installation."
+          }
+        ],
+        "developerName": "Off Topic Productions",
+        "website": "https://www.moddb.com/mods/the-nameless-mod"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "deus-ex-shifter",
+      "expected": {
+        "tagline": "A Deus Ex rebalance that turns augmentations and skills into a deeper, more reactive system.",
+        "description": "Shifter is a gameplay overhaul for Deus Ex that reworks the game's systems. Version 1.9.1 is released as open source by TheLonerD on GitHub under the LGPL-3.0 for the author's own code.\n\nThe package replaces two core game files, DeusEx.u and DeusEx.int, in your System folder, so back up your existing copies first if you want to return to the original game. The mod is installed straight into System.",
+        "longDescription": "Shifter rebuilds how Deus Ex plays by changing the compiled game package itself, which is why it ships DeusEx.u and DeusEx.int. The 1.9.1 release is a 1.8 MB zip hosted on GitHub. It overwrites the base files in the System folder, so keep a backup of DeusEx.u and DeusEx.int before installing, and expect the mod to be incompatible with other mods that replace the same package.",
+        "whatItChanges": "Replaces DeusEx.u and DeusEx.int in System with Shifter's reworked gameplay systems; back up the originals first.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Shifter free?",
+            "a": "Yes. Shifter is released under LGPL-3.0 (author's code) and costs nothing. Neither it nor Deus Ex GOTY Edition has any paid content."
+          },
+          {
+            "q": "What do I need to run Shifter?",
+            "a": "Deus Ex GOTY Edition, which is itself free. Shifter is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Shifter?",
+            "a": "The PlayBound Launcher installs it in one click from Deus Ex GOTY Edition's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Shifter?",
+            "a": "Roughly 2 MB, on top of the base Deus Ex GOTY Edition installation."
+          },
+          {
+            "q": "Is Shifter open source?",
+            "a": "Yes. The source is published at github.com/TheLonerD/shifterdx under LGPL-3.0 (author's code)."
+          }
+        ],
+        "developerName": "TheLonerD"
+      },
+      "set": {
+        "tagline": "Your well-rehearsed Deus Ex run has new variables.",
+        "description": "New weapons, alternate fire and revised progression give the original campaign a different mechanical flavour.",
+        "longDescription": "You know where the guards stand. Shifter makes you a little less certain about what they are carrying. Yukichigai's gameplay mod revisits the original Deus Ex campaign with randomised NPC equipment, unique weapons and alternate firing modes.\n\nProgression changes too: kills and knockouts can award skill points, and spare augmentation canisters have a use as upgrades. Those changes make familiar routes and encounters worth reconsidering. This is an altered ruleset, not a promise to preserve the exact balance of vanilla Deus Ex.\n\nShifter also has an important distinction from BioMod, which builds on it: do not assume BioMod's automatic augmentation behaviour belongs to Shifter. If you already play through Deus Ex: Revision, Shifter is available as a gameplay-style choice there. A separate classic installation should use Shifter's own release instructions and keep a backup of the original game packages.",
+        "whatItChanges": "Unique weapons, alternate fire, NPC inventory variation and revised skill-point and augmentation progression.",
+        "compatibility": "Original Deus Ex; also offered as a selectable gameplay style in Deus Ex: Revision.",
+        "faq": [
+          {
+            "q": "Is this a new campaign?",
+            "a": "No. It changes how the original campaign plays."
+          },
+          {
+            "q": "Who made it?",
+            "a": "Shifter is by yukichigai. TheLonerD’s GitHub repository is a copy of the original source, not a different author credit."
+          }
+        ],
+        "developerName": "yukichigai"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "heroes-3-in-the-wake-of-gods",
+      "expected": {
+        "tagline": "The classic Heroes III scripting expansion that adds new rules and options.",
+        "description": "In the Wake of Gods (WoG) is the long-running Heroes of Might and Magic III scripting mod by GrayFace and the WoG team. It extends the game with new options, rules, scripts and a larger creature set. Alpha 8.0 is distributed from the GrayFace/wog GitHub repository as a .rar archive that PlayBound copies into your game folder for you to extract.",
+        "longDescription": "WoG turns Heroes III into a scripting playground, with new rules, options and objects layered over the original game. The latest alpha is hosted by GrayFace on GitHub. The release is a .rar file, so it lands in the mod folder as a single archive that you extract with 7-Zip or WinRAR.",
+        "whatItChanges": "Adds new rules, scripts and options to Heroes of Might and Magic III.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is In the Wake of Gods free?",
+            "a": "Yes. In the Wake of Gods is released under No licence declared and costs nothing. Neither it nor Heroes of Might and Magic III: Complete has any paid content."
+          },
+          {
+            "q": "What do I need to run In the Wake of Gods?",
+            "a": "Heroes of Might and Magic III: Complete, which is itself free. In the Wake of Gods is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install In the Wake of Gods?",
+            "a": "The PlayBound Launcher installs it in one click from Heroes of Might and Magic III: Complete's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is In the Wake of Gods?",
+            "a": "Roughly 14 MB, on top of the base Heroes of Might and Magic III: Complete installation."
+          },
+          {
+            "q": "Is In the Wake of Gods open source?",
+            "a": "Yes. The source is published at github.com/GrayFace/wog under No licence declared."
+          }
+        ],
+        "developerName": "GrayFace and the WoG team"
+      },
+      "set": {
+        "tagline": "Give your army a career, then rewrite the rules.",
+        "description": "Commanders, experienced creature stacks and scriptable adventures turn Heroes III into a configurable playground.",
+        "longDescription": "That stack you have kept alive since the first week can become more than a number. In the Wake of Gods adds creature experience, while Commanders fight alongside the army and develop skills of their own. Keeping veterans alive gives the next battle a different kind of tension.\n\nWoG also opens Heroes III to scripted rules and map behaviour. Its configurable options let you choose how much of that extra machinery belongs in a particular game. It suits players who enjoy tinkering with the formula as much as mastering it; check the chosen options before assuming a familiar object still behaves the familiar way.\n\nVersion labels matter. The GrayFace repository identifies itself as 3.59 alpha, so it should not be described as a finished universal replacement for every WoG or ERA setup. Keep a separate Complete or Shadow of Death installation, and agree on the same build and options for multiplayer.",
+        "whatItChanges": "Commanders, creature-stack experience and scriptable changes to Heroes III’s maps and rules.",
+        "compatibility": "Heroes III Complete or Shadow of Death. WoG, ERA packages and HotA are not interchangeable installations.",
+        "faq": [
+          {
+            "q": "Can I combine it with Horn of the Abyss?",
+            "a": "No. HotA explicitly documents the projects as incompatible; keep separate copies."
+          },
+          {
+            "q": "Does this make Heroes III free?",
+            "a": "No. The fan modification does not include a base-game purchase."
+          }
+        ],
+        "developerName": "WoG Team; 3.59 alpha maintained by GrayFace"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "deus-ex-malkavian-mod",
+      "expected": {
+        "tagline": "If there was no insanity, it would be necessary to create it.",
+        "description": "Malkavian Mod is a fan-made mod for Deus Ex, created by Malkavian Mod team. If there was no insanity, it would be necessary to create it. -Catbag\n\n\n\nCredit for this mod belongs to Malkavian Mod team. It is distributed from its ModDB page (https://www.moddb.com/mods/malkavian-mod). Version 0.42.43 is the latest public build.",
+        "longDescription": "Malkavian Mod is a adventure, comedy, single player mod for Deus Ex created by Malkavian Mod team. If there was no insanity, it would be necessary to create it. -Catbag The current download offered here is Malkavian_Mod_v0.42.43.zip (19 MB), uploaded Jun 1st, 2019 by MadGangster. PlayBound downloads the archive and unpacks it into a mod folder inside your Deus Ex install; follow the included readme to enable it. Version 0.42.43 is the latest public build.",
+        "whatItChanges": "If there was no insanity, it would be necessary to create it. -Catbag",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Malkavian Mod free?",
+            "a": "Yes. Malkavian Mod is released under Free fan mod (see the ModDB page for terms) and costs nothing. Neither it nor Deus Ex GOTY Edition has any paid content."
+          },
+          {
+            "q": "What do I need to run Malkavian Mod?",
+            "a": "Deus Ex GOTY Edition, which is itself free. Malkavian Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Malkavian Mod?",
+            "a": "The PlayBound Launcher installs it in one click from Deus Ex GOTY Edition's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Malkavian Mod?",
+            "a": "Roughly 19 MB, on top of the base Deus Ex GOTY Edition installation."
+          }
+        ],
+        "developerName": "Malkavian Mod team"
+      },
+      "set": {
+        "tagline": "UNATCO’s staff meeting has gone badly off-script.",
+        "description": "A comedy remix of Deus Ex conversations from MadGangster and Syphonbyte, credited as Catbag Fansubs.",
+        "longDescription": "Deus Ex normally asks you to untangle a conspiracy. Malkavian Mod makes holding a sensible conversation the more immediate problem. MadGangster and Syphonbyte turn the game's familiar voices and conversations into deliberately absurd comedy.\n\nThat recognition is the attraction: people who remember the original's stiff briefings and deadpan deliveries have more to laugh at when the conversation goes sideways. Come for an odd detour through a game you already know, rather than a lore-faithful sequel or a serious replacement campaign.\n\nThe project's files distinguish the 0.42 beta from earlier alpha releases. Keep that unfinished status in mind and follow the included readme for the downloaded build. This is the Deus Ex fan mod, despite its name; it is not a Vampire: The Masquerade character overhaul.",
+        "whatItChanges": "Surreal comedy conversations and altered situations built around familiar Deus Ex characters.",
+        "compatibility": "Original Deus Ex; release-specific setup from the included readme. The published 0.42 package is labelled beta.",
+        "faq": [
+          {
+            "q": "Who created it?",
+            "a": "MadGangster and Syphonbyte; the project is credited to Catbag Fansubs."
+          },
+          {
+            "q": "Is it a free copy of Deus Ex?",
+            "a": "No. It is a fan mod for a separate installation."
+          }
+        ],
+        "developerName": "Catbag Fansubs — MadGangster and Syphonbyte"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-hq-skyboxes-ii",
+      "expected": {
+        "tagline": "Replaces every skybox and planetary backdrop with a new high-resolution one.",
+        "description": "High Quality Skyboxes II by Kexikus replaces every skybox and every planetary backdrop in Knights of the Old Republic with a high-resolution version built from scratch. The download here is the main 2K archive; Deadly Stream also lists 1K versions and per-planet optional files for Yavin 4, Ord Mandell, Green Dantooine and Brotherhood of Shadow.\n\nIt works with the KOTOR 1 Restoration mod and is not compatible with other mods that edit skyboxes. The author does not allow the textures to be redistributed, so PlayBound downloads the archive directly from the author's Deadly Stream page on your machine.",
+        "longDescription": "Skies and planetary backdrops are most of what you see between conversations in Knights of the Old Republic, and the originals are low resolution. High Quality Skyboxes II replaces all of them with new high-resolution art, built from scratch by Kexikus. The main file is a 7z archive of replacement textures to drop into the Override folder, with a lighter 1K set and extras for Yavin 4, Ord Mandell and Green Dantooine available from the same page. It works with the KOTOR 1 Restoration mod and conflicts with any mod that changes skyboxes.",
+        "whatItChanges": "Replaces every skybox and planetary backdrop with high-resolution versions; conflicts with other skybox mods.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is High Quality Skyboxes II free?",
+            "a": "Yes. High Quality Skyboxes II is released under Free fan mod (no redistribution; see the download page) and costs nothing. Neither it nor STAR WARS™: Knights of the Old Republic has any paid content."
+          },
+          {
+            "q": "What do I need to run High Quality Skyboxes II?",
+            "a": "STAR WARS™: Knights of the Old Republic, which is itself free. High Quality Skyboxes II is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install High Quality Skyboxes II?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™: Knights of the Old Republic's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is High Quality Skyboxes II?",
+            "a": "Roughly 73 MB, on top of the base STAR WARS™: Knights of the Old Republic installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Look up. The galaxy has had some work done.",
+        "description": "Kexikus rebuilds KotOR’s skies and distant scenery, giving familiar planets a much stronger sense of place.",
+        "longDescription": "The next conversation can wait a second. High Quality Skyboxes II replaces the first KotOR's skies and planetary backdrops with work made from scratch, giving those distant horizons something worth looking at.\n\nKexikus also replaces skybox models and adjusts nearby scenery so the playable ground and distant landscape meet more convincingly. Some skies are animated. Optional packages cover particular planet and story mods, including Yavin IV and Brotherhood of Shadow: Solomon's Revenge; those are separate choices, not requirements for the base pack.\n\nThe II in the title means a second version, not The Sith Lords. Remove an older version before updating and follow each package's readme. For the full effect, the author recommends a save that has not yet left Dantooine. Other skybox replacements compete for the same files, so choose one view of the galaxy.",
+        "whatItChanges": "Replacement skybox textures and models, planetary backgrounds, animation and small environment fixes.",
+        "compatibility": "The first Knights of the Old Republic. Other skybox edits can conflict, including model-only replacements.",
+        "faq": [
+          {
+            "q": "Does II mean KotOR II?",
+            "a": "No. This package is for the first KotOR."
+          },
+          {
+            "q": "Do I need a new save?",
+            "a": "For all changes to take effect, use a save that has not yet left Dantooine."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-sleheyron-story-mode",
+      "expected": {
+        "tagline": "A voice-acted planet expansion with a story of about five hours and a new party member.",
+        "description": "Sleheyron: Story Mode is a planet expansion for Knights of the Old Republic by SAO1138, built on an earlier demo by SithSpecter. It adds a new planet with a voice-acted story of roughly five hours and a new party member, and the 3.x releases add a Battle Arena. The version offered here is the current Deadly Stream release, 3.4.\n\nIt installs with HoloPatcher and is designed to be compatible with other mods. The author recommends installing it after the K1 Community Patch, with a compatibility patch if you also use Restored Content or Brotherhood of Shadow. The original 1.0 release was not built for compatibility and is superseded. The package is large, about 3 GB.",
+        "longDescription": "Sleheyron adds a whole new world to Knights of the Old Republic. It began as a demo by SithSpecter and was developed into a full expansion with a story of around five hours, full voice acting and a new companion, with a Battle Arena added in later versions. It is installed with HoloPatcher, which means you run the installer from the downloaded package. The author's recommended order is K1 Community Patch first, then Sleheyron's two main folders, then the Restored Content demo, Brotherhood of Shadow and finally the Sleheyron compatibility patch. Expect a download of about 3 GB.",
+        "whatItChanges": "Adds the planet Sleheyron with a roughly five-hour voice-acted story, a new party member and a Battle Arena; installed with HoloPatcher.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Sleheyron: Story Mode and Battle Arena free?",
+            "a": "Yes. Sleheyron: Story Mode and Battle Arena is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™: Knights of the Old Republic has any paid content."
+          },
+          {
+            "q": "What do I need to run Sleheyron: Story Mode and Battle Arena?",
+            "a": "STAR WARS™: Knights of the Old Republic, which is itself free. Sleheyron: Story Mode and Battle Arena is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Sleheyron: Story Mode and Battle Arena?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™: Knights of the Old Republic's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Sleheyron: Story Mode and Battle Arena?",
+            "a": "Roughly 3.2 GB, on top of the base STAR WARS™: Knights of the Old Republic installation."
+          }
+        ],
+        "title": "Sleheyron: Story Mode and Battle Arena",
+        "developerName": "SAO1138",
+        "website": "https://deadlystream.com/files/file/2754-sleheyron-story-mode-and-battle-arena/",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™: Knights of the Old Republic first if you have not already — Sleheyron: Story Mode and Battle Arena is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™: Knights of the Old Republic, find Sleheyron: Story Mode and Battle Arena in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/2754-sleheyron-story-mode-and-battle-arena/.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor-sleheyron-story-mode\" folder inside your STAR WARS™: Knights of the Old Republic installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™: Knights of the Old Republic and enable Sleheyron: Story Mode and Battle Arena from the in-game mods or add-ons menu. The download is roughly 3.2 GB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "tagline": "The Ebon Hawk has room for one more detour.",
+        "description": "A substantial new planet adventure with voiced characters, a recruitable companion and reasons to return to the ship.",
+        "longDescription": "Saving the galaxy is important. Apparently there is still time to get tangled up in Sleheyron. SAO1138's Mission to Sleheyron turns SithSpecter's earlier planet work into a story expansion with new areas, puzzles and a companion who can become part of the rest of your journey.\n\nThe author estimates around five hours and credits human voice actors rather than AI voices. The companion has further conversations, a romance route and involvement beyond the planet itself. That makes visiting earlier in the campaign more worthwhile than treating Sleheyron as a last-minute box to tick.\n\nThe trip becomes available after the Dantooine Jedi Council sequence and must happen before the Unknown World. The release includes compatibility choices for several major mods. Install the optional prerequisites you actually use first, then Sleheyron and their matching patches. Do not install every patch simply because the folder contains it.",
+        "whatItChanges": "A new planet story, voiced characters, additional areas and a recruitable companion with later campaign interactions.",
+        "compatibility": "The first KotOR. Use release-specific compatibility patches for K1CP, Brotherhood of Shadow and other listed mods.",
+        "faq": [
+          {
+            "q": "When should I visit?",
+            "a": "After the Dantooine Council sequence and before the Unknown World; earlier leaves more time with the new companion."
+          },
+          {
+            "q": "Is the base game included?",
+            "a": "No. The free expansion needs a separate KotOR installation."
+          }
+        ],
+        "title": "Mission to Sleheyron",
+        "developerName": "SAO1138, built on SithSpecter’s Sleheyron work",
+        "website": "https://deadlystream.com/files/file/2754-mission-to-sleheyron-a-new-story-expansion-mod-for-kotor/",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Back up your KotOR installation and saves. Read the current Mission to Sleheyron release instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install any supported prerequisites you choose to use, such as K1CP, RC-K1CP or Brotherhood of Shadow and its required patch, before Sleheyron. They are not all mandatory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Run the Sleheyron installer against the game directory, then apply only compatibility patches matching your installed mods.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Load a suitable save after the Dantooine Council sequence and before the Unknown World; visit earlier if you want the companion’s wider campaign interactions.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-yavin-iv-planet-mod",
+      "expected": {
+        "tagline": "Adds Yavin IV as a new planet with ten modules and its own storyline.",
+        "description": "The Yavin IV Planet Mod adds an entire new planet to Knights of the Old Republic. It contains ten new modules and a new storyline, and it is installed with a TSLPatcher installer. An optional MotOR Yavin launcher folder can be copied into the game directory.\n\nThe mod was made by MotOR Squad and Master Zionosis, with ĐeceptiKain credited as translator and EGJason for the TSLPatcher installer. The Deadly Stream release is marked compatible with the KOTOR 1 Restoration mod. Community guides disagree on how it sits with Brotherhood of Shadow, so check the order and compatibility notes before using both.",
+        "longDescription": "Yavin IV is a planet Knights of the Old Republic never let you visit. This mod builds it: ten new modules, a new storyline and the option of a dedicated launcher folder. The download is a package with a TSLPatcher installer, so you run the installer after PlayBound fetches it. The creators ask that it only be used or modified with their consent, which is why PlayBound links to the original Deadly Stream release instead of copying it. Install it before or instead of Brotherhood of Shadow, depending on which guide you follow.",
+        "whatItChanges": "Adds the planet Yavin IV with ten new modules and a new storyline, installed through a TSLPatcher installer.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Yavin IV Planet Mod free?",
+            "a": "Yes. Yavin IV Planet Mod is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™: Knights of the Old Republic has any paid content."
+          },
+          {
+            "q": "What do I need to run Yavin IV Planet Mod?",
+            "a": "STAR WARS™: Knights of the Old Republic, which is itself free. Yavin IV Planet Mod is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Yavin IV Planet Mod?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™: Knights of the Old Republic's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Yavin IV Planet Mod?",
+            "a": "Roughly 38 MB, on top of the base STAR WARS™: Knights of the Old Republic installation."
+          }
+        ],
+        "developerName": "MotOR Squad"
+      },
+      "set": {
+        "tagline": "The station was only the beginning.",
+        "description": "Visit Yavin IV itself for a fan-made adventure through new areas, puzzles and buried secrets.",
+        "longDescription": "KotOR lets you stop at Yavin's station. This mod gives you a reason to look past the docking bay. MotOR Squad's planet adventure takes you down to Yavin IV, spreading its story across ten modules with puzzles, riddles and secrets to work through.\n\nIt is the kind of addition for players who click every terminal and suspect every oddly placed object. Exploration and figuring out what the place wants from you are the attraction. We are deliberately leaving the puzzle answers off the sales pitch.\n\nThe English release credits MasterZionosis and translator ĐeceptiKain, with EGJason's TSLPatcher work helping installation. Compatibility still deserves attention: the release warns about Brotherhood of Shadow and recommends installing Yavin first if combining them. That recommendation is not a guarantee for an arbitrary modern mod stack. Back up first and follow the package's instructions.",
+        "whatItChanges": "A visit to Yavin IV with ten modules, an original story and puzzle-driven exploration.",
+        "compatibility": "The first KotOR. Check conflicts with Brotherhood of Shadow and other planet or module edits.",
+        "faq": [
+          {
+            "q": "Is it fully voiced?",
+            "a": "Do not assume so. The release notes list additional non-alien voiceovers as future work."
+          },
+          {
+            "q": "Is this the official Yavin station?",
+            "a": "No. It is a separate fan-made planet adventure."
+          }
+        ],
+        "developerName": "MotOR Squad; English release by MasterZionosis and ĐeceptiKain"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-ultimate-endar-spire",
+      "expected": {
+        "tagline": "Replacement textures for the Endar Spire from Thunder3's KotOR Ultimate series.",
+        "description": "KotOR Ultimate 2.0 is a series of texture packs by Thunder3 that replaces the look of Star Wars: Knights of the Old Republic. Endar Spire is the first pack: new textures for the opening area. Install by copying the Override folder from the archive into your KOTOR directory, as described on the file page.\n\nThe pack is part of a larger project that began in 2011 and was restarted from scratch in 2017. It runs on Windows and under Linux and works with the Steam version.",
+        "longDescription": "The first area of Knights of the Old Republic is also where its 2003 textures show their age the most. Thunder3's KotOR Ultimate series rebuilds the look of the game one module at a time, and Endar Spire is the first pack. It replaces textures for the opening area with new work made for this project. The archive contains an Override folder, which you copy into the game directory to install, and a ReShade setup is described on the original page. The series continues with the Taris Upper City pack.",
+        "whatItChanges": "Replaces the Endar Spire's textures with new high-quality ones; installed by copying the Override folder into the game directory.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is KotOR Ultimate: Endar Spire free?",
+            "a": "Yes. KotOR Ultimate: Endar Spire is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™: Knights of the Old Republic has any paid content."
+          },
+          {
+            "q": "What do I need to run KotOR Ultimate: Endar Spire?",
+            "a": "STAR WARS™: Knights of the Old Republic, which is itself free. KotOR Ultimate: Endar Spire is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install KotOR Ultimate: Endar Spire?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™: Knights of the Old Republic's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is KotOR Ultimate: Endar Spire?",
+            "a": "Roughly 166 MB, on top of the base STAR WARS™: Knights of the Old Republic installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "A sharper-looking ship to abandon in a hurry.",
+        "description": "Thunder3’s texture pack refreshes KotOR’s opening ship without rewriting your escape.",
+        "longDescription": "The Endar Spire is not somewhere you get to settle in, but it does make a first impression. Thunder3's first KotOR Ultimate 2.0 pack replaces thirty textures in the opening ship, giving its corridors and surfaces a new treatment while the familiar escape plays out.\n\nThis is a focused art replacement. It does not add rooms, change the opening's decisions or overhaul every planet. That makes it a straightforward option if you like the original game and want particular places freshened up rather than a different campaign.\n\nThere is one useful distinction when judging the screenshots: the author also supplies an optional ReShade 3/OpenGL setup. Post-processing is separate from the texture files, so copying textures alone will not reproduce every lighting or colour effect in those shots. Install the textures in Override, keep a backup of replacements, and decide separately whether you want the legacy shader setup.",
+        "whatItChanges": "Thirty replacement textures for the Endar Spire; optional post-processing is a separate component.",
+        "compatibility": "The first KotOR. Texture packs replacing the same files compete; legacy ReShade instructions are version-specific.",
+        "faq": [
+          {
+            "q": "Does this change the whole game?",
+            "a": "No. It targets the opening ship."
+          },
+          {
+            "q": "Is ReShade required?",
+            "a": "No. The textures and optional ReShade presentation are separate."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-ultimate-taris-upper-city",
+      "expected": {
+        "tagline": "New textures for Taris Upper City, the second KotOR Ultimate pack.",
+        "description": "This is the second texture pack in Thunder3's KotOR Ultimate series for Star Wars: Knights of the Old Republic. It covers the Upper City of Taris only, not the Lower City or the Underground. Install by copying the Override folder from the archive into your KOTOR installation folder; an optional ReShade setup is described on the file page.",
+        "longDescription": "After the Endar Spire, the Taris Upper City is the next area the KotOR Ultimate series reworks. Thunder3's pack replaces the textures for the Upper City only; the Lower City and the Underground are not included. The download is an Override folder to copy into your game directory, and it pairs with the Endar Spire pack from the same project.",
+        "whatItChanges": "Replaces textures in Taris Upper City (not the Lower City or Underground) via an Override folder.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is KotOR Ultimate: Taris Upper City free?",
+            "a": "Yes. KotOR Ultimate: Taris Upper City is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™: Knights of the Old Republic has any paid content."
+          },
+          {
+            "q": "What do I need to run KotOR Ultimate: Taris Upper City?",
+            "a": "STAR WARS™: Knights of the Old Republic, which is itself free. KotOR Ultimate: Taris Upper City is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install KotOR Ultimate: Taris Upper City?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™: Knights of the Old Republic's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is KotOR Ultimate: Taris Upper City?",
+            "a": "Roughly 172 MB, on top of the base STAR WARS™: Knights of the Old Republic installation."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Taris has cleaned up the expensive neighbourhood.",
+        "description": "A focused texture overhaul for the Upper City, with optional post-processing for a different visual finish.",
+        "longDescription": "Taris makes class divisions fairly hard to miss. This pack spends its time upstairs. Thunder3's second KotOR Ultimate 2.0 release refreshes the Upper City's surfaces and appearance while leaving its quests, inhabitants and general layout familiar.\n\nThe scope matters: Lower City, Undercity and the Sith base are not included. Pick it for a more detailed walk through this particular part of Taris, not as a complete planet remaster. It can sit alongside the separate Endar Spire pack, but that pack is not a prerequisite.\n\nAs with the earlier release, some promotional shots use an optional ReShade 3/OpenGL preset. The texture download and that post-processing setup do different jobs. Start with the Override textures, avoid competing replacements, and only add the shader setup if you want its colour and lighting treatment as well.",
+        "whatItChanges": "Replacement textures for Taris Upper City; no Lower City, Undercity or Sith base overhaul.",
+        "compatibility": "The first KotOR. Check overlapping Override textures; optional legacy ReShade setup has its own instructions.",
+        "faq": [
+          {
+            "q": "Does it cover all of Taris?",
+            "a": "No. It specifically excludes Lower City, Undercity and the Sith base."
+          },
+          {
+            "q": "Do I need the Endar Spire pack?",
+            "a": "No. The packs cover separate areas."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-modern-restoration-patch",
+      "expected": {
+        "tagline": "Makes Knights of the Old Republic fit modern screens and play with a controller.",
+        "description": "KMRP is a resolution-aware interface patch for Star Wars: Knights of the Old Republic (2003). Vanilla KOTOR draws its interface at a fixed pixel size, so on a modern display the text is tiny and list rows overlap once anything is enlarged. KMRP fixes that in the engine itself rather than swapping artwork.\n\nIt builds menus for 66 resolutions from 800x600 to 15360x8640 and fits any other size from 4:3 to 32:9 when the game runs at it, with the resolution chosen in the game and no reinstall. It also fixes the area map and minimap, plays movies at the game's own resolution without cropping them on wide screens, and corrects about 250 map notes that have sat in the wrong place since 2003. For stability it fixes the inventory crash on items with long descriptions and rare texture, grass and saving crashes. On a display above 60 Hz it can install High FPS Fix.\n\nControllers work in the game and in every menu: Xbox, PlayStation and Switch pads and the Steam Deck, with matching button pictures, an Xbox-style HUD, rumble and a Controller Layout screen. Controller support is a patch of its own and can be left out.\n\nKMRP changes how the game looks, fits and controls. It does not change the story, quests or balance. It does not write into the Override folder, leaves the game's main file alone, and Restore Original undoes everything file by file. It works with the Steam, GOG and disc 1.03 versions; install any other content mods first, then KMRP. Version 1.5 is also the first release for the Mac.\n\nKMRP is developed by RayesDiyab and released under the GPL-3.0. It credits Derslok for the map note fixes, Synchro for the K1 Modern Driver Compatibility patch, D3M0 for High FPS Fixes, MadDerp for the high-quality party portraits and JackInTheBox for the high-quality item icons, plus fixes from KOTOR Patch Manager.",
+        "longDescription": "Knights of the Old Republic was built for 640x480 screens, and it shows on a modern monitor: tiny text, overlapping list rows and menus authored for one size. KMRP rebuilds that interface to scale with your resolution, from 800x600 to 8K and from 4:3 to 32:9, and lets you switch resolution and refresh rate from inside the game. It also fixes the maps, makes movies play without cropping, patches a handful of crashes, and adds full controller support with matching on-screen prompts, rumble and an Xbox-style HUD. It does all of this without touching the game's main executable or the Override folder, so it sits alongside the Community Patch and KOTOR Restoration, and a single Restore Original button removes it. Windows and Mac installers are provided.",
+        "whatItChanges": "Scales the interface, maps and movies to any resolution from 4:3 to 32:9, fixes crashes, and adds full controller support; changes no story, quests or balance.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is KMRP: KOTOR Modern Restoration Patch free?",
+            "a": "Yes. KMRP: KOTOR Modern Restoration Patch is released under GPL-3.0 and costs nothing. Neither it nor STAR WARS™: Knights of the Old Republic has any paid content."
+          },
+          {
+            "q": "What do I need to run KMRP: KOTOR Modern Restoration Patch?",
+            "a": "STAR WARS™: Knights of the Old Republic, which is itself free. KMRP: KOTOR Modern Restoration Patch is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install KMRP: KOTOR Modern Restoration Patch?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™: Knights of the Old Republic's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is KMRP: KOTOR Modern Restoration Patch?",
+            "a": "Roughly 140 MB, on top of the base STAR WARS™: Knights of the Old Republic installation."
+          },
+          {
+            "q": "Is KMRP: KOTOR Modern Restoration Patch open source?",
+            "a": "Yes. The source is published at github.com/RayesDiyab/KMRP-KOTOR-Modern-Restoration-Patch under GPL-3.0."
+          }
+        ],
+        "developerName": "RayesDiyab"
+      },
+      "set": {
+        "tagline": "Keep the old adventure. Lose the microscopic menus.",
+        "description": "A modern-display and control overhaul that makes the first KotOR easier to read and navigate.",
+        "longDescription": "A galaxy this interesting should not require leaning six inches from the screen to read an inventory. KMRP tackles KotOR's old interface at engine level, resizing text and layouts for modern displays rather than simply stretching the original artwork.\n\nMenus, item lists, maps and dialogue framing get attention together. The Windows feature set also includes controller navigation with matching prompts, helping the game feel more at home on a sofa or handheld. Resolution changes happen in-game instead of sending you back through another widescreen patching session.\n\nThe point is to preserve the adventure while removing the friction around it. Story, quests and balance are unchanged; the optional map-note correction is a separate content choice. Windows, macOS and Linux through Proton have their own instructions and feature differences, so use the documentation for your platform rather than treating the Windows list as universal.",
+        "whatItChanges": "Resolution-aware text and layouts, interface and map fixes, and platform-dependent controller improvements.",
+        "compatibility": "The first KotOR; follow the project’s Windows, macOS or Linux/Proton instructions and compatibility notes.",
+        "faq": [
+          {
+            "q": "Does it change the story?",
+            "a": "No. It focuses on presentation and controls; map-note corrections are optional."
+          },
+          {
+            "q": "Are all platforms identical?",
+            "a": "No. The project documents platform differences. Check the instructions for your installation."
+          }
+        ],
+        "developerName": "RayesDiyab and credited contributors"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-cathalan-improvement-project",
+      "expected": {
+        "tagline": "A fan-revised version of the Cathalan planet mod with fixed quests and rewritten dialogue.",
+        "description": "The Cathalan Improvement Project is a fan-revised version of Jaevyn's Cathalan planet mod for Knights of the Old Republic II. Cathalan adds a new planet with new areas, items, music and storylines, a music tab entry, unique loading screens and screen hints. This revision, by OzilsEyes, rewrites dialogue, makes every quest completable, adds hints for puzzles and fixes many issues in the original.\n\nIt installs with HoloPatcher, offers a base option compatible with the base game, TSLRCM and M4-78EP, and a separate Coruscant: Jedi Temple option. You do not need the original Cathalan. The recommended load order is TSL, TSLRCM, M4-78EP, Coruscant, optionally Expanded Galaxy, then this mod last. Credit for the planet, characters, skins, story and scripts of the original goes to Jaevyn.",
+        "longDescription": "Cathalan is one of the best-loved planet mods for The Sith Lords: a new world made almost entirely by one person, Jaevyn, including its skins, characters, story, scripts and journal entries. The Cathalan Improvement Project, by OzilsEyes, is a revision that keeps that world and fixes what the original got wrong. Dialogue is rewritten, every quest can be completed, puzzles get hints and many bugs are gone. It installs through HoloPatcher with options for the base game, TSLRCM and M4-78EP, and an optional Coruscant: Jedi Temple add-on. Install it last in your load order.",
+        "whatItChanges": "Adds the planet Cathalan with rewritten dialogue, completable quests and puzzle hints; installs with HoloPatcher and loads last.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Cathalan Improvement Project free?",
+            "a": "Yes. Cathalan Improvement Project is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ has any paid content."
+          },
+          {
+            "q": "What do I need to run Cathalan Improvement Project?",
+            "a": "STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, which is itself free. Cathalan Improvement Project is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Cathalan Improvement Project?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Cathalan Improvement Project?",
+            "a": "Roughly 118 MB, on top of the base STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation."
+          }
+        ],
+        "developerName": "OzilsEyes"
+      },
+      "set": {
+        "tagline": "A new planet, with fewer conversations going in circles.",
+        "description": "OzilsEyes revisits Cathalan with quest repairs, clearer journals and a more dependable route through its story.",
+        "longDescription": "An unfamiliar planet should make you curious, not leave you wondering whether the quest broke. The Cathalan Improvement Project revisits Jaevyn's original expansion, with OzilsEyes repairing quests, rewriting troublesome conversations and giving the journal more useful directions.\n\nThe work reaches beyond dialogue: puzzle hints, terminals, doors, textures and voice playback receive attention, and the soundtrack uses base-game music in place of the original package's outside tracks. It is still Cathalan's adventure, but with a substantial maintenance pass behind it.\n\nYou do not need to install the old Cathalan first. This package includes it and supplies compatibility options for setups such as TSLRCM and M4-78. Travel can use the SM-K1 NPC through the Ebon Hawk security computer's Device Memory option to work around the game's planet-slot limit. A new game is recommended; read the instructions before trusting an existing save.",
+        "whatItChanges": "Repairs and presentation improvements across Cathalan’s quests, dialogue, journal, scenery and travel setup.",
+        "compatibility": "KotOR II; choose the matching HoloPatcher options for your installed restoration or planet mods.",
+        "faq": [
+          {
+            "q": "Do I need the original Cathalan?",
+            "a": "No. The improvement package includes the required original content."
+          },
+          {
+            "q": "Why is travel handled through the ship?",
+            "a": "The game has a limited number of planet slots. The supplied travel arrangement avoids relying on another ordinary galaxy-map slot."
+          }
+        ],
+        "developerName": "OzilsEyes, based on Jaevyn’s Cathalan"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-edge-of-darkness",
+      "expected": {
+        "tagline": "A total conversion following Nemesis, a dark Jedi in the True Sith Empire.",
+        "description": "Edge of Darkness is a total conversion for Knights of the Old Republic II: The Sith Lords. It follows Nemesis, a dark Jedi in the True Sith Empire, years after the rise of Darth Malak and a century before The Old Republic. A story by N-DReW25, directed by 90SK, with scripting knowledge from tk102, Stoffe and Darth333 and research by Thor110, plus licensed music and effects credited in the release.\n\nThe installation order is: install TSL and remove the Modules folder, install ReShade into the TSL directory, then install Edge of Darkness. It cannot be uninstalled afterwards, so keep a clean copy of the game, and you must start a new game. Turn off Frame Buffer Effects in the graphics menu. Deadly Stream lists it as not compatible with TSLRCM. Expect a download of about 3 GB and roughly five and a half hours of play.",
+        "longDescription": "Edge of Darkness replaces The Sith Lords with an entirely new campaign. You play Nemesis, a dark Jedi serving the True Sith Empire, in a story set a century before The Old Republic, with new planets, characters and music. The installer is a large Windows executable that applies the conversion to your Knights of the Old Republic II installation, so it should be run on a copy you are happy to modify: it cannot be uninstalled and saves from before will not work. The authors ask you to turn Frame Buffer Effects off in the game's graphics options. Expect about five and a half hours of play.",
+        "whatItChanges": "Replaces KOTOR II's campaign with a new total conversion following Nemesis in the True Sith Empire; cannot be uninstalled.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Edge of Darkness free?",
+            "a": "Yes. Edge of Darkness is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ has any paid content."
+          },
+          {
+            "q": "What do I need to run Edge of Darkness?",
+            "a": "STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, which is itself free. Edge of Darkness is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Edge of Darkness?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Edge of Darkness?",
+            "a": "Roughly 3.3 GB, on top of the base STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation."
+          }
+        ],
+        "developerName": "90SK"
+      },
+      "set": {
+        "tagline": "Take a different ship into the darker side of the Old Republic.",
+        "description": "A standalone fan campaign within KotOR II, following Nemesis into the True Sith Empire.",
+        "longDescription": "The Exile's itinerary is off the table. Edge of Darkness uses KotOR II for a separate adventure starring Nemesis, a dark Jedi caught up in the True Sith Empire. It is set after Malak's defeat and well before The Old Republic MMO, giving its creators room for a different cast and journey.\n\nThe project takes in locations including Thyferra, Raxus Prime and Dromund Kaas. 90SK directs the project, with story work credited to N-DReW25 and a wider team behind its origins and technical work. Approach it as a fan campaign in progress: its open ending is not a promise of a finished saga.\n\nUse a separate, clean KotOR II installation and start a new game. This replaces substantial game content and has no ordinary uninstall routine. The release also specifies VSync on and Frame Buffer Effects off. Follow those instructions before blaming an old engine for a new mod conflict.",
+        "whatItChanges": "A separate protagonist, story and set of worlds in a KotOR II total conversion.",
+        "compatibility": "Clean KotOR II installation and new game. Follow release settings, including VSync on and Frame Buffer Effects off.",
+        "faq": [
+          {
+            "q": "Can I continue my Exile save?",
+            "a": "No. Start the mod as its own new game."
+          },
+          {
+            "q": "Is the story complete?",
+            "a": "The project describes ongoing work and an open ending; do not expect a fully concluded saga."
+          }
+        ],
+        "developerName": "90SK, N-DReW25 and the Edge of Darkness team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-revenge-of-revan",
+      "expected": {
+        "tagline": "A new story that bridges The Sith Lords and The Old Republic, starting with Episode 1.",
+        "description": "Revenge of Revan is a stand-alone original story for Knights of the Old Republic II, set eight years after The Sith Lords. The Jedi Order is rebuilding as an event on Corellia sets a mystery in motion. It is designed as a bridge between KOTOR 2 and SWTOR and lets you continue with the choices you made in both earlier games, using either the canon setup or your own. Episode 1 runs about three hours.\n\nIt is by logan23 and released on Deadly Stream and ModDB. The mod is not compatible with TSLRCM, so start from a fresh KOTOR 2 install and use HoloPatcher from the downloaded package. It supports the Steam, Steam Legacy, PC disc 1.0b patch, GoG, GoG Legacy and Amazon versions. The download is large, close to 2 GB.",
+        "longDescription": "Revenge of Revan picks up the Knights of the Old Republic story where The Sith Lords left it, eight years later, and aims at the gap before The Old Republic. Episode 1 is about three hours long and is built so that your decisions from both previous games carry over, either through a canon setup that follows the Revan novel or your own. It replaces the base storyline, so it is not compatible with TSLRCM and should be installed on a clean copy of KOTOR 2 using the HoloPatcher installer in the download. The package is close to 2 GB.",
+        "whatItChanges": "Replaces the Sith Lords storyline with a new three-hour episode set eight years later; not compatible with TSLRCM.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is Revenge of Revan free?",
+            "a": "Yes. Revenge of Revan is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ has any paid content."
+          },
+          {
+            "q": "What do I need to run Revenge of Revan?",
+            "a": "STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, which is itself free. Revenge of Revan is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Revenge of Revan?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Revenge of Revan?",
+            "a": "Roughly 2.0 GB, on top of the base STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation."
+          }
+        ],
+        "developerName": "logan23"
+      },
+      "set": {
+        "tagline": "The galaxy has had eight years to find new trouble.",
+        "description": "The opening episode of a fan sequel lets a new Jedi enter a galaxy shaped by Revan and the Exile.",
+        "longDescription": "Eight years after The Sith Lords, the Jedi are rebuilding. An incident on Corellia suggests that keeping their heads down will not be an option. Revenge of Revan introduces a new adventure in that uneasy gap, with Logan23 and the team using KotOR II as the foundation.\n\nEpisode One is the available starting point, estimated by its creators at around three hours. Character creation includes alien options, optional species attributes and dialogue that can reflect class. You also choose the genders and alignments of Revan and the Exile during setup. That establishes this campaign's history; it is not an automatic import of your old saves.\n\nThis is a total conversion, not a few quests to stack on top of TSLRCM. Use a clean installation, remove conflicting Workshop subscriptions and follow the HoloPatcher instructions for your supported PC release. Expect a beginning to a larger fan story rather than the whole promised journey.",
+        "whatItChanges": "A new episodic campaign, character options and configurable history for Revan and the Exile.",
+        "compatibility": "Supported PC releases of KotOR II; clean installation, separate saves and release-specific HoloPatcher setup.",
+        "faq": [
+          {
+            "q": "Does it read my old saves?",
+            "a": "No. You select relevant Revan and Exile details in the mod’s setup."
+          },
+          {
+            "q": "Is the full campaign available?",
+            "a": "The verified release is Episode One, not a complete multi-episode story."
+          }
+        ],
+        "developerName": "Logan23 and the Revenge of Revan team"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-the-jedi-masters-part-1",
+      "expected": {
+        "tagline": "The first of two downloads for the fan-made KOTOR III total conversion.",
+        "description": "Knights of the Old Republic III: The Jedi Masters is a fan-made total conversion for The Sith Lords by Trex01. It tells a new story of up to fourteen hours with new characters, planets and modules, and it is presented as the unofficial successor to KOTOR II.\n\nThe mod comes in two zip files that you must download and combine, and this entry is the first part (about 430 MB); the second part is listed separately. The mod is not designed to work with other KOTOR II mods, including TSLRCM, so remove other mods before installing, and install into the folder that holds swkotor2.exe. A separate texture reinterpretation pack by Sith Holocron is available on Deadly Stream. Version 2.1 is offered here.",
+        "longDescription": "The Jedi Masters is the most ambitious fan sequel for Knights of the Old Republic II. It converts The Sith Lords into a new story with new characters, planets and modules, running up to fourteen hours. It ships as two zip files that must both be downloaded and extracted into the game folder, and this listing is part one. It is a total conversion, so it does not coexist with other large KOTOR II mods; remove them first. To uninstall, the author suggests reinstalling the game and deleting the leftover files. The official site and the second part complete the install.",
+        "whatItChanges": "Converts KOTOR II into a new fourteen-hour story; part 1 of 2, not compatible with other large KOTOR II mods.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is KOTOR III: The Jedi Masters (Part 1 of 2) free?",
+            "a": "Yes. KOTOR III: The Jedi Masters (Part 1 of 2) is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ has any paid content."
+          },
+          {
+            "q": "What do I need to run KOTOR III: The Jedi Masters (Part 1 of 2)?",
+            "a": "STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, which is itself free. KOTOR III: The Jedi Masters (Part 1 of 2) is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install KOTOR III: The Jedi Masters (Part 1 of 2)?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is KOTOR III: The Jedi Masters (Part 1 of 2)?",
+            "a": "Roughly 410 MB, on top of the base STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation."
+          }
+        ],
+        "developerName": "Trex01",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ first if you have not already — KOTOR III: The Jedi Masters (Part 1 of 2) is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, find KOTOR III: The Jedi Masters (Part 1 of 2) in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/1705-kotor-iii-the-jedi-masters/?r=47572.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor2-the-jedi-masters\" folder inside your STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ and enable KOTOR III: The Jedi Masters (Part 1 of 2) from the in-game mods or add-ons menu. The download is roughly 410 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Two downloads. One fan-made return to the Old Republic.",
+        "description": "Trex’s fan-made KotOR III campaign replaces The Sith Lords with a new adventure; both archive parts are required.",
+        "longDescription": "The Jedi Masters is a fan's answer to the sequel that never arrived. Trex uses The Sith Lords as the foundation for a different campaign, with new characters, places and story material rather than another side quest for the Exile.\n\nThere is an important practical distinction in our listing: Part 1 and Part 2 are two downloads for the same mod. They are not separate episodes, and neither archive is a complete installation by itself. The creator's download page explicitly requires both.\n\nSet aside a clean copy of KotOR II before getting started. Both archives belong in the directory containing swkotor2.exe, following the project's instructions. This is not designed to share an installation with other KotOR II mods. Keep ordinary campaign saves elsewhere, and expect restoring the original game to require more than unticking a box in a menu.",
+        "whatItChanges": "A total-conversion campaign distributed across two required archive downloads.",
+        "compatibility": "KotOR II, both archive parts and a clean installation. Not designed for other KotOR II mods.",
+        "faq": [
+          {
+            "q": "Is Part 2 another story?",
+            "a": "No. Both parts contain files for the same campaign and are required together."
+          },
+          {
+            "q": "Does it include KotOR II?",
+            "a": "No. You need a separate base-game installation."
+          }
+        ],
+        "developerName": "Trex",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Back up your saves and prepare a clean KotOR II installation without other mods.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download both archives from The Jedi Masters’ project download page. Neither part is complete alone.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the project instructions to extract both parts into the directory containing swkotor2.exe. Do not place them in a fictional in-game add-ons folder.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start a new campaign. To restore ordinary KotOR II, follow the project’s uninstall instructions and reinstall the base game as needed.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-the-jedi-masters-part-2",
+      "expected": {
+        "tagline": "The second of two downloads for the fan-made KOTOR III total conversion.",
+        "description": "This is the second archive of Knights of the Old Republic III: The Jedi Masters, the fan-made total conversion for The Sith Lords by Trex01. It is about 1.4 GB and must be combined with part one. Both archives are extracted into the folder that contains swkotor2.exe.\n\nThe Jedi Masters is a total conversion with a new story, characters, planets and modules, and it is not designed to work with other KOTOR II mods, so remove them before installing.",
+        "longDescription": "The second half of The Jedi Masters holds the bulk of the mod's content: a 1.4 GB archive of modules, voice work and assets that completes the campaign started in part one. Download both parts, extract them into the same folder as swkotor2.exe, and install on a copy of Knights of the Old Republic II without other large mods. Trex01's official site and wiki carry the full instructions, and uninstalling means reinstalling the game and deleting leftovers.",
+        "whatItChanges": "Adds the second archive of the Jedi Masters total conversion; requires part 1.",
+        "compatibility": null,
+        "faq": [
+          {
+            "q": "Is KOTOR III: The Jedi Masters (Part 2 of 2) free?",
+            "a": "Yes. KOTOR III: The Jedi Masters (Part 2 of 2) is released under Free fan mod (see the download page) and costs nothing. Neither it nor STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ has any paid content."
+          },
+          {
+            "q": "What do I need to run KOTOR III: The Jedi Masters (Part 2 of 2)?",
+            "a": "STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, which is itself free. KOTOR III: The Jedi Masters (Part 2 of 2) is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install KOTOR III: The Jedi Masters (Part 2 of 2)?",
+            "a": "The PlayBound Launcher installs it in one click from STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™'s mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is KOTOR III: The Jedi Masters (Part 2 of 2)?",
+            "a": "Roughly 1.4 GB, on top of the base STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation."
+          }
+        ],
+        "developerName": "Trex01",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ first if you have not already — KOTOR III: The Jedi Masters (Part 2 of 2) is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, find KOTOR III: The Jedi Masters (Part 2 of 2) in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/1705-kotor-iii-the-jedi-masters/?r=47573.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor2-the-jedi-masters\" folder inside your STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ and enable KOTOR III: The Jedi Masters (Part 2 of 2) from the in-game mods or add-ons menu. The download is roughly 1.4 GB.",
+            "command": null
+          }
+        ],
+        "canonicalModSlug": null
+      },
+      "set": {
+        "tagline": "Two downloads. One fan-made return to the Old Republic.",
+        "description": "Trex’s fan-made KotOR III campaign replaces The Sith Lords with a new adventure; both archive parts are required.",
+        "longDescription": "The Jedi Masters is a fan's answer to the sequel that never arrived. Trex uses The Sith Lords as the foundation for a different campaign, with new characters, places and story material rather than another side quest for the Exile.\n\nThere is an important practical distinction in our listing: Part 1 and Part 2 are two downloads for the same mod. They are not separate episodes, and neither archive is a complete installation by itself. The creator's download page explicitly requires both.\n\nSet aside a clean copy of KotOR II before getting started. Both archives belong in the directory containing swkotor2.exe, following the project's instructions. This is not designed to share an installation with other KotOR II mods. Keep ordinary campaign saves elsewhere, and expect restoring the original game to require more than unticking a box in a menu.",
+        "whatItChanges": "A total-conversion campaign distributed across two required archive downloads.",
+        "compatibility": "KotOR II, both archive parts and a clean installation. Not designed for other KotOR II mods.",
+        "faq": [
+          {
+            "q": "Is Part 2 another story?",
+            "a": "No. Both parts contain files for the same campaign and are required together."
+          },
+          {
+            "q": "Does it include KotOR II?",
+            "a": "No. You need a separate base-game installation."
+          }
+        ],
+        "developerName": "Trex",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Back up your saves and prepare a clean KotOR II installation without other mods.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download both archives from The Jedi Masters’ project download page. Neither part is complete alone.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the project instructions to extract both parts into the directory containing swkotor2.exe. Do not place them in a fictional in-game add-ons folder.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start a new campaign. To restore ordinary KotOR II, follow the project’s uninstall instructions and reinstall the base game as needed.",
+            "command": null
+          }
+        ],
+        "canonicalModSlug": "kotor2-the-jedi-masters-part-1"
+      }
+    }
+  ]
 }
