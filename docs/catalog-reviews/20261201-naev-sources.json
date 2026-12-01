@@ -1,0 +1,324 @@
+[
+  {
+    "slug": "naev-auxiliary-bay",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/ThrosturX/naev-auxiliary-bay",
+      "https://raw.githubusercontent.com/ThrosturX/naev-auxiliary-bay/HEAD/README.md",
+      "https://raw.githubusercontent.com/ThrosturX/naev-auxiliary-bay/HEAD/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "naev-big-largeness",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/AvianGeneticist/biglargeness",
+      "https://raw.githubusercontent.com/AvianGeneticist/biglargeness/HEAD/README.md",
+      "https://raw.githubusercontent.com/AvianGeneticist/biglargeness/HEAD/plugin.xml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "naev-carrier-buffs",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/AvianGeneticist/carrierbuffoutfits",
+      "https://raw.githubusercontent.com/AvianGeneticist/carrierbuffoutfits/HEAD/README.md",
+      "https://raw.githubusercontent.com/AvianGeneticist/carrierbuffoutfits/HEAD/plugin.xml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "naev-crewmates",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/ThrosturX/naev-crewmates",
+      "https://raw.githubusercontent.com/ThrosturX/naev-crewmates/HEAD/README.md",
+      "https://raw.githubusercontent.com/ThrosturX/naev-crewmates/HEAD/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "naev-easier-stringguess",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/a-random-lemurian/easier-stringguess",
+      "https://raw.githubusercontent.com/a-random-lemurian/easier-stringguess/HEAD/README.md",
+      "https://raw.githubusercontent.com/a-random-lemurian/easier-stringguess/HEAD/plugin.xml",
+      "https://github.com/a-random-lemurian/easier-stringguess/blob/main/scripts/minigames/stringguess/core.lua"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "naev-easy-mapping",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/oo13/easy_mapping_plugin_for_naev",
+      "https://raw.githubusercontent.com/oo13/easy_mapping_plugin_for_naev/HEAD/README.md",
+      "https://raw.githubusercontent.com/oo13/easy_mapping_plugin_for_naev/HEAD/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "naev-evo-genome",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/ThrosturX/naev-evo-genome",
+      "https://raw.githubusercontent.com/ThrosturX/naev-evo-genome/HEAD/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "naev-extra-bays",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://codeberg.org/hsza/naev-plugin-extra-bays",
+      "https://codeberg.org/hsza/naev-plugin-extra-bays/raw/branch/main/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "naev-fractal-carriers",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/AvianGeneticist/fractalcarrier",
+      "https://raw.githubusercontent.com/AvianGeneticist/fractalcarrier/HEAD/README.md",
+      "https://raw.githubusercontent.com/AvianGeneticist/fractalcarrier/HEAD/plugin.xml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "naev-legion-smol",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://codeberg.org/Ianator/LEGION_plugin",
+      "https://codeberg.org/Ianator/LEGION_plugin/raw/branch/main/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "title"
+    ]
+  },
+  {
+    "slug": "naev-multiplayer",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/ThrosturX/naev-multiplayer",
+      "https://raw.githubusercontent.com/ThrosturX/naev-multiplayer/HEAD/README.md",
+      "https://raw.githubusercontent.com/ThrosturX/naev-multiplayer/HEAD/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "naev-nomad",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/ThrosturX/naev-nomad",
+      "https://raw.githubusercontent.com/ThrosturX/naev-nomad/HEAD/README.md",
+      "https://raw.githubusercontent.com/ThrosturX/naev-nomad/HEAD/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "title"
+    ]
+  },
+  {
+    "slug": "naev-playground",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://codeberg.org/bobbens/plugin-playground",
+      "https://codeberg.org/bobbens/plugin-playground/raw/branch/main/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "title"
+    ]
+  },
+  {
+    "slug": "naev-simple-shaders",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://codeberg.org/naev/plugin-simple-shaders",
+      "https://codeberg.org/naev/plugin-simple-shaders/raw/branch/main/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "naev-variants",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/ThrosturX/naev-variants",
+      "https://raw.githubusercontent.com/ThrosturX/naev-variants/HEAD/README.md",
+      "https://raw.githubusercontent.com/ThrosturX/naev-variants/HEAD/plugin.toml",
+      "https://github.com/ThrosturX/naev-variants/blob/main/ships/soromid/soromid_vox_carrier.xml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "title"
+    ]
+  },
+  {
+    "slug": "naev-void-saints-nova",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://codeberg.org/RavelinW/void-saints-nova",
+      "https://codeberg.org/RavelinW/void-saints-nova/raw/branch/main/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "naev-yaev-classic",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://codeberg.org/bobbens/YAEV_classic",
+      "https://codeberg.org/bobbens/YAEV_classic/raw/branch/main/plugin.toml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "title"
+    ]
+  }
+]
