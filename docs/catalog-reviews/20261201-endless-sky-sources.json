@@ -1,0 +1,364 @@
+[
+  {
+    "slug": "endless-sky-all-content",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/endless-sky/all-content-plugin/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-arc-over",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/Saugia/arc-over/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-asteroid-expansion",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/chemtrailoperator/Asteroid-Expansion_EndlessSky/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-beccas",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/beccabunny/Beccas-Endless-Expansion/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-better-pirates",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/ZBok/BetterVanillaPirates/HEAD/readme.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-blended-ships",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/mOctave/blended-ships/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-ciu-kreo",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/RestingImmortal/Ciu-Kreo/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "endless-sky-endgame-alpha",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/chemtrailoperator/Endgame-Alpha_EndlessSky/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-galactic-war",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/1010todd/Galactic-War/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-high-dpi",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/endless-sky/endless-sky-high-dpi/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-kgs",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/kaiboyjiang/endless-sky-plugins/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-logbook-help",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/MidnightPlugins/Logbook-Help/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-lost-in-midnight",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/MidnightPlugins/Lost-in-Midnight/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-main-plot-plus",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/ziproot/endless-sky-main-plot-plus/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-midnight-expansion",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/MidnightPlugins/Midnight-Expansion/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "endless-sky-omnis",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/EndlessSkyCommunity/-Omnis/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "endless-sky-prism",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/Startingfresher/Prism-Plug-in/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-sheragi",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/Petersupes/sheragi-rebirth/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "endless-sky-spacecrate",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/adegans/SpaceCrate",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-taskship",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/mOctave/taskship/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "endless-sky-world-forge",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://raw.githubusercontent.com/EndlessSkyCommunity/world-forge/HEAD/README.md",
+      "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  }
+]
