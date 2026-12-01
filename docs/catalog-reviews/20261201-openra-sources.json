@@ -1,0 +1,299 @@
+[
+  {
+    "slug": "openra-cameo",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Zeruel87/Cameo-mod",
+      "https://raw.githubusercontent.com/Zeruel87/Cameo-mod/HEAD/README.md",
+      "https://github.com/cameo-mod/Cameo-mod",
+      "https://github.com/cameo-mod/cameo-ifv"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-combined-arms",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Inq8/CAmod",
+      "https://raw.githubusercontent.com/Inq8/CAmod/HEAD/README.md",
+      "https://github.com/Inq8/CAmod/releases",
+      "https://raw.githubusercontent.com/Inq8/CAmod/HEAD/mods/ca/fluent/factions.ftl",
+      "https://www.youtube.com/channel/UC4qmCi6TW3mbWk1PRbmYtDg"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-d2k-community",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/mustaphatrs-d2k-mod",
+      "https://www.moddb.com/mods/mustaphatrs-d2k-mod/downloads"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "title"
+    ]
+  },
+  {
+    "slug": "openra-fractured-realms",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Logue-Yne/Fractured-Realms",
+      "https://raw.githubusercontent.com/Logue-Yne/Fractured-Realms/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-generals-alpha",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/MustaphaTR/Generals-Alpha",
+      "https://raw.githubusercontent.com/MustaphaTR/Generals-Alpha/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openra-opene2140",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/OpenE2140/OpenE2140",
+      "https://raw.githubusercontent.com/OpenE2140/OpenE2140/HEAD/README.md",
+      "https://opene2140.net/",
+      "https://github.com/OpenE2140/OpenE2140/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-openhv",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.openhv.net/",
+      "https://github.com/OpenHV/OpenHV"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-openkrush",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/IceReaper/OpenKrush",
+      "https://raw.githubusercontent.com/IceReaper/OpenKrush/HEAD/README.md",
+      "https://github.com/IceReaper/OpenKrush/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-opensa",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Dzierzan/OpenSA",
+      "https://raw.githubusercontent.com/Dzierzan/OpenSA/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-ra2",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/OpenRA/ra2",
+      "https://raw.githubusercontent.com/OpenRA/ra2/HEAD/README.md",
+      "https://github.com/OpenRA/ra2/wiki"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-romanovs-vengeance",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/MustaphaTR/Romanovs-Vengeance",
+      "https://raw.githubusercontent.com/MustaphaTR/Romanovs-Vengeance/HEAD/README.md",
+      "https://github.com/MustaphaTR/Romanovs-Vengeance/releases"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-schwerpunkt",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Pinkthoth/openra-swp",
+      "https://raw.githubusercontent.com/Pinkthoth/openra-swp/HEAD/README.md",
+      "https://github.com/Pinkthoth/openra-swp/releases",
+      "https://github.com/Pinkthoth/openra-swp/blob/1.01/mods/swp/rules/world.yaml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "openra-shattered-paradise",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/ABrandau/Shattered-Paradise-SDK",
+      "https://raw.githubusercontent.com/ABrandau/Shattered-Paradise-SDK/HEAD/README.md",
+      "https://github.com/ABrandau/Shattered-Paradise"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-tiberian-aurora",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/tiberian-aurora",
+      "https://github.com/EoralMilk/TiberianAurora"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-tiberian-dawn-hd",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/OpenRA/TiberianDawnHD",
+      "https://raw.githubusercontent.com/OpenRA/TiberianDawnHD/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "openra-tiberian-origins",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://www.moddb.com/mods/command-conquer-tiberian-origins"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  }
+]
