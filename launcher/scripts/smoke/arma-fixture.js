@@ -1,0 +1,61 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+module.exports = function armaFixture(root) {
+  const game = 'arma-cold-war-assault-remastered';
+  const options = [
+    { key: 'official', label: 'Remastered — base game', editionSlug: 'official', modSlugs: [] },
+    { key: 'fdfmod', label: 'FDFMOD', editionSlug: 'fdfmod', modSlugs: [] },
+    { key: 'arma-cwr-mfcti', label: 'MFCTI', editionSlug: 'official', modSlugs: ['arma-cwr-mfcti'] },
+    { key: 'arma-cwr-amazing-animation', label: 'Amazing Animation', editionSlug: 'official', modSlugs: ['arma-cwr-amazing-animation'] },
+  ];
+  let party = {
+    id: 'arma-smoke-party', name: 'ARMA test party', gameSlug: game, gameTitle: 'ARMA Remastered',
+    leaderId: 'smoke-user', hostMode: 'dedicated', status: 'forming', visibility: 'private',
+    editionSlug: 'official', modSlugs: [], maxSize: 8, hosted: { enabled: true, status: 'none' },
+    members: [{ userId: 'smoke-user', username: 'Smoke User', ready: false }],
+    configSync: { gameSlug: game, editionSlug: 'official', modSlugs: [], members: [], allInSync: true, referenceSource: 'party' },
+  };
+  const record = value => fs.appendFileSync(path.join(root, 'arma-actions.jsonl'), JSON.stringify(value) + '\n');
+  return {
+    'get-parties': () => ({ myParties: [party], discoverable: [] }),
+    'get-party-sync': () => ({ friends: [], incoming: [], outgoing: [], myParties: [party], discoverable: [] }),
+    'get-party-content': () => ({ options }),
+    'get-party-version': () => ({}),
+    'get-party-chat': () => ({ messages: [] }),
+    'get-saved-worlds': () => ({ worlds: [] }),
+    'update-party': (_event, id, patch) => {
+      const option = options.find(item => item.key === patch.cwrContent);
+      if (id !== party.id || !option) throw new Error('Unexpected ARMA smoke mutation');
+      record({ action: 'content', key: option.key });
+      party = { ...party, editionSlug: option.editionSlug, modSlugs: option.modSlugs,
+        configSync: { ...party.configSync, editionSlug: option.editionSlug, modSlugs: option.modSlugs } };
+      return { party };
+    },
+    'install': () => { throw new Error('The owned ARMA base game must not be installed again'); },
+    'install-mod': (_event, slug) => { record({ action: 'install-mod', slug }); return { status: 'installed' }; },
+  };
+};
+
+module.exports.verifyInstallPaths = function verifyInstallPaths(root) {
+  const official = path.join(root, 'owned-remastered');
+  const fdf = path.join(root, 'fdf-edition');
+  const binary = process.platform === 'win32' ? 'PoseidonGame.exe' : 'PoseidonGame';
+  for (const dir of [official, fdf]) {
+    for (const name of ['BIN', 'DTA']) fs.mkdirSync(path.join(dir, name), { recursive: true });
+    fs.writeFileSync(path.join(dir, binary), 'fixture only');
+  }
+  const core = require('../../services/main/core');
+  core.saveState({ 'arma-cold-war-assault-remastered': {
+    dir: fdf, exe: path.join(fdf, binary), editionSlug: 'fdfmod',
+    editions: {
+      official: { dir: official, exe: path.join(official, binary), editionSlug: 'official' },
+      fdfmod: { dir: fdf, exe: path.join(fdf, binary), editionSlug: 'fdfmod' },
+    },
+  } });
+  const fixes = require('../../services/main/gameFixes');
+  fs.writeFileSync(path.join(root, 'arma-install-paths.json'), JSON.stringify({
+    target: fixes.resolveModTargetDir('arma-cold-war-assault-remastered', '.', null, 'arma-cwr-mfcti'),
+    ready: fixes.isBaseGameReady('arma-cold-war-assault-remastered'), official,
+  }));
+};

@@ -77,6 +77,7 @@ export async function PATCH(
           githubRepo: body.githubRepo || null,
           assetPattern: body.assetPattern || null,
           directUrl: body.directUrl || null,
+          ...(body.archiveSha256 !== undefined ? { archiveSha256: body.archiveSha256 || null } : {}),
           coverImage: body.coverImage || null,
           screenshots: body.screenshots ?? [],
           ownerUserId,

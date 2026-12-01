@@ -39,6 +39,8 @@ export const modPayloadSchema = z.object({
     .optional()
     .transform((v) => (!v ? null : v)),
   downloadKind: z.enum(DOWNLOAD_KINDS).default("github-zip"),
+  archiveSha256: z.union([z.string().trim().regex(/^[a-f0-9]{64}$/i, "Enter the 64-character SHA-256 checksum"), z.literal(""), z.null()])
+    .transform(v => v ? v.toLowerCase() : null).optional(),
   assetPattern: z
     .union([z.string().trim().max(200), z.literal(""), z.null()])
     .optional()

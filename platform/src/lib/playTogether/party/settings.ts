@@ -10,6 +10,7 @@ import { couchJoinUrl } from "@/lib/couch/joinUrl";
 import { listEditionsForGame } from "@/lib/editions";
 import { type PartyVisibility, type PartyPayload, type OpenRaModSlug, normalizePartyName, OPENRA_MODS } from "@/lib/playTogether/types";
 import { openRaEditionAllowsStockModPicker } from "@/lib/multiplayer/openRaMod";
+import { armaCwrServerSelection } from "@/lib/multiplayer/armaCwrSelection";
 import { trackPartyEvent } from "@/lib/playTogether/partyTelemetry";
 import { setPresenceParty } from "@/lib/presence/server";
 import { renamePartyDiscordVoice } from "@/lib/playTogether/discordPartyProvision";
@@ -349,6 +350,15 @@ export async function setPartyPublicServer(
   }
 
   const server = parsed;
+  if (slug === "arma-cold-war-assault-remastered") {
+    let selection;
+    try { selection = armaCwrServerSelection(server.mod); }
+    catch (error) { return { error: error instanceof Error ? error.message : "Unsupported ARMA server content", status: 400 }; }
+    doc.editionSlug = selection.editionSlug;
+    doc.modSlugs = selection.modSlugs;
+    doc.versionSelectedByHost = true;
+    for (const member of doc.members) member.ready = false;
+  }
   doc.hostMode = "public";
   doc.publicServer = {
     id: server.id || `${server.host}:${server.port}`,
@@ -375,6 +385,10 @@ export async function setPartyPublicServer(
     port: server.port,
   });
 
+  if (slug === "arma-cold-war-assault-remastered") {
+    const result = await partyReply(doc);
+    return { ...result, party: await attachConfigSync(result.party, leaderId, { doc: doc.toObject(), fresh: true }) };
+  }
   return partyReply(doc);
 }
 

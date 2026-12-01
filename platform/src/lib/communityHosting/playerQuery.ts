@@ -18,6 +18,7 @@ export function expectedRegistryMod(gameSlug: string, editionSlug?: string | nul
  * query, so they are never rotated automatically.
  */
 export const QUERY_BY_GAME: Record<string, string> = {
+  "arma-cold-war-assault-remastered": "agent-local",
   "aneurism-iv": "agent-local",
   unturned: "agent-local",
   "core-keeper": "agent-local",

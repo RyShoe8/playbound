@@ -25,6 +25,7 @@ export interface PartyServerSource {
   gameTitle?: string | null;
   editionSlug?: string | null;
   openRaMod?: string | null;
+  modSlugs?: string[];
   hostMode?: string | null;
   /** SavedWorld the dedicated server runs; keys its save folder. */
   savedWorldId?: unknown;
@@ -194,7 +195,7 @@ export function createPartyServerAdapter(
       roomId: party.hosted?.roomId || null,
       name: party.hosted?.name || "PlayBound.club Party",
       editionSlug: party.editionSlug || null,
-      mod: party.openRaMod || null,
+      mod: slug === "arma-cold-war-assault-remastered" ? (party.modSlugs || []).join(";") : party.openRaMod || null,
       settings: party.hosted?.settings || {},
       leaderUsername: party.hosted?.leaderUsername || null,
       saveKey: party.savedWorldId ? String(party.savedWorldId) : null,

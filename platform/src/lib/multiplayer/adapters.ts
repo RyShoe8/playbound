@@ -327,6 +327,14 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     client: { inGameJoinPrompt: true, inGameSteps: ["Multiplayer → Direct connect; enter the PlayBound server address and port"] },
     virtualLan: { inGameSteps: ["Host: open the world to LAN", "Friends: join the world from the LAN list or use the host's PlayBound network address"] },
   },
+  "arma-cold-war-assault-remastered": {
+    gameSlug: "arma-cold-war-assault-remastered", title: "ARMA: Cold War Assault Remastered", tier: "tier1_improved",
+    adapterType: "virtual-lan", protocol: "udp",
+    host: { launch: true, port: 1985, protocol: "udp", binaryHint: "PoseidonServer", argsTemplate: ["--private", "--port", "{port}"] },
+    client: { launchArguments: ["--connect", "{host}", "--connect-port", "{port}"], inGameSteps: ["Use the same Remastered version, edition and selected mods as the host. Pick a mission slot and ready up in the lobby."] },
+    virtualLan: { requiresBroadcast: false, hostPort: 1985, inGameSteps: ["PlayBound starts the selected dedicated server on the host's PC. Choose a mission and role in the lobby.", "Friends: join using the host's PlayBound network address on port 1985."] },
+    notes: "Remastered uses PoseidonGame and PapaBear networking. Classic ColdWarAssault clients cannot join it. AI slots and difficulty depend on the mission.",
+  },
   "counter-strike-source": {
     gameSlug: "counter-strike-source", title: "Counter-Strike: Source", tier: "tier1_improved",
     adapterType: "virtual-lan", protocol: "udp",

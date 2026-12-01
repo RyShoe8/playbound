@@ -11,7 +11,7 @@ beforeEach(() => {
   mocks.tier.mockResolvedValue({ resourceClass: { slotsPerUnit: 4, cpuPerUnit: 0.5, memoryMbPerUnit: 1024, storageGbPerUnit: 5 } });
 });
 it("rounds slot blocks using the inventory envelope for every scoped engine", async () => {
-  for (const game of ["teeworlds", "bzflag", "hedgewars", "openttd", "luanti"]) {
+  for (const game of ["teeworlds", "bzflag", "hedgewars", "openttd", "luanti", "arma-cold-war-assault-remastered"]) {
     expect(await customerRuntimeAllocation(server, game)).toEqual({ cpuMillis: 1500, memoryMiB: 3072 });
   }
 });

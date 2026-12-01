@@ -37,6 +37,8 @@ ENGINES = {
 }
 
 def sealed_engine_for(game):
+    if game == 'arma-cold-war-assault-remastered':
+        return None, '/game-data/PoseidonServer'
     if game == 're-volt-rvgl':
         return None, '/server/runtime/rvgl.64'
     if game == 'core-keeper':

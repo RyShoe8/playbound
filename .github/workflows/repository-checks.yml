@@ -75,6 +75,10 @@ jobs:
       - run: python3 tools/customer_resources_test.py
       - run: python3 tools/customer_identities_test.py
       - run: sudo python3 tools/customer_runtime_test.py
+      - run: sudo python3 tools/customer_arma_cwr_test.py
+      - run: sudo python3 tools/customer_fresh_cwr_test.py
+      - run: python3 tools/customer_bind_policy_test.py
+      - run: sudo python3 tools/customer_xonotic_assets_test.py
       - run: sudo python3 tools/customer_native_engine_test.py
       - run: sudo python3 tools/customer_data_migration_test.py
       - run: sudo python3 nativePackageBoundary.test.py

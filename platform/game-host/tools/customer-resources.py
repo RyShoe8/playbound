@@ -14,6 +14,7 @@ import sys
 import time
 
 PROFILES = {
+    'arma-cold-war-assault-remastered': (1, 1024 ** 3, 128),
     'teeworlds': (1, 1024 ** 3, 128),
     'bzflag': (1, 1024 ** 3, 128),
     'hedgewars': (1, 1024 ** 3, 128),

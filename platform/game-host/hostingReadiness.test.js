@@ -3,6 +3,17 @@ import assert from "node:assert/strict";
 import { INSTALLATION_TARGETS } from "./installationTargets.js";
 import { hostingReadiness } from "./hostingReadiness.js";
 
+test("ARMA rollout keeps owned assets, resource limits and content restrictions explicit", () => {
+  const value = hostingReadiness("arma-cold-war-assault-remastered");
+  assert.equal(value.isolation, "operator_rollout");
+  assert.equal(value.identityProfile, "arma-cold-war-assault-remastered-unix-v1");
+  assert.equal(value.executableContentEnabled, false);
+  assert.match(value.reason, /licensed 3\.05/);
+  assert.match(value.reason, /1 GiB RAM.*4 GiB address-space/);
+  assert.match(value.reason, /explicit tier selection/);
+  assert.match(value.contentReason, /checksum-pinned/);
+});
+
 test("every installation reports tenant/content readiness separately from update support",()=>{
   for (const key of Object.keys(INSTALLATION_TARGETS)) {
     const value=hostingReadiness(key);

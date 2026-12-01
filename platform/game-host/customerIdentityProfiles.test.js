@@ -12,8 +12,9 @@ test("implemented identities have installation, resource, readiness and root por
   const migration = source("./tools/customer-data-migration.py");
   const resources = source("./tools/customer-resources.py");
   for (const game of CUSTOMER_IDENTITY_GAMES) {
-    assert.ok(installationKey(game), game);
-    assert.equal(hostingReadiness(installationKey(game)).identityProfile, `${game}-unix-v1`);
+    const key = installationKey(game) || (game === "arma-cold-war-assault-remastered" ? game : null);
+    assert.ok(key, game);
+    assert.equal(hostingReadiness(key).identityProfile, `${game}-unix-v1`);
     assert.ok(customerResourceLimits(game).memoryMiB >= 256);
     const match = runtime.match(new RegExp(String.raw`'${game}': \('([^']+)',\s*(\d+),\s*(\d+)\)`));
     assert.ok(match, `Missing root runtime contract: ${game}`);

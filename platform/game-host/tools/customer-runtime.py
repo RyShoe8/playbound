@@ -22,6 +22,7 @@ ENV = {'PATH': '/usr/bin:/usr/games', 'LANG': 'C.UTF-8'}
 PROFILE = 'teeworlds-unix-v1'
 GAME = 'teeworlds'
 NATIVE_GAMES = {
+    'arma-cold-war-assault-remastered': ('arma-cwr-servers',1985,2005),
     'teeworlds': ('customer-sandboxes', 8303, 8323),
     'bzflag': ('bzflag-servers', 5155, 5174),
     'hedgewars': ('hedgewars-servers', 46631, 46650),
@@ -149,6 +150,9 @@ def config_bytes(text, port):
     if GAME != 'teeworlds':
         if not isinstance(text,str) or len(text.encode()) > 16384: raise ValueError('Invalid native configuration')
         values = json.loads(text)
+        if GAME == 'arma-cold-war-assault-remastered':
+            value = trusted_module('pb_cwr', 'playbound-customer-arma-cwr').settings(text, port)
+            return json.dumps({'configuration':value,'port':port}).encode()
         if GAME == 're-volt-rvgl':
             if values != {}: raise ValueError('RVGL settings are not verified')
             return json.dumps({'configuration':{},'port':port}).encode()
@@ -420,6 +424,8 @@ def barotrauma_binds(asset_directory,data):
 
 
 def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccomp_fd=None, dns_fd=None, assets=(), asset_directory=None, identity_fd=None, python_directory=None, dependency_directory=None, identity_files=()):
+    if GAME == 'arma-cold-war-assault-remastered' and asset_directory is None:
+        raise ValueError('Pinned ARMA engine and content required')
     if GAME == 're-volt-rvgl' and (asset_directory is None or seccomp_fd is not None):
         raise ValueError('Pinned RVGL assets and private display handoff required')
     if GAME == 'core-keeper':
@@ -428,13 +434,14 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
                 or {name for _, name in identity_files} != {'GameID.txt', 'GameInfo.txt'}
                 or any(type(descriptor) is not int or descriptor < 3 for descriptor, _ in identity_files)):
             raise ValueError('Pinned Core Keeper assets and identity mounts required')
-    target = {'teeworlds':'/usr/games/teeworlds-server','bzflag':'/usr/games/bzfs','hedgewars':'/usr/lib/hedgewars/bin/hedgewars-server','openttd':'/usr/games/openttd','luanti':'/usr/games/minetestserver','openarena':'/usr/lib/ioquake3/ioq3ded','battle-for-wesnoth':'/usr/games/wesnothd-1.18','supertuxkart':'/usr/games/supertuxkart','0-ad':'/usr/games/pyrogenesis','ysoccer':'/usr/lib/jvm/java-21-openjdk-amd64/bin/java','flightgear':'/engine-native','mindustry':'/usr/lib/jvm/java-21-openjdk-amd64/bin/java','hurry-curry':'/engine-native','assaultcube':'/engine-native','xonotic':'/engine-native','wolfenstein-enemy-territory':'/engine-native','medal-of-honor-allied-assault':'/engine-native','freedoom':'/game-data/zandronum-server','freeciv':'/engine-native','warzone-2100':'/engine-native','hypersomnia':'/engine-native','terraria':'/game-data/TerrariaServer.bin.x86_64','factorio':'/usr/bin/python3','unvanquished':'/game-data/daemonded','openra':'/game-data/OpenRA.Server','openhv':'/game-data/OpenHV.Server','earth-2140-trilogy':'/game-data/OpenE2140','rimworld-together':'/usr/bin/python3','space-station-14':'/usr/bin/python3','triplea':'/game-data/jre/temurin-25/bin/java','necesse':'/game-data/jre/bin/java','veloren':'/usr/bin/python3','barotrauma':'/usr/bin/python3','morrowind':'/usr/bin/python3','bombsquad':'/usr/bin/python3','counter-strike-source':'/usr/bin/python3','open-fortress':'/usr/bin/python3','goldeneye-source':'/usr/bin/python3','deus-ex-goty-edition':'/usr/bin/python3','battlefield-1942-anthology':'/usr/bin/python3','unturned':'/usr/bin/python3','trackmania':'/usr/bin/python3','team-fortress-2':'/usr/bin/python3','counter-strike-2':'/usr/bin/python3','dont-starve-together':'/usr/bin/python3','core-keeper':'/usr/bin/python3','re-volt-rvgl':'/usr/bin/python3'}[GAME]
+    target = {'teeworlds':'/usr/games/teeworlds-server','bzflag':'/usr/games/bzfs','hedgewars':'/usr/lib/hedgewars/bin/hedgewars-server','openttd':'/usr/games/openttd','luanti':'/usr/games/minetestserver','openarena':'/usr/lib/ioquake3/ioq3ded','battle-for-wesnoth':'/usr/games/wesnothd-1.18','supertuxkart':'/usr/games/supertuxkart','0-ad':'/usr/games/pyrogenesis','ysoccer':'/usr/lib/jvm/java-21-openjdk-amd64/bin/java','flightgear':'/engine-native','mindustry':'/usr/lib/jvm/java-21-openjdk-amd64/bin/java','hurry-curry':'/engine-native','assaultcube':'/engine-native','xonotic':'/engine-native','wolfenstein-enemy-territory':'/engine-native','medal-of-honor-allied-assault':'/engine-native','freedoom':'/game-data/zandronum-server','freeciv':'/engine-native','warzone-2100':'/engine-native','hypersomnia':'/engine-native','terraria':'/game-data/TerrariaServer.bin.x86_64','factorio':'/usr/bin/python3','unvanquished':'/game-data/daemonded','openra':'/game-data/OpenRA.Server','openhv':'/game-data/OpenHV.Server','earth-2140-trilogy':'/game-data/OpenE2140','rimworld-together':'/usr/bin/python3','space-station-14':'/usr/bin/python3','triplea':'/game-data/jre/temurin-25/bin/java','necesse':'/game-data/jre/bin/java','veloren':'/usr/bin/python3','barotrauma':'/usr/bin/python3','morrowind':'/usr/bin/python3','bombsquad':'/usr/bin/python3','counter-strike-source':'/usr/bin/python3','open-fortress':'/usr/bin/python3','goldeneye-source':'/usr/bin/python3','deus-ex-goty-edition':'/usr/bin/python3','battlefield-1942-anthology':'/usr/bin/python3','unturned':'/usr/bin/python3','trackmania':'/usr/bin/python3','team-fortress-2':'/usr/bin/python3','counter-strike-2':'/usr/bin/python3','dont-starve-together':'/usr/bin/python3','core-keeper':'/usr/bin/python3','re-volt-rvgl':'/usr/bin/python3','arma-cold-war-assault-remastered':'/usr/bin/python3'}[GAME]
     settings = native_settings or {}
-    game_args = ['-f','server.cfg','sv_port '+str(port)] if GAME == 'teeworlds' else ['-p',str(port)] if GAME == 'hedgewars' else [] if GAME in ('openttd','luanti','openarena','battle-for-wesnoth','supertuxkart','0-ad','ysoccer','flightgear','mindustry','hurry-curry','assaultcube','xonotic','wolfenstein-enemy-territory','medal-of-honor-allied-assault','freedoom','freeciv','warzone-2100','hypersomnia','terraria','factorio','unvanquished','openra','openhv','earth-2140-trilogy','rimworld-together','space-station-14','triplea','necesse','veloren','barotrauma','dont-starve-together','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','bombsquad','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','battlefield-1942-anthology','core-keeper','re-volt-rvgl') else ['-p',str(port),'-offa','-q','-j','+r','+s',str(settings['scoreLimit']),'-mp',str(settings['maxPlayers'])]
+    game_args = ['-f','server.cfg','sv_port '+str(port)] if GAME == 'teeworlds' else ['-p',str(port)] if GAME == 'hedgewars' else [] if GAME in ('openttd','luanti','openarena','battle-for-wesnoth','supertuxkart','0-ad','ysoccer','flightgear','mindustry','hurry-curry','assaultcube','xonotic','wolfenstein-enemy-territory','medal-of-honor-allied-assault','freedoom','freeciv','warzone-2100','hypersomnia','terraria','factorio','unvanquished','openra','openhv','earth-2140-trilogy','rimworld-together','space-station-14','triplea','necesse','veloren','barotrauma','dont-starve-together','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','bombsquad','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','battlefield-1942-anthology','core-keeper','re-volt-rvgl','arma-cold-war-assault-remastered') else ['-p',str(port),'-offa','-q','-j','+r','+s',str(settings['scoreLimit']),'-mp',str(settings['maxPlayers'])]
     if GAME == 'openarena': game_args = ['+set','com_basegame','baseoa','+set','fs_basepath','/usr/lib/openarena-server','+set','fs_homepath','/server','+set','com_legacyprotocol','71','+set','com_protocol','71','+set','dedicated','1','+set','net_port',str(port),'+exec','playbound.cfg','+map','oa_dm1']
     if GAME == 'flightgear': game_args = ['-p',str(port),'-a',str(port+1),'-b','0','-d']
     if GAME in ('openra','openhv','earth-2140-trilogy'):target,game_args=trusted_module('pb_openra','playbound-customer-openra').arguments(settings,port)
     if GAME=='unvanquished':game_args=['-nocrashhandler','-homepath','/server','-pakpath','/game-data/pkg','-set','net_port',str(port),'-set','sv_hostname',settings['name'],'-set','sv_maxclients',str(settings['maxPlayers']),'-set','g_bot_defaultFill',str(settings['botFill']),'+map',settings['map']]
+    if GAME=='arma-cold-war-assault-remastered':game_args=['-I','/cwr-bootstrap.py']
     if GAME=='re-volt-rvgl':game_args=['-I','/rvgl-bootstrap.py']
     if GAME=='core-keeper':game_args=['-I','/corekeeper-bootstrap.py']
     if GAME=='dont-starve-together':game_args=['-I','/dst-bootstrap.py']
@@ -471,13 +478,16 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
     if GAME == 'battle-for-wesnoth': game_args = ['-c','/server/server.cfg','-p',str(port)]
     if GAME == 'openttd': game_args = ['-D','0.0.0.0:'+str(port),'-c','/server/server.cfg']
     if GAME == 'luanti': game_args = ['--port',str(port),'--world','/server/world','--gameid','minetest','--config','/server/server.cfg','--logfile','/server/minetest.log']
-    return ['/usr/bin/prlimit', '--as=' + str(max(16 * 1024 ** 3 if GAME == 'core-keeper' else 128 * 1024 ** 3 if GAME == 'unvanquished' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
+    # ARMA's mapped content and network-thread stacks exceed 2 GiB of virtual
+    # space with FDF. This does not raise the independently enforced RAM cap.
+    return ['/usr/bin/prlimit', '--as=' + str(max(16 * 1024 ** 3 if GAME == 'core-keeper' else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
             *(['--seccomp', str(seccomp_fd)] if seccomp_fd is not None else []),
             '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
             '--ro-bind', '/usr', '/usr', '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64', '--symlink', 'usr/bin', '/bin',
             *(['--perms', '0555', '--ro-bind-data', str(engine_fd), '/engine.jar' if GAME in ('ysoccer','mindustry') else '/python/bin/python3.14' if GAME=='bombsquad' else target] if engine_fd is not None else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/game-data/data' if GAME=='xonotic' else '/game-data'] if asset_directory is not None else []),
             *[part for descriptor,target in assets for part in ['--perms','0444','--ro-bind-data',str(descriptor),target]],
+            *(['--ro-bind','/usr/local/libexec/playbound-customer-arma-cwr','/cwr-bootstrap.py'] if GAME=='arma-cold-war-assault-remastered' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-factorio-bootstrap','/bootstrap.py'] if GAME=='factorio' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rimworld-bootstrap','/rimworld-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-rimworld','/rimworld-contract.py'] if GAME=='rimworld-together' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-ss14','/ss14-bootstrap.py'] if GAME=='space-station-14' else []),
@@ -625,6 +635,7 @@ def stop_runtime(server_id, pid, identity):
         'terraria-unix-v1': (signal.SIGINT, 8),
         'factorio-unix-v1': (signal.SIGINT, 8),
         'veloren-unix-v1': (signal.SIGTERM, 8),
+        'arma-cold-war-assault-remastered-unix-v1': (signal.SIGTERM, 8),
         # Display supervisors allow 10s for the engine, 2s to reap a killed
         # engine, then up to 5s for Xvfb. Do not cut that cleanup short at 8s.
         # This does not enroll either game in the independent runtime allowlist.
@@ -806,6 +817,10 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
     config = config_bytes(text, port)
     resources.verify_caller(pid, pwd.getpwnam('playbound').pw_uid)
     scope = verify_scope(resources, server_id, pid, identity, cpu, memory)
+    if GAME == 'arma-cold-war-assault-remastered':
+        fresh = trusted_module('pb_fresh_cwr', 'playbound-customer-fresh-cwr')
+        if fresh.fresh_candidate(server_id):
+            fresh.initialize(server_id, sys.modules[__name__], identities)
     if GAME == 're-volt-rvgl':
         fresh = trusted_module('pb_fresh_rvgl', 'playbound-customer-fresh-rvgl')
         if fresh.fresh_candidate(server_id):
@@ -917,22 +932,22 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             migration = trusted_module('pb_migration', 'playbound-customer-data-migration')
             migration.quiescent(account['uid'])
             host_guard = trusted_module('pb_host_guard', 'playbound-customer-host-network')
-            host_guard.install(account['uid'], self_udp=port if GAME == 'morrowind' else None)
+            host_guard.install(account['uid'], self_udp=port if GAME in ('morrowind','arma-cold-war-assault-remastered') else None)
             guard_installed = True
             binder = trusted_module('pb_bind', 'playbound-customer-bind-policy')
-            bind_programs = binder.apply_current(port,stk_discovery=True) if GAME == 'supertuxkart' else binder.apply_current(port,flightgear_status=True) if GAME == 'flightgear' else binder.apply_current(port,assaultcube_query=True) if GAME == 'assaultcube' else binder.apply_current(port,auxiliary_profile=GAME) if GAME in ('veloren','barotrauma','dont-starve-together','team-fortress-2','trackmania','unturned','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','core-keeper') else binder.apply_current(port)
+            bind_programs = binder.apply_current(port,stk_discovery=True) if GAME == 'supertuxkart' else binder.apply_current(port,flightgear_status=True) if GAME == 'flightgear' else binder.apply_current(port,assaultcube_query=True) if GAME == 'assaultcube' else binder.apply_current(port,auxiliary_profile=GAME) if GAME in ('veloren','barotrauma','dont-starve-together','team-fortress-2','trackmania','unturned','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','core-keeper','arma-cold-war-assault-remastered') else binder.apply_current(port)
             dns_fd = os.memfd_create('pb-public-dns',os.MFD_CLOEXEC|os.MFD_ALLOW_SEALING)
             os.write(dns_fd,b'nameserver 1.1.1.1\nnameserver 1.0.0.1\noptions timeout:2 attempts:2\n')
             os.lseek(dns_fd,0,os.SEEK_SET)
             fcntl.fcntl(dns_fd,fcntl.F_ADD_SEALS,fcntl.F_SEAL_WRITE|fcntl.F_SEAL_GROW|fcntl.F_SEAL_SHRINK|fcntl.F_SEAL_SEAL)
-            for binary in ['/usr/bin/prlimit', '/usr/bin/bwrap', {'teeworlds':'/usr/games/teeworlds-server','bzflag':'/usr/games/bzfs','hedgewars':'/usr/lib/hedgewars/bin/hedgewars-server','openttd':'/usr/games/openttd','luanti':'/usr/games/minetestserver','openarena':'/usr/lib/ioquake3/ioq3ded','battle-for-wesnoth':'/usr/games/wesnothd-1.18','supertuxkart':'/usr/games/supertuxkart','0-ad':'/usr/games/pyrogenesis','ysoccer':'/usr/lib/jvm/java-21-openjdk-amd64/bin/java','flightgear':'/usr/local/libexec/playbound-isolated-flightgear/fgms','mindustry':'/usr/lib/jvm/java-21-openjdk-amd64/bin/java','hurry-curry':'/usr/local/libexec/playbound-isolated-hurry/hurrycurry-server','assaultcube':'/usr/local/libexec/playbound-isolated-assaultcube/linux_64_server','xonotic':'/usr/local/libexec/playbound-isolated-xonotic/xonotic-linux64-dedicated','wolfenstein-enemy-territory':'/usr/local/libexec/playbound-isolated-etlegacy/etlded.x86_64','medal-of-honor-allied-assault':'/usr/local/libexec/playbound-isolated-openmohaa/omohaaded','freedoom':'/usr/local/libexec/playbound-isolated-freedoom/zandronum-server','freeciv':'/usr/local/libexec/playbound-isolated-freeciv/freeciv-server','warzone-2100':'/usr/local/libexec/playbound-isolated-warzone/warzone2100','hypersomnia':'/usr/local/libexec/playbound-isolated-hypersomnia/Hypersomnia-Headless.AppImage','terraria':'/usr/local/libexec/playbound-isolated-terraria-data-1458/TerrariaServer.bin.x86_64','factorio':'/usr/bin/python3','unvanquished':'/usr/local/libexec/playbound-isolated-unvanquished-data-0562/daemonded','openra':'/usr/bin/bwrap','openhv':'/usr/bin/bwrap','earth-2140-trilogy':'/usr/bin/bwrap','rimworld-together':'/usr/bin/python3','space-station-14':'/usr/bin/python3','triplea':'/usr/bin/bwrap','necesse':'/usr/bin/bwrap','veloren':'/usr/bin/python3','barotrauma':'/usr/bin/python3','morrowind':'/usr/bin/python3','bombsquad':'/usr/bin/python3','counter-strike-source':'/usr/bin/python3','open-fortress':'/usr/bin/python3','goldeneye-source':'/usr/bin/python3','deus-ex-goty-edition':'/usr/bin/python3','battlefield-1942-anthology':'/usr/bin/python3','unturned':'/usr/bin/python3','trackmania':'/usr/bin/python3','team-fortress-2':'/usr/bin/python3','counter-strike-2':'/usr/bin/python3','dont-starve-together':'/usr/bin/python3','core-keeper':'/usr/bin/python3','re-volt-rvgl':'/usr/bin/python3'}[GAME]]:
+            for binary in ['/usr/bin/prlimit', '/usr/bin/bwrap', {'teeworlds':'/usr/games/teeworlds-server','bzflag':'/usr/games/bzfs','hedgewars':'/usr/lib/hedgewars/bin/hedgewars-server','openttd':'/usr/games/openttd','luanti':'/usr/games/minetestserver','openarena':'/usr/lib/ioquake3/ioq3ded','battle-for-wesnoth':'/usr/games/wesnothd-1.18','supertuxkart':'/usr/games/supertuxkart','0-ad':'/usr/games/pyrogenesis','ysoccer':'/usr/lib/jvm/java-21-openjdk-amd64/bin/java','flightgear':'/usr/local/libexec/playbound-isolated-flightgear/fgms','mindustry':'/usr/lib/jvm/java-21-openjdk-amd64/bin/java','hurry-curry':'/usr/local/libexec/playbound-isolated-hurry/hurrycurry-server','assaultcube':'/usr/local/libexec/playbound-isolated-assaultcube/linux_64_server','xonotic':'/usr/local/libexec/playbound-isolated-xonotic/xonotic-linux64-dedicated','wolfenstein-enemy-territory':'/usr/local/libexec/playbound-isolated-etlegacy/etlded.x86_64','medal-of-honor-allied-assault':'/usr/local/libexec/playbound-isolated-openmohaa/omohaaded','freedoom':'/usr/local/libexec/playbound-isolated-freedoom/zandronum-server','freeciv':'/usr/local/libexec/playbound-isolated-freeciv/freeciv-server','warzone-2100':'/usr/local/libexec/playbound-isolated-warzone/warzone2100','hypersomnia':'/usr/local/libexec/playbound-isolated-hypersomnia/Hypersomnia-Headless.AppImage','terraria':'/usr/local/libexec/playbound-isolated-terraria-data-1458/TerrariaServer.bin.x86_64','factorio':'/usr/bin/python3','unvanquished':'/usr/local/libexec/playbound-isolated-unvanquished-data-0562/daemonded','openra':'/usr/bin/bwrap','openhv':'/usr/bin/bwrap','earth-2140-trilogy':'/usr/bin/bwrap','rimworld-together':'/usr/bin/python3','space-station-14':'/usr/bin/python3','triplea':'/usr/bin/bwrap','necesse':'/usr/bin/bwrap','veloren':'/usr/bin/python3','barotrauma':'/usr/bin/python3','morrowind':'/usr/bin/python3','bombsquad':'/usr/bin/python3','counter-strike-source':'/usr/bin/python3','open-fortress':'/usr/bin/python3','goldeneye-source':'/usr/bin/python3','deus-ex-goty-edition':'/usr/bin/python3','battlefield-1942-anthology':'/usr/bin/python3','unturned':'/usr/bin/python3','trackmania':'/usr/bin/python3','team-fortress-2':'/usr/bin/python3','counter-strike-2':'/usr/bin/python3','dont-starve-together':'/usr/bin/python3','core-keeper':'/usr/bin/python3','re-volt-rvgl':'/usr/bin/python3','arma-cold-war-assault-remastered':'/usr/bin/python3'}[GAME]]:
                 info = Path(binary).stat()
                 if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022: raise ValueError('Untrusted runtime executable')
             engines = trusted_module('pb_native_engine', 'playbound-customer-native-engine')
             engine_fd, _target = engines.sealed_engine_for(GAME)
             if GAME in ('openra','openhv','earth-2140-trilogy'):
                 asset_directory=trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game=json.loads(text)['family'])
-            if GAME in ('xonotic','wolfenstein-enemy-territory','medal-of-honor-allied-assault','freeciv','warzone-2100','terraria','factorio','unvanquished','rimworld-together','space-station-14','triplea','necesse','veloren','barotrauma','dont-starve-together','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','bombsquad','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','battlefield-1942-anthology','core-keeper','re-volt-rvgl'): asset_directory = trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game=GAME)
+            if GAME in ('xonotic','wolfenstein-enemy-territory','medal-of-honor-allied-assault','freeciv','warzone-2100','terraria','factorio','unvanquished','rimworld-together','space-station-14','triplea','necesse','veloren','barotrauma','dont-starve-together','morrowind','team-fortress-2','counter-strike-2','trackmania','unturned','bombsquad','counter-strike-source','open-fortress','goldeneye-source','deus-ex-goty-edition','battlefield-1942-anthology','core-keeper','re-volt-rvgl','arma-cold-war-assault-remastered'): asset_directory = trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game=GAME)
             if GAME=='open-fortress':dependency_directory=trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game='team-fortress-2')
             if GAME=='bombsquad':python_directory=trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game='bombsquad-python')
             if GAME in ('hurry-curry','assaultcube','freedoom'): assets = trusted_module('pb_assets','playbound-customer-game-assets').seal_assets(game=GAME)
@@ -957,10 +972,11 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             child = subprocess.Popen(arguments, user=account['uid'], group=account['gid'], extra_groups=[], env=ENV, cwd='/', stdin=subprocess.PIPE if GAME in ('terraria','rimworld-together') else subprocess.DEVNULL, pass_fds=inherited)
             wrapper_identity = game_identity(child.pid)
             control = {}
-            if GAME in ('core-keeper','re-volt-rvgl','veloren','factorio','terraria'):
+            if GAME in ('core-keeper','re-volt-rvgl','veloren','factorio','terraria','arma-cold-war-assault-remastered'):
                 # These bootstraps exec the engine in place. Either exact argv
                 # may be observed; the host PID/start identity is unchanged.
                 alternatives = []
+                if GAME == 'arma-cold-war-assault-remastered': alternatives = [trusted_module('pb_cwr','playbound-customer-arma-cwr').server_args(json.loads(text),port)]
                 if GAME == 'veloren': alternatives = [['/game-data/veloren-server-cli']]
                 if GAME == 'factorio':
                     alternatives = [trusted_module('pb_factorio','playbound-customer-factorio-bootstrap').server_args(json.loads(text))]

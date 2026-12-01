@@ -260,9 +260,12 @@ async function checkConfigSyncUncached(
     ? new Set([...hostEditionsAll].filter(qualifies))
     : hostEditionsAll;
   const hostHasGame = Boolean(hostEditions && hostEditions.size > 0);
-  const referenceSource: "host" | "party" = hostHasGame ? "host" : "party";
+  // CWR loads a selected set per launch. Installed optional packs are not active
+  // packs, and an unrelated default edition must not override the party choice.
+  const useHostConfig = hostHasGame && doc.gameSlug !== "arma-cold-war-assault-remastered";
+  const referenceSource: "host" | "party" = useHostConfig ? "host" : "party";
 
-  const declaredEdition = preferredPartyEditionSlug(
+  const declaredEdition = doc.gameSlug === "arma-cold-war-assault-remastered" ? (typeof doc.editionSlug === "string" ? doc.editionSlug : null) : preferredPartyEditionSlug(
     gameEditions,
     (doc.editionSlug as string) || null,
     String(doc.gameSlug || "")
@@ -283,7 +286,7 @@ async function checkConfigSyncUncached(
         BASE_EDITION_KEY
       : null;
 
-  const editionSlug = hostHasGame
+  const editionSlug = useHostConfig
     ? isBaseEditionSlug(hostEdition)
       ? null
       : hostEdition
@@ -294,7 +297,7 @@ async function checkConfigSyncUncached(
       ? gameEditions.find((e) => e.slug === editionSlug)?.name || editionSlug
       : null;
 
-  const modSlugs = hostHasGame
+  const modSlugs = useHostConfig
     ? [...(hostId ? modsByUser.get(hostId) ?? new Set<string>() : new Set<string>())].sort()
     : declaredMods;
 

@@ -81,6 +81,7 @@ import { fetchGenshinImpactServers } from "./providers/genshin-impact";
 import { fetchTripleAServers } from "./providers/triplea";
 import { hasServerBrowser } from "./browserGames";
 import { fetchRimworldServers } from "./providers/rimworld";
+import { fetchArmaCwrServers } from "./providers/arma-cwr";
 import { fetchUnturnedServers, fetchUnturnedPlayerCount } from "./providers/unturned";
 import { isUpstreamTimeout } from "./errors";
 import type { GameServer, ServerListResult, ServerProvider } from "./types";
@@ -121,6 +122,7 @@ async function fetchRemoteWithLobbyAuth(slug: string): Promise<GameServer[]> {
 }
 
 const providers: Record<string, ServerProvider> = {
+  "arma-cold-war-assault-remastered": { slug: "arma-cold-war-assault-remastered", fetchServers: fetchArmaCwrServers },
   srb2: { slug: "srb2", fetchServers: fetchSrb2Servers, fetchPlayerCount: fetchSrb2PlayerCount },
   srb2kart: { slug: "srb2kart", fetchServers: fetchSrb2KartServers, fetchPlayerCount: fetchSrb2KartPlayerCount },
   unturned: { slug: "unturned", fetchServers: fetchUnturnedServers, fetchPlayerCount: fetchUnturnedPlayerCount },

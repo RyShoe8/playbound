@@ -53,6 +53,7 @@ type PartyLike = Document & {
   leaderOs?: string | null;
   editionSlug?: string | null;
   openRaMod?: string | null;
+  modSlugs?: string[];
   maxSize?: number;
   hosted?: PartyHostFields;
   members?: Array<{ userId: unknown }>;
@@ -168,7 +169,7 @@ export async function provisionPartyHost(party: PartyLike): Promise<boolean> {
     partyId: String(party._id),
     name,
     editionSlug: party.editionSlug || null,
-    mod: stockOpenRaMod,
+    mod: slug === "arma-cold-war-assault-remastered" ? (party.modSlugs || []).join(";") : stockOpenRaMod,
     settings: Object.keys(planned.values).length ? planned.values : undefined,
     leaderUsername,
     saveKey,

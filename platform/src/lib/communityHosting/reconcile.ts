@@ -38,6 +38,7 @@ const HEAVY_GAME_ENVELOPES: Record<string, ResourceEnvelope> = {
 // Only recipes with a server-enforced admission limit belong here. Reporting a
 // cap for another engine without enforcing it would mislead hosts and players.
 export const PLAYER_LIMIT_RECIPES = new Set([
+  "arma-cold-war-assault-remastered",
   "aneurism-iv",
   "counter-strike-2", "hypersomnia", "luanti", "morrowind", "teeworlds", "openttd",
   "assaultcube", "medal-of-honor-allied-assault", "warzone-2100", "bzflag", "mindustry", "hurry-curry", "deus-ex-goty-edition",

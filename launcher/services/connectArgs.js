@@ -68,6 +68,7 @@ function openRaModName(editionSlug) {
 }
 
 const CLIENT_CONNECT_ARGS = {
+  "arma-cold-war-assault-remastered": ["--connect", "{host}", "--connect-port", "{port}"],
   // F.E.A.R. Platinum launches FEARMP.exe for parties; its Direct IP shortcut
   // takes +join followed by host:port. The leader opens the LAN host in-game.
   "f-e-a-r-platinum": ["+join", "{host}:{port}"],
@@ -308,6 +309,7 @@ function hasArbiterLaunch(slug) {
 }
 
 const DEFAULT_GAME_PORTS = {
+  "arma-cold-war-assault-remastered": 1985,
   "f-e-a-r-platinum": 27888,
   // RetroArch FBNeo netplay hosts on TCP 55435. The party's self-host probe
   // must see this listener before guests try to join over NetBird.
@@ -373,6 +375,7 @@ const DEFAULT_GAME_PORTS = {
  * Default "tcp" keeps the existing probe path for games we have not listed.
  */
 const DEFAULT_GAME_PROTOCOLS = {
+  "arma-cold-war-assault-remastered": "udp",
   "f-e-a-r-platinum": "udp",
   "re-volt-rvgl": "udp",
   revolt: "udp",

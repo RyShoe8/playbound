@@ -129,7 +129,7 @@ function buildServerArgs({ hostLaunch, port, settings, serverName }) {
  * Keyed by party rather than by game: a player can only host one room for a
  * party, and keying by game would let two parties fight over one process.
  */
-function createLocalServers({ onExit, spawnProcess = spawn } = {}) {
+function createLocalServers({ onExit, spawnProcess = spawn, runtimeRoot = path.join(require('node:os').tmpdir(), 'playbound-local-servers') } = {}) {
   const running = new Map();
 
   function get(partyId) {
@@ -155,7 +155,7 @@ function createLocalServers({ onExit, spawnProcess = spawn } = {}) {
    * dedicated server that was given its configuration on the command line to
    * take a different one, so the process is the unit of change.
    */
-  function start(partyId, { exe, cwd, hostLaunch, port, settings, revision, serverName, adminNames }) {
+  function start(partyId, { exe, cwd, hostLaunch, port, settings, revision, serverName, adminNames, edition, modSlugs }) {
     let args;
     try { args = buildServerArgs({ hostLaunch, port, settings, serverName }); }
     catch { return { error: "This game's chosen settings cannot be delivered safely to the local server." }; }
@@ -164,8 +164,13 @@ function createLocalServers({ onExit, spawnProcess = spawn } = {}) {
 
     stop(partyId);
 
-    const serverCwd = cwd || path.dirname(exe);
+    let serverCwd = cwd || path.dirname(exe);
+    let env;
     try {
+      if (/^PoseidonServer(?:\.exe)?$/i.test(hostLaunch?.binaryHint || '')) {
+        const prepared = require('./armaCwrServer').prepareLocalCwr({ gameDir: serverCwd, runtimeRoot, partyId, port, settings, serverName, edition, modSlugs });
+        args = prepared.args; serverCwd = prepared.cwd; env = prepared.env;
+      }
       writeServerConfig(serverCwd, hostLaunch, port, settings, serverName);
       prepareTes3mpAdmin(serverCwd, hostLaunch, adminNames);
     } catch (err) {
@@ -178,6 +183,8 @@ function createLocalServers({ onExit, spawnProcess = spawn } = {}) {
         cwd: serverCwd,
         stdio: ["ignore", "pipe", "pipe"],
         detached: false,
+        windowsHide: true,
+        ...(env ? { env } : {}),
       });
     } catch (err) {
       return { error: err instanceof Error ? err.message : String(err) };

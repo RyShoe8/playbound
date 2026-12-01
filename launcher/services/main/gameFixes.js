@@ -122,6 +122,12 @@ function resolveModTargetDir(baseGameSlug, installRelativePath, baseDirOverride,
   const rel = String(installRelativePath || "mods").replace(/^[/\\]+|[/\\]+$/g, "") || "mods";
   const under = (root) => path.join(root, ...rel.split(/[/\\]+/));
 
+  if (baseGameSlug === "arma-cold-war-assault-remastered") {
+    const cwr = require("../armaCwr");
+    const base = baseDirOverride ? { dir: baseDirOverride } : cwr.editionInstall(loadState()[baseGameSlug]);
+    return base ? under(cwr.remasteredRoot(base)) : null;
+  }
+
   if (baseGameSlug === "flightgear" && !isFlightGearAircraftMod(installRelativePath)) {
     const folder = String(modSlug || "addon").replace(/[<>:"|?*]/g, "_");
     return path.join(flightGearHomeAddons(), folder);
@@ -211,6 +217,10 @@ function modUsesUserDataFolder(baseGameSlug, installRelativePath) {
 function isBaseGameReady(baseGameSlug) {
   const state = loadState();
   const info = state[baseGameSlug];
+  if (baseGameSlug === "arma-cold-war-assault-remastered") {
+    const cwr = require("../armaCwr");
+    return cwr.installStatus(cwr.editionInstall(info), "official", []).baseInstalled;
+  }
   return Boolean(exeOnDisk(info));
 }
 

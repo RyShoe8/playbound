@@ -1358,6 +1358,15 @@ function handleDeepLink(parsed) {
 }
 
 async function setContext(parsed) {
+  if (parsed?.action === "join" && parsed.slug === "arma-cold-war-assault-remastered") {
+    try {
+      const selected = require('./services/armaCwr').serverSelection(parsed.gameMod || '');
+      parsed = { ...parsed, editionSlug: selected.edition, modSlugs: selected.modSlugs };
+    } catch (error) {
+      notifyAccount({ connected: Boolean(loadSettings().launcherToken), message: error.message });
+      return;
+    }
+  }
   context = parsed;
   if (parsed?.slug && ["install", "play", "join", "uninstall"].includes(parsed.action)) {
     await ensureCatalogEntry(parsed.slug);
@@ -2258,6 +2267,15 @@ function buildContextPayload() {
   if (!entry) return { action: context.action, slug: context.slug, entry: null };
   const state = loadState();
   const installed = state[entry.slug];
+  let contentInstalled = Boolean(installed);
+  let baseInstalled = false;
+  if (entry.slug === 'arma-cold-war-assault-remastered') {
+    const game = ensureGameInstallRecord(installed);
+    const cwr = require('./services/armaCwr');
+    const status = cwr.installStatus(cwr.editionInstall(game, context.editionSlug), context.editionSlug, context.modSlugs || []);
+    contentInstalled = status.contentInstalled;
+    baseInstalled = status.baseInstalled;
+  }
   return {
     action: context.action,
     slug: entry.slug,
@@ -2270,7 +2288,8 @@ function buildContextPayload() {
      */
     modSlugs: Array.isArray(context.modSlugs) ? context.modSlugs : [],
     returnView: context.returnView === "friends" ? "friends" : null,
-    installed: Boolean(installed),
+    installed: contentInstalled,
+    baseInstalled,
     installedPath: installed?.dir ?? null,
     defaultDir: path.join(gamesRoot(), entry.slug),
     join: context.action === "join"
@@ -2929,6 +2948,7 @@ async function unpackLoneInnerArchive(archivePath, destDir) {
  * Basenames are enough: findExecutable matches the hint against file names.
  */
 function exeHintFor(entry) {
+  if (entry?.slug === "arma-cold-war-assault-remastered") return process.platform === "win32" ? "PoseidonGame.exe" : "PoseidonGame";
   // Older cached catalog rows used "ShatteredPD|Shattered", which also
   // matches app/shatteredNews-*.jar in the official Windows ZIP. That JAR is a
   // dependency without Main-Class; the bundled native launcher is at root.
@@ -6810,7 +6830,7 @@ async function installLocateThenZip(slug, entry, editionExtra) {
       ? editionInstallDir(slug, editionExtra.editionSlug)
       : path.join(gamesRoot(), slug);
   const baseExeHint =
-    entry.baseExeHint ||
+    (slug === "arma-cold-war-assault-remastered" ? exeHintFor(entry) : entry.baseExeHint) ||
     (/eqgame/i.test(entry.exeHint) ? "eqgame" : entry.exeHint) ||
     "eqgame";
   const hasRequiredBaseDirs = (dir) =>
@@ -6886,6 +6906,7 @@ async function installLocateThenZip(slug, entry, editionExtra) {
       properties: ["openDirectory"],
     });
     if (result.canceled || !result.filePaths?.[0]) {
+      if (slug === "arma-cold-war-assault-remastered") return { status: "cancelled", note: "Select your installed GOG or Steam Remastered folder when you are ready." };
       const wiki =
         entry?.editionLinks?.wiki ||
         entry?.note ||
@@ -6926,6 +6947,10 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     return installLocatedNsis(slug, entry, editionExtra, sourceDir);
   }
 
+  if (slug === "arma-cold-war-assault-remastered") {
+    sourceDir = require("./services/armaCwr").remasteredRoot({ dir: sourceDir });
+  }
+
   // Some editions pin a direct overlay URL (for example P99), while others
   // track an upstream GitHub release (for example OpenMOHAA). Resolve the
   // payload before copying the base game so a bad release configuration does
@@ -6951,6 +6976,34 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     throw new Error("No overlay download source configured for this edition.");
   }
 
+  sendProgress({ phase: "resolving" });
+  const overlayName = entry.overlayFileName || overlay.name || "overlay.zip";
+  const downloadPath = path.join(app.getPath("temp"), "playbound-launcher", overlayName);
+  const artifactId = entry.editionId
+    ? `${slug}--${editionExtra.editionSlug || DEFAULT_EDITION_SLUG}--${overlay.version || "unknown"}--${overlayName}`
+    : null;
+  await downloadResilientArtifact({
+    slug,
+    artifactId,
+    version: overlay.version,
+    directUrl: overlay.url,
+    dest: downloadPath,
+  });
+  if (entry.checksumMd5 || overlay.md5) await verifyChecksumMd5(downloadPath, entry.checksumMd5 || overlay.md5);
+  if (slug === "arma-cold-war-assault-remastered") {
+    sendProgress({ phase: "extracting" });
+    const info = await require("./services/armaCwrInstall").installCwrEdition({
+      sourceDir, gameDir, edition: editionExtra.editionSlug,
+      extractOverlay: (destination) => extractArchive(downloadPath, destination),
+    });
+    await removeFileWithRetries(downloadPath);
+    const version = entry.versionLabel || overlay.version;
+    markInstalled(slug, { ...info, ...editionExtra, version, connectArgs: entry.connectArgs });
+    sendProgress({ phase: "done" });
+    void reportInstall(slug);
+    void telemetry.editionInstalled(editionInfoFor(slug, { version, ...editionExtra }));
+    return { status: "installed", version, dir: gameDir, editionSlug: editionExtra.editionSlug };
+  }
   sendProgress({ phase: "extracting" });
   await fsp.rm(gameDir, { recursive: true, force: true });
   await fsp.mkdir(path.dirname(gameDir), { recursive: true });
@@ -6967,22 +7020,6 @@ async function installLocateThenZip(slug, entry, editionExtra) {
   } else {
     await fsp.cp(sourceDir, gameDir, { recursive: true });
   }
-
-  sendProgress({ phase: "resolving" });
-  const overlayName = entry.overlayFileName || overlay.name || "overlay.zip";
-  const downloadPath = path.join(app.getPath("temp"), "playbound-launcher", overlayName);
-  const artifactId = entry.editionId
-    ? `${slug}--${editionExtra.editionSlug || DEFAULT_EDITION_SLUG}--${overlay.version || "unknown"}--${overlayName}`
-    : null;
-  await downloadResilientArtifact({
-    slug,
-    artifactId,
-    version: overlay.version,
-    directUrl: overlay.url,
-    dest: downloadPath,
-  });
-  if (entry.checksumMd5 || overlay.md5) await verifyChecksumMd5(downloadPath, entry.checksumMd5 || overlay.md5);
-  sendProgress({ phase: "extracting" });
   // Merge overlay into the copied base game tree (do not delete gameDir).
   // Some overlays are game mods rather than root-level engine files. RimWorld
   // Together's release archive contains About/ and a version directory; it
@@ -7297,6 +7334,10 @@ async function placeModFiles(slug, install, baseDirOverride) {
   await downloadTo(dl.url, downloadPath, 3, dl.headers || null);
   // ModDB publishes an MD5 for every file; refuse a download that doesn't match.
   if (dl.md5) await verifyChecksumMd5(downloadPath, dl.md5);
+  if (install.archiveSha256 && !install.installerFile) {
+    if (!/^[a-f0-9]{64}$/i.test(install.archiveSha256)) throw new Error("Mod archive checksum is invalid.");
+    await verifyChecksumSha256(downloadPath, install.archiveSha256);
+  }
 
   if (install.installerFile) {
     if (!/^[a-z0-9._-]+\.exe$/i.test(install.installerFile) ||
@@ -7563,7 +7604,10 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
 async function playGameInner(slug, join = null, editionSlug = null, opts = null) {
   const state = loadState();
   const game = ensureGameInstallRecord(state[slug]);
-  const edSlug = editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG;
+  const cwrServer = slug === "arma-cold-war-assault-remastered" && join?.host && opts?.cwrModSlugs === undefined
+    ? require("./services/armaCwr").serverSelection(join.mod || "") : null;
+  const cwrModSlugs = cwrServer?.modSlugs || opts?.cwrModSlugs || [];
+  const edSlug = cwrServer?.edition || editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG;
   const launchInfo = () =>
     editionInfoFor(slug, {
       version: game.version,
@@ -7573,6 +7617,10 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   void telemetry.launchAttempted({ ...launchInfo(), phase: join?.host ? "join" : "play" });
 
   let info = game.editions?.[edSlug] || null;
+  if (slug === "arma-cold-war-assault-remastered") {
+    const cwr = require("./services/armaCwr");
+    info = cwr.launchInfo(cwr.editionInstall(game, edSlug), edSlug, cwrModSlugs);
+  }
   if (info && !exeOnDisk(info)) {
     const playable = playableExePath(info);
     if (playable) info = { ...info, exe: playable };
@@ -7891,6 +7939,9 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       : [];
   // Strip any unresolved template tokens from static launchArgs
   args = args.filter((a) => !/\{host\}|\{port\}/i.test(String(a)));
+  if (slug === "arma-cold-war-assault-remastered") {
+    args = require("./services/armaCwr").launchArgs(args, info.dir, edSlug, cwrModSlugs);
+  }
 
   /*
    * Visual Pinball X opens its table editor when started bare. Play should
@@ -9574,6 +9625,11 @@ async function playMod(slug) {
   const mods = state.__mods__ && typeof state.__mods__ === "object" ? state.__mods__ : {};
   const info = mods[slug];
   if (!info || typeof info !== "object") throw new Error("Mod is not installed");
+  if (info.baseGameSlug === "arma-cold-war-assault-remastered") {
+    // Content packs may ship helper EXEs; always launch the actual game.
+    const result = await playGame(info.baseGameSlug, null, "official", { cwrModSlugs: [slug] });
+    return { ...result, portable: false, baseGameSlug: info.baseGameSlug, slug, title: info.title || slug };
+  }
 
   /*
    * A Visual Pinball X table is data for the base game, never a program of
@@ -13163,6 +13219,7 @@ ipcMain.handle("get-saved-worlds", async (_event, gameSlug) => {
   }
 });
 
+ipcMain.handle("get-party-content", (_event, slug) => launcherJson(`/api/games/${encodeURIComponent(String(slug))}/party-content`));
 ipcMain.handle("update-party", async (_event, partyId, patch = {}) => {
   /*
    * Game picks should feel instant — blocking on a full library sync here made
@@ -14390,7 +14447,14 @@ function localDedicatedServerFor(slug, editionSlug = null) {
     : slug === "deus-ex-goty-edition"
       ? game?.editions?.["playbound-hx-coop"]
       : null;
-  const gameDir = installedEdition?.dir || game?.dir;
+  let gameDir = installedEdition?.dir || game?.dir;
+  if (slug === "arma-cold-war-assault-remastered") {
+    try {
+      const cwr = require('./services/armaCwr');
+      gameDir = cwr.remasteredRoot(cwr.editionInstall(game, editionSlug));
+    }
+    catch (error) { return { ok: false, reason: error.message }; }
+  }
   const exe = resolveLocalServerBinary(gameDir, hostLaunch);
   if (!exe) {
     return {
@@ -14435,7 +14499,7 @@ async function reconcileSelfHostServer(partyId) {
   if (current && current.revision >= Number(desired.desiredRevision || 0)) return;
 
   const slug = String(desired.gameSlug || "");
-  const resolved = localDedicatedServerFor(slug);
+  const resolved = localDedicatedServerFor(slug, desired.editionSlug);
   if (!resolved.ok) {
     void reportSelfHostState(partyId, {
       appliedRevision: Number(desired.desiredRevision || 0),
@@ -14459,6 +14523,8 @@ async function reconcileSelfHostServer(partyId) {
     hostLaunch,
     port,
     settings: desired.settings || {},
+    edition: desired.editionSlug,
+    modSlugs: desired.modSlugs || [],
     revision: Number(desired.desiredRevision || 0),
     serverName,
     adminNames: tes3mpLogin ? [tes3mpLogin] : [],
@@ -14478,7 +14544,12 @@ async function reconcileSelfHostServer(partyId) {
    * server — the same reason the old menu-driven path probed rather than
    * trusting the click.
    */
-  const listening = hostLaunch?.protocol === "udp"
+  const listening = slug === "arma-cold-war-assault-remastered"
+    ? await require('./services/armaCwrServer').waitForLocalCwr(port, () => {
+      const current = localServers.get(partyId);
+      return Boolean(current && current.child.exitCode == null && current.child.signalCode == null);
+    })
+    : hostLaunch?.protocol === "udp"
     ? await new Promise((resolve) =>
         setTimeout(() => resolve(localServers.get(partyId)?.child?.exitCode == null), 1500)
       )

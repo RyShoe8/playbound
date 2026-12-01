@@ -93,7 +93,9 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
     let resourceLimits: CustomerResourceLimits | undefined;
     try { resourceLimits = ref.customerOwned ? await ref.resourceLimits?.() : undefined; }
     catch (error) { return down("failed", error instanceof Error ? error.message : "Invalid resource allocation"); }
-    const result = await requestManagedHostRoom({ communityServerId: ref.id, gameSlug: ref.recipeSlug, editionSlug: ref.editionSlug, mod: ref.mod, name: ref.name, settings: ref.settings, customerOwned: ref.customerOwned === true, ...(resourceLimits ? { resourceLimits } : {}) });
+    const identityProfile = ref.customerOwned && ref.recipeSlug === "arma-cold-war-assault-remastered"
+      ? "arma-cold-war-assault-remastered-unix-v1" as const : undefined;
+    const result = await requestManagedHostRoom({ communityServerId: ref.id, gameSlug: ref.recipeSlug, editionSlug: ref.editionSlug, mod: ref.mod, name: ref.name, settings: ref.settings, customerOwned: ref.customerOwned === true, ...(identityProfile ? { identityProfile } : {}), ...(resourceLimits ? { resourceLimits } : {}) });
     if (result.status === "failed") return down("failed", result.error || "Start failed");
     return state();
   }

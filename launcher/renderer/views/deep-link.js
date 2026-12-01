@@ -31,7 +31,8 @@ let activeDeepLinkJob = null;
 function deepLinkJobKey(ctx) {
   if (!ctx) return "";
   const join = ctx.join?.host && ctx.join?.port ? `:${ctx.join.host}:${ctx.join.port}` : "";
-  return `${ctx.action || ""}:${ctx.slug || ""}:${ctx.editionSlug || ""}${join}`;
+  const mods = Array.isArray(ctx.modSlugs) ? ctx.modSlugs.join(";") : "";
+  return `${ctx.action || ""}:${ctx.slug || ""}:${ctx.editionSlug || ""}:${mods}${join}`;
 }
 
 function renderDeepLinkView(ctx) {
@@ -46,7 +47,9 @@ function renderDeepLinkView(ctx) {
     Promise.resolve(window.playbound.getInstalled?.())
       .catch(() => null)
       .then((list) => {
-        const installed = !Array.isArray(list) || list.some((g) => g?.slug === ctx.slug);
+        const installed = ctx.slug === 'arma-cold-war-assault-remastered' && ctx.action === 'join'
+          ? ctx.installed === true
+          : !Array.isArray(list) || list.some((g) => g?.slug === ctx.slug);
         renderDeepLinkView(installed ? { ...ctx, installChecked: true } : { ...ctx, action: "install", installChecked: true });
       });
     return;
@@ -166,7 +169,9 @@ function renderDeepLinkView(ctx) {
       try {
         const checkboxes = document.querySelectorAll(".addon-checkbox");
         const addons = Array.from(checkboxes).filter((cb) => cb.checked).map((cb) => cb.value);
-        const res = await window.playbound.install(ctx.slug, null, ctx.editionSlug || null, addons);
+        const res = ctx.slug === "arma-cold-war-assault-remastered" && ctx.baseInstalled && ctx.modSlugs?.length
+          ? { status: "installed" }
+          : await window.playbound.install(ctx.slug, null, ctx.editionSlug || null, addons);
         if (res.status === "cancelled") {
           setStatus(res.note || "Install cancelled.");
           setProgress(null);

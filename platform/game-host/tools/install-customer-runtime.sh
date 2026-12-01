@@ -34,7 +34,7 @@ install -o root -g root -m 755 "$source_dir/customer-host-network.py" /usr/local
 install -o root -g root -m 755 "$source_dir/customer-seccomp.py" /usr/local/libexec/playbound-customer-seccomp
 # Install the reviewed display dependencies without enrolling a game or loading
 # any AppArmor policy. A missing enforced per-UID policy still refuses launch.
-for helper in corekeeper rvgl display display-entry display-policy; do
+for helper in corekeeper rvgl arma-cwr fresh-cwr display display-entry display-policy; do
   python3 -m py_compile "$source_dir/customer-$helper.py"
   install -o root -g root -m 755 "$source_dir/customer-$helper.py" "/usr/local/libexec/playbound-customer-$helper"
 done
@@ -82,6 +82,8 @@ printf '%s\n' \
 # Interrupted restore recovery is direct-root operator only.
 visudo -cf "$rule"
 install -o root -g root -m 440 "$rule" /etc/sudoers.d/playbound-customer-runtime
+install -d -o playbound -g playbound -m 700 /var/lib/playbound-host/arma-cwr-servers
+
 echo 'Installed opt-in customer runtime handoff; live process users unchanged'
 
 python3 -m py_compile "$source_dir/customer-factorio-bootstrap.py"

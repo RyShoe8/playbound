@@ -5,7 +5,7 @@ import { INSTALLATION_TARGETS } from "./installationTargets.js";
 // Installation/update support is not proof of tenant isolation or content
 // installation. Report these separately so the admin never conflates them.
 const IDENTITY_PROFILES = Object.freeze(Object.fromEntries(
-  [...CUSTOMER_IDENTITY_GAMES.map(game => [installationKey(game), `${game}-unix-v1`]),
+  [...CUSTOMER_IDENTITY_GAMES.map(game => [installationKey(game) || game, `${game}-unix-v1`]),
    ...["combined-arms","romanovs-vengeance","tiberian-dawn-hd","crystallized-nexus"].map(key=>[key,"openra-unix-v1"])],
 ));
 
@@ -41,6 +41,12 @@ const RESTORE_ACCEPTED = Object.freeze({
 });
 
 export function hostingReadiness(key) {
+  if (key === "arma-cold-war-assault-remastered") return {
+    identityProfile: `${key}-unix-v1`, isolation: "operator_rollout",
+    reason: "Fresh private-UID provisioning, native query, same-process agent recovery, settings restart and stop passed for the base game and six approved packs. Requires the root-published licensed 3.05 bundle and explicit tier selection. Tested at 1 GiB RAM with a separate 4 GiB address-space floor. Engine/content updates require operator publication; world backups and in-game console controls are unsupported.",
+    executableContentEnabled: false,
+    contentReason: "Only reviewed checksum-pinned packs; arbitrary Workshop and executable uploads are unsupported.",
+  };
   if (!Object.hasOwn(INSTALLATION_TARGETS,key)) throw new Error("Unknown hosting installation");
   const target=INSTALLATION_TARGETS[key];
   const profile=IDENTITY_PROFILES[key];

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getFriendsUserId } from "@/lib/friendsAuth";
+import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
+import { setPartyArmaContent } from "@/lib/playTogether/party/armaContent";
 import {
   getParty,
   setVisibility,
@@ -47,6 +49,10 @@ export async function PATCH(req: Request, ctx: RouteContext) {
   try {
     const { id } = await ctx.params;
     const body = await req.json();
+    if (body.cwrContent !== undefined) {
+      const result = await setPartyArmaContent(id,userId,body.cwrContent,await requestIncludesTesting(req));
+      return "error" in result ? NextResponse.json({error:result.error},{status:result.status}) : NextResponse.json({party:result.party});
+    }
 
     if (body.name !== undefined) {
       const result = await setPartyName(

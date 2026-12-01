@@ -68,6 +68,7 @@ function resolveLocalServerBinary(gameDir, hostLaunch, platform = process.platfo
 
 
 const localServers = createLocalServers({
+  runtimeRoot: path.join(require('electron').app.getPath('userData'), 'local-servers'),
   onExit: (partyId, code, error) => {
     console.warn(`[self-host] ${partyId}: server exited (${code})`);
     void reportSelfHostState(partyId, { ready: false, error });

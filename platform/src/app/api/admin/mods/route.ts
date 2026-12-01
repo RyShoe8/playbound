@@ -72,6 +72,7 @@ export async function POST(req: Request) {
       githubRepo: body.githubRepo || null,
       assetPattern: body.assetPattern || null,
       directUrl: body.directUrl || null,
+      archiveSha256: body.archiveSha256 || null,
       coverImage: body.coverImage || null,
       screenshots: body.screenshots ?? [],
       ownerUserId,

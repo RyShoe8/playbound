@@ -157,6 +157,8 @@ contextBridge.exposeInMainWorld("playbound", {
   setPartyGame: (partyId, gameSlug) => ipcRenderer.invoke("update-party", partyId, { gameSlug }),
   setPartyEdition: (partyId, editionSlug) =>
     ipcRenderer.invoke("update-party", partyId, { editionSlug: editionSlug || null }),
+  getPartyContent: (slug) => ipcRenderer.invoke("get-party-content", slug),
+  setPartyContent: (partyId, cwrContent) => ipcRenderer.invoke("update-party", partyId, { cwrContent }),
   setPartyOpenRaMod: (partyId, openRaMod) =>
     ipcRenderer.invoke("update-party", partyId, { openRaMod: openRaMod || null }),
   setPartyHostMode: (partyId, hostMode) => ipcRenderer.invoke("update-party", partyId, { hostMode }),

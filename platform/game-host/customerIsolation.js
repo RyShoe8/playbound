@@ -4,6 +4,7 @@
  * executable-plugin isolation remain unfinished.
  * There is deliberately no fallback to an unrestricted launch if setup fails.
  */
+import { CWR_SLUG, buildCwrConfig, cwrModFolders } from "./armaCwr.js";
 import fs from "node:fs";
 import path from "node:path";
 import { customerResourceLimits } from "./customerResourceLimits.js";
@@ -33,10 +34,10 @@ function unlinkedAncestors(filename) {
 }
 
 /** Runs before recipes write any generated configuration, not just at spawn. */
-function freshRvglIdentityCandidate(id, home) {
+function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
   const exists = (filename) => { try { fs.lstatSync(filename); return true; } catch (error) { if (error.code === "ENOENT") return false; throw error; } };
-  return !exists(path.join(home, "rvgl-servers", `pb-${id}`)) &&
+  return !exists(path.join(home, game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers", `pb-${id}`)) &&
     !exists(path.join("/var/lib/playbound-customer-runtime", id));
 }
 
@@ -44,7 +45,7 @@ export function validateCustomerPreparation({ gameSlug, customerOwned, community
   if (customerOwned && (supportsCustomerIdentity(gameSlug) && !CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) && identityProfile) {
     if (identityProfile !== `${gameSlug}-unix-v1` ||
         (identityMigrationMetadata(id,home)?.identityProfile !== identityProfile &&
-         !(gameSlug === "re-volt-rvgl" && freshRvglIdentityCandidate(id, home)))) throw new Error("Customer identity migration is not ready");
+         !(["re-volt-rvgl", CWR_SLUG].includes(gameSlug) && freshIdentityCandidate(id, home, gameSlug)))) throw new Error("Customer identity migration is not ready");
     return;
   }
   if (!customerOwned || !CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) return;
@@ -83,14 +84,14 @@ function privateDirectory(directory) {
       (process.getuid && (stat.uid !== process.getuid() || (stat.mode & 0o077)))) throw new Error("Isolation data directory must be private and service-owned");
 }
 
-export function customerIsolationLaunch({ gameSlug, customerOwned, communityServerId, binary, args, home, resourceLimits, identityProfile, settings, startupPort, serverName, rconPassword }) {
+export function customerIsolationLaunch({ gameSlug, customerOwned, communityServerId, binary, args, home, resourceLimits, identityProfile, settings, startupPort, serverName, rconPassword, editionSlug, mod }) {
   if (!customerOwned || (!CUSTOMER_ISOLATION_GAMES.includes(gameSlug) && !((supportsCustomerIdentity(gameSlug) && !CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) && identityProfile))) return null;
   if (identityProfile !== undefined && (!CUSTOMER_IDENTITY_GAMES.includes(gameSlug) || identityProfile !== `${gameSlug}-unix-v1`)) throw new Error("Unsupported customer identity profile");
   const limits = customerResourceLimits(gameSlug, resourceLimits);
   validateCustomerPreparation({ gameSlug, customerOwned, communityServerId, home, identityProfile });
   if (!/^[a-f0-9]{24}$/i.test(communityServerId || "") || !path.isAbsolute(home)) throw new Error("Invalid isolation identity");
   if (!Array.isArray(args) || args.some(value => typeof value !== "string" || value.includes("\0"))) throw new Error("Invalid isolation arguments");
-  if (gameSlug !== "teeworlds") return nativeIsolationLaunch({ gameSlug, communityServerId, binary, args, home, resourceLimits: limits, identityProfile, settings, startupPort, serverName, rconPassword });
+  if (gameSlug !== "teeworlds") return nativeIsolationLaunch({ gameSlug, communityServerId, binary, args, home, resourceLimits: limits, identityProfile, settings, startupPort, serverName, rconPassword, editionSlug, mod });
   // Alternate/custom executables need their own reviewed dependency profile.
   const systemBinary = "/usr/games/teeworlds-server";
   let engineMount;
@@ -292,10 +293,25 @@ export function rvglIdentityConfiguration(args, port) {
   return {};
 }
 
-function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, home, resourceLimits, identityProfile, settings, startupPort, serverName, rconPassword }) {
+function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, home, resourceLimits, identityProfile, settings, startupPort, serverName, rconPassword, editionSlug, mod }) {
+  if (gameSlug === CWR_SLUG) {
+    if (binary !== `/opt/playbound-host/games/${CWR_SLUG}/PoseidonServer` || home !== "/var/lib/playbound-host" || identityProfile !== `${CWR_SLUG}-unix-v1` ||
+        !Number.isInteger(startupPort) || startupPort < 1985 || startupPort > 2005) throw new Error("Invalid ARMA isolation contract");
+    const allowed = ["maxPlayers", "mission", "difficulty", "password", "voiceOverNet", "votePercent", "voteMissionPlayers"];
+    if (settings && Object.keys(settings).some(key => !allowed.includes(key))) throw new Error("Undeclared ARMA server setting");
+    const configuration = { name: serverName || "PlayBound ARMA Server", editionSlug: editionSlug || "official", mod: mod || "",
+      maxPlayers: settings?.maxPlayers ?? 16, mission: settings?.mission ?? "", difficulty: settings?.difficulty ?? "cadet",
+      password: settings?.password ?? "", voiceOverNet: settings?.voiceOverNet ?? true, votePercent: settings?.votePercent ?? 50,
+      voteMissionPlayers: settings?.voteMissionPlayers ?? 1 };
+    cwrModFolders(configuration.editionSlug, configuration.mod);
+    buildCwrConfig({ name: configuration.name, settings: configuration }, 64);
+    return { profile: `${CWR_SLUG}-bwrap-v1`, resourceLimits, identityProfile,
+      identityRuntime: { gameSlug, port: startupPort, config: JSON.stringify(configuration) },
+      binary: "/usr/bin/prlimit", args: [], cwd: "/", env: { PATH: "/usr/bin:/usr/games", LANG: "C.UTF-8" } };
+  }
   if (gameSlug === "re-volt-rvgl") {
     if (binary !== "/usr/bin/xvfb-run" || home !== "/var/lib/playbound-host" || identityProfile !== "re-volt-rvgl-unix-v1" ||
-        (identityMigrationMetadata(id,home)?.identityProfile !== identityProfile && !freshRvglIdentityCandidate(id,home))) throw new Error("RVGL identity migration is not ready");
+        (identityMigrationMetadata(id,home)?.identityProfile !== identityProfile && !freshIdentityCandidate(id,home))) throw new Error("RVGL identity migration is not ready");
     const configuration = rvglIdentityConfiguration(args,startupPort);
     if (settings && Object.keys(settings).length) throw new Error("RVGL identity settings are not verified");
     return {profile:"re-volt-rvgl-bwrap-v1",resourceLimits,identityProfile,

@@ -1,6 +1,8 @@
 "use client";
 
 import { PartyGamePicker } from "@/components/friends/PartyGamePicker";
+import { ArmaPartyContent } from "@/components/friends/ArmaPartyContent";
+import { armaCwrJoinContent } from "@/lib/multiplayer/armaCwrSelection";
 import { SavedWorldPicker } from "@/components/friends/SavedWorldPicker";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -257,7 +259,8 @@ export function PartyView({
         party.gameSlug,
         party.hosted.host!,
         party.hosted.port!,
-        party.hosted.name || party.gameTitle || undefined
+        party.hosted.name || party.gameTitle || undefined,
+        party.gameSlug === "arma-cold-war-assault-remastered" ? armaCwrJoinContent(party.editionSlug, party.modSlugs) : undefined
       )
     : null;
   const browserHref =
@@ -376,7 +379,8 @@ export function PartyView({
               next.gameSlug,
               next.hosted.host,
               next.hosted.port,
-              next.hosted.name || next.gameTitle || undefined
+              next.hosted.name || next.gameTitle || undefined,
+              next.gameSlug === "arma-cold-war-assault-remastered" ? armaCwrJoinContent(next.editionSlug, next.modSlugs) : undefined
             )
           : null;
       if (nextJoin && (waitForHostedRoom || nextJoin !== joinUrl)) {
@@ -654,6 +658,7 @@ export function PartyView({
                     editionSlug={party.editionSlug}
                   />
                 ) : null}
+                {party.gameSlug === "arma-cold-war-assault-remastered" && !publicMode && !couchMode ? <ArmaPartyContent party={party} /> : null}
                 {party.gameSlug === "openra" ? (
                   <div className="mt-2 space-y-2">
                     <label className="block">

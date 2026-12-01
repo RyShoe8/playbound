@@ -282,6 +282,7 @@ export async function launchRoom(server: {
     name: server.name,
     settings,
     customerOwned: true,
+    ...(recipeSlug === "arma-cold-war-assault-remastered" ? { identityProfile: "arma-cold-war-assault-remastered-unix-v1" as const } : {}),
     ...(recipeSlug === "re-volt-rvgl" ? { identityProfile: "re-volt-rvgl-unix-v1" as const } : {}),
     ...(resourceLimits ? { resourceLimits } : {}),
   });

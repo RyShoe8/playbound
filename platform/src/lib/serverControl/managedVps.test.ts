@@ -41,3 +41,18 @@ it("rejects unavailable allocations without dispatching a start", async () => {
   expect(await managed.start()).toMatchObject({ status: "failed", error: "Unsupported allocation" });
   expect(requestManagedHostRoom).not.toHaveBeenCalled();
 });
+it("keeps ARMA customer identity, edition and mod on management starts", async () => {
+  const gameSlug = "arma-cold-war-assault-remastered";
+  list.mockResolvedValue({ ok: true, rooms: [], jobs: {} });
+  vi.mocked(requestManagedHostRoom).mockResolvedValue({ status: "pending" });
+  for (const [editionSlug, mod] of [["fdfmod", null], ["official", "arma-cwr-mfcti"]]) {
+    const managed = createManagedVpsAdapter({ id: "customer", gameSlug, recipeSlug: gameSlug,
+      editionSlug, mod, name: "ARMA", customerOwned: true, settings: { maxPlayers: 12 },
+      resourceLimits: async () => ({ cpuMillis: 1000, memoryMiB: 1024 }) });
+    await managed.start();
+    expect(requestManagedHostRoom).toHaveBeenLastCalledWith(expect.objectContaining({
+      identityProfile: `${gameSlug}-unix-v1`, customerOwned: true, editionSlug, mod,
+      resourceLimits: { cpuMillis: 1000, memoryMiB: 1024 }, settings: { maxPlayers: 12 },
+    }));
+  }
+});

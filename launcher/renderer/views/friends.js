@@ -2002,6 +2002,15 @@ function buildPartyViewHtml(party) {
           )}</p>`
       : "";
 
+  const cwrContentHtml = party.gameSlug === "arma-cold-war-assault-remastered" && party.hostMode !== "public" && !couch.enabled && isLeader && !ended
+    ? `<div class="party-field-group" style="margin-top:8px;width:100%;max-width:380px">
+         <label class="party-field-label" for="party-cwr-content-select">Edition or mod</label>
+         <select class="input-text" id="party-cwr-content-select" disabled data-selected="${escapeHtml(party.modSlugs?.join(';') || party.editionSlug || "official")}">
+           <option>Loading party content…</option>
+         </select>
+         <p class="party-game-platform-note">Everyone uses this selection. Changing it ends the current session and asks everyone to ready up again.</p>
+       </div>` : "";
+
   const gameHtml = isLeader && !ended
     ? `<label class="party-field-label" for="party-genre-select">Genre</label>
        <select class="input-text party-game-select" id="party-genre-select" aria-label="Filter party games by genre">
@@ -2012,7 +2021,7 @@ function buildPartyViewHtml(party) {
          <input type="text" class="input-text" id="party-game-input" role="combobox" aria-expanded="false" aria-controls="party-game-list" autocomplete="off"
            placeholder="${escapeHtml(party.gameTitle || "Type to search games")}" value="${escapeHtml(party.gameTitle || party.gameSlug || "")}" />
          <div class="party-game-list hidden" id="party-game-list" role="listbox"></div>
-       </div>${openRaModHtml}${platformNoteHtml}`
+       </div>${openRaModHtml}${cwrContentHtml}${platformNoteHtml}`
     : hasGame
     ? `<p class="party-field-label">Game</p>
        <p class="party-game-label">${escapeHtml(party.gameTitle || party.gameSlug)}</p>${openRaModHtml}${
@@ -2791,6 +2800,31 @@ async function fillPartyEditionPickers(slot, party) {
   }
 }
 
+async function fillPartyCwrContentSelect(slot, party) {
+  const select = slot.querySelector("#party-cwr-content-select");
+  if (!select || !window.playbound.getPartyContent) return;
+  try {
+    const response = await window.playbound.getPartyContent(party.gameSlug);
+    if (!select.isConnected) return;
+    const options = Array.isArray(response?.options) ? response.options : [];
+    const selected = select.dataset.selected;
+    select.innerHTML = (options.some(option => option.key === selected) ? "" : `<option value="${escapeHtml(selected)}">Current content</option>`) + options.map(option =>
+      `<option value="${escapeHtml(option.key)}">${escapeHtml(option.label)}</option>`).join("");
+    select.value = selected;
+    select.disabled = !options.length;
+    enhanceSelect(select);
+    // Sync disabled state before restoring focus; the shared select's mutation
+    // observer runs later, and disabled buttons silently ignore focus().
+    select._syncCustomSelect?.();
+    if (select.dataset.restoreFocus === "true") {
+      delete select.dataset.restoreFocus;
+      select.closest('.premium-select')?.querySelector('button')?.focus();
+    }
+  } catch {
+    select.innerHTML = "<option>Could not load party content</option>";
+  }
+}
+
 /** Populate the OpenRA host Edition select from catalog (Official + CA + TD HD + RA2…). */
 async function fillPartyOpenRaEditionSelect(slot, party) {
   const select = slot.querySelector("#party-openra-edition-select");
@@ -3445,6 +3479,22 @@ function wirePartyView(slot, party) {
     enhanceSelect(openRaEditionSelect);
   }
 
+  const cwrContentSelect = slot.querySelector("#party-cwr-content-select");
+  if (cwrContentSelect) {
+    cwrContentSelect.addEventListener("change", async () => {
+      cwrContentSelect.disabled = true;
+      await optimisticPartyAction(party, () => null,
+        () => window.playbound.setPartyContent(partyId, cwrContentSelect.value), "Couldn't change ARMA content.");
+      // The mutation replaces this part of the DOM. Keep the user at the
+      // content picker instead of letting scroll anchoring jump to the chat.
+      const replacement = slot.querySelector("#party-cwr-content-select");
+      if (replacement) {
+        replacement.dataset.restoreFocus = "true";
+        replacement.closest('.premium-select')?.querySelector('button')?.focus();
+      }
+    });
+  }
+
   const worldSelect = slot.querySelector("#party-world-select");
   if (worldSelect) {
     worldSelect.addEventListener("change", async () => {
@@ -3553,6 +3603,7 @@ function wirePartyView(slot, party) {
 
   void fillPartyEditionPickers(slot, party);
   void fillPartyOpenRaEditionSelect(slot, party);
+  void fillPartyCwrContentSelect(slot, party);
   void fillPartyOnlineCount(slot);
   void fillPartyPublicServerPicker(slot);
 
@@ -4328,7 +4379,7 @@ async function launchPartyGame(party) {
               mod: slug === "openra" ? party.openRaMod || undefined : undefined,
             },
             party.editionSlug || null,
-            launchOpts
+            slug === "arma-cold-war-assault-remastered" ? { ...launchOpts, cwrModSlugs: party.configSync?.modSlugs || party.modSlugs || [] } : launchOpts
           );
           startGameSession(slug, party.gameTitle || slug, res?.editionSlug || party.editionSlug || null);
           maybeShowLaunchGuidance(res, {
@@ -4582,7 +4633,7 @@ async function launchPartyGame(party) {
             ? { ...(launchConnect && typeof launchConnect === "object" ? launchConnect : {}), mod: party.openRaMod }
             : launchConnect,
           edition,
-          launchOpts
+          slug === "arma-cold-war-assault-remastered" ? { ...launchOpts, cwrModSlugs: party.configSync?.modSlugs || party.modSlugs || [] } : launchOpts
         );
         startGameSession(slug, party.gameTitle || slug, res?.editionSlug || party.editionSlug || null);
         if (isLeader && party.hostMode === "self") {

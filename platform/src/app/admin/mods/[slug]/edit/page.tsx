@@ -42,6 +42,7 @@ export default async function AdminEditModPage({ params }: { params: Promise<{ s
     downloadKind: (doc.downloadKind as ModPayload["downloadKind"]) || "github-zip",
     assetPattern: doc.assetPattern ? String(doc.assetPattern) : null,
     directUrl: doc.directUrl ? String(doc.directUrl) : null,
+    archiveSha256: doc.archiveSha256 ? String(doc.archiveSha256) : null,
     installRelativePath: String(doc.installRelativePath ?? "mods"),
     platforms: Array.isArray(doc.platforms)
       ? (doc.platforms as ModPayload["platforms"])

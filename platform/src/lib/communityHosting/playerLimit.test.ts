@@ -20,6 +20,7 @@ describe("community hosting bot fill", () => {
     expect(botFillFor(16, 0)).toBe(0);
     expect(managedRoomSettings("counter-strike-2", { maxPlayersPerServer: 16, botFillPercent: 25 })).toEqual({ maxPlayers: 16, botFill: 4 });
     expect(managedRoomSettings("luanti", { maxPlayersPerServer: 16, botFillPercent: 25 })).toEqual({ maxPlayers: 16 });
+    expect(managedRoomSettings("arma-cold-war-assault-remastered", { maxPlayersPerServer: 12, botFillPercent: 50 })).toEqual({ maxPlayers: 12 });
     expect(managedRoomSettings("aneurism-iv", { maxPlayersPerServer: 64, botFillPercent: 50 })).toEqual({ maxPlayers: 32 });
     expect(managedRoomSettings("open-fortress", { maxPlayersPerServer: 64, botFillPercent: 100 })).toEqual({ maxPlayers: 32, botFill: 31 });
     expect(managedRoomSettings("aneurism-iv", { maxPlayersPerServer: 16 })).toEqual({ maxPlayers: 16 });

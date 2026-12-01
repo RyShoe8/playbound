@@ -814,6 +814,11 @@ export function ModEditorForm({
             placeholder="For direct-zip / external"
             className={field}
           />
+          <label className={`${label} mt-3`} htmlFor="mod-archive-sha256">Archive SHA-256 (optional)</label>
+          <input id="mod-archive-sha256" value={form.archiveSha256 ?? ""}
+            onChange={(e) => patch("archiveSha256", e.target.value || null)}
+            placeholder="Verified download checksum" className={field} spellCheck={false} />
+          <p className="mt-1 text-[11px] text-muted-foreground">The launcher verifies this checksum before installing a pinned archive.</p>
         </div>
         <div>
           <label className={label}>Install path under game</label>

@@ -54,6 +54,9 @@ def syscall(command, attribute):
 # Fixed future engine layouts. The runtime supervisor selects these from a
 # reviewed game profile; HTTP callers cannot supply extra ports or bytecode.
 AUXILIARY_PROFILES = {
+    # Remastered's dedicated transport also creates a client peer with bind(0).
+    # Permit only an OS-assigned UDP socket; no caller-selected extra listener.
+    'arma-cold-war-assault-remastered': (1985,2005,1,((None,socket.IPPROTO_UDP),)),
     'trackmania': (23520,23538,2,((1,socket.IPPROTO_TCP),)),
     'veloren': (14004,14004,1,((1,socket.IPPROTO_TCP),)),
     'barotrauma': (27220,27238,2,((1,socket.IPPROTO_UDP),)),
@@ -86,7 +89,7 @@ def instructions(port, stk_discovery=False, flightgear_status=False, assaultcube
         accepts=[1]
         for delta,protocol in ports:
             rows.append((0x55,0x03,1,protocol))
-            accepts.append(len(rows));rows.append((0x15,0x02,0,socket.htons(port+delta)))
+            accepts.append(len(rows));rows.append((0x15,0x02,0,socket.htons(0 if delta is None else port+delta)))
         rows.extend([(0xb7,0,0,0),(0x95,0,0,0)])
         allow=len(rows);rows.extend([(0xb7,0,0,1),(0x95,0,0,0)])
         for position in accepts:

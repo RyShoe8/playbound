@@ -28,7 +28,7 @@ class BindPolicyTests(unittest.TestCase):
                     self.fail('Unterminated bind program')
                 for protocol in (socket.IPPROTO_TCP,socket.IPPROTO_UDP):
                     for port in {0,allocation,allocation-1,allocation+1,allocation+2,allocation+3,allocation+1000,allocation+1001,60000}:
-                        expected=port==allocation or any(port==allocation+delta and protocol==kind for delta,kind in auxiliary)
+                        expected=port==allocation or any(port==(0 if delta is None else allocation+delta) and protocol==kind for delta,kind in auxiliary)
                         self.assertEqual(evaluate(port,protocol),int(expected),(profile,allocation,port,protocol))
             for invalid in (first-1,last+1):
                 with self.assertRaises(ValueError):module.instructions(invalid,auxiliary_profile=profile)

@@ -19,6 +19,18 @@ class RuntimeBoundaries(unittest.TestCase):
     def setUp(self):
         module.select_game('teeworlds')
 
+    def test_cwr_private_bootstrap_requires_pins_and_room_for_mapped_content(self):
+        module.select_game('arma-cold-war-assault-remastered')
+        with self.assertRaisesRegex(ValueError, 'Pinned ARMA'):
+            module.command(Path('/private/data'),7,2005,1024)
+        args = module.command(Path('/private/data'),7,2005,1024,asset_directory=19)
+        self.assertIn('--as=4294967296',args)
+        self.assertEqual(args[-3:],['/usr/bin/python3','-I','/cwr-bootstrap.py'])
+        self.assertIn('/usr/local/libexec/playbound-customer-arma-cwr',args)
+        self.assertIn('/game-data',args)
+        self.assertIn('/server',args)
+        self.assertNotIn('/opt/playbound-host/games/arma-cold-war-assault-remastered',args)
+
     def test_rvgl_candidate_requires_pinned_assets_and_display_handoff(self):
         module.select_game('re-volt-rvgl')
         try:

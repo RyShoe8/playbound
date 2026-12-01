@@ -8,7 +8,7 @@ const { buildServerArgs } = require("../../../../launcher/services/localServer.j
 const { localSettingsEngine } = require("../../../../launcher/services/localServerSettings.js");
 
 describe("declared local settings reach the native engine builder", () => {
-  it.each(["openra", "openhv", "teeworlds", "bzflag", "openarena", "wolfenstein-enemy-territory", "medal-of-honor-allied-assault", "xonotic", "morrowind"])("covers every declared setting for %s", (slug) => {
+  it.each(["arma-cold-war-assault-remastered", "openra", "openhv", "teeworlds", "bzflag", "openarena", "wolfenstein-enemy-territory", "medal-of-honor-allied-assault", "xonotic", "morrowind"])("covers every declared setting for %s", (slug) => {
     const hostLaunch = getMultiplayerAdapter(slug).host;
     expect(localSettingsEngine(hostLaunch)).toBeTruthy();
     const profile = getServerSettingProfile(slug);

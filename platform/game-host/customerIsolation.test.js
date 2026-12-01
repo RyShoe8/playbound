@@ -8,6 +8,26 @@ import { customerIsolationLaunch, validateCustomerPreparation, CUSTOMER_ISOLATIO
 import { NATIVE_PACKAGE_PROFILES } from "./nativePackageUpdates.js";
 
 const id = "0123456789abcdef01234567";
+test("ARMA identity forwards only typed approved content and independent resource limits", { skip: process.platform !== "linux" }, () => {
+  const base = { gameSlug:"arma-cold-war-assault-remastered", customerOwned:true, communityServerId:id,
+    identityProfile:"arma-cold-war-assault-remastered-unix-v1", home:"/var/lib/playbound-host",
+    binary:"/opt/playbound-host/games/arma-cold-war-assault-remastered/PoseidonServer", args:[],
+    startupPort:2005, serverName:"Private fixture", editionSlug:"fdfmod", settings:{maxPlayers:12},
+    resourceLimits:{cpuMillis:750,memoryMiB:1536} };
+  const plan = customerIsolationLaunch(base);
+  assert.deepEqual(plan.resourceLimits,base.resourceLimits);
+  assert.equal(plan.identityRuntime.port,2005);
+  assert.equal(JSON.parse(plan.identityRuntime.config).editionSlug,"fdfmod");
+  assert.equal(JSON.parse(plan.identityRuntime.config).maxPlayers,12);
+  assert.equal(plan.cwd,"/");
+  assert.deepEqual(plan.args,[]);
+  for (const changes of [{binary:"/tmp/server"},{startupPort:0},{startupPort:2006},
+    {editionSlug:"unknown"},{mod:"arma-cwr-mfcti"},{settings:{maxPlayers:65}},
+    {settings:{exec:"arbitrary"}},{serverName:'bad";quit'}]) {
+    assert.throws(()=>customerIsolationLaunch({...base,...changes}));
+  }
+  assert.equal(customerIsolationLaunch({...base,identityProfile:undefined}),null);
+});
 test("Core Keeper translates only the fixed display recipe into typed settings", () => {
   const home = "/var/lib/playbound-host", data = `${home}/core-keeper-servers/pb-${id}/data`;
   const args = ["-a", "--", "/opt/playbound-host/games/core-keeper/CoreKeeperServer", "-batchmode", "-ip", "0.0.0.0", "-port", "1320", "-maxplayers", "4", "-datapath", data, "-logfile", `${data}/server.log`];

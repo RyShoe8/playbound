@@ -12,6 +12,7 @@ import path from "node:path";
 import { queryA2sOccupancy } from "./a2sQuery.js";
 import { rimworldOccupancy } from "./rimworldControl.js";
 import { queryAnivOccupancy } from "./anivControl.js";
+import { queryArmaCwr } from "./armaCwrQuery.js";
 
 const TIMEOUT_MS = 2500;
 
@@ -706,6 +707,7 @@ export const LOCAL_QUERY_GAMES = new Set([
 export async function queryRoomOccupancy(room) {
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
+  if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);
   if (slug === "deus-ex-goty-edition") return !room.editionSlug || room.editionSlug === "playbound-hx-coop" ? queryHxOccupancy(room.port) : null;
   if (slug === "soldier-of-fortune-platinum-edition") return room.editionSlug === "openmerc" ? queryOpenMerc(room.port) : null;
   if (slug === "aneurism-iv") return queryAnivOccupancy(room);

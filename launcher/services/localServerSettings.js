@@ -3,6 +3,7 @@ const path = require("node:path");
 
 function localSettingsEngine(hostLaunch) {
   const binary = path.basename(String(hostLaunch?.binaryHint || "").replace(/\\/g, "/")).toLowerCase();
+  if (/^poseidonserver(?:\.exe)?$/.test(binary)) return "arma-cwr";
   if (/^(openra|openhv)\.server(?:\.exe)?$/.test(binary)) return "openra";
   if (/^(teeworlds_srv|ddnet-server)(?:\.exe)?$/.test(binary)) return "teeworlds";
   if (/^bzfs(?:\.exe)?$/.test(binary)) return "bzflag";
@@ -37,6 +38,10 @@ function buildLocalSettingsArgs({ hostLaunch, args, settings = {}, serverName })
   const engine = localSettingsEngine(hostLaunch);
   if (!engine) return null; // Keep unassessed engines on their existing path.
   const entries = Object.entries(settings);
+  if (engine === "arma-cwr") {
+    require('./armaCwrServer').buildLocalCwrConfig(settings, serverName);
+    return args; // Delivered to the party's private server.cfg at spawn.
+  }
   if (engine === "tes3mp") {
     const allowed = new Set([...(hostLaunch.configKeys || []), ...(hostLaunch.scriptConfigKeys || [])]);
     if (entries.some(([key]) => !allowed.has(key))) throw new Error("This TES3MP setting has no declared config delivery");

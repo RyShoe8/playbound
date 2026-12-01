@@ -10,6 +10,7 @@
  */
 
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
+import { createCwrRecipe } from "./armaCwr.js";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -207,6 +208,7 @@ function typesOf(values) {
  * is why its list is one key long despite the game declaring five settings.
  */
 const RECIPE_SETTING_TYPES = {
+  "arma-cold-war-assault-remastered": { maxPlayers: "number", mission: "string", difficulty: "string", password: "string", voiceOverNet: "boolean", votePercent: "number", voteMissionPlayers: "number" },
   "battlefield-1942-anthology": { map: "string", gameMode: "string", botSkill: "number" },
   "counter-strike-2": { maxPlayers: "number" },
   hypersomnia: { maxPlayers: "number" },
@@ -582,6 +584,7 @@ function resolveOpenRaServerMod(ctx) {
 }
 
 export const recipes = {
+  "arma-cold-war-assault-remastered": createCwrRecipe({ gamesRoot: GAMES_ROOT, homeRoot: HOST_HOME, playerLimit: managedPlayerLimit }),
   "deus-ex-goty-edition": {
     portStart: 7790,
     portEnd: 7850,

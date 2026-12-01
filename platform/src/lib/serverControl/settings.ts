@@ -1596,6 +1596,19 @@ const TES3MP: ServerSettingProfile = {
 };
 
 export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfile>> = {
+  "arma-cold-war-assault-remastered": {
+    slug: "arma-cold-war-assault-remastered",
+    settings: [
+      { key: "voiceOverNet", label: "In-game voice", type: "boolean", default: true, apply: "restart", backend: "config-file" },
+      { key: "votePercent", label: "Votes needed (%)", type: "number", default: 50, min: 1, max: 100, apply: "restart", backend: "config-file", help: "Share of players needed for a server vote." },
+      { key: "voteMissionPlayers", label: "Players before mission voting", type: "number", default: 1, min: 1, max: 64, apply: "restart", backend: "config-file" },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 16, min: 2, max: 64, apply: "restart", backend: "config-file", help: "The selected mission may offer fewer playable roles." },
+      { key: "mission", label: "Starting mission", feature: "map", type: "string", default: "", maxLength: 120, apply: "restart", backend: "config-file", help: "Installed mission name including its island, without .pbo. Leave blank to choose in the lobby." },
+      { key: "difficulty", label: "Mission difficulty", type: "enum", default: "cadet", options: [{ value: "cadet", label: "Cadet" }, { value: "veteran", label: "Veteran" }], apply: "restart", backend: "config-file", help: "Applies to the starting mission." },
+      { key: "password", label: "Join password", feature: "password", type: "string", default: "", maxLength: 64, apply: "restart", backend: "config-file" },
+    ],
+    unavailable: { bots: "AI units and playable AI slots are defined by the mission. Choose a cooperative mission or MFCTI's AI commander options in its lobby.", friendlyFire: "Rules are controlled by the selected mission.", timeLimit: "Time limits are controlled by the selected mission." },
+  },
   "soldier-of-fortune-platinum-edition": {
     slug: "soldier-of-fortune-platinum-edition",
     settings: [{

@@ -76,6 +76,7 @@ interface PartyState {
     }
   ) => Promise<void>;
   setEdition: (partyId: string, editionSlug: string | null) => Promise<void>;
+  setArmaContent: (partyId: string, key: string) => Promise<void>;
   setOpenRaMod: (partyId: string, mod: string | null) => Promise<void>;
   setName: (partyId: string, name: string | null) => Promise<void>;
   removeMember: (partyId: string, userId: string) => Promise<void>;
@@ -647,6 +648,23 @@ export const usePartyStore = create<PartyState>((set, get) => ({
       }
     } catch (err) {
       console.error("Failed to set party public server", err);
+    }
+  },
+
+  setArmaContent: async (partyId, key) => {
+    partyMutationInFlight += 1;
+    try {
+      const res = await fetch(`/api/parties/${partyId}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ cwrContent: key }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not change party content");
+      set((s) => ({ activeParty: applyPartyUpdate(s.activeParty, data.party) }));
+      refreshFriendsAfterPartyMutation();
+    } finally {
+      partyMutationInFlight = Math.max(0, partyMutationInFlight - 1);
     }
   },
 

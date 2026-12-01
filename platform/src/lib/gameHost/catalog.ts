@@ -18,6 +18,7 @@ export type HostableGame = {
 };
 
 export const HOSTABLE_GAMES: Record<string, HostableGame> = {
+  "arma-cold-war-assault-remastered": { slug: "arma-cold-war-assault-remastered", title: "ARMA: Cold War Assault Remastered", defaultPort: 1985, portEnd: 2005, protocol: "udp" },
   "deus-ex-goty-edition": {
     slug: "deus-ex-goty-edition",
     title: "Deus Ex: HX Co-op",
@@ -398,6 +399,7 @@ export function getHostableGame(slug: string): HostableGame | null {
 
 /** A few server recipes belong to a multiplayer edition, not its single-player parent. */
 export function getPartyHostableGame(gameSlug: string, editionSlug?: string | null): HostableGame | null {
+  if (gameSlug === "arma-cold-war-assault-remastered" && editionSlug && !["official", "base", "fdfmod", "csla-ii"].includes(editionSlug)) return null;
   // Old parties omitted the default edition. That remains Zandronum, not a
   // standalone Freedoom server or a compatible host for every Doom engine.
   if ((gameSlug === "freedoom" || gameSlug === "doom") && editionSlug && editionSlug !== "zandronum") return null;

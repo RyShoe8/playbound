@@ -34,12 +34,15 @@ export async function GET(req: Request, ctx: RouteContext) {
 
     const slug = String(doc.gameSlug || "");
     const control = doc.selfHostControl || {};
-    const shouldRun = doc.hostMode === "self" && doc.status !== "ended";
+    const shouldRun = doc.hostMode === "self" && doc.status !== "ended" &&
+      (slug !== "arma-cold-war-assault-remastered" || ["launching","playing"].includes(doc.status));
 
     return NextResponse.json({
       /* False is an instruction too: the party ended, so stop the server. */
       shouldRun,
       gameSlug: slug,
+      editionSlug: doc.editionSlug || null,
+      modSlugs: doc.modSlugs || [],
       desiredRevision: Number(control.desiredRevision) || 0,
       appliedRevision: Number(control.appliedRevision) || 0,
       // Defaults filled in here so the launcher never has to know a game's
