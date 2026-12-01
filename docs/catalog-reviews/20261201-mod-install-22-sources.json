@@ -1,0 +1,406 @@
+[
+  {
+    "slug": "heroes-3-horn-of-the-abyss",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://h3hota.com/en/documentation",
+      "https://h3hota.com/en/faq"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "quake-ii-gloom",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/gloom",
+      "https://www.moddb.com/mods/gloom/downloads/gloom-13"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "kotor2-extended-enclave",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://deadlystream.com/files/file/428-extended-enclave-tslrcm-add-on/"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "deus-ex-nihilum",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/nihilum/",
+      "https://www.moddb.com/mods/nihilum/features"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "deus-ex-the-nameless-mod",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/the-nameless-mod",
+      "https://www.moddb.com/mods/the-nameless-mod/downloads/the-nameless-mod-manual"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "deus-ex-shifter",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://store.steampowered.com/oldnews/?appgroupname=Deus+Ex%3A+Revision&appids=397550&enddate=1735718400&feed=steam_community_announcements",
+      "https://github.com/TheLonerD/shifterdx"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "heroes-3-in-the-wake-of-gods",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.vault.acidcave.net/download.php?id=72",
+      "https://github.com/GrayFace/wog",
+      "https://h3hota.com/en/faq"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "deus-ex-malkavian-mod",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/malkavian-mod",
+      "https://www.youtube.com/watch?v=xpBv-7hGaJ4"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "kotor-hq-skyboxes-ii",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://deadlystream.com/files/file/723-high-quality-skyboxes-ii/"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "kotor-yavin-iv-planet-mod",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://deadlystream.com/files/file/1593-k1-yavin-iv-planet-mod/"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "kotor-ultimate-endar-spire",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://deadlystream.com/files/file/998-kotor-ultimate-20-endar-spire/"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "kotor-ultimate-taris-upper-city",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://deadlystream.com/files/file/1017-kotor_ultimate_2_0_taris_upper_city/"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "kotor2-cathalan-improvement-project",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://deadlystream.com/files/file/2570-cathalan-improvement-project/"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "kotor2-edge-of-darkness",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://deadlystream.com/files/file/2360-edge-of-darkness/"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "kotor2-revenge-of-revan",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://deadlystream.com/files/file/2707-revenge-of-revan/"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "battlefield-1942-battlefield-1918",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/battlefield-1918",
+      "https://www.moddb.com/mods/battlefield-1918/downloads/battlefield-1918-34-full"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "battlefield-1942-battlefield-40k",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/battlefield40k-bf1942/downloads"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "battlefield-1942-desert-combat-0-7",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/desert-combat/features",
+      "https://archive.org/details/desert-combat-0.7-full-install"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "battlefield-1942-desert-combat-final",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://archive.org/details/dc_final_client",
+      "https://www.moddb.com/mods/desert-combat/features"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "battlefield-1942-forgotten-hope-secret-weapon",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/forgotten-hope-secret-weapon/news/fhsw-08-released",
+      "https://www.moddb.com/mods/forgotten-hope-secret-weapon/news/fhsw-081-hotfix-released"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "battlefield-1942-galactic-conquest",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/battlefield-galactic-conquest",
+      "https://battlefieldgalacticconquest.com/"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "battlefield-1942-high-definition-remaster",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/high-definition-remaster"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "cry-of-fear-alone-custom-story",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/alone-cry-of-fear-custom-story"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "cry-of-fear-jackies-tapes",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/jackies-tapes/news/jackie-tapes-full-release",
+      "https://www.moddb.com/mods/jackies-tapes"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "heroes-3-advanced-classes-mod",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/advanced-classes-mod/downloads",
+      "https://www.moddb.com/news/advanced-classes-mod-107-update"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "heroes-3-all-official-campaigns",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/heroes-3-all-official-campaigns"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "heroes-3-succession-wars",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/h3sw/features",
+      "https://heroes2.forumactif.com/f24-development-board"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "mohaa-cooperative-gameplay",
+    "fields": [
+      "installSteps",
+      "description",
+      "longDescription",
+      "compatibility"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/medal-of-honor-cooperative-gameplay/news/its-released2/",
+      "https://www.moddb.com/mods/medal-of-honor-cooperative-gameplay/downloads/coop-mod-for-allied-assault-breakthrough-v121"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "mohaa-hazardmodding-coop",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://github.com/HaZardModding/hzm-mohaa-coop-mod"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "mohaa-hell-in-the-pacific",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/hell-in-the-pacific-total-conversion"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "morrowind-arktwend-the-forgotten-realm",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/arktwend-the-forgotten-realm"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "morrowind-chaos-heart-reshaped",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/chaos-heart",
+      "https://www.moddb.com/mods/chaos-heart/downloads/chaos-heart-17-full-version"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "morrowind-project-atlas",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://github.com/MelchiorDahrk/Project-Atlas"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "morrowind-sea-of-destiny",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/sea-of-destiny",
+      "https://www.nexusmods.com/morrowind/mods/51875?tab=docs"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "morrowind-solstheim-tomb-of-the-snow-prince",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://github.com/ellnz/Tomb-of-The-Snow-Prince"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "morrowind-sotha-sil-expanded",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/sotha-sil-expanded"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "morrowind-stargate",
+    "fields": [
+      "installSteps"
+    ],
+    "sources": [
+      "https://www.moddb.com/mods/morrowind-stargate"
+    ],
+    "checked": "2026-12-01"
+  },
+  {
+    "slug": "starcraft-cosmonarchy",
+    "fields": [
+      "githubRepo"
+    ],
+    "sources": [
+      "https://www.fraudsclub.com/cosmonarchy-bw/sites/setup/",
+      "https://www.fraudsclub.com/cosmonarchy-bw/sites/game-setup/"
+    ],
+    "checked": "2026-12-01",
+    "note": "Removed an unrelated/unavailable GitHub repository attribution (404). Official project points to GitLab and Fraud Launcher. Existing working setup link and recipe preserved."
+  }
+]

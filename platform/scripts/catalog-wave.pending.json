@@ -1,4 +1,1945 @@
 {
-  "id": null,
-  "operations": []
+  "id": "20261201-legacy-install-instructions",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "heroes-3-horn-of-the-abyss",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Heroes of Might and Magic III: Complete first if you have not already — Horn of the Abyss is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Heroes of Might and Magic III: Complete, find Horn of the Abyss in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://heroes3towns.com/HotA/HotA_1.8.0_setup.exe.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \".\" folder inside your Heroes of Might and Magic III: Complete installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Heroes of Might and Magic III: Complete and enable Horn of the Abyss from the in-game mods or add-ons menu. The download is roughly 342 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use Heroes III Complete or Shadow of Death, not Ubisoft’s HD Edition.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Run the HotA installer against a clean compatible game installation; do not combine it with WoG.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch through the installed HotA entry point. If playing multiplayer, match the release used by your group.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "quake-ii-gloom",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Quake II Enhanced first if you have not already — Gloom is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Quake II Enhanced, find Gloom in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://mirror.playbound.club/launcher-packages/games/quake-ii-enhanced/1791570199038-gloom13easyinstall_105.zip.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/quake-ii-gloom\" folder inside your Quake II Enhanced installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Quake II Enhanced and enable Gloom from the in-game mods or add-ons menu. The download is roughly 42 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the classic Quake II runtime required by the Gloom package, with full game data to avoid missing textures.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the complete Gloom client package and follow its readme for the game directory and launch command.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Join a compatible Gloom server. The classic game DLL is not a Quake II Enhanced add-on.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-extended-enclave",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ first if you have not already — Extended Enclave is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, find Extended Enclave in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/428-extended-enclave-tslrcm-add-on/.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor2-extended-enclave\" folder inside your STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ and enable Extended Enclave from the in-game mods or add-ons menu. The download is roughly 14 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install a compatible KotOR II copy and TSLRCM 1.8.6 as required by Extended Enclave.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Run the supplied mod installer against the game directory, following the readme’s load order and compatibility instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use a save before entering the affected rebuilt Enclave sequence; installing after the relevant area is loaded may not apply all changes.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "deus-ex-nihilum",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Deus Ex GOTY Edition first if you have not already — DXN - Deus Ex: Nihilum is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Deus Ex GOTY Edition, find DXN - Deus Ex: Nihilum in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/nihilum/downloads/old-version-deus-ex-nihilum-12.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/deus-ex-nihilum\" folder inside your Deus Ex GOTY Edition installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Deus Ex GOTY Edition and enable DXN - Deus Ex: Nihilum from the in-game mods or add-ons menu. The download is roughly 464 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Prepare the Deus Ex version specified by the selected Nihilum release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Run the full conversion’s installer and install the required Visual C++ 2012 runtime if requested.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Nihilum through its own installed shortcut or launcher, not a generic Deus Ex add-ons menu.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "deus-ex-the-nameless-mod",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Deus Ex GOTY Edition first if you have not already — The Nameless Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Deus Ex GOTY Edition, find The Nameless Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://archive.org/download/TheNamelessMod/TheNamelessMod.iso.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/deus-ex-the-nameless-mod\" folder inside your Deus Ex GOTY Edition installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Deus Ex GOTY Edition and enable The Nameless Mod from the in-game mods or add-ons menu. The download is roughly 1.4 GB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install a compatible original Deus Ex copy.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The linked archival download is an ISO: mount or extract it, then run the included TNM setup according to its readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch The Nameless Mod using its own shortcut or entry point. Use patches intended for that release.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "deus-ex-shifter",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Deus Ex GOTY Edition first if you have not already — Shifter is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Deus Ex GOTY Edition, find Shifter in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/TheLonerD/shifterdx/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"System\" folder inside your Deus Ex GOTY Edition installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Deus Ex GOTY Edition and enable Shifter from the in-game mods or add-ons menu. The download is roughly 2 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Read Shifter’s compatibility and backup instructions for your original Deus Ex setup.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install its replacement game files exactly as its readme specifies; do not layer it over BioMod or other changes to the same game code.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "If playing through Deus Ex: Revision, use Revision’s documented Shifter mode instead of overwriting files with an unrelated manual package.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "heroes-3-in-the-wake-of-gods",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Heroes of Might and Magic III: Complete first if you have not already — In the Wake of Gods is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Heroes of Might and Magic III: Complete, find In the Wake of Gods in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/GrayFace/wog/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/heroes-3-in-the-wake-of-gods\" folder inside your Heroes of Might and Magic III: Complete installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Heroes of Might and Magic III: Complete and enable In the Wake of Gods from the in-game mods or add-ons menu. The download is roughly 14 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Follow the selected WoG or ERA distribution’s requirements for a compatible Heroes III installation.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Keep WoG separate from HotA and from unrelated conversions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch through the package’s own launcher and configure its optional rules before starting a game.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "deus-ex-malkavian-mod",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Deus Ex GOTY Edition first if you have not already — Malkavian Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Deus Ex GOTY Edition, find Malkavian Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/malkavian-mod/downloads/malkavian-mod-v042-beta.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/deus-ex-malkavian-mod\" folder inside your Deus Ex GOTY Edition installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Deus Ex GOTY Edition and enable Malkavian Mod from the in-game mods or add-ons menu. The download is roughly 19 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the compatible original Deus Ex installation required by the Malkavian release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the beta and follow its supplied instructions for its maps and supporting files.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start the mod through its documented launch method. This is a short comedy conversion, not an ordinary texture add-on.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-hq-skyboxes-ii",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™: Knights of the Old Republic first if you have not already — High Quality Skyboxes II is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™: Knights of the Old Republic, find High Quality Skyboxes II in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/723-high-quality-skyboxes-ii/?r=53694.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor-hq-skyboxes-ii\" folder inside your STAR WARS™: Knights of the Old Republic installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™: Knights of the Old Republic and enable High Quality Skyboxes II from the in-game mods or add-ons menu. The download is roughly 73 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the KotOR I version of High Quality Skyboxes II; the II is the pack’s revision, not a requirement for KotOR II.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the selected skybox files according to Kexikus’s readme and avoid overlapping skybox replacements.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "For the Dantooine changes, follow the release’s save-position requirement: use a save from before first leaving Dantooine where specified.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-yavin-iv-planet-mod",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™: Knights of the Old Republic first if you have not already — Yavin IV Planet Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™: Knights of the Old Republic, find Yavin IV Planet Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/1593-k1-yavin-iv-planet-mod/.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor-yavin-iv-planet-mod\" folder inside your STAR WARS™: Knights of the Old Republic installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™: Knights of the Old Republic and enable Yavin IV Planet Mod from the in-game mods or add-ons menu. The download is roughly 38 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Prepare a compatible KotOR I installation and back up saves.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Run the supplied installer and follow the release’s compatibility and progression instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use an appropriate save before the affected content is established; this adds a planet adventure, not just replacement textures.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-ultimate-endar-spire",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™: Knights of the Old Republic first if you have not already — KotOR Ultimate: Endar Spire is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™: Knights of the Old Republic, find KotOR Ultimate: Endar Spire in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/998-kotor-ultimate-20-endar-spire/.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor-ultimate-endar-spire\" folder inside your STAR WARS™: Knights of the Old Republic installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™: Knights of the Old Republic and enable KotOR Ultimate: Endar Spire from the in-game mods or add-ons menu. The download is roughly 166 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use KotOR I and extract the Endar Spire texture package.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow Thunder3’s readme to install the selected texture files in Override, avoiding duplicate replacements.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Treat any optional ReShade configuration as a separate setup; the texture package and post-processing are not the same component.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor-ultimate-taris-upper-city",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™: Knights of the Old Republic first if you have not already — KotOR Ultimate: Taris Upper City is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™: Knights of the Old Republic, find KotOR Ultimate: Taris Upper City in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/1017-kotor_ultimate_2_0_taris_upper_city/.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor-ultimate-taris-upper-city\" folder inside your STAR WARS™: Knights of the Old Republic installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™: Knights of the Old Republic and enable KotOR Ultimate: Taris Upper City from the in-game mods or add-ons menu. The download is roughly 172 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use KotOR I and extract the Upper City texture package.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install its selected files into Override as the readme directs, avoiding overlapping texture packs.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The scope is Taris Upper City; do not expect it to replace Lower City, Undercity or Sith Base assets.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-cathalan-improvement-project",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ first if you have not already — Cathalan Improvement Project is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, find Cathalan Improvement Project in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/2570-cathalan-improvement-project/.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor2-cathalan-improvement-project\" folder inside your STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ and enable Cathalan Improvement Project from the in-game mods or add-ons menu. The download is roughly 118 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Start with a compatible KotOR II installation and review the project’s dependency and save requirements.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the complete Cathalan Improvement Project package using its supplied installer/readme. Do not add the older original Cathalan release underneath it unless the instructions explicitly call for it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Keep a save before the affected adventure begins and follow the project’s compatibility notes for other story mods.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-edge-of-darkness",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ first if you have not already — Edge of Darkness is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, find Edge of Darkness in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/2360-edge-of-darkness/.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor2-edge-of-darkness\" folder inside your STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ and enable Edge of Darkness from the in-game mods or add-ons menu. The download is roughly 3.3 GB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use a separate compatible KotOR II setup for this conversion and back up your normal game and saves.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the complete package using its own readme and launch instructions rather than combining it with an existing large mod collection.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start the conversion as directed. Its available story is unfinished; reaching the end of the released content is not an installation failure.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "kotor2-revenge-of-revan",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ first if you have not already — Revenge of Revan is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™, find Revenge of Revan in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://deadlystream.com/files/file/2707-revenge-of-revan/.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/kotor2-revenge-of-revan\" folder inside your STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™ and enable Revenge of Revan from the in-game mods or add-ons menu. The download is roughly 2.0 GB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Prepare the clean KotOR II setup required by Revenge of Revan.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the complete Episode 1 release using its supplied instructions; preserve a separate copy of your ordinary KotOR II game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Begin a new game for Revenge of Revan. Do not import an original KotOR II save or expect the entire planned saga in Episode 1.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-battlefield-1918",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Battlefield 1942 Anthology first if you have not already — Battlefield 1918 is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Battlefield 1942 Anthology, find Battlefield 1918 in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://mirror.playbound.club/launcher-packages/games/battlefield-1942-anthology/1791574152365-bf1918v34b.zip.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/battlefield-1942-battlefield-1918\" folder inside your Battlefield 1942 Anthology installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Battlefield 1942 Anthology and enable Battlefield 1918 from the in-game mods or add-ons menu. The download is roughly 3.6 GB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Start with the compatible Battlefield 1942 installation required by the selected release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the full package so its bf1918 folder sits inside Battlefield 1942’s Mods directory, following the readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Activate Battlefield 1918 and use the exact client version and patches required by your server.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-battlefield-40k",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Battlefield 1942 Anthology first if you have not already — Battlefield 40K - BF1942 is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Battlefield 1942 Anthology, find Battlefield 40K - BF1942 in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/battlefield40k-bf1942/downloads/battlefield-40k-client-files.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/battlefield-1942-battlefield-40k\" folder inside your Battlefield 1942 Anthology installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Battlefield 1942 Anthology and enable Battlefield 40K - BF1942 from the in-game mods or add-ons menu. The download is roughly 345 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install the compatible Battlefield 1942 base version.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use the Battlefield 40K client package and follow its readme for the Mods directory. Dedicated-server files are a separate download.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Activate the mod and match the server’s version; Battlefield 2/2142 packages belong to a different project branch.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-desert-combat-0-7",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Battlefield 1942 Anthology first if you have not already — Desert Combat 0.7 is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Battlefield 1942 Anthology, find Desert Combat 0.7 in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://archive.org/download/desert-combat-0.7-full-install/DesertCombat0.7FullInstall.exe.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \".\" folder inside your Battlefield 1942 Anthology installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Battlefield 1942 Anthology and enable Desert Combat 0.7 from the in-game mods or add-ons menu. The download is roughly 620 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install a compatible Battlefield 1942 copy.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Run the full Desert Combat 0.7 installer against that installation.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use 0.7 servers, or install the separate DC Final update afterward if that is the version your group uses.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-desert-combat-final",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Battlefield 1942 Anthology first if you have not already — Desert Combat Final is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Battlefield 1942 Anthology, find Desert Combat Final in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://archive.org/download/dc_final_client/dc_final_client.exe.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \".\" folder inside your Battlefield 1942 Anthology installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Battlefield 1942 Anthology and enable Desert Combat Final from the in-game mods or add-ons menu. The download is roughly 378 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Battlefield 1942 and the full Desert Combat 0.7 release first.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Run the DC Final update installer against that setup.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Activate DC Final and join a server with the same build. Final is an update, not the complete underlying mod.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-forgotten-hope-secret-weapon",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Battlefield 1942 Anthology first if you have not already — Forgotten Hope: Secret Weapon is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Battlefield 1942 Anthology, find Forgotten Hope: Secret Weapon in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://mirror.playbound.club/launcher-packages/games/battlefield-1942-anthology/1791574152697-1fhswv0621.zip.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/battlefield-1942-forgotten-hope-secret-weapon\" folder inside your Battlefield 1942 Anthology installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Battlefield 1942 Anthology and enable Forgotten Hope: Secret Weapon from the in-game mods or add-ons menu. The download is roughly 4.4 GB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Read the selected FHSW version’s dependency list and install the required Battlefield 1942, Forgotten Hope and map-pack versions first.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the Secret Weapon expansion according to its readme, preserving the expected Mods directory structure.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Match all required client packages and patches with your server before joining.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-galactic-conquest",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Battlefield 1942 Anthology first if you have not already — Battlefield: Galactic Conquest is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Battlefield 1942 Anthology, find Battlefield: Galactic Conquest in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/battlefield-galactic-conquest/downloads/galactic-conquest-85.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/battlefield-1942-galactic-conquest\" folder inside your Battlefield 1942 Anthology installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Battlefield 1942 Anthology and enable Battlefield: Galactic Conquest from the in-game mods or add-ons menu. The download is roughly 1.2 GB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the Battlefield 1942 version required by the Galactic Conquest release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the complete client package and preserve its mod directory according to the included readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Activate Galactic Conquest and use a server with matching files. Use dedicated-server downloads only when setting up a server.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "battlefield-1942-high-definition-remaster",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Battlefield 1942 Anthology first if you have not already — High-Definition Remaster is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Battlefield 1942 Anthology, find High-Definition Remaster in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/high-definition-remaster/downloads/graphics-pack-10-beta-additional-mod.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/battlefield-1942-high-definition-remaster\" folder inside your Battlefield 1942 Anthology installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Battlefield 1942 Anthology and enable High-Definition Remaster from the in-game mods or add-ons menu. The download is roughly 3.3 GB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Back up a working Battlefield 1942 installation before applying a graphics replacement pack.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Read the selected HD Remaster package’s requirements and copy only the instructed assets into their specified locations.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Keep its original files available for rollback and check server compatibility before using replacements online.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cry-of-fear-alone-custom-story",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Cry of Fear first if you have not already — Alone - Cry of Fear Custom Story is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Cry of Fear, find Alone - Cry of Fear Custom Story in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/alone-cry-of-fear-custom-story/downloads/alone-demo-v20-installation-file.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/cry-of-fear-alone-custom-story\" folder inside your Cry of Fear installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Cry of Fear and enable Alone - Cry of Fear Custom Story from the in-game mods or add-ons menu. The download is roughly 60 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install and launch Cry of Fear first.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the Alone demo using its readme’s custom-campaign folder structure.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select the custom campaign through Cry of Fear’s documented custom-content route. The linked version 2.0 package is a demo.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "cry-of-fear-jackies-tapes",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Cry of Fear first if you have not already — Jackie's Tapes is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Cry of Fear, find Jackie's Tapes in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/jackies-tapes/downloads/jackietapes-full-release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/cry-of-fear-jackies-tapes\" folder inside your Cry of Fear installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Cry of Fear and enable Jackie's Tapes from the in-game mods or add-ons menu. The download is roughly 360 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Start with a working Cry of Fear installation.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract Jackie’s Tapes into the custom-campaign location specified in its readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch its three-chapter story through Cry of Fear’s custom-content route; keep any required supporting files together.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "heroes-3-advanced-classes-mod",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Heroes of Might and Magic III: Complete first if you have not already — Advanced Classes Mod is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Heroes of Might and Magic III: Complete, find Advanced Classes Mod in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/advanced-classes-mod/downloads/advanced-classes-mod-107-update.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/heroes-3-advanced-classes-mod\" folder inside your Heroes of Might and Magic III: Complete installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Heroes of Might and Magic III: Complete and enable Advanced Classes Mod from the in-game mods or add-ons menu. The download is roughly 21 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Set up the compatible Heroes III and ERA/WoG versions specified by Advanced Classes Mod.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Check whether the selected download is an update and install any required full package first.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable the mod through ERA’s documented mod-management workflow and follow its load-order requirements.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "heroes-3-all-official-campaigns",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Heroes of Might and Magic III: Complete first if you have not already — Heroes 3 all official campaigns is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Heroes of Might and Magic III: Complete, find Heroes 3 all official campaigns in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/heroes-3-all-official-campaigns/downloads/heroes-3-all-official-campaigns.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/heroes-3-all-official-campaigns\" folder inside your Heroes of Might and Magic III: Complete installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Heroes of Might and Magic III: Complete and enable Heroes 3 all official campaigns from the in-game mods or add-ons menu. The download is roughly 3 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the Heroes III version required by the campaign collection and retain access to the original games/content it depends on.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the collection with its supplied campaign-menu files according to the readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use the collection’s custom campaign menu; it is not a new standalone Heroes game.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "heroes-3-succession-wars",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Heroes of Might and Magic III: Complete first if you have not already — Heroes of Might and Magic III: The Succession Wars is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Heroes of Might and Magic III: Complete, find Heroes of Might and Magic III: The Succession Wars in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/h3sw/downloads/h3sw-v082-installer.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/heroes-3-succession-wars\" folder inside your Heroes of Might and Magic III: Complete installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Heroes of Might and Magic III: Complete and enable Heroes of Might and Magic III: The Succession Wars from the in-game mods or add-ons menu. The download is roughly 680 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the clean Heroes III installation specified by The Succession Wars release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Run the conversion’s installer and follow its instructions, keeping it separate from HotA and unrelated WoG/ERA collections.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch through The Succession Wars entry point and use the release’s own save and multiplayer compatibility rules.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "mohaa-cooperative-gameplay",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Medal of Honor: Allied Assault War Chest first if you have not already — Medal of Honor: Cooperative is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Medal of Honor: Allied Assault War Chest, find Medal of Honor: Cooperative in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/medal-of-honor-cooperative-gameplay/downloads/coop-mod-for-allied-assault-breakthrough-v121.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/mohaa-cooperative-gameplay\" folder inside your Medal of Honor: Allied Assault War Chest installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Medal of Honor: Allied Assault War Chest and enable Medal of Honor: Cooperative from the in-game mods or add-ons menu. The download is roughly 11 MB.",
+            "command": null
+          }
+        ],
+        "description": "Giskard’s cooperative conversion adapts Allied Assault and Spearhead missions for a squad.",
+        "longDescription": "Those campaign objectives were written for one soldier. Bringing friends means somebody has to teach the scripts to cope. Giskard's mod does that work, with a documented release covering Allied Assault's first two chapters and Spearhead's campaign through the Spearhead executable.\n\nRespawn zones move through large grey smoke markers, and difficulty settings adjust more than damage: higher settings add enemies. That gives a group a reason to coordinate instead of simply multiplying the original firepower.\n\nUse the release's actual supported mission list rather than assuming every Allied Assault expansion is included. The author also warns about dedicated-server stalls in that build. This is a separate project from HaZardModding's co-op conversion; do not mix their instructions or files. Spearhead and the required base game must already be installed.",
+        "compatibility": "Allied Assault and Spearhead; this project runs through Spearhead."
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Read the exact downloaded package’s readme before setup: the linked 1.2.1 archive is labelled for Allied Assault: Breakthrough.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the required expansion and place the co-op files only in the locations that release specifies.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Configure the co-op server and client according to that package’s instructions. Do not assume an older Spearhead build and the linked Breakthrough archive are interchangeable.",
+            "command": null
+          }
+        ],
+        "description": "Giskard’s cooperative conversion brings friends into Medal of Honor’s campaign missions, with separate expansion-specific packages.",
+        "longDescription": "Those campaign objectives were written for one soldier. Bringing friends means somebody has to teach the scripts to cope. Giskard's mod adapts the missions for a group, with checkpoints and difficulty changes built around cooperative play.\n\nIts release history matters. The early Spearhead package and the linked Allied Assault + Breakthrough 1.21 package are different downloads. The latter is a full release, including a fix for the bridge-defence airstrike sequence in m5l3; it does not need an earlier mod installed as a patch prerequisite.\n\nBack up the game, extract the correct package according to its readme, and match it across the group. These campaign scripts were not originally designed for network play, so hosting and network settings matter. HaZardModding's separately maintained conversion has its own setup; do not mix the two projects' files or assume their requirements are identical.",
+        "compatibility": "Match the package to the expansion: the linked 1.21 full download is for Allied Assault + Breakthrough; older Spearhead files use a different setup."
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "mohaa-hazardmodding-coop",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Medal of Honor: Allied Assault War Chest first if you have not already — HaZardModding Coop is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Medal of Honor: Allied Assault War Chest, find HaZardModding Coop in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/HaZardModding/hzm-mohaa-coop-mod/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \".\" folder inside your Medal of Honor: Allied Assault War Chest installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Medal of Honor: Allied Assault War Chest and enable HaZardModding Coop from the in-game mods or add-ons menu. The download is roughly 7 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install the Medal of Honor: Allied Assault expansion required by the selected HaZardModding package, including Breakthrough where specified.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Read the project’s client/server installation instructions and apply the matching release files to both sides.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start the documented co-op session and match versions with the other players.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "mohaa-hell-in-the-pacific",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Medal of Honor: Allied Assault War Chest first if you have not already — Hell in the Pacific Total Conversion is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open Medal of Honor: Allied Assault War Chest, find Hell in the Pacific Total Conversion in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/hell-in-the-pacific-total-conversion/downloads/hell-in-the-pacific-2-0.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/mohaa-hell-in-the-pacific\" folder inside your Medal of Honor: Allied Assault War Chest installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start Medal of Honor: Allied Assault War Chest and enable Hell in the Pacific Total Conversion from the in-game mods or add-ons menu. The download is roughly 396 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the Medal of Honor: Allied Assault version required by Hell in the Pacific.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the complete conversion following its readme, preserving the original game for recovery.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Join a multiplayer server using the same mod build. This is not the separate commercial Medal of Honor: Pacific Assault game.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-arktwend-the-forgotten-realm",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already — Arktwend - The Forgotten Realm is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls III: Morrowind, find Arktwend - The Forgotten Realm in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/arktwend-the-forgotten-realm/downloads/arktwend.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/morrowind-arktwend-the-forgotten-realm\" folder inside your The Elder Scrolls III: Morrowind installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls III: Morrowind and enable Arktwend - The Forgotten Realm from the in-game mods or add-ons menu. The download is roughly 397 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Prepare the Morrowind and expansion setup required by Arktwend, preferably separate from your ordinary modded game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the full Arktwend package and any matching language/compatibility files using its readme.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch and begin the conversion as directed; do not load an ordinary Morrowind save into the new world.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-chaos-heart-reshaped",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already — Chaos Heart Reshaped is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls III: Morrowind, find Chaos Heart Reshaped in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/chaos-heart/downloads/chaos-heart-17-full-version.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/morrowind-chaos-heart-reshaped\" folder inside your The Elder Scrolls III: Morrowind installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls III: Morrowind and enable Chaos Heart Reshaped from the in-game mods or add-ons menu. The download is roughly 101 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Use the Morrowind version and expansions required by the legacy Chaos Heart 1.7 release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the full Russian-language package according to its readme, retaining a clean backup.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start with the required new-game setup. This download is not the later Chaos Heart Reshaped module collection or an English translation.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-project-atlas",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already — Project Atlas is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls III: Morrowind, find Project Atlas in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/MelchiorDahrk/Project-Atlas/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/morrowind-project-atlas\" folder inside your The Elder Scrolls III: Morrowind installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls III: Morrowind and enable Project Atlas from the in-game mods or add-ons menu. The download is roughly 190 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Read Project Atlas’s options and compatibility guidance for your Morrowind renderer and texture setup.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose the appropriate atlas and mesh packages rather than installing every variant together.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Apply them in the documented order and review conflicts with other mesh or texture replacements.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-sea-of-destiny",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already — Sea of Destiny is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls III: Morrowind, find Sea of Destiny in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://mirror.playbound.club/launcher-packages/games/morrowind/1791570606245-sea-of-destiny.exe.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/morrowind-sea-of-destiny\" folder inside your The Elder Scrolls III: Morrowind installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls III: Morrowind and enable Sea of Destiny from the in-game mods or add-ons menu. The download is roughly 79 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Prepare Morrowind with Tribunal as required by Sea of Destiny and back up your saves.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Run the provided installer or follow its readme for placing the plugin and assets into Data Files.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable the required plugin and use the documented way to reach the new landmass.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-solstheim-tomb-of-the-snow-prince",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already — Solstheim: Tomb of the Snow Prince is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls III: Morrowind, find Solstheim: Tomb of the Snow Prince in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/ellnz/Tomb-of-The-Snow-Prince/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/morrowind-solstheim-tomb-of-the-snow-prince\" folder inside your The Elder Scrolls III: Morrowind installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls III: Morrowind and enable Solstheim: Tomb of the Snow Prince from the in-game mods or add-ons menu. The download is roughly 4 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Morrowind’s required expansions and the compatible Tamriel Data package.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Download the required Tomb of the Snow Prince components and follow their readme/load-order instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable the selected plugins and review conflicts with other Solstheim landscape changes before visiting the island.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-sotha-sil-expanded",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already — Sotha Sil Expanded is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls III: Morrowind, find Sotha Sil Expanded in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/sotha-sil-expanded/downloads/sotha-sil-expanded-20.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/morrowind-sotha-sil-expanded\" folder inside your The Elder Scrolls III: Morrowind installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls III: Morrowind and enable Sotha Sil Expanded from the in-game mods or add-ons menu. The download is roughly 150 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install Morrowind with Tribunal and Bloodmoon as required by Sotha Sil Expanded.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Place the plugin and assets according to the package readme and follow its load-order instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use a save before entering the affected Clockwork City content so the expanded locations can initialise correctly.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "morrowind-stargate",
+      "expected": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install The Elder Scrolls III: Morrowind first if you have not already — Morrowind Stargate is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open The Elder Scrolls III: Morrowind, find Morrowind Stargate in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the archive directly from https://www.moddb.com/mods/morrowind-stargate/downloads/morrowind-stargate-client.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"mods/morrowind-stargate\" folder inside your The Elder Scrolls III: Morrowind installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start The Elder Scrolls III: Morrowind and enable Morrowind Stargate from the in-game mods or add-ons menu. The download is roughly 226 MB.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Prepare the Morrowind setup required by the selected Stargate release.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install the client files and any dependencies from the project’s readme, then enable the required plugins.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The original package is French. Confirm a compatible translation separately, then follow the mod’s in-world starting instructions.",
+            "command": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "starcraft-cosmonarchy",
+      "expected": {
+        "githubRepo": "MicroGamer/CosmonarchyBW"
+      },
+      "set": {
+        "githubRepo": null
+      }
+    }
+  ]
 }
