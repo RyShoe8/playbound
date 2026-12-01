@@ -1,0 +1,363 @@
+[
+  {
+    "slug": "mindustry-advance-content",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/EyeOfDarkness/AdvanceContent"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "mindustry-aeyama",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Aeyama-Mod/aeyama"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-allure",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/JasonP01/AllureMod",
+      "https://github.com/JasonP01/AllureMod/blob/HEAD/mod.hjson"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "downloadKind"
+    ]
+  },
+  {
+    "slug": "mindustry-asthosus",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Catana791/Asthosus"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-betamindy",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/sk7725/BetaMindy"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-commandblocks",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/sk7725/Commandblocks"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-cyberio",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/liplum/CyberIO",
+      "https://liplum.github.io/CyberIO/",
+      "https://github.com/liplum/CyberIO/blob/HEAD/Info/ForServer.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-exogenesis",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/AureusStratus/ExoGenesis"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-extra-utilities",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/guiYMOU/mindustry-Extra-Utilities-mod"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-informatis",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Sharlottes/Informatis",
+      "https://github.com/Sharlottes/Informatis/blob/HEAD/assets/bundles/bundle.properties"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "mindustry-mechanical-warfare",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/JerichoFletcher/mechanical-warfare",
+      "https://github.com/JerichoFletcher/mechanical-warfare/blob/HEAD/UNITCLASSES.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-mi2-utilities",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/BlackDeluxeCat/MI2-Utilities-Java"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "mindustry-new-horizon",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Yuria-Shikibe/NewHorizonMod",
+      "https://github.com/Yuria-Shikibe/NewHorizonMod/blob/HEAD/assets/bundles/bundle.properties"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-ohno-missiles",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/MEEPofFaith/Ohno-Missiles",
+      "https://github.com/MEEPofFaith/prog-mats-java"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "mindustry-omaloon",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/stabu-dev/Omaloon"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "mindustry-revision",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Slava0135/reVision"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "mindustry-sapphirium",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/3Snake3/Sapphirium"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-saturation-firepower",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/RA2EXE/Saturation-Firepower"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-scheme-size",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/xzxADIxzx/Scheme-Size",
+      "https://github.com/xzxADIxzx/Scheme-Size/blob/HEAD/mod.hjson"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-time-control",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/sk7725/TimeControl"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "mindustry-tool",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/MindustryTool/MindustryToolMod",
+      "https://mindustry-tool.com"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  }
+]
