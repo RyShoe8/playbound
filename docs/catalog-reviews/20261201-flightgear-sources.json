@@ -1,0 +1,548 @@
+[
+  {
+    "slug": "flightgear-addon-aerotow-everywhere",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/PlayeRom/flightgear-addon-aerotow-everywhere",
+      "https://raw.githubusercontent.com/PlayeRom/flightgear-addon-aerotow-everywhere/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-anothergui",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/SP-NTX/AnotherGUI",
+      "https://raw.githubusercontent.com/SP-NTX/AnotherGUI/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-blacklist",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://gitlab.com/JohanG/blacklist",
+      "https://gitlab.com/JohanG/blacklist/-/blob/master/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-bombable",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/Aether-FGFS/Bombable-6.0",
+      "https://raw.githubusercontent.com/Aether-FGFS/Bombable-6.0/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-cargo-towing",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/wlbragg/Cargo-Towing-Addon",
+      "https://raw.githubusercontent.com/wlbragg/Cargo-Towing-Addon/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-fgcamera",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/PlayeRom/flightgear-addon-fgcamera",
+      "https://raw.githubusercontent.com/PlayeRom/flightgear-addon-fgcamera/HEAD/README.md",
+      "https://raw.githubusercontent.com/PlayeRom/flightgear-addon-fgcamera/HEAD/Docs/manual.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-ground-services",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/thomass171/GroundServices",
+      "https://raw.githubusercontent.com/thomass171/GroundServices/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-highairtrader",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/peterclifton/HighAirTrader",
+      "https://raw.githubusercontent.com/peterclifton/HighAirTrader/HEAD/README.md",
+      "https://www.youtube.com/watch?v=VtL-F7PAUfg"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-hoppie-acars",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/tdammers/fg-hoppie-acars",
+      "https://raw.githubusercontent.com/tdammers/fg-hoppie-acars/HEAD/README",
+      "https://www.hoppie.nl/acars/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-hud-heli",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/slawekmikula/flightgear-addon-hudheli",
+      "https://raw.githubusercontent.com/slawekmikula/flightgear-addon-hudheli/HEAD/readme.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-kml-exporter",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/slawekmikula/flightgear-addon-protocolkml",
+      "https://raw.githubusercontent.com/slawekmikula/flightgear-addon-protocolkml/HEAD/readme.md",
+      "https://raw.githubusercontent.com/slawekmikula/flightgear-addon-protocolkml/HEAD/doc/manual.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-landing-rate",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/RenanMsV/landing_rate",
+      "https://raw.githubusercontent.com/RenanMsV/landing_rate/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-linuxtrack",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/slawekmikula/flightgear-addon-linuxtrack",
+      "https://raw.githubusercontent.com/slawekmikula/flightgear-addon-linuxtrack/HEAD/readme.md",
+      "https://github.com/uglyDwarf/linuxtrack"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-littlenavmap",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/slawekmikula/flightgear-addon-littlenavmap",
+      "https://raw.githubusercontent.com/slawekmikula/flightgear-addon-littlenavmap/HEAD/readme.md",
+      "https://raw.githubusercontent.com/slawekmikula/flightgear-addon-littlenavmap/HEAD/doc/manual.md",
+      "https://github.com/slawekmikula/littlefgconnect"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-logbook",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/PlayeRom/flightgear-addon-logbook",
+      "https://raw.githubusercontent.com/PlayeRom/flightgear-addon-logbook/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-menu-aggregator",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/PlayeRom/flightgear-addon-menu-aggregator",
+      "https://raw.githubusercontent.com/PlayeRom/flightgear-addon-menu-aggregator/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-nogrounddamage",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/hbeni/fgfs-noGroundDamage"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-ramp-marshall",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/wlbragg/ramp-marshall",
+      "https://raw.githubusercontent.com/wlbragg/ramp-marshall/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-rcview",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/eatdust/RCView",
+      "https://raw.githubusercontent.com/eatdust/RCView/HEAD/README"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-red-griffin-atc",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://sourceforge.net/projects/red-griffin-atc/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-simbrief",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/tdammers/fg-simbrief-addon",
+      "https://raw.githubusercontent.com/tdammers/fg-simbrief-addon/HEAD/README"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-vfr-flying-helper",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/slawekmikula/flightgear-addon-vfrnavigator",
+      "https://raw.githubusercontent.com/slawekmikula/flightgear-addon-vfrnavigator/HEAD/readme.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq"
+    ]
+  },
+  {
+    "slug": "flightgear-addon-which-runway",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/PlayeRom/flightgear-addon-which-runway",
+      "https://raw.githubusercontent.com/PlayeRom/flightgear-addon-which-runway/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-c172p",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/c172p-team/c172p",
+      "https://raw.githubusercontent.com/c172p-team/c172p/HEAD/README.md",
+      "https://raw.githubusercontent.com/c172p-team/c172p/HEAD/c172-help.xml"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "coverImage"
+    ]
+  },
+  {
+    "slug": "flightgear-cessna-172p-hd",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://api.github.com/repos/c172p-team/c172p",
+      "https://api.github.com/repos/c172p-team/c172p-detailed"
+    ],
+    "evidence": "Both resolve to repository ID 32027352; preserve both catalog records and consolidate the public canonical.",
+    "fields": [
+      "canonicalModSlug"
+    ]
+  },
+  {
+    "slug": "flightgear-airbus-a320neo",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/legoboyvdlp/A320-family",
+      "https://raw.githubusercontent.com/legoboyvdlp/A320-family/HEAD/README.md"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "title"
+    ]
+  },
+  {
+    "slug": "flightgear-boeing-777",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://sourceforge.net/p/flightgear/fgaddon/HEAD/tree/trunk/Aircraft/777/",
+      "https://sourceforge.net/p/flightgear/fgaddon/HEAD/tree/trunk/Aircraft/777/Docs/"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName"
+    ]
+  },
+  {
+    "slug": "flightgear-concorde",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/sadbr/Concorde",
+      "https://wiki.flightgear.org/Concorde"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB"
+    ]
+  },
+  {
+    "slug": "flightgear-f16-falcon",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/NikolaiVChr/f16",
+      "https://raw.githubusercontent.com/NikolaiVChr/f16/HEAD/README.md",
+      "https://github.com/NikolaiVChr/f16/wiki"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "developerName",
+      "coverImage"
+    ]
+  },
+  {
+    "slug": "flightgear-san-francisco-hd",
+    "checked": "2026-12-01",
+    "sources": [
+      "https://github.com/FlightGear-Community/KSFO-scenery",
+      "https://www.flightgear.org/download/scenery/",
+      "https://wiki.flightgear.org/Suggested_airports"
+    ],
+    "fields": [
+      "tagline",
+      "description",
+      "longDescription",
+      "whatItChanges",
+      "compatibility",
+      "installSteps",
+      "faq",
+      "website",
+      "githubRepo",
+      "downloadKind",
+      "sizeMB"
+    ]
+  }
+]

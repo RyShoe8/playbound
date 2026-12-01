@@ -1,4 +1,2370 @@
 {
-  "id": null,
-  "operations": []
+  "id": "20261201-flightgear-editorial-depth",
+  "operations": [
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-aerotow-everywhere",
+      "expected": {
+        "tagline": "AI tow planes at every airport.",
+        "description": "Add-on that provides AI aerotow for gliders at any airport.",
+        "longDescription": "Aerotow Everywhere is a community add-on for FlightGear. Puts an aerotow service at every airport instead of only a handful of bundled scenarios. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. After the first run, add --data= pointing at $FG_HOME/Export/Addons/org.flightgear.addons.aerotoweverywhere (or the path printed in fgfs.log) so AI models load. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Spawns AI tow aircraft so gliders can launch from airports that ship without a tow scenario.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Aerotow Everywhere free?",
+            "a": "Yes. Aerotow Everywhere is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Aerotow Everywhere?",
+            "a": "FlightGear, which is itself free. Aerotow Everywhere is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Aerotow Everywhere?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Aerotow Everywhere?",
+            "a": "Roughly 20 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Aerotow Everywhere open source?",
+            "a": "Yes. The source is published at github.com/PlayeRom/flightgear-addon-aerotow-everywhere under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "PlayeRom"
+      },
+      "set": {
+        "tagline": "A tow plane on call. The thermals are still your problem.",
+        "description": "Aerotow Everywhere generates an AI tow flight from your current airfield or bush location, giving glider flights a proper assisted departure.",
+        "longDescription": "A glider is a lovely way to spend an afternoon once somebody gets it off the ground. Aerotow Everywhere supplies that somebody: an AI tow aircraft that lines up ahead of you and flies a climbing route. The choices range from light tow planes to heavier aircraft for larger gliders, with route and rope settings available in its menu.\n\nIt works out the route from where you start, so bush departures need a sensible heading and clear space ahead. Installation has one extra step worth knowing before you wait for a plane that never arrives: the generated flight plans live in FlightGear’s user export directory, and that directory must be added as a data path after the first run. Once configured, hook up using your glider’s documented controls and release when ready.",
+        "whatItChanges": "Adds dynamically generated AI aerotow flights, tow-aircraft choices and configurable routes and towropes.",
+        "compatibility": "Needs a glider with compatible towing controls and a configured data path for its generated flight plans.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "After the first launch, add the generated Export/Addons/org.flightgear.addons.Aerotow directory as a --data path, restart, then call a tow aircraft from the add-on menu.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why does it need an extra data path?",
+            "a": "Its generated flight plans are saved in your user export folder, which FlightGear must be told to search."
+          },
+          {
+            "q": "Can I start away from a runway?",
+            "a": "Yes. Bush starts follow your glider’s heading, so point it toward a clear departure path."
+          }
+        ],
+        "developerName": "Roman Ludwicki (PlayeRom)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-anothergui",
+      "expected": {
+        "tagline": "Alternate in-sim GUI style.",
+        "description": "Add-on that applies a new GUI style to FlightGear dialogs.",
+        "longDescription": "AnotherGUI is a community add-on for FlightGear. A visual restyle of FlightGear's Nasal GUI without rebuilding the simulator. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Replaces default dialog chrome with AnotherGUI's style.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is AnotherGUI free?",
+            "a": "Yes. AnotherGUI is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run AnotherGUI?",
+            "a": "FlightGear, which is itself free. AnotherGUI is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install AnotherGUI?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is AnotherGUI?",
+            "a": "Roughly 8 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is AnotherGUI open source?",
+            "a": "Yes. The source is published at github.com/SP-NTX/AnotherGUI under GPL / FlightGear add-on."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "A different look for the menus around your cockpit.",
+        "description": "AnotherGUI is an alternative interface-style add-on for FlightGear, changing the surrounding GUI rather than the aircraft or flight model.",
+        "longDescription": "Sometimes the thing you want to change is the menu you keep opening, not the aircraft parked behind it. AnotherGUI is a small experiment in giving FlightGear a different GUI style. Its scope is the interface; it is not a cockpit replacement, a scenery upgrade or a new way of simulating flight.\n\nThe author’s public overview is brief and does not promise universal compatibility with every FlightGear release. Try it with your current version, check the dialogs you use most and keep it easy to disable if another interface add-on disagrees. That is a more useful expectation than pretending a visual refresh also fixes every menu in the simulator.",
+        "whatItChanges": "Changes FlightGear’s GUI styling.",
+        "compatibility": "Interface add-on with limited published compatibility information. Check your FlightGear version and combinations with other GUI replacements.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Inspect the main dialogs after enabling it; disable the module if your FlightGear build or other interface add-ons behave incorrectly.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it replace aircraft instrument panels?",
+            "a": "The project describes a GUI-style change, not a replacement for every aircraft’s cockpit."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-blacklist",
+      "expected": {
+        "tagline": "Ignore callsigns and MP models.",
+        "description": "Automatically ignore multiplayer pilots by callsign or aircraft model.",
+        "longDescription": "Blacklist is a community add-on for FlightGear. Lets you mute problem callsigns or models on busy multiplayer networks. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Hides blacklisted multiplayer callsigns and models from the session.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Blacklist free?",
+            "a": "Yes. Blacklist is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Blacklist?",
+            "a": "FlightGear, which is itself free. Blacklist is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Blacklist?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Blacklist?",
+            "a": "Roughly 4 MB, on top of the base FlightGear installation."
+          }
+        ],
+        "developerName": "JohanG"
+      },
+      "set": {
+        "tagline": "Keep unwanted multiplayer clutter out of your view.",
+        "description": "Blacklist automatically ignores specified FlightGear multiplayer callsigns and aircraft types, building on earlier work by Warty and pinto.",
+        "longDescription": "Multiplayer traffic is part of the fun until a particular callsign or aircraft type becomes the thing you keep wishing would disappear. Blacklist gives you a local filter for that situation, applying your chosen ignore rules automatically. It is a focused convenience for the traffic you see, not an aircraft pack or a new multiplayer service.\n\nThe distinction matters: ignoring something in your client does not ban that person from the server or change what other pilots see. Its two local lists hold callsigns and models; keep a blank final line so the last entry is read. Aircraft using Emesary multiplayer damage can still take damage from ignored aircraft. JohanG’s version credits the earlier work by Warty and pinto that it builds upon.",
+        "whatItChanges": "Adds automatic local ignore rules for multiplayer callsigns and aircraft types.",
+        "compatibility": "Client-side FlightGear multiplayer add-on. Local filtering does not grant server moderation powers.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Remove the archive’s -master folder suffix, run and quit FlightGear normally to create the lists, then edit them and keep a blank final line. Reload them from the Blacklist menu.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this ban another player from the server?",
+            "a": "No. It applies ignore rules in your own FlightGear client."
+          }
+        ],
+        "developerName": "JohanG, building on Warty and pinto"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-bombable",
+      "expected": {
+        "tagline": "Military combat add-on.",
+        "description": "Bombable 6.0 combat add-on for FlightGear.",
+        "longDescription": "Bombable is a community add-on for FlightGear. Turns compatible aircraft into a simple combat sandbox with AI targets. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. The module loads via --addon. For the full combat set, copy extra AI and sound packs from the Bombable README into FlightGear's AI and Sounds folders. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Enables AI combat, damage, and weapons hooks for supported aircraft.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Bombable free?",
+            "a": "Yes. Bombable is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Bombable?",
+            "a": "FlightGear, which is itself free. Bombable is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Bombable?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Bombable?",
+            "a": "Roughly 80 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Bombable open source?",
+            "a": "Yes. The source is published at github.com/Aether-FGFS/Bombable-6.0 under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "Aether-FGFS"
+      },
+      "set": {
+        "tagline": "Give those military aircraft something to do after takeoff.",
+        "description": "Bombable adds combat and damage interactions to compatible FlightGear aircraft and AI scenarios, including configurable opposing AI and supported multiplayer damage.",
+        "longDescription": "Flying a military aircraft and fighting with one are different jobs. Bombable adds the missing confrontation: compatible aircraft can interact with targets, and the add-on can spawn AI opposition or load prepared combat scenarios. Its menu lets you choose options and adjust how many AI opponents join the situation.\n\nCompatibility does the heavy lifting here. Your aircraft needs Bombable integration; multiplayer damage also requires suitable AI models with the documented bombableinclude file. Older AI models without faction data may not attack unless friendly fire is allowed. The package has separate sound and AI-model setup steps, so copying only the module is not the whole installation. Treat it as an extension for supported aircraft, not a promise that every FlightGear plane becomes a complete combat simulator.",
+        "whatItChanges": "Adds supported weapons/damage interactions, combat AI scenarios and configurable opposition.",
+        "compatibility": "Requires Bombable-compatible aircraft and AI models. Multiplayer impacts need the documented AI-model integration; additional sounds and models must be installed.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the README’s separate Bombable-Sounds and AI-model instructions, then test a compatible aircraft in a small scenario.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Will it add working combat to every aircraft?",
+            "a": "No. Aircraft and AI models need the relevant Bombable integration."
+          }
+        ],
+        "developerName": "Brent Hugh, Helijah and Aether; Bombable contributors"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-cargo-towing",
+      "expected": {
+        "tagline": "Sling loads for any helicopter.",
+        "description": "Cargo towing and stacking add-on for helicopters and other aircraft.",
+        "longDescription": "Cargo Towing is a community add-on for FlightGear. Hooks generic cargo hauling onto aircraft that never shipped a longline. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds sling-load cargo, winch length, and stacking without a custom aircraft fork.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Cargo Towing free?",
+            "a": "Yes. Cargo Towing is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Cargo Towing?",
+            "a": "FlightGear, which is itself free. Cargo Towing is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Cargo Towing?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Cargo Towing?",
+            "a": "Roughly 25 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Cargo Towing open source?",
+            "a": "Yes. The source is published at github.com/wlbragg/Cargo-Towing-Addon under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "wlbragg"
+      },
+      "set": {
+        "tagline": "The cargo is underneath you. Try to keep it that way.",
+        "description": "Cargo Towing adds external hauling and stacking to FlightGear aircraft, with configurable ropes, loads and aircraft weight attachment points.",
+        "longDescription": "A normal cargo flight hides the difficult part inside the fuselage. This add-on puts it on a rope. Cargo Towing lets compatible setups haul and stack external loads, turning careful positioning into the point of the flight rather than something you do only at the gate.\n\nThe load needs to belong to the aircraft’s flight model, not merely look attached. Existing load points can be used, or the author provides YASim and JSBSim configuration examples for adding them. That makes it more involved than a decorative cargo object. The published beta also lists unfinished AI-scenario rope behavior and configuration work. Start with a supported load point and a modest test lift before building an elaborate hauling operation.",
+        "whatItChanges": "Adds external cargo hauling, stacking and rope/load controls tied to aircraft load points.",
+        "compatibility": "Needs appropriate aircraft load points; YASim and JSBSim integration examples are provided. Published beta has documented unfinished rope/AI behavior.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Check the aircraft’s load points against the README and test a small lift before changing payload definitions.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does the aircraft need configuration?",
+            "a": "It can use existing load points, but aircraft without suitable ones need the documented flight-model setup."
+          }
+        ],
+        "developerName": "Wayne Bragg; rope animation by Thorsten Renk"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-fgcamera",
+      "expected": {
+        "tagline": "Virtual camera views and head motion.",
+        "description": "FGCamera add-on: custom views, look-at, zoom, and random head movement.",
+        "longDescription": "FGCamera is a community add-on for FlightGear. Gives FlightGear an Ezdok-style camera pack without editing each aircraft by hand. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds numbered camera presets and optional dynamic/random head movement.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is FGCamera free?",
+            "a": "Yes. FGCamera is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run FGCamera?",
+            "a": "FlightGear, which is itself free. FGCamera is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install FGCamera?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is FGCamera?",
+            "a": "Roughly 12 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is FGCamera open source?",
+            "a": "Yes. The source is published at github.com/PlayeRom/flightgear-addon-fgcamera under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "PlayeRom"
+      },
+      "set": {
+        "tagline": "Put the useful views where your fingers can find them.",
+        "description": "FGCamera adds configurable cockpit and external views, aircraft-specific presets, keyboard switching and optional dynamic head movement.",
+        "longDescription": "One view for the runway, another for the overhead panel, and a third for admiring the aircraft you spent twenty minutes starting. FGCamera lets you build that little camera toolkit yourself. Position, look direction and zoom are configurable, and views can be grouped and assigned to number keys. Ready-made aircraft presets offer a less fiddly starting point.\n\nIt can also add dynamic head movement, but that is a camera effect rather than hardware head tracking. The practical detail to remember is saving: moving the view does not automatically mean you want to rewrite it. Confirm a changed position, then save the configuration. Settings are kept per aircraft, so a carefully placed airliner-panel view does not have to become your glider’s default seating arrangement.",
+        "whatItChanges": "Adds aircraft-specific camera presets, grouped views, shortcut switching and configurable head-motion effects.",
+        "compatibility": "FlightGear add-on; camera configuration is stored per aircraft. Check shortcut conflicts and save position changes explicitly.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open View → FGCamera, import or create views, confirm changed positions and save the aircraft’s configuration.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Will my views carry over to every aircraft?",
+            "a": "Settings are aircraft-specific, so you can create a different useful set for each cockpit."
+          }
+        ],
+        "developerName": "Marius_A, Sławek Mikuła and Roman Ludwicki"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-ground-services",
+      "expected": {
+        "tagline": "Generic airport ground vehicles.",
+        "description": "Aircraft-independent ground services add-on (ported by ThomasS).",
+        "longDescription": "Ground Services is a community add-on for FlightGear. A shared ground-service module so airports can have follow-me and service traffic beyond one airliner pack. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Drives generic ground vehicles on taxiways without a per-aircraft ground-service fork.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Ground Services free?",
+            "a": "Yes. Ground Services is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Ground Services?",
+            "a": "FlightGear, which is itself free. Ground Services is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Ground Services?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Ground Services?",
+            "a": "Roughly 20 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Ground Services open source?",
+            "a": "Yes. The source is published at github.com/thomass171/GroundServices under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "Thomas"
+      },
+      "set": {
+        "tagline": "Activity on the taxiways, with the prototype label still attached.",
+        "description": "Ground Services is an experimental FlightGear module that moves ground vehicles along airport taxiways; it does not yet provide working refueling, catering or baggage services.",
+        "longDescription": "An airport feels less like a stage set when something besides your aircraft moves around it. Ground Services experiments with that missing activity, using a generic module intended to work beyond the services built into particular aircraft. Its current implementation moves vehicles along airport taxiways.\n\nThat is the feature to judge today. The author explicitly says the vehicles do not actually provide services yet, so this should not be sold as a finished ground-handling suite. There is no verified promise here of a fuel truck filling the tanks or baggage loading itself. It is a development prototype for people interested in airport behavior and FlightGear scripting, with a useful idea still being worked out.",
+        "whatItChanges": "Adds prototype taxiway movement for ground vehicles, without completed service interactions.",
+        "compatibility": "Proof of concept. Aircraft dimensions and airport taxiways can affect behavior; operational ground services are not implemented.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the prototype’s setup notes and test its vehicle movement at a suitable airport; do not expect refueling or baggage operations.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Will the vehicles refuel or load my aircraft?",
+            "a": "No. The author states that the current prototype moves vehicles without providing services."
+          }
+        ],
+        "developerName": "thomass171"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-highairtrader",
+      "expected": {
+        "tagline": "Haul cargo between airports.",
+        "description": "In-sim mini-game: transport goods to different airports.",
+        "longDescription": "HighAirTrader is a community add-on for FlightGear. Turns a normal cross-country into a short- or long-haul trading game. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds cargo jobs and a trader loop you fly with any aircraft.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is HighAirTrader free?",
+            "a": "Yes. HighAirTrader is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run HighAirTrader?",
+            "a": "FlightGear, which is itself free. HighAirTrader is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install HighAirTrader?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is HighAirTrader?",
+            "a": "Roughly 10 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is HighAirTrader open source?",
+            "a": "Yes. The source is published at github.com/peterclifton/HighAirTrader under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "peterclifton"
+      },
+      "set": {
+        "tagline": "Finally, a reason to take that cargo somewhere.",
+        "description": "HighAirTrader adds an in-simulator goods-transport minigame to FlightGear, with configurable short- and long-haul jobs between airports.",
+        "longDescription": "Free flight gives you the whole world and occasionally the problem of deciding what to do with it. HighAirTrader supplies a simple answer: carry goods to another airport. The transport job gives the route a purpose without turning the simulator into a completely different game.\n\nIts configuration lets you favor short hops or longer hauls, which is useful when the evening’s available flying time does not match your ambition to cross a continent. The project includes both a trailer and a gameplay tutorial showing how its jobs work. Use those to learn the current economy and controls rather than assuming this small add-on includes the company management of a full commercial career simulator.",
+        "whatItChanges": "Adds a goods-transport minigame and configurable flight-job distances.",
+        "compatibility": "Requires FlightGear with add-on module support. This is an in-simulator minigame, not a separate flight simulator.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open the in-game configuration, choose short- or long-haul jobs and follow the author’s tutorial for your first delivery.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Can I choose shorter jobs?",
+            "a": "Yes. Its configuration offers short- and long-haul preferences."
+          }
+        ],
+        "developerName": "Peter Clifton"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-hoppie-acars",
+      "expected": {
+        "tagline": "Hoppie network ACARS client.",
+        "description": "Connects FlightGear to Hoppie's ACARS used on VATSIM and other networks.",
+        "longDescription": "Hoppie ACARS is a community add-on for FlightGear. Gives aircraft a Hoppie ACARS pipe once you add a logon token under /sim/hoppie/. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Exposes globals.acars and a dialog to send/receive Hoppie messages.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Hoppie ACARS free?",
+            "a": "Yes. Hoppie ACARS is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Hoppie ACARS?",
+            "a": "FlightGear, which is itself free. Hoppie ACARS is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Hoppie ACARS?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Hoppie ACARS?",
+            "a": "Roughly 5 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Hoppie ACARS open source?",
+            "a": "Yes. The source is published at github.com/tdammers/fg-hoppie-acars under GPL / FlightGear add-on."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "A message link for the cockpit, not another voice channel.",
+        "description": "Hoppie ACARS connects FlightGear to Hoppie’s message network, providing a basic dialog and integration hooks for compatible aircraft communication systems.",
+        "longDescription": "There is a different sort of immersion in receiving a message through the aircraft instead of alt-tabbing to a chat window. This add-on supplies the Hoppie connection, lets you send and receive raw ACARS messages and provides basic CPDLC parsing for aircraft or other add-ons to build upon. A simple dialog can manage the connection directly.\n\nIt is infrastructure rather than a complete airline communications suite for every cockpit. A polished CDU or MCDU interface depends on aircraft-specific support. You also need your own Hoppie logon token, obtained from that service and kept in your local configuration. Start with the basic connection and message dialog, then follow your aircraft’s documentation for any deeper integration.",
+        "whatItChanges": "Adds a Hoppie ACARS network connection, direct-message dialog and aircraft integration interfaces.",
+        "compatibility": "Requires a Hoppie account/token and network access. Aircraft-specific ACARS displays need their own integration.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Obtain your own Hoppie logon token, configure it locally as documented and test the basic dialog before aircraft-specific integration.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it automatically add an ACARS page to every aircraft?",
+            "a": "No. The add-on supplies the connection; cockpit-specific interfaces require aircraft support."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-hud-heli",
+      "expected": {
+        "tagline": "Extra helicopter HUDs.",
+        "description": "Helicopter HUD pack wrapped as a FlightGear add-on module.",
+        "longDescription": "HUD Heli is a community add-on for FlightGear. Puts extra helicopter HUD options in the add-on menu instead of per-aircraft copies. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds additional heli HUD layouts from the HeliHUD package.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is HUD Heli free?",
+            "a": "Yes. HUD Heli is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run HUD Heli?",
+            "a": "FlightGear, which is itself free. HUD Heli is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install HUD Heli?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is HUD Heli?",
+            "a": "Roughly 8 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is HUD Heli open source?",
+            "a": "Yes. The source is published at github.com/slawekmikula/flightgear-addon-hudheli under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "Sławek Mikuła"
+      },
+      "set": {
+        "tagline": "See what your hand is telling the helicopter.",
+        "description": "Heli HUD adds a helicopter-focused head-up display, including a stick-position indicator that makes control input easier to read.",
+        "longDescription": "When a helicopter refuses to settle, it helps to see the input you are actually giving it. Heli HUD’s stick-position display provides that reference, alongside a helicopter-oriented HUD. It is a small visibility aid for the part of flying where tiny corrections can matter more than dramatic ones.\n\nThe add-on packages Alex D-HUND’s HeliHUD work for FlightGear. It does not stabilize the aircraft, calibrate a controller or change the flight model; those remain separate jobs. Use the included documentation to enable the display, then compare the on-screen input with your physical controls before practicing a hover. A clearer picture of the problem is useful even when it cannot fly the helicopter for you.",
+        "whatItChanges": "Adds a helicopter HUD and visible stick-position reference.",
+        "compatibility": "Requires FlightGear add-on support. Does not replace aircraft controls, controller calibration or flight-model configuration.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the included HUD instructions and check that the input indicator follows your configured controls.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Will it hold a hover for me?",
+            "a": "No. It displays information and control position; it is not an autopilot."
+          }
+        ],
+        "developerName": "Alex D-HUND; add-on packaging by Sławek Mikuła"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-kml-exporter",
+      "expected": {
+        "tagline": "Export the flight path to Google Earth.",
+        "description": "Writes the session track to KML for Google Earth.",
+        "longDescription": "KML Exporter is a community add-on for FlightGear. Exports the path you flew without wiring a custom generic protocol by hand. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Records a KML track you can open in Google Earth after the flight.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is KML Exporter free?",
+            "a": "Yes. KML Exporter is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run KML Exporter?",
+            "a": "FlightGear, which is itself free. KML Exporter is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install KML Exporter?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is KML Exporter?",
+            "a": "Roughly 4 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is KML Exporter open source?",
+            "a": "Yes. The source is published at github.com/slawekmikula/flightgear-addon-protocolkml under GPL / FlightGear add-on."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Keep the flight path after the flight is over.",
+        "description": "KML Exporter records FlightGear flight-path data to a KML file for viewing in Google Earth or another compatible map application.",
+        "longDescription": "The landing tells you how the flight ended. A recorded track tells you where it wandered along the way. KML Exporter gives you a portable flight path to inspect afterward, making it useful for comparing a planned route with what you actually flew or keeping a visual record of a sightseeing trip.\n\nEnable recording from its menu and choose an output file, not just a destination folder. You can start or stop the export during the session, then open the resulting KML in a compatible viewer. This is a track-export tool rather than a full logbook or a live shared-traffic map; its value is that the route survives outside the simulator.",
+        "whatItChanges": "Exports flight-path history to a KML file.",
+        "compatibility": "Requires a writable output-file location and a separate KML-compatible viewer for reviewing the track.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open Add-on → KML (Google Earth) exporter, select an output filename and enable recording.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Do I need Google Earth to record a flight?",
+            "a": "No. The add-on writes KML; a compatible viewer is needed only to inspect that file afterward."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-landing-rate",
+      "expected": {
+        "tagline": "Touchdown rate and landing score.",
+        "description": "Shows landing stats and can announce them on multiplayer.",
+        "longDescription": "Landing Rate is a community add-on for FlightGear. Gives instant feedback on how hard you arrived, on most aircraft with no extra config. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Rates touchdowns from descent rate and can send the result on MP chat.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Landing Rate free?",
+            "a": "Yes. Landing Rate is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Landing Rate?",
+            "a": "FlightGear, which is itself free. Landing Rate is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Landing Rate?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Landing Rate?",
+            "a": "Roughly 4 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Landing Rate open source?",
+            "a": "Yes. The source is published at github.com/RenanMsV/landing_rate under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "Renan"
+      },
+      "set": {
+        "tagline": "Your passengers have opinions. Now the simulator has a number.",
+        "description": "Landing Rate measures descent rate at touchdown and grades the landing, with optional multiplayer announcements and support for many FlightGear aircraft.",
+        "longDescription": "It is easy to declare a landing smooth from the captain’s chair. Landing Rate brings a second opinion, reporting the touchdown and assigning a rating. That makes repeated circuits a little more purposeful: adjust the approach, try again and compare the result.\n\nA low descent-rate number is not the whole definition of a good landing, and the add-on’s thresholds depend on aircraft information and overrides. It needs the relevant acceleration, vertical-speed and landing-gear properties; unsupported aircraft cause it to disable itself rather than produce a trustworthy score. Multiplayer announcements are optional and persistent, so leave them off if the server does not need a running commentary on every circuit you fly.",
+        "whatItChanges": "Adds touchdown statistics, landing ratings and optional multiplayer chat reporting.",
+        "compatibility": "Author lists FlightGear 2018.2 as the requirement. Aircraft must expose the expected flight and gear properties; support is broad but not universal.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open the Landing Rate settings, confirm aircraft support and choose whether multiplayer announcements should be enabled.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is a low descent rate proof of a perfect landing?",
+            "a": "No. It is one measurement; the rating does not assess every part of the approach or landing."
+          },
+          {
+            "q": "Will it work with every aircraft?",
+            "a": "No. Missing required aircraft properties cause the add-on to disable itself."
+          }
+        ],
+        "developerName": "RenanMsV"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-linuxtrack",
+      "expected": {
+        "tagline": "Head tracking on Linux.",
+        "description": "Add-on that feeds LinuxTrack head-tracker data into FlightGear views.",
+        "longDescription": "LinuxTrack integration is a community add-on for FlightGear. The Nasal module for LinuxTrack — you still run ltr_pipe on the host. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Linux only. Install LinuxTrack and run ltr_pipe with --output-net-udp --format-flightgear before you fly. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Enables LinuxTrack UDP/pipe head tracking from the Add-on menu.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is LinuxTrack integration free?",
+            "a": "Yes. LinuxTrack integration is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run LinuxTrack integration?",
+            "a": "FlightGear, which is itself free. LinuxTrack integration is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install LinuxTrack integration?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is LinuxTrack integration?",
+            "a": "Roughly 5 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is LinuxTrack integration open source?",
+            "a": "Yes. The source is published at github.com/slawekmikula/flightgear-addon-linuxtrack under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "Sławek Mikuła"
+      },
+      "set": {
+        "tagline": "Look around with the tracking system you already set up.",
+        "description": "Linuxtrack Integration connects FlightGear to Linuxtrack head-tracking software through its existing FlightGear protocol.",
+        "longDescription": "Looking toward the runway should not require a small argument with the view keys. This add-on packages the connection between Linuxtrack and FlightGear, letting a working tracking setup feed the simulator instead. The useful word is connection: the add-on is not the tracker itself.\n\nYou still need compatible hardware and Linuxtrack software configured on a supported system. Get that side responding correctly before expecting an in-game view to move. The module wraps the protocol originally supplied with Linuxtrack, making it easier to register through FlightGear’s add-on system. Check your operating system and tracker support rather than assuming the presence of an add-on makes every webcam or controller a head tracker.",
+        "whatItChanges": "Packages the Linuxtrack-to-FlightGear head-tracking protocol as an add-on.",
+        "compatibility": "Requires separately installed Linuxtrack and supported tracking hardware/software. Platform support follows those dependencies.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Configure and test Linuxtrack first, then enable the add-on and follow its protocol setup instructions.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does the add-on include head-tracking software and hardware support by itself?",
+            "a": "No. It connects FlightGear to a separately working Linuxtrack setup."
+          }
+        ],
+        "developerName": "Sławek Mikuła; Linuxtrack protocol by uglyDwarf"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-littlenavmap",
+      "expected": {
+        "tagline": "Talk to Little Navmap from FG.",
+        "description": "FlightGear add-on that integrates with Little Navmap.",
+        "longDescription": "LittleNavMap integration is a community add-on for FlightGear. Keeps Little Navmap in sync so you can brief and navigate on a moving map. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Bridges simulator position and plans to a running Little Navmap instance.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is LittleNavMap integration free?",
+            "a": "Yes. LittleNavMap integration is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run LittleNavMap integration?",
+            "a": "FlightGear, which is itself free. LittleNavMap integration is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install LittleNavMap integration?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is LittleNavMap integration?",
+            "a": "Roughly 6 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is LittleNavMap integration open source?",
+            "a": "Yes. The source is published at github.com/slawekmikula/flightgear-addon-littlenavmap under GPL / FlightGear add-on."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Put your aircraft on a map with room to breathe.",
+        "description": "Little Navmap Integration sends FlightGear aircraft information to Little Navmap through the separate LittleFgConnect bridge.",
+        "longDescription": "A moving map on another screen can make route checking much less intrusive than opening another cockpit dialog. This add-on sends your aircraft’s position and related information toward Little Navmap, with configurable destination, port and update frequency.\n\nThere is an important middle piece: the documented setup uses LittleFgConnect, which presents the data through a connection Little Navmap recognizes as X-Plane. Installing only the FlightGear module is not enough. Follow the connector instructions, match the UDP settings and confirm that the aircraft moves on the map before relying on it during a flight. This is a community bridge between separate tools, not a claim that Little Navmap natively understands every FlightGear feature.",
+        "whatItChanges": "Streams FlightGear aircraft data to the LittleFgConnect bridge for use in Little Navmap.",
+        "compatibility": "Requires Little Navmap plus the separate LittleFgConnect connector. Documented setup uses its X-Plane-compatible connection and matching UDP settings.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Install LittleFgConnect, match the module’s host and port, then use the connection documented by the bridge in Little Navmap.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is the FlightGear add-on enough on its own?",
+            "a": "No. The documented workflow also requires LittleFgConnect and Little Navmap."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-logbook",
+      "expected": {
+        "tagline": "Log every FlightGear flight to a local file.",
+        "description": "FlightGear add-on that records flights and offers in-sim analysis.",
+        "longDescription": "Logbook is a community add-on for FlightGear. Logs takeoffs, landings, and time in type so you can review sessions without leaving the sim. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Persists a local logbook with flight analysis from the add-on menu.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Logbook free?",
+            "a": "Yes. Logbook is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Logbook?",
+            "a": "FlightGear, which is itself free. Logbook is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Logbook?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Logbook?",
+            "a": "Roughly 8 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Logbook open source?",
+            "a": "Yes. The source is published at github.com/PlayeRom/flightgear-addon-logbook under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "PlayeRom"
+      },
+      "set": {
+        "tagline": "Remember the flights, not just the latest landing.",
+        "description": "Logbook automatically records FlightGear flights from takeoff to landing, with aircraft and variant details, airport information and exportable records.",
+        "longDescription": "A few circuits become a few evenings, and suddenly you cannot remember which aircraft you took to that tiny airfield. Logbook keeps the record for you. It detects leaving and returning to the ground, then records the flight without requiring a manual start-and-stop ritual. Aircraft and variant are tracked separately, which helps when the same Cessna family includes wheels and floats.\n\nIt records airborne time rather than every minute spent taxiing. The project also accounts for supported floatplane behavior and Space Shuttle launches. Modern FlightGear versions use a SQLite logbook with CSV export; older versions use a CSV file directly. Use the in-simulator tools to review and edit records, and back up the user-data folder if your accumulated flight history matters to you.",
+        "whatItChanges": "Adds automatic takeoff-to-landing records, aircraft/variant tracking and log export.",
+        "compatibility": "FlightGear 2024.1+ uses the SQLite logbook; older 2020.3-era versions use CSV. Aircraft ground-contact properties affect automatic detection.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Complete a short flight, inspect the Logbook menu and use Export to CSV when you want a spreadsheet copy.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it count taxi time?",
+            "a": "Its normal detection records the period from leaving the ground to landing, not the whole time the simulator is open."
+          }
+        ],
+        "developerName": "Roman Ludwicki (PlayeRom)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-menu-aggregator",
+      "expected": {
+        "tagline": "One menu for every add-on.",
+        "description": "Aggregates other add-on menus into a single menu item.",
+        "longDescription": "Add-ons Menu Aggregator is a community add-on for FlightGear. Stops the menubar from filling with a separate item for every module you enable. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Collapses per-add-on menu entries into one Add-ons menu.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Add-ons Menu Aggregator free?",
+            "a": "Yes. Add-ons Menu Aggregator is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Add-ons Menu Aggregator?",
+            "a": "FlightGear, which is itself free. Add-ons Menu Aggregator is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Add-ons Menu Aggregator?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Add-ons Menu Aggregator?",
+            "a": "Roughly 3 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Add-ons Menu Aggregator open source?",
+            "a": "Yes. The source is published at github.com/PlayeRom/flightgear-addon-menu-aggregator under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "PlayeRom"
+      },
+      "set": {
+        "tagline": "All those add-on menus, finally in one place.",
+        "description": "Add-ons Menu Aggregator gathers FlightGear extension menus under a single Add-ons entry while keeping their original actions available.",
+        "longDescription": "Install enough useful tools and the menu bar starts resembling a very small noticeboard. Menu Aggregator gathers those extension entries into one place, with a submenu for each add-on. The organization follows the add-on order in the launcher, so you can make the tools you use most easier to find.\n\nThere is a modest tradeoff: opening a function can take one extra click. The module counters that with multi-key shortcuts, including :m followed by Enter for the main menu and generated shortcuts for individual add-ons. Tab offers suggestions, and the dialogs accept number keys. It changes where you find an action rather than trying to rewrite what the action does.",
+        "whatItChanges": "Consolidates add-on menus and adds keyboard shortcuts for navigating them.",
+        "compatibility": "Requires FlightGear add-on menu support. Original actions remain available through the grouped menus.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open the new Add-ons menu; use :m then Enter for keyboard access and Tab to discover generated shortcuts.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it remove the other add-ons’ features?",
+            "a": "No. It moves their menu entries into grouped submenus while preserving the actions."
+          }
+        ],
+        "developerName": "Roman Ludwicki (PlayeRom)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-nogrounddamage",
+      "expected": {
+        "tagline": "Pause C172/C182 ground damage.",
+        "description": "Temporarily disables ground damage after landing for the c172/c182.",
+        "longDescription": "noGroundDamage is a community add-on for FlightGear. A small safety switch for training circuits in the default Cessnas. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Lets you taxi and park the Cessna 172/182 without the stock ground-damage logic firing.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is noGroundDamage free?",
+            "a": "Yes. noGroundDamage is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run noGroundDamage?",
+            "a": "FlightGear, which is itself free. noGroundDamage is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install noGroundDamage?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is noGroundDamage?",
+            "a": "Roughly 2 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is noGroundDamage open source?",
+            "a": "Yes. The source is published at github.com/hbeni/fgfs-noGroundDamage under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "Hbeni"
+      },
+      "set": {
+        "tagline": "A taxi line should not destroy the landing gear.",
+        "description": "NoGroundDamage works around ground-damage problems caused by certain older World Scenery 2 taxi lines, temporarily disabling damage while supported aircraft taxi slowly.",
+        "longDescription": "You survive the approach, roll onto the taxiway and lose the landing gear to a scenery edge. That is the specific irritation this add-on addresses. It watches for time spent on the ground and disables damage during slow taxiing, then restores damage as speed rises above 45 knots.\n\nIt is a workaround with a narrow purpose, especially relevant to detailed C172/C182 setups and affected older scenery. It does not repair the airport geometry or make crashes harmless in every situation. Because it changes damage behavior automatically, know when it is active before using a session to judge your landings. The goal is to stop a bad taxi line from ruining an otherwise uneventful arrival.",
+        "whatItChanges": "Temporarily disables supported ground damage during slow taxiing and restores it above 45 knots.",
+        "compatibility": "Targets affected World Scenery 2 airport geometry and supported aircraft damage systems, notably C172/C182. It is not a universal damage fix.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Taxi a supported aircraft at the affected airport and confirm normal damage is restored as speed increases.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does this make the aircraft permanently invulnerable?",
+            "a": "No. It is designed to restore damage above 45 knots."
+          }
+        ],
+        "developerName": "Benedikt Hallinger (hbeni)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-ramp-marshall",
+      "expected": {
+        "tagline": "Place marshallers at any gate.",
+        "description": "Persistent ramp marshallers you can drop at FlightGear airports.",
+        "longDescription": "Ramp Marshall is a community add-on for FlightGear. Adds airport marshalling without waiting for scenery authors to bake it in. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. After the first run, add --data= for $FG_HOME/Export/Addons/org.flightgear.addons.rampmarshall so saved marshallers reload. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Lets you place and save marshallers that guide you onto a stand.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Ramp Marshall free?",
+            "a": "Yes. Ramp Marshall is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Ramp Marshall?",
+            "a": "FlightGear, which is itself free. Ramp Marshall is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Ramp Marshall?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Ramp Marshall?",
+            "a": "Roughly 15 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Ramp Marshall open source?",
+            "a": "Yes. The source is published at github.com/wlbragg/ramp-marshall under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "wlbragg"
+      },
+      "set": {
+        "tagline": "Someone at the gate is finally waving you in.",
+        "description": "Ramp Marshall adds a visible marshaller to guide aircraft into a parking position, with configurable placement and some unfinished alignment controls.",
+        "longDescription": "Parking feels more like an arrival when there is someone outside the cockpit directing the last few meters. Ramp Marshall provides that person and the guidance, bringing a small but recognizable piece of airport routine into FlightGear. The original models and scripts are omega95’s work, later packaged as an add-on by Wayne Bragg.\n\nPlacement is not completely polished. The README lists coarse position adjustments and unfinished front-gear and altitude controls, so do not expect a flawless automatic match for every gate and aircraft. Use the add-on installation method; the older wiki’s installation instructions are explicitly obsolete. Set up a simple parking position first, then adjust it for the aircraft you actually fly.",
+        "whatItChanges": "Adds a gate-guidance marshaller and configurable placement.",
+        "compatibility": "Packaged for FlightGear 2018+. Some positioning and gear-alignment controls remain unfinished; old wiki installation steps are obsolete.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Enable the module through the launcher and configure a marshaller position using the current project notes.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Will it automatically align perfectly with every aircraft?",
+            "a": "No. The author lists unfinished front-gear and altitude adjustments."
+          }
+        ],
+        "developerName": "omega95; add-on adaptation by Wayne Bragg"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-rcview",
+      "expected": {
+        "tagline": "Radio-control chase view.",
+        "description": "Radio Control View add-on for flying from a ground-pilot perspective.",
+        "longDescription": "RCView is a community add-on for FlightGear. Keeps the camera on the ground as if you were flying a radio-control model. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds an RC-style external view aimed at model and UAV flying.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is RCView free?",
+            "a": "Yes. RCView is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run RCView?",
+            "a": "FlightGear, which is itself free. RCView is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install RCView?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is RCView?",
+            "a": "Roughly 5 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is RCView open source?",
+            "a": "Yes. The source is published at github.com/eatdust/RCView under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "Chris Ringeval"
+      },
+      "set": {
+        "tagline": "Stay on the ground and try not to lose the airplane.",
+        "description": "RCView adds a stationary, aircraft-tracking camera that imitates the viewpoint of a radio-control pilot, with adjustable viewing height and distance.",
+        "longDescription": "Flying from the cockpit and flying while standing beside the runway test different instincts. RCView gives FlightGear the second perspective: your viewpoint stays in one place while following the aircraft. You can set the observer’s height and the distance at which the view begins, making orientation part of the challenge.\n\nIf the aircraft gets hopelessly far away, Alt-V relocates the observer near its estimated position while RC View is active. That is a useful escape hatch, not an automatic flight correction. The add-on changes the camera; it does not turn the aircraft’s flight model into a miniature RC model. Start close, make a few gentle circuits and see how quickly familiar controls feel less familiar from the grass.",
+        "whatItChanges": "Adds a fixed-position camera that tracks the aircraft, with configurable observer placement.",
+        "compatibility": "Camera add-on for FlightGear. Does not alter aircraft scale or flight dynamics.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select RC View, configure observer height/distance and use Alt-V if you need to relocate near the aircraft.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Does it make every plane behave like a radio-control model?",
+            "a": "No. It recreates the observer’s viewpoint, not a different flight model."
+          }
+        ],
+        "developerName": "eatdust"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-red-griffin-atc",
+      "expected": {
+        "tagline": "Speaking air traffic controller.",
+        "description": "Speaking ATC add-on for ground, takeoff, approach, and landing.",
+        "longDescription": "Red Griffin ATC is a community add-on for FlightGear. A full speaking controller for VFR and IFR procedures using FlightGear's speech synth. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds a voiced ATC client with keyboard and menu controls.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Red Griffin ATC free?",
+            "a": "Yes. Red Griffin ATC is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Red Griffin ATC?",
+            "a": "FlightGear, which is itself free. Red Griffin ATC is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Red Griffin ATC?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Red Griffin ATC?",
+            "a": "Roughly 30 MB, on top of the base FlightGear installation."
+          }
+        ],
+        "developerName": "redgriffin"
+      },
+      "set": {
+        "tagline": "A voice on the radio for more than just takeoff.",
+        "description": "Red Griffin ATC adds a speaking air-traffic-control simulation covering ground movement, departure, approach, landing and controlled-airspace transitions.",
+        "longDescription": "A flight can feel oddly quiet when you handle every clearance yourself. Red Griffin ATC adds a simulated controller to the routine, covering ground operations, takeoff, flight levels, approaches, ILS and landing procedures. The point is the interaction around a flight, not another aircraft to install.\n\nIt is automated ATC rather than a connection to a live human controller network. Voice setup and supported behavior depend on the project’s platform instructions and the aircraft you use, so begin with a straightforward route and check the README before committing to an elaborate procedure. The SourceForge release is older; follow its documented requirements instead of assuming every newer FlightGear combination has been tested.",
+        "whatItChanges": "Adds voice-supported simulated ATC across ground and airborne phases.",
+        "compatibility": "Separate FlightGear ATC add-on with platform-specific voice/setup requirements. Published release is older; verify your simulator and aircraft combination.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the project’s README for voice setup, then test departure and arrival on a simple route.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Am I talking to a real controller?",
+            "a": "No. This is a speaking ATC simulator, distinct from live controller networks."
+          }
+        ],
+        "developerName": "Red Griffin"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-simbrief",
+      "expected": {
+        "tagline": "Import SimBrief plans, fuel, and winds.",
+        "description": "Imports SimBrief flightplans, weights, fuel, and winds aloft.",
+        "longDescription": "SimBrief import is a community add-on for FlightGear. Loads a SimBrief OFP into the route manager and, where the aircraft allows, fuel and payload. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds an Equipment → SimBrief dialog to pull OFP data into FlightGear.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is SimBrief import free?",
+            "a": "Yes. SimBrief import is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run SimBrief import?",
+            "a": "FlightGear, which is itself free. SimBrief import is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install SimBrief import?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is SimBrief import?",
+            "a": "Roughly 5 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is SimBrief import open source?",
+            "a": "Yes. The source is published at github.com/tdammers/fg-simbrief-addon under GPL / FlightGear add-on."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "Less retyping the flight plan. More checking that it makes sense.",
+        "description": "SimBrief Importer brings route, procedure, payload and fuel information into supported FlightGear aircraft, with per-feature import choices and aircraft-specific limitations.",
+        "longDescription": "You already planned the flight. Typing the whole thing into another interface is not the exciting part. SimBrief Importer reads the generated operational flight plan and lets you choose what to bring across: route, departure and arrival procedures, cruise information, payload and fuel. You can review a modified route before activating it where the aircraft supports that workflow.\n\nThe important work is checking the result. Procedure names and navigation-data cycles must agree, and aircraft support varies by feature. Fuel distribution offers alternative strategies rather than a promise that every tank arrangement is understood perfectly. Winds aloft import works with Basic Weather, not Advanced Weather’s own simulation. Generate an OFP first, import the parts you need and inspect the route, weights and fuel before departure.",
+        "whatItChanges": "Imports selected SimBrief flight-plan, performance, payload, fuel and weather information.",
+        "compatibility": "Requires a SimBrief account and generated OFP. Navdata and aircraft support affect procedures and loading; winds import requires Basic Weather.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Generate an OFP, open Equipment → SimBrief Import, enter your username, choose fields and inspect the imported route and loading.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why did a SID or STAR fail to import?",
+            "a": "The selected procedure must exist with compatible naming in FlightGear’s navdata; differing cycles or conventions can prevent a match."
+          },
+          {
+            "q": "Does every aircraft support every import?",
+            "a": "No. The project documents support per aircraft and per feature."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-vfr-flying-helper",
+      "expected": {
+        "tagline": "Compact VFR map and helpers.",
+        "description": "VFR navigator helper with a simplified map and common settings shortcuts.",
+        "longDescription": "VFR Flying Helper is a community add-on for FlightGear. A lightweight VFR companion for visual navigation without a full glass FMS. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds a VFR starter window with map, route, and quick settings.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is VFR Flying Helper free?",
+            "a": "Yes. VFR Flying Helper is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run VFR Flying Helper?",
+            "a": "FlightGear, which is itself free. VFR Flying Helper is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install VFR Flying Helper?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is VFR Flying Helper?",
+            "a": "Roughly 8 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is VFR Flying Helper open source?",
+            "a": "Yes. The source is published at github.com/slawekmikula/flightgear-addon-vfrnavigator under GPL / FlightGear add-on."
+          }
+        ]
+      },
+      "set": {
+        "tagline": "The tools for your next visual hop, within easy reach.",
+        "description": "VFR Flying Helper gathers a small map, route information, stopwatch, radio tools and nearby ATC access into a compact FlightGear interface.",
+        "longDescription": "A short visual flight should not require hunting through menus for every useful tool. VFR Flying Helper puts common navigation and setup functions into a small on-screen panel, including a map, flight plan, stopwatch, radio panel, nearby ATC search and Route Manager access. The map can show the next waypoint’s bearing, distance, ETA and wind information.\n\nIt is a convenient collection of shortcuts and readouts rather than a replacement for the aircraft’s instruments or a course in navigation. Its startup instructions also deserve attention: the author specifies supplying --addon when starting the launcher, not simply putting that flag into its Additional Settings box. Follow that method, open Position → VFR Starter and choose the tools useful for the flight you are actually making.",
+        "whatItChanges": "Adds a compact VFR tool panel with map, route, timing, radio and ATC shortcuts.",
+        "compatibility": "Follow the project’s startup invocation instructions; its documented --addon setup differs from adding a late launcher setting.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the VFR Flying Helper module.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the README’s startup method, passing its --addon path when starting FlightGear/the launcher.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In flight, open Position → VFR Starter and select the tools you need.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is it a new autopilot?",
+            "a": "No. It organizes navigation information and shortcuts; you still fly the aircraft."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-addon-which-runway",
+      "expected": {
+        "tagline": "Best runway from wind and airport prefs.",
+        "description": "Dynamically picks takeoff and landing runways from wind and airport preferences.",
+        "longDescription": "Which Runway is a community add-on for FlightGear. Answers which runway to use right now instead of guessing from the METAR alone. PlayBound unzips the add-on into FlightGear's Addons folder, then Play FlightGear — PlayBound passes --addon for each installed module. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Shows preferred runway plus headwind, crosswind, and tailwind components.",
+        "compatibility": "FlightGear 2024.1+ addon module (`--addon`)",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install with PlayBound. The archive is unzipped into FlightGear's Addons folder (FG_HOME), not the game bin directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Play FlightGear from PlayBound. The launcher passes --addon for each installed add-on module that still has addon-main.nas.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Which Runway free?",
+            "a": "Yes. Which Runway is released under GPL / FlightGear add-on and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Which Runway?",
+            "a": "FlightGear, which is itself free. Which Runway is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Which Runway?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Which Runway?",
+            "a": "Roughly 6 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Which Runway open source?",
+            "a": "Yes. The source is published at github.com/PlayeRom/flightgear-addon-which-runway under GPL / FlightGear add-on."
+          }
+        ],
+        "developerName": "PlayeRom"
+      },
+      "set": {
+        "tagline": "Choose the runway with the wind, not the nicest screenshot.",
+        "description": "Which Runway combines weather and airport runway preferences to show wind components, runway information and a graphical wind rose for departure and arrival planning.",
+        "longDescription": "The runway nearest the parking spot is not necessarily the runway you want. Which Runway compares airport preferences with weather information and breaks out headwind, crosswind and tailwind components, making the choice easier to understand than a windsock viewed from half a mile away.\n\nSeparate tabs cover the nearest airport, departure, arrival and an alternate. Departure and arrival follow Route Manager, while the nearest-airport view updates as you fly unless you hold it. The alternate tab is useful when you want a specific airport to stay put. It reads the simulator’s selected weather setup, so the result is guidance within that session—not a substitute for a controller’s clearance or a guarantee that real-world conditions match the simulator.",
+        "whatItChanges": "Adds weather-aware runway comparison, wind components and airport/runway information.",
+        "compatibility": "Uses FlightGear weather and airport runway-preference data. Departure/arrival tabs depend on Route Manager selections.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Download and extract the add-on from its author’s project page.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "In FlightGear’s launcher, add the extracted module folder under Add-ons and enable it.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Open Which Runway → Runways, select the relevant airport tab and refresh weather when needed.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why does the nearest airport keep changing?",
+            "a": "That tab follows your position. Enable Hold update or use the alternate tab for a fixed airport."
+          }
+        ],
+        "developerName": "Roman Ludwicki (PlayeRom)"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-c172p",
+      "expected": {
+        "tagline": "Detailed C172 training aircraft.",
+        "description": "Detailed C172 training aircraft.",
+        "longDescription": "Cessna 172P is a community add-on for FlightGear. Detailed C172 training aircraft. Use the PlayBound launcher to drop the archive into the correct FlightGear content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Training workhorse.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install FlightGear first if you have not already — Cessna 172P is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open FlightGear, find Cessna 172P in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/c172p-team/c172p/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"Aircraft\" folder inside your FlightGear installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start FlightGear and enable Cessna 172P from the in-game mods or add-ons menu. The download is roughly 40 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Cessna 172P free?",
+            "a": "Yes. Cessna 172P is released under Community / External hub and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Cessna 172P?",
+            "a": "FlightGear, which is itself free. Cessna 172P is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Cessna 172P?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Cessna 172P?",
+            "a": "Roughly 40 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Cessna 172P open source?",
+            "a": "Yes. The source is published at github.com/c172p-team/c172p under Community / External hub."
+          }
+        ],
+        "developerName": "c172p-team",
+        "coverImage": null
+      },
+      "set": {
+        "tagline": "The familiar little trainer has plenty left to teach you.",
+        "description": "The detailed Cessna 172P brings a richly modeled light aircraft to FlightGear, with multiple wheel, float and bush variants, cockpit systems and practical aircraft help.",
+        "longDescription": "A Cessna does not need afterburners to keep you occupied. This 172P puts its detail into the things you interact with repeatedly: cockpit instruments, checklists, aircraft systems and the behavior of a light plane close to the ground. The project’s variants include floats, amphibious gear, bush wheels and skis, so the same familiar cockpit can take you somewhere other than another paved runway.\n\nThe work is shared across a substantial contributor team, including flight-model, texture, sound, damage, weather-effect and hydrodynamics improvements. Use the included aircraft help and checklists to learn the specific variant; a water-rudder control is useful on floats and rather less useful on wheels. The separate catalog name “Detailed Edition” points to this same upstream project, not a second paid or enhanced package you need to install.",
+        "whatItChanges": "Provides a detailed C172P aircraft family with multiple gear variants, systems, checklists and cockpit features.",
+        "compatibility": "Use a C172P build compatible with your FlightGear release. The c172p and former c172p-detailed repository names identify the same project.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install the aircraft through FlightGear’s supported aircraft catalog when available, or follow its project’s manual aircraft-folder instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select the aircraft in FlightGear’s launcher and read its included help/checklists before departure.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start with the standard wheeled variant, then read the variant-specific controls before trying floats or bush equipment.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Are Cessna 172P and the Detailed Edition different downloads?",
+            "a": "They identify the same upstream project. Install one compatible copy, then select the variant you want."
+          }
+        ],
+        "developerName": "c172p-team and the contributors credited in the project README",
+        "coverImage": "https://user-images.githubusercontent.com/5700795/39962145-773906d4-563e-11e8-8a15-6bfb8b29ef98.png"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-cessna-172p-hd",
+      "expected": {
+        "canonicalModSlug": null
+      },
+      "set": {
+        "canonicalModSlug": "flightgear-c172p"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-airbus-a320neo",
+      "expected": {
+        "tagline": "Modern fly-by-wire airliner with full glass cockpit avionics and MCDU.",
+        "description": "The cutting-edge narrow-body twinjet featuring custom fly-by-wire control laws, full ECAM status pages, working autopilot flight guidance modes, and realistic CFM LEAP engine sounds.",
+        "longDescription": "Airbus A320neo Family is a community add-on for FlightGear. Extremely detailed Airbus airliner with true-to-life fly-by-wire logic and interactive MCDU route programming. Install via PlayBound 1-click directly into FlightGear's Aircraft folder, then select from the aircraft browser. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds the Airbus A320neo and A321neo with interactive flight management computers, custom fly-by-wire, and airline liveries.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install FlightGear first if you have not already — Airbus A320neo Family is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open FlightGear, find Airbus A320neo Family in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/legoboyvdlp/A320-family/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"Aircraft/A320-family\" folder inside your FlightGear installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start FlightGear and enable Airbus A320neo Family from the in-game mods or add-ons menu. The download is roughly 220 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Airbus A320neo Family free?",
+            "a": "Yes. Airbus A320neo Family is released under GPL-2.0-or-later and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Airbus A320neo Family?",
+            "a": "FlightGear, which is itself free. Airbus A320neo Family is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Airbus A320neo Family?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Airbus A320neo Family?",
+            "a": "Roughly 220 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Airbus A320neo Family open source?",
+            "a": "Yes. The source is published at github.com/legoboyvdlp/A320-family under GPL-2.0-or-later."
+          }
+        ],
+        "developerName": "legoboyvdlp",
+        "title": "Airbus A320neo Family"
+      },
+      "set": {
+        "tagline": "A short-haul Airbus with a cockpit worth getting to know.",
+        "description": "The A320 Family project models both conventional-engine and neo Airbus variants, with aircraft-specific systems, checklists and a remote MCDU option for another device.",
+        "longDescription": "The A320 family makes a familiar airline route into a systems exercise: choose a variant, prepare the aircraft and work through its cockpit rather than treating the autopilot as a magic destination button. The package includes A320-214 and -232 models alongside the -251N and -271N neo variants, so the old title describing only the neo missed part of the hangar.\n\nA useful extra is the remote MCDU, which can put that interface on a phone or tablet on your local network. Navigation data matters too: the author recommends current compatible data and warns that older free data has limited coverage and may disagree with changed runways. Main development is on hold pending refactoring, although fixes continue. Read the installation guide, including the required folder name, and use the supplied checklist.",
+        "whatItChanges": "Adds four A320-family variants with detailed cockpit operation and optional remote MCDU access.",
+        "compatibility": "Requires the project’s supported FlightGear build and correct aircraft-folder name. Navdata quality affects procedures; main development is on hold with fixes continuing.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install the aircraft through FlightGear’s supported aircraft catalog when available, or follow its project’s manual aircraft-folder instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select the aircraft in FlightGear’s launcher and read its included help/checklists before departure.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow INSTALL.MD, removing the development suffix from the folder name when instructed; configure compatible navdata and use the supplied checklist.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this only the A320neo?",
+            "a": "No. The documented package includes A320-214, -232, -251N and -271N variants."
+          },
+          {
+            "q": "Can I use the MCDU on a tablet?",
+            "a": "The project supports a remote MCDU through FlightGear’s HTTP server on the same local network."
+          }
+        ],
+        "developerName": "Jonathan Redpath (legoboyvdlp) and A320-family contributors",
+        "title": "Airbus A320 Family"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-boeing-777",
+      "expected": {
+        "tagline": "High-fidelity wide-body airliner with interactive 3D cockpit and flight computer.",
+        "description": "A flagship FlightGear airliner featuring study-level cockpit systems, working fly-by-wire flight laws, CDU/FMC flight management navigation, dynamic engine acoustics, and animated wing flex.",
+        "longDescription": "Boeing 777 Series (777-200ER / 777-300ER) is a community add-on for FlightGear. The premier long-haul airliner in FlightGear with accurate navigation displays, autoland capabilities, and realistic aerodynamics. Install via PlayBound 1-click directly into FlightGear's Aircraft folder, then select from the aircraft browser. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds the Boeing 777-200ER, 777-200LR, 777-300ER, and 777 Freighter models with interactive glass cockpit displays.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install FlightGear first if you have not already — Boeing 777 Series (777-200ER / 777-300ER) is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open FlightGear, find Boeing 777 Series (777-200ER / 777-300ER) in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the official 777.zip aircraft archive from FlightGear's FGAddon mirror.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the ZIP into the Aircraft folder of your FlightGear installation. The archive already contains a 777 folder, so the result should be Aircraft/777, not Aircraft/777/777.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start FlightGear and choose a Boeing 777 variant in the aircraft selector. The archive is roughly 218 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Boeing 777 Series (777-200ER / 777-300ER) free?",
+            "a": "Yes. Boeing 777 Series (777-200ER / 777-300ER) is released under GPL-2.0-or-later and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Boeing 777 Series (777-200ER / 777-300ER)?",
+            "a": "FlightGear, which is itself free. Boeing 777 Series (777-200ER / 777-300ER) is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Boeing 777 Series (777-200ER / 777-300ER)?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Boeing 777 Series (777-200ER / 777-300ER)?",
+            "a": "Roughly 218 MB for the current aircraft ZIP, on top of FlightGear."
+          },
+          {
+            "q": "Is Boeing 777 Series (777-200ER / 777-300ER) open source?",
+            "a": "Yes. The aircraft is maintained in the FlightGear FGAddon repository under GPL-2.0-or-later."
+          }
+        ],
+        "developerName": "FlightGear Project"
+      },
+      "set": {
+        "tagline": "The long haul starts with learning the cockpit.",
+        "description": "FlightGear’s Boeing 777 family offers passenger and freighter variants with flight-management and cockpit systems for practicing airliner routes and procedures.",
+        "longDescription": "There is more to a long-haul flight than pointing a large airplane at another continent. The 777 family gives you a cockpit built around managing that journey: route planning, navigation displays and the systems work around departure and arrival. FGAddon contains several variants, including -200, ER, LR, freighter and -300 models; choose the one whose documentation and behavior fit the flight you want to learn.\n\nThe aircraft is a community project with continuing changes, including recent work on CDU approach and SID-transition selection. That does not make every system a certified replica or guarantee every procedure works with your navdata. Install through FlightGear’s aircraft catalog when possible, use the included documentation and start with a short route before turning the session into an overnight crossing.",
+        "whatItChanges": "Adds a Boeing 777 aircraft family with passenger/freighter variants and airliner navigation and cockpit systems.",
+        "compatibility": "Use the FGAddon version matched to your FlightGear release. Procedures depend on aircraft implementation and compatible navigation data.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install the aircraft through FlightGear’s supported aircraft catalog when available, or follow its project’s manual aircraft-folder instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select the aircraft in FlightGear’s launcher and read its included help/checklists before departure.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use the installed aircraft’s documentation and practice a short departure/arrival route before a long-haul flight.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is this a standalone game?",
+            "a": "No. These are aircraft for FlightGear."
+          },
+          {
+            "q": "Which variants are included?",
+            "a": "The FGAddon family contains multiple -200 and -300 variants, including ER, LR and freighter models; check your installed release’s aircraft list."
+          }
+        ],
+        "developerName": "FlightGear 777 contributors"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-concorde",
+      "expected": {
+        "tagline": "Mach 2 supersonic passenger airliner with droop-nose and fuel trim transfer.",
+        "description": "Experience Mach 2 supersonic passenger flight. Features the iconic droop nose mechanism, complex fuel trimming systems for center-of-gravity management, afterburners, and authentic vintage cockpit panels.",
+        "longDescription": "Aérospatiale/BAC Concorde is a community add-on for FlightGear. Master the challenges of supersonic airliner operations across the Atlantic with manual fuel balancing and reheat systems. Install via PlayBound 1-click directly into FlightGear's Aircraft folder, then select from the aircraft browser. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds the Concorde supersonic transport with functional engineer's panel, droop nose animations, and supersonic drag models.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install FlightGear first if you have not already — Aérospatiale/BAC Concorde is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open FlightGear, find Aérospatiale/BAC Concorde in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/sadbr/Concorde/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"Aircraft/Concorde\" folder inside your FlightGear installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start FlightGear and enable Aérospatiale/BAC Concorde from the in-game mods or add-ons menu. The download is roughly 130 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is Aérospatiale/BAC Concorde free?",
+            "a": "Yes. Aérospatiale/BAC Concorde is released under GPL-2.0-or-later and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run Aérospatiale/BAC Concorde?",
+            "a": "FlightGear, which is itself free. Aérospatiale/BAC Concorde is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install Aérospatiale/BAC Concorde?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is Aérospatiale/BAC Concorde?",
+            "a": "Roughly 130 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is Aérospatiale/BAC Concorde open source?",
+            "a": "Yes. The source is published at github.com/sadbr/Concorde under GPL-2.0-or-later."
+          }
+        ],
+        "developerName": "sadbr",
+        "website": "https://github.com/sadbr/Concorde",
+        "githubRepo": "sadbr/Concorde",
+        "downloadKind": "github-zip",
+        "sizeMB": 130
+      },
+      "set": {
+        "tagline": "Mach 2 is the headline. Fuel balance is the homework.",
+        "description": "FlightGear’s Concorde models a supersonic airliner whose fuel transfer, center of gravity and specialized cockpit procedures make the journey as interesting as the speed.",
+        "longDescription": "Concorde is not just an airliner with a faster cruise setting. Fuel is moved around to trim the aircraft, which means loading tanks and managing the center of gravity are part of flying it. The drooping nose and reheat are the obvious spectacles; the engineer’s workload is the less obvious reason this aircraft can keep you busy.\n\nThe FlightGear documentation offers simplified panels for getting acquainted and more extensive 3D cockpit positions for exploring the systems. Begin with its familiarization flight rather than filling arbitrary tanks and hoping the balance works itself out. The old GitHub download listed here is unavailable, so use the FlightGear aircraft catalog and its linked documentation instead. This is a simulation project with incomplete elements, not a claim of certified training fidelity.",
+        "whatItChanges": "Adds the Concorde supersonic airliner with specialized fuel/trim management and cockpit interfaces.",
+        "compatibility": "Use a Concorde package supported by your FlightGear release. The former sadbr/Concorde GitHub source is unavailable; use the official aircraft catalog/documentation.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open FlightGear’s aircraft catalog and locate its supported Concorde package.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Follow the FlightGear Concorde documentation for installation and familiarization.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use its fuel-loading and trim instructions before attempting a supersonic flight.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Why can’t I just fill any tanks and take off?",
+            "a": "Concorde uses fuel transfer to manage trim and center of gravity; follow the aircraft’s fuel-planning procedure."
+          },
+          {
+            "q": "Where should I get it now?",
+            "a": "Use FlightGear’s aircraft catalog and the download links in the FlightGear Concorde documentation."
+          }
+        ],
+        "developerName": "FlightGear Concorde development team",
+        "website": "https://wiki.flightgear.org/Concorde",
+        "githubRepo": null,
+        "downloadKind": "external",
+        "sizeMB": 0
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-f16-falcon",
+      "expected": {
+        "tagline": "Supersonic multirole fighter jet with Heads-Up Display and fly-by-wire.",
+        "description": "A high-performance supersonic military jet featuring authentic JSBSim flight dynamics, functioning MFD weapon system screens, realistic HUD symbology, afterburner thrust, and aerial refueling.",
+        "longDescription": "General Dynamics F-16 Fighting Falcon is a community add-on for FlightGear. High-G capable combat fighter with authentic cockpit displays, afterburner physics, and carrier approach aids. Install via PlayBound 1-click directly into FlightGear's Aircraft folder, then select from the aircraft browser. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds the F-16 Block 50 with interactive HUD, Radar MFD, stores management, and supersonic aerodynamic model.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install FlightGear first if you have not already — General Dynamics F-16 Fighting Falcon is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open FlightGear, find General Dynamics F-16 Fighting Falcon in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/NikolaiVChr/f16/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"Aircraft/f16\" folder inside your FlightGear installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start FlightGear and enable General Dynamics F-16 Fighting Falcon from the in-game mods or add-ons menu. The download is roughly 95 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is General Dynamics F-16 Fighting Falcon free?",
+            "a": "Yes. General Dynamics F-16 Fighting Falcon is released under GPL-2.0-or-later and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run General Dynamics F-16 Fighting Falcon?",
+            "a": "FlightGear, which is itself free. General Dynamics F-16 Fighting Falcon is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install General Dynamics F-16 Fighting Falcon?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is General Dynamics F-16 Fighting Falcon?",
+            "a": "Roughly 95 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is General Dynamics F-16 Fighting Falcon open source?",
+            "a": "Yes. The source is published at github.com/NikolaiVChr/f16 under GPL-2.0-or-later."
+          }
+        ],
+        "developerName": "Nikolai V. Chr.",
+        "coverImage": null
+      },
+      "set": {
+        "tagline": "Pick a Viper, then learn what makes that block different.",
+        "description": "The FlightGear F-16 project models multiple Fighting Falcon variants, with block-specific differences in engines, flight controls, cockpit layouts and payloads.",
+        "longDescription": "The badge on the tail does not tell the whole story. This F-16 collection ranges from the YF-16 prototype through several operational blocks, with differences in engine behavior, fly-by-wire systems, aerodynamics, cockpit layout and available loads. The default is an F-16CJ Block 52, but choosing another version is more than picking a different paint job.\n\nThere is also a simplified option, which the developers still describe as complex. That is a fair hint to spend time with the manual and your control bindings before expecting effortless high-performance flying. Liveries vary in quality and some are fictional, while payload presets are mainly US/European-oriented. The project credits a broad group of contributors; it is a community aircraft with its own implementation limits, not a blanket promise of full combat-simulator fidelity.",
+        "whatItChanges": "Adds a family of F-16 variants with differing flight models, systems, cockpit details and payload choices.",
+        "compatibility": "README specifies FlightGear 2020.3.x minimum. Variant behavior and supported systems differ; consult the aircraft manual.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install the aircraft through FlightGear’s supported aircraft catalog when available, or follow its project’s manual aircraft-folder instructions.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select the aircraft in FlightGear’s launcher and read its included help/checklists before departure.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Choose a specific block, configure its controls using the manual and practice a basic flight before exploring its additional systems.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Are the different blocks only visual variants?",
+            "a": "No. The project documents differences in engines, fly-by-wire, aerodynamics, cockpits and payloads."
+          },
+          {
+            "q": "Is the simplified version an arcade aircraft?",
+            "a": "The developers describe it as simpler but still complex."
+          }
+        ],
+        "developerName": "Nikolai V. Chr., Erik Hofman, Martin Schmitt and the F-16 contributors",
+        "coverImage": "https://i.ibb.co/9p3PVJ3/fgfs-20220623070823.png"
+      }
+    },
+    {
+      "kind": "mod",
+      "key": "flightgear-san-francisco-hd",
+      "expected": {
+        "tagline": "High-definition custom airport 3D models and landmark scenery for KSFO.",
+        "description": "High-detail airport models for San Francisco International (KSFO), Oakland (KOAK), San Jose (KSJC), plus 3D bridges (Golden Gate, Bay Bridge), Alcatraz, and downtown city buildings.",
+        "longDescription": "San Francisco Bay Area KSFO HD Scenery is a community add-on for FlightGear. Rich 3D airport terminals, taxiway lighting, runway textures, and Bay Area landmarks for FlightGear's default departure airport. PlayBound extracts this scenery pack directly into FlightGear's Scenery folder. Mods are versioned separately from the base game — match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+        "whatItChanges": "Adds bespoke 3D terminal buildings, jetways, airport ground markings, and San Francisco city skyline models.",
+        "compatibility": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Install FlightGear first if you have not already — San Francisco Bay Area KSFO HD Scenery is an add-on and needs the base game.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "The quickest route is the PlayBound Launcher: open FlightGear, find San Francisco Bay Area KSFO HD Scenery in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "To install it by hand, download the latest release archive from github.com/FlightGear-Community/KSFO-scenery/releases.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Extract the archive into the \"Scenery/KSFO-scenery\" folder inside your FlightGear installation directory.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Start FlightGear and enable San Francisco Bay Area KSFO HD Scenery from the in-game mods or add-ons menu. The download is roughly 150 MB.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is San Francisco Bay Area KSFO HD Scenery free?",
+            "a": "Yes. San Francisco Bay Area KSFO HD Scenery is released under GPL-2.0-or-later and costs nothing. Neither it nor FlightGear has any paid content."
+          },
+          {
+            "q": "What do I need to run San Francisco Bay Area KSFO HD Scenery?",
+            "a": "FlightGear, which is itself free. San Francisco Bay Area KSFO HD Scenery is an add-on and will not run standalone."
+          },
+          {
+            "q": "How do I install San Francisco Bay Area KSFO HD Scenery?",
+            "a": "The PlayBound Launcher installs it in one click from FlightGear's mods list. You can also install it by hand — full steps are on this page."
+          },
+          {
+            "q": "How big is San Francisco Bay Area KSFO HD Scenery?",
+            "a": "Roughly 150 MB, on top of the base FlightGear installation."
+          },
+          {
+            "q": "Is San Francisco Bay Area KSFO HD Scenery open source?",
+            "a": "Yes. The source is published at github.com/FlightGear-Community/KSFO-scenery under GPL-2.0-or-later."
+          }
+        ],
+        "website": "https://github.com/FlightGear-Community/KSFO-scenery",
+        "githubRepo": "FlightGear-Community/KSFO-scenery",
+        "downloadKind": "github-zip",
+        "sizeMB": 150
+      },
+      "set": {
+        "tagline": "The Bay Area is flyable; this separate HD package is unverified.",
+        "description": "This listing’s former standalone KSFO HD download is unavailable. FlightGear’s standard scenery system remains the supported route for exploring San Francisco and its surrounding airports.",
+        "longDescription": "San Francisco makes a natural sightseeing flight: water approaches, neighboring airports and a coastline that gives a small aircraft plenty to look at. FlightGear has long included the region in its scenery ecosystem, and its normal scenery downloads are the sensible place to begin.\n\nThe separate “KSFO HD Scenery” repository previously linked here cannot currently be verified. We cannot substantiate the old claims about a dedicated multi-airport HD pack, its exact landmarks or its download size. Do not expect the former one-click archive to work. The linked FlightGear scenery guide explains how to obtain supported scenery for the region; that is an alternative route, not a claim that the missing package has been recovered.",
+        "whatItChanges": "The previously listed independent HD package is unverified. Standard FlightGear scenery provides the alternative way to fly the region.",
+        "compatibility": "No verified standalone archive for this catalog item. Use FlightGear’s supported scenery system; terrain and object detail depend on the selected scenery version.",
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Open the linked official FlightGear scenery guide.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Use the scenery method supported by your FlightGear version to load the San Francisco area.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Select KSFO or another local airport; do not install an unverified archive claiming to replace this missing package.",
+            "command": null
+          }
+        ],
+        "faq": [
+          {
+            "q": "Is the old HD pack available through PlayBound?",
+            "a": "Its former source is unavailable, so this page no longer promises an automatic archive install."
+          },
+          {
+            "q": "Can I still fly around San Francisco?",
+            "a": "Yes. Use FlightGear’s supported scenery system; that is separate from the unverified HD package previously listed here."
+          }
+        ],
+        "website": "https://www.flightgear.org/download/scenery/",
+        "githubRepo": null,
+        "downloadKind": "external",
+        "sizeMB": 0
+      }
+    }
+  ]
 }
