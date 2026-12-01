@@ -1,9 +1,4 @@
 {
-  "id": "arma-approved-mod-checksums-20261201",
-  "operations": [
-    { "kind": "mod", "key": "arma-cwr-mfcti", "expected": { "archiveSha256": null }, "set": { "archiveSha256": "1db6e2b780e83c7bc36a24cbc7ee4109ad178d2578a56098c1860cdf887ac9a5" } },
-    { "kind": "mod", "key": "arma-cwr-ww4", "expected": { "archiveSha256": null }, "set": { "archiveSha256": "cbdd8521c7f122b09760d84be2dccd58db0e604963aff8a6d5fc2f193521bf5a" } },
-    { "kind": "mod", "key": "arma-cwr-ffur", "expected": { "archiveSha256": null }, "set": { "archiveSha256": "ccee24e3b98471a55815494b2afd7c099fd774228137a287b47fac1906224268" } },
-    { "kind": "mod", "key": "arma-cwr-amazing-animation", "expected": { "archiveSha256": null }, "set": { "archiveSha256": "e81f7b67d4c8e249468ebe0809a6abe87b379f72812cc6f9bc272c717f4970e0" } }
-  ]
+  "id": null,
+  "operations": []
 }
