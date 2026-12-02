@@ -116,6 +116,36 @@ export function createDedicatedRecipes(deps) {
   const keepStdinOpen = () => "";
 
   return {
+    "quake-ii-original": {
+      // Quake II 3.20 protocol. The 2023 Enhanced client cannot join this room.
+      portStart: 27981,
+      portEnd: 27999,
+      protocol: "udp",
+      rcon: "quake3", // Quake II uses the same connectionless rcon packet.
+      binaries: gameBin("quake-ii-original", ["q2ded"]),
+      resolveBinary: (candidates) => ["baseq2/pak0.pak", "baseq2/pak1.pak", "baseq2/pak2.pak", "baseq2/game.so"]
+        .every((name) => fs.statSync(path.join(GAMES_ROOT, "quake-ii-original", name), { throwIfNoEntry: false })?.isFile())
+        ? firstExisting(candidates) : null,
+      cwd: () => path.join(GAMES_ROOT, "quake-ii-original"),
+      spawnEnv: (_port, ctx) => {
+        const home = serverDir("quake-ii-original-servers", ctx);
+        return { HOME: home, XDG_DATA_HOME: home, XDG_CONFIG_HOME: home };
+      },
+      args: (port, ctx) => [
+        "+set", "dedicated", "1",
+        "+set", "ip", "0.0.0.0",
+        "+set", "port", String(port),
+        "+set", "public", "0",
+        "+set", "deathmatch", "1",
+        "+set", "coop", "0",
+        "+set", "maxclients", String(Math.min(16, managedPlayerLimit(ctx))),
+        "+set", "fraglimit", String(settingNumber("quake-ii-original", ctx, "fraglimit", 30, 0, 1000)),
+        "+set", "timelimit", String(settingNumber("quake-ii-original", ctx, "timelimit", 20, 0, 120)),
+        "+set", "hostname", serverName(ctx, "PlayBound Quake II (Original)"),
+        ...(ctx.rconPassword ? ["+set", "rcon_password", ctx.rconPassword] : []),
+        "+map", settingToken("quake-ii-original", ctx, "map", "q2dm1"),
+      ],
+    },
     "soldier-of-fortune-platinum-edition": {
       // openMERC has separate game and GameSpy query sockets. Reserve both.
       portStart: 28910,

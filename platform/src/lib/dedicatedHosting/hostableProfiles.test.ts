@@ -2,6 +2,18 @@ import { describe, expect, it } from "vitest";
 import { hostableProfileStubs, readyGameHostSlugs, readyPublishedHostableCatalog } from "./hostableProfiles";
 
 describe("hostable profile stubs", () => {
+  it("offers only the Original Quake II client for its classic dedicated server", () => {
+    const gameSlug = "quake-ii-enhanced";
+    const editions = [
+      { gameSlug, slug: "original", features: ["Dedicated Servers"] },
+      { gameSlug, slug: "quake-ii-rtx", features: ["Dedicated Servers"] },
+    ];
+    expect(hostableProfileStubs([], editions, [gameSlug])).toEqual([
+      { key: `${gameSlug}:original`, gameSlug, editionSlug: "original", recipeSlug: "quake-ii-original" },
+    ]);
+    const ready = readyPublishedHostableCatalog([{ slug: gameSlug, title: "Quake II Enhanced", status: "published" }], editions, [], new Set(["quake-ii-original"]));
+    expect(ready.editions.map(row => row.slug)).toEqual(["original"]);
+  });
   it("offers the Platinum base game and the openMERC edition of Soldier of Fortune", () => {
     const gameSlug = "soldier-of-fortune-platinum-edition";
     const editions = [{ gameSlug, slug: "openmerc", features: ["Dedicated Servers"] }, { gameSlug, slug: "official", features: ["Dedicated Servers"] }];

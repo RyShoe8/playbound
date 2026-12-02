@@ -96,7 +96,7 @@ export type ServerSettingDefinition =
  * concerned: it decides command syntax and how replies are read. The agent
  * holds the transport (and the password) for each.
  */
-export type ControlChannel = "rcon-quake3" | "rcon-darkplaces" | "rcon-source" | "console-rimworld";
+export type ControlChannel = "rcon-quake2" | "rcon-quake3" | "rcon-darkplaces" | "rcon-source" | "console-rimworld";
 
 export type ServerSettingValue = string | number | boolean;
 export type ServerSettingValues = Record<string, ServerSettingValue>;
@@ -122,7 +122,7 @@ export interface ServerSettingProfile {
     options: readonly { value: string; label: string }[];
     changeCommand: string;
     nextCommand?: string;
-    rotation: "quake3-vstr" | "darkplaces-maplist" | null;
+    rotation: "quake2-maplist" | "quake3-vstr" | "darkplaces-maplist" | null;
   };
   settings: readonly ServerSettingDefinition[];
   /**
@@ -1596,6 +1596,24 @@ const TES3MP: ServerSettingProfile = {
 };
 
 export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfile>> = {
+  "quake-ii-original": {
+    slug: "quake-ii-original",
+    controlChannel: "rcon-quake2",
+    maps: {
+      options: [
+        ["q2dm1", "The Edge"], ["q2dm2", "Tokay's Towers"], ["q2dm3", "The Frag Pipe"],
+        ["q2dm4", "Lost Hallways"], ["q2dm5", "The Pits"], ["q2dm6", "Lava Tomb"],
+        ["q2dm7", "The Slimy Place"], ["q2dm8", "Warehouse"],
+      ].map(([value, label]) => ({ value, label })),
+      changeCommand: "map {value}", rotation: "quake2-maplist",
+    },
+    settings: [
+      { key: "map", label: "Starting map", feature: "map", type: "enum", default: "q2dm1", options: ["q2dm1", "q2dm2", "q2dm3", "q2dm4", "q2dm5", "q2dm6", "q2dm7", "q2dm8"].map(value => ({ value, label: value.toUpperCase() })), apply: "live", backend: "rcon", rcon: { command: "map {value}" } },
+      { key: "maxPlayers", label: "Player slots", feature: "slots", type: "number", default: 16, min: 2, max: 16, apply: "restart", backend: "startup" },
+      { key: "fraglimit", label: "Frag limit", type: "number", default: 30, min: 0, max: 1000, apply: "live", backend: "rcon" },
+      { key: "timelimit", label: "Time limit (minutes)", feature: "timeLimit", type: "number", default: 20, min: 0, max: 120, apply: "live", backend: "rcon" },
+    ],
+  },
   "arma-cold-war-assault-remastered": {
     slug: "arma-cold-war-assault-remastered",
     settings: [
@@ -1706,6 +1724,7 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
 };
 
 export function serverSettingSlug(slug: string, editionSlug?: string | null): string {
+  if (slug === "quake-ii-enhanced" && editionSlug === "original") return "quake-ii-original";
   return slug === "team-fortress-2" && editionSlug === "open-fortress" ? "open-fortress" : slug;
 }
 

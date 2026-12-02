@@ -13,8 +13,8 @@ export async function POST(req: Request, ctx: Ctx) {
   const userId = await getFriendsUserId(req);
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { id } = await ctx.params;
-  const body = (await req.json().catch(() => null)) as { command?: string } | null;
-  const result = await runConsole(userId, id, String(body?.command ?? ""));
+  const body = (await req.json().catch(() => null)) as { command?: string; presetId?: string; argument?: string } | null;
+  const result = await runConsole(userId, id, String(body?.command ?? ""), body?.presetId, body?.argument);
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
   return NextResponse.json({ output: result.output });
 }

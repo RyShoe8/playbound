@@ -350,6 +350,7 @@ export const HOSTABLE_SLUG_ALIASES: Record<string, string> = {
  * Slugs are the catalog slugs — confirm them in /admin before enabling a game.
  */
 export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
+  "quake-ii-original": { slug: "quake-ii-original", title: "Quake II (Original)", defaultPort: 27981, portEnd: 27999, protocol: "udp" },
   "open-fortress": { slug: "open-fortress", title: "Open Fortress", defaultPort: 27150, portEnd: 27169, protocol: "udp" },
   "battlefield-1942-anthology": { slug: "battlefield-1942-anthology", title: "Battlefield 1942 Anthology", defaultPort: 14567, portEnd: 14586, protocol: "udp" },
   "soldier-of-fortune-platinum-edition": { slug: "soldier-of-fortune-platinum-edition", title: "Soldier of Fortune: Platinum Edition", defaultPort: 28910, portEnd: 28949, protocol: "udp" },
@@ -372,13 +373,13 @@ export const PARTY_DEDICATED_GAMES: Record<string, HostableGame> = Object.fromEn
   [
     "counter-strike-source", "terraria", "core-keeper", "vintage-story",
     "factorio", "necesse", "barotrauma", "unturned",
-    "rimworld-together", "dont-starve-together", "trackmania", "open-fortress", "soldier-of-fortune-platinum-edition",
+    "rimworld-together", "dont-starve-together", "trackmania", "open-fortress", "soldier-of-fortune-platinum-edition", "quake-ii-original",
   ].map((slug) => [slug, DEDICATED_ONLY_GAMES[slug]])
 );
 
 /** Party rooms use the admin's server cap, bounded by a game's fixed limit. */
 export function partyDedicatedPlayerLimit(slug: string, configured: number): number {
-  const gameCap: Record<string, number> = { "core-keeper": 8, barotrauma: 16, "open-fortress": 32, "soldier-of-fortune-platinum-edition": 32 };
+  const gameCap: Record<string, number> = { "core-keeper": 8, barotrauma: 16, "open-fortress": 32, "soldier-of-fortune-platinum-edition": 32, "quake-ii-original": 16 };
   const safeConfigured = Number.isInteger(configured) ? Math.max(2, Math.min(64, configured)) : 16;
   return Math.min(safeConfigured, gameCap[slug] ?? 64);
 }
@@ -399,6 +400,7 @@ export function getHostableGame(slug: string): HostableGame | null {
 
 /** A few server recipes belong to a multiplayer edition, not its single-player parent. */
 export function getPartyHostableGame(gameSlug: string, editionSlug?: string | null): HostableGame | null {
+  if (gameSlug === "quake-ii-enhanced") return editionSlug === "original" ? getHostableGame("quake-ii-original") : null;
   if (gameSlug === "arma-cold-war-assault-remastered" && editionSlug && !["official", "base", "fdfmod", "csla-ii"].includes(editionSlug)) return null;
   // Old parties omitted the default edition. That remains Zandronum, not a
   // standalone Freedoom server or a compatible host for every Doom engine.

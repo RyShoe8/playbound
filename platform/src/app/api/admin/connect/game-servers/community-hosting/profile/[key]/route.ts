@@ -9,6 +9,7 @@ import { profileSettingsSchema, validateProfileReadiness } from "@/lib/community
 import { getEffectiveEnvelope } from "@/lib/communityHosting/reconcile";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import { getPartyHostableGame } from "@/lib/gameHost/catalog";
+import { editions as seedEditions } from "@/lib/data/editions";
 
 export async function PUT(req: Request, context: { params: Promise<{ key: string }> }) {
   const { session, error } = await requireAdminSession();
@@ -31,8 +32,11 @@ export async function PUT(req: Request, context: { params: Promise<{ key: string
       editionSlug ? Edition.findOne({ gameSlug, slug: editionSlug, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } }).select("features isDefault").lean() : Promise.resolve(null),
       fetchGameHostHealth(),
     ]);
+    const fallbackOriginal = gameSlug === "quake-ii-enhanced" && editionSlug === "original" && !edition
+      ? seedEditions.find((item) => item.gameSlug === gameSlug && item.slug === editionSlug) : null;
+    const chosenEdition = edition || fallbackOriginal;
     if (!catalogGame || normalizeStatus(catalogGame) !== "published" || !health.configured || !health.health.gameStatus?.[recipeSlug]?.ready ||
-      (editionSlug && (!edition || edition.isDefault || (!edition.features?.includes("Dedicated Servers") && !current && recipeSlug === gameSlug)))) {
+      (editionSlug && (!chosenEdition || chosenEdition.isDefault || (!chosenEdition.features?.includes("Dedicated Servers") && !current && recipeSlug === gameSlug)))) {
       return NextResponse.json({ error: "Publish the game and verify its dedicated-server files before enabling community hosting" }, { status: 409 });
     }
   }

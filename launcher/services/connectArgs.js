@@ -402,7 +402,8 @@ function defaultGameProtocol(slug) {
 }
 
 /** Templates for a slug, or null when the client cannot join from the CLI. */
-function clientConnectArgs(slug) {
+function clientConnectArgs(slug, editionSlug) {
+  if (slug === "quake-ii-enhanced" && editionSlug === "original") return ["+connect", "{host}:{port}"];
   const key = String(slug || "");
   if (!Object.prototype.hasOwnProperty.call(CLIENT_CONNECT_ARGS, key)) return undefined;
   return CLIENT_CONNECT_ARGS[key];
@@ -430,7 +431,8 @@ function isSymmetricPeerGame(slug) {
 }
 
 /** True when this slug's connect syntax is owned here rather than by the catalog. */
-function hasClientConnectArgs(slug) {
+function hasClientConnectArgs(slug, editionSlug) {
+  if (slug === "quake-ii-enhanced" && editionSlug === "original") return true;
   return Object.prototype.hasOwnProperty.call(CLIENT_CONNECT_ARGS, String(slug || ""));
 }
 

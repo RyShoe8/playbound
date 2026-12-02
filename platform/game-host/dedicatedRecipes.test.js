@@ -36,8 +36,14 @@ test("enrolled Core Keeper argument construction does not recreate the sealed le
   assert.equal(fs.existsSync(legacy), false);
 });
 
-test("Quake II Enhanced does not advertise the incompatible Original server", () => {
-  assert.equal(recipes["quake-ii"], undefined);
+test("Quake II Original has an isolated, capped recipe; Enhanced stays separate", () => {
+  const quake = recipes["quake-ii-original"];
+  assert.ok(quake);
+  const args = quake.args(27981, ctxFor("quake-ii-original", ID_A, 6));
+  assert.equal(args[args.indexOf("maxclients") + 1], "6");
+  assert.equal(args[args.indexOf("port") + 1], "27981");
+  assert.equal(args[args.indexOf("+map") + 1], "q2dm1");
+  assert.equal(quake.spawnEnv(27981, ctxFor("quake-ii-original")).HOME.endsWith(`pb-${ID_A}`), true);
   assert.equal(recipes["quake-ii-enhanced"], undefined);
 });
 

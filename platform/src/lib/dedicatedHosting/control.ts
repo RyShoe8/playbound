@@ -14,6 +14,7 @@ import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import { createManagedVpsAdapter } from "@/lib/serverControl/managedVps";
 import { consoleCommandProblem, kickCommand } from "@/lib/serverControl/rcon";
+import { resolveServerCommand, serverCommandChoices } from "@/lib/serverControl/commandCatalog";
 import { getServerSettingProfile, type ServerSettingValues } from "@/lib/serverControl/settings";
 import { ServerControlUnsupported } from "@/lib/serverControl/adapter";
 import { authorizeServer, recordActivity, ROLE_PERMISSIONS, type Fail } from "./access";
@@ -71,6 +72,7 @@ export async function getControl(userId: string, serverId: string) {
     role,
     permissions: [...ROLE_PERMISSIONS[role]],
     capabilities: adapter.capabilities,
+    commands: adapter.capabilities.console ? serverCommandChoices(getServerSettingProfile(server.gameSlug, server.editionSlug)?.controlChannel) : [],
     files: adapter.files && ROLE_PERMISSIONS[role].includes("server:read_files"),
     /** A Maps tab: the game declares its maps and can change them over its live channel. */
     maps: Boolean(getServerSettingProfile(server.gameSlug, server.editionSlug)?.maps && adapter.capabilities.liveApply) ||
@@ -138,10 +140,15 @@ export async function kickPlayer(userId: string, serverId: string, playerId: str
   }
 }
 
-export async function runConsole(userId: string, serverId: string, command: string) {
+export async function runConsole(userId: string, serverId: string, command: string, presetId?: string, argument?: string) {
   const auth = await authorizeServer(userId, serverId, "server:console");
   if ("error" in auth) return auth;
-  const problem = consoleCommandProblem(command, getServerSettingProfile(auth.server.gameSlug, auth.server.editionSlug)?.controlChannel);
+  const channel = getServerSettingProfile(auth.server.gameSlug, auth.server.editionSlug)?.controlChannel;
+  if (presetId) {
+    try { command = resolveServerCommand(channel, presetId, argument); }
+    catch (error) { return { error: error instanceof Error ? error.message : "Invalid command", status: 400 } satisfies Fail; }
+  }
+  const problem = consoleCommandProblem(command, channel);
   if (problem) return { error: problem, status: 400 } satisfies Fail;
   const adapter = await adapterFor(auth.server);
   if (!adapter.capabilities.console) return { error: "This game has no console PlayBound can reach.", status: 400 } satisfies Fail;

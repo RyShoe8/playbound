@@ -7902,8 +7902,8 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * wrong template here means "Join Game" on a party lands the player on the
    * main menu with no indication why.
    */
-  if (hasClientConnectArgs(slug)) {
-    connectArgs = clientConnectArgs(slug);
+  if (hasClientConnectArgs(slug, editionSlug)) {
+    connectArgs = clientConnectArgs(slug, editionSlug);
   }
 
   // Edition recipe may not be on the base catalog — refresh from launcher editions API.
@@ -14951,8 +14951,9 @@ ipcMain.handle("hosted-server-action", async (_event, target, action) => {
 
 ipcMain.handle("hosted-server-console", async (_event, target, command) => {
   const path = hostedControlPath(target, "console");
-  if (!path || typeof command !== "string" || !command.trim() || command.length > 200) return { error: "Invalid console command" };
-  try { return await launcherJson(path, { method: "POST", body: { command } }); }
+  const preset = command && typeof command === "object" && /^[a-z0-9-]{1,40}$/.test(command.presetId || "") && typeof command.argument === "string" && command.argument.length <= 200;
+  if (!path || (!preset && (typeof command !== "string" || !command.trim() || command.length > 200))) return { error: "Invalid console command" };
+  try { return await launcherJson(path, { method: "POST", body: preset ? command : { command } }); }
   catch (err) { return { error: err.message }; }
 });
 

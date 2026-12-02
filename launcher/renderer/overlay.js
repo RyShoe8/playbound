@@ -32,6 +32,8 @@ let state = {
   hostedPlayers: null,
   hostedBusy: false,
   hostedConsoleDraft: "",
+  hostedCommandPick: "",
+  hostedCommandArgument: "",
   hostedConsoleLines: [],
   hostedLogs: null,
   hostedLogsBusy: false,
@@ -498,10 +500,10 @@ async function restartLocalPartyServer() {
 }
 
 function renderHostedControls() {
-  if (!isHostedTarget() && !isRimworldParty()) return "";
+  if (!isHostedTarget() && !isControllableParty()) return "";
   const data = state.data || {};
   const permissions = data.permissions || [];
-  const may = (permission) => permissions.includes(permission) || (isRimworldParty() && data.canEdit && permission === "server:console");
+  const may = (permission) => permissions.includes(permission) || (isControllableParty() && data.canEdit && permission === "server:console");
   const running = data.status?.status === "running";
   const starting = data.status?.status === "pending";
   const unavailable = data.status?.status === "unknown";
@@ -520,9 +522,10 @@ function renderHostedControls() {
     : "";
   const consoleHtml = data.capabilities?.console && may("server:console") && running
     ? `<p class="guide-section">Game console</p>
-       <p class="note">Game commands only. This is not a system shell.</p>
+       <p class="note">Choose an action to see what it does.</p>
        ${state.hostedConsoleLines.map((line) => `<p class="note">${escapeHtml(line)}</p>`).join("")}
-       <label class="row"><span>Command</span><input id="hosted-console-command" maxlength="200" value="${escapeHtml(state.hostedConsoleDraft)}"></label>
+       <label class="row"><span>Server action</span><select id="hosted-console-pick"><option value="">Advanced command</option>${(data.commands || []).map(choice => `<option value="${escapeHtml(choice.id)}" ${state.hostedCommandPick === choice.id ? "selected" : ""}>${escapeHtml(choice.label)}</option>`).join("")}</select></label>
+       ${(() => { const choice = (data.commands || []).find(item => item.id === state.hostedCommandPick); return choice ? `<p class="note">${escapeHtml(choice.description)}</p>${choice.input ? `<label class="row"><span>${escapeHtml(choice.input.label)}</span><input id="hosted-console-argument" maxlength="${choice.input.maxLength}" placeholder="${escapeHtml(choice.input.placeholder)}" value="${escapeHtml(state.hostedCommandArgument)}"></label>` : ""}` : `<label class="row"><span>Advanced game command</span><input id="hosted-console-command" maxlength="200" value="${escapeHtml(state.hostedConsoleDraft)}"></label>`; })()}
        <button class="apply" id="hosted-console-send" ${state.hostedBusy ? "disabled" : ""}>Send command</button>`
     : "";
   const logsHtml = isHostedTarget() && may("server:read_logs") && window.playbound?.workspaceRequest
@@ -531,13 +534,19 @@ function renderHostedControls() {
 }
 
 function wireHostedControls() {
-  if (!isHostedTarget() && !isRimworldParty()) return;
+  if (!isHostedTarget() && !isControllableParty()) return;
   root.querySelectorAll("[data-hosted-action]").forEach((button) => {
     button.addEventListener("click", () => void runHostedAction(button.dataset.hostedAction));
   });
   root.querySelector("#hosted-console-command")?.addEventListener("input", (event) => {
     state.hostedConsoleDraft = event.target.value;
   });
+  root.querySelector("#hosted-console-pick")?.addEventListener("change", (event) => {
+    state.hostedCommandPick = event.target.value;
+    state.hostedCommandArgument = "";
+    render();
+  });
+  root.querySelector("#hosted-console-argument")?.addEventListener("input", (event) => { state.hostedCommandArgument = event.target.value; });
   root.querySelector("#hosted-console-send")?.addEventListener("click", () => void sendHostedConsole());
   root.querySelector("#hosted-console-command")?.addEventListener("keydown", (event) => {
     if (event.key === "Enter") { event.preventDefault(); void sendHostedConsole(); }
@@ -622,8 +631,9 @@ async function runHostedAction(action) {
 }
 
 async function sendHostedConsole() {
-  const command = state.hostedConsoleDraft.trim();
-  if ((!isHostedTarget() && !isRimworldParty()) || state.hostedBusy || !command || !window.playbound?.hostedServerConsole) return;
+  const choice = (state.data?.commands || []).find(item => item.id === state.hostedCommandPick);
+  const command = choice ? { presetId: choice.id, argument: state.hostedCommandArgument } : state.hostedConsoleDraft.trim();
+  if ((!isHostedTarget() && !isControllableParty()) || state.hostedBusy || (!choice && !command) || (choice?.input && !state.hostedCommandArgument.trim()) || !window.playbound?.hostedServerConsole) return;
   state.hostedBusy = true;
   state.error = null;
   render();
@@ -631,8 +641,9 @@ async function sendHostedConsole() {
     const result = await window.playbound.hostedServerConsole(state.partyId, command);
     if (result?.error) state.error = result.error;
     else {
-      state.hostedConsoleLines = [...state.hostedConsoleLines.slice(-7), `> ${command}`, String(result?.output || "Command sent.")];
+      state.hostedConsoleLines = [...state.hostedConsoleLines.slice(-7), `> ${choice ? choice.label : command}`, String(result?.output || "Command sent.")];
       state.hostedConsoleDraft = "";
+      state.hostedCommandArgument = "";
     }
   } catch (error) {
     state.error = error.message || "Console command failed";
@@ -1140,7 +1151,7 @@ function render() {
 
 /** A PlayBound Dedicated server rather than a party's: party-only tools (TES3MP) do not apply. */
 const isHostedTarget = () => String(state.partyId || "").startsWith("hosted:");
-const isRimworldParty = () => !isHostedTarget() && state.data?.gameSlug === "rimworld" && state.data?.supported === true;
+const isControllableParty = () => !isHostedTarget() && state.data?.supported === true && state.data?.controlKind === "vps-agent" && state.data?.capabilities?.console === true;
 
 async function loadTes3mpClaim() {
   if (!state.partyId || !window.playbound?.getTes3mpClaimAdmin) {
@@ -1252,7 +1263,7 @@ async function load() {
 
   const data = await window.playbound.getServerSettings(state.partyId);
   state.data = data || { error: "Could not reach PlayBound" };
-  state.hostedPlayers = (isHostedTarget() || isRimworldParty()) && data?.capabilities?.players && data?.status?.status === "running" && window.playbound.getHostedServerPlayers
+  state.hostedPlayers = (isHostedTarget() || isControllableParty()) && data?.capabilities?.players && data?.status?.status === "running" && window.playbound.getHostedServerPlayers
     ? await window.playbound.getHostedServerPlayers(state.partyId)
     : null;
   state.maps = data?.maps && window.playbound.getServerMaps ? await window.playbound.getServerMaps(state.partyId) : null;

@@ -36,8 +36,9 @@ describe("paid-plan-only games", () => {
 
   it("show up in the tier's admin list", () => {
     const keys = hostableProfileStubs([], []).map((s) => s.key);
-    for (const slug of slugs.filter(s => !["rimworld-together", "open-fortress"].includes(s))) expect(keys).toContain(`${slug}:base`);
+    for (const slug of slugs.filter(s => !["rimworld-together", "open-fortress", "quake-ii-original"].includes(s))) expect(keys).toContain(`${slug}:base`);
     expect(hostableProfileStubs([], [{gameSlug:"rimworld",slug:"rimworld-together"}]).map(s=>s.key)).toContain("rimworld:rimworld-together");
+    expect(hostableProfileStubs([], [{gameSlug:"quake-ii-enhanced",slug:"original"}]).map(s=>s.key)).toContain("quake-ii-enhanced:original");
     expect(keys).not.toContain("rimworld:base");
   });
 });

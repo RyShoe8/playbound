@@ -44,6 +44,12 @@ test("genuinely static args still apply", () => {
   assert.deepEqual(staticLaunchArgs(["-windowed", "-novid"]), ["-windowed", "-novid"]);
 });
 
+test("Quake II Original joins the classic room without changing Enhanced", () => {
+  assert.deepEqual(clientConnectArgs("quake-ii-enhanced", "original"), ["+connect", "{host}:{port}"]);
+  assert.equal(clientConnectArgs("quake-ii-enhanced", "quake-ii-rtx"), undefined);
+  assert.deepEqual(applyConnectTemplates(clientConnectArgs("quake-ii-enhanced", "original"), { host: "192.0.2.10", port: 27981 }, "original"), ["+connect", "192.0.2.10:27981"]);
+});
+
 test("empty and missing inputs are safe", () => {
   assert.deepEqual(staticLaunchArgs(null), []);
   assert.deepEqual(staticLaunchArgs(undefined), []);

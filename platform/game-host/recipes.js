@@ -240,6 +240,7 @@ RECIPE_SETTING_TYPES["rimworld-together"] = {
 RECIPE_SETTING_TYPES.unturned = { map: "string", pve: "boolean", perspective: "string", cheats: "boolean" };
 RECIPE_SETTING_TYPES["aneurism-iv"] = {maxPlayers:"number",map:"string"};
 RECIPE_SETTING_TYPES["soldier-of-fortune-platinum-edition"] = { map: "string" };
+RECIPE_SETTING_TYPES["quake-ii-original"] = { map: "string", fraglimit: "number", timelimit: "number" };
 for (const field of rimworldDifficulty) RECIPE_SETTING_TYPES["rimworld-together"][`difficulty.${field.key}`] = typeof field.default;
 // slot setting below. Party-room settings remain independent.
 for (const slug of [
@@ -249,6 +250,7 @@ for (const slug of [
   "unvanquished", "hedgewars", "freedoom", "veloren", "freeciv",
   "battlefield-1942-anthology", "counter-strike-source", "goldeneye-source", "open-fortress", "terraria", "unturned", "rimworld-together", "core-keeper", "vintage-story", "factorio", "necesse", "dont-starve-together", "barotrauma", "trackmania",
   "soldier-of-fortune-platinum-edition",
+  "quake-ii-original",
 ]) {
   RECIPE_SETTING_TYPES[slug] = { ...RECIPE_SETTING_TYPES[slug], maxPlayers: "number" };
 }

@@ -46,7 +46,7 @@ export const PLAYER_LIMIT_RECIPES = new Set([
   "wolfenstein-enemy-territory", "team-fortress-2", "unvanquished",
   "hedgewars", "freedoom", "veloren", "freeciv",
   // Paid Dedicated plan games (game-host/dedicatedRecipes.js).
-  "battlefield-1942-anthology", "soldier-of-fortune-platinum-edition", "counter-strike-source", "goldeneye-source", "open-fortress", "terraria", "unturned", "rimworld-together", "core-keeper", "vintage-story", "factorio", "necesse", "dont-starve-together", "barotrauma", "trackmania",
+  "battlefield-1942-anthology", "soldier-of-fortune-platinum-edition", "counter-strike-source", "goldeneye-source", "open-fortress", "terraria", "unturned", "rimworld-together", "core-keeper", "vintage-story", "factorio", "necesse", "dont-starve-together", "barotrauma", "trackmania", "quake-ii-original",
 ]);
 
 // Engines with a native bot fill mode (bots leave as people join, return as

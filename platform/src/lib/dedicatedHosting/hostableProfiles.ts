@@ -16,10 +16,11 @@ import { DEDICATED_ONLY_GAMES, HOSTABLE_SLUGS, HOSTABLE_SLUG_ALIASES, getPartyHo
 import { isNonDedicatedCatalogGame } from "@/lib/gameHost/nonDedicatedCatalog";
 import { normalizeStatus } from "@/lib/catalogStatus";
 import { OPENRA_HOSTED_EDITIONS } from "./tier";
+import { editions as seedEditions } from "@/lib/data/editions";
 
 /** Every game the admin can put on a tier: hostable everywhere, plus the paid-plan-only games. */
 function tierSlugs(): string[] {
-  return [...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress"), "rimworld"];
+  return [...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress" && slug !== "quake-ii-original"), "rimworld", "quake-ii-enhanced"];
 }
 
 export type EditionRef = { gameSlug: string; slug: string; name?: string; features?: string[]; isDefault?: boolean };
@@ -48,7 +49,7 @@ export function readyPublishedHostableCatalog(
   const storedKeys = new Set(stored.map((profile) => profile.key));
   const eligibleEditions = editions.filter((edition) => allowed.has(edition.gameSlug) &&
     readySlugs.has(getPartyHostableGame(edition.gameSlug, edition.slug)?.slug || edition.gameSlug) &&
-    (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
+    (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
     !edition.isDefault && edition.slug !== "official" && edition.slug !== "base" &&
     (edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && edition.slug === "playbound-hx-coop") || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc")));
   return { games: eligibleGames, editions: eligibleEditions };
@@ -72,9 +73,9 @@ export function hostableProfileStubs(stored: StoredProfileRef[], editions: Editi
     stubs.push({ key, gameSlug, editionSlug, recipeSlug: getPartyHostableGame(gameSlug, editionSlug)?.slug || gameSlug });
   };
   for (const slug of slugs) {
-    if (!["rimworld", "deus-ex-goty-edition"].includes(slug)) add(slug, null);
+    if (!["rimworld", "deus-ex-goty-edition", "quake-ii-enhanced"].includes(slug)) add(slug, null);
     // "official"/"base" editions are the base game, already added above.
-    for (const edition of editions) if (edition.gameSlug === slug && edition.slug !== "official" && edition.slug !== "base" && (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition"].includes(slug) || getPartyHostableGame(slug, edition.slug))) add(slug, edition.slug);
+    for (const edition of editions) if (edition.gameSlug === slug && edition.slug !== "official" && edition.slug !== "base" && (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced"].includes(slug) || getPartyHostableGame(slug, edition.slug))) add(slug, edition.slug);
   }
   return stubs;
 }
@@ -88,7 +89,14 @@ export async function loadHostableEditionRefs(): Promise<EditionRef[]> {
     status: { $ne: "archived" },
     visibility: { $ne: "hidden" },
   }).select({ gameSlug: 1, slug: 1, name: 1, features: 1, isDefault: 1, suppressesSeed: 1 }).lean();
-  return rows.filter((e) => !(e as { suppressesSeed?: boolean }).suppressesSeed).map((e) => ({ gameSlug: e.gameSlug, slug: e.slug, name: e.name, features: e.features, isDefault: e.isDefault }));
+  const stored = rows.filter((e) => !(e as { suppressesSeed?: boolean }).suppressesSeed).map((e) => ({ gameSlug: e.gameSlug, slug: e.slug, name: e.name, features: e.features, isDefault: e.isDefault }));
+  // The edition page already uses the seed as a fallback until its DB row is
+  // materialized. Keep the hosting picker consistent for this exact new build.
+  const original = seedEditions.find((e) => e.gameSlug === "quake-ii-enhanced" && e.slug === "original");
+  if (original && slugs.includes(original.gameSlug) && !rows.some((e) => e.gameSlug === original.gameSlug && e.slug === original.slug)) {
+    stored.push({ gameSlug: original.gameSlug, slug: original.slug, name: original.name, features: original.features ?? [], isDefault: false });
+  }
+  return stored;
 }
 
 export async function loadHostableCatalogRefs(): Promise<CatalogGameRef[]> {

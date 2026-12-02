@@ -10,7 +10,7 @@ describe("dedicated server catalog exclusions", () => {
     ["openspades", "OpenSpades"], ["planetside-2", "PlanetSide 2"],
     ["pokemmo", "PokeMMO"], ["pokemon-blaze-online", "Pokémon Blaze Online"],
     ["project-celeste", "Project Celeste"],
-    ["quake-ii", "Quake II (Original)"], ["quake-ii-enhanced", "Quake II Enhanced"],
+    ["quake-ii", "Quake II (Original)"],
     ["red-eclipse", "Red Eclipse"],
     ["renegade-x", "Renegade X"], ["stalker-call-of-pripyat", "S.T.A.L.K.E.R.: Call of Pripyat"],
     ["stalker-clear-sky", "S.T.A.L.K.E.R.: Clear Sky"],
@@ -22,9 +22,10 @@ describe("dedicated server catalog exclusions", () => {
   });
 
   it("keeps real dedicated games visible", () => {
-    for (const slug of ["openra", "factorio", "counter-strike-2", "openarena"]) {
+    for (const slug of ["openra", "factorio", "counter-strike-2", "openarena", "quake-ii-enhanced"]) {
       expect(isNonDedicatedCatalogGame(slug)).toBe(false);
     }
+    expect(isNonDedicatedCatalogGame("quake-ii-enhanced", "Quake II Enhanced")).toBe(false);
   });
 
   it("excludes City of Heroes variants from both catalog and agent inventory", () => {

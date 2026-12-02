@@ -22,8 +22,8 @@ describe("RimWorld Together controls and party eligibility", () => {
     expect(unbanCommands("console-rimworld","127.0.0.1")).toEqual(["pardonip 127.0.0.1"]);
   });
   it("protects worlds and service configuration from console bypass", () => {
-    for(const cmd of ["resetserver","resetplayer Jacky","togglebrowser","maxplayers 1000","list\nresetserver"]) expect(consoleCommandProblem(cmd,"console-rimworld")).not.toBeNull();
-    for(const cmd of ["backup","forcesave Jacky","setpassword test","broadcast Welcome"]) expect(consoleCommandProblem(cmd,"console-rimworld")).toBeNull();
+    for(const cmd of ["resetserver","resetplayer Jacky","togglebrowser","maxplayers 1000","list\nresetserver","setpassword test","clearpassword"]) expect(consoleCommandProblem(cmd,"console-rimworld")).not.toBeNull();
+    for(const cmd of ["backup","forcesave Jacky","broadcast Welcome"]) expect(consoleCommandProblem(cmd,"console-rimworld")).toBeNull();
     expect(getServerSettingProfile("rimworld")).toBe(getServerSettingProfile("rimworld-together"));
     expect(defaultSettingValues("rimworld")).toMatchObject({automaticBackups:true,backupIntervalHours:1,backupCount:6});
   });

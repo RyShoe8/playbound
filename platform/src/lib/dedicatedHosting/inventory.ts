@@ -5,6 +5,7 @@ import Edition from "@/lib/models/Edition";
 import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import { DEDICATED_ONLY_GAMES, HOSTABLE_SLUGS, HOSTABLE_SLUG_ALIASES } from "@/lib/gameHost/catalog";
 import { isPendingDedicatedGame } from "./pendingGames";
+import { editions as seedEditions } from "@/lib/data/editions";
 
 export const HOSTING_INVENTORY_TAG = "hosting-inventory";
 
@@ -34,7 +35,7 @@ export async function loadHostingInventory(): Promise<HostingInventoryGame[]> {
   cacheTag(HOSTING_INVENTORY_TAG);
   try {
     await dbConnect();
-    const supported = new Set([...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES)]);
+    const supported = new Set([...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES), "quake-ii-enhanced"]);
     const [games, profiles] = await Promise.all([
       CatalogGame.find({ slug: { $in: [...supported] }, status: { $ne: "archived" } }).select("slug title").lean() as Promise<Array<{ slug: string; title: string }>>,
       CommunityServerProfile.find({ verification: { $ne: "blocked" } }).select("gameSlug editionSlug").lean() as Promise<Array<{ gameSlug: string; editionSlug?: string | null }>>,
@@ -42,6 +43,10 @@ export async function loadHostingInventory(): Promise<HostingInventoryGame[]> {
     const gameSlugs = new Set(games.map((game) => game.slug));
     const editions = await Edition.find({ gameSlug: { $in: [...gameSlugs] }, status: { $ne: "archived" }, visibility: { $ne: "hidden" }, suppressesSeed: { $ne: true } })
       .select("gameSlug slug isDefault").lean() as Array<{ gameSlug: string; slug: string; isDefault?: boolean }>;
+    const original = seedEditions.find((e) => e.gameSlug === "quake-ii-enhanced" && e.slug === "original");
+    if (original && games.some((game) => game.slug === original.gameSlug) && !editions.some((e) => e.gameSlug === original.gameSlug && e.slug === original.slug)) {
+      editions.push({ gameSlug: original.gameSlug, slug: original.slug, isDefault: false });
+    }
     return assembleHostingInventory(games, editions, profiles);
   } catch {
     // The tier's explicit enrollment is the offline fallback, never the seed catalog.

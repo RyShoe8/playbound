@@ -51,6 +51,7 @@ describe("host mode configuration", () => {
     expect(hostModesFor("deus-ex-goty-edition", "playbound-hx-coop")).toContain("dedicated");
     expect(hostModesFor("deus-ex-goty-edition", "gmdx")).toEqual([]);
     expect(hostModesFor("soldier-of-fortune-platinum-edition", "openmerc")).toContain("dedicated");
+    expect(hostModesFor("quake-ii-enhanced", "original")).toEqual(["dedicated"]);
     expect(hostModesFor("soldier-of-fortune-platinum-edition", "official")).toContain("dedicated");
     expect(hostModesFor("soldier-of-fortune-platinum-edition")).toContain("dedicated");
     expect(getHostedInGameSteps("soldier-of-fortune-platinum-edition")[0]).toContain("Platinum 1.07f");

@@ -11,6 +11,7 @@ import { RvglLobby } from "./RvglLobby";
 import { MAINTENANCE_DAYS } from "@/lib/dedicatedHosting/maintenancePolicy";
 import type { ServerSettingDefinition, ServerSettingValue, ServerSettingValues } from "@/lib/serverControl/settings";
 import type { ServerControlCapabilities, ServerRuntimeState } from "@/lib/serverControl/adapter";
+import type { ServerCommandChoice } from "@/lib/serverControl/commandCatalog";
 
 type Server = {
   gameSlug: string;
@@ -34,6 +35,7 @@ type Control = {
   role: "owner" | "administrator" | "moderator";
   permissions: string[];
   capabilities: ServerControlCapabilities;
+  commands: ServerCommandChoice[];
   maps: boolean;
   status: ServerRuntimeState;
   definitions: ServerSettingDefinition[];
@@ -265,7 +267,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
       {tab === "Maps" ? <MapsTab base={base} canChange={may("server:change_map")} run={run} /> : null}
       {tab === "Lobby" ? <RvglLobby base={base} running={running} canControl={may("server:configure")} /> : null}
       {tab === "Players" ? <PlayersTab base={base} running={running} canKick={may("server:kick_players")} canBan={may("server:ban_players")} run={run} /> : null}
-      {tab === "Console" ? <ConsoleTab base={base} running={running} rimworld={server.gameSlug === "rimworld" || server.gameSlug === "rimworld-together"} /> : null}
+      {tab === "Console" ? <ConsoleTab base={base} running={running} commands={control.commands || []} /> : null}
       {tab === "Logs" ? <ServerLogs key={base} base={base} /> : null}
       {tab === "Backups" ? (
         <BackupsTab base={base} status={control.status.status} canCreate={may("server:create_backup")} canRestore={may("server:restore_backup")} canExport={may("server:configure")} run={run} />
@@ -941,21 +943,24 @@ function WorldDataSection({
   );
 }
 
-function ConsoleTab({ base, running, rimworld }: { base: string; running: boolean; rimworld: boolean }) {
+function ConsoleTab({ base, running, commands }: { base: string; running: boolean; commands: ServerCommandChoice[] }) {
   const [lines, setLines] = useState<{ kind: "in" | "out" | "err"; text: string }[]>([]);
   const [command, setCommand] = useState("");
+  const [selected, setSelected] = useState("");
+  const [argument, setArgument] = useState("");
   const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => { endRef.current?.scrollIntoView({ block: "nearest" }); }, [lines]);
   if (!running) return <p className="text-sm text-muted-foreground">Start the server to use its console.</p>;
   async function send() {
-    const c = command.trim();
-    if (!c) return;
+    const choice = commands.find(item => item.id === selected);
+    const c = choice ? `${choice.command}${choice.input ? ` ${argument.trim()}` : ""}` : command.trim();
+    if (!c || (choice?.input && !argument.trim())) return;
     setSending(true);
     setLines((l) => [...l, { kind: "in", text: `> ${c}` }]);
     setCommand("");
     try {
-      const r = await api(`${base}/console`, { method: "POST", body: JSON.stringify({ command: c }) });
+      const r = await api(`${base}/console`, { method: "POST", body: JSON.stringify(choice ? { presetId: choice.id, argument } : { command: c }) });
       setLines((l) => [...l, { kind: "out", text: r.output || "(no output)" }]);
     } catch (e) {
       setLines((l) => [...l, { kind: "err", text: e instanceof Error ? e.message : "Failed" }]);
@@ -968,16 +973,10 @@ function ConsoleTab({ base, running, rimworld }: { base: string; running: boolea
       <p className="text-xs text-muted-foreground">
         Game console commands, sent to the server&apos;s own control channel. Everything you run is recorded in Activity.
       </p>
-      {rimworld ? <div className="rounded-xl border border-border p-3 text-sm space-y-2">
-        <p>Select a command below, then press Send. The first joining player creates the world in RimWorld Together.</p>
-        <div className="flex flex-wrap gap-2">{[
-          ["Online players", "list"], ["All accounts", "deeplist"], ["Backup world", "backup"],
-          ["Server version", "getversion"], ["Mods", "modlist"], ["Bans", "banlist"], ["Available events", "eventlist"],
-          ["Announce", "broadcast Your message"], ["Chat", "chat Your message"], ["Force save", "forcesave username"],
-          ["Backup player", "backupuser username"], ["Grant admin", "op username"], ["Remove admin", "deop username"],
-          ["Ban account", "ban username"], ["Unban account", "pardon username"], ["Set password", "setpassword password"], ["Clear password", "clearpassword"],
-        ].map(([label, value]) => <button key={value} type="button" onClick={() => setCommand(value)} className="rounded-lg border border-border px-2 py-1 hover:bg-accent">{label}</button>)}</div>
-        <p className="text-xs text-muted-foreground">Replace username, password, or message placeholders before sending. Use Players for kicks and IP bans. Server-wide resets are deliberately unavailable.</p>
+      {commands.length ? <div className="rounded-xl border border-border p-3 text-sm space-y-2">
+        <label className="block">Server action<select className="mt-1 block w-full rounded border border-border bg-background p-2" value={selected} onChange={event => { setSelected(event.target.value); setArgument(""); }}><option value="">Choose an action</option>{commands.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+        {commands.find(item => item.id === selected) ? <p className="text-muted-foreground">{commands.find(item => item.id === selected)?.description}</p> : <p className="text-muted-foreground">Choose an action to see what it does.</p>}
+        {commands.find(item => item.id === selected)?.input ? <label className="block">{commands.find(item => item.id === selected)?.input?.label}<input className="mt-1 block w-full rounded border border-border bg-background p-2" value={argument} maxLength={commands.find(item => item.id === selected)?.input?.maxLength} placeholder={commands.find(item => item.id === selected)?.input?.placeholder} onChange={event => setArgument(event.target.value)} /></label> : null}
       </div> : null}
       <div className="h-80 overflow-y-auto rounded-xl border border-border bg-black/80 p-3 font-mono text-xs text-zinc-100">
         {lines.map((l, i) => (
@@ -992,15 +991,15 @@ function ConsoleTab({ base, running, rimworld }: { base: string; running: boolea
           void send();
         }}
       >
-        <input
+        {!selected ? <input
           className="min-w-0 flex-1 rounded border border-border bg-background px-2 py-1.5 font-mono text-sm"
           value={command}
           maxLength={200}
-          placeholder={rimworld ? "list" : "status"}
+          placeholder="Advanced game command"
           onChange={(e) => setCommand(e.target.value)}
           aria-label="Console command"
-        />
-        <button type="submit" disabled={sending || !command.trim()} className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+        /> : null}
+        <button type="submit" disabled={sending || (selected ? Boolean(commands.find(item => item.id === selected)?.input && !argument.trim()) : !command.trim())} className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
           Send
         </button>
       </form>

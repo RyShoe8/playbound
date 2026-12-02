@@ -106,7 +106,7 @@ const BLOCKED_COMMANDS = new Set([
   "rcon", "connect", "reconnect", "disconnect", "spdevmap", "devmap", "fs_restart", "game_restart", "wait",
 ]);
 const PROTECTED_CVARS = [
-  /^rconpassword$/, /^sv_maxclients$/, /^sv_privateclients$/, /^sv_privatepassword$/, /^dedicated$/,
+  /^rcon_?password$/, /^maxclients$/, /^sv_maxclients$/, /^sv_privateclients$/, /^sv_privatepassword$/, /^dedicated$/,
   /^sv_hostname$/, /^sv_master\d*$/, /^net_/, /^fs_/, /^com_/, /^sv_pure$/, /^sv_allowdownload$/, /^sv_dlurl$/,
 ];
 const SET_COMMANDS = new Set(["set", "seta", "sets", "setu", "reset", "unset", "toggle", "cvarlist_set"]);
@@ -120,7 +120,7 @@ export function consoleCommandProblem(raw: string, channel?: ControlChannel): st
   const [first = "", second = ""] = command.split(/\s+/);
   const verb = first.toLowerCase().replace(/^[\/]/, "");
   if (channel === "console-rimworld") {
-    const allowed = new Set(["help", "list", "deeplist", "getversion", "modlist", "banlist", "kick", "pbkick", "ban", "pardon", "banip", "pardonip", "op", "deop", "chat", "broadcast", "backup", "backupuser", "forcesave", "event", "eventall", "eventlist", "setpassword", "clearpassword"]);
+    const allowed = new Set(["help", "list", "deeplist", "getversion", "modlist", "banlist", "kick", "pbkick", "ban", "pardon", "banip", "pardonip", "op", "deop", "chat", "broadcast", "backup", "backupuser", "forcesave", "event", "eventall", "eventlist"]);
     return allowed.has(verb) ? null : `"${verb}" isn't available from the PlayBound console. Use Settings for configuration changes.`;
   }
   if (BLOCKED_COMMANDS.has(verb)) return `"${verb}" isn't available from the PlayBound console.`;
@@ -219,7 +219,7 @@ export function parseCurrentMap(channel: ControlChannel | undefined, text: strin
   if (channel === "rcon-source") {
     return t.match(/^map\s*:\s*(\S+)/m)?.[1] ?? t.match(/spawngroup\(\s*1\)\s*:\s*SV:\s*\[1:\s*([^\s|\]]+)/)?.[1] ?? null;
   }
-  return t.match(/^map:\s*(\S+)/m)?.[1] ?? null;
+  return t.match(/^map\s*:\s*(\S+)/m)?.[1] ?? null;
 }
 
 const CLIENT_ID = /^\d{1,4}$/;
@@ -231,6 +231,7 @@ export function kickCommand(channel: ControlChannel | undefined, id: string): st
     return `pbkick ${id}`;
   }
   if (!CLIENT_ID.test(id)) throw new UnsafeSettingValue("player");
+  if (channel === "rcon-quake2") return `kick ${id}`;
   if (channel === "rcon-darkplaces") return `kick # ${id}`;
   if (channel === "rcon-source") return `kickid ${id}`;
   return `clientkick ${id}`;
@@ -240,6 +241,7 @@ export function kickCommand(channel: ControlChannel | undefined, id: string): st
 export function banCommands(channel: ControlChannel | undefined, ip: string): string[] {
   if (!IPV4.test(ip)) throw new UnsafeSettingValue("address");
   if (channel === "console-rimworld") return [`banip ${ip}`];
+  if (channel === "rcon-quake2") return [`sv addip ${ip}`];
   if (channel === "rcon-darkplaces") return [`ban ${ip} 315360000 PlayBound`];
   if (channel === "rcon-source") return [`addip 0 ${ip}`];
   return [`addip ${ip}`];
@@ -253,6 +255,7 @@ export function banCommands(channel: ControlChannel | undefined, ip: string): st
 export function unbanCommands(channel: ControlChannel | undefined, ip: string): string[] | null {
   if (!IPV4.test(ip)) throw new UnsafeSettingValue("address");
   if (channel === "console-rimworld") return [`pardonip ${ip}`];
+  if (channel === "rcon-quake2") return [`sv removeip ${ip}`];
   if (channel === "rcon-darkplaces") return null;
   return [`removeip ${ip}`];
 }
@@ -283,6 +286,7 @@ export function rotationCommands(spec: MapSpec, maps: string[]): string[] {
   if (spec.rotation === "darkplaces-maplist") {
     return [`set g_maplist "${list.join(" ")}"`, `set g_maplist_shuffle 0`];
   }
+  if (spec.rotation === "quake2-maplist") return [`set sv_maplist "${list.join(" ")}"`];
   const cmds = list.map((m, i) => `set pb_rot${i} "map ${m}; set nextmap vstr pb_rot${(i + 1) % list.length}"`);
   return [...cmds, `set nextmap "vstr pb_rot0"`];
 }

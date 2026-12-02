@@ -82,7 +82,7 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       const bans = may('ban_players') ? await request(`${base}/bans`) : { bans: [] };
       return `<h2>Players</h2><p>Refresh to see the latest connected players.</p>${data.players.length ? data.players.map(p => `<div class="workspace-manager-row"><span>${e(p.name)}${p.pingMs != null ? ` · ${p.pingMs} ms` : ''}</span><div class="workspace-actions">${p.id != null && may('kick_players') ? button('Kick', 'kick', `data-id="${e(String(p.id))}" data-name="${e(p.name)}"`) : ''}${p.id != null && may('ban_players') ? button('Ban', 'ban', `data-id="${e(String(p.id))}" data-name="${e(p.name)}"`) : ''}</div></div>`).join('') : `<p>${control.status.status === 'running' ? 'No players reported.' : 'Start the server to see connected players.'}</p>`}${may('ban_players') ? `<h3>Banned players</h3>${bans.bans.map(b => `<div class="workspace-manager-row"><span>${e(b.name)} · ${e(when(b.at))}</span>${button('Unban', 'unban', `data-id="${e(b.id)}"`)}</div>`).join('') || '<p>No bans.</p>'}` : ''}`;
     }
-    if (tab === 'Console') return `<h2>Game console</h2><p>Advanced game commands only. This is not a system shell. Commands are recorded in Activity.</p><pre class="workspace-console" aria-live="polite">${e(consoleLines.join('\n') || 'Responses to your commands appear here.')}</pre><form class="workspace-form" data-form="console">${field('Command', 'command')}<button class="btn-primary" ${control.status.status !== 'running' ? 'disabled' : ''}>Send command</button></form>`;
+    if (tab === 'Console') return `<h2>Game console</h2><p>Choose a server action to see what it does. Commands are recorded in Activity.</p><pre class="workspace-console" aria-live="polite">${e(consoleLines.join('\n') || 'Responses to your commands appear here.')}</pre><form class="workspace-form" data-form="console"><label class="workspace-field">Server action<select class="input-text" name="presetId"><option value="">Advanced command</option>${(control.commands || []).map(choice => `<option value="${e(choice.id)}">${e(choice.label)}</option>`).join('')}</select></label><p data-command-help>Choose an action to see what it does.</p><label class="workspace-field" data-command-argument hidden>Value<input class="input-text" name="argument" disabled></label><label class="workspace-field" data-command-raw>Advanced game command<input class="input-text" name="command"></label><button class="btn-primary" ${control.status.status !== 'running' ? 'disabled' : ''}>Send command</button></form>`;
     if (tab === 'Logs') {
       const data = await request(`${base}/logs`);
       return `<h2>Server output</h2><p>Latest captured output, up to 200 lines. Credential-bearing lines are omitted. Live output refreshes every five seconds while visible.</p><button class="btn-secondary" data-log-follow aria-pressed="false">Follow live output</button><p data-log-truncated>${data.truncated ? 'Showing the newest portion of the log.' : ''}</p><pre data-log-output class="workspace-console" style="max-width:100%;max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere">${e(data.available ? data.lines.join('\n') || 'No complete output lines yet.' : 'No captured output is available for this server yet. Some engines use a separate console transport.')}</pre>`;
@@ -160,6 +160,20 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
       void perform(() => request(`${base}/${path}`, method, body), 'Done.');
     }
   };
+  host.onchange = event => {
+    if (event.target.name !== 'presetId') return;
+    const form = event.target.form;
+    const choice = (control.commands || []).find(item => item.id === event.target.value);
+    form.querySelector('[data-command-help]').textContent = choice?.description || 'Enter an advanced game command.';
+    const argument = form.querySelector('[data-command-argument]');
+    argument.hidden = !choice?.input;
+    argument.firstChild.textContent = choice?.input?.label || 'Value';
+    argument.querySelector('input').disabled = !choice?.input;
+    argument.querySelector('input').placeholder = choice?.input?.placeholder || '';
+    argument.querySelector('input').maxLength = choice?.input?.maxLength || 200;
+    form.querySelector('[data-command-raw]').hidden = Boolean(choice);
+    form.elements.command.disabled = Boolean(choice);
+  };
   host.onsubmit = event => {
     event.preventDefault();
     const form = event.target;
@@ -196,8 +210,9 @@ export async function renderServerManager(host, id, { request, escapeHtml: e, ba
     if (name === 'backup') { void perform(() => request(`${base}/backups`, 'POST', { action: 'create', label: data.label }), 'Restore point saved.'); return; }
     if (name === 'access') { void perform(() => request(`${base}/access`, 'POST', data), 'Access shared.'); return; }
     if (name === 'console') void perform(async () => {
-      const result = await request(`${base}/console`, 'POST', { command: data.command });
-      consoleLines.push(`> ${data.command}`, String(result.output || 'Command sent.'));
+      const choice = (control.commands || []).find(item => item.id === data.presetId);
+      const result = await request(`${base}/console`, 'POST', choice ? { presetId: choice.id, argument: data.argument } : { command: data.command });
+      consoleLines.push(`> ${choice ? choice.label : data.command}`, String(result.output || 'Command sent.'));
       consoleLines.splice(0, Math.max(0, consoleLines.length - 100));
     }, 'Command sent.');
   };

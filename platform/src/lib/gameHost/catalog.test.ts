@@ -33,6 +33,9 @@ describe("game host catalog", () => {
     for (const slug of ["witchbrook", "risk-of-rain-2", "starbound", "stardew-valley", "aneurism-iv", "rimworld", "quake-ii-enhanced", "quake-ii"]) {
       expect(PARTY_DEDICATED_GAMES[slug]).toBeUndefined();
     }
+    expect(getPartyHostableGame("quake-ii-enhanced", "original")?.slug).toBe("quake-ii-original");
+    expect(getPartyHostableGame("quake-ii-enhanced", null)).toBeNull();
+    expect(getPartyHostableGame("quake-ii-enhanced", "quake-ii-rtx")).toBeNull();
     expect(getPartyHostableGame("team-fortress-2", "open-fortress")?.slug).toBe("open-fortress");
     expect(getPartyHostableGame("soldier-of-fortune-platinum-edition", "openmerc")?.slug).toBe("soldier-of-fortune-platinum-edition");
     // The Platinum 1.07f client gets its own Wine-hosted server.

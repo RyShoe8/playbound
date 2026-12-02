@@ -80,6 +80,41 @@ export type EditionSeed = {
 
 export const editions: EditionSeed[] = [
   {
+    gameSlug: "quake-ii-enhanced",
+    slug: "original",
+    name: "Quake II (Original)",
+    shortDescription: "The 1997 GOG build, with classic deathmatch and PlayBound hosted servers.",
+    description: "This is the original Quake II client included as a separate download with GOG's Quake II purchase. Its classic multiplayer protocol is what PlayBound's dedicated server runs; the 2023 Enhanced client cannot join that server. Install the Original download from your GOG library, choose this edition in a party, and PlayBound can host a private deathmatch server for the group.",
+    type: "official",
+    status: "active",
+    visibility: "public",
+    sortOrder: 5,
+    links: { website: "https://www.gog.com/en/game/quake_ii_quad_damage" },
+    installMethod: "playbound_installer",
+    installConfig: { playbound_installer: {
+      kind: "external", url: "https://www.gog.com/en/game/quake_ii_quad_damage",
+      exeHint: "quake2", knownExePaths: ["quake2.exe", "D:\\GOG\\Quake II\\quake2.exe", "C:\\GOG Games\\Quake II\\quake2.exe", "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\Quake II\\quake2.exe"],
+      connectArgs: ["+connect", "{host}:{port}"],
+      note: "Choose Quake II (Original) in your GOG library. The 2023 Enhanced client uses a different network protocol.",
+      steps: [
+        { platform: "windows", text: "Install the Quake II (Original) download from your GOG library, alongside or instead of Enhanced." },
+        { platform: "windows", text: "PlayBound finds quake2.exe. If you used a custom folder, use Locate once." },
+        { platform: "windows", text: "Choose this Original edition in a party, then select PlayBound hosted server." },
+      ],
+    } },
+    platforms: ["Windows"],
+    features: ["Singleplayer", "Multiplayer", "Co-op", "LAN", "Dedicated Servers", "Custom Maps", "Mod Support"],
+    tags: ["Classic", "Arena Shooter", "Private Party"],
+    hasControllerSupport: false,
+    aliases: ["Quake II Classic", "Quake 2 Original"],
+    verificationLevel: "community_verified",
+    verificationNote: "Original GOG pak files match the Yamagi reference hashes. The VPS server bound UDP and answered RCON in a localhost smoke test; end-to-end client joining remains to be tested.",
+    multiplayerGamingSteps: [
+      { platform: "windows", text: "Everyone in the party must use Quake II (Original). Enhanced and Original cannot join the same server." },
+      { platform: "windows", text: "Start the dedicated room, then launch this edition; PlayBound passes the server address to quake2.exe." },
+    ],
+  },
+  {
     gameSlug: "risk-of-rain-2",
     slug: "alloyed-collective",
     name: "Risk of Rain 2: Alloyed Collective",

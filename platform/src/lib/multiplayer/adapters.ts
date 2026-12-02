@@ -2993,6 +2993,9 @@ export function getVirtualLanConfig(gameSlug: string): VirtualLanConfig | null {
 
 /** In-game clicks still required after Connect joins a managed-server title. */
 export function getHostedInGameSteps(gameSlug: string): string[] {
+  if (gameSlug === "quake-ii-original") {
+    return ["Launch Quake II (Original), not Enhanced or RTX", "Join the PlayBound room from Multiplayer or enter connect <server address>:<port> in the console"];
+  }
   if (gameSlug === "soldier-of-fortune-platinum-edition") {
     return ["Launch the same edition as the party's server: the Platinum 1.07f game or openMERC", "Open Multiplayer and connect to the PlayBound server address and port shown in this party"];
   }

@@ -15,6 +15,7 @@ import { communityRuntimeReservation, getEffectiveEnvelope, managedRoomSettings 
 import { populationPeriods, populationReading } from "@/lib/communityHosting/population";
 import { managedQueryKind, queryManagedOccupancy, type ManagedOccupancy } from "@/lib/communityHosting/playerQuery";
 import { readyGameHostSlugs, readyPublishedHostableCatalog } from "@/lib/dedicatedHosting/hostableProfiles";
+import { editions as seedEditions } from "@/lib/data/editions";
 
 export async function GET() {
   const { error } = await requireAdminViewSession();
@@ -104,10 +105,13 @@ export async function GET() {
     status: { $ne: "archived" },
     visibility: { $ne: "hidden" },
   }).select({ gameSlug: 1, slug: 1, name: 1, features: 1, isDefault: 1, suppressesSeed: 1 }).lean();
-  const titleRows = await CatalogGame.find({ slug: { $in: [...new Set([...readySlugs, ...editionRows.map((e) => e.gameSlug)])] } })
+  const titleRows = await CatalogGame.find({ slug: { $in: [...new Set([...readySlugs, ...editionRows.map((e) => e.gameSlug), ...(readySlugs.has("quake-ii-original") ? ["quake-ii-enhanced"] : [])])] } })
     .select({ slug: 1, title: 1, status: 1, published: 1 }).lean();
 
-  const eligible = readyPublishedHostableCatalog(titleRows, editionRows.filter((e) => !e.suppressesSeed), profiles, readySlugs);
+  const original = seedEditions.find((e) => e.gameSlug === "quake-ii-enhanced" && e.slug === "original");
+  const fallbackOriginal = original && readySlugs.has("quake-ii-original") && !editionRows.some((e) => e.gameSlug === original.gameSlug && e.slug === original.slug)
+    ? [{ gameSlug: original.gameSlug, slug: original.slug, name: original.name, features: original.features || [], isDefault: false }] : [];
+  const eligible = readyPublishedHostableCatalog(titleRows, [...editionRows.filter((e) => !e.suppressesSeed), ...fallbackOriginal], profiles, readySlugs);
   const titles: Record<string, string> = Object.fromEntries(eligible.games.map((g) => [g.slug, g.title]));
   const gameSlugs = Object.keys(titles);
 
