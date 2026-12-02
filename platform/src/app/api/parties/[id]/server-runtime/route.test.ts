@@ -55,6 +55,12 @@ describe("Quake II Original party console", () => {
     expect((await POST(req,ctx)).status).toBe(200);
     expect(mocks.command).toHaveBeenCalledWith("serverinfo");
   });
+  it("does not accept a command from another game's preset menu", async () => {
+    mocks.find.mockResolvedValue({gameSlug:"quake-ii-enhanced",editionSlug:"original",hostMode:"dedicated",leaderId:"leader",members:[{userId:"leader"}],hosted:{roomId:"q2-room"}});
+    const req = new Request("http://localhost/api/parties/test/server-runtime", {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({presetId:"ref-pause"})});
+    expect((await POST(req,ctx)).status).toBe(400);
+    expect(mocks.command).not.toHaveBeenCalled();
+  });
   it("cannot send commands to a selected public server", async () => {
     mocks.find.mockResolvedValue({gameSlug:"quake-ii-enhanced",editionSlug:"original",hostMode:"public",leaderId:"leader",members:[{userId:"leader"}],hosted:{roomId:"q2-room"}});
     expect((await POST(request("status"),ctx)).status).toBe(409);

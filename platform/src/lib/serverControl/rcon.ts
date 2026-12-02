@@ -120,7 +120,7 @@ export function consoleCommandProblem(raw: string, channel?: ControlChannel): st
   const [first = "", second = ""] = command.split(/\s+/);
   const verb = first.toLowerCase().replace(/^[\/]/, "");
   if (channel === "console-rimworld") {
-    const allowed = new Set(["help", "list", "deeplist", "getversion", "modlist", "banlist", "kick", "pbkick", "ban", "pardon", "banip", "pardonip", "op", "deop", "chat", "broadcast", "backup", "backupuser", "forcesave", "event", "eventall", "eventlist"]);
+    const allowed = new Set(["help", "list", "deeplist", "getversion", "modlist", "banlist", "kick", "pbkick", "ban", "pardon", "banip", "pardonip", "op", "deop", "chat", "broadcast", "backup", "backupuser", "forcesave", "event", "eventall", "eventlist", "dositerewards", "whitelist"]);
     return allowed.has(verb) ? null : `"${verb}" isn't available from the PlayBound console. Use Settings for configuration changes.`;
   }
   if (BLOCKED_COMMANDS.has(verb)) return `"${verb}" isn't available from the PlayBound console.`;

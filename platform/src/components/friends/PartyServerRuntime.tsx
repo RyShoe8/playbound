@@ -41,7 +41,8 @@ export function PartyServerRuntime({ partyId, canEdit, commands, gameSlug }: {
     try {
       const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const data = await response.json();
-      setMessage(data.output || data.error || "No response");
+      if (!response.ok) { setMessage(data.error || "Could not send the command"); return; }
+      setMessage(data.output || "Command sent. The game returned no text.");
       await refresh();
     } catch { setMessage("Could not reach the server"); }
     finally { setBusy(false); }

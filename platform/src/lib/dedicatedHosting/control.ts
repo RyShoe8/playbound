@@ -72,7 +72,7 @@ export async function getControl(userId: string, serverId: string) {
     role,
     permissions: [...ROLE_PERMISSIONS[role]],
     capabilities: adapter.capabilities,
-    commands: adapter.capabilities.console ? serverCommandChoices(getServerSettingProfile(server.gameSlug, server.editionSlug)?.controlChannel) : [],
+    commands: adapter.capabilities.console ? serverCommandChoices(getServerSettingProfile(server.gameSlug, server.editionSlug)?.controlChannel, getServerSettingProfile(server.gameSlug, server.editionSlug)?.slug) : [],
     files: adapter.files && ROLE_PERMISSIONS[role].includes("server:read_files"),
     /** A Maps tab: the game declares its maps and can change them over its live channel. */
     maps: Boolean(getServerSettingProfile(server.gameSlug, server.editionSlug)?.maps && adapter.capabilities.liveApply) ||
@@ -145,7 +145,7 @@ export async function runConsole(userId: string, serverId: string, command: stri
   if ("error" in auth) return auth;
   const channel = getServerSettingProfile(auth.server.gameSlug, auth.server.editionSlug)?.controlChannel;
   if (presetId) {
-    try { command = resolveServerCommand(channel, presetId, argument); }
+    try { command = resolveServerCommand(channel, presetId, argument, getServerSettingProfile(auth.server.gameSlug, auth.server.editionSlug)?.slug); }
     catch (error) { return { error: error instanceof Error ? error.message : "Invalid command", status: 400 } satisfies Fail; }
   }
   const problem = consoleCommandProblem(command, channel);

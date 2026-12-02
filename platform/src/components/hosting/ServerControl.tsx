@@ -961,7 +961,7 @@ function ConsoleTab({ base, running, commands }: { base: string; running: boolea
     setCommand("");
     try {
       const r = await api(`${base}/console`, { method: "POST", body: JSON.stringify(choice ? { presetId: choice.id, argument } : { command: c }) });
-      setLines((l) => [...l, { kind: "out", text: r.output || "(no output)" }]);
+      setLines((l) => [...l, { kind: "out", text: r.output || "Command sent. The game returned no text." }]);
     } catch (e) {
       setLines((l) => [...l, { kind: "err", text: e instanceof Error ? e.message : "Failed" }]);
     } finally {
