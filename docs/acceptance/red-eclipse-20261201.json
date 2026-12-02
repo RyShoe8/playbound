@@ -28,7 +28,7 @@
   "remaining": [
     "Actual customer migration, managed restart adoption and stop must be accepted during offline enrollment; a fixture under a separate UID has passed but no customer was migrated",
     "A real occupied-player query remains untested; zero-player native query is verified and real-player Join is not a rollout gate",
-    "Private data backup/restore remains untested; arbitrary executable and Workshop uploads stay disabled",
+    "Red Eclipse has no persistent world state to restore. Private settings are generated from typed inputs; arbitrary executable, custom map and Workshop uploads stay disabled",
     "Customer tier selection remains an operator decision"
   ],
   "updatePolicy": "Daily official GitHub release discovery. New engine releases require client, data and checksum review before activation; never replace 2.0.0 with an unreviewed newer binary."
