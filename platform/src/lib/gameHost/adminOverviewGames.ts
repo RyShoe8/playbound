@@ -7,5 +7,8 @@ export function dedicatedOverviewSlugs(
 ): string[] {
   return [...new Set([...communitySlugs, ...Object.keys(agentStatus), ...catalogSlugs]
     .map((slug) => aliases[slug] || slug))]
+    // Only the Original edition has a compatible VPS recipe. The stock
+    // Enhanced client uses its own multiplayer lobbies, not this server.
+    .filter((slug) => slug !== "quake-ii-enhanced")
     .sort();
 }

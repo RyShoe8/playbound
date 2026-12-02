@@ -30,4 +30,13 @@ describe("dedicatedOverviewSlugs", () => {
       ["factorio", "counterstrike2", "csgo"]
     )).toEqual(["counter-strike-2", "factorio"]);
   });
+
+  it("lists the hostable Quake II Original edition without a phantom Enhanced recipe", () => {
+    expect(dedicatedOverviewSlugs(
+      ["quake-ii-original"],
+      { "quake-ii-original": { installed: true }, "quake-ii-enhanced": { installed: false } },
+      {},
+      ["quake-ii-enhanced"]
+    )).toEqual(["quake-ii-original"]);
+  });
 });
