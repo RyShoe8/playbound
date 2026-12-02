@@ -1,3 +1,4 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 /**
  * Free-offer ingestion engine.
  *
@@ -291,7 +292,7 @@ export async function ingestFreeOffers(opts?: {
   // Bust caches so the frontend picks up new data.
   try {
     revalidateTag("free-offers", { expire: 0 });
-    revalidateTag("catalog", { expire: 0 });
+    revalidateCatalog();
   } catch {
     // revalidateTag can fail outside of a request context (e.g., in tests).
   }

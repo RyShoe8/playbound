@@ -1,5 +1,5 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import { del } from "@vercel/blob";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
@@ -191,7 +191,7 @@ export async function POST(req: Request) {
         console.warn("Verified package staging cleanup failed:", error instanceof Error ? error.name : "unknown");
       }
     }
-    revalidateTag("catalog", { expire: 0 });
+    revalidateCatalog([input.gameSlug]);
     return NextResponse.json({ status: "verified", url, kind, fileName: input.fileName });
   } catch (err) {
     console.error("Launcher package archive error:", err);

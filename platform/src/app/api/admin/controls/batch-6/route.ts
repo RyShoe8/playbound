@@ -1,5 +1,5 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import { gameControlsSchema } from "@/lib/controls/schema";
 import CatalogGame from "@/lib/models/CatalogGame";
 import dbConnect from "@/lib/db";
@@ -16,5 +16,5 @@ export async function POST() { try {
   for (const slug of SLUGS) { const result = await CatalogGame.collection.updateOne({ slug }, { $set: { controls: controls.get(slug) } }, { upsert: false }); if (result.matchedCount !== 1) throw new Error(`${slug}: expected exactly one match`); }
   const after = (await CatalogGame.collection.find({ slug: { $in: [...SLUGS] } }).toArray()) as Record<string, unknown>[]; const afterBySlug = new Map(after.map((doc) => [String(doc.slug), doc]));
   for (const slug of SLUGS) { const newDoc = afterBySlug.get(slug); if (!newDoc || withoutControls(bySlug.get(slug)!) !== withoutControls(newDoc)) throw new Error(`${slug}: a non-controls field changed`); if (JSON.stringify(newDoc.controls) !== JSON.stringify(controls.get(slug))) throw new Error(`${slug}: stored controls do not match the validated payload`); }
-  revalidateTag("catalog", { expire: 0 }); return NextResponse.json({ success: true, updated: SLUGS.length, slugs: SLUGS });
+  revalidateCatalog(SLUGS); return NextResponse.json({ success: true, updated: SLUGS.length, slugs: SLUGS });
 } catch (error) { console.error("Controls batch 6 failed:", error); return NextResponse.json({ error: error instanceof Error ? error.message : "Batch failed" }, { status: 500 }); } }

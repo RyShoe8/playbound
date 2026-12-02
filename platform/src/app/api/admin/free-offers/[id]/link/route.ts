@@ -1,3 +1,4 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { revalidateTag } from "next/cache";
@@ -27,6 +28,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   ).lean();
   if (!offer) return NextResponse.json({ error: "Offer not found." }, { status: 404 });
   revalidateTag("free-offers", { expire: 0 });
-  revalidateTag("catalog", { expire: 0 });
+  revalidateCatalog();
   return NextResponse.json({ ok: true, gameSlug: game.slug });
 }

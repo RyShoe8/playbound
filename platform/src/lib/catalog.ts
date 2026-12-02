@@ -27,6 +27,7 @@ import { accessFromDoc } from "@/lib/access/docs";
 import { pickHardwareRequirements, pickSystemRequirements } from "@/lib/catalogRequirements";
 import { repairMorrowindMultiplayerFromSeed } from "@/lib/catalog/morrowindMultiplayerRepair";
 import { CATALOG_SLUG_BOUNDS, slugInShard } from "@/lib/catalogCacheShards";
+import { catalogGameTags } from "@/lib/catalogCacheTags";
 
 export type { Game } from "@/lib/data/types";
 import type { Collection, Developer } from "@/lib/data/types";
@@ -789,8 +790,8 @@ const loadVisibleGame = cache((slug: string, includeTesting: boolean): Promise<G
         );
       }
     },
-    ["catalog-game", includeTesting ? "published+testing+ready" : "published", slug],
-    { revalidate: 300, tags: ["catalog"] }
+    ["catalog-game-v2", includeTesting ? "published+testing+ready" : "published", slug],
+    { revalidate: 300, tags: catalogGameTags([slug]) }
   )()
 );
 
@@ -912,8 +913,8 @@ export async function gamesFor(
   if (unique.length <= 60) {
     const found = await unstable_cache(
       () => readVisibleGamesBySlugs(unique),
-      ["catalog-games-by-slugs", unique.join(",")],
-      { revalidate: 300, tags: ["catalog"] }
+      ["catalog-games-by-slugs-v2", unique.join(",")],
+      { revalidate: 300, tags: catalogGameTags(unique) }
     )();
     const bySlug = new Map(found.map((g) => [g.slug, g]));
     return slugs.map((s) => bySlug.get(s)).filter((g): g is Game => Boolean(g));

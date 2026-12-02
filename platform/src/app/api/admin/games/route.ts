@@ -1,3 +1,4 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
@@ -136,7 +137,7 @@ export async function POST(req: Request) {
       await deliverGameAnnouncement(doc.slug);
     }
 
-    revalidateTag("catalog", { expire: 0 });
+    revalidateCatalog([doc.slug]);
     revalidateTag("developers", { expire: 0 });
     return NextResponse.json({ success: true, slug: doc.slug, ...(assignmentEmailSent !== null ? { assignmentEmailSent } : {}) }, { status: 201 });
   } catch (err) {

@@ -1,5 +1,5 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { games } from "@/lib/data/games";
@@ -158,7 +158,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    revalidateTag("catalog", "max");
+    revalidateCatalog([...targetSlugs], "max");
   } catch {
     /* non-blocking */
   }

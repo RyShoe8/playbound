@@ -1,5 +1,5 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import dbConnect from "@/lib/db";
 import StoreProvider from "@/lib/models/StoreProvider";
 import IngestionLog from "@/lib/models/IngestionLog";
@@ -47,7 +47,7 @@ async function run(req: Request) {
         gamesUnmatched: summary.suggested,
       },
     });
-    if (summary.applied > 0) revalidateTag("catalog", { expire: 0 });
+    if (summary.applied > 0) revalidateCatalog();
     return NextResponse.json({ ok: true, summary, feeds });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Match failed.";

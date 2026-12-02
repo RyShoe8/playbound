@@ -1,6 +1,6 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { revalidateTag } from "next/cache";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
@@ -76,7 +76,7 @@ export async function PATCH(req: Request) {
       },
     }
   );
-  revalidateTag("catalog", { expire: 0 });
+  revalidateCatalog([slug]);
   return NextResponse.json({ ok: true, currentPriceCents: next.currentPriceCents });
 }
 
@@ -117,6 +117,6 @@ export async function DELETE(req: Request) {
       },
     }
   );
-  revalidateTag("catalog", { expire: 0 });
+  revalidateCatalog([slug]);
   return NextResponse.json({ ok: true, currentPriceCents: next.currentPriceCents });
 }

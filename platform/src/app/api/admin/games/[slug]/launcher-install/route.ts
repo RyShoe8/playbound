@@ -1,5 +1,5 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
 import { launcherInstallSchema } from "@/lib/gamePayload";
@@ -32,7 +32,7 @@ export async function PATCH(
 
     if (!doc) return NextResponse.json({ error: "Game not found" }, { status: 404 });
 
-    revalidateTag("catalog", { expire: 0 });
+    revalidateCatalog([slug]);
     return NextResponse.json({ success: true, slug: doc.slug, launcherInstall: doc.launcherInstall });
   } catch (err) {
     if (err instanceof z.ZodError) {

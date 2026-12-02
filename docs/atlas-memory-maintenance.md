@@ -57,7 +57,29 @@ removal. Missing/different definitions are skipped. No blanket `syncIndexes`
 or collection cleanup is used. These singles can be recreated with the original
 field and ascending direction if rollback is necessary.
 
-## Verification
+## Follow-up optimizations (prepared December 2)
+
+- Play Together availability reads the union of friends' and public candidates'
+  installed libraries once. When both groups are present this uses two library
+  queries instead of four, preserving each group's privacy filters and edition
+  compatibility. Polling intervals are unchanged.
+- Catalog lists retain the `catalog` cache tag. Game details and small slug lists
+  use `catalog-game:<slug>` plus the bulk `catalog-details` tag. All catalog
+  invalidators go through `revalidateCatalog`: named writes expire their details
+  and the shared lists; bulk writes still expire everything. Rename callers pass
+  both old and new slugs. Detail cache keys were versioned so previous cache
+  entries cannot miss the new tags. Existing TTLs are unchanged.
+- The index cron still wakes hourly and detects new model index declarations
+  within the existing one-hour window. A single `IndexMaintenance` checkpoint
+  skips full scans until declarations change or 24 hours pass. Failed/partial
+  checks retry next hour; a six-minute lease prevents concurrent scans and
+  expires after a killed invocation. No index is dropped. The manual
+  `db:ensure-indexes` command still performs an unconditional check.
+
+These changes reduce database operations; they do not establish additional RAM
+or billing savings. Integration tests use isolated local MongoDB databases.
+
+## Production verification
 
 Compare Atlas connections, MongoDB resident/cache memory, Search process memory,
 and total system memory before/after under similar traffic. Check page response

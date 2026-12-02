@@ -1,5 +1,5 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import { gameControlsSchema } from "@/lib/controls/schema";
 import CatalogGame from "@/lib/models/CatalogGame";
 import dbConnect from "@/lib/db";
@@ -32,7 +32,7 @@ export async function POST() {
       if (!newDoc || withoutControls(bySlug.get(slug)!) !== withoutControls(newDoc)) throw new Error(`${slug}: a non-controls field changed`);
       if (JSON.stringify(newDoc.controls) !== JSON.stringify(controls.get(slug))) throw new Error(`${slug}: stored controls do not match the validated payload`);
     }
-    revalidateTag("catalog", { expire: 0 });
+    revalidateCatalog(SLUGS);
     return NextResponse.json({ success: true, updated: SLUGS.length, slugs: SLUGS });
   } catch (error) {
     console.error("Controls batch 4 failed:", error);

@@ -1,3 +1,4 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
@@ -172,7 +173,7 @@ export async function PATCH(
       await deliverGameAnnouncement(doc.slug);
     }
 
-    revalidateTag("catalog", { expire: 0 });
+    revalidateCatalog([slug, doc.slug]);
     revalidateTag("developers", { expire: 0 });
     return NextResponse.json({
       success: true,
@@ -200,7 +201,7 @@ export async function DELETE(
     const { slug } = await params;
     await dbConnect();
     const doc = await CatalogGame.findOneAndDelete({ slug });
-    revalidateTag("catalog", { expire: 0 });
+    revalidateCatalog([slug]);
     return NextResponse.json({ success: true, deleted: Boolean(doc) });
   } catch (err) {
     console.error("Admin delete game error:", err);

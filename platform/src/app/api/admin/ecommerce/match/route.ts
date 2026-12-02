@@ -1,6 +1,6 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { revalidateTag } from "next/cache";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import { matchCatalogBatch, matchGameToStores } from "@/lib/commerce/matchCatalog";
 import IngestionLog from "@/lib/models/IngestionLog";
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
         gamesUnmatched: "suggested" in summary ? summary.suggested : 0,
       },
     });
-    if (applied > 0) revalidateTag("catalog", { expire: 0 });
+    if (applied > 0) revalidateCatalog(body.slug ? [body.slug] : undefined);
     let access = null;
     if (body.slug) {
       const game = await CatalogGame.findOne({ slug: body.slug }).select("access").lean();

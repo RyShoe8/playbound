@@ -1,5 +1,5 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
@@ -87,7 +87,7 @@ export async function PATCH(
     }
 
     try {
-      revalidateTag("catalog", { expire: 0 });
+      revalidateCatalog([slug]);
     } catch {
       /* ignore */
     }

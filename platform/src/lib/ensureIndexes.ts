@@ -7,8 +7,9 @@ import type { Model } from "mongoose";
  *
  * This replaces Mongoose autoIndex in production (see src/lib/db.ts). autoIndex made every cold
  * serverless instance send createIndexes for every model it loaded, holding pooled connections for
- * minutes while page queries waited. The hourly cron (api/cron/ensure-indexes) and
- * scripts/ensure-indexes.ts call this instead, one collection at a time.
+ * minutes while page queries waited. The hourly cron's declaration checkpoint calls this on
+ * schema changes or once per day; scripts/ensure-indexes.ts can run it manually.
+ * Both check one collection at a time.
  */
 export interface EnsureIndexesResult {
   checked: number;

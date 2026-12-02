@@ -1,6 +1,6 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { revalidateTag } from "next/cache";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import dbConnect from "@/lib/db";
 import StoreMatchSuggestion from "@/lib/models/StoreMatchSuggestion";
@@ -54,6 +54,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       { $set: { status: "accepted", candidates: [] } }
     );
   }
-  revalidateTag("catalog", { expire: 0 });
+  revalidateCatalog([suggestion.gameSlug]);
   return NextResponse.json({ ok: true });
 }

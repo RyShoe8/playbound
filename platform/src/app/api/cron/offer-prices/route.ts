@@ -1,5 +1,5 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { cronAuthorized } from "@/lib/cronAuth";
@@ -158,7 +158,7 @@ async function run(req: Request) {
     summary.updated += 1;
   }
 
-  if (summary.updated > 0) revalidateTag("catalog", { expire: 0 });
+  if (summary.updated > 0) revalidateCatalog();
   return NextResponse.json({ ok: true, summary });
 }
 

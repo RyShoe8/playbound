@@ -1,5 +1,5 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import { gameControlsSchema } from "@/lib/controls/schema";
 import CatalogGame from "@/lib/models/CatalogGame";
 import dbConnect from "@/lib/db";
@@ -52,7 +52,7 @@ export async function POST() {
         throw new Error(`${slug}: a non-controls field changed`);
       }
     }
-    revalidateTag("catalog", { expire: 0 });
+    revalidateCatalog(SLUGS);
     return NextResponse.json({ success: true, updated: SLUGS.length, slugs: SLUGS });
   } catch (error) {
     console.error("Controls batch 1 failed:", error);

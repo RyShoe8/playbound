@@ -1,3 +1,4 @@
+import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -75,7 +76,7 @@ export async function PATCH(
       { returnDocument: "after" }
     ).select(DEVELOPER_GAME_SELECT).lean();
 
-    revalidateTag("catalog", { expire: 0 });
+    revalidateCatalog([slug]);
     revalidateTag("games", { expire: 0 });
     revalidatePath(`/games/${slug}`);
 

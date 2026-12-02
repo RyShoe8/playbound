@@ -43,15 +43,17 @@ export async function availabilityForFriends(userId: string) {
     disabled: { $ne: true }, "preferences.appearOffline": { $ne: true },
     "preferences.hideActivityFromFriends": { $ne: true }, "preferences.allowPlayInvites": { $ne: false },
   }).select("username").lean();
-  const candidateShared = await listSharedLibraryByFriend(userId, candidates.map(user => String(user._id)), true);
-  const matchCandidates = candidates.map(user => ({ id: String(user._id), username: String(user.username), online: false,
-    ...published.get(String(user._id))!, recentGames: [], sharedGames: candidateShared[String(user._id)] || [] }));
+  // Friends can also be public matches. Read each library once for the union,
+  // then use the original, privacy-filtered groups when building the response.
+  const sharedIds = [...new Set([...ids, ...candidates.map(user => String(user._id))])];
   const [users, records, shared, presence] = await Promise.all([
     User.find({ _id: { $in: ids }, disabled: { $ne: true }, "preferences.appearOffline": { $ne: true }, "preferences.hideActivityFromFriends": { $ne: true } }).select("username").lean(),
     PlayAvailability.find({ userId: { $in: [userId, ...ids] } }).lean(),
-    listSharedLibraryByFriend(userId, ids, true),
+    listSharedLibraryByFriend(userId, sharedIds, true),
     Presence.find({ userId: { $in: ids } }).select("userId status lastHeartbeat currentGameId").lean<{userId: unknown; status: string; lastHeartbeat: Date; currentGameId?: string | null}[]>(),
   ]);
+  const matchCandidates = candidates.map(user => ({ id: String(user._id), username: String(user.username), online: false,
+    ...published.get(String(user._id))!, recentGames: [], sharedGames: shared[String(user._id)] || [] }));
   const fresh = new Map(presence.map(p => [String(p.userId), applyPresenceFreshness(p)]));
   const online = new Set([...fresh].filter(([, p]) => p.status !== "offline").map(([id]) => id));
   const byId = new Map(records.map(record => [String(record.userId), serializeAvailability(record)]));
