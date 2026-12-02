@@ -524,9 +524,9 @@ function renderHostedControls() {
     ? `<p class="guide-section">Game console</p>
        <p class="note">Choose an action to see what it does.</p>
        ${state.hostedConsoleLines.map((line) => `<p class="note">${escapeHtml(line)}</p>`).join("")}
-       <label class="row"><span>Server action</span><select id="hosted-console-pick"><option value="">Advanced command</option>${(data.commands || []).map(choice => `<option value="${escapeHtml(choice.id)}" ${state.hostedCommandPick === choice.id ? "selected" : ""}>${escapeHtml(choice.label)}</option>`).join("")}</select></label>
-       ${(() => { const choice = (data.commands || []).find(item => item.id === state.hostedCommandPick); return choice ? `<p class="note">${escapeHtml(choice.description)}</p>${choice.input ? `<label class="row"><span>${escapeHtml(choice.input.label)}</span><input id="hosted-console-argument" maxlength="${choice.input.maxLength}" placeholder="${escapeHtml(choice.input.placeholder)}" value="${escapeHtml(state.hostedCommandArgument)}"></label>` : ""}` : `<label class="row"><span>Advanced game command</span><input id="hosted-console-command" maxlength="200" value="${escapeHtml(state.hostedConsoleDraft)}"></label>`; })()}
-       <button class="apply" id="hosted-console-send" ${state.hostedBusy ? "disabled" : ""}>Send command</button>`
+       <label class="row"><span>Server action</span><select id="hosted-console-pick"><option value="">Choose an action</option>${(data.commands || []).map(choice => `<option value="${escapeHtml(choice.id)}" ${state.hostedCommandPick === choice.id ? "selected" : ""}>${escapeHtml(choice.label)}</option>`).join("")}<option value="__advanced" ${state.hostedCommandPick === "__advanced" ? "selected" : ""}>Advanced command</option></select></label>
+       ${(() => { const choice = (data.commands || []).find(item => item.id === state.hostedCommandPick); return choice ? `<p class="note">${escapeHtml(choice.description)}</p>${choice.input ? `<label class="row"><span>${escapeHtml(choice.input.label)}</span><input id="hosted-console-argument" maxlength="${choice.input.maxLength}" placeholder="${escapeHtml(choice.input.placeholder)}" value="${escapeHtml(state.hostedCommandArgument)}"></label>` : ""}` : state.hostedCommandPick === "__advanced" ? `<label class="row"><span>Advanced game command</span><input id="hosted-console-command" maxlength="200" value="${escapeHtml(state.hostedConsoleDraft)}"></label>` : `<p class="note">Choose an action to see what it does.</p>`; })()}
+       <button class="apply" id="hosted-console-send" ${state.hostedBusy || !state.hostedCommandPick ? "disabled" : ""}>Send command</button>`
     : "";
   const logsHtml = isHostedTarget() && may("server:read_logs") && window.playbound?.workspaceRequest
     ? `<p class="guide-section">Server output</p><p class="note">Up to 200 captured lines. Credential-bearing lines are omitted.</p><button class="tab" id="hosted-refresh-logs" ${state.hostedLogsBusy ? "disabled" : ""}>${state.hostedLogsBusy ? "Loading…" : "Refresh output"}</button>${state.hostedLogs ? `<pre class="note" style="max-width:100%;max-height:16rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(state.hostedLogs.error || (state.hostedLogs.available ? state.hostedLogs.lines.join("\n") || "No complete output lines yet." : "No captured output is available for this server yet."))}</pre>` : ""}` : "";
@@ -633,7 +633,7 @@ async function runHostedAction(action) {
 async function sendHostedConsole() {
   const choice = (state.data?.commands || []).find(item => item.id === state.hostedCommandPick);
   const command = choice ? { presetId: choice.id, argument: state.hostedCommandArgument } : state.hostedConsoleDraft.trim();
-  if ((!isHostedTarget() && !isControllableParty()) || state.hostedBusy || (!choice && !command) || (choice?.input && !state.hostedCommandArgument.trim()) || !window.playbound?.hostedServerConsole) return;
+  if ((!isHostedTarget() && !isControllableParty()) || state.hostedBusy || (!choice && (state.hostedCommandPick !== "__advanced" || !command)) || (choice?.input && !state.hostedCommandArgument.trim()) || !window.playbound?.hostedServerConsole) return;
   state.hostedBusy = true;
   state.error = null;
   render();
