@@ -47,7 +47,7 @@ class DataCheckpoint(unittest.TestCase):
                 module.tree(self.source, os.getuid())
 
     def test_native_migration_selects_only_fixed_data_roots(self):
-        for game, folder in [('bzflag','bzflag-servers'),('hedgewars','hedgewars-servers'),('openttd','openttd-servers'),('luanti','luanti-servers')]:
+        for game, folder in [('bzflag','bzflag-servers'),('hedgewars','hedgewars-servers'),('openttd','openttd-servers'),('luanti','luanti-servers'),('red-eclipse','red-eclipse-servers')]:
             module.select_game(game)
             self.assertEqual(module.SOURCE,Path('/var/lib/playbound-host')/folder)
             self.assertEqual(module.PROFILE,game+'-unix-v1')

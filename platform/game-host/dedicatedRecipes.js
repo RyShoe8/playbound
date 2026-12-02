@@ -141,6 +141,7 @@ export function createDedicatedRecipes(deps) {
         };
       },
       prepareSpawn: async (port, ctx) => {
+        if (ctx.identityProfile === "red-eclipse-unix-v1") return;
         const home = serverDir("red-eclipse-servers", ctx);
         const name = serverName(ctx, "PlayBound Red Eclipse").replace(/[;\\]/g, " ");
         const limit = Math.min(16, managedPlayerLimit(ctx));

@@ -54,6 +54,7 @@ def syscall(command, attribute):
 # Fixed future engine layouts. The runtime supervisor selects these from a
 # reviewed game profile; HTTP callers cannot supply extra ports or bytecode.
 AUXILIARY_PROFILES = {
+    'red-eclipse': (28801,28839,2,((1,socket.IPPROTO_UDP),)),
     # Remastered's dedicated transport also creates a client peer with bind(0).
     # Permit only an OS-assigned UDP socket; no caller-selected extra listener.
     'arma-cold-war-assault-remastered': (1985,2005,1,((None,socket.IPPROTO_UDP),)),

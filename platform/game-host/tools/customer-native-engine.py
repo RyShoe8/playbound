@@ -41,6 +41,8 @@ def sealed_engine_for(game):
         return None, '/game-data/PoseidonServer'
     if game == 're-volt-rvgl':
         return None, '/server/runtime/rvgl.64'
+    if game == 'red-eclipse':
+        return None, '/game-data/redeclipse_server_linux'
     if game == 'core-keeper':
         return None, '/game-data/CoreKeeperServer'
     if game in ('ysoccer','mindustry'):

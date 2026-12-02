@@ -19,6 +19,20 @@ class RuntimeBoundaries(unittest.TestCase):
     def setUp(self):
         module.select_game('teeworlds')
 
+    def test_red_eclipse_fixed_config_and_two_port_contract(self):
+        module.select_game('red-eclipse')
+        config = module.config_bytes('{"name":"PlayBound Test","maxPlayers":8,"map":"rift"}', 28801)
+        self.assertIn(b'servertype 1\nhttpserver 0\n', config)
+        self.assertIn(b'sv_serverclients 8\n', config)
+        with self.assertRaises(ValueError):
+            module.config_bytes('{"name":"bad;quit","maxPlayers":8,"map":"rift"}', 28801)
+        with self.assertRaisesRegex(ValueError, 'port pair'):
+            module.request(['run-native', ID, '42', IDENTITY, 'red-eclipse', '28802', '1000', '1024'])
+        args = module.command(Path('/private/data'), 7, 28801, 1024, asset_directory=19)
+        self.assertEqual(args[-3:], ['/game-data/redeclipse_server_linux', '-h/server', '-sp28801'])
+        self.assertIn('/server/servinit.cfg', args)
+        self.assertIn('/game-data/bin/amd64', args)
+
     def test_cwr_private_bootstrap_requires_pins_and_room_for_mapped_content(self):
         module.select_game('arma-cold-war-assault-remastered')
         with self.assertRaisesRegex(ValueError, 'Pinned ARMA'):

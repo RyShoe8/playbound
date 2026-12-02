@@ -1,6 +1,6 @@
 {
   "gameSlug": "red-eclipse",
-  "status": "pending_isolation_and_update_rollback",
+  "status": "operator_rollout_manual_enrollment",
   "clientVersion": "v2.0.0",
   "serverVersion": "v2.0.0",
   "source": "https://github.com/redeclipse/base/releases/tag/v2.0.0",
@@ -16,14 +16,20 @@
     "No TCP 28888 listener when httpserver 0 is set",
     "Bounded archive extraction of the pinned binary completed in 153 seconds and matched SHA-256",
     "Agent component verifier accepted the installed package as v2.0.0",
-    "Bounded fixture stop"
+    "Bounded fixture stop",
+    "5,726 checksum-pinned files (1,089,391,164 bytes) atomically published as root-owned read-only assets",
+    "Immutable root asset verifier accepted the exact file tree",
+    "Separate unprivileged UID started the namespace and native query returned 0 players / 5 total slots for 4 player slots plus one spectator",
+    "Actual 948,705,751-byte official archive passed staged update checksum, bounded extraction and version verification without replacing the active engine",
+    "Retained binary passed rollback verification against the active compatible data",
+    "Root resource and runtime helpers installed without restarting the active game-host service",
+    "129 Linux boundary tests and 406 passing game-host tests"
   ],
   "remaining": [
-    "Private customer UID, namespace, resource and recovery acceptance",
-    "Staged component update and rollback against the actual 2.0.0 archive",
-    "Native synthetic-client protocol and occupied player query",
-    "Protected private-data backup and restore",
-    "Edition and launcher join parity before enabling party or customer hosting"
+    "Actual customer migration, managed restart adoption and stop must be accepted during offline enrollment; a fixture under a separate UID has passed but no customer was migrated",
+    "A real occupied-player query remains untested; zero-player native query is verified and real-player Join is not a rollout gate",
+    "Private data backup/restore remains untested; arbitrary executable and Workshop uploads stay disabled",
+    "Customer tier selection remains an operator decision"
   ],
   "updatePolicy": "Daily official GitHub release discovery. New engine releases require client, data and checksum review before activation; never replace 2.0.0 with an unreviewed newer binary."
 }

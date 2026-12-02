@@ -293,7 +293,30 @@ export function rvglIdentityConfiguration(args, port) {
   return {};
 }
 
+export function redEclipseIdentityConfiguration({ communityServerId: id, binary, args, home, settings, startupPort, serverName }) {
+    if (settings && (typeof settings !== "object" || Array.isArray(settings) || Object.keys(settings).some(key => !["maxPlayers", "map"].includes(key)))) throw new Error("Undeclared Red Eclipse setting");
+    const expectedHome = path.join(home, "red-eclipse-servers", `pb-${id}`);
+    const name = serverName || "PlayBound Red Eclipse";
+    const maxPlayers = settings?.maxPlayers ?? 16;
+    const map = settings?.map ?? "rift";
+    if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host" ||
+        binary !== "/opt/playbound-host/games/red-eclipse/redeclipse_server_linux" ||
+        !Number.isInteger(startupPort) || startupPort < 28801 || startupPort > 28839 || startupPort % 2 !== 1 ||
+        !Array.isArray(args) || args.length !== 2 || args[0] !== `-h${expectedHome}` || args[1] !== `-sp${startupPort}` ||
+        typeof name !== "string" || !name.length || name.length > 100 || /[\x00-\x1f\x7f"\\;]/.test(name) ||
+        !Number.isInteger(maxPlayers) || maxPlayers < 2 || maxPlayers > 16 ||
+        typeof map !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(map)) throw new Error("Invalid Red Eclipse identity contract");
+    return { name, maxPlayers, map };
+}
+
 function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, home, resourceLimits, identityProfile, settings, startupPort, serverName, rconPassword, editionSlug, mod }) {
+  if (gameSlug === "red-eclipse") {
+    if (identityProfile !== "red-eclipse-unix-v1" || identityMigrationMetadata(id, home)?.identityProfile !== identityProfile) throw new Error("Red Eclipse migration is required");
+    const configuration = redEclipseIdentityConfiguration({ communityServerId: id, binary, args, home, settings, startupPort, serverName });
+    return { profile: "red-eclipse-bwrap-v1", resourceLimits, identityProfile,
+      identityRuntime: { gameSlug, port: startupPort, config: JSON.stringify(configuration) },
+      binary: "/usr/bin/prlimit", args: [], cwd: "/", env: { PATH: "/usr/bin:/usr/games", LANG: "C.UTF-8" } };
+  }
   if (gameSlug === CWR_SLUG) {
     if (binary !== `/opt/playbound-host/games/${CWR_SLUG}/PoseidonServer` || home !== "/var/lib/playbound-host" || identityProfile !== `${CWR_SLUG}-unix-v1` ||
         !Number.isInteger(startupPort) || startupPort < 1985 || startupPort > 2005) throw new Error("Invalid ARMA isolation contract");

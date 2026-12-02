@@ -14,6 +14,15 @@ test("ARMA rollout keeps owned assets, resource limits and content restrictions 
   assert.match(value.contentReason, /checksum-pinned/);
 });
 
+test("Red Eclipse reports its verified native boundary and manual enrollment gate", () => {
+  const value = hostingReadiness("red-eclipse");
+  assert.equal(value.identityProfile, "red-eclipse-unix-v1");
+  assert.equal(value.isolation, "operator_rollout");
+  assert.match(value.reason, /5,726 reviewed assets/);
+  assert.match(value.reason, /offline enrollment/);
+  assert.equal(value.executableContentEnabled, false);
+});
+
 test("every installation reports tenant/content readiness separately from update support",()=>{
   for (const key of Object.keys(INSTALLATION_TARGETS)) {
     const value=hostingReadiness(key);

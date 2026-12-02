@@ -7,6 +7,23 @@ import { createDedicatedRecipes } from "./dedicatedRecipes.js";
 import { INSTALLATION_TARGETS } from "./installationTargets.js";
 import { REVIEWED_COMPONENTS } from "./reviewedComponentUpdates.js";
 import { automaticInstallationUpdate, latestInstallationBuild } from "./dailyInstallationUpdates.js";
+import { redEclipseIdentityConfiguration } from "./customerIsolation.js";
+
+test("Red Eclipse private runtime accepts only the pinned engine, port pair and typed settings", () => {
+  const id = "0123456789abcdef01234567", home = "/var/lib/playbound-host", port = 28801;
+  const base = { communityServerId: id, home, startupPort: port,
+    binary: "/opt/playbound-host/games/red-eclipse/redeclipse_server_linux",
+    args: [`-h${path.join(home, "red-eclipse-servers", `pb-${id}`)}`, `-sp${port}`],
+    serverName: "Private Red Eclipse", settings: { maxPlayers: 4, map: "rift" } };
+  assert.deepEqual(redEclipseIdentityConfiguration(base), { name: "Private Red Eclipse", maxPlayers: 4, map: "rift" });
+  for (const change of [
+    { binary: "/tmp/server" }, { startupPort: 28802 }, { home: "/tmp" },
+    { args: [...base.args, "+exec", "payload"] }, { serverName: "bad;quit" },
+    { settings: { maxPlayers: 17, map: "rift" } },
+    { settings: { maxPlayers: 4, map: "rift", exec: "payload" } },
+    { settings: { maxPlayers: 4, map: "../other" } },
+  ]) assert.throws(() => redEclipseIdentityConfiguration({ ...base, ...change }));
+});
 
 test("Red Eclipse uses the reviewed client-matched server and a private two-port room", async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-red-eclipse-"));
