@@ -11,7 +11,7 @@ const source = readFileSync(join(__dirname, "overlay.js"), "utf8");
 test("RimWorld party controls show players and console without granting hosted lifecycle actions", async () => {
   const overlay = await renderOverlay(
     {party:{id:"0123456789abcdef01234567",gameTitle:"RimWorld Together"}},
-    {supported:true,canEdit:true,phase:"live",gameSlug:"rimworld",definitions:[],values:{},capabilities:{players:true,console:true},status:{status:"running"}},
+    {supported:true,canEdit:true,phase:"live",gameSlug:"rimworld",controlKind:"vps-agent",definitions:[],values:{},capabilities:{players:true,console:true},status:{status:"running"}},
     {getHostedServerPlayers:async()=>({players:[{id:"SmFja3k=",name:"Jacky"}]})}
   );
   assert.match(overlay.root.innerHTML, /Jacky/);
