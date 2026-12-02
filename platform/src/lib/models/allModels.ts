@@ -3,6 +3,7 @@
  * allModels.test.ts: add a new model file here too.
  */
 import '@/lib/models/ActivePartyMembership';
+import '@/lib/models/TelemetryDaySummary';
 import '@/lib/models/PlayTogetherLease';
 import '@/lib/models/Artifact';
 import '@/lib/models/AutomatedEventConfig';

@@ -1,0 +1,45 @@
+name: Telemetry maintenance
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Build derived summaries and remove three verified redundant telemetry indexes
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telemetry-maintenance
+  cancel-in-progress: false
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - run: npm ci
+      - name: Verify isolated database behavior
+        run: npx vitest run src/lib/telemetry/dailyCounts.integration.test.ts src/lib/telemetry/redundantIndexes.test.ts src/lib/telemetry/redundantIndexes.integration.test.ts src/lib/discussion/rateLimit.integration.test.ts src/lib/admin/analyticsSummary.integration.test.ts
+      - name: Preview exact telemetry maintenance
+        run: npx tsx scripts/maintain-telemetry.ts
+        env:
+          NODE_ENV: production
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      - name: Apply verified telemetry maintenance
+        if: inputs.apply
+        run: npx tsx scripts/maintain-telemetry.ts --apply
+        env:
+          NODE_ENV: production
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}

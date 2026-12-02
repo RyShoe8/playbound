@@ -9,7 +9,7 @@ import { loadAnalyticsSummary } from "@/lib/admin/analyticsSummary";
 import { formatEventName } from "@/lib/telemetry/eventLabels";
 import { ADMIN_TZ_COOKIE, normalizeTimeZone, zonedDateEndExclusive, zonedDateStart } from "@/lib/admin/zonedTime";
 import { TimezoneField } from "@/components/admin/AdminTimezone";
-import { unstable_cache } from "next/cache";
+import { loadEventNames } from "@/lib/admin/analyticsEventNames";
 import { SectionHeader, StatTile } from "@/components/ui/bits";
 import { LocalTime } from "@/components/LocalTime";
 
@@ -36,26 +36,6 @@ interface TelemetryDoc {
   createdAt?: Date | string | null;
   properties?: Record<string, unknown>;
 }
-
-/**
- * Every event name we collect, with 90-day volume, for the filter dropdown.
- * Cached for thirty minutes: the list changes only when new instrumentation
- * ships, and the grouping is not free on a large collection.
- */
-const loadEventNames = unstable_cache(
-  async (includeBots: boolean) => {
-    await dbConnect();
-    const since = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
-    const rows = await TelemetryEvent.aggregate<{ _id: string; count: number }>([
-      { $match: { createdAt: { $gte: since }, ...(includeBots ? {} : { isBot: { $ne: true } }) } },
-      { $group: { _id: "$event", count: { $sum: 1 } } },
-      { $sort: { _id: 1 } },
-    ]);
-    return rows.filter((r) => typeof r._id === "string" && r._id).map((r) => ({ name: r._id, count: r.count }));
-  },
-  ["admin-analytics-event-names-v1"],
-  { revalidate: 1800 }
-);
 
 async function loadAnalytics(filters: {
   event?: string;
@@ -160,7 +140,7 @@ export default async function AdminAnalyticsPage({
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight">Analytics</h1>
         <p className="mt-1 text-muted-foreground">
-          Summary metrics refresh every minute. Recent events are live. Times and days follow your timezone ({tz}).
+          Summary metrics refresh every 15 minutes. Recent events are live. Times and days follow your timezone ({tz}).
         </p>
       </div>
 

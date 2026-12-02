@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/telemetry-summaries",
+      "schedule": "13 * * * *"
+    },
+    {
       "path": "/api/cron/adtraction",
       "schedule": "25 * * * *"
     },

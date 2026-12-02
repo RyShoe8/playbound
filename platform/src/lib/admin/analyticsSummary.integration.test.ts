@@ -2,8 +2,9 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
-import { daysAgo } from "./analyticsPeriods";
+import { daysAgo, periodDocumentCounts } from "./analyticsPeriods";
 import { computeAnalyticsSummary } from "./analyticsSummary";
+import { refreshTelemetryDaySummaries } from "@/lib/telemetry/dailyCounts";
 
 vi.mock("@/lib/db", () => ({ default: async () => undefined }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
@@ -54,4 +55,23 @@ it("includes bots consistently across cards, previous periods and charts when re
     uniqueSessions7dPrev: 2, identifiedUsers7dPrev: 2,
   });
   expect(summary.dailyVolume.reduce((sum, row) => sum + row.count, 0)).toBe(6);
+});
+
+it("keeps simple period filters and property-filtered reports identical after summary bootstrap", async () => {
+  const filters = [
+    {}, { event: "page_view" }, { event: { $in: ["page_view", "login"] }, isBot: { $ne: true } },
+    { event: { $in: [] } }, { isBot: true }, { event: "page_view", userId: "u1" },
+  ];
+  // Compare the optimized model path to the unchanged raw-aggregation path.
+  const rawModel = {
+    aggregate: TelemetryEvent.aggregate.bind(TelemetryEvent),
+    countDocuments: TelemetryEvent.countDocuments.bind(TelemetryEvent),
+  };
+  const before = await computeAnalyticsSummary(false);
+  await refreshTelemetryDaySummaries();
+  expect(await computeAnalyticsSummary(false)).toEqual(before);
+  for (const filter of filters) {
+    expect(await periodDocumentCounts(TelemetryEvent, filter, "UTC"))
+      .toEqual(await periodDocumentCounts(rawModel, filter, "UTC"));
+  }
 });

@@ -20,9 +20,10 @@ export interface TelemetryEventDoc {
 
 const TelemetryEventSchema = new Schema(
   {
-    event: { type: String, required: true, index: true },
+    // Prefix lookups use the compound indexes below; no duplicate single keys.
+    event: { type: String, required: true },
     properties: { type: Schema.Types.Mixed, default: {} },
-    userId: { type: String, default: null, index: true },
+    userId: { type: String, default: null },
     anonymousId: { type: String, default: null, index: true },
     sessionId: { type: String, default: null, index: true },
     url: { type: String, default: null },
@@ -32,7 +33,7 @@ const TelemetryEventSchema = new Schema(
     browser: { type: String, default: null },
     os: { type: String, default: null },
     device: { type: String, default: null },
-    isBot: { type: Boolean, default: false, index: true },
+    isBot: { type: Boolean, default: false },
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );

@@ -6,6 +6,7 @@ import dbConnect from "@/lib/db";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import { cookies } from "next/headers";
 import { ADMIN_TZ_COOKIE, normalizeTimeZone, zonedDaysAgo, zonedStartOfToday } from "@/lib/admin/zonedTime";
+import { telemetryWindowCounts } from "@/lib/telemetry/dailyCounts";
 
 /**
  * The timezone to bucket days in: an explicit one if given, else the admin's
@@ -125,6 +126,31 @@ export async function periodDocumentCounts(
 ): Promise<PeriodCounts> {
   await dbConnect();
   const w = getPeriodWindows(new Date(), await resolveTimeZone(tz));
+
+  // Plain telemetry counts can share the same settled-day summaries as the
+  // Analytics page. Property/identity filters keep their original raw query.
+  const event = baseFilter.event;
+  const eventList = typeof event === "string" ? [event]
+    : event && typeof event === "object" && Object.keys(event).length === 1 && "$in" in event && Array.isArray(event.$in) && event.$in.every(v => typeof v === "string") ? event.$in : undefined;
+  const isHumanFilter = baseFilter.isBot && typeof baseFilter.isBot === "object"
+    && Object.keys(baseFilter.isBot).length === 1 && "$ne" in baseFilter.isBot && baseFilter.isBot.$ne === true;
+  if (model === TelemetryEvent && Object.keys(baseFilter).every(k => k === "event" || k === "isBot")
+    && (event === undefined || eventList) && (baseFilter.isBot === undefined || isHumanFilter)) {
+    const counts = await telemetryWindowCounts([
+      { key: "day", from: w.today, to: w.now },
+      { key: "week", from: w.d7, to: w.now },
+      { key: "month", from: w.d30, to: w.now },
+      { key: "dayPrev", from: w.yesterday, to: w.today },
+      { key: "weekPrev", from: w.d14, to: w.d7 },
+      { key: "monthPrev", from: w.d60, to: w.d30 },
+    ], !isHumanFilter, w.now);
+    const result = emptyPeriodCounts();
+    for (const key of Object.keys(result) as Array<keyof PeriodCounts>) {
+      result[key] = [...(counts.get(key) ?? [])]
+        .reduce((sum, [name, count]) => sum + (!eventList || eventList.includes(name) ? count : 0), 0);
+    }
+    return result;
+  }
 
   const maybeAggregate = (model as { aggregate?: (pipeline: unknown[]) => Promise<unknown[]> }).aggregate;
   if (typeof maybeAggregate === "function") {

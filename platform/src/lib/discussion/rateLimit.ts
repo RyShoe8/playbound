@@ -20,41 +20,29 @@ export async function checkRateLimit(
 ): Promise<{ ok: true } | { ok: false; retryAfterSec: number }> {
   const now = new Date();
 
-  // Start (or restart) an expired window. upsert+$setOnInsert means concurrent
-  // openers collapse into one bucket instead of each resetting the count.
   const expiresAt = new Date(now.getTime() + limit.windowMs);
-  const opened = await RateLimitBucket.findOneAndUpdate(
-    { key, expiresAt: { $lte: now } },
-    { $set: { count: 1, windowStart: now, expiresAt } },
-    { returnDocument: "after" }
-  );
-  if (opened) return { ok: true };
-
-  /**
-   * Single atomic read-modify-write. Reading the count and then incrementing
-   * as two statements lets a burst of concurrent requests all observe the same
-   * pre-limit value and sail through together; the conditional $inc below
-   * cannot, because the filter and the update are evaluated as one operation.
-   */
-  const bumped = await RateLimitBucket.findOneAndUpdate(
-    { key, count: { $lt: limit.max } },
-    { $inc: { count: 1 }, $setOnInsert: { windowStart: now, expiresAt } },
-    { returnDocument: "after", upsert: true }
-  ).catch(() => null);
-
-  if (bumped) return { ok: true };
-
-  // No document matched: either at the limit, or a duplicate-key race on the
-  // upsert. Re-read to report an accurate retry window.
-  const current = await RateLimitBucket.findOne({ key });
-  if (!current) return { ok: true };
-  if (current.expiresAt <= new Date()) return { ok: true };
+  const expired = { $lte: [{ $ifNull: ["$expiresAt", new Date(0)] }, now] };
+  // The returned pre-image decides admission; the same atomic command resets
+  // or increments the bucket. Denials neither extend the window nor grow count.
+  const consume = () => RateLimitBucket.findOneAndUpdate({ key }, [{ $set: {
+    key: { $literal: key },
+    count: { $cond: [expired, 1, { $min: [{ $add: [{ $ifNull: ["$count", 0] }, 1] }, limit.max] }] },
+    windowStart: { $cond: [expired, now, "$windowStart"] },
+    expiresAt: { $cond: [expired, expiresAt, "$expiresAt"] },
+  } }], { returnDocument: "before", upsert: true, updatePipeline: true }).lean<{ count: number; expiresAt: Date }>();
+  let previous;
+  try {
+    previous = await consume();
+  } catch (error) {
+    // Two first callers may race to create a key. Only retry that race;
+    // database failures must propagate, rather than silently admitting traffic.
+    if ((error as { code?: number }).code !== 11000) throw error;
+    previous = await consume();
+  }
+  if (!previous || previous.expiresAt <= now || previous.count < limit.max) return { ok: true };
   return {
     ok: false,
-    retryAfterSec: Math.max(
-      1,
-      Math.ceil((current.expiresAt.getTime() - Date.now()) / 1000)
-    ),
+    retryAfterSec: Math.max(1, Math.ceil((previous.expiresAt.getTime() - now.getTime()) / 1000)),
   };
 }
 

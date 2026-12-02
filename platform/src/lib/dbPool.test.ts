@@ -44,7 +44,9 @@ describe("mongo connection options", () => {
 
   it("does not hold idle sockets open indefinitely", () => {
     // An idle lambda sitting on connections starves the rest of the fleet.
-    expect(numericOption("maxIdleTimeMS")).not.toBeNull();
+    expect(numericOption("minPoolSize")).toBe(0);
+    expect(numericOption("maxIdleTimeMS")).toBeGreaterThanOrEqual(60_000);
+    expect(numericOption("maxIdleTimeMS")).toBeLessThanOrEqual(120_000);
   });
 
   it("fails faster than a lambda times out", () => {
