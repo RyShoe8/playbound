@@ -9,6 +9,7 @@ targets = {
     "crystallized-nexus": ["crystallized-nexus"],
     "romanovs-vengeance": ["romanovs-vengeance"],
     "goldeneye-source": ["goldeneye-source"],
+    "red-eclipse": ["red-eclipse"],
     "deus-ex": ["deus-ex"],
     "counter-strike-2": ["counter-strike-2", "cs2"],
     "team-fortress-2": ["team-fortress-2", "open-fortress"],

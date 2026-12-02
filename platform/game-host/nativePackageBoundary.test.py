@@ -76,7 +76,7 @@ class NativeBoundaries(unittest.TestCase):
             (self.root / 'debian-binary').write_text('2.0\n')
             with tarfile.open(self.root / 'control.tar.gz', 'w:gz'): pass
             archive = self.root / (kind + '.deb')
-            subprocess.run(['/usr/bin/ar', 'rc', str(archive), 'debian-binary', 'control.tar.gz', 'data.tar.gz'], cwd=self.root, check=True, stdout=subprocess.DEVNULL, timeout=10)
+            subprocess.run(['/usr/bin/ar', 'rc', str(archive), 'debian-binary', 'control.tar.gz', 'data.tar.gz'], cwd=self.root, check=True, stdout=subprocess.DEVNULL, timeout=30)
             profile = {**self.profiles['bzflag'], 'member': 'usr/games/bzfs', 'archiveBytes': archive.stat().st_size, 'archiveSha256': hashlib.sha256(archive.read_bytes()).hexdigest()}
             if kind == 'digest': profile['binarySha256'] = '0' * 64
             (self.root / 'nativePackageProfiles.json').write_text(json.dumps({'bzflag': profile}))

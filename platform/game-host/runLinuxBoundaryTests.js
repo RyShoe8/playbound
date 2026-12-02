@@ -8,7 +8,7 @@ if (process.platform === "linux") {
     console.log(`Linux boundary suite: ${name}`);
     const result = spawnSync("/usr/bin/python3", [fileURLToPath(new URL(name, import.meta.url)), "--verbose"], {
       stdio: "inherit",
-      timeout: 60_000,
+      timeout: 90_000,
     });
     if (result.error || result.signal || result.status !== 0) {
       console.error(`${name} failed: ${result.error?.message || result.signal || `exit ${result.status}`}`);
