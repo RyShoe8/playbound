@@ -11,7 +11,6 @@ describe("dedicated server catalog exclusions", () => {
     ["pokemmo", "PokeMMO"], ["pokemon-blaze-online", "Pokémon Blaze Online"],
     ["project-celeste", "Project Celeste"],
     ["quake-ii", "Quake II (Original)"],
-    ["red-eclipse", "Red Eclipse"],
     ["renegade-x", "Renegade X"], ["stalker-call-of-pripyat", "S.T.A.L.K.E.R.: Call of Pripyat"],
     ["stalker-clear-sky", "S.T.A.L.K.E.R.: Clear Sky"],
     ["stalker-shadow-of-chernobyl", "S.T.A.L.K.E.R.: Shadow of Chernobyl"],
@@ -22,7 +21,7 @@ describe("dedicated server catalog exclusions", () => {
   });
 
   it("keeps real dedicated games visible", () => {
-    for (const slug of ["openra", "factorio", "counter-strike-2", "openarena", "quake-ii-enhanced"]) {
+    for (const slug of ["openra", "factorio", "counter-strike-2", "openarena", "quake-ii-enhanced", "red-eclipse"]) {
       expect(isNonDedicatedCatalogGame(slug)).toBe(false);
     }
     expect(isNonDedicatedCatalogGame("quake-ii-enhanced", "Quake II Enhanced")).toBe(false);

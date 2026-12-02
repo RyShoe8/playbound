@@ -29,14 +29,20 @@ def extract(archive, destination, profile):
         raise ValueError('invalid reviewed member')
     if profile['format'] == 'tar':
         with (tarfile.open(fileobj=archive) if hasattr(archive,'read') else tarfile.open(archive)) as bundle:
-            matches = []
+            matches = 0
+            data = None
             for i, entry in enumerate(bundle):
-                if i > 10000: raise ValueError('too many archive entries')
-                if entry.name == member: matches.append(entry)
-            if len(matches) != 1 or not matches[0].isfile() or matches[0].size != profile['bytes']:
+                if i > (30000 if profile.get('name') == 'Red Eclipse' else 10000): raise ValueError('too many archive entries')
+                if entry.name != member: continue
+                matches += 1
+                if matches > 1 or not entry.isfile() or entry.size != profile['bytes']:
+                    raise ValueError('missing, duplicate or special engine')
+                # Read while iterating. Seeking back through a large bz2 archive
+                # after the final entry decompresses the whole package twice.
+                with bundle.extractfile(entry) as source:
+                    data = source.read(profile['bytes'] + 1)
+            if matches != 1 or data is None:
                 raise ValueError('missing, duplicate or special engine')
-            with bundle.extractfile(matches[0]) as source:
-                data = source.read(profile['bytes'] + 1)
     elif profile['format'] == '7z':
         # Archive bytes have already been pinned. No paths are ever written by 7z.
         listing = subprocess.run(['/usr/bin/7z', 'l', '-slt', str(archive)], check=True, timeout=30, stdout=subprocess.PIPE).stdout
@@ -62,7 +68,8 @@ if __name__ == '__main__':
     try:
         if len(sys.argv) != 4: raise ValueError('fixed key, archive and output required')
         resource.setrlimit(resource.RLIMIT_AS, (256*1024**2, 256*1024**2))
-        resource.setrlimit(resource.RLIMIT_CPU, (120, 120))
+        cpu_seconds = 360 if sys.argv[1] == 'red-eclipse' else 120
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
         resource.setrlimit(resource.RLIMIT_FSIZE, (32*1024**2, 32*1024**2))
         profiles = json.loads(Path(__file__).with_name('reviewedComponentProfiles.json').read_text())
         extract(sys.argv[2], sys.argv[3], profiles[sys.argv[1]])

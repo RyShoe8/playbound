@@ -1,0 +1,29 @@
+{
+  "gameSlug": "red-eclipse",
+  "status": "pending_isolation_and_update_rollback",
+  "clientVersion": "v2.0.0",
+  "serverVersion": "v2.0.0",
+  "source": "https://github.com/redeclipse/base/releases/tag/v2.0.0",
+  "archive": "redeclipse_2.0.0_nix.tar.bz2",
+  "archiveSha256": "b15c14214e4b86c232828b39d3531fa9217b41bc695892f10166aef746387190",
+  "installedOnVps": true,
+  "ports": { "gameplayUdp": 28801, "queryUdp": 28802, "httpTcpDisabled": 28888 },
+  "verified": [
+    "Official archive checksum and server executable checksum",
+    "Bounded foreground start as playbound from the canonical game directory",
+    "Native empty-server UDP query and 2.0.0 protocol attributes",
+    "Starting-map selection changed native query from rift to trespass",
+    "No TCP 28888 listener when httpserver 0 is set",
+    "Bounded archive extraction of the pinned binary completed in 153 seconds and matched SHA-256",
+    "Agent component verifier accepted the installed package as v2.0.0",
+    "Bounded fixture stop"
+  ],
+  "remaining": [
+    "Private customer UID, namespace, resource and recovery acceptance",
+    "Staged component update and rollback against the actual 2.0.0 archive",
+    "Native synthetic-client protocol and occupied player query",
+    "Protected private-data backup and restore",
+    "Edition and launcher join parity before enabling party or customer hosting"
+  ],
+  "updatePolicy": "Daily official GitHub release discovery. New engine releases require client, data and checksum review before activation; never replace 2.0.0 with an unreviewed newer binary."
+}

@@ -79,7 +79,7 @@ as a second line of defence if someone does.
 
 Automated maintenance is expected to keep writing:
 
-- `/api/cron/catalog-versions` — the daily probe. It writes
+- `/api/cron/catalog-versions` — the daily-cycle probe, run in five-minute slices. It writes
   `launcherInstall.detectedVersion` and the three `versionCheck*` fields by
   dotted path, so curated content is untouched, and it auto-patches
   `url`/`fileName`/`versionLabel` for `direct*` recipes by design.

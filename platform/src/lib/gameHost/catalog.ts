@@ -350,6 +350,7 @@ export const HOSTABLE_SLUG_ALIASES: Record<string, string> = {
  * Slugs are the catalog slugs — confirm them in /admin before enabling a game.
  */
 export const DEDICATED_ONLY_GAMES: Record<string, HostableGame> = {
+  "red-eclipse": { slug: "red-eclipse", title: "Red Eclipse", defaultPort: 28801, portEnd: 28839, protocol: "udp" },
   "quake-ii-original": { slug: "quake-ii-original", title: "Quake II (Original)", defaultPort: 27981, portEnd: 27999, protocol: "udp" },
   "open-fortress": { slug: "open-fortress", title: "Open Fortress", defaultPort: 27150, portEnd: 27169, protocol: "udp" },
   "battlefield-1942-anthology": { slug: "battlefield-1942-anthology", title: "Battlefield 1942 Anthology", defaultPort: 14567, portEnd: 14586, protocol: "udp" },

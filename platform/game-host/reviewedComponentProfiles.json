@@ -1,4 +1,22 @@
 {
+  "red-eclipse": {
+    "name": "Red Eclipse",
+    "version": "v2.0.0",
+    "component": "redeclipse_server_linux",
+    "url": "https://github.com/redeclipse/base/releases/download/v2.0.0/redeclipse_2.0.0_nix.tar.bz2",
+    "format": "tar",
+    "member": "redeclipse-2.0.0/bin/amd64/redeclipse_server_linux",
+    "archiveBytes": 948705751,
+    "archiveSha256": "b15c14214e4b86c232828b39d3531fa9217b41bc695892f10166aef746387190",
+    "bytes": 2379944,
+    "sha256": "675e9cafb7fef7e1ee439b2cc7a62eb321b3dcd0985a208985d1fe839aa7e2b2",
+    "elfClass": 2,
+    "requiredFiles": [{
+      "name": "version.txt",
+      "bytes": 41,
+      "sha256": "6a9caf8d594d9d90067cab7f8d270611b4d126698c8355e6057c22f88ef3bed2"
+    }]
+  },
   "morrowind": {
     "name": "Morrowind (TES3MP)",
     "version": "0.8.1",

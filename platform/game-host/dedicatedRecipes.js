@@ -116,6 +116,47 @@ export function createDedicatedRecipes(deps) {
   const keepStdinOpen = () => "";
 
   return {
+    "red-eclipse": {
+      // Match the catalog's v2.0.0 portable client. The query socket is UDP
+      // game port + 1, so room allocations must reserve both ports.
+      portStart: 28801,
+      portEnd: 28839,
+      portStride: 2,
+      portSpan: 2,
+      protocol: "udp",
+      binaries: [path.join(GAMES_ROOT, "red-eclipse", "redeclipse_server_linux")],
+      resolveBinary: (candidates) => {
+        const root = path.join(GAMES_ROOT, "red-eclipse");
+        const version = path.join(root, "version.txt");
+        if (!fs.statSync(version, { throwIfNoEntry: false })?.isFile() ||
+          fs.readFileSync(version, "utf8").trim() !== "dd7a22eade908bf4aef36969509b27512cb30fd3") return null;
+        return firstExisting(candidates);
+      },
+      cwd: () => path.join(GAMES_ROOT, "red-eclipse"),
+      spawnEnv: (_port, ctx) => {
+        const home = serverDir("red-eclipse-servers", ctx);
+        return {
+          HOME: home,
+          LD_LIBRARY_PATH: path.join(GAMES_ROOT, "red-eclipse", "bin", "amd64"),
+        };
+      },
+      prepareSpawn: async (port, ctx) => {
+        const home = serverDir("red-eclipse-servers", ctx);
+        const name = serverName(ctx, "PlayBound Red Eclipse").replace(/[;\\]/g, " ");
+        const limit = Math.min(16, managedPlayerLimit(ctx));
+        const config = [
+          `serverport ${port}`,
+          "servertype 1", // PlayBound owns discovery; never register an unmanaged room.
+          "httpserver 0", // Do not expose the engine's default TCP 28888 listener.
+          `sv_serverclients ${limit}`,
+          "sv_serverspectators 1", // maxslots() includes one non-playing spectator.
+          `sv_defaultmap ${settingToken("red-eclipse", ctx, "map", "rift")}`,
+          `sv_serverdesc "${name}"`,
+        ];
+        fs.writeFileSync(path.join(home, "servinit.cfg"), `${config.join("\n")}\n`, { mode: 0o600 });
+      },
+      args: (port, ctx) => [`-h${serverDir("red-eclipse-servers", ctx)}`, `-sp${port}`],
+    },
     "quake-ii-original": {
       // Quake II 3.20 protocol. The 2023 Enhanced client cannot join this room.
       portStart: 27981,

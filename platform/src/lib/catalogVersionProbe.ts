@@ -52,6 +52,7 @@ async function githubLatestRelease(repo: string): Promise<{
   const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
     headers: ghHeaders(),
     next: { revalidate: 0 },
+    signal: AbortSignal.timeout(8_000),
   });
   if (res.status === 404) return null;
   if (res.status === 403 || res.status === 429) {
@@ -78,6 +79,7 @@ async function githubDefaultBranch(repo: string): Promise<string> {
   const res = await fetch(`https://api.github.com/repos/${repo}`, {
     headers: ghHeaders(),
     next: { revalidate: 0 },
+    signal: AbortSignal.timeout(8_000),
   });
   if (!res.ok) throw new Error(`GitHub repo ${res.status} for ${repo}`);
   const data = (await res.json()) as { default_branch?: string };
@@ -168,6 +170,7 @@ async function reachOnce(url: string): Promise<{ ok: boolean; status?: number; t
       method: "HEAD",
       redirect: "follow",
       headers: { "user-agent": PROBE_UA },
+      signal: AbortSignal.timeout(8_000),
     });
     if (res.ok) return { ok: true };
     // Some CDNs reject HEAD — try a one-byte GET.
@@ -175,6 +178,7 @@ async function reachOnce(url: string): Promise<{ ok: boolean; status?: number; t
       method: "GET",
       headers: { "user-agent": PROBE_UA, Range: "bytes=0-0" },
       redirect: "follow",
+      signal: AbortSignal.timeout(8_000),
     });
     if (get.ok || get.status === 206) return { ok: true };
     return { ok: false, status: get.status, detail: `HTTP ${get.status}` };
@@ -284,7 +288,7 @@ export function pickBombSquadBuild(listing: string): {
  */
 async function probeBombSquadBuilds(currentVersion?: string | null, currentUrl?: string | null): Promise<ProbeResult> {
   try {
-    const res = await fetch(BOMBSQUAD_INDEX, { headers: { "user-agent": PROBE_UA } });
+    const res = await fetch(BOMBSQUAD_INDEX, { headers: { "user-agent": PROBE_UA }, signal: AbortSignal.timeout(8_000) });
     if (!res.ok) return { status: "skipped", detectedVersion: currentVersion || null, note: `BombSquad index HTTP ${res.status}` };
     const build = pickBombSquadBuild(await res.text());
     if (!build) return { status: "skipped", detectedVersion: currentVersion || null, note: "No complete BombSquad build in index" };
@@ -310,6 +314,7 @@ async function probeOpenttdLatest(): Promise<ProbeResult> {
   try {
     const res = await fetch("https://cdn.openttd.org/openttd-releases/latest.yaml", {
       headers: { "user-agent": "playbound-catalog-probe" },
+      signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) return { status: "broken", detectedVersion: null, note: `HTTP ${res.status}` };
     const text = await res.text();
@@ -378,7 +383,7 @@ async function probeContentDbOverlay(
   try {
     const res = await fetch(
       `https://content.luanti.org/api/packages/${encodeURIComponent(pkg.author)}/${encodeURIComponent(pkg.name)}/releases/`,
-      { headers: { "user-agent": "playbound-catalog-probe", accept: "application/json" } }
+      { headers: { "user-agent": "playbound-catalog-probe", accept: "application/json" }, signal: AbortSignal.timeout(8_000) }
     );
     if (!res.ok) {
       return { status: "skipped", detectedVersion: null, note: `ContentDB returned ${res.status}` };

@@ -1596,6 +1596,16 @@ const TES3MP: ServerSettingProfile = {
 };
 
 export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfile>> = {
+  "red-eclipse": {
+    slug: "red-eclipse",
+    settings: [
+      { key: "map", label: "Starting map", feature: "map", type: "enum", default: "rift", options: ["rift", "trespass", "ennui", "fortitude", "auster", "institute", "cyanide", "octavus"].map(value => ({ value, label: value[0].toUpperCase() + value.slice(1) })), apply: "restart", backend: "config-file", help: "The selected map loads when this server starts." },
+      { key: "maxPlayers", label: "Playing slots", feature: "slots", type: "number", default: 8, min: 2, max: 16, apply: "restart", backend: "config-file", help: "One separate spectator slot is reserved by the engine." },
+    ],
+    unavailable: {
+      password: "PlayBound does not yet pass a Red Eclipse join password to clients.",
+    },
+  },
   "quake-ii-original": {
     slug: "quake-ii-original",
     controlChannel: "rcon-quake2",

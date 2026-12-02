@@ -32,6 +32,7 @@ export const QUERY_BY_GAME: Record<string, string> = {
   "soldier-of-fortune-platinum-edition": "agent-local",
   "team-fortress-2": "agent-local",
   xonotic: "agent-local",
+  "red-eclipse": "agent-local",
   openarena: "agent-local",
   "wolfenstein-enemy-territory": "agent-local",
   unvanquished: "agent-local",

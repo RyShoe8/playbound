@@ -25,13 +25,20 @@ export function verifyReviewedComponent(root, key, { profile = REVIEWED_COMPONEN
   if (!matched || data.length < 20 || data.readUInt32BE(0) !== 0x7f454c46 || data[4] !== profile.elfClass || data[5] !== 1 || data.readUInt16LE(18) !== (profile.elfClass === 1 ? 3 : 62)) throw new Error("Reviewed component checksum or architecture mismatch");
   // Component stages/rollback copies contain only the engine. Their matching
   // immutable data remains in the active sibling installation, never in backups.
-  const dataRoot = key === "freedoom" && /^\.pb-(?:update|rollback)-freedoom-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(path.basename(root))
-    ? path.join(path.dirname(root), "freedoom") : root;
+  const siblingData = ["freedoom", "red-eclipse"].includes(key) && new RegExp(`^\\.pb-(?:update|rollback)-${key}-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$`).test(path.basename(root));
+  const dataRoot = siblingData ? path.join(path.dirname(root), key) : root;
   if (profile.requiredFiles?.length && fs.realpathSync(dataRoot) !== path.resolve(dataRoot)) throw new Error("Reviewed component game data path requires review");
   for (const required of profile.requiredFiles || []) {
     if (!validInstallationComponent(required.name)) throw new Error("Reviewed component dependency path is invalid");
     const file = path.join(dataRoot, required.name), stat = fs.lstatSync(file);
     if (!stat.isFile() || stat.isSymbolicLink() || stat.nlink !== 1 || stat.size !== required.bytes || digest(fs.readFileSync(file)) !== required.sha256) throw new Error("Reviewed component game data differs from its compatible package");
+  }
+  if (key === "red-eclipse") {
+    const assets = path.join(dataRoot, "data");
+    if (!fs.lstatSync(assets).isDirectory() || fs.lstatSync(assets).isSymbolicLink()) throw new Error("Red Eclipse compatible assets are missing");
+    const library = path.join(dataRoot, "bin", "amd64", "libsteam_api.so");
+    const info = fs.lstatSync(library);
+    if (!info.isFile() || info.isSymbolicLink() || info.size !== 370330 || digest(fs.readFileSync(library)) !== "402fa02b6ca9b105955445d58ef1b0cf7c81036fa82e44929b29fe4dda793813") throw new Error("Red Eclipse compatible library is missing");
   }
   if (key === "battlefield-1942-anthology" && path.basename(root) === key) {
     const alias = path.join(root, "bf1942_lnxded");
@@ -78,7 +85,7 @@ export async function stageReviewedComponent(stage, key, { run, request = httpsG
       if (size !== profile.archiveBytes || hash.digest("hex") !== profile.archiveSha256) throw new Error("Reviewed component archive SHA-256 mismatch");
       fs.fsyncSync(fd);
     } finally { fs.closeSync(fd); }
-    await run("/usr/bin/python3", [fileURLToPath(new URL("./reviewedComponentArchive.py", import.meta.url)), key, archive, fresh], { timeout: 120_000, maxOutput: 4096 });
+    await run("/usr/bin/python3", [fileURLToPath(new URL("./reviewedComponentArchive.py", import.meta.url)), key, archive, fresh], { timeout: key === "red-eclipse" ? 8 * 60_000 : 120_000, maxOutput: 4096 });
     // Validate before replacing even the staging copy.
     const extracted = fs.readFileSync(fresh);
     if (extracted.length !== profile.bytes || digest(extracted) !== profile.sha256) throw new Error("Reviewed component extraction differs from its profile");

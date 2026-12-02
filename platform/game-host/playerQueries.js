@@ -89,6 +89,55 @@ export async function queryHxOccupancy(gamePort) {
   return reply ? parseHxInfo(reply,gamePort) : null;
 }
 
+/** Red Eclipse 2.0.0 replies on game port + 1 using Cube's signed putint
+ * encoding. The first byte echoes our query; the next values are connected
+ * players, attribute count, then 15 attributes (max slots is the fifth).
+ * Source: redeclipse/base v2.0.0 src/game/server.cpp queryreply(). */
+export function parseRedEclipseStatus(packet) {
+  if (!Buffer.isBuffer(packet) || packet.length < 20 || packet.length > 4096 || packet[0] !== 1) return null;
+  let offset = 1;
+  const readInt = () => {
+    if (offset >= packet.length) throw new Error("short Red Eclipse status");
+    const head = packet.readInt8(offset++);
+    if (head === -128) {
+      if (offset + 2 > packet.length) throw new Error("short Red Eclipse status");
+      const value = packet.readInt16LE(offset);
+      offset += 2;
+      return value;
+    }
+    if (head === -127) {
+      if (offset + 4 > packet.length) throw new Error("short Red Eclipse status");
+      const value = packet.readInt32LE(offset);
+      offset += 4;
+      return value;
+    }
+    return head;
+  };
+  try {
+    const players = readInt();
+    if (readInt() !== 15) return null;
+    const attributes = Array.from({ length: 15 }, readInt);
+    // The native query includes connected spectators in its total, so the
+    // maximum must include the extra spectator slot too.
+    const maxPlayers = attributes[4];
+    if (attributes[8] !== 2 || attributes[9] !== 0 || attributes[10] !== 0 ||
+      !Number.isInteger(players) || players < 0 || !Number.isInteger(maxPlayers) ||
+      maxPlayers < 1 || maxPlayers > 17 || players > maxPlayers) return null;
+    return { players, maxPlayers, bots: 0 };
+  } catch {
+    return null;
+  }
+}
+
+export async function queryRedEclipse(gamePort) {
+  if (!Number.isInteger(gamePort) || gamePort < 1 || gamePort >= 65535) return null;
+  const reply = await udpRequest(gamePort + 1, Buffer.from([1]), {
+    localReplyOnly: true,
+    accept: (packet) => parseRedEclipseStatus(packet) !== null,
+  });
+  return reply ? parseRedEclipseStatus(reply) : null;
+}
+
 /** openMERC's GameSpy info socket lives on gameplay port + 1. */
 export function parseOpenMercInfo(packet, gamePort) {
   if (!Buffer.isBuffer(packet) || packet.length > 4096 || !Number.isInteger(gamePort)) return null;
@@ -696,6 +745,7 @@ const TCP_CLIENT_GAMES = new Set(["freeciv", "battle-for-wesnoth", "triplea", "h
 
 /** Games this module can answer for, so the platform knows to ask. */
 export const LOCAL_QUERY_GAMES = new Set([
+  "red-eclipse",
   "deus-ex-goty-edition",
   "soldier-of-fortune-platinum-edition",
   ...QUAKE3_GAMES, ...A2S_GAMES, "mindustry", "assaultcube", "space-station-14", "morrowind",
@@ -707,6 +757,7 @@ export const LOCAL_QUERY_GAMES = new Set([
 export async function queryRoomOccupancy(room) {
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
+  if (slug === "red-eclipse") return queryRedEclipse(room.port);
   if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);
   if (slug === "deus-ex-goty-edition") return !room.editionSlug || room.editionSlug === "playbound-hx-coop" ? queryHxOccupancy(room.port) : null;
   if (slug === "soldier-of-fortune-platinum-edition") return room.editionSlug === "openmerc" ? queryOpenMerc(room.port) : null;

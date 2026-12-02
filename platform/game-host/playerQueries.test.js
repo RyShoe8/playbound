@@ -1,10 +1,19 @@
 import assert from "node:assert/strict";
 import dgram from "node:dgram";
 import { test } from "node:test";
-import { parseQuake3Status, openMohaaBotCount, parseMindustryPing, parseAssaultCubeInfo, parseChocolateDoomStatus, parseHxInfo, parseOpenMercInfo, stkDiscoveryPort, queryRoomOccupancy, LOCAL_QUERY_GAMES } from "./playerQueries.js";
+import { parseQuake3Status, openMohaaBotCount, parseMindustryPing, parseAssaultCubeInfo, parseChocolateDoomStatus, parseHxInfo, parseOpenMercInfo, parseRedEclipseStatus, stkDiscoveryPort, queryRoomOccupancy, LOCAL_QUERY_GAMES } from "./playerQueries.js";
 import { parseA2sOccupancy } from "./a2sQuery.js";
 
 const ff = Buffer.from([0xff, 0xff, 0xff, 0xff]);
+
+test("Red Eclipse 2.0.0 native query includes its connected spectator slot", () => {
+  // Captured from the bounded, private 2.0.0 Linux server on 2026-12-01.
+  const packet = Buffer.from("01000f80f50004008058020900806f1d00020000024000007269667400506c6179426f756e64204175646974006d617374657200", "hex");
+  assert.deepEqual(parseRedEclipseStatus(packet), { players: 0, maxPlayers: 9, bots: 0 });
+  for (const malformed of [packet.subarray(0, 15), Buffer.from([2, ...packet.subarray(1)]), Buffer.concat([packet.subarray(0, 2), Buffer.from([14]), packet.subarray(3)])]) {
+    assert.equal(parseRedEclipseStatus(malformed), null);
+  }
+});
 
 test("openMERC info uses its own query port and requires matching game port and bounded counts", async () => {
   const reply = "\\hostname\\noname\\hostport\\30912\\mapname\\dm/nycdm1\\gametype\\DM\\numplayers\\0\\maxplayers\\8\\gamemode\\openplaying\\violence\\32\\final\\\\queryid\\2.1";

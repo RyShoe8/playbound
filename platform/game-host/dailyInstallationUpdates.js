@@ -20,6 +20,7 @@ import { CRYSTALLIZED_NEXUS_PIN } from "./crystallizedNexusUpdates.js";
 
 const DAY = 24 * 60 * 60_000;
 const RELEASES = {
+  "red-eclipse": ["redeclipse/base", /^v\d+\.\d+\.\d+$/],
   "crystallized-nexus": ["DoGyAUT/crystallized-nexus", /^playtest-\d{8}$/],
   "tiberian-dawn-hd": ["OpenRA/TiberianDawnHD", /^release-\d{8}(?:-v\d+)?$/],
   "romanovs-vengeance": ["MustaphaTR/Romanovs-Vengeance", /^playtest-\d{8}$/],

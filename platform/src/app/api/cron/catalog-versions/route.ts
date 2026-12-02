@@ -12,6 +12,7 @@ import {
 } from "@/lib/applyVersionProbePatch";
 import { withAutoHealGame, withAutoHealMod } from "@/lib/healBrokenInstall";
 import { cronAuthorized } from "@/lib/cronAuth";
+import { catalogVersionSlot, currentVersionSlot } from "@/lib/catalogVersionSweep";
 
 export const maxDuration = 60;
 
@@ -36,12 +37,19 @@ function tally(
   else if (status === "skipped") summary.skipped++;
 }
 
+async function checkSlice<T>(items: T[], check: (item: T) => Promise<void>) {
+  for (let offset = 0; offset < items.length; offset += 4) {
+    await Promise.all(items.slice(offset, offset + 4).map(check));
+  }
+}
+
 async function run(req: Request) {
   if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   await dbConnect();
+  const sweepSlot = currentVersionSlot();
 
   const summary = {
     games: { checked: 0, updated: 0, ok: 0, broken: 0, skipped: 0 },
@@ -60,14 +68,14 @@ async function run(req: Request) {
     .select("slug website launcherInstall")
     .lean();
 
-  for (const g of games) {
+  await checkSlice(games.filter(g => catalogVersionSlot("game", String(g.slug)) === sweepSlot), async (g) => {
     const row = g as {
       slug: string;
       website?: string;
       launcherInstall?: Record<string, unknown>;
     };
     const install = row.launcherInstall;
-    if (!install) continue;
+    if (!install) return;
     summary.games.checked++;
 
     const probed = await probeGameInstall({
@@ -115,7 +123,7 @@ async function run(req: Request) {
     tally(summary.games, result.status, patched);
 
     await CatalogGame.updateOne({ slug: row.slug }, { $set: set }, { timestamps: false });
-  }
+  });
 
   /*
    * Editions carry their own install recipes and several are the only way a
@@ -137,14 +145,14 @@ async function run(req: Request) {
     .select("gameSlug slug installConfig")
     .lean();
 
-  for (const e of editions) {
+  await checkSlice(editions.filter(e => catalogVersionSlot("edition", `${e.gameSlug}:${e.slug}`) === sweepSlot), async (e) => {
     const edition = e as {
       gameSlug: string;
       slug: string;
       installConfig?: { playbound_installer?: Record<string, unknown> } | null;
     };
     const install = edition.installConfig?.playbound_installer;
-    if (!install) continue;
+    if (!install) return;
     summary.editions.checked++;
 
     const probed = await probeGameInstall({
@@ -174,7 +182,7 @@ async function run(req: Request) {
         },
       }
     );
-  }
+  });
 
   const mods = await CatalogMod.find({ published: true })
     .select(
@@ -182,7 +190,7 @@ async function run(req: Request) {
     )
     .lean();
 
-  for (const m of mods) {
+  await checkSlice(mods.filter(m => catalogVersionSlot("mod", String(m.slug)) === sweepSlot), async (m) => {
     summary.mods.checked++;
     const mod = m as {
       slug: string;
@@ -208,7 +216,7 @@ async function run(req: Request) {
     tally(summary.mods, result.status, Object.keys(patch).length > 0);
 
     await CatalogMod.updateOne({ slug: mod.slug }, { $set: set });
-  }
+  });
 
   /*
    * Adapters whose game no longer exists. Renaming a game or folding it into
@@ -236,6 +244,7 @@ async function run(req: Request) {
   return NextResponse.json({
     ok: true,
     summary,
+    sweepSlot,
     orphanedAdapters,
     at: new Date().toISOString(),
   });

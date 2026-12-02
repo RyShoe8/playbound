@@ -28,6 +28,7 @@ import { verifyCrystallizedNexusInstallation } from "./crystallizedNexusUpdates.
 
 // These are shared installations, not per-customer save directories.
 export const INSTALLATION_TARGETS = Object.freeze({
+  "red-eclipse": { name: "Red Eclipse (reviewed 2.0.0 engine and assets)", strategy: "reviewed-component", component: "redeclipse_server_linux" },
   "tiberian-dawn-hd": { name: "OpenRA · Tiberian Dawn HD", strategy: "github-appimage" },
   "crystallized-nexus": { name: "OpenRA · Crystallized Nexus", strategy: "github-appimage" },
   "romanovs-vengeance": { name: "OpenRA · Romanov's Vengeance (RA2)", strategy: "github-appimage" },
