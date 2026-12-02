@@ -72,7 +72,7 @@ html[data-warm-preview] .new-card-title{display:block;font-size:14px;line-height
 html[data-warm-preview] .new-rail-links{display:flex;flex-direction:column;margin-top:12px}
 html[data-warm-preview] .new-rail-links a{padding:12px 0;border-top:1px solid var(--border);font-size:13px}
 html[data-warm-preview] .new-game-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0;background:var(--card);border:1px solid var(--border)}
-html[data-warm-preview] .new-game-hero>:first-child{position:relative;inset:auto;min-height:300px}
+html[data-warm-preview] .new-game-hero>:first-child{position:relative;inset:auto;aspect-ratio:16/9;align-self:center;min-height:0;background:#000}
 html[data-warm-preview] .new-game-hero>.pointer-events-none.absolute{display:none}
 html[data-warm-preview] .new-game-intro{padding:26px;margin:0;align-self:center;pointer-events:auto}
 html[data-warm-preview] .new-game-intro>div{flex-direction:column;align-items:flex-start;gap:16px}
@@ -85,7 +85,7 @@ html[data-warm-preview] .new-multiplayer-filter{grid-column:1/-1}
 html[data-warm-preview] .new-multiplayer-servers{grid-column:1;grid-row:1 / span 3}
 html[data-warm-preview] :is(.new-multiplayer-friends,.new-multiplayer-parties){grid-column:2}
 @media(max-width:1200px){html[data-warm-preview] .new-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-warm-preview] .new-home-layout{grid-template-columns:minmax(0,1fr) 240px;gap:18px}}
-@media(max-width:800px){html[data-warm-preview] :is(.new-home-layout,.new-game-hero,.new-multiplayer-layout){grid-template-columns:minmax(0,1fr)}html[data-warm-preview] .new-multiplayer-layout>*{grid-column:1;grid-row:auto}html[data-warm-preview] .new-page-heading{align-items:flex-start;flex-direction:column}html[data-warm-preview] .new-feature-copy{padding:20px}html[data-warm-preview] .new-game-hero>:first-child{min-height:220px}}
+@media(max-width:800px){html[data-warm-preview] :is(.new-home-layout,.new-game-hero,.new-multiplayer-layout){grid-template-columns:minmax(0,1fr)}html[data-warm-preview] .new-multiplayer-layout>*{grid-column:1;grid-row:auto}html[data-warm-preview] .new-page-heading{align-items:flex-start;flex-direction:column}html[data-warm-preview] .new-feature-copy{padding:20px}}
 html[data-warm-preview] .new-card-art p.truncate{display:none}
 html[data-warm-preview] .new-home-event .new-event-card{display:grid;grid-template-columns:200px minmax(0,1fr)}
 html[data-warm-preview] .new-home-event .new-event-card>:first-child{height:100%;min-height:180px}
