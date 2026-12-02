@@ -1,5 +1,6 @@
 "use client";
-import { RimworldPartyRuntime } from "./RimworldPartyRuntime";
+import { PartyServerRuntime } from "./PartyServerRuntime";
+import type { ServerCommandChoice } from "@/lib/serverControl/commandCatalog";
 
 import { useEffect, useState } from "react";
 import { RotateCw, TriangleAlert } from "lucide-react";
@@ -22,6 +23,7 @@ type SettingsResponse =
       canEdit: boolean;
       controlKind?: "local" | "vps-agent";
       capabilities: ServerControlCapabilities;
+      commands?: ServerCommandChoice[];
       gameSlug: string;
       definitions: ServerSettingDefinition[];
       values: ServerSettingValues;
@@ -249,7 +251,7 @@ export function PartyServerSettings({ partyId }: { partyId: string }) {
           <Tes3mpSetHour partyId={partyId} />
         </>
       ) : null}
-      {data.gameSlug === "rimworld" && !preLaunch ? <RimworldPartyRuntime partyId={partyId} canEdit={data.canEdit} /> : null}
+      {!preLaunch && data.controlKind === "vps-agent" && data.capabilities.console && data.status.status === "running" ? <PartyServerRuntime partyId={partyId} canEdit={data.canEdit} commands={data.commands || []} gameSlug={data.gameSlug} /> : null}
 
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
       {notice ? <p className="text-xs text-muted-foreground">{notice}</p> : null}
