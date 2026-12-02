@@ -695,13 +695,8 @@ export function DiscoverFilters({
           </div>
         </div>
 
-        <div className="preview-only">
-          <Checkbox checked={excludeLibrary} onCheckedChange={setExcludeLibrary} disabled={!session?.user} label="Exclude my library" description={!session?.user ? "Sign in to use this filter." : undefined} />
-          {excludeLibrary && !librarySlugs && !libraryError && <p role="status">Loading your library…</p>}
-          {excludeLibrary && libraryError && <p role="alert">Could not load your library. Showing all games. Uncheck and retry.</p>}
-        </div>
         {/* Row 2: Secondary Checkbox Filters */}
-        <div className="flex items-center gap-3.5 border-t border-border/40 pt-2 pl-0.5">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-border/40 pt-2 pl-0.5">
           <Checkbox
             checked={multiplayerOnly}
             onCheckedChange={setMultiplayerOnly}
@@ -712,7 +707,22 @@ export function DiscoverFilters({
             onCheckedChange={setHasPlayersOnly}
             label="Has Players"
           />
+          <div className="preview-only">
+            <Checkbox
+              checked={excludeLibrary}
+              onCheckedChange={setExcludeLibrary}
+              disabled={!session?.user}
+              label="Exclude my library"
+              description={!session?.user ? "Sign in to use this filter." : undefined}
+            />
+          </div>
         </div>
+        {excludeLibrary && (!librarySlugs || libraryError) && (
+          <div className="preview-only pl-0.5 text-xs text-muted-foreground">
+            {!librarySlugs && !libraryError && <p role="status">Loading your library…</p>}
+            {libraryError && <p role="alert">Could not load your library. Showing all games. Uncheck and retry.</p>}
+          </div>
+        )}
       </div>
 
       {/* ── 3. Genre Game Rows ─────────────────────────────────── */}

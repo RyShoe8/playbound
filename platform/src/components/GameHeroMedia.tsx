@@ -172,7 +172,7 @@ function Slide({
   if (item.type === "image") {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={item.src} alt={count > 1 ? `${title} screenshot ${position} of ${count}` : `${title} screenshot`} className="h-full w-full object-cover" />
+      <img src={item.src} alt={count > 1 ? `${title} screenshot ${position} of ${count}` : `${title} screenshot`} className="h-full w-full object-contain" />
     );
   }
 
@@ -192,7 +192,7 @@ function Slide({
           autoPlay
           muted
           loop
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
         />
       );
     }
@@ -206,7 +206,7 @@ function Slide({
         playsInline
         preload="metadata"
         aria-label={`${title} trailer`}
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain"
       />
     );
   }
@@ -233,7 +233,7 @@ function Slide({
     <>
       {item.poster ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.poster} alt={`${title} video preview`} className="h-full w-full object-cover" />
+        <img src={item.poster} alt={`${title} video preview`} className="h-full w-full object-contain" />
       ) : (
         <span className="block h-full w-full bg-black" />
       )}
