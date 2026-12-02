@@ -32,12 +32,33 @@ test("resolveQuitHint provides 'leave the game' phrasing", () => {
   assert.doesNotMatch(genericQuit, /leave the match/i);
 });
 
-test("falls back cleanly to standard controls for unknown titles", () => {
+test("does not invent bindings or controller support for unknown titles", () => {
   const fallback = resolveControlsForGame("some-unlisted-game");
   assert.ok(fallback);
   assert.ok(Array.isArray(fallback.schemes));
-  assert.equal(fallback.schemes.length >= 2, true);
-  const kb = fallback.schemes.find((s) => s.scheme === "keyboard");
-  assert.ok(kb && kb.bindings.length > 0);
-  assert.ok(kb.bindings.some((b) => b.action.includes("Move")));
+  assert.deepEqual(fallback.schemes, []);
+  assert.match(fallback.notes, /not documented/);
+  assert.deepEqual(resolveControlsForGame("unknown", { hasControllerSupport: true }).schemes, []);
+});
+
+test("live controls take precedence over bundled Ready-game documentation", () => {
+  const live = { schemes: [{ scheme: "controller", supported: true, bindings: [], notes: "Player-specific layout" }] };
+  assert.equal(resolveControlsForGame("librecorsa", { controls: live }), live);
+  assert.ok(getGameControls("librecorsa").schemes.some(s => s.scheme === "wheel"));
+});
+
+test("preserves notes-only guidance instead of replacing it with a generic map", () => {
+  assert.match(resolveControlsForGame("resident-evil-containment").notes, /standalone/);
+  const live = { schemes: [], notes: "This edition uses its own settings." };
+  assert.equal(resolveControlsForGame("resident-evil", { controls: live }), live);
+});
+
+test("does not apply original Resident Evil controls to its rewritten editions", () => {
+  const base = { controls: { schemes: [{ scheme: "controller", supported: true, bindings: [{ action: "Attack", input: "A" }] }] } };
+  assert.equal(resolveControlsForGame("resident-evil", base, "official"), base.controls);
+  for (const edition of ["shattered", "bio-crisis"]) {
+    const controls = resolveControlsForGame("resident-evil", base, edition);
+    assert.deepEqual(controls.schemes, []);
+    assert.ok(controls.notes);
+  }
 });

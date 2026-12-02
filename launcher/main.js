@@ -8831,7 +8831,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   }
 
   // Resolve controls and quit guidance for all games
-  const controls = resolveControlsForGame(slug, entry);
+  const controls = resolveControlsForGame(slug, entry, info.editionSlug || edSlug);
   const howToQuit = resolveQuitHint(slug);
 
   // Resolve First Play Steps and Multiplayer Gaming Steps
@@ -14764,7 +14764,7 @@ async function overlayContext() {
     if (runningSlug) {
       const entry = catalogEntry(runningSlug);
       const title = entry?.title || runningSlug;
-      const gameControls = resolveControlsForGame(runningSlug, entry);
+      const gameControls = resolveControlsForGame(runningSlug, entry, activeLaunches.get(runningSlug)?.editionSlug);
       guide = {
         slug: runningSlug,
         title,
@@ -14773,8 +14773,9 @@ async function overlayContext() {
         schemeLabels: {
           controller: "Controller",
           keyboard: "Keyboard & Mouse",
-          wheel: "Racing Wheel",
-          flight_stick: "Flight Stick",
+          wheel: "Wheel & pedals",
+          flightstick: "Flightstick",
+          touch: "Touch",
         },
         groupOrder: ["Movement", "Combat", "Interaction", "Camera", "Vehicle", "Interface", "Other"],
         ...(guide || {}),

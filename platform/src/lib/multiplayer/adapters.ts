@@ -113,6 +113,131 @@ export interface GameMultiplayerAdapter {
 }
 
 export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
+  "blastlane-racers": {
+    gameSlug: "blastlane-racers",
+    title: "Blastlane Racers",
+    tier: "tier3_official",
+    adapterType: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Launch Blastlane Racers on each player's PC and join the same online match using the game's multiplayer menu.",
+        "For shared-screen racing instead, select Couch play in PlayBound. The host runs the game and remote players join the stream as controllers.",
+      ],
+    },
+    notes: "The November 2026 release supports online PvP and four-player split-screen; it is no longer a couch-only title. No dedicated server package is documented.",
+  },
+  "resident-evil": {
+    gameSlug: "resident-evil",
+    title: "Resident Evil: SHATTERED",
+    tier: "tier3_official",
+    adapterType: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Everyone installs the same SHATTERED release and points its launcher to their own Resident Evil PC installation.",
+        "Use SHATTERED's multiplayer controls to host and join the same session. PlayBound launches the edition; SHATTERED handles the connection.",
+        "Use two players for the complete campaign. Three- and four-player support is experimental and does not cover the whole campaign.",
+      ],
+    },
+    notes: "SHATTERED only; vanilla Resident Evil and Bio-Crisis are single-player. No verified standalone dedicated server package.",
+  },
+  "unfortunate-spacemen": {
+    gameSlug: "unfortunate-spacemen",
+    title: "Unfortunate Spacemen",
+    tier: "tier3_official",
+    adapterType: "official",
+    protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Install and update Unfortunate Spacemen in Steam on every PC.",
+        "One player hosts through the game's multiplayer menu; everyone else joins that lobby or the same server using the in-game browser.",
+      ],
+    },
+    notes: "Party launch uses the game's own networking. Dedicated tool 824240 is Windows-only and requires a distinct GSLT for every server; PlayBound provisioning remains unavailable until that runtime is installed and verified.",
+  },
+  ironwolf: {
+    gameSlug: "ironwolf",
+    title: "IronWolf: Free Non-VR Edition",
+    tier: "tier3_official",
+    adapterType: "official",
+    protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Launch the Free Non-VR Edition through Steam and use its cooperative multiplayer menu to join the same crew.",
+        "Choose a mission available in the free edition. The paid VR edition's open-world mode is not included.",
+      ],
+    },
+  },
+  cityrt: {
+    gameSlug: "cityrt",
+    title: "CityRT",
+    tier: "tier3_official",
+    adapterType: "official",
+    protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: ["Open CityRT and use its online play options to meet in the same city. PlayBound coordinates the party; CityRT runs the online service."],
+    },
+  },
+  librecorsa: {
+    gameSlug: "librecorsa",
+    title: "LibreCorsa",
+    tier: "tier3_official",
+    adapterType: "official",
+    protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      requiresRoomCode: true,
+      inGameSteps: [
+        "Open Multiplayer from the main menu or pause menu and choose Host a room.",
+        "Share the room code or invite link in your party chat. Friends join that room from their desktop app or browser.",
+      ],
+    },
+    notes: "The official service coordinates peer-to-peer racing. A self-hosted website/signalling backend is not a dedicated game-server binary.",
+  },
+  bombanana: {
+    gameSlug: "bombanana",
+    title: "BOMBANANA!",
+    tier: "tier3_official",
+    adapterType: "official",
+    protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "All three players need their own installed copy. Create a lobby in BOMBANANA! and invite the other two players through its multiplayer menu.",
+        "Use the game's own voice chat during play so the blind, deaf and mute roles keep their intended restrictions.",
+      ],
+    },
+  },
+  "property-rush": {
+    gameSlug: "property-rush",
+    title: "Property Rush",
+    tier: "tier3_official",
+    adapterType: "official",
+    protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: ["Open Property Rush on Boardit and share the game's room invitation with your party. Each player joins in their own browser."],
+    },
+  },
+  ballisticng: {
+    gameSlug: "ballisticng",
+    title: "BallisticNG",
+    tier: "tier3_official",
+    adapterType: "official",
+    protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Update to the same BallisticNG version and install any custom tracks or ships needed by your group.",
+        "Create or join the same lobby in the multiplayer menu. For a shared copy, choose PlayBound's online couch mode and assign both players' controllers in-game.",
+      ],
+    },
+    notes: "Native online play remains the default; two-player split-screen is optional. Dedicated mode requires the purchased game files and its shipped DedicatedServerExample.cfg; no unverified PlayBound hosting is advertised.",
+  },
   "battle-drones": {
     gameSlug: "battle-drones",
     title: "Battle Drones",
@@ -3001,6 +3126,14 @@ export function getHostedInGameSteps(gameSlug: string): string[] {
   }
   const adapter = getMultiplayerAdapter(gameSlug);
   return adapter.client?.inGameSteps || [];
+}
+
+/** Native services still need join guidance, without pretending a server was provisioned. */
+export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
+  if (hostMode !== null) return [];
+  if (gameSlug === "resident-evil" && editionSlug !== "shattered") return [];
+  const adapter = getMultiplayerAdapter(gameSlug);
+  return adapter.adapterType === "official" ? adapter.client?.inGameSteps ?? [] : [];
 }
 
 export function isVirtualLanGame(gameSlug: string): boolean {

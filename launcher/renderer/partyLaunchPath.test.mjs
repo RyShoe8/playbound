@@ -11,7 +11,10 @@ test("an installed party game reaches PlayBound play instead of its store link",
   assert.ok(partyLaunch);
   assert.match(partyLaunch, /isGameReadyToPlay\(slug\)/);
   assert.match(partyLaunch, /window\.playbound\.play\(/);
-  assert.doesNotMatch(partyLaunch, /window\.playbound\.openExternal\(/);
+  const installedBranch = partyLaunch.split("if (!(await isGameReadyToPlay(slug)))")[1];
+  assert.ok(installedBranch);
+  assert.doesNotMatch(installedBranch, /window\.playbound\.openExternal\(/);
+  assert.match(partyLaunch, /if \(browserUrl\) \{\s*await window\.playbound\.openExternal\(browserUrl\);/);
 });
 
 test("GOG netplay launch prefers the owned ROM and avoids duplicate connect flags", () => {

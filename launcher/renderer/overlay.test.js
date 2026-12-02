@@ -234,6 +234,19 @@ test("Game tab explains itself when no game was launched", async () => {
   assert.match(overlay.root.innerHTML, /Launch a game from PlayBound/);
 });
 
+test("Game tab preserves and escapes notes when the game's actual bindings are unknown", async () => {
+  const overlay = await renderOverlay({
+    party: null,
+    controls: null,
+    guide: { slug: "resident-evil", title: "Resident Evil: SHATTERED", controls: {
+      schemes: [], notes: "Use SHATTERED's <input> settings for each player.",
+    } },
+  });
+  assert.match(overlay.root.innerHTML, /SHATTERED's &lt;input&gt; settings/);
+  assert.doesNotMatch(overlay.root.innerHTML, /<input> settings/);
+  assert.doesNotMatch(overlay.root.innerHTML, /Default controls|WASD/);
+});
+
 test("Morrowind admin sees players with Make Ally, ally and invite states, and Run Startup", async () => {
   const overlay = await renderOverlay(
     { party: { id: "p1", gameSlug: "morrowind", gameTitle: "Morrowind" }, controls: null, guide: null },

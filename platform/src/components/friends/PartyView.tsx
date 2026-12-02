@@ -934,6 +934,15 @@ export function PartyView({
             </div>
           )}
 
+          {party.inGameSteps && party.inGameSteps.length > 0 && (
+            <div className="w-full space-y-1 self-start">
+              <p className="text-xs font-semibold">Join each other in-game</p>
+              <ol className="text-xs text-muted-foreground list-decimal list-inside space-y-1">
+                {party.inGameSteps.map((step) => <li key={step}>{step}</li>)}
+              </ol>
+            </div>
+          )}
+
           {party.hosted?.enabled &&
             Array.isArray(party.hosted.steps) &&
             party.hosted.steps.length > 0 && (

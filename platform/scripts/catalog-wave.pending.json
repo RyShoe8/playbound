@@ -1,4 +1,917 @@
 {
-  "id": null,
-  "operations": []
+  "id": "ready-game-controls-2026-12-02",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "librecorsa",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Throttle",
+                  "input": "W / Up",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Brake",
+                  "input": "S / Down",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Steer",
+                  "input": "A/D / Left/Right",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Shift up / down",
+                  "input": "E / Q",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Boost",
+                  "input": "Space / Shift",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Overtake",
+                  "input": "Z",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Active aero",
+                  "input": "X",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Camera",
+                  "input": "C",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Restart",
+                  "input": "Backspace",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Pause",
+                  "input": "Esc",
+                  "group": "Interface"
+                }
+              ],
+              "notes": "Default racing controls; keyboard clutch is unbound.",
+              "sourceUrl": "https://docs.librecorsa.org/playing/controls/",
+              "sourceLabel": "Developer documentation"
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Steer",
+                  "input": "Left stick",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Throttle",
+                  "input": "RT / R2",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Brake",
+                  "input": "LT / L2",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Shift up",
+                  "input": "A / Cross",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Shift down",
+                  "input": "X / Square",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Boost",
+                  "input": "Right stick click / R3",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Active aero",
+                  "input": "Y / Triangle",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Camera",
+                  "input": "RB / R1",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Restart",
+                  "input": "View / Create",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Pause",
+                  "input": "Menu / Options",
+                  "group": "Interface"
+                }
+              ],
+              "notes": "GT layout. Select your device in Controls.",
+              "sourceUrl": "https://docs.librecorsa.org/playing/controls/",
+              "sourceLabel": "Developer documentation"
+            },
+            {
+              "scheme": "wheel",
+              "supported": true,
+              "bindings": [],
+              "notes": "Choose Wheel and calibrate steering and both pedals. Calibrate clutch separately. Bind paddles and buttons yourself; they start unassigned. Match driver rotation.",
+              "sourceUrl": "https://docs.librecorsa.org/playing/controls/",
+              "sourceLabel": "Developer documentation"
+            },
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [],
+              "notes": "Use on-screen steering and pedals, or enable tilt steering. Manual gears have touch buttons.",
+              "sourceUrl": "https://docs.librecorsa.org/playing/controls/",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bang-average-football",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move / aim",
+                  "input": "Left stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Pass / change player",
+                  "input": "A / Cross",
+                  "group": "Other"
+                },
+                {
+                  "action": "Shoot / slide tackle",
+                  "input": "B / Circle",
+                  "group": "Other"
+                },
+                {
+                  "action": "Cross",
+                  "input": "X / Square",
+                  "group": "Other"
+                },
+                {
+                  "action": "Free pass",
+                  "input": "Y / Triangle",
+                  "group": "Other"
+                },
+                {
+                  "action": "Lob modifier",
+                  "input": "Hold LT / L2",
+                  "group": "Other"
+                },
+                {
+                  "action": "Pause",
+                  "input": "Start / Options",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Story: interact",
+                  "input": "A / Cross",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Story: run",
+                  "input": "Hold B / Circle",
+                  "group": "Movement"
+                }
+              ],
+              "notes": "Match and story actions differ. Xbox names are from the manual; PlayStation names indicate matching button positions. Keyboard defaults still need confirmation.",
+              "sourceUrl": "https://www.ruairidx.com/bangaveragefootball/manual.pdf",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battle-drones",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Pan camera",
+                  "input": "WASD / Arrow keys",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Zoom",
+                  "input": "Mouse wheel / + / -",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Select / contextual order",
+                  "input": "Left click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Select several units",
+                  "input": "Drag selection box",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Add to selection",
+                  "input": "Shift + drag",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Issue order / cancel placement",
+                  "input": "Right click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Pause",
+                  "input": "P / Space",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Cancel / deselect",
+                  "input": "Esc",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Select army",
+                  "input": "Q",
+                  "group": "Other"
+                },
+                {
+                  "action": "Unload Condor",
+                  "input": "U",
+                  "group": "Other"
+                },
+                {
+                  "action": "Anchor / release Goliath",
+                  "input": "G",
+                  "group": "Other"
+                },
+                {
+                  "action": "Sell selected",
+                  "input": "Delete",
+                  "group": "Other"
+                },
+                {
+                  "action": "Select squad",
+                  "input": "1 / 2 / 3",
+                  "group": "Other"
+                },
+                {
+                  "action": "Store squad",
+                  "input": "Ctrl / Cmd / Shift + 1, 2 or 3",
+                  "group": "Other"
+                },
+                {
+                  "action": "Cycle speed (offline)",
+                  "input": "Period",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Jump to alert",
+                  "input": "J",
+                  "group": "Camera"
+                }
+              ],
+              "notes": "Movement keys move the camera, not individual drones.",
+              "sourceUrl": "https://github.com/simonw/battledrones/blob/main/src/game/GameScene.ts",
+              "sourceLabel": "Developer documentation"
+            },
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Select / order",
+                  "input": "Tap",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Pan",
+                  "input": "Drag / two-finger drag",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Select group",
+                  "input": "Hold, then drag box",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Zoom",
+                  "input": "Pinch",
+                  "group": "Camera"
+                }
+              ],
+              "notes": "",
+              "sourceUrl": "https://github.com/simonw/battledrones/blob/main/src/game/gestures.ts",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cityrt",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Road tool",
+                  "input": "T",
+                  "group": "Building"
+                },
+                {
+                  "action": "Zone tool",
+                  "input": "Z",
+                  "group": "Building"
+                },
+                {
+                  "action": "Housing tool",
+                  "input": "Y",
+                  "group": "Building"
+                },
+                {
+                  "action": "Change building style",
+                  "input": "Ctrl + 1–9",
+                  "group": "Building"
+                },
+                {
+                  "action": "Increase simulation speed",
+                  "input": "2 / 3",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Pause",
+                  "input": "Esc",
+                  "group": "Interface"
+                }
+              ],
+              "notes": "Roads extend by dragging from an existing road; place housing by dragging a card over ground. These shortcuts come from the game's tutorial.",
+              "sourceUrl": "https://cityrt.com/en/how",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unfortunate-spacemen",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "WASD",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Crouch",
+                  "input": "Ctrl",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Interact",
+                  "input": "E",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Attack",
+                  "input": "Left mouse",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Aim",
+                  "input": "Right mouse",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Push",
+                  "input": "V",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Push to talk",
+                  "input": "X",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Text chat",
+                  "input": "Enter",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Objectives / players",
+                  "input": "Tab",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Third-person view",
+                  "input": "U",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Spray",
+                  "input": "T",
+                  "group": "Other"
+                }
+              ],
+              "notes": "Check changed bindings in the game. No native gamepad layout or PlayBound remapping profile has been verified for this build.",
+              "sourceUrl": "https://unfortunatespacemen.fandom.com/wiki/How_to_play_guide_for_Unfortunate_Spacemen",
+              "sourceLabel": "Unfortunate Spacemen community wiki"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "initial-unity",
+      "expected": {
+        "controls": null,
+        "features": [
+          "Multiplayer",
+          "Singleplayer"
+        ]
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Clutch",
+                  "input": "X",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Menu up / down",
+                  "input": "Up / Down arrow",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Menu back",
+                  "input": "Esc / Backspace",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Next / previous menu tab",
+                  "input": "E / Q",
+                  "group": "Interface"
+                }
+              ],
+              "notes": "Partial defaults extracted from the shipped build 0313 input assets. Aura differs between scenes (J versus Right Ctrl), so follow the active in-game binding. User bindings take precedence.",
+              "sourceUrl": "https://initialunityreborn.com/download",
+              "sourceLabel": "Initial Unity Reborn build 0313: shipped Unity input assets"
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Throttle",
+                  "input": "RT",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Clutch",
+                  "input": "D-pad down",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Reset",
+                  "input": "View / Back",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Menu up / down",
+                  "input": "Left stick up / down",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Menu back",
+                  "input": "B",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Next / previous menu tab",
+                  "input": "RB / LB",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Use aura",
+                  "input": "Left stick click (L3)",
+                  "group": "Vehicle"
+                }
+              ],
+              "notes": "Partial bindings read from build 0313's shipped Unity action map. It targets XInput on Windows. Use PlayBound's virtual Xbox controller option for a PlayStation/DirectInput pad. Remaining defaults need verification.",
+              "sourceUrl": "https://initialunityreborn.com/download",
+              "sourceLabel": "Initial Unity Reborn build 0313: shipped Unity input assets"
+            },
+            {
+              "scheme": "wheel",
+              "supported": true,
+              "bindings": [],
+              "notes": "Enable WHEEL ENABLED in the game and calibrate your hardware. Wheel axes and pedals depend on the device; no universal button numbers are assumed.",
+              "sourceUrl": "https://initialunityreborn.com/download",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        },
+        "features": [
+          "Multiplayer",
+          "Singleplayer",
+          "Controller Support"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "blastlane-racers",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Reset car",
+                  "input": "R",
+                  "group": "Vehicle"
+                }
+              ],
+              "notes": "Developer-confirmed reset key. Learn driving in Blastlane Academy and check the game's Controls menu for the remaining bindings. There is no handbrake/drift button.",
+              "sourceUrl": "https://steamcommunity.com/app/4398020/discussions/0/806848332664157088/",
+              "sourceLabel": "Developer documentation"
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Reset car",
+                  "input": "View / Back / Share / Create",
+                  "group": "Vehicle"
+                }
+              ],
+              "notes": "Developer-confirmed reset button. Release the accelerator for tighter turns; the developer states there is no separate drift or handbrake input.",
+              "sourceUrl": "https://steamcommunity.com/app/4398020/discussions/0/806848332664157088/",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ballisticng",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Previous / next menu variant",
+                  "input": "Q / E",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Advanced menu selector",
+                  "input": "Tab",
+                  "group": "Interface"
+                }
+              ],
+              "notes": "Menu shortcuts from version 1.4. Race-action defaults still need confirmation in Input Options.",
+              "sourceUrl": "https://neognosis.games/2025/05/01/ballisticng-1-4-is-now-released/",
+              "sourceLabel": "Developer documentation"
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Previous / next menu variant",
+                  "input": "Shoulder buttons",
+                  "group": "Interface"
+                }
+              ],
+              "notes": "Use Input Options > Devices to assign each player's controller. Auto-assignment can give two devices to player one; assign player two explicitly before split-screen. Preserve the game's native racing bindings.",
+              "sourceUrl": "https://neognosis.games/2025/05/01/ballisticng-1-4-is-now-released/",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The current GOG release supports modern controllers. Use its native layout and in-game options. SHATTERED and Bio-Crisis are separate editions with their own settings; these base-game controls must not be assumed to apply to either.",
+              "sourceUrl": "https://www.gog.com/en/game/resident_evil",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil-containment",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [],
+          "notes": "This standalone build has its own input configuration. Its shipped key values do not identify action names reliably; defaults must be checked in the game before publishing a binding map. Do not apply the original Resident Evil or another edition's bindings."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bombanana",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The developer lists full Xbox and PlayStation support through Steam Input. Keep the official Steam Input layout; roles use different actions, so a generic shooter profile would be misleading. Role-specific bindings still need confirmation.",
+              "sourceUrl": "https://store.steampowered.com/app/4656000/BOMBANANA/",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ironwolf",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The developer confirms full Xbox and PlayStation support in the free non-VR edition. Use native input: the game displays matching controller glyphs. Do not apply VR motion-controller bindings or a keyboard emulation profile. Individual action bindings should follow the current in-game prompts.",
+              "sourceUrl": "https://store.steampowered.com/oldnews/?appgroupname=IronWolf+VR&appids=552080&feed=steam_community_announcements&headlines=0&l=french",
+              "sourceLabel": "Ionized Studios: September 14, 2023 controller-support announcement"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tung",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [],
+          "notes": "Keyboard/mouse action defaults and controller support have not been verified for this build. Use the game's input menu; PlayBound does not substitute a generic FPS map."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "baseball-9",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [],
+              "notes": "Use the Android/iOS game's on-screen batting and pitching controls. Google Play Games on PC manages its own input mapping. Native Xbox, PlayStation and generic USB controller support has not been established.",
+              "sourceUrl": "https://play.google.com/store/apps/details?id=us.kr.baseballnine",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "property-rush",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [],
+              "notes": "Use the room's on-screen board and action buttons; desktop players use the pointer. There is no verified universal gamepad or keyboard-shortcut layout.",
+              "sourceUrl": "https://playboardit.com/play/highroad",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bigboard",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [],
+              "notes": "Join the room on your own phone/tablet and use the selected game's on-screen controls. Bigboard contains different board games, so there is no single binding map for the collection.",
+              "sourceUrl": "https://bigboard.games/",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Arrow keys",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Action / interact",
+                  "input": "Space",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Attack",
+                  "input": "C",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Item 1",
+                  "input": "X",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Item 2",
+                  "input": "V",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Pause",
+                  "input": "D",
+                  "group": "Interface"
+                }
+              ],
+              "notes": "Solarus engine defaults. Existing saves can override them; the quest's pause/options screen shows the active bindings.",
+              "sourceUrl": "https://gitlab.com/solarus-games/solarus/-/blob/v2.1.4/src/core/Controls.cpp",
+              "sourceLabel": "Developer documentation"
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Left stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Action / interact",
+                  "input": "B / Circle",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Attack",
+                  "input": "A / Cross",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Item 1",
+                  "input": "X / Square",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Item 2",
+                  "input": "Y / Triangle",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Pause",
+                  "input": "Start / Options",
+                  "group": "Interface"
+                }
+              ],
+              "notes": "New-save defaults in Solarus 2.1.4, using SDL button positions. Old saves can override these. The quest's pause/options menu shows and changes your actual bindings.",
+              "sourceUrl": "https://gitlab.com/solarus-games/solarus/-/blob/v2.1.4/src/core/Savegame.cpp",
+              "sourceLabel": "Solarus 2.1.4 save initialization"
+            }
+          ]
+        }
+      }
+    }
+  ]
 }

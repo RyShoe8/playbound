@@ -14,6 +14,7 @@ import { getPartySlotContext } from "@/lib/entitlements/pool";
 import { describeCapacity } from "@/lib/entitlements/slots";
 import { ConfigSyncOutcome, checkConfigSync } from "./configSync";
 import { serializePublicServer } from "./connect";
+import { getOfficialPartySteps } from "@/lib/multiplayer/adapters";
 import { PartyPeople, resolvePartyPeople } from "./people";
 import { PublicServerFields } from "./types";
 
@@ -156,6 +157,7 @@ function serializeParty(
      */
     hostMode,
     hostModes: doc.gameSlug ? hostModeOptions(String(doc.gameSlug), (doc.editionSlug as string) || null) : [],
+    inGameSteps: getOfficialPartySteps(String(doc.gameSlug || ""), hostMode, (doc.editionSlug as string) || null),
     savedWorldId: doc.savedWorldId ? String(doc.savedWorldId) : null,
     offersSavedWorlds: supportsSavedWorlds(String(doc.gameSlug || "")) && hostMode === "dedicated",
     /*

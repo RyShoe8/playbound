@@ -272,6 +272,8 @@ export type PartyPayload = {
   hostMode: PartyHostMode | null;
   /** Modes this game supports, in display order. Fewer than two means no picker. */
   hostModes: HostModeOption[];
+  /** Native-service join steps; absent on older servers and empty for managed/LAN/couch modes. */
+  inGameSteps?: string[];
   /**
    * SavedWorld the dedicated server runs, for games that keep saves. Null
    * until the first start creates one, or when "New world" is chosen.

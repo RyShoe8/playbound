@@ -14,6 +14,14 @@ const morrowind = [
 ];
 
 describe("preferredPartyEditionSlug", () => {
+  it("uses SHATTERED rather than vanilla Resident Evil or Bio-Crisis", () => {
+    const editions = [
+      { slug: "official", isDefault: true, features: ["Singleplayer"] },
+      { slug: "bio-crisis", features: ["Singleplayer"] },
+      { slug: "shattered", features: ["Multiplayer", "Co-op"] },
+    ];
+    expect(preferredPartyEditionSlug(editions, "bio-crisis", "resident-evil")).toBe("shattered");
+  });
   it("repairs a stale singleplayer party edition", () => {
     expect(preferredPartyEditionSlug(freedoom, "gzdoom", "freedoom")).toBe("zandronum");
   });

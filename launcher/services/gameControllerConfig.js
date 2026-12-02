@@ -1100,6 +1100,38 @@ GAMES.ddnet = GAMES.teeworlds;
  * from a profile but keeps its settings somewhere we cannot safely edit.
  */
 const NO_CONFIG_NEEDED = {
+  "resident-evil": {
+    kind: "native",
+    note: "The current GOG PC release includes modern-controller support and hotplugging. Use its native bindings; SHATTERED and Bio-Crisis have their own control settings, which PlayBound does not overwrite. Source: https://www.gog.com/en/game/resident_evil",
+  },
+  librecorsa: {
+    kind: "native",
+    note: "The official app and browser use Gamepad API bindings for Xbox and PlayStation controllers; wheels and DualSense enhancements use WebHID. Configure devices under Controls > Controller. Do not layer a keyboard-mouse profile over native input. Source: https://docs.librecorsa.org/playing/controls/",
+  },
+  "the-legend-of-zelda-mystery-of-solarus-dx": {
+    kind: "native",
+    note: "Solarus provides native gamepad input; use the quest's controls menu to adjust bindings. The bundled 2.1 runtime retains compatibility with this 1.6 quest. Source: https://docs.solarus-games.org/tutorials/migration/from-v1-6-to-v2-0/",
+  },
+  bombanana: {
+    kind: "native",
+    note: "The developer declares full Xbox/PlayStation support using Steam Input. Preserve the game's Steam Input layout; no keyboard emulation is needed. Source: https://store.steampowered.com/app/4656000/",
+  },
+  ballisticng: {
+    kind: "native",
+    note: "Native controller input with device assignment in Input Options > Devices. Assign a separate device for player two before split-screen. Preserve the player's native bindings. Source: https://neognosis.games/2025/05/01/ballisticng-1-4-is-now-released/",
+  },
+  "bang-average-football": {
+    kind: "native",
+    note: "Native gamepad support for shared-screen matches of up to four players. Couch-stream guests arrive as separate virtual gamepads. Source: https://store.steampowered.com/app/2393770/",
+  },
+  "blastlane-racers": {
+    kind: "native",
+    note: "Use the game's native controller settings and Blastlane Academy tutorial. Reset is View/Back on Xbox or Share/Create on PlayStation; there is no handbrake/drift button. Source: https://steamcommunity.com/app/4398020/discussions/0/806848332664157088/",
+  },
+  ironwolf: {
+    kind: "native",
+    note: "Ionized Studios confirms full Xbox and PlayStation controller support in the free non-VR edition, with device-specific glyphs. Preserve native input rather than applying VR or keyboard-emulation bindings. Source: https://store.steampowered.com/oldnews/?appgroupname=IronWolf+VR&appids=552080&feed=steam_community_announcements&headlines=0&l=french",
+  },
   "alien-swarm": {
     kind: "native",
     note:

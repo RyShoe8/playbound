@@ -818,7 +818,11 @@ function guideControlsHtml(g, { hideHeader = false } = {}) {
     state.guideScheme = "controller";
   }
   const current = schemes.find((s) => s.scheme === state.guideScheme) || schemes[0] || null;
-  if (!current) return "";
+  if (!current) {
+    return g?.controls?.notes
+      ? `${hideHeader ? "" : '<p class="guide-section">Controls</p>'}<p class="note">${escapeHtml(g.controls.notes)}</p>`
+      : "";
+  }
 
   const labels = g?.schemeLabels || {};
   const order = Array.isArray(g?.groupOrder) ? g.groupOrder : [];
@@ -849,7 +853,7 @@ function guideControlsHtml(g, { hideHeader = false } = {}) {
                 )
                 .join("")
           )
-          .join("") || `<p class="note">Default controls.</p>`;
+          .join("");
   const tabs =
     schemes.length > 1
       ? `<div class="scheme-tabs">${schemes
@@ -872,7 +876,7 @@ function guideControlsHtml(g, { hideHeader = false } = {}) {
  * read when the overlay opens; choosing a game reads only that game's details.
  */
 const picker = { serverGames: [], catalog: [], library: [], gameQuery: "", serverQuery: "", game: null, server: null, error: null };
-const PICK_SCHEME_LABELS = { keyboard: "Mouse & Keyboard", controller: "Controller", flightstick: "Flightstick", touch: "Touch" };
+const PICK_SCHEME_LABELS = { keyboard: "Mouse & Keyboard", controller: "Controller", wheel: "Wheel & pedals", flightstick: "Flightstick", touch: "Touch" };
 
 async function loadPicker() {
   if (!window.playbound?.getCatalog || !window.playbound?.getInstalled) return;

@@ -67,6 +67,7 @@ export function hideLaunchGuidanceModal() {
 const CONTROL_SCHEME_LABELS = {
   keyboard: "Mouse & Keyboard",
   controller: "Controller",
+  wheel: "Wheel & pedals",
   flightstick: "Flightstick",
   touch: "Touch",
 };
@@ -237,7 +238,7 @@ export function showLaunchGuidanceModal(opts = {}) {
 
         return `
           <div class="guidance-scheme-panel ${idx === 0 ? "" : "hidden"}" data-scheme-panel="${escapeHtml(s.scheme)}">
-            ${groupsHtml || "<p class=\"guidance-controls-note\">Default controls active.</p>"}
+            ${groupsHtml}
             ${noteHtml}
           </div>
         `;
@@ -261,6 +262,10 @@ export function showLaunchGuidanceModal(opts = {}) {
         ${overallNotes}
       </div>
     `;
+  }
+
+  if (!schemes.length && controls?.notes) {
+    controlsHtml = `<div class="guidance-section guidance-section-controls"><p class="guidance-controls-note">${escapeHtml(controls.notes)}</p></div>`;
   }
 
   // 3. First Play Tips (filtered to avoid duplicating leave instructions)

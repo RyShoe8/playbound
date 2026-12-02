@@ -69,7 +69,7 @@ type MultiplayerInput = {
  * editions or the Start Party button never appears for them.
  */
 export function isEditionDrivenPartyGame(slug?: string | null): boolean {
-  return slug === "rimworld" || slug === "daggerfall";
+  return slug === "rimworld" || slug === "daggerfall" || slug === "resident-evil";
 }
 
 /** Card CTA: local-only play must not be advertised as an online party. */
@@ -116,33 +116,48 @@ export function supportsMultiplayer(game: MultiplayerInput | null | undefined): 
 /**
  * Install kinds the launcher cannot party.
  *
- * `external` opens a website — there is no process for the launcher to start
- * with a host and port, so there is nothing for a party to coordinate.
+ * A browser-only handoff has no installed process. Store acquisition is
+ * different: the launcher detects Steam installs and can launch located copies.
  */
 const UNPARTYABLE_KINDS = new Set(["external"]);
 
 type LauncherPartyInput = MultiplayerInput & {
   launcherInstall?: { enabled?: boolean; kind?: string; url?: string | null; knownExePaths?: string[] } | null;
+  browserPlayable?: boolean;
+  website?: string;
 };
 
 /**
  * True when a party can actually put people into this game from the launcher.
  *
- * Narrower than `supportsMultiplayer` on purpose. A browser MMO is genuinely
- * multiplayer and genuinely cannot be partied through the launcher, because
- * the launcher never launches it — so party health for it measures nothing,
- * and a status light against it is noise dressed as a signal.
+ * Browser builds can open in the user's browser and use their own room links.
+ * A store/homepage handoff alone is not proof of a playable browser build.
  */
 export function supportsLauncherParty(game: LauncherPartyInput | null | undefined): boolean {
   if (!game || !supportsMultiplayer(game)) return false;
   const install = game.launcherInstall;
+  if (game.browserPlayable && (!install?.enabled || install.kind === "external")) {
+    try {
+      const url = new URL(install?.enabled ? install.url || "" : game.website || "");
+      return url.protocol === "https:" && !url.username && !url.password;
+    } catch { return false; }
+  }
   if (!install?.enabled) return false;
   if (install.kind === "external") {
-    // The host locates the purchased PC copy before starting a couch stream.
-    if (game.slug === "double-dragon-trilogy" && COUCH_PARTY_SLUGS.has(game.slug)) return true;
+    // Steam store URLs use the same install/detection path as steam:// links.
+    // Parse the host, rather than accepting a Steam URL embedded in another URL.
+    try {
+      const url = new URL(install.url || "");
+      if (url.protocol === "https:" && url.hostname === "store.steampowered.com"
+        && /^\/app\/\d+(?:\/|$)/.test(url.pathname)) return true;
+    } catch { /* Not a store URL. */ }
+    // A supported couch game can stream an owned copy after Locate, regardless
+    // of whether it was bought on Steam or GOG.
+    if (game.slug && COUCH_PARTY_SLUGS.has(game.slug)) return true;
     // The parent links to the community sites. Parties launch a selected
     // edition's installed client (or the manually located Dogma Rising copy).
     if (game.slug === "dragons-dogma-online" && game.editions?.some(editionSupportsPartyPlay)) return true;
+    if (game.slug === "resident-evil" && game.editions?.some(editionSupportsPartyPlay)) return true;
     // GOG is the acquisition step; after the player installs Platinum and
     // locates FEAR.exe, PlayBound starts FEARMP.exe for a LAN party.
     if (

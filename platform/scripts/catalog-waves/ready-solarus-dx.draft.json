@@ -1,0 +1,35 @@
+{
+  "id": "ready-solarus-dx-installer-2026-12-02",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "expected": {
+        "launcherInstall.kind": "external",
+        "launcherInstall.url": "https://www.solarus-games.org/games/the-legend-of-zelda-mystery-of-solarus-dx/",
+        "launcherInstall.urlMac": null,
+        "launcherInstall.urlMacX64": null,
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.exeHint": null,
+        "launcherInstall.overlayUrl": null,
+        "launcherInstall.overlayFileName": null,
+        "launcherInstall.overlayDest": null,
+        "launcherInstall.versionLabel": null,
+        "launcherInstall.note": null
+      },
+      "set": {
+        "launcherInstall.kind": "direct-zip",
+        "launcherInstall.url": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-windows-x64.zip",
+        "launcherInstall.urlMac": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-macos-arm64.dmg",
+        "launcherInstall.urlMacX64": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-macos-x64.dmg",
+        "launcherInstall.urlLinux": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-linux-x64.tar.gz",
+        "launcherInstall.exeHint": "solarus",
+        "launcherInstall.overlayUrl": "https://gitlab.com/solarus-games/games/zsdx/-/releases/v1.12.3/downloads/zsdx-v1.12.3.solarus",
+        "launcherInstall.overlayFileName": "zsdx-v1.12.3.solarus.zip",
+        "launcherInstall.overlayDest": "data",
+        "launcherInstall.versionLabel": "1.12.3 / Solarus 2.1.4",
+        "launcherInstall.note": "Installs the official Solarus 2.1.4 runtime plus the complete Mystery of Solarus DX 1.12.3 quest. The PlayBound launcher supplies the quest path automatically. Native gamepad controls; single-player only. Runtime packages downloaded and Windows/quest archive layouts inspected; macOS/Linux gameplay remains unverified. Requires the launcher release containing the Solarus DX launch resolver."
+      }
+    }
+  ]
+}

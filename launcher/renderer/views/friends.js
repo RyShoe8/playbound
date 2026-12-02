@@ -6,7 +6,7 @@ import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
 import { ensureCouchBackground, startCouchSessionQuiet, pushHostDisplayToPeers } from "./couch.js";
 import { ensureHostDisplayStream } from "../hostDisplayStream.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
-import { catalogGameSupportsParty } from "../partyGameEligibility.js";
+import { browserPartyUrl, catalogGameSupportsParty } from "../partyGameEligibility.js";
 import { mountPlayAvailability } from "../playAvailability.js";
 import { partyConnectFailed, partyConnectReady } from "../partyConnectState.js";
 import {
@@ -1773,6 +1773,11 @@ async function ensurePartyGames() {
       maxPlayers: typeof g.maxPlayers === "number" ? g.maxPlayers : null,
       platforms: Array.isArray(g.platforms) ? g.platforms : [],
       browserPlayable: Boolean(g.browserPlayable),
+      partyLaunchable: g.partyLaunchable,
+      features: Array.isArray(g.features) ? g.features : [],
+      tags: Array.isArray(g.tags) ? g.tags : [],
+      controllerSupport: g.controllerSupport,
+      hasControllerSupport: g.hasControllerSupport,
       genres: Array.isArray(g.genres) ? g.genres.map(String).filter(Boolean) : [],
     }))
     .sort((a, b) => a.title.localeCompare(b.title));
@@ -2332,6 +2337,10 @@ function buildPartyViewHtml(party) {
           .map((s) => `<li>${escapeHtml(String(s))}</li>`)
           .join("")}</ol>`
       : "";
+  const officialStepsHtml = Array.isArray(party.inGameSteps) && party.inGameSteps.length
+    ? `<div class="party-inline-note"><p class="party-section-label">Join each other in-game</p><ol class="party-lan-steps">${party.inGameSteps
+      .map((step) => `<li>${escapeHtml(String(step))}</li>`).join("")}</ol></div>`
+    : "";
 
   /*
    * The one thing a couch party needs on screen: the join link for remotes.
@@ -2459,6 +2468,7 @@ function buildPartyViewHtml(party) {
           ${lanStatusHtml}
           ${lanStepsHtml}
           ${hostedStepsHtml}
+          ${officialStepsHtml}
           <p class="party-voice-error" id="party-voice-error" style="display: none;"></p>
         </div>
 
@@ -4292,6 +4302,14 @@ async function maybeStartPartyCouch(partyId, party) {
 async function launchPartyGame(party) {
   const slug = party.gameSlug;
   if (!slug) return;
+  const games = await ensurePartyGames();
+  const catalogGame = games.find((g) => g.slug === slug);
+  const browserUrl = browserPartyUrl(catalogGame);
+  if (browserUrl) {
+    await window.playbound.openExternal(browserUrl);
+    setStatus("Game opened in your browser — follow the party's room instructions to play together.");
+    return;
+  }
 
   /*
    * Check before joining rather than letting play() refuse.
@@ -4335,8 +4353,6 @@ async function launchPartyGame(party) {
     }
   }
 
-  const games = partyGamesCache || [];
-  const catalogGame = games.find((g) => g.slug === slug);
   const detail = {
     title: party.gameTitle || catalogGame?.title || slug,
     slug,

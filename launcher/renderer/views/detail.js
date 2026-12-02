@@ -114,10 +114,11 @@ const HW_VERDICT_LABEL = {
 const CONTROL_SCHEME_LABELS = {
   keyboard: "Mouse & keyboard",
   controller: "Controller",
+  wheel: "Wheel & pedals",
   flightstick: "Flightstick",
   touch: "Touch",
 };
-const CONTROL_SCHEME_ORDER = ["keyboard", "controller", "flightstick", "touch"];
+const CONTROL_SCHEME_ORDER = ["keyboard", "controller", "wheel", "flightstick", "touch"];
 const CONTROL_GROUP_ORDER = [
   "Movement", "Camera", "Combat", "Interaction", "Inventory",
   "Interface", "Multiplayer", "Vehicle", "Flight", "Building", "Other",

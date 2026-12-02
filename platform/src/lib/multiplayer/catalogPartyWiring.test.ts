@@ -1,10 +1,49 @@
 import { describe, expect, it } from "vitest";
-import { getMultiplayerAdapter, getVirtualLanConfig } from "./adapters";
+import { getMultiplayerAdapter, getVirtualLanConfig, getOfficialPartySteps } from "./adapters";
 import { couchOnlyGameSlugs, hostModesFor, resolvedHostMode } from "./hostModes";
 import { COUCH_PARTY_SLUGS } from "./partyAdapterSlugs";
 import { partyMaxPlayersBySlug } from "@/lib/data/partyMaxPlayers";
 
 describe("curated online services and local co-op", () => {
+  it("supplies native lobby instructions only for the active connection mode", () => {
+    expect(getOfficialPartySteps("ballisticng", null).length).toBeGreaterThan(0);
+    for (const mode of ["couch", "self", "public", "dedicated"] as const) {
+      expect(getOfficialPartySteps("ballisticng", mode)).toEqual([]);
+    }
+    expect(getOfficialPartySteps("openra", null)).toEqual([]);
+    expect(getOfficialPartySteps("unknown", null)).toEqual([]);
+  });
+
+  it("never gives SHATTERED multiplayer instructions to the single-player editions", () => {
+    expect(getOfficialPartySteps("resident-evil", null, "shattered").length).toBeGreaterThan(0);
+    for (const edition of [null, "official", "bio-crisis"]) {
+      expect(getOfficialPartySteps("resident-evil", null, edition)).toEqual([]);
+    }
+    expect(hostModesFor("resident-evil", "shattered")).toEqual([]);
+  });
+  it("routes Bang Average Football through streaming rather than a nonexistent network server", () => {
+    expect(hostModesFor("bang-average-football")).toEqual(["couch"]);
+    expect(resolvedHostMode("bang-average-football", null)).toBe("couch");
+    expect(partyMaxPlayersBySlug["bang-average-football"]).toBe(4);
+  });
+
+  it.each(["ballisticng", "blastlane-racers"])("keeps %s native online as default with optional couch streaming", (slug) => {
+    expect(hostModesFor(slug)).toEqual(["couch"]);
+    expect(resolvedHostMode(slug, null)).toBeNull();
+    expect(resolvedHostMode(slug, "couch")).toBe("couch");
+    expect(getVirtualLanConfig(slug)).toBeNull();
+    expect(couchOnlyGameSlugs()).not.toContain(slug);
+  });
+
+  it.each(["unfortunate-spacemen", "ironwolf", "cityrt", "librecorsa", "bombanana", "property-rush"])(
+    "%s provides real join instructions without falsely provisioning a server", (slug) => {
+      const adapter = getMultiplayerAdapter(slug);
+      expect(adapter.client?.inGameSteps?.length).toBeGreaterThan(0);
+      expect(adapter.adapterType).toBe("official");
+      expect(hostModesFor(slug)).toEqual([]);
+      expect(getVirtualLanConfig(slug)).toBeNull();
+    },
+  );
   it("defaults Double Dragon to native online play and honors explicit couch parties", () => {
     expect(couchOnlyGameSlugs()).not.toContain("double-dragon-trilogy");
     expect(resolvedHostMode("double-dragon-trilogy", null)).toBeNull();

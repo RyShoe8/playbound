@@ -5,16 +5,16 @@
  *
  * Resolves keyboard, mouse, and controller controls for games in the catalog.
  * Bundles 160+ curated game control schemes from PlayBound's catalog batches,
- * and provides clean standard PC and gamepad defaults for any other title.
+ * Unknown games get guidance, never invented key or button assignments.
  */
 
-const path = require("path");
 let BUNDLED_CONTROLS = {};
 try {
   BUNDLED_CONTROLS = require("./gameControlsData.json");
 } catch {
   BUNDLED_CONTROLS = {};
 }
+const READY_CONTROLS = require("./readyGameControls.json");
 
 const QUIT_HINTS_BY_SLUG = {
   "tmnt-rescue-palooza":
@@ -36,40 +36,14 @@ const QUIT_HINTS_BY_SLUG = {
 };
 
 const STANDARD_CONTROLS_FALLBACK = {
-  schemes: [
-    {
-      scheme: "keyboard",
-      supported: true,
-      bindings: [
-        { action: "Move", input: "W, A, S, D / Arrow Keys", group: "Movement" },
-        { action: "Primary Action / Attack", input: "Left Mouse / Space", group: "Combat" },
-        { action: "Secondary Action / Aim", input: "Right Mouse", group: "Combat" },
-        { action: "Interact / Use", input: "E / Enter", group: "Interaction" },
-        { action: "In-Game Menu / Pause", input: "Escape", group: "Interface" },
-        { action: "Leave the game / Exit", input: "Escape (or Alt+F4)", group: "Interface" },
-      ],
-      notes: "Default keyboard and mouse bindings. Keys can be customized in game settings.",
-    },
-    {
-      scheme: "controller",
-      supported: true,
-      bindings: [
-        { action: "Move", input: "Left Stick / D-Pad", group: "Movement" },
-        { action: "Primary Action / Attack", input: "A / Cross (or X / Square)", group: "Combat" },
-        { action: "Secondary Action / Aim", input: "Right Trigger / B / Circle", group: "Combat" },
-        { action: "Interact / Confirm", input: "A / Cross", group: "Interaction" },
-        { action: "Pause / Game Menu", input: "Start / Options", group: "Interface" },
-      ],
-      notes: "Default controller bindings using standard gamepad layout.",
-    },
-  ],
-  notes: "Controls can be customized in the game's options menu. Press Escape to leave the game.",
+  schemes: [],
+  notes: "PlayBound has not documented this game's bindings yet. Check the game's controls menu or manual for its actual layout.",
 };
 
 function getGameControls(slug) {
   if (!slug) return null;
   const key = String(slug).trim().toLowerCase();
-  return BUNDLED_CONTROLS[key] || null;
+  return BUNDLED_CONTROLS[key] || READY_CONTROLS[key] || null;
 }
 
 function resolveQuitHint(slug) {
@@ -81,30 +55,31 @@ function resolveQuitHint(slug) {
   );
 }
 
-function resolveControlsForGame(slug, catalogEntry = null) {
+function resolveControlsForGame(slug, catalogEntry = null, editionSlug = null) {
+  // These editions replace the input layer. The GOG base game's controller
+  // guidance is not a binding map for either fan project.
+  if (slug === "resident-evil" && editionSlug && !["official", "base"].includes(editionSlug)) {
+    return {
+      schemes: [],
+      notes: editionSlug === "shattered"
+        ? "Set each player's controls in SHATTERED's launcher before starting the game. The original Resident Evil bindings do not describe this edition's multiplayer input."
+        : "This Resident Evil edition has its own input settings. Check its controls menu; PlayBound has not verified an edition-specific binding map.",
+    };
+  }
   // 1. Entry controls if available
-  if (catalogEntry?.controls && Array.isArray(catalogEntry.controls.schemes) && catalogEntry.controls.schemes.length > 0) {
+  if (catalogEntry?.controls && Array.isArray(catalogEntry.controls.schemes) &&
+      (catalogEntry.controls.schemes.length > 0 || catalogEntry.controls.notes)) {
     return catalogEntry.controls;
   }
 
   // 2. Curated bundled controls
   const bundled = getGameControls(slug);
-  if (bundled && Array.isArray(bundled.schemes) && bundled.schemes.length > 0) {
+  if (bundled && Array.isArray(bundled.schemes) && (bundled.schemes.length > 0 || bundled.notes)) {
     return bundled;
   }
 
-  // 3. Fallback standard controls
-  const hasPad =
-    catalogEntry?.hasControllerSupport ||
-    catalogEntry?.features?.some?.((f) => /controller|gamepad/i.test(f));
-
-  return {
-    ...STANDARD_CONTROLS_FALLBACK,
-    schemes: STANDARD_CONTROLS_FALLBACK.schemes.map((s) => ({
-      ...s,
-      supported: s.scheme === "controller" ? (hasPad !== false) : true,
-    })),
-  };
+  // A missing record is not evidence of any particular device or key layout.
+  return { ...STANDARD_CONTROLS_FALLBACK, schemes: [] };
 }
 
 module.exports = {

@@ -256,4 +256,21 @@ const solarus = {
   },
 };
 
-module.exports = [tesArena, unvanquished, xonotic, freedoomZandronum, shatteredPixelDungeon, ysoccer, solarus];
+// The upstream package contains the engine; the recipe installs the quest in
+// data/. Pass its absolute path so .app/AppImage launches do not depend on cwd.
+const solarusDx = {
+  slugs: ["the-legend-of-zelda-mystery-of-solarus-dx"],
+  resolve(state) {
+    const root = state.info?.dir;
+    const quest = root && path.join(root, "data");
+    if (!quest || !fs.existsSync(path.join(quest, "quest.dat"))) {
+      const error = new Error("Mystery of Solarus DX's quest files are missing. Reinstall the game in PlayBound to restore them.");
+      error.code = "SOLARUS_QUEST_MISSING";
+      throw error;
+    }
+    const args = (state.args || []).filter((arg) => !/^-suspend-unfocused=/.test(arg) && arg !== quest);
+    return { ...state, args: ["-suspend-unfocused=no", ...args, quest] };
+  },
+};
+
+module.exports = [tesArena, unvanquished, xonotic, freedoomZandronum, shatteredPixelDungeon, ysoccer, solarus, solarusDx];

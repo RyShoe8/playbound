@@ -18,6 +18,7 @@ const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
   "deus-ex-goty-edition": "playbound-hx-coop",
   // OpenMW is the SP remaster default; parties need TES3MP.
   morrowind: "tes3mp",
+  "resident-evil": "shattered",
 };
 
 /** Editions whose network protocol is the only one supported by a party adapter. */

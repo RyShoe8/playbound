@@ -1,7 +1,16 @@
 /** Keep the party picker limited to games PlayBound can actually launch. */
+export function browserPartyUrl(game) {
+  if (game?.kind !== "external" || game.browserPlayable !== true || game.partyLaunchable === false) return null;
+  try {
+    const url = new URL(game.url);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch { return null; }
+}
+
 export function catalogGameSupportsParty(game) {
   if (typeof game?.partyLaunchable === "boolean") return game.partyLaunchable;
   if (!(game?.isMultiplayer ?? game?.multiplayer ?? false)) return false;
+  if (browserPartyUrl(game)) return true;
   if (game.kind !== "external") return true;
   if (typeof game.url !== "string") return false;
   if (game.url.startsWith("steam://")) return true;

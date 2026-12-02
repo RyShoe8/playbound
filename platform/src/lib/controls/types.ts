@@ -12,13 +12,14 @@
  */
 
 /** Input methods a game can be played with. */
-export const CONTROL_SCHEMES = ["keyboard", "controller", "flightstick", "touch"] as const;
+export const CONTROL_SCHEMES = ["keyboard", "controller", "wheel", "flightstick", "touch"] as const;
 export type ControlScheme = (typeof CONTROL_SCHEMES)[number];
 
 /** How each scheme is named in prose and headings. */
 export const CONTROL_SCHEME_LABELS: Record<ControlScheme, string> = {
   keyboard: "Mouse & keyboard",
   controller: "Controller",
+  wheel: "Wheel & pedals",
   flightstick: "Flightstick",
   touch: "Touch",
 };
@@ -32,6 +33,7 @@ export const CONTROL_SCHEME_LABELS: Record<ControlScheme, string> = {
 export const CONTROL_SCHEME_BLURBS: Record<ControlScheme, string> = {
   keyboard: "Default keyboard and mouse bindings.",
   controller: "Default gamepad layout, using the standard face-button names.",
+  wheel: "Wheel, pedal and shifter controls. Calibrate your device in the game before driving.",
   flightstick: "Default stick, throttle and hat bindings.",
   touch: "Default touch and on-screen controls.",
 };

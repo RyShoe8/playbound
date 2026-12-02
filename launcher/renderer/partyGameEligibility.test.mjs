@@ -1,6 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { catalogGameSupportsParty, catalogGameSupportsOnlineParty } from "./partyGameEligibility.js";
+import { browserPartyUrl, catalogGameSupportsParty, catalogGameSupportsOnlineParty } from "./partyGameEligibility.js";
+
+test("only explicit browser builds open a website when joining a party", () => {
+  const browserGame = { kind: "external", browserPlayable: true, isMultiplayer: true, url: "https://bigboard.games/" };
+  assert.equal(browserPartyUrl(browserGame), browserGame.url);
+  assert.equal(catalogGameSupportsParty(browserGame), true);
+  for (const change of [
+    { browserPlayable: false }, { kind: "direct-zip" }, { partyLaunchable: false },
+    { url: "steam://install/123" }, { url: "javascript:alert(1)" }, { url: "https://user:password@example.com" },
+  ]) assert.equal(browserPartyUrl({ ...browserGame, ...change }), null);
+  // Located GOG / Steam copies still enter the installed-game path.
+  assert.equal(browserPartyUrl({ kind: "external", url: "https://www.gog.com/en/game/ballisticng" }), null);
+});
 
 test("GOG ROM netplay games stay in the party picker", () => {
   for (const slug of ["baseball-stars-2", "soccer-brawl", "super-sidekicks"]) {

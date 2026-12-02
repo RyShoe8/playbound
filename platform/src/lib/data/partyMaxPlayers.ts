@@ -5,6 +5,12 @@
  * from larger parties; unknown slugs fall back to PARTY_MAX_SIZE in fitsPartySize.
  */
 export const partyMaxPlayersBySlug: Readonly<Record<string, number>> = {
+  "bang-average-football": 4,
+  bombanana: 3,
+  librecorsa: 16,
+  "property-rush": 6,
+  // SHATTERED's complete campaign supports two; larger sessions are experimental.
+  "resident-evil": 2,
   "double-dragon-trilogy": 2,
   // True 2P (or local-2) titles that should not appear for parties of 3+
   "relic-hunters-zero-remix": 2,

@@ -81,6 +81,25 @@ describe("supportsOnlineMultiplayer", () => {
 describe("supportsLauncherParty", () => {
   const installable = { enabled: true, kind: "github-zip" };
 
+  it.each(["https://store.steampowered.com/app/4656000/BOMBANANA/", "https://store.steampowered.com/app/2393770"])(
+    "recognizes a Steam acquisition link as a detectable install: %s", (url) => {
+      expect(supportsLauncherParty({ features: ["Multiplayer"], launcherInstall: { enabled: true, kind: "external", url } })).toBe(true);
+    },
+  );
+
+  it("does not mistake an unrelated website or a disabled recipe for a Steam install", () => {
+    for (const url of ["https://example.com/?next=https://store.steampowered.com/app/123", "https://store.steampowered.com.example.com/app/123", "https://store.steampowered.com/news/"]) {
+      expect(supportsLauncherParty({ features: ["Multiplayer"], launcherInstall: { enabled: true, kind: "external", url } })).toBe(false);
+    }
+    expect(supportsLauncherParty({ features: ["Multiplayer"], launcherInstall: { enabled: false, kind: "external", url: "https://store.steampowered.com/app/123" } })).toBe(false);
+  });
+
+  it.each(["blastlane-racers", "bang-average-football", "ballisticng"])(
+    "lets a located purchased copy of %s use its declared couch mode", (slug) => {
+      expect(supportsLauncherParty({ slug, features: ["Couch Co-Op"], launcherInstall: { enabled: true, kind: "external", url: "https://www.gog.com/en/game/ballisticng" } })).toBe(true);
+    },
+  );
+
   it("needs multiplayer and an installable recipe", () => {
     expect(supportsLauncherParty({ tags: ["Co-op"], launcherInstall: installable })).toBe(true);
   });
@@ -187,6 +206,22 @@ describe("the call sites that used to disagree", () => {
 });
 
 describe("edition-driven party games", () => {
+  it("allows actual HTTPS browser builds without treating store pages as games", () => {
+    const game = { slug: "battle-drones", features: ["Multiplayer"], browserPlayable: true, website: "https://battledrones.io/" };
+    expect(supportsLauncherParty(game)).toBe(true);
+    expect(supportsLauncherParty({ ...game, features: ["Singleplayer"] })).toBe(false);
+    expect(supportsLauncherParty({ ...game, browserPlayable: false })).toBe(false);
+    expect(supportsLauncherParty({ ...game, website: "javascript:alert(1)" })).toBe(false);
+    expect(supportsLauncherParty({ ...game, website: "https://user:pass@example.com" })).toBe(false);
+    expect(supportsLauncherParty({ ...game, launcherInstall: { enabled: true, kind: "external", url: "https://battledrones.io/play" } })).toBe(true);
+  });
+  it("offers Resident Evil parties only when a multiplayer edition is present", () => {
+    const game = { slug: "resident-evil", multiplayer: false, features: ["Singleplayer"],
+      launcherInstall: { enabled: true, kind: "external", url: "https://www.gog.com/en/game/resident_evil" } };
+    expect(supportsLauncherParty(game)).toBe(false);
+    expect(supportsLauncherParty({ ...game, editions: [{ features: ["Singleplayer"] }] })).toBe(false);
+    expect(supportsLauncherParty({ ...game, editions: [{ features: ["Multiplayer", "Co-op"] }] })).toBe(true);
+  });
   it("lets Daggerfall's networked edition put the base game in a party", () => {
     const game = { slug: "daggerfall", isMultiplayer: false, features: ["Singleplayer"], editions: [{ features: ["Singleplayer"] }, { features: ["Online Multiplayer"] }] };
     expect(supportsMultiplayer(game as never)).toBe(true);

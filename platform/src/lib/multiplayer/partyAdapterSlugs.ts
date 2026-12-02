@@ -118,6 +118,8 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
  * "online"; without this list neither client offers them a Start Party button.
  */
 export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set<string>([
+  "bang-average-football",
+  "ballisticng",
   "bastante-bueno-lucha-libre",
   "blastlane-racers",
   "2045-drone-aces",

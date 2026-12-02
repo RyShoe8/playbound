@@ -15,6 +15,7 @@ import { BASE_EDITION_KEY, isBaseEditionSlug, libraryHasRequiredEdition } from "
 import { preferredPartyEditionSlug, requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
 import { editionsFromRow, primaryEditionFromRow } from "@/lib/library/installedEditions";
 import { resolveUsernames } from "./people";
+import { supportsLauncherParty } from "@/lib/multiplayer/support";
 
 /* ─── config sync (4H, 4I) ──────────────────────────────────────────────── */
 
@@ -231,6 +232,13 @@ async function checkConfigSyncUncached(
    */
   const gameForEditions = await getGame(String(doc.gameSlug || ""), { includeTesting: true });
   const gameEditions = gameForEditions ? await listEditionsForGame(gameForEditions) : [];
+  // Browser rooms have no local files to synchronize. Never extend this to a
+  // desktop edition/mod or a store link, even if the base game also has a demo.
+  const browserSession = Boolean(gameForEditions?.browserPlayable
+    && !gameForEditions.launchMethods?.includes("install")
+    && isBaseEditionSlug(typeof doc.editionSlug === "string" ? doc.editionSlug : null)
+    && !(doc.modSlugs as string[] | undefined)?.length
+    && supportsLauncherParty({ ...gameForEditions, launcherInstall: null }));
   const requiredEdition = requiredPartyEditionSlug(String(doc.gameSlug || ""));
   const multiplayerSlugs =
     gameEditions.length > 1
@@ -262,7 +270,7 @@ async function checkConfigSyncUncached(
   const hostHasGame = Boolean(hostEditions && hostEditions.size > 0);
   // CWR loads a selected set per launch. Installed optional packs are not active
   // packs, and an unrelated default edition must not override the party choice.
-  const useHostConfig = hostHasGame && doc.gameSlug !== "arma-cold-war-assault-remastered";
+  const useHostConfig = hostHasGame && !browserSession && doc.gameSlug !== "arma-cold-war-assault-remastered";
   const referenceSource: "host" | "party" = useHostConfig ? "host" : "party";
 
   const declaredEdition = doc.gameSlug === "arma-cold-war-assault-remastered" ? (typeof doc.editionSlug === "string" ? doc.editionSlug : null) : preferredPartyEditionSlug(
@@ -320,19 +328,19 @@ async function checkConfigSyncUncached(
     const editions = installedByUser.get(uid) || new Set<string>();
     const inThisGame = playingThisGame.has(uid);
     const playing = currentlyPlaying.has(uid);
-    const hasGame = editions.size > 0 || inThisGame;
+    const hasGame = browserSession || editions.size > 0 || inThisGame;
     const isHost = uid === hostId;
     const theirMods = modsByUser.get(uid) || new Set<string>();
     return {
       userId: uid,
       username: nameById.get(uid) || "Player",
       hasGame,
-      hasEdition: Boolean(hasGame && (inThisGame || libraryHasRequiredEdition(editions, editionSlug))),
+      hasEdition: Boolean(browserSession || (hasGame && (inThisGame || libraryHasRequiredEdition(editions, editionSlug)))),
       // Only meaningful once they have the game; otherwise the game is the ask.
       missingMods: hasGame ? modSlugs.filter((slug) => !theirMods.has(slug)) : modSlugs,
       isHost,
       playing,
-      installedEditionSlug: hasGame
+      installedEditionSlug: hasGame && !browserSession
         ? primaryByUser.get(uid) ?? BASE_EDITION_KEY
         : null,
     };

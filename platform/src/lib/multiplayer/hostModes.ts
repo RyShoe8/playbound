@@ -149,9 +149,10 @@ const CLIENT_HOSTING_VERIFIED: ReadonlySet<string> = new Set<string>([
  * added back here.
  */
 const LOCAL_COUCH_GAMES = new Set([
+  // Developer's Steam page: 1–4 players, shared-screen PvP/co-op only.
+  "bang-average-football",
   // v1.4 is controller-only local 1v1; no native online mode or AI opponent.
   "bastante-bueno-lucha-libre",
-  "blastlane-racers",
   "2045-drone-aces",
   "streets-of-rage-remake",
   "metal-slug-remake",
@@ -171,6 +172,8 @@ const LOCAL_COUCH_GAMES = new Set([
 
 /** Games with local simultaneous play alongside their online host modes. */
 const ONLINE_COUCH_GAMES = new Set([
+  "blastlane-racers",
+  "ballisticng",
   "double-dragon-trilogy",
   // RVGL supports 2–4 player split-screen with separate pads (or shared keyboard).
   "re-volt-rvgl",
@@ -302,7 +305,7 @@ export function hostModesFor(gameSlug: string, editionSlug?: string | null): Par
  */
 export function defaultHostMode(gameSlug: string, editionSlug?: string | null): PartyHostMode | null {
   // A party with no hosting override uses the game's own online multiplayer.
-  if (gameSlug === "double-dragon-trilogy") return null;
+  if (["double-dragon-trilogy", "ballisticng", "blastlane-racers"].includes(gameSlug)) return null;
   const modes = hostModesFor(gameSlug, editionSlug);
   if (modes.includes("public")) return "public";
   if (modes.includes("dedicated")) return "dedicated";
