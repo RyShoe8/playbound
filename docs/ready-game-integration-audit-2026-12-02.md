@@ -19,9 +19,12 @@ results are recorded below when confirmed.
   archive, matched the author's MD5 and inspected the executable paths. This
   was an archive check, not a gameplay/controller test.
 
-The CMS confirmed both recipe-only saves. No other game fields were saved.
+The CMS confirmed both recipe-only saves. The subsequent exact-field catalog
+wave applied controls to all 17 Ready games and added Initial Unity's Controller
+Support feature. An authenticated readback confirmed all 17 remain Ready and
+unpublished.
 
-## Prepared locally, not yet live
+## Implemented and deployed; launcher distribution status below
 
 - Party support accepts actual Steam store acquisition links and located copies
   for supported couch games. Bang Average Football gets four-player couch
@@ -46,10 +49,10 @@ The CMS confirmed both recipe-only saves. No other game fields were saved.
   This is not a keyboard/mouse emulation profile and does not imply that every
   physical USB device has been tested. No synthetic profile was promoted to
   verified, and no untested anti-cheat compatibility was claimed.
-- `platform/scripts/catalog-wave.pending.json` targets exactly these 17 game
+- The applied `ready-game-controls-2026-12-02` wave targeted exactly these 17 game
   records' `controls` fields (expected empty), plus Initial Unity's `features`
-  field (expected the two existing features). It is a compare-and-set wave;
-  it must not be regenerated from seed data or applied with local credentials.
+  field (expected the two existing features). The Action completed successfully
+  and cleared the pending payload. It used compare-and-set writes, not seeds.
   Exact current values, including Initial Unity's features-array order, were
   read from the authenticated admin API before finalizing the comparison.
 - `platform/scripts/catalog-waves/ready-solarus-dx.draft.json` is a separate,
@@ -125,7 +128,7 @@ The CMS confirmed both recipe-only saves. No other game fields were saved.
 ## Evidence and rollout boundaries
 
 Per-scheme sources are in `launcher/services/readyGameControls.json`; the same
-payload is staged in the catalog wave. The controls schema validates it and
+payload was applied through the catalog wave. The controls schema validates it and
 parity tests compare renderer vocabularies and the pending/offline copies.
 No source-derived record is marked physically verified.
 
@@ -135,3 +138,25 @@ catalog-wave validation and TypeScript. They do not establish that a downloaded
 game launches successfully on another OS, accepts every controller, streams to a
 guest, or runs a dedicated server. Those are remaining acceptance checks, not
 completed work.
+
+## Release verification
+
+- Code commit `736d8797`; integration pushed to main as `8c25d75e`. Vercel
+  reported a successful production deployment.
+- Catalog wave run `46897652170` succeeded. Controls and unchanged publication
+  state were read back through the authenticated built-in browser.
+- Live launcher catalog confirms party eligibility for SHATTERED's Resident
+  Evil parent, Bang Average Football, BallisticNG, Blastlane Racers, Battle
+  Drones, Bigboard and Property Rush.
+- Repository checks run `46897652194`: platform, launcher and game-host passed.
+  Local TypeScript and lint passed; targeted tests include edition eligibility,
+  browser readiness, control schemas and launcher routing.
+- Windows unsigned `0.3.245` build completed after all 11 real-launcher smoke
+  tests passed. Output: `launcher/dist/PlayBound-Setup-0.3.245.exe`.
+- Windows admin-channel upload stopped because `BLOB_READ_WRITE_TOKEN` is not
+  configured in this workspace. No environment files were read/edited to obtain
+  credentials and no secret pull was attempted. The public signed channel is
+  unchanged. Solarus's runtime-and-quest recipe remains an inactive draft until
+  its matching launcher is distributed.
+- Linux build run `46897652179` succeeded; macOS run `46897652330` was queued
+  at this checkpoint. No physical gameplay/controller checks were claimed.
