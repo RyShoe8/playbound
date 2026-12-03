@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX } from "lucide-react";
 import { HlsVideo } from "@/components/HlsVideo";
 
 /**
@@ -15,7 +15,8 @@ import { HlsVideo } from "@/components/HlsVideo";
  *
  * **The hero has words on it.** Title, tagline and the install buttons sit
  * above this, over a gradient. So a slide is a backdrop first and a video
- * player second: muted, looping, no chrome, nothing that competes with the
+ * player second: initially muted, looping, with an optional sound control,
+ * nothing that competes with the
  * text or moves under someone's cursor while they aim for Install.
  *
  * **An embed is not a backdrop.** YouTube and Vimeo cannot be autoplayed
@@ -177,38 +178,7 @@ function Slide({
   }
 
   if (item.type === "video") {
-    /*
-     * Muted and looping on purpose. Sound behind a page someone did not ask to
-     * make noise is the fastest way to get a tab closed, and the Media tab is
-     * where a trailer is watched properly.
-     */
-    if (item.kind === "hls") {
-      return (
-        <HlsVideo
-          src={item.src}
-          poster={poster || undefined}
-          title={`${title} trailer`}
-          controls={false}
-          autoPlay
-          muted
-          loop
-          className="h-full w-full object-contain"
-        />
-      );
-    }
-    return (
-      <video
-        src={item.src}
-        poster={poster || undefined}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-label={`${title} trailer`}
-        className="h-full w-full object-contain"
-      />
-    );
+    return <HeroVideo key={item.src} src={item.src} poster={poster} title={title} />;
   }
 
   if (playing) {
@@ -247,6 +217,49 @@ function Slide({
           <Play className="size-7 fill-current" />
         </button>
       </span>
+    </>
+  );
+}
+
+function HeroVideo({ src, poster, title }: { src: string; poster?: string | null; title: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+
+  function toggleSound() {
+    const video = videoRef.current;
+    if (!video) return;
+    const nextMuted = !(video.muted || video.volume === 0);
+    // Apply within the click gesture so browsers permit audible playback.
+    video.muted = nextMuted;
+    if (!nextMuted && video.volume === 0) video.volume = 1;
+    setMuted(nextMuted);
+    if (!nextMuted && video.paused) void video.play().catch(() => {});
+  }
+
+  return (
+    <>
+      <HlsVideo
+        videoRef={videoRef}
+        src={src}
+        poster={poster || undefined}
+        title={`${title} trailer`}
+        controls={false}
+        autoPlay
+        muted={muted}
+        onVolumeChange={(event) => setMuted(event.currentTarget.muted || event.currentTarget.volume === 0)}
+        loop
+        className="h-full w-full object-contain"
+      />
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-label={muted ? "Turn video sound on" : "Turn video sound off"}
+        aria-pressed={!muted}
+        className="pointer-events-auto absolute right-3 top-3 z-20 flex min-h-11 min-w-11 items-center gap-2 rounded-full bg-black/75 px-3 text-sm font-semibold text-white shadow-sm backdrop-blur-sm transition hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        {muted ? <VolumeX className="size-5" aria-hidden="true" /> : <Volume2 className="size-5" aria-hidden="true" />}
+        <span>{muted ? "Sound off" : "Sound on"}</span>
+      </button>
     </>
   );
 }

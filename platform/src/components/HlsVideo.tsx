@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject, type ReactEventHandler } from "react";
 
 /** Plays HLS (e.g. Steam trailers) in Chrome via hls.js; Safari uses native HLS. */
 export function HlsVideo({
@@ -17,6 +17,8 @@ export function HlsVideo({
   autoPlay = false,
   muted = false,
   loop = false,
+  videoRef,
+  onVolumeChange,
 }: {
   src: string;
   poster?: string;
@@ -26,8 +28,11 @@ export function HlsVideo({
   autoPlay?: boolean;
   muted?: boolean;
   loop?: boolean;
+  videoRef?: RefObject<HTMLVideoElement | null>;
+  onVolumeChange?: ReactEventHandler<HTMLVideoElement>;
 }) {
-  const ref = useRef<HTMLVideoElement>(null);
+  const internalRef = useRef<HTMLVideoElement>(null);
+  const ref = videoRef ?? internalRef;
 
   useEffect(() => {
     const video = ref.current;
@@ -60,7 +65,7 @@ export function HlsVideo({
       cancelled = true;
       destroy?.();
     };
-  }, [src]);
+  }, [src, ref]);
 
   return (
     <video
@@ -68,11 +73,13 @@ export function HlsVideo({
       controls={controls}
       autoPlay={autoPlay}
       muted={muted}
+      onVolumeChange={onVolumeChange}
       loop={loop}
       playsInline
       preload="metadata"
       poster={poster}
       title={title}
+      aria-label={title}
       className={className}
     />
   );
