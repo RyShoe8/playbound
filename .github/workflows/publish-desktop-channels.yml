@@ -1,0 +1,46 @@
+name: Publish Mac and Linux Launcher Channels
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Build macOS Launcher, Build Linux Launcher]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-desktop-channels.yml
+      - platform/scripts/stage-desktop-channel.mjs
+permissions:
+  contents: read
+concurrency:
+  group: publish-desktop-channels
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [mac, linux]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify and stage existing artifact
+        id: stage
+        run: node scripts/stage-desktop-channel.mjs ${{ matrix.platform }}
+        working-directory: platform
+      - name: Install upload dependencies
+        if: steps.stage.outputs.publish == 'true'
+        run: npm ci
+        working-directory: platform
+      - name: Promote verified artifact to public channel
+        if: steps.stage.outputs.publish == 'true'
+        run: npm run upload:launcher -- --${{ matrix.platform }} --promote-prod
+        working-directory: platform
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN || vars.BLOB_READ_WRITE_TOKEN }}
