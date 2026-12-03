@@ -830,8 +830,11 @@ export async function s3ArchiveStatusOnHost(relativePath: string): Promise<{
 } | null> {
   try {
     const res = await hostFetch(`/mirror/s3-archive/${encodeURIComponent(relativePath)}`, { method: "GET" });
-    if (!res?.ok) return null;
+    if (!res) return null;
     const data = await res.json() as { status?: string; error?: string; bytesReceived?: number; sizeBytes?: number; sha256?: string };
+    // Older agents return HTTP 400 for failed jobs. This is a terminal job
+    // result, not an unavailable status endpoint; surface it so retry unlocks.
+    if (!res.ok && !(res.status === 400 && data.status === "failed")) return null;
     if (!["missing", "uploading", "verified", "failed"].includes(data.status || "")) return null;
     return data as { status: "missing" | "uploading" | "verified" | "failed"; error?: string; bytesReceived?: number; sizeBytes?: number; sha256?: string };
   } catch {

@@ -1,5 +1,28 @@
 # Game archive migration to Ceph S3
 
+## Automatic archive updates
+
+The daily catalog version sweep queues concrete upstream release packages for
+game, edition and mod families that already have a verified S3 archive. Explicit
+`autoUpdatePinned: false` remains a pin. The sweep does not infer URLs from version
+numbers or enroll unrelated games. Detected release assets with Windows, Mac and
+Linux URLs get separate artifact records.
+
+`/api/cron/archive-updates` runs every 15 minutes, starts at most one new transfer
+per tick, and waits while two transfers are active. The host performs the byte
+transfer and full SHA-256 verification; Vercel only manages metadata. Each new
+version gets a separate storage key, with no deletion or overwrite of previous
+verified packages. Only verified objects enter download resolution. Failed
+attempts remain visible in Download Mirrors, retry at six-hour intervals up to
+three attempts, and produce archive audit alerts for preparation failures.
+
+Automatic discovery is limited to packages actually returned by the catalog
+version probes. Sources with no upstream version manifest, account requirements,
+or blocked downloads still need operator attention; a version label alone is not
+enough to replace an archive. ModDB sources are refreshed from the curated file
+page with an exact filename check. Expired CDN links and upstream HTTP 403 errors
+are reported as failures, not perpetually displayed as zero-percent transfers.
+
 ## Target download path
 
 Keep PlayBound's existing mirror scoring and R2 promotion policy. For a verified

@@ -24,6 +24,7 @@ import { checkR2ObjectExists, deleteObjectFromR2, getR2PresignedDownloadUrl, upl
 import { s3ArchiveConfigured, signedS3ArchiveDownloadUrl } from "./s3Archive";
 import { calculateArtifactCacheScore, evaluateSourceHealth } from "./scoring";
 import { formatR2TransferMessage, formatVpsTransferMessage } from "./vpsProgress";
+import { isModdbArchiveSource, resolveModdbArchiveSource } from "./moddbArchiveSource";
 
 /** Resolves an itch.io game page to its direct pre-signed CDN download URL. */
 async function resolveItchDownloadUrl(pageUrl: string, uploadIdHint?: string | null): Promise<string | null> {
@@ -942,6 +943,22 @@ async function archiveArtifact(
     }
     if (!sourceUrl) {
       return { success: false, message: "There is no file available to move: this artifact is not physically in R2 and no direct HTTPS download source was recorded." };
+    }
+  }
+
+  if (sourceUrl && isModdbArchiveSource(sourceUrl)) {
+    try {
+      const page = await catalogArchiveSourceUrl(artifact.gameSlug, editionSlug, modSlug);
+      sourceUrl = await resolveModdbArchiveSource(page || sourceUrl, artifact.filename);
+      sourceLabel = "fresh ModDB download for the exact package";
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not refresh the ModDB archive source";
+      if (destination === "s3") {
+        artifact.s3ArchiveStatus = "failed";
+        artifact.s3ArchiveStatusMessage = message;
+        await artifact.save();
+      }
+      return { success: false, message };
     }
   }
 

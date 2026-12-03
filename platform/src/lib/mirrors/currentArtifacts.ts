@@ -16,6 +16,8 @@ export type MinimalArtifact = {
   artifactType?: string | null;
   vpsStatus?: string | null;
   r2Status?: string | null;
+  s3ArchiveStatus?: string | null;
+  autoArchiveSource?: string | null;
 };
 
 function isLauncherArtifact(art: MinimalArtifact): boolean {
@@ -115,6 +117,9 @@ export async function filterCurrentArtifacts<T extends MinimalArtifact>(
   }
 
   return artifacts.filter((art) => {
+    // Pending and failed automatic copies must remain actionable even while
+    // the current catalog filename still points at the previous version.
+    if (art.autoArchiveSource && art.s3ArchiveStatus !== "verified") return true;
     if (isLauncherArtifact(art)) {
       if (launcherKeep === "all") return true;
       if (currentLauncherArtifactIds.has(art.artifactId)) return true;

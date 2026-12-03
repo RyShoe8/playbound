@@ -1,5 +1,20 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { fetchRimworldBrowser, listManagedHostRooms } from "./client";
+import { fetchRimworldBrowser, listManagedHostRooms, s3ArchiveStatusOnHost } from "./client";
+
+it("surfaces failed archive jobs from older agents so the UI stops polling and permits retry", async () => {
+  vi.stubEnv("GAME_HOST_URL", "http://agent.test");
+  vi.stubEnv("GAME_HOST_SECRET", "test-only");
+  const failure = { status: "failed", error: "Archive source returned HTTP 403", sizeBytes: 123 };
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(failure, { status: 400 })));
+  expect(await s3ArchiveStatusOnHost("games/wreckage/fixed/file.zip")).toEqual(failure);
+});
+
+it("does not treat an unauthorized status request as a failed archive job", async () => {
+  vi.stubEnv("GAME_HOST_URL", "http://agent.test");
+  vi.stubEnv("GAME_HOST_SECRET", "test-only");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ status: "failed", error: "Unauthorized" }, { status: 401 })));
+  expect(await s3ArchiveStatusOnHost("games/example/file.zip")).toBeNull();
+});
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 it.each([{}, { rooms: [] }, { rooms: null, jobs: {} }, { rooms: [], jobs: [] }])("rejects incomplete snapshots: %j", async (body) => {
   vi.stubEnv("GAME_HOST_URL", "http://agent.test");

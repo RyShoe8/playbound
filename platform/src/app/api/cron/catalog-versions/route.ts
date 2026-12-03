@@ -13,6 +13,7 @@ import {
 import { withAutoHealGame, withAutoHealMod } from "@/lib/healBrokenInstall";
 import { cronAuthorized } from "@/lib/cronAuth";
 import { catalogVersionSlot, currentVersionSlot } from "@/lib/catalogVersionSweep";
+import { queueArchiveUpdates } from "@/lib/mirrors/archiveUpdates";
 
 export const maxDuration = 60;
 
@@ -123,6 +124,7 @@ async function run(req: Request) {
     tally(summary.games, result.status, patched);
 
     await CatalogGame.updateOne({ slug: row.slug }, { $set: set }, { timestamps: false });
+    await queueArchiveUpdates({ slug: row.slug, autoUpdate: install.autoUpdatePinned !== false }, result);
   });
 
   /*
@@ -182,6 +184,7 @@ async function run(req: Request) {
         },
       }
     );
+    await queueArchiveUpdates({ slug: edition.gameSlug, editionSlug: edition.slug, autoUpdate: install.autoUpdatePinned !== false }, probed);
   });
 
   const mods = await CatalogMod.find({ published: true })
@@ -216,6 +219,7 @@ async function run(req: Request) {
     tally(summary.mods, result.status, Object.keys(patch).length > 0);
 
     await CatalogMod.updateOne({ slug: mod.slug }, { $set: set });
+    await queueArchiveUpdates({ slug: mod.slug, mod: true, autoUpdate: mod.autoUpdatePinned !== false }, result);
   });
 
   /*

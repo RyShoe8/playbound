@@ -27,6 +27,11 @@ it("does not substitute an add-on when the current full package has no artifact 
   expect(await filterCurrentArtifacts([addon])).toEqual([]);
 });
 
+it("keeps failed automatic updates visible alongside the previous catalog package", async () => {
+  const update = { ...fullGame, artifactId: "new-release", filename: "new.zip", autoArchiveSource: "https://example.org/new.zip", s3ArchiveStatus: "failed" };
+  expect(await filterCurrentArtifacts([fullGame, update])).toEqual([fullGame, update]);
+});
+
 it("keeps version matching for recipes that do not specify a filename", async () => {
   catalog.rows = [{ slug: addon.gameSlug, launcherInstall: { versionLabel: "1.4007" } }];
   expect(await filterCurrentArtifacts([fullGame])).toEqual([fullGame]);

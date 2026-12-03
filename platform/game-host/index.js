@@ -1825,7 +1825,8 @@ const server = http.createServer(async (req, res) => {
     const s3ArchiveMatch = url.pathname.match(/^\/mirror\/s3-archive\/(.+)$/);
     if (req.method === "GET" && s3ArchiveMatch) {
       const result = s3ArchiveStatus(decodeURIComponent(s3ArchiveMatch[1]));
-      json(res, result.error ? 400 : 200, result);
+      // A failed transfer is still a successful status lookup.
+      json(res, result.error && !result.status ? 400 : 200, result);
       return;
     }
 
