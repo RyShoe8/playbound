@@ -58,6 +58,8 @@ import type { PriceType } from "@/lib/access/types";
 import { SizeInput } from "@/components/admin/SizeInput";
 import { LauncherPackageUploader } from "@/components/admin/LauncherPackageUploader";
 import { ChipToggle } from "@/components/admin/ChipToggle";
+import { GameControlsEditor } from "@/components/admin/GameControlsEditor";
+import type { GameControls } from "@/lib/controls/types";
 
 /** Games with a live PlayBound server list provider (keep in sync with registry). */
 const WIRED_SERVER_PROVIDERS = new Set([
@@ -138,7 +140,7 @@ export function GameEditorForm({
   catalogTiers = {},
 }: {
   mode: "create" | "edit";
-  initial: GamePayload;
+  initial: GamePayload & { controls?: GameControls | null };
   developers: DevOption[];
   catalogGames?: { slug: string; title: string; priceType?: PriceType }[];
   catalogTiers?: GameTierMap;
@@ -2232,6 +2234,10 @@ export function GameEditorForm({
             </>
           )}
         </AdminCollapsibleSection>
+
+        {mode === "edit" && <AdminCollapsibleSection title="Control schemes">
+          <GameControlsEditor slug={initial.slug} initial={initial.controls} />
+        </AdminCollapsibleSection>}
 
         <AdminCollapsibleSection title="Publishing">
           <div className="flex flex-wrap items-center gap-4 text-sm">
