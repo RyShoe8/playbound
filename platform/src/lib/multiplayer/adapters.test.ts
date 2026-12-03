@@ -9,6 +9,21 @@ import {
 import { games } from "@/lib/data/games";
 
 describe("PlayBound Multiplayer Adapter Framework", () => {
+  it("keeps Testing games on their actual session transport without fabricated dedicated servers", () => {
+    const city = getMultiplayerAdapter("reticulating-splines");
+    expect(city.virtualLan?.hostPort).toBe(20000);
+    expect(city.protocol).toBe("tcp");
+    const disciples = getMultiplayerAdapter("disciples-2-gold");
+    expect(disciples.adapterType).toBe("virtual-lan");
+    expect(disciples.client?.inGameJoinPrompt).toBe(true);
+    for (const slug of ["sephiria", "frontline-zero", "zeldamon", "pokemon-redstone"]) {
+      const adapter = getMultiplayerAdapter(slug);
+      expect(adapter.adapterType).toBe("official");
+      expect(adapter.client?.inGameJoinPrompt).toBe(true);
+      expect(adapter.client?.launchArguments).toBeUndefined();
+    }
+    expect(getMultiplayerAdapter("zeldamon").client?.requiresRoomCode).toBe(true);
+  });
   it("correctly identifies Tier 1 PlayBound Multiplayer Editions", () => {
     /*
      * HoloCure is virtual-lan, not playbound-native: the mod we ship has no

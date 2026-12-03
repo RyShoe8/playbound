@@ -2995,6 +2995,64 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
     notes:
       "Online 1v1 in-game: Online > invite a friend, or host and share the room code. No ports, no IPs; Connect STUN/TURN handles the route.",
   },
+  "reticulating-splines": {
+    gameSlug: "reticulating-splines", title: "Reticulating Splines", tier: "tier1_improved",
+    adapterType: "virtual-lan", protocol: "tcp",
+    virtualLan: {
+      requiresBroadcast: false, hostPort: 20000,
+      inGameSteps: [
+        "Use the same network build. Host: open Multiplayer, choose Host, select a mode and start the lobby.",
+        "Guests: choose Join and direct connection, then enter the host's PlayBound network address and TCP port 20000.",
+        "Everyone must ready up before the host starts. Only the host saves the shared city.",
+      ],
+    },
+    notes: "Experimental 2–8 player client-hosted multiplayer. The Internet directory is a discovery service, not a dedicated simulation server.",
+  },
+  "sephiria": {
+    gameSlug: "sephiria", title: "Sephiria", tier: "tier3_official",
+    adapterType: "official", protocol: "official",
+    client: {
+      inGameJoinPrompt: true,
+      inGameSteps: [
+        "Launch the same version of Sephiria through Steam. Each player needs their own copy of the game.",
+        "Use the game's online co-op lobby and invitations to bring your PlayBound party together. Up to four players can play together.",
+      ],
+    },
+    notes: "Native online co-op. PlayBound coordinates the party; no public dedicated-server package or automatic address-based join command is confirmed.",
+  },
+  "disciples-2-gold": {
+    gameSlug: "disciples-2-gold", title: "Disciples II Gold", tier: "tier1_improved",
+    adapterType: "virtual-lan", protocol: "custom",
+    client: { inGameJoinPrompt: true },
+    virtualLan: {
+      requiresBroadcast: true,
+      inGameSteps: [
+        "Everyone must launch the same Disciples II game and version from the Gold collection. Enable Windows Legacy Components > DirectPlay if the game requests it.",
+        "Host: choose Multiplayer > Internet TCP/IP Connection for Direct Play, create a game and choose the quest.",
+        "Guests: use the same TCP/IP option, enter the host's PlayBound network address, find the game and join its lobby.",
+        "For local shared-PC play, choose Hotseat instead. Keep the host's game running throughout the session.",
+      ],
+    },
+    notes: "Client-hosted DirectPlay multiplayer and local hotseat. No unattended dedicated-server executable is configured. Menu flow follows the Disciples II manual; physical network join remains untested.",
+  },
+  "frontline-zero": {
+    gameSlug: "frontline-zero", title: "Frontline Zero", tier: "tier3_official",
+    adapterType: "official", protocol: "official",
+    client: { inGameJoinPrompt: true, inGameSteps: ["Open the browser game and use its Multiplayer screen to join the same game. PlayBound coordinates your party; the developer hosts the match."] },
+    notes: "Browser multiplayer uses the official service. No PlayBound dedicated server or invented address launch arguments.",
+  },
+  "zeldamon": {
+    gameSlug: "zeldamon", title: "Zeldamon", tier: "tier3_official",
+    adapterType: "official", protocol: "official",
+    client: { inGameJoinPrompt: true, requiresRoomCode: true, inGameSteps: ["Host: open Start > CO-OP > HOST and share the room code in your party.", "Friends: open Start > CO-OP > JOIN and enter that code. Keep the host's browser open."] },
+    notes: "The browser game owns its co-op session. PlayBound launches the page and coordinates the party; it does not provision a dedicated game server.",
+  },
+  "pokemon-redstone": {
+    gameSlug: "pokemon-redstone", title: "Pokémon Redstone", tier: "tier3_official",
+    adapterType: "official", protocol: "official",
+    client: { inGameJoinPrompt: true, inGameSteps: ["Host: enter your world and open the CO-OP option in the game menu. Share its invitation with your party.", "Friends: choose JOIN CO-OP on the title screen and use the host's invitation. Keep the host's browser open."] },
+    notes: "Uses the browser game's own co-op implementation, not a PlayBound dedicated server.",
+  },
 };
 
 /**

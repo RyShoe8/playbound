@@ -8,6 +8,7 @@
  * say "online" (OpenTyrian plays through the virtual LAN and was missing it).
  */
 export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
+  "reticulating-splines",
   "arma-cold-war-assault-remastered",
   "f-e-a-r-platinum",
   "battlefield-1942-anthology",
@@ -109,6 +110,7 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
   "hurry-curry",
   "sonic-robo-blast-2-kart",
   "hyperdisc-arena",
+  "disciples-2-gold",
 ]);
 
 /**

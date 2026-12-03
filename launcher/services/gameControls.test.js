@@ -22,6 +22,18 @@ test("resolves curated controls for known games", () => {
   assert.ok(morrowind, "Morrowind controls must exist");
 });
 
+test("Testing game controls preserve native mappings and live player overrides", () => {
+  const hyperdisc = resolveControlsForGame("hyperdisc-arena");
+  assert.ok(hyperdisc.schemes.find(s => s.scheme === "controller").bindings.some(b => b.input === "A / Cross"));
+  const custom = { schemes: [], notes: "My custom layout" };
+  assert.equal(resolveControlsForGame("hyperdisc-arena", { controls: custom }), custom);
+  assert.ok(resolveControlsForGame("zeldamon").schemes.some(s => s.scheme === "touch"));
+  assert.ok(resolveControlsForGame("pokemon-redstone").schemes.find(s => s.scheme === "controller").bindings.some(b => b.action === "Sneak" && b.input === "Right stick click"));
+  assert.deepEqual(resolveControlsForGame("sephiria").schemes[0].bindings, []);
+  assert.equal(resolveControlsForGame("opensc2k").schemes.some(s => s.scheme === "controller"), false);
+  assert.ok(resolveControlsForGame("the-legend-of-zelda-return-of-the-hylian").schemes[0].bindings.some(b => b.input === "F1"));
+});
+
 test("resolveQuitHint provides 'leave the game' phrasing", () => {
   const tmntQuit = resolveQuitHint("tmnt-rescue-palooza");
   assert.match(tmntQuit, /leave the game/i);

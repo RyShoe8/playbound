@@ -1332,6 +1332,22 @@ const NO_CONFIG_NEEDED = {
     kind: "native",
     note: "Godot reads gamepads directly, including hot-plugged virtual pads. The first controller is player one; bindings can be changed under Options > Controls.",
   },
+  "the-legend-of-zelda-return-of-the-hylian": {
+    kind: "native",
+    note: "Solarus handles gamepad input. Configure the quest's controls in its pause menu; preserve the player's saved bindings.",
+  },
+  "wendyquest-legend-of-the-four-corner-stones": {
+    kind: "native",
+    note: "Native full controller support through the Steam game. Preserve in-game bindings; use Steam Input for controller translation if needed.",
+  },
+  sephiria: {
+    kind: "native",
+    note: "Native full controller support. Preserve the player's in-game bindings; use Steam Input for device translation when needed.",
+  },
+  "arma-cold-war-assault-remastered": {
+    kind: "native",
+    note: "The remaster supports controllers and in-game rebinding. Preserve controller bindings and calibrated deadzones; do not apply classic CWA keyboard emulation.",
+  },
   freedoom: {
     kind: "native",
     note: "GZDoom and Zandronum feature native XInput and DirectInput controller detection with built-in analog sticks and triggers.",

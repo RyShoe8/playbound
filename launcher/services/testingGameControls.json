@@ -1,0 +1,438 @@
+{
+  "opensc2k": {
+    "schemes": [{
+      "scheme": "keyboard", "supported": true,
+      "bindings": [
+        {"action":"Pan city","input":"WASD / Arrow keys"},
+        {"action":"Fast pan","input":"Shift (hold)"},
+        {"action":"Zoom in / out","input":"E / Q, + / -, or mouse wheel"},
+        {"action":"Reset zoom","input":"0"},
+        {"action":"Rotate clockwise / counterclockwise","input":"Period / Comma"},
+        {"action":"Pause / resume","input":"Space"},
+        {"action":"Simulation speed","input":"1 / 2 / 3 / 4"},
+        {"action":"Bulldoze / query / center","input":"X / Z / C"},
+        {"action":"Next / previous tool","input":"Tab / Shift+Tab"},
+        {"action":"Smaller / larger brush","input":"[ / ]"},
+        {"action":"Underground / city view","input":"U / V"},
+        {"action":"Map / graphs / newspaper","input":"M / G / N"},
+        {"action":"Save","input":"Ctrl+S (Windows/Linux), Command+S (macOS)"},
+        {"action":"Use tool","input":"Left mouse button"},
+        {"action":"Context menu","input":"Right mouse button"}
+      ],
+      "notes":"Default city controls. Change bindings in the game's settings. Mouse-driven interface; native controller support is not confirmed.",
+      "sourceUrl":"https://github.com/OpenSC2K/OpenSC2K/blob/main/game/src/application/input/control_actions.gd",
+      "sourceLabel":"Developer default bindings"
+    }]
+  },
+  "reticulating-splines": {
+    "schemes": [{
+      "scheme":"keyboard", "supported":true,
+      "bindings":[
+        {"action":"Pan city","input":"WASD / Arrow keys"},
+        {"action":"Fast pan","input":"Shift (hold)"},
+        {"action":"Zoom in / out","input":"E / Q, + / -, or mouse wheel"},
+        {"action":"Reset zoom","input":"0"},
+        {"action":"Rotate clockwise / counterclockwise","input":"Period / Comma"},
+        {"action":"Pause / resume","input":"Space"},
+        {"action":"Simulation speed","input":"1 / 2 / 3 / 4"},
+        {"action":"Bulldoze / query / center","input":"X / Z / C"},
+        {"action":"Next / previous tool","input":"Tab / Shift+Tab"},
+        {"action":"Smaller / larger brush","input":"[ / ]"},
+        {"action":"Underground / city view","input":"U / V"},
+        {"action":"Map / graphs / newspaper","input":"M / G / N"},
+        {"action":"Save","input":"Ctrl+S (Windows/Linux), Command+S (macOS)"},
+        {"action":"Use tool","input":"Left mouse button"},
+        {"action":"Context menu","input":"Right mouse button"}
+      ],
+      "notes":"Default city controls. Multiplayer simulation and saving are controlled by the host. Native controller support is not confirmed.",
+      "sourceUrl":"https://github.com/Realm667/Reticulating-Splines/blob/reticulating-splines/game/src/application/input/control_actions.gd",
+      "sourceLabel":"Developer default bindings"
+    }]
+  },
+  "sephiria": {
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Native full controller support. Use the game's button prompts and controller settings; PlayBound preserves native bindings.",
+        "sourceUrl": "https://store.steampowered.com/app/2436940/Sephiria/",
+        "sourceLabel": "Developer Steam listing"
+      }
+    ]
+  },
+  "hyperdisc-arena": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move / aim",
+            "input": "WASD"
+          },
+          {
+            "action": "Throw / dash / block",
+            "input": "J"
+          },
+          {
+            "action": "Lob / drop shot",
+            "input": "K"
+          },
+          {
+            "action": "Menu action",
+            "input": "L"
+          },
+          {
+            "action": "Slap shot / power throw",
+            "input": "I"
+          },
+          {
+            "action": "Pause",
+            "input": "Esc / Enter"
+          }
+        ],
+        "notes": "Player 1 defaults; rebind each player under Options > Controls.",
+        "sourceUrl": "https://github.com/RyShoe8/hyperdisc-arena#controls",
+        "sourceLabel": "Official project documentation / shipped controls"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move / aim",
+            "input": "Left stick / D-pad"
+          },
+          {
+            "action": "Throw / dash / block",
+            "input": "A / Cross"
+          },
+          {
+            "action": "Lob / drop shot",
+            "input": "B / Circle"
+          },
+          {
+            "action": "Menu action",
+            "input": "X / Square"
+          },
+          {
+            "action": "Slap shot / power throw",
+            "input": "Y / Triangle or RB / R1"
+          },
+          {
+            "action": "Pause",
+            "input": "Start / Options"
+          }
+        ],
+        "notes": "Each connected controller has its own player slot. Bindings can be changed per player.",
+        "sourceUrl": "https://github.com/RyShoe8/hyperdisc-arena#controls",
+        "sourceLabel": "Official project documentation / shipped controls"
+      }
+    ]
+  },
+  "pokemon-redstone": {
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          { "action": "Move", "input": "Left stick / D-pad" },
+          { "action": "Mine / attack / talk", "input": "A / Cross (bottom face button)" },
+          { "action": "Use / place / eat", "input": "B / Circle (right face button)" },
+          { "action": "Jump", "input": "X / Square" },
+          { "action": "Inventory", "input": "Y / Triangle" },
+          { "action": "Previous / next hotbar slot", "input": "LB / L1 and RB / R1" },
+          { "action": "Drop", "input": "LT / L2" },
+          { "action": "Sprint", "input": "RT / R2 or left stick click" },
+          { "action": "Sneak", "input": "Right stick click" },
+          { "action": "Map", "input": "Select / View" },
+          { "action": "Menu", "input": "Start / Options" }
+        ],
+        "notes": "Standard gamepad layout. Nintendo A/B swapping is supported; hold Select + Start for two seconds to toggle the swap manually. Press a controller button while the game page is focused.",
+        "sourceUrl": "https://pokemon-redstone.pages.dev/src/pad.js",
+        "sourceLabel": "Official gamepad implementation"
+      },
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Arrow keys / WASD"
+          },
+          {
+            "action": "Mine / attack / talk",
+            "input": "Z (hold)"
+          },
+          {
+            "action": "Use / place / eat",
+            "input": "X"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Sprint",
+            "input": "Shift"
+          },
+          {
+            "action": "Sneak",
+            "input": "Tab"
+          },
+          {
+            "action": "Inventory",
+            "input": "E"
+          },
+          {
+            "action": "Drop",
+            "input": "Q"
+          },
+          {
+            "action": "Hotbar",
+            "input": "1–9 / mouse wheel / C / V"
+          },
+          {
+            "action": "Menu",
+            "input": "Enter"
+          },
+          {
+            "action": "Map",
+            "input": "J"
+          },
+          {
+            "action": "Toggle music",
+            "input": "M"
+          }
+        ],
+        "notes": "Current browser controls. Focus the game before using keys.",
+        "sourceUrl": "https://pokemon-redstone.pages.dev/",
+        "sourceLabel": "Official project documentation / shipped controls"
+      },
+      {
+        "scheme": "touch",
+        "supported": true,
+        "bindings": [],
+        "notes": "Use the on-screen direction pad and labeled inventory, sneak, menu, jump and action buttons.",
+        "sourceUrl": "https://pokemon-redstone.pages.dev/",
+        "sourceLabel": "Official project documentation / shipped controls"
+      }
+    ]
+  },
+  "zeldamon": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Arrow keys / WASD"
+          },
+          {
+            "action": "Talk / confirm",
+            "input": "Z"
+          },
+          {
+            "action": "Back",
+            "input": "X"
+          },
+          {
+            "action": "Sprint",
+            "input": "Shift"
+          },
+          {
+            "action": "Start / menu",
+            "input": "Enter"
+          },
+          {
+            "action": "Fullscreen",
+            "input": "F"
+          },
+          {
+            "action": "Fast mode",
+            "input": "Tab (hold)"
+          }
+        ],
+        "notes": "Browser defaults. Click the game to focus it.",
+        "sourceUrl": "https://zeldamon.pages.dev/",
+        "sourceLabel": "Official project documentation / shipped controls"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick / D-pad"
+          },
+          {
+            "action": "Talk / confirm",
+            "input": "A / Cross"
+          },
+          {
+            "action": "Back",
+            "input": "B / Circle or X / Square"
+          },
+          {
+            "action": "Run",
+            "input": "LB / L1 or LT / L2"
+          },
+          {
+            "action": "Start / menu",
+            "input": "Start / Options or Y / Triangle"
+          },
+          {
+            "action": "Fast mode",
+            "input": "RB / R1 or RT / R2"
+          }
+        ],
+        "notes": "Standard browser Gamepad API mappings. Press a button after focusing the page to activate the controller.",
+        "sourceUrl": "https://zeldamon.pages.dev/src/input.js",
+        "sourceLabel": "Official project documentation / shipped controls"
+      },
+      {
+        "scheme": "touch",
+        "supported": true,
+        "bindings": [],
+        "notes": "Use the on-screen direction pad and A, B and menu buttons.",
+        "sourceUrl": "https://zeldamon.pages.dev/",
+        "sourceLabel": "Official project documentation / shipped controls"
+      }
+    ]
+  },
+  "the-legend-of-zelda-return-of-the-hylian": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Arrow keys",
+            "group": "Movement"
+          },
+          {
+            "action": "Action / interact",
+            "input": "Space",
+            "group": "Interaction"
+          },
+          {
+            "action": "Attack",
+            "input": "C",
+            "group": "Combat"
+          },
+          {
+            "action": "Item 1",
+            "input": "X",
+            "group": "Inventory"
+          },
+          {
+            "action": "Item 2",
+            "input": "V",
+            "group": "Inventory"
+          },
+          {
+            "action": "Pause",
+            "input": "D",
+            "group": "Interface"
+          },
+          {
+            "action": "Commands",
+            "input": "F1"
+          },
+          {
+            "action": "Look",
+            "input": "Left Ctrl"
+          },
+          {
+            "action": "Map",
+            "input": "P"
+          },
+          {
+            "action": "Monsters",
+            "input": "M"
+          },
+          {
+            "action": "Run",
+            "input": "Left Shift"
+          },
+          {
+            "action": "Save",
+            "input": "Esc"
+          }
+        ],
+        "notes": "Solarus engine defaults. Existing saves can override them; the quest's pause/options screen shows the active bindings.",
+        "sourceUrl": "https://gitlab.com/solarus-games/solarus/-/blob/v2.1.4/src/core/Controls.cpp",
+        "sourceLabel": "Developer documentation"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick",
+            "group": "Movement"
+          },
+          {
+            "action": "Action / interact",
+            "input": "B / Circle",
+            "group": "Interaction"
+          },
+          {
+            "action": "Attack",
+            "input": "A / Cross",
+            "group": "Combat"
+          },
+          {
+            "action": "Item 1",
+            "input": "X / Square",
+            "group": "Inventory"
+          },
+          {
+            "action": "Item 2",
+            "input": "Y / Triangle",
+            "group": "Inventory"
+          },
+          {
+            "action": "Pause",
+            "input": "Start / Options",
+            "group": "Interface"
+          }
+        ],
+        "notes": "New-save defaults in Solarus 2.1.4, using SDL button positions. Old saves can override these. The quest's pause/options menu shows and changes your actual bindings.",
+        "sourceUrl": "https://gitlab.com/solarus-games/solarus/-/blob/v2.1.4/src/core/Savegame.cpp",
+        "sourceLabel": "Solarus 2.1.4 save initialization"
+      }
+    ],
+    "notes": "Additional keyboard defaults verified in the official 1.2.1 quest scripts/game_manager.lua. Old save bindings are preserved; configure gamepad assignments in the pause menu."
+  },
+  "wendyquest-legend-of-the-four-corner-stones": {
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "The developer lists full controller support. Use the game’s own button prompts; PlayBound does not overwrite native bindings.",
+        "sourceUrl": "https://store.steampowered.com/app/3339970/",
+        "sourceLabel": "Official project documentation / shipped controls"
+      }
+    ],
+    "notes": "Exact keyboard/button assignments still need source verification. This is native controller routing, not a fabricated binding map."
+  },
+  "richard-burns-rally-rally-sim-fans": {
+    "schemes": [
+      {
+        "scheme": "wheel",
+        "supported": true,
+        "bindings": [],
+        "notes": "Bind steering, throttle and brake in the main menu > Options > Controls. Calibrate the actual wheel and pedals first. H-shifter and wheel buttons use RBRControls; preserve the user’s device-specific bindings.",
+        "sourceUrl": "https://rallysimfans.hu/rbr/downloads/dokumentum/RBR_instructions_2024.pdf",
+        "sourceLabel": "Official project documentation / shipped controls"
+      }
+    ],
+    "notes": "Device-specific axis identifiers must not be guessed. Online rallies use Rallysimfans; they are not simultaneous dedicated-server races."
+  }
+}

@@ -2155,6 +2155,16 @@ export function GameEditorForm({
                     />
                   </div>
                 )}
+                <details className="rounded-xl border border-border p-3">
+                  <summary className="cursor-pointer text-sm font-semibold">Additional game data archive</summary>
+                  <p className="mt-2 text-xs text-muted-foreground">Optional game data installed alongside the engine. Use an official archive URL and a destination relative to the install folder.</p>
+                  <label className={`${label} mt-3`} htmlFor="game-overlay-url">Game data archive URL</label>
+                  <input id="game-overlay-url" className={field} value={form.launcherInstall?.overlayUrl ?? ""} onChange={(e) => patchLauncher({ overlayUrl: e.target.value || null })} />
+                  <label className={`${label} mt-3`} htmlFor="game-overlay-filename">Game data archive filename</label>
+                  <input id="game-overlay-filename" className={field} value={form.launcherInstall?.overlayFileName ?? ""} onChange={(e) => patchLauncher({ overlayFileName: e.target.value || null })} />
+                  <label className={`${label} mt-3`} htmlFor="game-overlay-dest">Game data destination</label>
+                  <input id="game-overlay-dest" className={field} placeholder="data" value={form.launcherInstall?.overlayDest ?? ""} onChange={(e) => patchLauncher({ overlayDest: e.target.value || null })} />
+                </details>
                 <div>
                   <label className={label}>Steam prerequisites (app ID | name, one per line)</label>
                   <textarea

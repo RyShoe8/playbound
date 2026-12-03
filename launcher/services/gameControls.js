@@ -15,6 +15,7 @@ try {
   BUNDLED_CONTROLS = {};
 }
 const READY_CONTROLS = require("./readyGameControls.json");
+const TESTING_CONTROLS = require("./testingGameControls.json");
 
 const QUIT_HINTS_BY_SLUG = {
   "tmnt-rescue-palooza":
@@ -43,7 +44,7 @@ const STANDARD_CONTROLS_FALLBACK = {
 function getGameControls(slug) {
   if (!slug) return null;
   const key = String(slug).trim().toLowerCase();
-  return BUNDLED_CONTROLS[key] || READY_CONTROLS[key] || null;
+  return TESTING_CONTROLS[key] || BUNDLED_CONTROLS[key] || READY_CONTROLS[key] || null;
 }
 
 function resolveQuitHint(slug) {
