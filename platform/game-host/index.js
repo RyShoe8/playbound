@@ -42,7 +42,7 @@ import { getLastSpawnTests, recordSpawnTest } from "./spawnTests.js";
 import { getCachedGameVersions } from "./gameVersions.js";
 import { createStartCoordinator } from "./startLock.js";
 import { httpsGetStream } from "./downloadStream.js";
-import { transferUrlToS3 } from "./s3ArchiveTransfer.js";
+import { createS3ArchiveJobs } from "./s3ArchiveJobs.js";
 import { resolveModdbPackage } from "./moddbResolve.js";
 import { createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 import { processMetrics } from "./processMetrics.js";
@@ -116,7 +116,7 @@ const installationFailureReporter = createInstallationFailureReporter({
 /** relative archive path → in-flight/completed transfer state for this agent lifetime. */
 const archiveJobs = new Map();
 /** Relative archive path → S3 upload progress for the admin archive action. */
-const s3ArchiveJobs = new Map();
+const s3ArchiveJobs = createS3ArchiveJobs();
 
 /** Update an in-flight archive job's byte progress (polled by GET /mirror/archive). */
 function setArchiveProgress(relativePath, patch) {
@@ -647,28 +647,12 @@ async function queueS3Archive(input) {
       typeof input?.url !== "string" || !input.url.startsWith("https://")) {
     return { error: "Invalid S3 archive source or size" };
   }
-  const current = s3ArchiveJobs.get(relativePath);
-  if (current?.status === "uploading" || current?.status === "verified") return current;
-  const job = { status: "uploading", bytesReceived: 0, sizeBytes };
-  s3ArchiveJobs.set(relativePath, job);
-  void transferUrlToS3({
-    key: relativePath, url: input.url, sizeBytes, sha256: input.sha256 || null,
-    secret: SECRET, site: process.env.PLAYBOUND_SITE_URL || "https://playbound.club",
-    onProgress: (uploaded) => { job.bytesReceived = uploaded; },
-  }).then((result) => {
-    s3ArchiveJobs.set(relativePath, { status: "verified", sizeBytes: result.sizeBytes, sha256: result.sha256 });
-  }).catch((error) => {
-    const message = error instanceof Error ? error.message : "S3 transfer failed";
-    console.warn(`[s3-archive] ${relativePath}: ${message}`);
-    s3ArchiveJobs.set(relativePath, { status: "failed", error: message, sizeBytes });
-  });
-  return { status: "uploading", bytesReceived: 0, sizeBytes };
+  return s3ArchiveJobs.queue({ relativePath, url: input.url, sizeBytes, sha256: input.sha256 || null });
 }
 
 function s3ArchiveStatus(relativePath) {
   if (!archivePath(relativePath)) return { error: "Invalid S3 archive path" };
-  const job = s3ArchiveJobs.get(relativePath);
-  return job || { status: "missing" };
+  return s3ArchiveJobs.status(relativePath);
 }
 
 function probeTcpPort(port) {
