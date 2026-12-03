@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const db = vi.hoisted(() => ({ findOne: vi.fn(), updateOne: vi.fn(), findOneAndUpdate: vi.fn(), countDocuments: vi.fn() }));
+const db = vi.hoisted(() => ({ findOne: vi.fn(), exists: vi.fn(), updateOne: vi.fn(), findOneAndUpdate: vi.fn(), countDocuments: vi.fn() }));
 vi.mock("@/lib/models/Artifact", () => ({ default: db }));
 vi.mock("@/lib/models/MirrorEvent", () => ({ default: { create: vi.fn() } }));
 vi.mock("./cacheManager", () => ({ refreshUploadingS3Artifacts: vi.fn() }));
@@ -8,7 +8,15 @@ vi.mock("@/lib/gameHost/client", () => ({ archiveArtifactToS3OnHost: vi.fn() }))
 import { archiveUpdateCandidates, queueArchiveUpdates, processArchiveUpdates } from "./archiveUpdates";
 import { archiveArtifactToS3OnHost } from "@/lib/gameHost/client";
 const probe = { status: "updated" as const, detectedVersion: "v2", patch: { url: "https://example.org/game.zip", fileName: "game.zip" } };
-beforeEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });
+beforeEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); db.exists.mockResolvedValue(null); });
+
+it("does not archive the same verified CMS upload a second time", async () => {
+  db.findOne.mockReturnValue({select:()=>({lean:async()=>({licenseStatus:'unknown'})})});
+  db.exists.mockResolvedValue({_id:'uploaded-package'});
+  await queueArchiveUpdates({slug:'game'},probe);
+  expect(db.updateOne).not.toHaveBeenCalled();
+  expect(db.exists).toHaveBeenCalledWith(expect.objectContaining({gameSlug:'game',artifactType:'game',s3ArchiveStatus:'verified',version:'v2',filename:'game.zip'}));
+});
 
 it("keeps each edition, version and platform package in a distinct key", () => {
   const result = archiveUpdateCandidates({ slug: "game", editionSlug: "expansion" }, { ...probe, patch: { ...probe.patch, urlMac: "https://example.org/game.dmg" } });

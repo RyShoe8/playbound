@@ -40,16 +40,20 @@ export async function queueArchiveUpdates(family: Family, result: ProbeResult) {
   if (!candidates.length || !s3ArchiveConfigured()) return;
   const type = family.mod ? "mod" : family.editionSlug ? "edition" : "game";
   const prefix = `${family.slug}--${family.editionSlug || "official"}--`;
-  const previous = await Artifact.findOne({
+  const scope = {
     gameSlug: family.slug, s3ArchiveStatus: "verified", artifactType: type,
     ...(family.editionSlug ? { $or: [
       { artifactId: new RegExp(`^${escapeRegex(prefix)}`) },
       { relativePath: new RegExp(`^launcher-packages/editions/${escapeRegex(family.slug)}/${escapeRegex(family.editionSlug)}/`) },
       { relativePath: new RegExp(`^games/${escapeRegex(family.slug)}/editions/${escapeRegex(family.editionSlug)}/`) },
     ] } : {}),
-  }).select("licenseStatus mirrorEnabled redistributionAllowed").lean();
+  };
+  const previous = await Artifact.findOne(scope).select("licenseStatus mirrorEnabled redistributionAllowed").lean();
   if (!previous) return;
   for (const candidate of candidates) {
+    // CMS uploads use a different artifact ID. The same verified release is
+    // already archived even when it did not originate in this automatic queue.
+    if (await Artifact.exists({ ...scope, version: candidate.version, filename: candidate.filename })) continue;
     // Never mutate an existing artifact, its checksum, path, or verification.
     await Artifact.updateOne({ artifactId: candidate.artifactId }, { $setOnInsert: {
       artifactId: candidate.artifactId, relativePath: candidate.relativePath,
