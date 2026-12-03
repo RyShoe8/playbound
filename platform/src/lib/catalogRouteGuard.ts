@@ -1,6 +1,9 @@
-/** Edge-safe: no catalog, MongoDB, sessions or private content in this module. */
+/** Edge-safe: no catalog, MongoDB, sessions or private content in this module.
+ * Uppercase is accepted so a mangled slug (e.g. "...-sagaSunday") still gets
+ * an exact-match lookup and a real 404, instead of skipping the guard and
+ * streaming a 200 soft-404 shell. */
 export function catalogDocumentPath(pathname: string): string | null {
-  return /^\/(games|mods)\/[a-z0-9][a-z0-9_-]{0,149}\/?$/.test(pathname)
+  return /^\/(games|mods)\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,149}\/?$/.test(pathname)
     ? pathname.replace(/\/$/, "") : null;
 }
 
