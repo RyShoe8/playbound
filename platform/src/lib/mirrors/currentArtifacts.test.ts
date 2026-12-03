@@ -36,3 +36,13 @@ it("keeps version matching for recipes that do not specify a filename", async ()
   catalog.rows = [{ slug: addon.gameSlug, launcherInstall: { versionLabel: "1.4007" } }];
   expect(await filterCurrentArtifacts([fullGame])).toEqual([fullGame]);
 });
+
+it("prefers the current release over old telemetry with the same filename", async () => {
+  const old = {...fullGame,artifactId:'old',version:'1.0',s3ArchiveStatus:'verified'};
+  const current = {...fullGame,artifactId:'current',s3ArchiveStatus:'verified'};
+  expect(await filterCurrentArtifacts([old,current])).toEqual([current]);
+});
+it("shows the verified uploaded copy instead of an unarchived duplicate of the same release", async () => {
+  const uploaded = {...fullGame,artifactId:'uploaded-package',s3ArchiveStatus:'verified'};
+  expect(await filterCurrentArtifacts([fullGame,uploaded])).toEqual([uploaded]);
+});

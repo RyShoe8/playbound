@@ -106,7 +106,10 @@ export async function filterCurrentArtifacts<T extends MinimalArtifact>(
     // A version label is not a package identity: an add-on and the full game
     // can report the same version. Never let that hide the exact catalog file.
     let matched = recipe?.fileName
-      ? arts.find((a) => a.filename === recipe.fileName)
+      ? arts.filter((a) => a.filename === recipe.fileName).sort((a, b) =>
+          Number(Boolean(recipe.version && b.version === recipe.version)) - Number(Boolean(recipe.version && a.version === recipe.version)) ||
+          Number(b.s3ArchiveStatus === "verified") - Number(a.s3ArchiveStatus === "verified")
+        )[0]
       : arts.find((a) => recipe?.version && a.version === recipe.version);
 
     if (!matched && !recipe?.fileName) {
