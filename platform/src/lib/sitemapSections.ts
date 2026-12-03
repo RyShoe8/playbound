@@ -82,10 +82,13 @@ async function pagesSection(): Promise<Entries> {
     { url: `${SITE_URL}/developers`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/community`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${SITE_URL}/events`, changeFrequency: "weekly", priority: 0.5 },
-    { url: `${SITE_URL}/events/create`, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${SITE_URL}/submit-game`, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${SITE_URL}/submit-mod`, changeFrequency: "monthly", priority: 0.4 },
-    { url: `${SITE_URL}/submit-edition`, changeFrequency: "monthly", priority: 0.4 },
+    /*
+     * Form pages (/events/create, /submit-game, /submit-mod, /submit-edition)
+     * are left out on purpose. They hold a form and little else, so Google
+     * reports them as "Crawled - currently not indexed", and a sitemap where
+     * many submitted URLs are judged not worth indexing weakens its signal
+     * for the catalog pages that are. They stay crawlable through site links.
+     */
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
