@@ -858,6 +858,15 @@ export async function s3ArchiveStatusOnHost(relativePath: string): Promise<{
   }
 }
 
+export async function listS3ArchiveJobsOnHost(prefix: string): Promise<Array<{
+  relativePath: string; sizeBytes: number; startedAt: number; status: string;
+}>> {
+  const res = await hostFetch(`/mirror/s3-jobs?prefix=${encodeURIComponent(prefix)}`, {method:"GET"});
+  if (!res?.ok) return [];
+  const data = await res.json();
+  return Array.isArray(data.jobs) ? data.jobs : [];
+}
+
 export async function archivedArtifactStatusOnHost(
   relativePath: string
 ): Promise<{

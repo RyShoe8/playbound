@@ -6,7 +6,7 @@ import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import EditionModel from "@/lib/models/Edition";
 import { editions as seedEditions } from "@/lib/data/editions";
-import { archiveArtifactToS3OnHost, s3ArchiveStatusOnHost, deleteArchivedArtifactOnHost } from "@/lib/gameHost/client";
+import { archiveArtifactToS3OnHost, s3ArchiveStatusOnHost, deleteArchivedArtifactOnHost, listS3ArchiveJobsOnHost } from "@/lib/gameHost/client";
 import { requireAdminSession, requireAdminViewSession } from "@/lib/requireAdmin";
 import { registerVerifiedUploadedPackage } from "@/lib/mirrors/uploadedPackages";
 import { launcherPackageKind } from "@/lib/mirrors/launcherPackageKind";
@@ -86,7 +86,7 @@ export async function POST(req: Request) {
 
     const archive = await s3ArchiveStatusOnHost(relativePath);
     if (!archive) {
-      return NextResponse.json({ error: "Game host unreachable", status: "failed" }, { status: 502 });
+      return NextResponse.json({ error: "Game host temporarily unreachable", status: "unavailable" }, { status: 502 });
     }
     if ("message" in archive && archive.message) {
       return NextResponse.json(
@@ -202,7 +202,23 @@ export async function POST(req: Request) {
 export async function GET(req: Request) {
   const { error } = await requireAdminViewSession();
   if (error) return error;
-  const relativePath = new URL(req.url).searchParams.get("relativePath") || "";
+  const params = new URL(req.url).searchParams;
+  const gameSlug = params.get("gameSlug");
+  if (gameSlug) {
+    const editionSlug = params.get("editionSlug") || undefined;
+    if (!/^[a-z0-9][a-z0-9-]{0,119}$/.test(gameSlug) || (editionSlug && !/^[a-z0-9][a-z0-9-]{0,119}$/.test(editionSlug))) {
+      return NextResponse.json({error:"Invalid game or edition"},{status:400});
+    }
+    const prefix = `launcher-packages/${editionSlug ? `editions/${gameSlug}/${editionSlug}` : `games/${gameSlug}`}/`;
+    const latest = (await listS3ArchiveJobsOnHost(prefix))[0];
+    if (!latest) return NextResponse.json({pending:null});
+    await dbConnect();
+    if (await Artifact.exists({relativePath:latest.relativePath,s3ArchiveStatus:"verified"})) return NextResponse.json({pending:null});
+    return NextResponse.json({pending:{ gameSlug,editionSlug, relativePath:latest.relativePath,
+      fileName:latest.relativePath.split('/').at(-1)!.replace(/^\d+-/,''),sizeBytes:latest.sizeBytes,
+      sourceUrl:mirrorUrl(latest.relativePath) }});
+  }
+  const relativePath = params.get("relativePath") || "";
   if (!relativePath.startsWith("launcher-packages/")) return NextResponse.json({ error: "Invalid package path" }, { status: 400 });
   const status = await s3ArchiveStatusOnHost(relativePath);
   return NextResponse.json(status || { status: "missing", message: "Game host is not configured" });

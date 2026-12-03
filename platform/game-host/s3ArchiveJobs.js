@@ -38,6 +38,7 @@ export function createS3ArchiveJobs({ stateDir = process.env.GAME_HOST_STATE_DIR
     fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
     const file = jobPath(input.relativePath);
     const job = { input, status: 'uploading', startedAt: now(), bytesReceived: 0, sizeBytes: input.sizeBytes };
+    writeArchiveJob(`${file}.request`, { relativePath: input.relativePath, sizeBytes: input.sizeBytes, startedAt: job.startedAt });
     writeArchiveJob(file, job);
     const child = spawnWorker(process.execPath, [fileURLToPath(new URL('./s3ArchiveWorker.js', import.meta.url)), file], {
       detached: true, stdio: 'ignore', env: process.env,
@@ -46,5 +47,15 @@ export function createS3ArchiveJobs({ stateDir = process.env.GAME_HOST_STATE_DIR
     child.unref();
     return { status: 'uploading', bytesReceived: 0, sizeBytes: input.sizeBytes };
   }
-  return { status, queue };
+  function list(prefix) {
+    if (typeof prefix !== 'string' || !/^launcher-packages\/(games|editions)\/[a-z0-9-]+\/(?:[a-z0-9-]+\/)?$/.test(prefix)) throw new Error('Invalid archive job prefix');
+    if (!fs.existsSync(directory)) return [];
+    return fs.readdirSync(directory).filter(name => name.endsWith('.json.request')).flatMap(name => {
+      const meta = JSON.parse(fs.readFileSync(path.join(directory,name),'utf8'));
+      if (!meta.relativePath?.startsWith(prefix)) return [];
+      const value = status(meta.relativePath);
+      return ['uploading','verified'].includes(value.status) ? [{...meta,...value}] : [];
+    }).sort((a,b)=>b.startedAt-a.startedAt).slice(0,5);
+  }
+  return { status, queue, list };
 }

@@ -1818,6 +1818,10 @@ const server = http.createServer(async (req, res) => {
       }
       return;
     }
+    if (req.method === "GET" && url.pathname === "/mirror/s3-jobs") {
+      json(res, 200, { jobs: s3ArchiveJobs.list(url.searchParams.get("prefix")) });
+      return;
+    }
     const s3ArchiveMatch = url.pathname.match(/^\/mirror\/s3-archive\/(.+)$/);
     if (req.method === "GET" && s3ArchiveMatch) {
       const result = s3ArchiveStatus(decodeURIComponent(s3ArchiveMatch[1]));

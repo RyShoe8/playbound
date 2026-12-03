@@ -70,11 +70,21 @@ export function LauncherPackageUploader({
       const stored = window.localStorage.getItem(pendingKey);
       // Restore the pending transfer only after browser storage is available.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (stored) setPending(JSON.parse(stored) as Pending);
+      if (stored) { setPending(JSON.parse(stored) as Pending); return; }
     } catch {
       /* ignore unreadable storage */
     }
-  }, [pendingKey, gameSlug]);
+    let disposed = false;
+    const query = new URLSearchParams({gameSlug,...(editionSlug ? {editionSlug} : {})});
+    void fetch(`/api/admin/launcher-package?${query}`).then(async response => {
+      if (!response.ok) return;
+      const body = await response.json();
+      if (disposed || !body.pending) return;
+      setPending(body.pending as Pending);
+      try { window.localStorage.setItem(pendingKey,JSON.stringify(body.pending)); } catch { /* optional recovery cache */ }
+    }).catch(() => { /* Existing uploads can still be resumed when the host returns. */ });
+    return () => { disposed = true; };
+  }, [pendingKey, gameSlug, editionSlug]);
 
   function rememberPending(value: Pending | null) {
     setPending(value);
@@ -111,6 +121,10 @@ export function LauncherPackageUploader({
         body: JSON.stringify({ ...base, relativePath: job.relativePath, action: "finalize" }),
       });
       const body = await result.json().catch(() => null);
+      // Brief agent restarts or gateway failures do not cancel the detached
+      // transfer or discard the only handle needed to finalize it.
+      if (result.status >= 500 && body?.status !== "failed") continue;
+      if (result.status === 401 || result.status === 403) throw new Error("Sign in again, then resume the archive check. The transfer continues in the background.");
       if (result.ok && body?.status === "verified") {
         rememberPending(null);
         setPercent(null);
@@ -304,11 +318,11 @@ export function LauncherPackageUploader({
 
     {pending && !busy ? (
       <div className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2">
-        <p className="text-[11px] font-semibold">A VPS copy of {pending.fileName} was left unfinished.</p>
+        <p className="text-[11px] font-semibold">An S3 archive of {pending.fileName} is ready to resume checking.</p>
         <p className="mt-0.5 text-[11px] break-all text-muted-foreground">{pending.relativePath}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" onClick={() => void resumePending()} className="rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground">
-            Resume VPS check
+            Resume archive check
           </button>
           <button type="button" onClick={() => { rememberPending(null); setState(""); }} className="rounded-full border border-border px-3 py-1.5 text-[11px] font-bold">
             Discard
