@@ -31,7 +31,7 @@ Scope: the 14 games returned with Testing status by the authenticated admin cata
 ## Installer evidence
 
 - OpenSC2K: existing GitHub resolver ranks assets for the host architecture. The version-check note naming an ARM64 asset does not establish that an x64 client installs it. Still requires owned SimCity 2000 assets.
-- Reticulating Splines: existing Windows/Linux x64 archives and macOS universal DMG recipe. Upstream additionally offers ARM64 builds; architecture coverage needs finishing.
+- Reticulating Splines: Windows/Linux x64 and ARM64 archives plus the macOS universal DMG are saved in the live recipe. Both ARM64 URLs returned HTTP 200 with the release asset sizes. Downloads are pinned together at v1.0.0-beta.1, avoiding mismatched multiplayer versions and the upstream's prerelease-only `latest` endpoint failure.
 - UnMech 3: downloaded official Windows, Linux and macOS packages and inspected archive contents. Executables are `UnMech3/UnMech3.exe`, `UnMech3Nix/UnMech3.x86_64` and `UnMech3Mac.app/Contents/MacOS/UnMech3`. The live direct-zip recipe is saved. First launch still requires owned MechWarrior 3 assets. Controls, party integration and dedicated hosting remain unresolved.
 - Return of the Hylian: downloaded official `zelda-roth-se-v1.2.1.solarus`; contains `quest.dat` and quest scripts. Declares Solarus 1.6. Live runtime and overlay recipe saved; launcher packaging of the quest-path change remains outstanding.
 - Caesar III and Disciples II Gold: retain GOG purchase/install routes. Documented controls are now bundled and saved live. Disciples party instructions are implemented, but physical client joining remains untested. Do not claim unattended purchase/download or dedicated hosting.
@@ -45,8 +45,7 @@ Scope: the 14 games returned with Testing status by the authenticated admin cata
 ## Remaining integration gaps
 
 - UnMech 3: client archives are wired, but owned MechWarrior 3 data is required. The user confirmed they do not own a copy. The official site mentions a Linux server without providing verified public server package/CLI documentation; hosting and exact control mappings are not signed off.
-- Reticulating Splines: Windows/Linux x64 and macOS universal downloads are wired. Native Windows/Linux ARM64 selection remains outstanding. All current upstream releases are prereleases, so switching to the stable-only GitHub resolver would break installation; the existing direct archive recipe was preserved.
-- Packaging: launcher changes in 1ae5241e and the follow-up bundled control documentation need a new launcher build. Live CMS saves do not update an installed launcher binary.
+- Packaging: launcher changes in 1ae5241e and b4a626c6 (including native Windows/Linux ARM64 selection) need a new launcher build. Live CMS saves do not update an installed launcher binary.
 - Native support is documented for Sephiria, WendyQuest and ARMA Remastered without guessing button numbers. Exact device-specific mappings require upstream documentation or physical verification.
 
 ## Validation and delivery
@@ -54,3 +53,5 @@ Scope: the 14 games returned with Testing status by the authenticated admin cata
 Launcher controls and Solarus launch checks passed (9 tests), together with all 68 controller-configuration assertions. Multiplayer adapter and mirrored-party-registry tests passed (10 tests). TypeScript and targeted ESLint passed. No physical controller, client join or new dedicated-server tests performed.
 
 An earlier attempted command to prepare a compare-and-set catalog wave was rejected by automatic approval review. No wave was applied; `catalog-wave.pending.json` remains empty. Subsequent authorized browser saves succeeded for Sephiria, Zeldamon, Pokémon Redstone, HyperDisc Arena, WendyQuest, Rallysimfans, OpenSC2K and Reticulating Splines. Local edits and tests also now run successfully. None of these games is declared physically play-tested by this audit.
+
+Follow-up b4a626c6 is pushed to main and Vercel reported a successful deployment. The new ARM64 fields were then saved through the live recipe-only editor. Follow-up checks: 24 launcher control/download tests, 15 website recipe/download tests, 65 launcher security assertions, TypeScript and targeted ESLint passed. No game status or publication flag was changed.
