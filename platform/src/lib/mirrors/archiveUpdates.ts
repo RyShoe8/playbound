@@ -38,10 +38,10 @@ export function archiveUpdateCandidates(family: Family, result: ProbeResult) {
 export async function queueArchiveUpdates(family: Family, result: ProbeResult) {
   const candidates = archiveUpdateCandidates(family, result);
   if (!candidates.length || !s3ArchiveConfigured()) return;
-  const type = family.mod ? "mod" : family.editionSlug ? "edition" : "game";
+  const type: "mod" | "edition" | "game" = family.mod ? "mod" : family.editionSlug ? "edition" : "game";
   const prefix = `${family.slug}--${family.editionSlug || "official"}--`;
   const scope = {
-    gameSlug: family.slug, s3ArchiveStatus: "verified", artifactType: type,
+    gameSlug: family.slug, s3ArchiveStatus: "verified" as const, artifactType: type,
     ...(family.editionSlug ? { $or: [
       { artifactId: new RegExp(`^${escapeRegex(prefix)}`) },
       { relativePath: new RegExp(`^launcher-packages/editions/${escapeRegex(family.slug)}/${escapeRegex(family.editionSlug)}/`) },
