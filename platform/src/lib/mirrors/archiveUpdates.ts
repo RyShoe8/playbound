@@ -60,6 +60,12 @@ export async function queueArchiveUpdates(family: Family, result: ProbeResult) {
       autoArchiveSource: candidate.source, autoArchiveAttempts: 0, autoArchiveNextAttemptAt: new Date(),
       s3ArchiveStatusMessage: "New upstream version queued for automatic S3 verification",
     } }, { upsert: true });
+    // A launcher download may have registered this exact new version before
+    // the sweep. Enroll its operational queue fields without replacing identity.
+    await Artifact.updateOne({ artifactId: candidate.artifactId,
+      s3ArchiveStatus: { $in: ["missing", "failed"] }, autoArchiveSource: null,
+    }, { $set: { autoArchiveSource: candidate.source, autoArchiveAttempts: 0,
+      autoArchiveNextAttemptAt: new Date() } });
   }
 }
 
@@ -83,11 +89,12 @@ export async function processArchiveUpdates() {
     if (!head.ok || !Number.isSafeInteger(sizeBytes) || sizeBytes <= 0 || /text\/html/i.test(head.headers.get("content-type") || "")) {
       throw new Error(`Cannot verify upstream archive size (HTTP ${head.status})`);
     }
+    if (artifact.sizeBytes && artifact.sizeBytes !== sizeBytes) throw new Error("Upstream package size changed for an existing artifact; refusing replacement");
     artifact.sizeBytes = sizeBytes;
     artifact.s3ArchiveStatus = "uploading";
     artifact.s3ArchiveStatusMessage = "Automatic update: transferring and verifying the new package";
     await artifact.save();
-    const queued = await archiveArtifactToS3OnHost({ url: source, relativePath: artifact.relativePath, sizeBytes });
+    const queued = await archiveArtifactToS3OnHost({ url: source, relativePath: artifact.relativePath, sizeBytes, sha256: artifact.sha256 || null });
     if (!queued.success) throw new Error(queued.message || "Could not queue archive update");
     await MirrorEvent.create({ eventType: "archive_to_s3", actor: "catalog-version-updater", artifactId: artifact.artifactId,
       details: `Queued ${artifact.filename} (${artifact.version}); older verified copies are retained.` });

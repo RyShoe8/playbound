@@ -39,6 +39,9 @@ it("creates only missing version records and never overwrites an old archive", a
   const lookup = db.findOne.mock.calls[0][0];
   expect(lookup.$or[0].artifactId.test("game--expansion--v1--game.zip")).toBe(true);
   expect(lookup.$or[0].artifactId.test("game--another-edition--v1--game.zip")).toBe(false);
+  const [existingFilter, existingUpdate] = db.updateOne.mock.calls[1];
+  expect(existingFilter).toMatchObject({ artifactId: filter.artifactId, autoArchiveSource: null, s3ArchiveStatus: { $in: ["missing", "failed"] } });
+  expect(Object.keys(existingUpdate.$set).sort()).toEqual(["autoArchiveAttempts", "autoArchiveNextAttemptAt", "autoArchiveSource"]);
 });
 it("does not start more work when two archive transfers are active", async () => {
   db.countDocuments.mockResolvedValue(2);
@@ -54,4 +57,16 @@ it("marks a failed size check as failed, retains retry limits and never sends by
   expect(artifact).toMatchObject({ s3ArchiveStatus: "failed" });
   expect(archiveArtifactToS3OnHost).not.toHaveBeenCalled();
   expect(db.findOneAndUpdate.mock.calls[0][0]).toMatchObject({ autoArchiveAttempts: { $lt: 3 } });
+});
+
+it("queues the exact checksum and leaves verification to the host", async () => {
+  db.countDocuments.mockResolvedValue(0);
+  const artifact = { artifactId: "new", filename: "game.zip", relativePath: "games/game/v2/game.zip", sizeBytes: 123,
+    sha256: "a".repeat(64), autoArchiveSource: probe.patch.url, save: vi.fn() };
+  db.findOneAndUpdate.mockResolvedValue(artifact);
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { headers: { "content-length": "123" } })));
+  vi.mocked(archiveArtifactToS3OnHost).mockResolvedValue({ success: true });
+  expect(await processArchiveUpdates()).toEqual({ queued: 1 });
+  expect(archiveArtifactToS3OnHost).toHaveBeenCalledWith({ url: probe.patch.url, relativePath: artifact.relativePath, sizeBytes: 123, sha256: artifact.sha256 });
+  expect(artifact).toMatchObject({ s3ArchiveStatus: "uploading" });
 });
