@@ -15,5 +15,5 @@ it('discovers a new exact package but persists the permanent page, never the exp
 });
 it('does not queue a release after an upstream failure', async () => {
   vi.mocked(resolveModdbOnHost).mockRejectedValue(new Error('upstream unavailable'));
-  expect(await probeGameInstall({kind:'direct-zip',url:page,versionLabel:'old'})).toMatchObject({status:'broken',detectedVersion:'old'});
+  expect(await probeGameInstall({kind:'direct-zip',url:page,versionLabel:'old'})).toMatchObject({status:'stale',detectedVersion:'old'});
 });

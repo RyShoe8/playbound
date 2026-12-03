@@ -1,6 +1,16 @@
 import { expect, it, vi } from "vitest";
+vi.mock("@/lib/gameHost/client", () => ({ resolveModdbOnHost: vi.fn() }));
+import { resolveModdbOnHost } from "@/lib/gameHost/client";
 import { isModdbArchiveSource, resolveModdbArchiveSource } from "./moddbArchiveSource";
 const page = "https://www.moddb.com/games/example/downloads/windows";
+it("resolves fresh links through the agent on every production attempt", async () => {
+  const resolver = vi.mocked(resolveModdbOnHost);
+  resolver.mockResolvedValueOnce({url:"https://cdn.dbolical.com/game.zip?e=1",filename:"game.zip",md5:"a".repeat(32),sizeBytes:10,id:"1",title:"Game"})
+    .mockResolvedValueOnce({url:"https://cdn.dbolical.com/game.zip?e=2",filename:"game.zip",md5:"a".repeat(32),sizeBytes:10,id:"1",title:"Game"});
+  expect(await resolveModdbArchiveSource(page,"game.zip")).toContain("?e=1");
+  expect(await resolveModdbArchiveSource(page,"game.zip")).toContain("?e=2");
+  expect(resolver).toHaveBeenLastCalledWith(page,"game.zip");
+});
 function responses(filename = "game.zip", location = "https://cdn.dbolical.com/game.zip?e=9999999999") {
   return vi.fn<typeof fetch>()
     .mockResolvedValueOnce(new Response(`<h5>Filename</h5><span class="summary">${filename}</span><a href="/downloads/start/123">Go</a>`))

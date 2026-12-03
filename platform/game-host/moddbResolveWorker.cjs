@@ -8,11 +8,15 @@ app.whenReady().then(async () => {
   if (page.protocol !== 'https:' || !/^(www\.)?moddb\.com$/i.test(page.hostname) ||
       !/^\/(mods|games|addons|engines)\/[^/]+\/downloads\/[^/]+\/?$/.test(page.pathname)) throw new Error('Invalid ModDB file page');
   const read = async (url) => {
-    const response = await net.fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 PlayBound' }, signal: AbortSignal.timeout(30000) });
-    if (!response.ok) throw new Error(`ModDB file page returned HTTP ${response.status}`);
-    const html = await response.text();
-    if (html.length > 4 * 1024 * 1024) throw new Error('ModDB page exceeded size limit');
-    return html;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await net.fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 PlayBound' }, signal: AbortSignal.timeout(15000) });
+        if (!response.ok) throw new Error(`ModDB file page returned HTTP ${response.status}`);
+        const html = await response.text();
+        if (html.length > 4 * 1024 * 1024) throw new Error('ModDB page exceeded size limit');
+        return html;
+      } catch (error) { if (attempt === 1) throw error; }
+    }
   };
   const html = await read(page.href);
   const cell = label => html.match(new RegExp(`<h5>\\s*${label}\\s*</h5>\\s*<span class="summary">([\\s\\S]*?)</span>`, 'i'))?.[1]?.replace(/<[^>]*>/g, '').trim() || '';

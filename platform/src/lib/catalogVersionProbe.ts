@@ -25,7 +25,7 @@ export async function probeModdbFile(page: string, currentVersion?: string | nul
       ...(!pinned ? { patch: { url: page, directUrl: page, fileName: file.filename, versionLabel: detectedVersion } } : {}),
     };
   } catch (error) {
-    return { status: "broken", detectedVersion: currentVersion || null,
+    return { status: "stale", detectedVersion: currentVersion || null,
       note: error instanceof Error ? error.message : "ModDB file check failed" };
   }
 }
