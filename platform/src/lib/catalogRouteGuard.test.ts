@@ -5,6 +5,8 @@ const json = (value: unknown, status = 200) => Promise.resolve(Response.json(val
 describe("catalog status before streaming", () => {
   it("only handles catalog document roots, not APIs, edition pages or RSC paths", () => {
     expect(catalogDocumentPath("/games/openra/")).toBe("/games/openra");
+    // Mixed-case slugs must still reach the guard so they can 404.
+    expect(catalogDocumentPath("/games/star-wars-galactic-battlegrounds-sagaSunday")).toBe("/games/star-wars-galactic-battlegrounds-sagaSunday");
     for (const path of ["/api/games/foo", "/mods", "/games/openra/editions/ra2", "/mods/x/discussion/y", "/games/%2F", "/games/../admin"]) expect(catalogDocumentPath(path)).toBeNull();
   });
   it("shares one inventory for existing pages", async () => {
