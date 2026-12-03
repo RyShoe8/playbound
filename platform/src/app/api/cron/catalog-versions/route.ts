@@ -15,7 +15,7 @@ import { cronAuthorized } from "@/lib/cronAuth";
 import { catalogVersionSlot, currentVersionSlot } from "@/lib/catalogVersionSweep";
 import { queueArchiveUpdates } from "@/lib/mirrors/archiveUpdates";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function GET(req: Request) {
   return run(req);

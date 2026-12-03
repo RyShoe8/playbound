@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import { archiveArtifactToS3 } from "@/lib/mirrors/cacheManager";
 
+export const maxDuration = 120;
+
 export async function POST(req: Request) {
   const { session, error } = await requireAdminSession();
   if (error) return error;

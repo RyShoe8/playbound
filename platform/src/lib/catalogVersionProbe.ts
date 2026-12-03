@@ -3,7 +3,32 @@
  * Used by the daily cron and admin "Check now".
  */
 
+import { resolveModdbOnHost } from "@/lib/gameHost/client";
+
 export type VersionCheckStatus = "ok" | "stale" | "broken" | "skipped" | "updated";
+
+function isModdbFilePage(value: string): boolean {
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" && /^(www\.)?moddb\.com$/i.test(u.hostname) &&
+      /^\/(games|mods|addons|engines)\/[^/]+\/downloads\/[^/]+\/?$/.test(u.pathname);
+  } catch { return false; }
+}
+
+/** Track the exact file revision, including replacements with unchanged titles. */
+export async function probeModdbFile(page: string, currentVersion?: string | null, pinned = false): Promise<ProbeResult> {
+  try {
+    const file = await resolveModdbOnHost(page);
+    const detectedVersion = `moddb-${file.id}-${file.md5}`;
+    return { status: detectedVersion === currentVersion ? "ok" : "updated", detectedVersion,
+      note: `${file.title}: ${file.filename} (${file.sizeBytes} bytes)`,
+      ...(!pinned ? { patch: { url: page, directUrl: page, fileName: file.filename, versionLabel: detectedVersion } } : {}),
+    };
+  } catch (error) {
+    return { status: "broken", detectedVersion: currentVersion || null,
+      note: error instanceof Error ? error.message : "ModDB file check failed" };
+  }
+}
 
 export type ProbeResult = {
   status: VersionCheckStatus;
@@ -477,6 +502,7 @@ export async function probeGameInstall(install: {
     return probeBombSquadBuilds(install.versionLabel, install.url);
   }
   if (kind.startsWith("direct") && install.url) {
+    if (isModdbFilePage(install.url)) return probeModdbFile(install.url, install.versionLabel, install.autoUpdatePinned === false);
     const reach = await probeDirectUrl(install.url, install.versionLabel);
     if (reach.status === "broken") return reach;
     if (install.repo && install.autoUpdatePinned !== false) {
@@ -541,6 +567,7 @@ export async function probeModInstall(mod: {
     });
   }
   if (kind === "direct-zip" && mod.directUrl) {
+    if (isModdbFilePage(mod.directUrl)) return probeModdbFile(mod.directUrl, mod.detectedVersion, mod.autoUpdatePinned === false);
     const reach = await probeDirectUrl(mod.directUrl, mod.detectedVersion);
     if (reach.status === "broken") return reach;
     if (mod.githubRepo && mod.autoUpdatePinned !== false) {

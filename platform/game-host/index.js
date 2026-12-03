@@ -43,6 +43,7 @@ import { getCachedGameVersions } from "./gameVersions.js";
 import { createStartCoordinator } from "./startLock.js";
 import { httpsGetStream } from "./downloadStream.js";
 import { transferUrlToS3 } from "./s3ArchiveTransfer.js";
+import { resolveModdbPackage } from "./moddbResolve.js";
 import { createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 import { processMetrics } from "./processMetrics.js";
 import { isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
@@ -1820,6 +1821,17 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && url.pathname === "/mirror/s3-archive") {
       const result = await queueS3Archive(await readBody(req));
       json(res, result.error ? 400 : result.status === "uploading" ? 202 : 200, result);
+      return;
+    }
+    if (req.method === "POST" && url.pathname === "/mirror/moddb-resolve") {
+      const body = await readBody(req);
+      try {
+        const result = await resolveModdbPackage(body.page, body.filename);
+        json(res, 200, result);
+      } catch (error) {
+        console.warn("[moddb-resolve] failed", error instanceof Error ? error.message.slice(0, 200) : "Unknown failure");
+        json(res, 502, { error: "ModDB could not provide the requested package; retry later or use the current release" });
+      }
       return;
     }
     const s3ArchiveMatch = url.pathname.match(/^\/mirror\/s3-archive\/(.+)$/);

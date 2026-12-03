@@ -824,6 +824,22 @@ export async function archiveArtifactToS3OnHost(input: {
   }
 }
 
+export async function resolveModdbOnHost(page: string, filename?: string): Promise<{
+  url: string; filename: string; md5: string; sizeBytes: number; id: string; title: string;
+}> {
+  const res = await hostFetch("/mirror/moddb-resolve", {
+    method: "POST", body: JSON.stringify({ page, filename }),
+  }, 75_000);
+  if (!res) throw new Error("ModDB archive resolver is not configured");
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `ModDB resolver returned HTTP ${res.status}`);
+  if (typeof data.url !== "string" || typeof data.filename !== "string" ||
+      !Number.isSafeInteger(data.sizeBytes) || data.sizeBytes <= 0 || !/^[a-f0-9]{32}$/i.test(data.md5 || "")) {
+    throw new Error("ModDB resolver returned incomplete package metadata");
+  }
+  return data;
+}
+
 export async function s3ArchiveStatusOnHost(relativePath: string): Promise<{
   status: "missing" | "uploading" | "verified" | "failed";
   error?: string; bytesReceived?: number; sizeBytes?: number; sha256?: string;

@@ -1,3 +1,5 @@
+import { resolveModdbOnHost } from "@/lib/gameHost/client";
+
 /** Refresh expiring ModDB CDN links from the curated file page, never a search result. */
 export function isModdbArchiveSource(value: string): boolean {
   try {
@@ -6,11 +8,22 @@ export function isModdbArchiveSource(value: string): boolean {
   } catch { return false; }
 }
 
-export async function resolveModdbArchiveSource(page: string, filename: string, request = fetch): Promise<string> {
+export async function resolveModdbArchiveSource(page: string, filename: string, request?: typeof fetch): Promise<string> {
   const url = new URL(page);
   if (url.protocol !== "https:" || !/^(www\.)?moddb\.com$/i.test(url.hostname) ||
       !/^\/(games|mods|addons|engines)\/[^/]+\/downloads\/[^/]+\/?$/.test(url.pathname)) {
     throw new Error("This ModDB download link has expired. A permanent ModDB file page or a freshly staged package is required to archive it.");
+  }
+  // Chromium networking matches the working launcher resolver. Node fetch is
+  // rejected by ModDB even when the permanent file page is healthy.
+  if (!request) {
+    const result = await resolveModdbOnHost(page, filename);
+    const target = new URL(result.url);
+    if (result.filename !== filename || !isModdbArchiveSource(result.url) ||
+        decodeURIComponent(target.pathname.split("/").pop() || "") !== filename) {
+      throw new Error("ModDB returned an unexpected archive host or filename");
+    }
+    return result.url;
   }
   const readPage = async (target: string) => {
     const response = await request(target, {

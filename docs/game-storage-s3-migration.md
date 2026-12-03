@@ -126,3 +126,20 @@ or the mirror; they go from Blob staging straight to R2.
 The repository's S3 read path is disabled until its environment variables are
 set and an artifact is marked `s3ArchiveStatus: verified`. The current VPS
 archive and R2 remain available during migration.
+# ModDB archive links
+
+Keep the permanent ModDB file page in the catalog, not its expiring CDN URL.
+Archive attempts resolve a fresh link through the authenticated game-host
+`/mirror/moddb-resolve` endpoint immediately before transferring. The helper
+uses Electron networking without opening pages or executing website scripts;
+it runs as the unprivileged game-host user with a clean environment and a
+disposable profile. Install its pinned runtime with
+`platform/game-host/installModdbResolver.sh`; the full host installer also runs it.
+
+The daily catalog cycle checks ModDB file revisions by file ID and upstream
+MD5, retaining the permanent page in recipe updates. Existing archived families
+queue a separate S3 object for a new revision. Explicit version pins remain
+respected. An old artifact's filename cannot be replaced with the current
+release's bytes. Automatic retries resolve links again; refreshing URLs every
+few days would still leave expired links between refreshes.
+
