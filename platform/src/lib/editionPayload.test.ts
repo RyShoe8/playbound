@@ -39,6 +39,7 @@ describe("edition recipe parity with game recipes", () => {
     const sample: Record<string, unknown> = {
       kind: "github-zip", repo: "o/r", assetPattern: "a", assetPatternMac: "m", assetPatternLinux: "l",
       exeHint: "e", url: "https://x.test/a", urlMac: "https://x.test/m", urlMacX64: "https://x.test/mx",
+      urlWinArm64: "https://x.test/wa", urlLinuxArm64: "https://x.test/la",
       urlLinux: "https://x.test/l", fileName: "f", archiveInstallerName: "ai", uploadId: "u", versionLabel: "v", steamAppId: "123",
       steamPrerequisites: [{ appId: "1", name: "n" }], knownExePaths: ["k"], registryTitles: ["r"],
       installRoot: "i", connectArgs: ["c"], note: "n", overlayUrl: "https://x.test/o", overlayFileName: "of",

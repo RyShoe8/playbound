@@ -2006,6 +2006,18 @@ export function GameEditorForm({
                       />
                     </div>
                     <div>
+                      <label htmlFor="launcher-win-arm64" className={label}>Windows ARM64 download URL (optional)</label>
+                      <input id="launcher-win-arm64" value={form.launcherInstall?.urlWinArm64 ?? ""}
+                        onChange={(e) => patchLauncher({ urlWinArm64: e.target.value || null })}
+                        placeholder="Native ARM64 Windows archive" className={field} />
+                    </div>
+                    <div>
+                      <label htmlFor="launcher-linux-arm64" className={label}>Linux ARM64 download URL (optional)</label>
+                      <input id="launcher-linux-arm64" value={form.launcherInstall?.urlLinuxArm64 ?? ""}
+                        onChange={(e) => patchLauncher({ urlLinuxArm64: e.target.value || null })}
+                        placeholder="Native ARM64 Linux archive" className={field} />
+                    </div>
+                    <div>
                       <label className={label}>File name (optional)</label>
                       <input
                         value={form.launcherInstall?.fileName ?? ""}

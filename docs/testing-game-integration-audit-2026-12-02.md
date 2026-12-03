@@ -7,6 +7,12 @@ Scope: the 14 games returned with Testing status by the authenticated admin cata
 - The user identified Team Horay as Sephiria. Renamed that record to Sephiria / sephiria, preserved Testing status, and saved Windows/macOS Steam install links, four-player online co-op details and native controller support. Read back the renamed editor successfully.
 - UnMech 3: saved the official Windows, Linux and macOS downloads as a direct-zip recipe. The recipe-only save confirmed no other fields changed. Owned MechWarrior 3 assets are still required.
 - Deployed the controls-only editor in bd39a703. Saved Sephiria, Zeldamon and Pokémon Redstone controls through the browser; every save confirmed that no other game fields changed.
+- Saved documented Frontline Zero, Caesar III and Disciples II keyboard/mouse controls using controls-only saves. Added Zeldamon's Controller Support feature to match its existing source-backed gamepad scheme.
+- Added Frontline Zero's official Google Play and Apple App Store links. The browser version remains free; native app pricing is controlled by the stores. Steam/GOG remain announced rather than wired to nonexistent releases.
+- Added macOS to UnMech 3's platform list to match its verified Mac archive.
+- Corrected ARMA Remastered's outdated hosting note and saved native-controller guidance. Read-only VPS inspection confirmed the host agent is active and the PoseidonServer binary exists; no new human join test was performed.
+- Saved Return of the Hylian's Windows, Apple Silicon, Intel Mac and Linux Solarus 2.1.4 runtime URLs, plus the official 1.2.1 quest as a data overlay. The recipe note explicitly requires launcher commit 1ae5241e.
+- Changed Rallysimfans from a website handoff to the official Windows direct installer. Verified HTTP 200 and an MZ executable signature. The upstream installer still requires its data/setup workflow; this is not unattended game installation.
 
 ## Implemented locally
 
@@ -15,7 +21,7 @@ Scope: the 14 games returned with Testing status by the authenticated admin cata
 - Zeldamon: official co-op host/join instructions verified against the deployed `src/net/ui.js`; keyboard, standard gamepad and touch documentation.
 - Pokémon Redstone: official co-op instructions verified against the deployed `src/main.js`; keyboard, touch and gamepad mappings are bundled and saved live.
 - HyperDisc Arena: source-backed keyboard and controller bindings from the project's README, preserving live catalog overrides. Existing native Connect adapter and controller routing retained.
-- Return of the Hylian: added to the Solarus quest-path resolver with missing-quest handling and native controller routing. Bundled control documentation includes engine defaults and quest-specific shortcuts. Solarus 2.1.4 loaded the 1.6-format quest and started simulation in a bounded eight-second no-video/no-audio smoke test without errors; this is not physical gameplay testing. The live installer still needs its engine/data recipe saved.
+- Return of the Hylian: added to the Solarus quest-path resolver with missing-quest handling and native controller routing. Bundled control documentation includes engine defaults and quest-specific shortcuts. Solarus 2.1.4 loaded the 1.6-format quest and started simulation in a bounded eight-second no-video/no-audio smoke test without errors; this is not physical gameplay testing. The live engine/data recipe is now saved.
 - Sephiria: explicit official-service co-op party instructions and native controller routing.
 - Disciples II Gold: client-hosted DirectPlay virtual-LAN party instructions, including matching versions and local hotseat guidance; no fabricated dedicated server or launch arguments.
 - OpenSC2K and Reticulating Splines: keyboard/mouse defaults read from each developer's `control_actions.gd`, bundled and saved live.
@@ -27,14 +33,21 @@ Scope: the 14 games returned with Testing status by the authenticated admin cata
 - OpenSC2K: existing GitHub resolver ranks assets for the host architecture. The version-check note naming an ARM64 asset does not establish that an x64 client installs it. Still requires owned SimCity 2000 assets.
 - Reticulating Splines: existing Windows/Linux x64 archives and macOS universal DMG recipe. Upstream additionally offers ARM64 builds; architecture coverage needs finishing.
 - UnMech 3: downloaded official Windows, Linux and macOS packages and inspected archive contents. Executables are `UnMech3/UnMech3.exe`, `UnMech3Nix/UnMech3.x86_64` and `UnMech3Mac.app/Contents/MacOS/UnMech3`. The live direct-zip recipe is saved. First launch still requires owned MechWarrior 3 assets. Controls, party integration and dedicated hosting remain unresolved.
-- Return of the Hylian: downloaded official `zelda-roth-se-v1.2.1.solarus`; contains `quest.dat` and quest scripts. Declares Solarus 1.6. No active installer recipe created.
-- Caesar III and Disciples II Gold: retain GOG purchase/install routes. Controls and client-hosted party verification remain outstanding; do not claim unattended purchase/download or dedicated hosting.
-- ARMA Remastered: existing PoseidonGame/PoseidonServer integration, mod handling, virtual-LAN adapter and hosting recipe found. Local licensed installation includes Remastered Windows/Linux binaries. Catalog note incorrectly says VPS hosting is not provisioned; correction, control documentation and current deployment verification remain outstanding.
+- Return of the Hylian: downloaded official `zelda-roth-se-v1.2.1.solarus`; contains `quest.dat` and quest scripts. Declares Solarus 1.6. Live runtime and overlay recipe saved; launcher packaging of the quest-path change remains outstanding.
+- Caesar III and Disciples II Gold: retain GOG purchase/install routes. Documented controls are now bundled and saved live. Disciples party instructions are implemented, but physical client joining remains untested. Do not claim unattended purchase/download or dedicated hosting.
+- ARMA Remastered: existing PoseidonGame/PoseidonServer integration, mod handling, virtual-LAN adapter and hosting recipe found. Local licensed installation includes Remastered Windows/Linux binaries. Hosting note and native controller guidance corrected; active agent and VPS binary verified read-only.
 - Team Horay: the user confirmed Sephiria; corrected through the browser as recorded above.
 - Frontline Zero, Pokémon Redstone and Zeldamon: existing browser launch flags verified. Do not invent desktop download packages.
 - HyperDisc Arena: existing three-platform GitHub recipe and native controller/Connect routing retained. Do not enable browser online play: upstream currently requires desktop for online sessions.
 - WendyQuest: existing Steam route; official listing confirms full controller support. No fabricated direct game archive.
-- Rallysimfans: existing external installer route; complete installation involves upstream data/installer workflow. No verified unattended installer prepared.
+- Rallysimfans: official direct-installer recipe saved; complete installation still involves upstream data/installer workflow. No unattended install is claimed.
+
+## Remaining integration gaps
+
+- UnMech 3: client archives are wired, but owned MechWarrior 3 data is required. The user confirmed they do not own a copy. The official site mentions a Linux server without providing verified public server package/CLI documentation; hosting and exact control mappings are not signed off.
+- Reticulating Splines: Windows/Linux x64 and macOS universal downloads are wired. Native Windows/Linux ARM64 selection remains outstanding. All current upstream releases are prereleases, so switching to the stable-only GitHub resolver would break installation; the existing direct archive recipe was preserved.
+- Packaging: launcher changes in 1ae5241e and the follow-up bundled control documentation need a new launcher build. Live CMS saves do not update an installed launcher binary.
+- Native support is documented for Sephiria, WendyQuest and ARMA Remastered without guessing button numbers. Exact device-specific mappings require upstream documentation or physical verification.
 
 ## Validation and delivery
 

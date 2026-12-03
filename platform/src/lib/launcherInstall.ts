@@ -60,6 +60,8 @@ export type LauncherInstall = {
   urlMac?: string | null;
   /** Intel Mac override; urlMac is the Apple Silicon / default build. */
   urlMacX64?: string | null;
+  urlWinArm64?: string | null;
+  urlLinuxArm64?: string | null;
   urlLinux?: string | null;
   /** Per-platform release-asset patterns for the github-* kinds. */
   assetPatternMac?: string | null;
@@ -163,6 +165,8 @@ export type LauncherCatalogEntry = {
   url?: string;
   urlMac?: string;
   urlMacX64?: string;
+  urlWinArm64?: string;
+  urlLinuxArm64?: string;
   urlLinux?: string;
   assetPatternMac?: string;
   assetPatternLinux?: string;
@@ -375,6 +379,8 @@ export function toLauncherCatalogEntry(input: {
   if (li.url) entry.url = li.url;
   if (li.urlMac) entry.urlMac = li.urlMac;
   if (li.urlMacX64) entry.urlMacX64 = li.urlMacX64;
+  if (li.urlWinArm64) entry.urlWinArm64 = li.urlWinArm64;
+  if (li.urlLinuxArm64) entry.urlLinuxArm64 = li.urlLinuxArm64;
   if (li.urlLinux) entry.urlLinux = li.urlLinux;
   if (li.assetPatternMac) entry.assetPatternMac = li.assetPatternMac;
   if (li.assetPatternLinux) entry.assetPatternLinux = li.assetPatternLinux;

@@ -408,6 +408,8 @@ function deriveInstallMethod(game: Game): { method: InstallMethod; config: Editi
           // derived from a game would only ever install on Windows.
           urlMac: recipe.urlMac ?? null,
           urlMacX64: recipe.urlMacX64 ?? null,
+          urlWinArm64: recipe.urlWinArm64 ?? null,
+          urlLinuxArm64: recipe.urlLinuxArm64 ?? null,
           urlLinux: recipe.urlLinux ?? null,
           assetPatternMac: recipe.assetPatternMac ?? null,
           assetPatternLinux: recipe.assetPatternLinux ?? null,

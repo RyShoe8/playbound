@@ -1,4 +1,81 @@
 {
+  "frontline-zero": {
+    "schemes": [{
+      "scheme": "keyboard", "supported": true,
+      "bindings": [
+        {"action":"Attack-move","input":"A"},
+        {"action":"Move without stopping to fight","input":"M"},
+        {"action":"Stop / hold position","input":"S / H"},
+        {"action":"Toggle special-forces fire","input":"G"},
+        {"action":"Deploy / pack / unload","input":"D"},
+        {"action":"Patrol","input":"P"},
+        {"action":"Dig trench / stack sandbags","input":"T / W"},
+        {"action":"Engineer repair / building repair","input":"E / R"},
+        {"action":"Sell / place ready structure","input":"X / B"},
+        {"action":"Select army / all units","input":"F2 / F3"},
+        {"action":"Next / previous unit type","input":"Tab / Shift+Tab"},
+        {"action":"Center HQ","input":"Backspace"},
+        {"action":"Latest attack location","input":"Space"},
+        {"action":"Pan camera","input":"Arrow keys"},
+        {"action":"Zoom in / out","input":"+ / -"},
+        {"action":"Show ranges","input":"O"},
+        {"action":"Hotkey list","input":"F1"},
+        {"action":"Game menu","input":"F10"},
+        {"action":"Chat online","input":"Enter"},
+        {"action":"Cancel","input":"Escape"}
+      ],
+      "notes":"Default keyboard commands from the official browser engine. Mouse interaction can use Command & Conquer or StarCraft control styles; choose your preferred style and rebind commands in settings. Space centers the latest attack during play; it pauses only in replay mode. Native gamepad support is not confirmed.",
+      "sourceUrl":"https://www.frontlinezero.com/engine/index.js?v=8688eae09f08",
+      "sourceLabel":"Official game engine default key map"
+    }]
+  },
+  "caesar-3": {
+    "schemes": [{
+      "scheme":"keyboard", "supported":true,
+      "bindings":[
+        {"action":"Choose tool / place building","input":"Left mouse button"},
+        {"action":"Inspect building","input":"Right mouse button"},
+        {"action":"Scroll city","input":"Move pointer to screen edge"},
+        {"action":"Pause / resume simulation","input":"Space"},
+        {"action":"Rotate city view","input":"On-screen rotation arrows"},
+        {"action":"Save / load city","input":"File menu"},
+        {"action":"Change simulation speed","input":"Options > Speed Settings"}
+      ],
+      "notes":"Original Caesar III keyboard-and-mouse interface. These are documented manual controls; PlayBound does not overwrite your game settings. Native gamepad support is not confirmed. Single-player city builder; no party server is required.",
+      "sourceUrl":"https://manualmachine.com/gamespc/caesariii/1119684-user-manual/",
+      "sourceLabel":"Caesar III original manual (archived copy)"
+    }]
+  },
+  "disciples-2-gold": {
+    "schemes": [{
+      "scheme":"keyboard", "supported":true,
+      "bindings":[
+        {"action":"Select leader","input":"Left click"},
+        {"action":"Move selected leader","input":"Double-click destination"},
+        {"action":"Inspect an object / interface element","input":"Right click"},
+        {"action":"Enter city","input":"Double-click city gate"},
+        {"action":"Automatic combat","input":"A (combat)"},
+        {"action":"Defend","input":"D (combat)"},
+        {"action":"Retreat","input":"R (combat)"},
+        {"action":"Wait","input":"W (combat)"},
+        {"action":"Toggle party display","input":"Tab (combat)"},
+        {"action":"Close / cancel","input":"Escape"},
+        {"action":"Accept selection","input":"Enter"},
+        {"action":"Spellbook page","input":"1–5 (spellbook)"}
+      ],
+      "notes":"Keyboard-and-mouse controls from the original Disciples II manual. Combat shortcuts are context-specific. Use matching Gold game versions for multiplayer and choose hotseat or TCP/IP from the game menu. Native gamepad support is not confirmed.",
+      "sourceUrl":"https://manuals.plus/m/ac61986f73b2b5016fec8ab1d17d7874a84463082bbb10d7dd6c1c3d3a0557a9",
+      "sourceLabel":"Disciples II original manual (archived copy)"
+    }]
+  },
+  "arma-cold-war-assault-remastered": {
+    "schemes": [{
+      "scheme":"controller", "supported":true, "bindings":[],
+      "notes":"The remaster has native controller support with rebinding and deadzone settings. Use its controller prompts and preserve your chosen bindings. This is the Remastered input system, not an emulation profile for the classic game; exact device-specific button assignments have not been physically verified.",
+      "sourceUrl":"https://store.steampowered.com/app/65790/",
+      "sourceLabel":"Official remaster listing"
+    }]
+  },
   "opensc2k": {
     "schemes": [{
       "scheme": "keyboard", "supported": true,

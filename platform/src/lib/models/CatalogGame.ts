@@ -35,6 +35,8 @@ const LauncherInstallSchema = new Schema(
     urlMac: { type: String, default: null },
     /** Intel Mac override; urlMac is the Apple Silicon / default build. */
     urlMacX64: { type: String, default: null },
+    urlWinArm64: { type: String, default: null },
+    urlLinuxArm64: { type: String, default: null },
     urlLinux: { type: String, default: null },
     /** Per-platform release-asset patterns for the github-* kinds. */
     assetPatternMac: { type: String, default: null },

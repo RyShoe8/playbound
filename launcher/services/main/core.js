@@ -679,6 +679,8 @@ function catalogEntryFromEdition(edition) {
     registerDownloadHostFromUrl(cfg.url);
     registerDownloadHostFromUrl(cfg.urlMac);
     registerDownloadHostFromUrl(cfg.urlMacX64);
+    registerDownloadHostFromUrl(cfg.urlWinArm64);
+    registerDownloadHostFromUrl(cfg.urlLinuxArm64);
     registerDownloadHostFromUrl(cfg.urlLinux);
     registerDownloadHostFromUrl(cfg.overlayUrl);
     // Mod-loader payloads are downloaded later (at install and again as a
@@ -700,6 +702,8 @@ function catalogEntryFromEdition(edition) {
       url: cfg.url || undefined,
       urlMac: cfg.urlMac || undefined,
       urlMacX64: cfg.urlMacX64 || undefined,
+      urlWinArm64: cfg.urlWinArm64 || undefined,
+      urlLinuxArm64: cfg.urlLinuxArm64 || undefined,
       urlLinux: cfg.urlLinux || undefined,
       fileName: cfg.fileName || undefined,
       archiveInstallerName: cfg.archiveInstallerName || undefined,

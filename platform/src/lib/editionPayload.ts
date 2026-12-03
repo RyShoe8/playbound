@@ -107,6 +107,8 @@ const installConfigSchema = z
         urlMac: z.string().trim().max(500).nullish(),
         urlLinux: z.string().trim().max(500).nullish(),
         urlMacX64: z.string().trim().max(500).nullish(),
+        urlWinArm64: z.string().trim().max(500).nullish(),
+        urlLinuxArm64: z.string().trim().max(500).nullish(),
         uploadId: z.string().trim().max(200).nullish(),
         archiveInstallerName: z.string().trim().max(200).nullish(),
         steamAppId: z.string().trim().max(30).nullish(),

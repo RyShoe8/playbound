@@ -26,6 +26,15 @@ const WIN = "https://cdn.example/meteorite-win.zip";
 const MAC = "https://cdn.example/meteorite-mac.zip";
 const LINUX = "https://cdn.example/meteorite-linux.zip";
 
+test("ARM64 overrides select native archives without changing x64 installs", () => {
+  const entry = { url: WIN, urlLinux: LINUX, urlWinArm64: "https://cdn.example/win-arm64.zip", urlLinuxArm64: "https://cdn.example/linux-arm64.tar.gz" };
+  assert.equal(pick(entry, "win32", "arm64"), entry.urlWinArm64);
+  assert.equal(pick(entry, "linux", "arm64"), entry.urlLinuxArm64);
+  assert.equal(pick(entry, "win32", "x64"), WIN);
+  assert.equal(pick(entry, "linux", "x64"), LINUX);
+  assert.equal(pick({url: WIN, urlLinux: LINUX}, "linux", "arm64"), LINUX);
+});
+
 test("each platform gets its own build when all three are configured", () => {
   const entry = { url: WIN, urlMac: MAC, urlLinux: LINUX };
   assert.equal(pick(entry, "win32"), WIN);

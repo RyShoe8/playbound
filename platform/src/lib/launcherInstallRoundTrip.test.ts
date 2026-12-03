@@ -51,6 +51,13 @@ const AS_READ = {
 };
 
 describe("launcherInstallSchema accepts what the API returns", () => {
+  it("preserves native ARM64 downloads through a catalog edit round trip", () => {
+    const fields = { urlWinArm64: "https://example.org/win-arm64.zip", urlLinuxArm64: "https://example.org/linux-arm64.tar.gz" };
+    const parsed = launcherInstallSchema.parse({ ...AS_READ, ...fields });
+    const payload = toPayloadLauncherInstall(parsed as never);
+    expect(payload).toMatchObject(fields);
+    expect(launcherInstallSchema.parse(payload)).toMatchObject(fields);
+  });
   it("parses a document straight back without stripping nulls first", () => {
     const parsed = launcherInstallSchema.safeParse(AS_READ);
     expect(parsed.success ? null : parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`))

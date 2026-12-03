@@ -15,10 +15,18 @@ function safeHttpsUrl(value: string | null | undefined): string | null {
   }
 }
 
+function needsArchitectureChoice(install: LauncherInstall | undefined, os: LauncherOs): boolean {
+  if (!install) return false;
+  if (os === "macos") return !!install.urlMacX64 && install.urlMacX64 !== install.urlMac;
+  if (os === "windows") return !!install.urlWinArm64 && install.urlWinArm64 !== install.url;
+  if (os === "linux") return !!install.urlLinuxArm64 && install.urlLinuxArm64 !== install.urlLinux;
+  return false;
+}
+
 export function configuredGameFileUrl(install: LauncherInstall | undefined, os: LauncherOs): string | null {
   if (!install?.enabled || !FILE_KINDS.has(install.kind)) return null;
-  // Browsers cannot reliably distinguish Intel from Apple Silicon Macs.
-  if (os === "macos" && install.urlMacX64 && install.urlMacX64 !== install.urlMac) return null;
+  // An OS label alone cannot choose between separate CPU architecture builds.
+  if (needsArchitectureChoice(install, os)) return null;
   if (os === "macos") return safeHttpsUrl(install.urlMac);
   if (os === "linux") return safeHttpsUrl(install.urlLinux);
   return safeHttpsUrl(install.url);
@@ -32,8 +40,8 @@ export async function directGameDownload(
   const configured = configuredGameFileUrl(install, os);
   if (configured) return { url: configured, direct: true };
 
-  // A browser-level OS check cannot distinguish Intel from Apple Silicon.
-  if (os === "macos" && install?.urlMacX64 && install.urlMacX64 !== install.urlMac) {
+  // Leave architecture selection to the official download page.
+  if (needsArchitectureChoice(install, os)) {
     return { url: safeHttpsUrl(website) || "", direct: false };
   }
 

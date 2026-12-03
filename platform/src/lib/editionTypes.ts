@@ -171,6 +171,8 @@ export interface EditionInstallConfig {
     urlLinux?: string | null;
     /** Intel-Mac build when it differs from urlMac (same meaning as the game recipe). */
     urlMacX64?: string | null;
+    urlWinArm64?: string | null;
+    urlLinuxArm64?: string | null;
     uploadId?: string | null;
     archiveInstallerName?: string | null;
     steamAppId?: string | null;

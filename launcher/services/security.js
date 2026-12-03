@@ -183,6 +183,8 @@ function createSecurity({ isPackaged, getApiBase }) {
   function registerCatalogEntryHosts(entry) {
     if (!entry || typeof entry !== "object") return;
     registerDownloadHostFromUrl(entry.url);
+    registerDownloadHostFromUrl(entry.urlWinArm64);
+    registerDownloadHostFromUrl(entry.urlLinuxArm64);
     registerDownloadHostFromUrl(entry.downloadUrl);
     registerDownloadHostFromUrl(entry.overlayUrl);
     registerDownloadHostFromUrl(entry.coverImage);
@@ -195,6 +197,8 @@ function createSecurity({ isPackaged, getApiBase }) {
       for (const val of Object.values(entry.installConfig)) {
         if (!val || typeof val !== "object") continue;
         registerDownloadHostFromUrl(val.url);
+        registerDownloadHostFromUrl(val.urlWinArm64);
+        registerDownloadHostFromUrl(val.urlLinuxArm64);
         registerDownloadHostFromUrl(val.overlayUrl);
       }
     }

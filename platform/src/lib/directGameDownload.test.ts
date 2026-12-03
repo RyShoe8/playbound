@@ -12,6 +12,13 @@ const recipe: LauncherInstall = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("direct game download choice", () => {
+  it("does not guess Windows or Linux architecture from a browser OS label", async () => {
+    const split = { ...recipe, urlWinArm64: "https://example.org/win-arm64.zip", urlLinux: "https://example.org/linux-x64.tar.gz", urlLinuxArm64: "https://example.org/linux-arm64.tar.gz" };
+    for (const os of ["windows", "linux"] as const) {
+      expect(configuredGameFileUrl(split, os)).toBeNull();
+      expect(await directGameDownload(split, os, "https://example.org/downloads")).toEqual({url: "https://example.org/downloads", direct: false});
+    }
+  });
   it("chooses the file for the visitor's OS without offering a Windows file on Linux", async () => {
     expect(configuredGameFileUrl(recipe, "windows")).toBe("https://example.org/game-win.zip");
     expect(configuredGameFileUrl(recipe, "macos")).toBe("https://example.org/game-mac.zip");

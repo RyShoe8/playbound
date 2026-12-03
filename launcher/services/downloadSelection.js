@@ -20,6 +20,8 @@ const path = require("path");
  * keeps working exactly as before.
  */
 function selectDownloadUrl(entry, platform = process.platform, arch = process.arch) {
+  if (platform === "win32" && arch === "arm64" && entry.urlWinArm64) return entry.urlWinArm64;
+  if (platform === "linux" && arch === "arm64" && entry.urlLinuxArm64) return entry.urlLinuxArm64;
   if (platform === "darwin" && entry.urlMac) {
     return arch !== "arm64" && entry.urlMacX64 ? entry.urlMacX64 : entry.urlMac;
   }
