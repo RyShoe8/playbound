@@ -36,7 +36,9 @@ export type LauncherFeatureIndex = {
  */
 export function launchFixModuleNames(launcherRoot: string): string[] {
   const source = readFileSync(path.join(launcherRoot, "services", "launchFixes", "index.js"), "utf8");
-  const registry = source.slice(source.indexOf("const FIXES"), source.indexOf("const bySlug"));
+  // Only registrations, not nearby helper imports such as catalogFixes.js.
+  const registry = [...source.matchAll(/const (?:FIXES|RESOLVERS)\s*=\s*\[([\s\S]*?)\];/g)]
+    .map((match) => match[1]).join("\n");
   return [...registry.matchAll(/require\("\.\/([A-Za-z0-9_-]+)"\)/g)].map((m) => m[1]);
 }
 

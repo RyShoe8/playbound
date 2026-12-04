@@ -81,6 +81,8 @@ const LauncherInstallSchema = new Schema(
     needsAdmin: { type: Boolean, default: false },
     needsDirectDrawWrapper: { type: Boolean, default: false },
     needsDotNetMajor: { type: Number, default: null },
+    /** Per-game launch fixes the launcher applies; shape in src/lib/launchFixes.ts. */
+    fixes: { type: Schema.Types.Mixed, default: null },
   },
   { _id: false }
 );

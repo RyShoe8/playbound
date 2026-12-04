@@ -44,6 +44,7 @@ describe("edition recipe parity with game recipes", () => {
       steamPrerequisites: [{ appId: "1", name: "n" }], knownExePaths: ["k"], registryTitles: ["r"],
       installRoot: "i", connectArgs: ["c"], note: "n", overlayUrl: "https://x.test/o", overlayFileName: "of",
       overlayDest: "od", unwrapSingleRoot: true, needsAdmin: true, needsDirectDrawWrapper: true, needsDotNetMajor: 8,
+      fixes: { exeHint: "Game.exe", env: [{ name: "__COMPAT_LAYER", value: "HighDpiAware", platforms: ["win32"] }] },
     };
     const parsed = editionUpdateSchema.parse({
       gameSlug: "game-x", slug: "ed-x", name: "Name", shortDescription: "x", description: "x", type: "community",

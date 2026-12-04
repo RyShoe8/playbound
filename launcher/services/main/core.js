@@ -736,6 +736,7 @@ function catalogEntryFromEdition(edition) {
       overlayBrowseUrl: cfg.overlayBrowseUrl || undefined,
       checksumMd5: cfg.checksumMd5 || cfg.md5 || undefined,
       modLoader: cfg.modLoader || undefined,
+      fixes: cfg.fixes && typeof cfg.fixes === "object" ? cfg.fixes : undefined,
       art: Array.isArray(edition.art) ? edition.art : ["#312e81", "#a78bfa"],
       coverImage: edition.coverImage || null,
       approxSize: edition.sizeMB ? `~${edition.sizeMB} MB` : "",

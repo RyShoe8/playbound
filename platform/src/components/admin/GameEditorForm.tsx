@@ -1,5 +1,6 @@
 "use client";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
+import { LaunchFixesField } from "@/components/admin/LaunchFixesField";
 
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -1920,6 +1921,12 @@ export function GameEditorForm({
                     />
                   </div>
                 </div>
+                <LaunchFixesField
+                  value={form.launcherInstall?.fixes}
+                  onChange={(next) => patchLauncher({ fixes: next ?? undefined })}
+                  labelClassName={label}
+                  areaClassName={area}
+                />
                 {isGithubInstallKind(form.launcherInstall?.kind) && (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div>

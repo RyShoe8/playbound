@@ -14,6 +14,7 @@
  * and src/lib/editionInstall.ts for how a method turns into a user action.
  */
 
+import type { LaunchFixes } from "@/lib/launchFixes";
 import type { HardwareRequirementsBlock } from "@/lib/hardware/types";
 import type { InstallStep } from "@/lib/data/types";
 
@@ -179,6 +180,8 @@ export interface EditionInstallConfig {
     steamPrerequisites?: { appId: string; name: string }[];
     needsDirectDrawWrapper?: boolean;
     needsDotNetMajor?: number | null;
+    /** Per-edition launch fixes, layered over the game's. See launchFixes.ts. */
+    fixes?: LaunchFixes | null;
     gameJoltBuildId?: string | null;
     fileName?: string | null;
     versionLabel?: string | null;

@@ -58,6 +58,8 @@ function loadPicker() {
     "isInstallerExe",
     "isUnknownHorizonsSlug",
     "isRetroImage",
+    "catalogFixes",
+    "fixesForEntry",
     `${grab("knownExecutablePathsFor")}
      ${grab("findExecutable")}
      ${grab("exeHintFor")}
@@ -76,7 +78,10 @@ function loadPicker() {
     isUninstallerExe,
     isInstallerExe,
     isUnknownHorizonsSlug,
-    isRetroImage
+    isRetroImage,
+    require("./launchFixes/catalogFixes"),
+    // The catalog's fixes, as migrated out of main.js.
+    (entry) => require("./launchFixes/catalogFixes.migrated.json")[entry?.slug] || null
   );
 }
 

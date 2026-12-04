@@ -1,0 +1,159 @@
+/**
+ * Per-game launch fixes, stored in the catalog.
+ *
+ * A game's launcherInstall.fixes (or an edition's
+ * installConfig.playbound_installer.fixes, which is layered over the game's)
+ * tells the PlayBound launcher what to do for that game: which binary to
+ * prefer, which arguments and environment to add, which config file to seed or
+ * patch, where its mods go. The launcher applies it with a fixed set of
+ * actions in launcher/services/launchFixes/catalogFixes.js, so a new fix is a
+ * catalog edit, not a launcher release.
+ *
+ * New per-game fixes go here, in the game's catalog entry, not in launcher
+ * code. Paths may use %APPDATA%, %LOCALAPPDATA%, %DOCUMENTS%, %USERPROFILE%,
+ * %ProgramFiles%, %ProgramFiles(x86)%, {exeDir}, {installDir} and
+ * {steamLibrary}. Platforms use Node's names: win32, darwin, linux.
+ *
+ * Keys must match /^[A-Za-z][A-Za-z0-9_]*$/ (the catalog wave refuses others),
+ * which is why env is a list of { name, value } rather than a map.
+ */
+import { z } from "zod";
+
+const PLATFORMS = ["win32", "darwin", "linux"] as const;
+export type LaunchFixPlatform = (typeof PLATFORMS)[number];
+
+const platformList = z.array(z.enum(PLATFORMS)).max(3).optional();
+const editionList = z.array(z.string().trim().min(1).max(100)).max(20).optional();
+const shortText = z.string().trim().min(1).max(400);
+const regexText = z.string().trim().max(200).refine((value) => {
+  try { new RegExp(value); return true; } catch { return false; }
+}, "Must be a valid regular expression");
+
+/** A value given once, or per platform with an optional default. */
+function perPlatform<T extends z.ZodTypeAny>(inner: T) {
+  return z.union([
+    inner,
+    z
+      .object({ win32: inner.optional(), darwin: inner.optional(), linux: inner.optional(), default: inner.optional() })
+      .strict(),
+  ]);
+}
+
+const pathOrPaths = z.union([shortText, z.array(shortText).min(1).max(10)]);
+
+/** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
+export const LAUNCH_FIX_WRITERS = [
+  "seed-file",
+  "json-merge",
+  "openbor-cfg",
+  "openbor-pak-replace",
+  "openciv3-display",
+  "unknown-horizons-display",
+  "outrun-window-size",
+  "renegade-x-prepare",
+] as const;
+
+const jsonValue: z.ZodType<unknown> = z.lazy(() =>
+  z.union([
+    z.string().max(2000),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(jsonValue).max(100),
+    z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), jsonValue),
+  ])
+);
+
+export const launchFixesSchema = z
+  .object({
+    exeHint: perPlatform(shortText).optional(),
+    extraExePaths: perPlatform(z.array(shortText).max(20)).optional(),
+    storeFolderNames: z.array(z.string().trim().min(1).max(120)).max(10).optional(),
+    preferExe: z
+      .array(
+        z
+          .object({
+            names: z.array(z.string().trim().min(1).max(200)).min(1).max(20),
+            pattern: regexText.optional(),
+            whenLaunchMatches: regexText.optional(),
+            ensureExecutable: z.boolean().optional(),
+            platforms: platformList,
+            editions: editionList,
+            excludeEditions: editionList,
+          })
+          .strict()
+      )
+      .max(5)
+      .optional(),
+    args: z
+      .array(
+        z
+          .object({
+            add: z.array(z.string().max(400)).max(20).optional(),
+            position: z.enum(["start", "end"]).optional(),
+            unlessPresent: z.string().max(200).optional(),
+            removeMatching: regexText.optional(),
+            platforms: platformList,
+            editions: editionList,
+            excludeEditions: editionList,
+          })
+          .strict()
+      )
+      .max(10)
+      .optional(),
+    env: z
+      .array(
+        z
+          .object({
+            name: z.string().trim().min(1).max(100),
+            value: z.string().max(1000),
+            platforms: platformList,
+            editions: editionList,
+          })
+          .strict()
+      )
+      .max(20)
+      .optional(),
+    window: z
+      .object({
+        maximize: z.object({ titles: z.array(z.string().trim().min(1).max(200)).min(1).max(10) }).strict().optional(),
+        resize: z
+          .object({
+            processName: z.string().trim().min(1).max(200),
+            width: z.number().int().positive().max(16384),
+            height: z.number().int().positive().max(16384),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
+    configs: z
+      .array(
+        z
+          .object({
+            writer: z.enum(LAUNCH_FIX_WRITERS),
+            path: pathOrPaths.optional(),
+            params: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), jsonValue).optional(),
+            platforms: platformList,
+            editions: editionList,
+            excludeEditions: editionList,
+          })
+          .strict()
+      )
+      .max(20)
+      .optional(),
+    modsDir: perPlatform(
+      z.union([shortText, z.array(shortText).min(1).max(10), z.object({ paths: z.array(shortText).min(1).max(10), fallback: shortText.optional() }).strict()])
+    ).optional(),
+    uninstallSettleMs: z.number().int().positive().max(30000).optional(),
+  })
+  .strict();
+
+export type LaunchFixes = z.infer<typeof launchFixesSchema>;
+
+/** An empty object is an explicit rollback; null/absent means not configured. */
+export const optionalLaunchFixes = z
+  .union([launchFixesSchema, z.null()])
+  .optional()
+  .transform((v): LaunchFixes | undefined => v ?? undefined);

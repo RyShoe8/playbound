@@ -1,0 +1,47 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { LAUNCH_FIX_WRITERS, launchFixesSchema } from "@/lib/launchFixes";
+import { launcherInstallSchema, toPayloadLauncherInstall } from "@/lib/gamePayload";
+import { toLauncherCatalogEntry, type LauncherInstall } from "@/lib/launcherInstall";
+import migrated from "../../../launcher/services/launchFixes/catalogFixes.migrated.json";
+
+describe("launch fixes", () => {
+  it("every migrated game's fixes match the catalog schema", () => {
+    for (const [slug, fixes] of Object.entries(migrated)) {
+      const result = launchFixesSchema.safeParse(fixes);
+      expect(result.success, `${slug}: ${result.success ? "" : JSON.stringify(result.error.issues[0])}`).toBe(true);
+    }
+  });
+
+  it("the writer list matches the launcher's", () => {
+    const src = readFileSync(resolve(__dirname, "../../../launcher/services/launchFixes/writers.js"), "utf8");
+    const names = [...src.matchAll(/\["([a-z0-9-]+)", [A-Za-z0-9]+\]/g)].map((m) => m[1]).sort();
+    expect(names).toEqual([...LAUNCH_FIX_WRITERS].sort());
+  });
+
+  it("rejects keys the catalog wave cannot store and unknown writers", () => {
+    expect(launchFixesSchema.safeParse({ env: { __COMPAT_LAYER: "x" } }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ configs: [{ writer: "rm-rf" }] }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ args: [{ removeMatching: "[" }] }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ preferExe: [{ names: ["game.exe"], whenLaunchMatches: "(" }] }).success).toBe(false);
+  });
+
+  it("saving a game in the admin panel keeps its fixes", () => {
+    const stored = { kind: "direct-zip", url: "https://x.test/a.zip", fixes: migrated["holocure"] } as unknown as LauncherInstall;
+    const payload = toPayloadLauncherInstall(stored);
+    expect(payload?.fixes).toEqual(migrated["holocure"]);
+    expect(launcherInstallSchema.parse(payload).fixes).toEqual(migrated["holocure"]);
+    expect(launcherInstallSchema.parse({ ...payload, fixes: null }).fixes).toBeUndefined();
+    expect(launcherInstallSchema.parse({ ...payload, fixes: {} }).fixes).toEqual({});
+    expect(toPayloadLauncherInstall({ ...stored, fixes: {} })?.fixes).toEqual({});
+  });
+
+  it("catalog responses explicitly clear cached recipes", () => {
+    for (const fixes of [undefined, null, {}]) {
+      const entry = toLauncherCatalogEntry({ slug: "game", title: "Game", tagline: "", sizeMB: 1, art: { from: "#000", to: "#fff" }, launcherInstall: { enabled: true, kind: "direct-zip", fixes } });
+      expect(Object.hasOwn(entry, "fixes")).toBe(true);
+      expect(entry.fixes).toEqual(fixes ?? null);
+    }
+  });
+});
