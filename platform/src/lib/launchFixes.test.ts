@@ -12,6 +12,12 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("validates filtered paths and XML redaction rules", () => {
+    const saves = { path: { directory: "{installDir}", files: ["profiles/*/*.level"], xml: [{ file: "players.xml", element: "player", attributes: [{ name: "saved-token", value: "" }] }] }, verified: "Source-confirmed community rollout" };
+    expect(launchFixesSchema.safeParse({ saves }).success).toBe(true);
+    expect(launchFixesSchema.safeParse({ saves: { ...saves, path: { ...saves.path, files: ["../private"] } } }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ saves: { ...saves, path: { ...saves.path, xml: [{ ...saves.path.xml[0], file: "*.xml" }] } } }).success).toBe(false);
+  });
   it("accepts pending dynamic save recipes and rejects unsafe selectors", () => {
     const pending = JSON.parse(readFileSync(resolve(__dirname, "../../../launcher/services/saveLocations.pending.json"), "utf8")) as Record<string, unknown>;
     for (const [slug, saves] of Object.entries(pending)) expect(launchFixesSchema.safeParse({ saves }).success, slug).toBe(true);

@@ -189,11 +189,12 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
    * straight to storage through a presigned URL rather than through our API,
    * which is what makes a 200MB save possible at all.
    */
-  async function upload(gameSlug, editionSlug, saveDir, { maxSnapshotMb = null, only = null } = {}) {
+  async function upload(gameSlug, editionSlug, saveDir, { maxSnapshotMb = null, only = null, filter = null } = {}) {
     const snap = await saveStage("snapshot", () => saveData.snapshot(gameSlug, editionSlug, saveDir, {
       reason: "cloud-upload",
       maxSnapshotMb,
       only,
+      filter,
     }));
     if (snap.status !== "captured") return { status: snap.status, ...snap };
 
@@ -235,7 +236,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
    * save folder, so the same safety snapshot is taken as any other restore and
    * a bad cloud copy stays undoable.
    */
-  async function download(gameSlug, editionSlug, saveDir, snapshotId = null, { only = null } = {}) {
+  async function download(gameSlug, editionSlug, saveDir, snapshotId = null, { only = null, filter = null } = {}) {
     const res = await authedFetch(
       endpoint(gameSlug, editionSlug, `/download${snapshotId ? `?snapshot=${encodeURIComponent(snapshotId)}` : ""}`),
       { method: "GET" }
@@ -257,7 +258,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
       await fsp.mkdir(localDir, { recursive: true });
       await saveStage("extract", () => unzip(zipPath, localDir));
 
-      const restored = await saveStage("restore", () => saveData.restore(gameSlug, editionSlug, saveDir, id, { only }));
+      const restored = await saveStage("restore", () => saveData.restore(gameSlug, editionSlug, saveDir, id, { only, filter }));
       log(`restored ${gameSlug} from cloud save ${id}`);
       return { status: "restored", snapshotId: id, ...restored };
     } finally {

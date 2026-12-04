@@ -56,6 +56,7 @@ async function snapshotSavesAfterPlay(slug, wrap = (_operation, handler) => hand
       const policy = saveLocations.policyFor(slug, context);
       const result = await saveData.snapshot(slug, editionSlug, saveDir, {
         only: policy.only,
+        filter: policy.filter,
         reason: "after-play",
         maxSnapshotMb: policy.maxSnapshotMb,
       });

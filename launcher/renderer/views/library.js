@@ -1387,6 +1387,7 @@ async function toggleSavesPanel(block, game, editionSlug) {
         </div>
       </div>
       <div class="saves-cloud" data-state="loading">Checking cloud saves…</div>
+      ${data.restoreNotice ? `<div class="saves-sub">${escapeHtml(data.restoreNotice)}</div>` : ""}
       <div class="saves-list">${rows}</div>`;
 
     void renderCloudRow(panel, game, editionSlug, () => render(snapshots));

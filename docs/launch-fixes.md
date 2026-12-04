@@ -143,6 +143,30 @@ only dynamic lookups and unpublished records retain the legacy registry.
 
 ## Catalog save locations
 
+Filtered recipes use `path: { directory, files, xml?, notice? }`. `files`
+contains relative patterns (`*` matches one path segment; `**/` matches nested
+directories). Only matching files are snapshotted and replaced on restore;
+unrelated logs, assets and preferences remain in place. Links are not followed.
+Optional XML rules name one file, an element and attributes with replacement
+values. They run on copies, reject malformed XML/DTDs, and never edit the live
+source during backup. Restore validates and stages the selected files before
+moving current saves, with rollback and the usual safety snapshot.
+
+The directory-object format deliberately has no `parents` property: launchers
+without filtering support resolve it to no path, rather than copying sensitive
+files without filtering. `%SAVEDGAMES%` resolves the Windows per-user Saved Games
+folder including its registry redirection. The three initial filtered recipes
+are source-confirmed **community rollouts**, not claims of completed gameplay
+testing. The user authorized this rollout on 2026-12-04; synthetic restore tests
+and reporting remain required. SuperTuxKart restores reset saved game sign-ins,
+as explained by the catalog's player-facing notice. A signed desktop build is
+the publication step; unsigned development builds must not enter the updater.
+
+The complete catalog audit is in `cloud-save-rollout-inventory.json`. It includes
+external games, edition inheritance and existing legacy exclusions. Pending
+entries require their own source/path analysis; never infer a save path from a
+similar title or label server-stored progress as locally backed up.
+
 Save operations report failures through the existing launcher telemetry queue
 and Admin auto-bugs. Reports include game/edition, launcher and OS versions,
 operation, archive/extract/restore stage when known, duration, HTTP or filesystem
