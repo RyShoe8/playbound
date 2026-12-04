@@ -7,7 +7,7 @@ describe("catalog fixes with a fallback install recipe", () => {
     const fixes = { saves: { win32: { path: "%APPDATA%/Example/saves", verified: "source-confirmed" } } };
     const recipe = withStoredLauncherFixes(fallback, { fixes });
     expect(recipe).toEqual({ ...fallback, fixes });
-    const entry = toLauncherCatalogEntry({ slug: "example", title: "Example", tagline: "Game", art: { from: "#000000", to: "#ffffff" }, launcherInstall: recipe });
+    const entry = toLauncherCatalogEntry({ slug: "example", title: "Example", tagline: "Game", sizeMB: 1, art: { from: "#000000", to: "#ffffff" }, launcherInstall: recipe });
     expect(entry?.fixes).toEqual(fixes);
     expect(fallback).not.toHaveProperty("fixes");
   });
