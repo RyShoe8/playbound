@@ -143,3 +143,25 @@ respected. An old artifact's filename cannot be replaced with the current
 release's bytes. Automatic retries resolve links again; refreshing URLs every
 few days would still leave expired links between refreshes.
 
+
+## Launcher cloud saves
+
+Launcher cloud-save ZIPs now use the same private Rogly bucket under
+`saves/<user>/<game>/<edition>/<snapshot>.zip`. Game archives and dedicated-server
+worlds are separate. Existing launchers follow the API-issued signed URL; no
+launcher update or new credentials are required for this storage change.
+
+`/admin/cloud-save-storage` provides an authenticated private upload/download
+probe, source/destination inventories, and a resumable one-object-at-a-time R2
+migration. Transfers stream without local disk use. SHA-256 and byte counts
+must match before a copied object becomes readable; pending copies are hidden
+and their R2 source remains available. Original upload timestamps are preserved
+so migration does not make old progress look newer. Existing different target
+objects cause a failure rather than an overwrite. R2 originals are retained.
+
+Run the probe, migrate until completion, then check inventories. A failed run
+can be restarted: identical existing objects are reverified. Storage errors
+return failures rather than being treated as an empty save folder. New uploads
+always target Rogly; games without a readable Rogly backup can still read R2.
+The current completed backup is retained while a replacement uploads, so up to
+two snapshots can exist until the next upload prunes the older one.

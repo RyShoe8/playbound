@@ -35,7 +35,7 @@ export function r2Configured(): boolean {
 
 let client: S3Client | null = null;
 
-function r2(): S3Client {
+export function legacySaveClient(): S3Client {
   if (!r2Configured()) {
     throw new Error("R2 is not configured — set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET.");
   }
@@ -51,7 +51,7 @@ function r2(): S3Client {
   return client;
 }
 
-function bucket(): string {
+export function legacySaveBucket(): string {
   return process.env.R2_BUCKET!;
 }
 
@@ -103,9 +103,9 @@ export async function usedBytesForUser(userId: string): Promise<number> {
   let token: string | undefined;
   // Bounded so a pathological account cannot spin this handler indefinitely.
   for (let page = 0; page < 20; page++) {
-    const res = await r2().send(
+    const res = await legacySaveClient().send(
       new ListObjectsV2Command({
-        Bucket: bucket(),
+        Bucket: legacySaveBucket(),
         Prefix: prefix,
         MaxKeys: 1000,
         ContinuationToken: token,
@@ -132,8 +132,8 @@ export async function listRemoteSnapshots(opts: {
   editionSlug: string;
 }): Promise<RemoteSnapshot[]> {
   const prefix = savePrefix(opts);
-  const res = await r2().send(
-    new ListObjectsV2Command({ Bucket: bucket(), Prefix: prefix, MaxKeys: 100 })
+  const res = await legacySaveClient().send(
+    new ListObjectsV2Command({ Bucket: legacySaveBucket(), Prefix: prefix, MaxKeys: 100 })
   );
   return (res.Contents ?? [])
     .filter((o) => o.Key && o.Key.endsWith(".zip"))
@@ -148,9 +148,9 @@ export async function listRemoteSnapshots(opts: {
 
 export async function presignUpload(key: string, contentLength: number): Promise<string> {
   return getSignedUrl(
-    r2(),
+    legacySaveClient(),
     new PutObjectCommand({
-      Bucket: bucket(),
+      Bucket: legacySaveBucket(),
       Key: key,
       ContentType: "application/zip",
       // Signing the length stops a presigned URL being reused to store
@@ -162,19 +162,19 @@ export async function presignUpload(key: string, contentLength: number): Promise
 }
 
 export async function presignDownload(key: string): Promise<string> {
-  return getSignedUrl(r2(), new GetObjectCommand({ Bucket: bucket(), Key: key }), {
+  return getSignedUrl(legacySaveClient(), new GetObjectCommand({ Bucket: legacySaveBucket(), Key: key }), {
     expiresIn: SIGNED_URL_TTL_SECONDS,
   });
 }
 
 export async function deleteSnapshot(key: string): Promise<void> {
-  await r2().send(new DeleteObjectCommand({ Bucket: bucket(), Key: key }));
+  await legacySaveClient().send(new DeleteObjectCommand({ Bucket: legacySaveBucket(), Key: key }));
 }
 
 /** Confirm an upload actually landed, and how big it really was. */
 export async function statSnapshot(key: string): Promise<{ bytes: number } | null> {
   try {
-    const res = await r2().send(new HeadObjectCommand({ Bucket: bucket(), Key: key }));
+    const res = await legacySaveClient().send(new HeadObjectCommand({ Bucket: legacySaveBucket(), Key: key }));
     return { bytes: Number(res.ContentLength ?? 0) };
   } catch {
     return null;

@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
 import { userFromLauncherBearer } from "@/lib/library";
 import {
-  r2Configured,
+  saveStorageConfigured,
   listRemoteSnapshots,
   presignUpload,
   deleteSnapshot,
   saveKey,
   usedBytesForUser,
-} from "@/lib/saves/r2";
+} from "@/lib/saves/storage";
 
 /**
  * Cloud saves for one game+edition.
  *
  * GET  — what this account already has stored.
- * POST — mint a presigned URL so the launcher can upload straight to R2.
+ * POST — mint a presigned URL so the launcher can upload straight to Rogly S3.
  *
  * Save archives never travel through this route. Vercel caps request bodies
  * well below the size a save can reach, so the only workable shape is to sign
@@ -53,7 +53,7 @@ export async function GET(
   const { slug, edition } = await params;
   const user = await userFromLauncherBearer(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!r2Configured()) {
+  if (!saveStorageConfigured()) {
     return NextResponse.json({ error: "Cloud saves are not configured" }, { status: 503 });
   }
 
@@ -77,7 +77,7 @@ export async function POST(
   const { slug, edition } = await params;
   const user = await userFromLauncherBearer(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!r2Configured()) {
+  if (!saveStorageConfigured()) {
     return NextResponse.json({ error: "Cloud saves are not configured" }, { status: 503 });
   }
 
@@ -118,17 +118,14 @@ export async function POST(
   const userId = String(user._id);
 
   try {
-    /*
-     * Prune before signing, not after. If the upload is what triggers cleanup
-     * and it never completes, the account is left holding an extra snapshot it
-     * is not entitled to; doing it first means the quota is always honoured.
-     */
+    // Keep the last completed backup until the replacement lands.
+    // Successful uploads may temporarily leave two snapshots.
     const existing = await listRemoteSnapshots({
       userId,
       gameSlug: slug,
       editionSlug: edition,
     });
-    const excess = existing.slice(Math.max(0, plan.keepPerGame - 1));
+    const excess = existing.slice(plan.keepPerGame);
     await Promise.all(excess.map((s) => deleteSnapshot(s.key)));
 
     // Checked after pruning so the space this upload is about to reclaim counts
