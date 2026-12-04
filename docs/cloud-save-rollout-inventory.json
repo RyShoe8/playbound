@@ -226,7 +226,7 @@
       "editions": [
         {
           "slug": "keeperfx",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-filtered-rollout"
         },
         {
           "slug": "classic-dos",
@@ -1076,7 +1076,7 @@
       "editions": [
         {
           "slug": "openmw",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-filtered-rollout"
         },
         {
           "slug": "tes3mp",
