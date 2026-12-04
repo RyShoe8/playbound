@@ -6,7 +6,7 @@
     {
       "gameSlug": "the-dark-mod",
       "platform": "win32",
-      "status": "prepared",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -28,12 +28,18 @@
         "https://github.com/stgatilov/darkmod_src/blob/c8ce738360c0ca5d94275d3b63d32a30dfde1622/framework/Session.cpp",
         "https://github.com/stgatilov/darkmod_src/blob/c8ce738360c0ca5d94275d3b63d32a30dfde1622/sys/win32/win_main.cpp"
       ],
-      "validationNote": "Official installer runs the executable in its installation folder. Windows default fs_basepath is the executable folder and fs_modSavePath appends fms. Each mission saves .save plus .txt and .jpg/.tga preview sidecars under its savegames folder. Only Windows standard writable installs are covered; custom paths, UAC-virtualized installs, mission completion history and Linux root overrides are excluded. No mission packages downloaded or game run."
+      "validationNote": "Official installer runs the executable in its installation folder. Windows default fs_basepath is the executable folder and fs_modSavePath appends fms. Each mission saves .save plus .txt and .jpg/.tga preview sidecars under its savegames folder. Only Windows standard writable installs are covered; custom paths, UAC-virtualized installs, mission completion history and Linux root overrides are excluded. No mission packages downloaded or game run.",
+      "rollout": {
+        "pullRequest": "https://github.com/RyShoe8/playbound/pull/80",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47356829980",
+        "verifiedOn": "2026-12-04",
+        "note": "Exact-field wave applied and cleared. Public install endpoint confirms Windows recipe; JK2MV endpoint confirms saves:false. Source/synthetic validation only, not gameplay restoration."
+      }
     },
     {
       "gameSlug": "star-wars-jedi-knight-ii",
       "platform": "win32",
-      "status": "prepared",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -57,7 +63,13 @@
         "https://github.com/grayj/Jedi-Outcast/blob/85f58467344d3ccbc6e2501a9af573ff4488a898/code/win32/win_main.cpp",
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
-      "validationNote": "Raven-released original code (preserved mirror) builds saves/<name>.sav under fs_basepath/base; Windows default base is working directory and PlayBound uses the executable directory. GOG-matched manifest id 1428935917 maps GameData/base/saves. Marker jk2sp.exe identifies GameData and fails closed for unknown executable roots. Does not cover custom fs_game/fs_basepath, other source ports or UAC-virtualized legacy installs. JK2MV is explicitly opted out. Source and synthetic validation only."
+      "validationNote": "Raven-released original code (preserved mirror) builds saves/<name>.sav under fs_basepath/base; Windows default base is working directory and PlayBound uses the executable directory. GOG-matched manifest id 1428935917 maps GameData/base/saves. Marker jk2sp.exe identifies GameData and fails closed for unknown executable roots. Does not cover custom fs_game/fs_basepath, other source ports or UAC-virtualized legacy installs. JK2MV is explicitly opted out. Source and synthetic validation only.",
+      "rollout": {
+        "pullRequest": "https://github.com/RyShoe8/playbound/pull/80",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47356829980",
+        "verifiedOn": "2026-12-04",
+        "note": "Exact-field wave applied and cleared. Public install endpoint confirms Windows recipe; JK2MV endpoint confirms saves:false. Source/synthetic validation only, not gameplay restoration."
+      }
     },
     {
       "gameSlug": "openseek",
