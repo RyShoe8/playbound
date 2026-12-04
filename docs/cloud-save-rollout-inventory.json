@@ -846,7 +846,13 @@
           "slug": "openprivateer",
           "status": "inherits-parent-or-needs-research"
         }
-      ]
+      ],
+      "sources": [
+        "https://sourceforge.net/p/privateer/code/257/tree/privgold/tags/releases/1.03/Version.txt",
+        "https://sourceforge.net/p/privateer/code/257/tree/privgold/dependencies/vs_gold_1_03.tar.bz2",
+        "https://sourceforge.net/p/privateer/code/257/tree/privgold/tags/releases/1.03/.privgold100/"
+      ],
+      "researchNote": "Catalog distributes 1.03. Official tagged Version.txt selects .privgold100. Bundled 1.03 engine source (vsfilesystem.cpp InitHomeDirectory) uses datadir/.privgold100 on Windows and user home/.privgold100 elsewhere. Save data includes save/<name>, serialized_xml/<name>/*.csv ship state, and save.4.x.txt resume selection; exclude adjacent playlists and configuration. Windows installer uses Program Files, so writable-root/UAC virtualization and actual executable/data-root correspondence need validation before enabling. No game installed or run."
     },
     {
       "gameSlug": "project-celeste",
@@ -1201,13 +1207,20 @@
     },
     {
       "gameSlug": "teeworlds",
-      "status": "needs-research",
+      "status": "no-local-save-rule",
       "editions": [
         {
           "slug": "ddnet",
           "status": "inherits-parent-or-needs-research"
         }
-      ]
+      ],
+      "sources": [
+        "https://www.teeworlds.com/?page=docs&wiki=client_config",
+        "https://www.teeworlds.com/?page=docs&wiki=client_commands",
+        "https://github.com/teeworlds/teeworlds/blob/4fc25a17fef3e6c2bf4d52b0421e0d69ecaa1e79/src/game/client/components/stats.cpp",
+        "https://github.com/teeworlds/teeworlds/blob/4fc25a17fef3e6c2bf4d52b0421e0d69ecaa1e79/src/engine/shared/storage.cpp"
+      ],
+      "researchNote": "Catalog 0.7.5 standard client: match statistics reset in memory; documented saved configuration and source storage directories hold settings, demos, screenshots, maps, skins and dumps, not a resumable campaign. No PlayBound campaign-save recipe is appropriate for the stock client. This does not classify community server/mod persistence or DDNet; those require their own evidence. Do not back up the entire settings directory or advertise campaign cloud saves."
     },
     {
       "gameSlug": "terraria",
@@ -1535,7 +1548,7 @@
     },
     {
       "gameSlug": "ysoccer",
-      "status": "prepared",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "ysoccer-tournament",
@@ -1549,7 +1562,7 @@
         "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/competitions/Competition.java",
         "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download"
       ],
-      "researchNote": "Release branch ysoccer19 at 689d8b5cb162e5f270a4d6df44b5eeb82b6170d7 writes local data/saves/competitions/savegame.json and DIY/PRESET named JSON files. Windows ZIP central directory places ysoccer.exe next to data; config.json selects DesktopLauncher with no user.dir override. PlayBound launches from the executable directory. Preferences and team/tactics assets excluded. Source and synthetic filesystem validation only; no game installed or run."
+      "researchNote": "Release branch ysoccer19 at 689d8b5cb162e5f270a4d6df44b5eeb82b6170d7 writes local data/saves/competitions/savegame.json and DIY/PRESET named JSON files. Windows ZIP central directory places ysoccer.exe next to data; config.json selects DesktopLauncher with no user.dir override. PlayBound launches from the executable directory. Preferences and team/tactics assets excluded. Source and synthetic filesystem validation only; no game installed or run. PR 74 merged; Apply catalog wave run 47342144711 successfully patched launcherInstall.fixes and cleared the pending wave. Source and synthetic restore verified; gameplay restoration not independently tested."
     },
     {
       "gameSlug": "yarntown",
