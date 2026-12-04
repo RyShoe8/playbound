@@ -1,8 +1,32 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Quake II recipes are live. Default and explicit OpenMW save coverage is prepared for Windows and macOS, with TES3MP excluded. Lost Alpha remains withdrawn pending root verification. Gameplay restoration remains unvalidated.",
+  "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
+    {
+      "gameSlug": "heroes-of-might-and-magic-3-complete",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "The pinned community manifest identifies the original Heroes III Games directory as the save folder. The catalog's base install is GOG Complete; HD multiplayer and HotA are distinct installer editions and explicitly opt out of this base recipe."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/Games",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up original Heroes III Complete saves in the standard install folder. Restore with matching game content. HD multiplayer, HotA, WoG and custom or Windows-virtualized save locations are separate."
+          },
+          "verified": "Community save-manifest-confirmed Windows rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "validationNote": "Standard original-engine install only. Synthetic folder backup/restore passed, preserving adjacent game settings and maps; gameplay restore remains unvalidated."
+    },
     {
       "gameSlug": "morrowind",
       "platform": "win32,darwin",
