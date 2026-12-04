@@ -508,7 +508,7 @@
     },
     {
       "gameSlug": "medal-of-honor-allied-assault",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "openmohaa",
@@ -792,11 +792,11 @@
     },
     {
       "gameSlug": "rollercoaster-tycoon",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "openrct2",
-          "status": "prepared-filtered-rollout"
+          "status": "catalog-configured"
         }
       ]
     },
@@ -1151,7 +1151,7 @@
       "editions": [
         {
           "slug": "corsixth",
-          "status": "prepared-filtered-rollout"
+          "status": "catalog-configured"
         }
       ]
     },
@@ -1167,8 +1167,13 @@
     },
     {
       "gameSlug": "thief-gold",
-      "status": "needs-research",
-      "editions": []
+      "status": "prepared-filtered-rollout",
+      "editions": [
+        {
+          "slug": "the-black-parade",
+          "status": "explicit-opt-out-pending-research"
+        }
+      ]
     },
     {
       "gameSlug": "tinywind",

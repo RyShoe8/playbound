@@ -1,12 +1,66 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Previous waves through Seven Kingdoms, Soldier of Fortune and Ground Control have applied. Original RollerCoaster Tycoon, OpenRCT2 and CorsixTH Windows recipes are prepared. Gameplay restoration remains unvalidated.",
+  "activation": "Previous catalog waves are retained. Thief Gold and original Medal of Honor: Allied Assault Windows campaign recipes are prepared, with community editions handled separately. Gameplay restoration remains unvalidated.",
   "candidates": [
+    {
+      "gameSlug": "thief-gold",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "The manifest identifies Thief: The Dark Project / Thief Gold saves as SAVES/game*.sav. Binding files and root configuration are excluded. The Black Parade opts out until its fan-mission save layout is independently confirmed."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/SAVES",
+            "files": [
+              "game*.sav"
+            ],
+            "notice": "Backs up original campaign save slots. Fan missions, custom save folders and key bindings are separate. Restore with matching game content."
+          },
+          "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm original campaign restoration with the installed TFix/NewDark version."
+      ]
+    },
+    {
+      "gameSlug": "medal-of-honor-allied-assault",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "The community manifest identifies main/save, mainta/save and maintt/save for original Allied Assault and its expansions. OpenMoHAA already has an explicit AppData recipe, which overrides this original-game recipe."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}",
+            "files": [
+              "main/save/**/*",
+              "mainta/save/**/*",
+              "maintt/save/**/*"
+            ],
+            "notice": "Backs up original Allied Assault and expansion campaign saves. Configuration, game assets and custom mod folders are separate. Restore with matching game content and versions."
+          },
+          "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm campaign restoration for the base game and both expansions."
+      ]
+    },
     {
       "gameSlug": "rollercoaster-tycoon",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
@@ -33,7 +87,7 @@
       "gameSlug": "rollercoaster-tycoon",
       "editionSlug": "openrct2",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/OpenRCT2/OpenRCT2/blob/v0.5.7/src/openrct2/PlatformEnvironment.cpp",
         "https://github.com/OpenRCT2/OpenRCT2/blob/v0.5.7/src/openrct2/platform/Platform.Win32.cpp"
@@ -63,7 +117,7 @@
       "gameSlug": "theme-hospital",
       "editionSlug": "corsixth",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/CorsixTH/CorsixTH/blob/v0.70.1/CorsixTH/Lua/config_finder.lua",
         "https://github.com/CorsixTH/CorsixTH/blob/v0.70.1/CorsixTH/Lua/app.lua"
@@ -631,7 +685,7 @@
       "findings": [
         "Archive files live below save/<config stem> within the active game directory under fs_homepath. Windows default home is APPDATA/openmohaa.",
         "Level/server save pairs use sav/ssv; persistent state uses spv; thumbnail uses tga. Only these files beneath main/mainta/maintt save directories are selected.",
-        "Live edition has no custom launch arguments or existing fixes; official parent is virtual and remains unchanged."
+        "The edition's explicit AppData recipe overrides the original game's install-folder recipe. No custom launch arguments change this path."
       ],
       "recipe": {
         "win32": {
