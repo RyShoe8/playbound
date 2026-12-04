@@ -24,6 +24,25 @@ function matches(pattern, file) {
   return new RegExp("^" + pieces.join("").replace(/\/$/, "") + "$", "i").test(file);
 }
 
+// A directory is worth visiting only if its full prefix can still lead to a
+// matching file. A recursive wildcard does not erase earlier path components.
+function canContainMatch(pattern, directory) {
+  const parts = pattern.split("/"), dirs = directory.split("/");
+  const memo = new Map();
+  function visit(p, d) {
+    const key = `${p}:${d}`;
+    if (memo.has(key)) return memo.get(key);
+    let result;
+    if (d === dirs.length) result = p < parts.length;
+    else if (p === parts.length) result = false;
+    else if (parts[p] === "**") result = visit(p + 1, d) || visit(p, d + 1);
+    else result = matches(parts[p], dirs[d]) && visit(p + 1, d + 1);
+    memo.set(key, result);
+    return result;
+  }
+  return visit(0, 0);
+}
+
 // Never follow a symlink, including one at the root. Missing roots are normal
 // before the first save; unreadable roots and nested entries are real failures.
 async function selectedFiles(root, filter) {
@@ -36,11 +55,9 @@ async function selectedFiles(root, filter) {
     for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
       const rel = prefix + entry.name;
       if (!validRelative(rel) || entry.isSymbolicLink()) continue;
-      if (entry.isDirectory() && filter.files.some(pattern => {
-        const parts = pattern.split("/");
-        const depth = rel.split("/").length;
-        return parts.includes("**") || (parts.length > depth && matches(parts.slice(0, depth).join("/"), rel));
-      })) await walk(path.join(dir, entry.name), rel + "/");
+      if (entry.isDirectory() && filter.files.some(pattern => canContainMatch(pattern, rel))) {
+        await walk(path.join(dir, entry.name), rel + "/");
+      }
       else if (entry.isFile() && filter.files.some(p => matches(p, rel))) files.push(rel);
     }
   }

@@ -41,6 +41,8 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
     ["unturned", ["Singleplayer_0/Level/PEI/Barricades.dat", "Singleplayer_0/Level/PEI/Vehicles.dat", "Singleplayer_0/Players/76561198000000000_0/PEI/Player/Inventory.dat", "Singleplayer_2/Players/76561198000000000_2/Washington/Player/Skills.dat"], ["Singleplayer_0/Config.json", "Singleplayer_0/Config_Normal.txt", "Hotkeys/Equip_123.dat", "Singleplayer_0/Level/PEI/Objects.dat~", "Singleplayer_0/Level/PEI/debug.log", "../Servers/MyServer/Level/PEI/Barricades.dat", "../Preferences.json"]],
     ["the-legend-of-zelda-book-of-mudora", ["save1.dat", "save2.dat", "save3.dat"], ["settings.dat", "error.txt", "save1.dat.bak"]],
     ["the-legend-of-zelda-xd2-mercuris-chess", ["save1.dat", "save2.dat", "save3.dat"], ["settings.dat", "error.txt", "data.solarus"]],
+    ["openseek", ["autosave.json", "saves/save-20261204-120000-01.json", "data/highscores.json"], ["settings.json", "input.json", "records/maps.json", "records/run.osr", "maps/custom.json", "screenshots/test.png"]],
+    ["openseek", ["autosave.json", "saves/save-20261204-120000-01.json", "data/highscores.json"], ["settings.json", "records/maps.json", "maps/custom.json"], undefined, "darwin"],
     ["meteorite", ["savegame.save"], ["settings.cfg", "logs/godot.log", "Meteorite.exe", "savegame.save.bak"]],
     ["opents", ["SAVE0001.SAV", "SAVEABCD.SAV"], ["SUN.INI", "Game.exe", "E01SCD01.MIX", "other.SAV", "SAVE0001.SAV.bak"]],
     ["mega-man-unlimited", ["savedgame.mmu"], ["options.xopts", "Assets/levels.mmu", "MMU.exe"]],
