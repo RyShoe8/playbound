@@ -729,15 +729,15 @@
     },
     {
       "gameSlug": "quake-ii-enhanced",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "quake-ii-rtx",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-filtered-rollout"
         },
         {
           "slug": "original",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-filtered-rollout"
         }
       ]
     },
@@ -822,12 +822,12 @@
     },
     {
       "gameSlug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
       "gameSlug": "star-wars-knights-of-the-old-republic",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -881,7 +881,7 @@
     },
     {
       "gameSlug": "sonic-robo-blast-2-kart",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {

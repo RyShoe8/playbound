@@ -13,6 +13,9 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["quake-ii-enhanced", ["save0/server.ssv", "save0/game.ssv"], ["../config.cfg"]],
+    ["quake-ii-enhanced", ["save1/server.ssv", "save1/game.ssv", "save1/base1.sav", "save1/base1.sv2"], ["../config.cfg"], "original"],
+    ["quake-ii-enhanced", ["save0/server.ssv", "save0/game.ssv", "save0/base1.sav", "save0/base1.sv2"], ["../config.cfg"], "quake-ii-rtx"],
     ["star-wars-knights-of-the-old-republic", ["000001 - Game1/SAVEGAME.sav", "000001 - Game1/savenfo.res", "000001 - Game1/PARTYTABLE.res"], ["../swkotor.ini"]],
     ["star-wars-knights-of-the-old-republic-ii-the-sith-lords", ["000001 - Game1/SAVEGAME.sav", "000001 - Game1/savenfo.res", "000001 - Game1/PARTYTABLE.res"], ["../swkotor2.ini"]],
     ["sonic-robo-blast-2-kart", ["kartdata.dat"], ["kartconfig.cfg", "replay/demo.lmp", "srb2kart.exe"]],
@@ -38,7 +41,7 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
     const { mergeFixes } = require("./launchFixes/catalogFixes");
     const parent = candidates.find(c => c.gameSlug === slug && !c.editionSlug)?.recipe;
     const fixes = editionSlug ? mergeFixes({ saves: parent }, { saves: recipe }) : { saves: recipe };
-    const ctx = { installDir: base, localAppData: base, appData: base, documents: base, platform: "win32", fixes };
+    const ctx = { installDir: base, localAppData: base, appData: base, documents: base, savedGames: base, platform: "win32", fixes };
     const dir = locations.saveDirFor(slug, ctx);
     const policy = locations.policyFor(slug, ctx);
     assert.ok(dir.startsWith(base));
@@ -47,11 +50,11 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
       fs.writeFileSync(path.join(dir, name), "original " + name);
     }
     const saves = createSaveData({ snapshotRoot: path.join(root, "snapshots") });
-    const snap = await saves.snapshot(slug, "official", dir, { only: policy.only, filter: policy.filter });
+    const snap = await saves.snapshot(slug, editionSlug || "official", dir, { only: policy.only, filter: policy.filter });
     assert.equal(snap.status, "captured");
     assert.equal(snap.files, included.length);
     for (const name of [...included, ...excluded]) fs.writeFileSync(path.join(dir, name), "changed " + name);
-    await saves.restore(slug, "official", dir, snap.id, { only: policy.only, filter: policy.filter });
+    await saves.restore(slug, editionSlug || "official", dir, snap.id, { only: policy.only, filter: policy.filter });
     for (const name of included) assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), "original " + name);
     for (const name of excluded) assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), "changed " + name);
     assert.equal(locations.supportsCloudSaves(slug, { ...ctx, platform: "darwin" }), false);
