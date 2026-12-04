@@ -1,0 +1,465 @@
+{
+  "waveId": "editorial-depth-20261204-10",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "thief-gold",
+      "words": 1049,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/thief_gold",
+          "notes": "Commercial Gold identity and expanded original campaign, no price/remaster conflation."
+        },
+        {
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211600/manuals/Thief%20the%20dark%20project%20manual.pdf",
+          "notes": "Original publisher manual: movement, gem, arrow functions, blackjack and holy water."
+        },
+        {
+          "url": "https://icewyrmgames.github.io/examples/thief-the-dark-project-postmortem/",
+          "notes": "Lead programmer Tom Leonard primary retrospective: audio design/Eric Brosius, AI suspicion, difficulty objectives, stealth focus."
+        },
+        {
+          "url": "https://thief.fandom.com/wiki/Thief_Gold",
+          "notes": "Supplementary exact three added missions and altered talisman sequence."
+        },
+        {
+          "url": "https://thief.fandom.com/wiki/The_Sword",
+          "notes": "Viktoria/Constantine assignment and mansion context; no plot-twist spoilers."
+        },
+        {
+          "url": "https://thief.fandom.com/wiki/Song_of_the_Caverns",
+          "notes": "Opera-house/cavern distinction."
+        },
+        {
+          "url": "https://thief.fandom.com/wiki/Return_To_The_Cathedral%3A_In-game_text",
+          "notes": "Primary game text reproduced in fan archive; Brother Murus and cathedral setting."
+        }
+      ],
+      "sha256": "ae99ed1e7434463766d86254b86059a36e08fcedadd587a1d5fe113d2c7b273d"
+    },
+    {
+      "key": "seven-kingdoms-ancient-adversaries",
+      "words": 987,
+      "sources": [
+        {
+          "url": "https://www.7kfans.com/",
+          "notes": "Maintainer site: free availability, Trevor Chan credit, economic/military premise, modern AI maintenance. Avoids outdated seven-culture introduction by using AA manual."
+        },
+        {
+          "url": "https://www.7kfans.com/about.html",
+          "notes": "Project gameplay overview: direct building links/caravans/shipping, diplomacy, infiltrators ascending command, counterspies, Fryhtan scrolls and Seats of Power. Limited concrete paraphrase; broad loyalty/trade premise supplied by baseline."
+        },
+        {
+          "url": "https://www.7kfans.com/downloads/7kaa-2.15.4.pdf",
+          "notes": "Community instruction manual indexed sections: all10 nationalities including Mughuls; spy/reputation penalty. Original manual mirror additionally supplies Egyptian khopesh/bow and Zulu spear/shield progression; treated as same-source allowance."
+        },
+        {
+          "url": "https://manuals.plus/m/a6e7156ce313c4e8e25166d3bf6fe114e6d1239d567564320eaf66343c28d0a2",
+          "notes": "Original manual mirror: culture-specific weapons and combat-skill thresholds. No numeric damage copied; combined manual paraphrase kept limited."
+        },
+        {
+          "url": "https://github.com/unavowed/7kaa",
+          "notes": "Historical project README establishes Enlight authorized GPL release in2009. Obsolete networking limitations not applied to current release."
+        }
+      ],
+      "sha256": "cdd48a65ab9370b7e3c391e635c9300ba9d7b5c79d908d3d15f4c26de36b9536"
+    },
+    {
+      "key": "space-station-14",
+      "words": 977,
+      "sources": [
+        {
+          "url": "https://spacestation14.com/",
+          "notes": "Round-based roleplay, roles, community servers and open-source remake."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1255460/Space_Station_14/",
+          "notes": "Space Wizards Federation developer/publisher, free playtest access; not described as a finished release."
+        },
+        {
+          "url": "https://spacestation14.com/post/25-01-19-10-years-of-space-station-14/",
+          "notes": "Project history: 2015 open sourcing, 2017 revival, ongoing development and server variety."
+        },
+        {
+          "url": "https://wiki.spacestation14.com/wiki/Scientist",
+          "notes": "Project-linked player wiki: artifact/anomaly research, technology and robotics."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/space-wizards/space-station-14/master/Resources/ServerInfo/Guidebook/Antagonist/Traitors.xml",
+          "notes": "Developer-maintained in-game guide: Antagonist/Traitors.xml"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/space-wizards/space-station-14/master/Resources/ServerInfo/Guidebook/Engineering/AtmosphericUpsets.xml",
+          "notes": "Developer-maintained in-game guide: Engineering/AtmosphericUpsets.xml"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/space-wizards/space-station-14/master/Resources/ServerInfo/Guidebook/Engineering/Power.xml",
+          "notes": "Developer-maintained in-game guide: Engineering/Power.xml"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/space-wizards/space-station-14/master/Resources/ServerInfo/Guidebook/Cargo/CargoBounties.xml",
+          "notes": "Developer-maintained in-game guide: Cargo/CargoBounties.xml"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/space-wizards/space-station-14/master/Resources/ServerInfo/Guidebook/Medical/MedicalDoctor.xml",
+          "notes": "Developer-maintained in-game guide: Medical/MedicalDoctor.xml"
+        }
+      ],
+      "sha256": "75fa3ace9bf3fe2dc1b0cf1e5f8f7a05e695cb716019db1bd165aa068dbac2b3"
+    },
+    {
+      "key": "star-wars-the-old-republic",
+      "words": 1000,
+      "sources": [
+        {
+          "url": "https://www.swtor.com/info/news/studio-update-star-wars-the-old-republic/",
+          "notes": "Official 2023 move from BioWare to Broadsword; preserve original developer and current team distinction."
+        },
+        {
+          "url": "https://www.swtor.com/holonet/classes",
+          "notes": "Eight character identities and their contrasting roles; original editorial interpretation of campaign appeal."
+        },
+        {
+          "url": "https://www.swtor.com/info/news/separating-story-from-gameplay/",
+          "notes": "Origin Story versus Combat Style, tech/Force restrictions and alignment unlocks."
+        },
+        {
+          "url": "https://www.swtor.com/holonet/story-missions",
+          "notes": "Class campaigns, cinematic dialogue and shared chapter structure."
+        },
+        {
+          "url": "https://www.swtor.com/holonet/crew-skills",
+          "notes": "Search-indexed official description of gathering, crafting, missions and companion Influence; page open unavailable."
+        },
+        {
+          "url": "https://www.swtor.com/holonet/flashpoints",
+          "notes": "Story-driven Flashpoints, decisions, named early adventures."
+        },
+        {
+          "url": "https://eaassets-a.akamaihd.net/eahelp/manuals/star-wars-the-old-republic-manual_PC.pdf",
+          "notes": "Combat, companions, alignment and 8/16-player Operations; legacy account/level instructions not used."
+        },
+        {
+          "url": "https://www.swtor.com/holonet/competitive",
+          "notes": "Warzones, Arenas, Galactic Starfighter roles and upgrades."
+        },
+        {
+          "url": "https://www.swtor.com/info/news/swtor-account-tiers-at-a-glance/",
+          "notes": "Modern free/subscriber/Preferred distinctions, standard cap60, expansion retention and second Combat Style."
+        },
+        {
+          "url": "https://www.swtor.com/free",
+          "notes": "Free original stories and first two expansions; subsequent expansion scope distinguished."
+        }
+      ],
+      "sha256": "212b4b6306c5f170d44361a977cbdf568f7479e4984fdea3c945d07c819a048e"
+    },
+    {
+      "key": "team-fortress-2",
+      "words": 1038,
+      "sources": [
+        {
+          "notes": "Valve credits, 2007 launch, nine classes and free-to-play base.",
+          "url": "https://store.steampowered.com/app/440/Team_Fortress_2/"
+        },
+        {
+          "notes": "Official wiki retrieved via direct HTTPS when browser fetch failed; double jump, speed and Scattergun role.",
+          "url": "https://wiki.teamfortress.com/wiki/Scout"
+        },
+        {
+          "notes": "Official wiki direct retrieval: rocket jumping, health trade and mobility.",
+          "url": "https://wiki.teamfortress.com/wiki/Soldier"
+        },
+        {
+          "notes": "Grenades, sticky area denial, shield melee alternatives.",
+          "url": "https://wiki.teamfortress.com/wiki/Demoman"
+        },
+        {
+          "notes": "Minigun firepower versus slow movement and support dependence.",
+          "url": "https://wiki.teamfortress.com/wiki/Heavy"
+        },
+        {
+          "notes": "Healing, charge build and stock invulnerability.",
+          "url": "https://wiki.teamfortress.com/wiki/Medic"
+        },
+        {
+          "notes": "Sentry, Dispenser, Teleporter, metal and relocatable buildings.",
+          "url": "https://wiki.teamfortress.com/wiki/Engineer"
+        },
+        {
+          "notes": "Cloaking, disguise and backstab role.",
+          "url": "https://wiki.teamfortress.com/wiki/Spy"
+        },
+        {
+          "notes": "Long-range priority-target pressure.",
+          "url": "https://wiki.teamfortress.com/wiki/Sniper"
+        },
+        {
+          "notes": "Original Valve description of airblast and community maps; obsolete unlockable statistics excluded.",
+          "url": "https://www.teamfortress.com/pyro/"
+        },
+        {
+          "notes": "Payload objectives and shifting battlefront.",
+          "url": "https://www.teamfortress.com/goldrush/"
+        },
+        {
+          "notes": "Six-player robot-wave mode.",
+          "url": "https://www.teamfortress.com/mvm/"
+        },
+        {
+          "notes": "Giants, bomb objective and Sentry Buster role.",
+          "url": "https://www.teamfortress.com/mvm/machines/"
+        },
+        {
+          "notes": "Currency and between-wave upgrades.",
+          "url": "https://www.teamfortress.com/mvm/mercs/"
+        },
+        {
+          "notes": "Free missions versus ticketed Mann Up rewards; no price quoted.",
+          "url": "https://www.teamfortress.com/mvm/faq/"
+        },
+        {
+          "notes": "Classes, weapon acquisition, training and premium inventory/trading distinctions; no broad claim accounts have identical communication access.",
+          "url": "https://www.teamfortress.com/freetoplay/faq.php"
+        }
+      ],
+      "sha256": "a8777c801ecdc01a58d349317e778c617f370b15c8219a430f0fc0fddc461794"
+    },
+    {
+      "key": "tinywind",
+      "words": 1042,
+      "sources": [
+        {
+          "url": "https://tinywind.io/play",
+          "notes": "Playable browser entry and in-game liberation/loot/repair framing; not all-content-free claim."
+        },
+        {
+          "url": "https://tinywind.io/wiki/sailing",
+          "notes": "Official wind/trim/points-of-sail model, controls and broadsides; paraphrase limited, no exact physics equivalence."
+        },
+        {
+          "url": "https://tinywind.io/wiki/briefing",
+          "notes": "Official regions/refits/Tortuga trees/premium Dutch region; no obsolete two-region scope."
+        },
+        {
+          "url": "https://tinywind.io/wiki/lore",
+          "notes": "Canonical game lore, persistent cargo, Black Pearl/Aztec effects, treasure links, companions; historical mix treated as fiction."
+        },
+        {
+          "url": "https://store.steampowered.com/app/4827130/TinyWind/",
+          "notes": "Creator Steam page still Coming Soon despite displayed October2026 target; ranked Cove duels and future extraction distinguished. Pricing prose conflicts with in-app-purchase tag; no specific price or monetization promise."
+        },
+        {
+          "url": "https://www.reddit.com/r/IndieDev/comments/1tadakg/would_love_some_feedback_on_my_pixel_art_pirate/",
+          "notes": "Creator primary development account of seven-island early alpha and arcade/realism balancing."
+        }
+      ],
+      "sha256": "47188bfaa5b0b99c0306c04789e57f5f8427c6e4c0a82a09baf9876b28571ae9"
+    },
+    {
+      "key": "vector-pinball",
+      "words": 1046,
+      "sources": [
+        {
+          "url": "https://github.com/dozingcat/Vector-Pinball",
+          "notes": "Creator README: GPL, lines/circles presentation, Box2D/libgdx and pdx/PeterDrescher audio credit."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dozingcat/Vector-Pinball/master/app/src/main/res/values/strings.xml",
+          "notes": "Shipped rules, controls, BrianNenninger2010–2026 and JackMorgan table8 credit. Baseline supplies9table/noads identity; no unverified nudge support asserted."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dozingcat/Vector-Pinball/master/app/src/main/java/com/dozingcatsoftware/vectorpinball/fields/Field6Delegate.java",
+          "notes": "Planetary rules corroborated by implementation: gravity, colour-dependent activation and multiball/jackpot."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dozingcat/Vector-Pinball/master/app/src/main/java/com/dozingcatsoftware/vectorpinball/fields/Field7Delegate.java",
+          "notes": "Constellation projection/state/lock implementation corroborates shipped table rules."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dozingcat/Vector-Pinball/master/app/src/main/java/com/dozingcatsoftware/vectorpinball/fields/Field8Delegate.java",
+          "notes": "Pool-table target bank, rack and bonus implementation."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dozingcat/Vector-Pinball/master/app/src/main/java/com/dozingcatsoftware/vectorpinball/fields/Field9Delegate.java",
+          "notes": "RoyalFlush creator implementation description: ramps/cards/lucky pair, fivecard ranking and threeofakind multiball."
+        },
+        {
+          "url": "https://github.com/dozingcat/Vector-Pinball/releases",
+          "notes": "1.16.0 release adds poker table and grid selector; older seven-table distributor text is stale."
+        },
+        {
+          "url": "https://github.com/dozingcat/Vector-Pinball-Editor",
+          "notes": "Creator editor README clearly states experimental/manual export and built-in-table app limitation."
+        }
+      ],
+      "sha256": "da9f3c67828fed02e4c2473ea5dd262b7debb47d58dd448563c91beb2a6ae08c"
+    },
+    {
+      "key": "shadow-warrior-classic-complete",
+      "words": 996,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/shadow_warrior_complete",
+          "notes": "Current distributor listing: free Complete package contains original and both expansions, vehicle/destruction features; separate Redux and2013 products. Baseline gameplay independently supplied."
+        },
+        {
+          "url": "https://www.frag-net.com/past/www.3drealms.com/sw/weapons.html",
+          "notes": "Archived original 3DRealms weapons page: shuriken recovery, dualUzis, riotgun modes, sticky mines, railgun, GuardianHead, nuclear countdown. Does not rely on prerelease RipperHeart effect."
+        },
+        {
+          "url": "https://www.frag-net.com/past/www.3drealms.com/sw/enemies.html",
+          "notes": "Archived developer enemy reference: ninja variants, Guardian attacks, female warrior crossbow/stickymines, AccursedHeads proximity attacks."
+        },
+        {
+          "url": "https://joesiegler.blog/2017/05/shadow-warrior-turns-20/",
+          "notes": "Firsthand 3DRealms staff retrospective: JohnGalt/LeeJackson credits and WantonDestruction Sunstorm/CharlieWiederhold, shelved expansion recovered via AnthonyCampiti2005. Under200words paraphrase."
+        },
+        {
+          "url": "https://www.moddb.com/downloads/twin-dragon",
+          "notes": "Preserved expansion release/readme text: WyldeProductions/LevelInfinity,13singleplayer levels, new art/sounds/boss, twinbrother premise. No disputed additional music claim included."
+        }
+      ],
+      "sha256": "f17ee7ee5e486c12b5c896cec823f3284edce70d71d97f2fb8ccc052cb9e700f"
+    },
+    {
+      "key": "starbound",
+      "words": 991,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/211820/Starbound/",
+          "notes": "Chucklefish credits, paid2016 release, species, sandbox and multiplayer/Workshop scope."
+        },
+        {
+          "url": "https://playstarbound.com/hark-a-stable-update-v-upbeat-giraffe/",
+          "notes": "Developer explanation of Matter Manipulator upgrades; historical release, no obsolete recipes used."
+        },
+        {
+          "url": "https://starbounder.org/Matter_Manipulator",
+          "notes": "Current tool functions and upgrades."
+        },
+        {
+          "url": "https://starbounder.org/Protection_Pack",
+          "notes": "Breathing/radiation/heating/cooling progression and retained protection."
+        },
+        {
+          "url": "https://playstarbound.com/?title=Starbound",
+          "notes": "Official setting, damaged ship and exploration pillars."
+        },
+        {
+          "url": "https://starbounder.org/A_Guide_To_Colony_Construction",
+          "notes": "In-game codex text on enclosed houses, furnishings, Colony Deeds and rent."
+        },
+        {
+          "url": "https://playstarbound.com/spacefarer-update/",
+          "notes": "Released1.3 space encounters, mechs and modular player stations."
+        },
+        {
+          "url": "https://starbounder.org/Version_1.2.0",
+          "notes": "Reproduced release notes: post-story Ancient Vaults, Essence, terraforming and weapon upgrades."
+        },
+        {
+          "url": "https://playstarbound.com/starbound-1-4-bounty-hunter-update/",
+          "notes": "Released Peacekeepers progression, generated hunts, final mission, capturable elemental variants."
+        }
+      ],
+      "sha256": "deb483e0cd0036a17e5ce26b1c0d77d07a744949e5f32f124f8f649d398bbd37"
+    },
+    {
+      "key": "starcraft",
+      "words": 996,
+      "sources": [
+        {
+          "url": "https://news.blizzard.com/en-us/article/20674424/starcraft-brood-war-patch-1-18-patch-notes",
+          "notes": "Official free release of original and expansion in2017."
+        },
+        {
+          "url": "https://ftp.blizzard.com/pub/misc/StarCraft.PDF",
+          "notes": "Original manual: resource economy, setting, controls, map editor and multiplayer; derivative prose limited."
+        },
+        {
+          "url": "https://classic.battle.net/scc/terran/basic.shtml",
+          "notes": "SCV construction, repairs, lift-off and add-ons."
+        },
+        {
+          "url": "https://classic.battle.net/scc/terran/ut.shtml?rhtml=y",
+          "notes": "Siege Tank modes and tactical role."
+        },
+        {
+          "url": "https://classic.battle.net/scc/zerg/astrat.shtml",
+          "notes": "Hatchery production, larva allocation and workers."
+        },
+        {
+          "url": "https://classic.battle.net/scc/zerg/units/larva.shtml",
+          "notes": "Larva production mechanics."
+        },
+        {
+          "url": "https://classic.battle.net/scc/protoss/bstrat.shtml",
+          "notes": "Probe construction, shields, pylons and faction characteristics."
+        },
+        {
+          "url": "https://classic.battle.net/scc/protoss/units/templar.shtml",
+          "notes": "High Templar no ordinary attack, Storm friendly damage, positioning and detection interactions."
+        },
+        {
+          "url": "https://classic.battle.net/scc/zerg/units/lurker.shtml",
+          "notes": "Brood War burrowed Lurker attack and detection requirement."
+        },
+        {
+          "url": "https://classic.battle.net/scc/terran/tvz.shtml",
+          "notes": "Bio/Medic composition and matchup interactions."
+        },
+        {
+          "url": "https://news.blizzard.com/en-us/article/20719767/rock-and-roll-days-of-starcraft-a-development-retrospective",
+          "notes": "Developer retrospective on original production and early Korean professional scene."
+        },
+        {
+          "url": "https://investor.activision.com/static-files/0cec856e-a8dc-44b3-ac1b-d58c14325390",
+          "notes": "Official Remastered announcement distinguishes modernization from free Anthology."
+        }
+      ],
+      "sha256": "927931ca3ac41fd747e3dab5a9568fba2a1df93c168a45f9fe65d49f69eae95f"
+    },
+    {
+      "key": "tmnt-rescue-palooza",
+      "words": 1014,
+      "sources": [
+        {
+          "url": "https://chronocrash.com/forum/resources/teenage-mutant-ninja-turtles-rescue-palooza.47/",
+          "notes": "Creator resource page confirms completed release, rescue premise, four-player co-op; current version1.1.5."
+        },
+        {
+          "url": "https://chronocrash.com/forum/threads/tmnt-rescue-palooza.1584/",
+          "notes": "Creator development thread: NES focus, stage selection, rescue/boss duplicator concept and NES soundtrack preference."
+        },
+        {
+          "url": "https://gamejolt.com/games/TMNT-Rescue-Palooza/39658",
+          "notes": "Official distribution linked from creator; no extractable page text, feature counts corroborated by release coverage."
+        },
+        {
+          "url": "https://www.f2pg.com/tmnt-rescue-palooza/",
+          "notes": "Supplementary release feature list:60characters,17stages,4bonus,vehicles,voices."
+        },
+        {
+          "url": "https://www.nintendolife.com/news/2019/10/feature_teenage_mutant_ninja_turtles_rescue-palooza_is_the_turtles_game_youve_always_wanted",
+          "notes": "Primary creator interview on All-Stars inspiration, original/edited sprites, project evolution, Zelenak/Setzke. Did not repeat article erroneous ROM/SNES-port labeling."
+        },
+        {
+          "url": "https://powderghg.bandcamp.com/album/tmnt-rescue-palooza",
+          "notes": "Composer primary credits for two original tracks; did not repeat unsupported Shredders Revenge influence claim."
+        },
+        {
+          "url": "https://inverteddungeon.com/asteroidg/index.php?page=20200717_tmnt_1989_rescue-palooza&section=articles",
+          "notes": "Supplementary moves, stage selection and named playable characters."
+        },
+        {
+          "url": "https://chronocrash.com/forum/threads/tmnt-rescue-palooza.1584/page-20",
+          "notes": "Released Arcade mode discussion; avoided dated drop-in details changed by1.1.5."
+        }
+      ],
+      "sha256": "85ee02fd7eaef4acd5f74957373fca0cd789df2a12f85b12e804f7ee93a059ea"
+    }
+  ]
+}
