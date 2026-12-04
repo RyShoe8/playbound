@@ -1,4 +1,51 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cloud-saves-factorio-stardew-20261204",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "factorio",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Factorio/saves",
+                "files": [
+                  "*.zip"
+                ],
+                "notice": "Backs up saved worlds in the standard Windows save folder. Custom or portable save locations are not included. Restore with the same game version and mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://wiki.factorio.com/Application_directory"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stardew-valley",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+            }
+          }
+        }
+      }
+    }
+  ]
 }
