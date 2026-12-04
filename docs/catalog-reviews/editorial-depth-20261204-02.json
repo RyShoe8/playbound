@@ -1,0 +1,399 @@
+{
+  "waveId": "editorial-depth-20261204-02",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "2045-drone-aces",
+      "words": 988,
+      "sources": [
+        {
+          "url": "https://caveia.itch.io/2045-drone-aces",
+          "notes": "Current developer demo listing: two named sectors/bosses, local co-op, replay support, Flight Lab, Windows and in-development status. New factual summary limited; no PlayBound streaming claims."
+        },
+        {
+          "url": "https://www.indiedb.com/news/2045-drone-aces-free-pc-demo-3d-level-editor-flight-lab-kickstarter-pre-launch-live",
+          "notes": "Article posted by CaveiaStudio, not independent reporting: weapon modes, active skills, modular bosses and editor. Older promotional prices ignored."
+        },
+        {
+          "url": "https://store.steampowered.com/app/5643750/",
+          "notes": "Developer's unreleased full-game listing: scoring intent and planned scope; draft explicitly distinguishes development/full-game descriptions from the available demo. No guarantee of planned release date."
+        }
+      ],
+      "sha256": "d6a5cfe65aac9f2aa111016672d2e5be2cee1f4a60dea21d8f0f2fd31164d9cb"
+    },
+    {
+      "key": "8bit-killer",
+      "words": 1029,
+      "sources": [
+        {
+          "url": "https://locomalito.com/games/8bit-killer",
+          "notes": "Official game page confirms 2008 release, five levels/six bosses, around 60 minutes, visible projectiles, false walls, weapons, story, music credit and Windows freeware download. New source-specific synopsis kept concise; tactical passages are editorial suggestions based on supplied baseline mechanics, not claimed hands-on testing."
+        },
+        {
+          "url": "https://locomalito.com/about",
+          "notes": "Developer's own statement on concise active play, retro influences and freeware. Context only; no unsupported difficulty-setting, controller or launcher assertions."
+        },
+        {
+          "url": "https://locomalito.com/files/8bit-killer-inlay.pdf",
+          "notes": "Official case artwork and credits: Marek Barej illustration, RushJet1 music, setting and story. Replaced generic doorway/walkthrough/boss advice with development history, named influences, exact art constraints and physical-style extras."
+        }
+      ],
+      "sha256": "d45ba26b24d63994cbad90530039dbf2114719d5cc73952e036796e4cda7d4e8"
+    },
+    {
+      "key": "albion-online",
+      "words": 1006,
+      "sources": [
+        {
+          "url": "https://albiononline.com/home",
+          "notes": "Official overview: classless equipment, guild territories, farming, gathering, trading and cross-platform free-to-play premise. General interpretation also builds on supplied baseline."
+        },
+        {
+          "url": "https://albiononline.com/news/guide-zone-types-flagging",
+          "notes": "Official open-world zone/flagging and loss rules; special activity exceptions acknowledged without guessing newer instance rules."
+        },
+        {
+          "url": "https://albiononline.com/news/guide-refining",
+          "notes": "Official refining guide: raw-to-refined chain, market sourcing, local bonuses and station taxes; summarized well below 200 words."
+        },
+        {
+          "url": "https://albiononline.com/news/guide-crafting",
+          "notes": "Official crafting guide: stations, studying/destruction, Focus, specialization, return rates and Premium economic relevance. Avoided old numeric thresholds."
+        },
+        {
+          "url": "https://albiononline.com/update/abyssal-depths",
+          "notes": "Official update documents Journal guidance and activity-based progression changes; no obsolete learning-point threshold repeated."
+        },
+        {
+          "url": "https://albiononline.com/news/beginner-guide",
+          "notes": "Historical official classless-gear explanation used only for enduring equipment principle, not founder-era onboarding or dated bonuses."
+        }
+      ],
+      "sha256": "fecf816608f7feb81d210b8fb414599fcc95de89be3c98c66f703adce2daa587"
+    },
+    {
+      "key": "baseball-stars-2",
+      "words": 993,
+      "sources": [
+        {
+          "url": "https://www.snk-corp.co.jp/official/akeaka/titles/baseball_stars2/",
+          "notes": "SNK official listing: 1992, Power Bat, automatic fielding, presentation and 1–2 players."
+        },
+        {
+          "url": "https://game.snk-corp.co.jp/official/ac_vol1/game/baseballs2.html",
+          "notes": "SNK official description: diving/quick throws/dashes, special players, hit-by-pitch brawls and arcade presentation."
+        },
+        {
+          "url": "https://store.steampowered.com/app/366230/BASEBALL_STARS_2/",
+          "notes": "SNK publisher listing: 15-game tournament, six selectable teams per route, nine-inning local versus, close-ups and split screens; paid PC release."
+        },
+        {
+          "url": "https://gamefaqs.gamespot.com/neo/565643-baseball-stars-2/faqs/60415",
+          "notes": "Supplemental Neo Geo controls reference by Devin Morgan: batting/bunting, pitch direction/speed, stealing, fatigue and substitutions. Used narrowly alongside primary SNK material; no NES create-a-team claims retained."
+        }
+      ],
+      "sha256": "34b9d0dada6eefbda492440dc56e887fc0a11cfb7591904e7bd2e2512bf91dca"
+    },
+    {
+      "key": "beyond-all-reason",
+      "words": 1037,
+      "sources": [
+        {
+          "url": "https://www.beyondallreason.info/",
+          "notes": "Official overview: scale, real-time projectile simulation, terrain and free distribution."
+        },
+        {
+          "url": "https://www.beyondallreason.info/guide/in-depth-look-at-economy",
+          "notes": "Official economy guide: streaming resources, metal, energy and build power."
+        },
+        {
+          "url": "https://www.beyondallreason.info/guide/how-to-start-manage-your-economy",
+          "notes": "Official opening guide: extractors, production families, power choices and scouting."
+        },
+        {
+          "url": "https://www.beyondallreason.info/guide/reclaim-resurrect-repair",
+          "notes": "Official support guide: wreck metal, repair and resurrection."
+        },
+        {
+          "url": "https://www.beyondallreason.info/commands-2-0-grid",
+          "notes": "Official commands reference: queues and area/formation controls."
+        },
+        {
+          "url": "https://www.beyondallreason.info/faq",
+          "notes": "Official FAQ: project lineage, factions, game formats and development scope."
+        }
+      ],
+      "sha256": "344bc5cd9a97fd2fb75af299e2d62b8b53580ba43e0aa02382958f811394af75"
+    },
+    {
+      "key": "castlevania-revamped",
+      "words": 1022,
+      "sources": [
+        {
+          "url": "https://www.youtube.com/watch?v=C8Sw2CGQkK8",
+          "notes": "Lv.4 Games official launch trailer/search description: NES-inspired reworking of Classicvania and Metroidvania."
+        },
+        {
+          "url": "https://github.com/LSDonkeyKong/Castlevania-ReVamped-Open-Source-Edition",
+          "notes": "Original developer source release and credits, William Perez, contributors, unofficial derived assets and modification terms."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/LSDonkeyKong/Castlevania-ReVamped-Open-Source-Edition/main/objects/objSimon/Create_0.gml",
+          "notes": "Directly read developer code for whip directions and movement states; source supports expanded directional attack/movement discussion."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/LSDonkeyKong/Castlevania-ReVamped-Open-Source-Edition/main/objects/objCardAdvicePopup/Create_0.gml",
+          "notes": "Directly read developer tutorial strings: three equipped cards, save-point equipment changes, ability dependencies."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/LSDonkeyKong/Castlevania-ReVamped-Open-Source-Edition/main/objects/objCardsMenu/Step_1.gml",
+          "notes": "Developer implementation confirms three-card limit and toggling owned cards."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/LSDonkeyKong/Castlevania-ReVamped-Open-Source-Edition/main/scripts/text_messages/text_messages.gml",
+          "notes": "Developer UI descriptions and bestiary verify named card effects and enemies. Combined factual paraphrase from this file kept about 200 words; surrounding discussion is original system analysis."
+        },
+        {
+          "url": "https://www.timeextension.com/news/2024/07/castlevania-revamped-fuses-classicvania-with-metroidvania",
+          "notes": "Supplemental editorial source confirms nonlinear gear-gated structure and original developer announcement."
+        },
+        {
+          "url": "https://www.folhavitoria.com.br/games/castlevania-revamped-uma-versao-expandida-e-gratuita-do-classico-castlevania-com-novas-mecanicas-e-melhorias/",
+          "notes": "Supplemental corroboration of eight-directional whip and wall-jump changes. No firsthand play claims or launcher fix promises."
+        }
+      ],
+      "sha256": "0bdd3ade74950de2688b3f649896f104009dc6ab3ce9168767a0ae3838739112"
+    },
+    {
+      "key": "city-of-heroes-homecoming",
+      "words": 981,
+      "sources": [
+        {
+          "url": "https://forums.homecomingservers.com/topic/47223-ncsoft-homecoming-license-announcement/",
+          "notes": "Official Homecoming January 2024 licensing announcement, ownership distinction, free donation-funded service and ongoing development."
+        },
+        {
+          "url": "https://forums.homecomingservers.com/topic/47509-new-players-guide-to-city-of-heroes/",
+          "notes": "Community guide hosted by operator, clearly supplemental rather than staff documentation. Origins, archetype distinctions, primary/secondary sets and Praetorian starting route."
+        },
+        {
+          "url": "https://forums.homecomingservers.com/topic/18989-the-complete-newcomers-guide-to-city-of-heroes-starting-out-with-your-first-character",
+          "notes": "Additional operator-hosted community guide for power selection, enhancement slots and character creation. No current population rankings repeated."
+        },
+        {
+          "url": "https://homecoming.wiki/wiki/What%27s_new_in_Homecoming_for_Returning_Players",
+          "notes": "Supplemental current community wiki: travel powers at level four and differences from original service."
+        },
+        {
+          "url": "https://homecoming.wiki/wiki/Enhancement_Descriptions",
+          "notes": "In-game enhancement descriptions reproduced by community wiki: accuracy, damage, endurance/recharge properties. No exact stat percentages used."
+        },
+        {
+          "url": "https://homecoming.wiki/wiki/Task_Force",
+          "notes": "Task Force structure and Ouroboros flashbacks; historical reward rules excluded."
+        },
+        {
+          "url": "https://homecoming.wiki/wiki/The_Players%27_Guide_to_the_Cities/User_Interface/Help_Window/Social",
+          "notes": "Archived in-game help supports eight-member teams and supergroups only; obsolete sidekick distances and level restrictions not used. Interpretive combat and build discussion original."
+        }
+      ],
+      "sha256": "6d5323b1b3d28719739497569293aaade08944792f6962f01275a78c497f4d33"
+    },
+    {
+      "key": "diablo-hellfire",
+      "words": 972,
+      "sources": [
+        {
+          "notes": "Distributor/publisher-approved listing: original classes, randomized dungeon, paid bundle, Hellfire developer, Na-Krul and single-player non-canonical expansion.",
+          "url": "https://www.gog.com/en/game/diablo"
+        },
+        {
+          "notes": "Port developers: Diablo and Hellfire support, required original data, optional improvements; separate from original release.",
+          "url": "https://github.com/diasurgical/DevilutionX"
+        },
+        {
+          "notes": "Developer documentation gateway for game controls, features and multiplayer; no automatic PlayBound setup claims.",
+          "url": "https://github.com/diasurgical/DevilutionX/wiki"
+        },
+        {
+          "url": "https://ftp.blizzard.com/pub/misc/Diablo.PDF",
+          "notes": "Original Blizzard manual: attributes, experience, spellbooks, items and durability."
+        },
+        {
+          "url": "https://news.blizzard.com/en-us/article/24055600/face-the-lord-of-terror-in-diablo-now-available-on-battle-net",
+          "notes": "Blizzard retrospective/player introduction: original game combat and items."
+        }
+      ],
+      "sha256": "c8085b1fa8823714dfab4bb8d7bb32a4e9508d4781fa090f1d0683e9fd3cbdce"
+    },
+    {
+      "key": "dont-starve-together",
+      "words": 985,
+      "sources": [
+        {
+          "notes": "Developer overview: standalone multiplayer, Constant, crafting, exploration and long-term content.",
+          "url": "https://www.klei.com/games/dont-starve-together"
+        },
+        {
+          "notes": "Klei storefront: paid standalone release, multiplayer and survival scope.",
+          "url": "https://store.steampowered.com/app/322330/Dont_Starve_Together/"
+        },
+        {
+          "notes": "Klei farming update: Garden Rigamajig, Garden Hoe and crop-care system.",
+          "url": "https://forums.kleientertainment.com/forums/topic/124931-reap-what-you-sow-update-now-available/"
+        },
+        {
+          "notes": "Klei Wendy short and refresh context: Wendy and Abigail relationship.",
+          "url": "https://www.youtube.com/watch?v=7ozRwX35fHE"
+        },
+        {
+          "notes": "Supplementary mechanics reference: winter daylight, freezing and food changes.",
+          "url": "https://dontstarve.wiki.gg/wiki/Seasons/Winter"
+        },
+        {
+          "notes": "Supplementary mechanics reference: sanity and shadow creatures.",
+          "url": "https://dontstarve.wiki.gg/wiki/Sanity"
+        },
+        {
+          "notes": "Supplementary cooking mechanics; no numeric recipe claims.",
+          "url": "https://dontstarve.wiki.gg/wiki/Crock_Pot"
+        }
+      ],
+      "sha256": "73bdae853f0718acb335a5fc28bc8bd3c6516a583bd57f9580a0ec79b2d05a60"
+    },
+    {
+      "key": "enlisted",
+      "words": 1010,
+      "sources": [
+        {
+          "url": "https://enlisted.net/en/about/",
+          "notes": "Official developer overview: squad switching, combined arms, WWII setting and publisher service."
+        },
+        {
+          "url": "https://enlisted.net/en/about/squads/",
+          "notes": "Official squad roles and soldier development."
+        },
+        {
+          "url": "https://enlisted.net/en/about/new/",
+          "notes": "National research trees replace separate campaign progression; avoids obsolete opening instructions."
+        },
+        {
+          "url": "https://enlisted.net/en/about/comics/",
+          "notes": "Official combat guidance and engineering context."
+        },
+        {
+          "url": "https://enlisted.net/en/news/show/632/current/",
+          "notes": "Official Battle Rating/research distinction, without fixed queue ranges."
+        },
+        {
+          "url": "https://enlisted.net/en/news/show/782-coming-soon-economy-changes-en/",
+          "notes": "Developer research economy discussion; no obsolete costs or durations retained."
+        }
+      ],
+      "sha256": "9f5497ed96d5d138d40926c4ebc7ad2cce21ed2c22d8923327fbf1c7d82380e3"
+    },
+    {
+      "key": "eve-online",
+      "words": 1000,
+      "sources": [
+        {
+          "url": "https://www.eveonline.com/eve-academy",
+          "notes": "Official careers and introductory systems; editorial explanation explores their connections."
+        },
+        {
+          "url": "https://support.eveonline.com/hc/en-us/articles/5194673685148-AIR-Career-Program",
+          "notes": "Official onboarding milestone programme."
+        },
+        {
+          "url": "https://www.eveonline.com/news/view/r08ulp",
+          "notes": "Official fitting guidance: mission damage/resistances and active repair."
+        },
+        {
+          "url": "https://support.eveonline.com/hc/en-us/articles/203217062-Skill-Training",
+          "notes": "Official queue training mechanics."
+        },
+        {
+          "url": "https://www.eveonline.com/eve-academy/careers/explorer",
+          "notes": "Official exploration overview."
+        },
+        {
+          "url": "https://www.eveonline.com/eve-academy/careers/industrialist",
+          "notes": "Official production career overview."
+        },
+        {
+          "url": "https://support.eveonline.com/hc/en-us/articles/213020969-Alpha-and-Omega-Clone",
+          "notes": "Official free/paid access distinction."
+        },
+        {
+          "url": "https://www.eveonline.com/omega",
+          "notes": "Omega benefits; historical CCP launch credit avoids assuming unchanged current corporate structure."
+        }
+      ],
+      "sha256": "e7cc1122e594dccf19b938c20a2fe01fe8db3a0e3512b862260a2e6554f948a8"
+    },
+    {
+      "key": "freedoom",
+      "words": 969,
+      "sources": [
+        {
+          "url": "https://freedoom.github.io/about.html",
+          "notes": "Project purpose, engine/data separation, original reusable assets, licensing; historical context."
+        },
+        {
+          "url": "https://freedoom.github.io/download.html",
+          "notes": "Phase 1/2/FreeDM distinctions, map counts including secrets, Doom/Ultimate Doom versus Doom II compatibility, relative challenge."
+        },
+        {
+          "url": "https://freedoom.github.io/freedoom-manual-en.pdf",
+          "notes": "Named arsenal and enemy behaviors; approximately 190 words of direct system summary across the two relevant paragraphs."
+        },
+        {
+          "url": "https://freedoom.github.io/",
+          "notes": "Project release history: key shape accessibility, map/monster/music revisions and Final Doom compatibility qualification."
+        },
+        {
+          "url": "https://github.com/ZDoom/gzdoom",
+          "notes": "Engine authors: modern renderer and mod/script capabilities; separate from Freedoom content."
+        },
+        {
+          "url": "https://github.com/dsda-org/dsda-doom",
+          "notes": "Engine authors: conservative port, demo recording/playback and speedrunning focus. No claimed PlayBound setup or save services."
+        }
+      ],
+      "sha256": "0d5b7440aa8fcf63928d86a08b34e78b24bbc9c5e7f6d168f9ab451a36860175"
+    },
+    {
+      "key": "gamebuddies-io",
+      "words": 974,
+      "sources": [
+        {
+          "url": "https://gamebuddies.io/",
+          "notes": "Official platform: shared browser room, guest joining, built-in video, device tags, free core and optional Premium."
+        },
+        {
+          "url": "https://gamebuddies.io/games/thinkalike",
+          "notes": "Dedicated current rules: shared lives, simultaneous word association, paired competition. Hypothetical beach/winter example is original."
+        },
+        {
+          "url": "https://gamebuddies.io/games/canvas-chaos",
+          "notes": "Dedicated page lists six named modes; takes precedence over older landing-page four-mode summary."
+        },
+        {
+          "url": "https://gamebuddies.io/games/bluffalo",
+          "notes": "Official rules: fake answers, real-answer vote, points for truth and fooling others. Original editorial explanation of bluffing choices."
+        },
+        {
+          "url": "https://gamebuddies.io/games",
+          "notes": "Catalog supports named word/arcade games and solo/bot distinctions. Avoided inconsistent aggregate counts and minimums."
+        },
+        {
+          "url": "https://gamebuddies.io/premium",
+          "notes": "Optional paid feature distinction, not a claim that all customization is free."
+        }
+      ],
+      "sha256": "a97966765a4c1297789596450863843c9411c201bfd79e5f99b6c67010a6daff"
+    }
+  ]
+}
