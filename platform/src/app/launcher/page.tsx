@@ -17,6 +17,10 @@ import {
   Wrench,
 } from "lucide-react";
 import { listGames } from "@/lib/catalog";
+import { listEditionsForGames } from "@/lib/editions";
+import { summarizeCatalogEnhancements } from "@/lib/launcherEnhancements";
+import { activatableControlProfileCoverage } from "@/lib/controlProfiles/service";
+import { ENHANCEMENT_ICONS } from "@/components/GameEnhancements";
 import { isLauncherInstallable, launcherInstallUrl } from "@/lib/launcher";
 import { LauncherHeroDownload } from "@/components/LauncherHeroDownload";
 import { GameArt } from "@/components/GameArt";
@@ -67,7 +71,7 @@ const pillars = [
   {
     icon: Cloud,
     title: "Cloud saves",
-    text: "Snapshot, upload, and restore your saves across machines. Supported for 24 games and counting.",
+    text: "Saves are backed up after every session, and you can upload them and restore them on another machine.",
   },
   {
     icon: Wrench,
@@ -141,6 +145,15 @@ export default async function LauncherPage() {
    */
   const games = await listGames();
   const installable = games.filter((g) => isLauncherInstallable(g));
+  /*
+   * Counted from the same per-game data the game pages use, so "39 games"
+   * here and the badge on each of those 39 pages are the same claim.
+   */
+  const [editionsByGame, controlCoverage] = await Promise.all([
+    listEditionsForGames(games),
+    activatableControlProfileCoverage().catch(() => ({})),
+  ]);
+  const enhancements = summarizeCatalogEnhancements(games, editionsByGame, controlCoverage);
 
   return (
     <div className="space-y-14 px-4 py-6 sm:px-6 lg:px-8">
@@ -215,6 +228,43 @@ export default async function LauncherPage() {
           ))}
         </ol>
       </section>
+
+      {enhancements.length > 0 ? (
+        <section id="enhancements" className="scroll-mt-24">
+          <SectionHeader
+            title="Makes games run better, game by game"
+            subtitle="What the launcher does for specific games that a plain download does not. Every count is games in the catalog today, and each game's page lists exactly which of these it gets."
+          />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {enhancements.map(({ key, title, pitch, count, examples }) => {
+              const Icon = ENHANCEMENT_ICONS[key];
+              return (
+                <div key={key} className="flex flex-col rounded-xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card p-5">
+                  <p className="flex items-center gap-2 text-sm font-bold">
+                    <Icon className="size-4 text-primary" /> {title}
+                  </p>
+                  <p className="mt-1 text-2xl font-extrabold tracking-tight">
+                    {count} <span className="text-sm font-semibold text-muted-foreground">game{count === 1 ? "" : "s"}</span>
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">{pitch}</p>
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Including{" "}
+                    {examples.map((g, i) => (
+                      <span key={g.slug}>
+                        {i > 0 ? ", " : ""}
+                        <Link href={`/games/${g.slug}#playbound-enhancements`} className="font-semibold text-primary hover:underline">
+                          {g.title}
+                        </Link>
+                      </span>
+                    ))}
+                    {count > examples.length ? " and more" : ""}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <section>
         <SectionHeader

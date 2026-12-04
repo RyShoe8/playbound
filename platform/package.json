@@ -61,7 +61,8 @@
     "seed:missing-games": "tsx scripts/seed-missing-games.ts",
     "seed:missing-editions": "tsx scripts/seed-missing-editions.ts",
     "retire:targeted-mods": "tsx scripts/retire-targeted-mods.ts",
-    "repair:slug-references": "tsx scripts/repair-slug-references.ts"
+    "repair:slug-references": "tsx scripts/repair-slug-references.ts",
+    "generate:launcher-feature-index": "tsx scripts/generate-launcher-feature-index.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1111.0",

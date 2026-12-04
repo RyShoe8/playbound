@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import path from "node:path";
+import { collectLauncherFeatureIndex, launchFixModuleNames } from "../../scripts/launcherFeatureIndex.collect";
+import {
+  countEnhancements,
+  deriveGameEnhancements,
+  launcherFeatureIndex,
+  type EnhancementEditionInput,
+} from "./launcherEnhancements";
+
+const keys = (list: { key: string }[]) => list.map((e) => e.key);
+
+function edition(partial: Partial<EnhancementEditionInput> & { slug: string }): EnhancementEditionInput {
+  return {
+    name: partial.slug,
+    isDefault: false,
+    virtual: false,
+    installMethod: "playbound_installer",
+    installConfig: {},
+    status: "active",
+    ...partial,
+  };
+}
+
+describe("launcher feature index", () => {
+  it("matches the launcher's own registries (run npm run generate:launcher-feature-index)", () => {
+    expect(launcherFeatureIndex).toEqual(collectLauncherFeatureIndex());
+  });
+
+  it("finds the launch fix modules in the launcher's registry", () => {
+    const modules = launchFixModuleNames(path.resolve(process.cwd(), "../launcher"));
+    expect(modules).toEqual(expect.arrayContaining(["displayPrep", "exeResolution"]));
+  });
+});
+
+describe("deriveGameEnhancements", () => {
+  it("claims nothing for a game the launcher does nothing special for", () => {
+    expect(
+      deriveGameEnhancements({ game: { slug: "no-such-game-xyz", title: "Nothing", features: [], tags: [] } })
+    ).toEqual([]);
+  });
+
+  it("advertises cloud saves only for games with a confirmed save location", () => {
+    const slug = launcherFeatureIndex.cloudSaves[0];
+    expect(keys(deriveGameEnhancements({ game: { slug, title: "X" } }))).toContain("cloud_saves");
+    expect(keys(deriveGameEnhancements({ game: { slug: "not-in-save-registry", title: "Y" } }))).not.toContain(
+      "cloud_saves"
+    );
+  });
+
+  it("names the edition when only one edition gets the enhancement", () => {
+    const result = deriveGameEnhancements({
+      game: { slug: "some-game", title: "Some Game" },
+      editions: [
+        edition({ slug: "official", name: "Official", isDefault: true, virtual: true }),
+        edition({ slug: "classic", name: "Classic", installConfig: { playbound_installer: { needsDosBox: true } } }),
+      ],
+    });
+    expect(result).toEqual([
+      expect.objectContaining({ key: "runtime_setup", editions: ["Classic"], detail: expect.stringContaining("DOSBox") }),
+    ]);
+  });
+
+  it("treats the default edition as the base game", () => {
+    const [wrapper] = deriveGameEnhancements({
+      game: { slug: "some-game", title: "Some Game" },
+      editions: [
+        edition({ slug: "official", isDefault: true, installConfig: { playbound_installer: { needsDirectDrawWrapper: true } } }),
+      ],
+    });
+    expect(wrapper.key).toBe("graphics_wrapper");
+    expect(wrapper.editions).toBeUndefined();
+    expect(wrapper.platforms).toEqual(["Windows"]);
+  });
+
+  it("ignores archived editions", () => {
+    expect(
+      deriveGameEnhancements({
+        game: { slug: "some-game", title: "Some Game" },
+        editions: [edition({ slug: "old", status: "archived", installConfig: { playbound_installer: { needsDosBox: true } } })],
+      })
+    ).toEqual([]);
+  });
+
+  it("counts catalog fixes that change how the game runs, not install bookkeeping", () => {
+    const withFix = deriveGameEnhancements({
+      game: {
+        slug: "some-game",
+        title: "Some Game",
+        launcherInstall: { enabled: true, kind: "direct-zip", fixes: { args: [{ add: ["-windowed"] }] } } as never,
+      },
+    });
+    expect(keys(withFix)).toContain("launch_fixes");
+
+    const bookkeepingOnly = deriveGameEnhancements({
+      game: {
+        slug: "some-game",
+        title: "Some Game",
+        launcherInstall: { enabled: true, kind: "direct-zip", fixes: { exeHint: "game.exe", modsDir: "mods" } } as never,
+      },
+    });
+    expect(keys(bookkeepingOnly)).not.toContain("launch_fixes");
+  });
+
+  it("only promises a Mac install when a Mac build is in the recipe", () => {
+    const mac = deriveGameEnhancements({
+      game: { slug: "some-game", title: "Some Game", launcherInstall: { enabled: true, kind: "direct-zip", urlMac: "https://x/y.dmg" } as never },
+    });
+    expect(keys(mac)).toEqual(["mac_install"]);
+    const disabled = deriveGameEnhancements({
+      game: { slug: "some-game", title: "Some Game", launcherInstall: { enabled: false, kind: "direct-zip", urlMac: "https://x/y.dmg" } as never },
+    });
+    expect(disabled).toEqual([]);
+  });
+
+  it("shows PlayBound Controls only from a verified profile", () => {
+    expect(
+      keys(deriveGameEnhancements({ game: { slug: "some-game", title: "Some Game" }, controlProfiles: { base: false, editionSlugs: [] } }))
+    ).toEqual([]);
+    expect(
+      keys(deriveGameEnhancements({ game: { slug: "some-game", title: "Some Game" }, controlProfiles: { base: true, editionSlugs: [] } }))
+    ).toEqual(["controller_profile"]);
+  });
+
+  it("does not offer Connect for a game with only an official adapter", () => {
+    expect(
+      keys(deriveGameEnhancements({ game: { slug: "resident-evil", title: "Resident Evil", features: ["Multiplayer"] } }))
+    ).not.toContain("multiplayer_connect");
+  });
+
+  it("counts each game once per enhancement", () => {
+    const counts = countEnhancements([
+      [{ key: "cloud_saves", title: "", detail: "" }],
+      [
+        { key: "cloud_saves", title: "", detail: "" },
+        { key: "mac_install", title: "", detail: "" },
+      ],
+    ]);
+    expect(counts.cloud_saves).toBe(2);
+    expect(counts.mac_install).toBe(1);
+    expect(counts.launch_fixes).toBe(0);
+  });
+});
