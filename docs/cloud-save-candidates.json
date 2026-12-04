@@ -4,6 +4,58 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "the-legend-of-zelda-book-of-mudora",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%HOME%/.solarus/zbom",
+            "files": [
+              "save1.dat",
+              "save2.dat",
+              "save3.dat"
+            ],
+            "notice": "Backs up the three campaign slots in the standard Windows Solarus save folder. Settings embedded in each save travel with progress; separate settings and custom engine write-directory overrides are excluded. Restore with the same quest version."
+          },
+          "verified": "Quest source confirms write directory and three save filenames; Solarus engine source confirms the standard Windows home/.solarus layout. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://github.com/wrightmat/zbom/blob/f582d7963c4128a1583925f8caa25d91e051a5d7/data/quest.dat",
+        "https://github.com/wrightmat/zbom/blob/f582d7963c4128a1583925f8caa25d91e051a5d7/data/scripts/menus/savegames.lua",
+        "https://gitlab.com/solarus-games/solarus/-/blob/v2.0.4/src/core/QuestFiles.cpp",
+        "https://gitlab.com/solarus-games/solarus/-/blob/v2.0.4/cmake/AddOptions.cmake"
+      ],
+      "validationNote": "Source-derived standard-engine profile only. Preserve existing suspend-unfocused launch arguments. No game installed or run; custom build directory overrides are outside scope."
+    },
+    {
+      "gameSlug": "the-legend-of-zelda-xd2-mercuris-chess",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%HOME%/.solarus/zelda-xd2-mercuris-chess",
+            "files": [
+              "save1.dat",
+              "save2.dat",
+              "save3.dat"
+            ],
+            "notice": "Backs up the three campaign slots in the standard Windows Solarus save folder. Settings embedded in each save travel with progress; separate settings and custom engine write-directory overrides are excluded. Restore with the same quest version."
+          },
+          "verified": "Quest source confirms write directory and three save filenames; Solarus engine source confirms the standard Windows home/.solarus layout. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://gitlab.com/solarus-games/games/zelda-xd2-mercuris-chess/-/blob/ee68adfb5e34453ad0613089cd5b9f4d9cd7b391/data/quest.dat",
+        "https://gitlab.com/solarus-games/games/zelda-xd2-mercuris-chess/-/blob/ee68adfb5e34453ad0613089cd5b9f4d9cd7b391/data/scripts/menus/savegames.lua",
+        "https://gitlab.com/solarus-games/solarus/-/blob/v2.1.3/src/core/QuestFiles.cpp",
+        "https://gitlab.com/solarus-games/solarus/-/blob/v2.1.3/cmake/AddOptions.cmake"
+      ],
+      "validationNote": "Source-derived standard-engine profile only. Preserve existing suspend-unfocused launch arguments. No game installed or run; custom build directory overrides are outside scope."
+    },
+    {
       "gameSlug": "meteorite",
       "platform": "win32",
       "status": "prepared-filtered-rollout",
@@ -30,7 +82,7 @@
     {
       "gameSlug": "opents",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
