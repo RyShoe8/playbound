@@ -807,7 +807,7 @@
     },
     {
       "gameSlug": "stalker-anomaly",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "gamma",
@@ -817,17 +817,17 @@
     },
     {
       "gameSlug": "stalker-lost-alpha",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
       "gameSlug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
       "gameSlug": "star-wars-knights-of-the-old-republic",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -881,7 +881,7 @@
     },
     {
       "gameSlug": "sonic-robo-blast-2-kart",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
