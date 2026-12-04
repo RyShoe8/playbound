@@ -19,7 +19,7 @@ it("signs new saves for private, path-style Rogly uploads", async () => {
   expect(url.searchParams.get("X-Amz-Expires")).toBe("900");
   expect(url.searchParams.get("x-amz-acl")).toBe("private");
 });
-it("hides pending migration copies and reads the original R2 save", async () => {
+it("hides pending migration copies without reading old R2 saves", async () => {
   configure();
   vi.spyOn(legacy, "r2Configured").mockReturnValue(true);
   const old = [{ key, snapshotId: "snapshot", bytes: 8, uploadedAt: "2026-01-01T00:00:00.000Z" }];
@@ -33,8 +33,10 @@ it("hides pending migration copies and reads the original R2 save", async () => 
     }
     return { ContentLength: 8, Metadata: { "migration-pending": "true" } };
   });
-  expect(await listRemoteSnapshots({ userId: "user", gameSlug: "game", editionSlug: "default" })).toEqual(old);
-  expect(await presignDownload(key)).toBe("https://legacy.example/signed");
+  expect(await listRemoteSnapshots({ userId: "user", gameSlug: "game", editionSlug: "default" })).toEqual([]);
+  await expect(presignDownload(key)).rejects.toThrow("Snapshot not found");
+  expect(legacy.listRemoteSnapshots).not.toHaveBeenCalled();
+  expect(legacy.presignDownload).not.toHaveBeenCalled();
 });
 it("rejects non-save keys and does not turn storage outages into missing saves", async () => {
   expect(() => assertSaveKey("games/user.zip")).toThrow();
@@ -100,10 +102,10 @@ it("does not publish a corrupt transfer or overwrite a different existing snapsh
   expect(different.send.mock.calls.some(([c]) => c.constructor.name === "PutObjectCommand")).toBe(false);
 });
 
-it("keeps new uploads on R2 until the private probe records readiness", async () => {
+it("reports unverified storage without silently uploading to R2", async () => {
   configure();
   vi.spyOn(S3Client.prototype, "send").mockResolvedValue({ Contents: [] } as never);
   const old = vi.spyOn(legacy, "presignUpload").mockResolvedValue("https://legacy.example/upload");
-  expect(await presignUpload(key, 12)).toBe("https://legacy.example/upload");
-  expect(old).toHaveBeenCalledWith(key, 12);
+  await expect(presignUpload(key, 12)).rejects.toThrow("awaiting verification");
+  expect(old).not.toHaveBeenCalled();
 });

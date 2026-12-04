@@ -59,7 +59,7 @@ export async function storageStatus() {
       } while (token);
       return { objects, bytes };
     };
-    return { destination: "Rogly S3", activeBackend: await roglyReady() ? "Rogly S3" : "R2 (awaiting successful private probe)", bucket: target.bucket, prefix: "saves/", target: await count(target), source: source ? await count(source) : null };
+    return { destination: "Rogly S3", activeBackend: await roglyReady() ? "Rogly S3" : "Unavailable (awaiting successful private probe)", bucket: target.bucket, prefix: "saves/", target: await count(target), source: source ? await count(source) : null };
   } finally { target.client.destroy(); }
 }
 

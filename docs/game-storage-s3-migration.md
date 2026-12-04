@@ -155,19 +155,21 @@ launcher update or new credentials are required for this storage change.
 probe, source/destination inventories, and a resumable one-object-at-a-time R2
 migration. Transfers stream without local disk use. SHA-256 and byte counts
 must match before a copied object becomes readable; pending copies are hidden
-and their R2 source remains available. Original upload timestamps are preserved
+and their R2 source is retained. Original upload timestamps are preserved
 so migration does not make old progress look newer. Existing different target
 objects cause a failure rather than an overwrite. R2 originals are retained.
 
 Run the probe, migrate until completion, then check inventories. A failed run
 can be restarted: identical existing objects are reverified. Storage errors
 return failures rather than being treated as an empty save folder. New uploads
-target Rogly after activation; games without a readable Rogly backup can still read R2.
+target Rogly after activation; missing Rogly backups do not fall back to R2.
 The current completed backup is retained while a replacement uploads, so up to
 two snapshots can exist until the next upload prunes the older one.
 
 Production cutover is gated by a successful private upload/download/privacy
-probe. Until it writes the readiness marker, cloud-save reads, uploads, quotas
-and retention continue using R2. The admin status identifies the active backend.
+probe. Until it writes the readiness marker, player save operations report storage
+as unavailable. All player reads, uploads, quotas and retention use Rogly only.
+Older R2 saves are not migrated as part of this rollout. The admin status identifies
+the active backend.
 Rogly metadata HEAD failures use a private signed range fallback; denied reads
 remain failures and never activate the destination.

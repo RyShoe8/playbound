@@ -27,6 +27,9 @@ export async function roglyReady() {
     return page.Contents?.some(o => o.Key === READY_KEY) ?? false;
   } finally { store.client.destroy(); }
 }
+async function requireReady() {
+  if (!(await roglyReady())) throw Error("Rogly cloud-save storage is awaiting verification");
+}
 export function assertSaveKey(key: string) {
   if (!/^saves\/[a-z0-9_.-]+\/[a-z0-9_.-]+\/[a-z0-9_.-]+\/[a-z0-9_.-]+\.zip$/i.test(key) || key.split("/").some(s => s === "." || s === "..")) throw Error("Invalid save key");
 }
@@ -70,13 +73,12 @@ async function objects(store: Store, prefix: string) {
   return result;
 }
 export async function listRemoteSnapshots(scope: Scope): Promise<legacy.RemoteSnapshot[]> {
-  if (!(await roglyReady())) return legacy.listRemoteSnapshots(scope);
+  await requireReady();
   const store = saveStore();
   try {
     const prefix = legacy.saveKey({ ...scope, snapshotId: "placeholder" }).replace(/placeholder\.zip$/, "");
     const listed = await objects(store, prefix);
-    // Before migration, players retain access to R2. Once this game has Rogly
-    // backups, never resurrect old R2 copies after retention prunes Rogly.
+    // Incomplete copies must never be offered for restoration.
     const snapshots = await Promise.all(listed.map(async o => {
       const head = await headSave(store, o.Key!);
       if (!head || head.Metadata?.["migration-pending"] === "true") return null;
@@ -84,12 +86,11 @@ export async function listRemoteSnapshots(scope: Scope): Promise<legacy.RemoteSn
         uploadedAt: head.Metadata?.["original-uploaded-at"] || (o.LastModified ?? new Date()).toISOString() };
     }));
     const readable = snapshots.filter((s): s is legacy.RemoteSnapshot => s !== null);
-    if (!readable.length && legacy.r2Configured()) return legacy.listRemoteSnapshots(scope);
     return readable.sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
   } finally { store.client.destroy(); }
 }
 export async function usedBytesForUser(userId: string): Promise<number> {
-  if (!(await roglyReady())) return legacy.usedBytesForUser(userId);
+  await requireReady();
   const store = saveStore();
   try {
     const prefix = `saves/${userId.replace(/[^a-z0-9_.-]/gi, "_")}/`;
@@ -98,7 +99,7 @@ export async function usedBytesForUser(userId: string): Promise<number> {
 }
 export async function presignUpload(key: string, contentLength: number) {
   assertSaveKey(key);
-  if (!(await roglyReady())) return legacy.presignUpload(key, contentLength);
+  await requireReady();
   return presignRoglyUpload(key, contentLength);
 }
 export async function presignRoglyUpload(key: string, contentLength: number) {
@@ -109,7 +110,7 @@ export async function presignRoglyUpload(key: string, contentLength: number) {
 }
 export async function presignDownload(key: string) {
   assertSaveKey(key);
-  if (!(await roglyReady())) return legacy.presignDownload(key);
+  await requireReady();
   return presignRoglyDownload(key);
 }
 export async function presignRoglyDownload(key: string) {
@@ -117,28 +118,21 @@ export async function presignRoglyDownload(key: string) {
   try {
     const head = await headSave(store, key);
     if (head && head.Metadata?.["migration-pending"] !== "true") return await getSignedUrl(store.client, new GetObjectCommand({ Bucket: store.bucket, Key: key }), { expiresIn: 900 });
-    if (legacy.r2Configured()) return legacy.presignDownload(key);
     throw Error("Snapshot not found");
   } finally { store.client.destroy(); }
 }
 export async function statSnapshot(key: string): Promise<{ bytes: number } | null> {
-  if (!(await roglyReady())) {
-    const old = legacyStore();
-    const head = old ? await headSave(old, key) : null;
-    return head ? { bytes: Number(head.ContentLength ?? 0) } : null;
-  }
+  await requireReady();
   const store = saveStore();
   try {
     const head = await headSave(store, key);
     if (head && head.Metadata?.["migration-pending"] !== "true") return { bytes: Number(head.ContentLength ?? 0) };
-    const old = legacyStore();
-    const oldHead = old ? await headSave(old, key) : null;
-    return oldHead ? { bytes: Number(oldHead.ContentLength ?? 0) } : null;
+    return null;
   } finally { store.client.destroy(); }
 }
 export async function deleteSnapshot(key: string) {
   assertSaveKey(key);
-  if (!(await roglyReady())) return legacy.deleteSnapshot(key);
+  await requireReady();
   return deleteRoglySnapshot(key);
 }
 export async function deleteRoglySnapshot(key: string) {
