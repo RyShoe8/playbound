@@ -6,7 +6,7 @@
     {
       "gameSlug": "stronghold-crusader-hd",
       "platform": "win32",
-      "status": "prepared",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -24,7 +24,13 @@
         "https://firefly-studios.helpshift.com/hc/en/9-stronghold-crusader-legacy-hd/faq/279-cannot-load-or-save/",
         "https://support.fireflyops.com/hc/articles/367/the-skip-current-mission-chicken-button-has-stopped-working-in-the-skirmish-trail"
       ],
-      "validationNote": "Firefly identifies HD .sav files under Documents/Stronghold Crusader/saves. Settings/trail metadata are deliberately excluded because crusader.cfg mixes preferences and progress. Standard Windows HD save slots only, not legacy Program Files installs or custom configpath overrides. Community editions explicitly opted out pending separate research. Synthetic filesystem backup/restore only; no game installed or run."
+      "validationNote": "Firefly identifies HD .sav files under Documents/Stronghold Crusader/saves. Settings/trail metadata are deliberately excluded because crusader.cfg mixes preferences and progress. Standard Windows HD save slots only, not legacy Program Files installs or custom configpath overrides. Community editions explicitly opted out pending separate research. Synthetic filesystem backup/restore only; no game installed or run.",
+      "rollout": {
+        "pullRequest": "https://github.com/RyShoe8/playbound/pull/83",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47362819414",
+        "verifiedOn": "2026-12-04",
+        "note": "Exact-field wave applied and cleared. Public install endpoint confirms Windows save-slot recipe; launcher editions endpoint confirms UCP3 and Stronghold Europe saves:false. Source/synthetic validation only, not gameplay restoration."
+      }
     },
     {
       "gameSlug": "the-dark-mod",
