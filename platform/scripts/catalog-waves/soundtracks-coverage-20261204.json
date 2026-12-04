@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-04",
+  "readyTestingTotal": 39,
+  "readyTestingSoundtracksApplied": 27,
+  "customEditionSoundtracksApplied": 33,
+  "remainingUnverifiedGames": [
+    "steel-legions",
+    "unmech3",
+    "richard-burns-rally-rally-sim-fans",
+    "wendyquest-legend-of-the-four-corner-stones",
+    "hyperdisc-arena",
+    "ironwolf",
+    "cityrt",
+    "baseball-9",
+    "bombanana",
+    "property-rush",
+    "initial-unity",
+    "blastlane-racers"
+  ],
+  "notes": [
+    "All writes changed only soundtrack, with expected-value guards.",
+    "Unverified composer credits and standalone release links were not invented.",
+    "Seed-only editions were not materialized or bulk-synced for a soundtrack edit.",
+    "Freelancer Discovery and Stronghold Europe have historical music evidence but current retention is unverified."
+  ],
+  "researchFiles": [
+    "soundtracks-ready-testing-A.research.json",
+    "soundtracks-ready-testing-B.research.json",
+    "soundtracks-ready-testing-C.research.json",
+    "soundtracks-editions-D.research.json",
+    "soundtracks-editions-E.research.json",
+    "soundtracks-editions-F.research.json"
+  ]
+}
