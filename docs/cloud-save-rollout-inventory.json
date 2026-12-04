@@ -24,8 +24,12 @@
     },
     {
       "gameSlug": "albion-online",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://albiononline.com/news/mobile-launch-june-9"
+      ],
+      "researchNote": "Official mobile launch announcement confirms the same game account on mobile, PC, Mac and Linux. Canonical character progression is provider-managed. This does not claim characters transfer between regional servers; local client settings are outside campaign-save scope."
     },
     {
       "gameSlug": "alien-swarm",
@@ -420,8 +424,12 @@
     },
     {
       "gameSlug": "hearthstone",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://hearthstone.blizzard.com/en-us"
+      ],
+      "researchNote": "Official homepage explicitly describes Battle.net cross-progression across PC, phone and tablet. Account progression is provider-managed; local client settings and caches are outside campaign-save scope."
     },
     {
       "gameSlug": "hedgewars",
@@ -483,8 +491,12 @@
     },
     {
       "gameSlug": "league-of-legends",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://support.riotgames.com/en-us/league-of-legends/account/transfer-to-a-different-server-in-League-of-Legends-or-teamfight-tactics"
+      ],
+      "researchNote": "Riot's server-transfer documentation identifies account progression and content as transferred between Riot servers. Canonical progression is provider-managed; local settings and replays are outside campaign-save scope."
     },
     {
       "gameSlug": "wild-rift",
@@ -520,7 +532,12 @@
     {
       "gameSlug": "marvel-snap",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://marvelsnap.com/marvel-snap-ngung-hoat-dong-tai-viet-nam/",
+        "https://marvelsnap.com/patch-notes-june-3-2025/"
+      ],
+      "researchNote": "Official guidance ties recoverable progression to linked accounts and explicitly mentions guest accounts. Keep research open for guest-account persistence; do not back up login tokens or claim local files can restore the service account."
     },
     {
       "gameSlug": "marathon-2",
