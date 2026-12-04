@@ -83,13 +83,29 @@ export async function probeSaveStorage() {
   const { presignUpload, presignDownload, deleteSnapshot } = await import("./storage");
   const key = `saves/storage-probe/check/default/${randomUUID()}.zip`;
   const body = Buffer.from("PlayBound cloud-save storage probe");
-  const upload = await fetch(await presignUpload(key, body.length), { method: "PUT", headers: { "Content-Type": "application/zip", "Content-Length": String(body.length) }, body });
-  if (!upload.ok) throw Error(`Signed upload failed (${upload.status})`);
+  let stage = "sign-upload", uploaded = false;
   try {
-    const download = await fetch(await presignDownload(key));
+    const uploadUrl = await presignUpload(key, body.length);
+    stage = "upload";
+    const upload = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": "application/zip", "Content-Length": String(body.length) }, body });
+    if (!upload.ok) throw Object.assign(Error("Signed upload failed"), { status: upload.status });
+    uploaded = true;
+    stage = "sign-download";
+    const downloadUrl = await presignDownload(key);
+    stage = "download";
+    const download = await fetch(downloadUrl);
     if (!download.ok || !Buffer.from(await download.arrayBuffer()).equals(body)) throw Error("Signed download verification failed");
+    stage = "privacy";
     const unsigned = await fetch(`https://s3.rogly.net/playbound/${key}`);
     if (unsigned.status !== 403 && unsigned.status !== 404) throw Error("Storage privacy check failed");
+    stage = "cleanup";
+    await deleteSnapshot(key);
+    uploaded = false;
     return { upload: true, download: true, private: true };
-  } finally { await deleteSnapshot(key); }
+  } catch (error) {
+    const err = error as { name?: string; status?: number; $metadata?: { httpStatusCode?: number } };
+    throw Object.assign(Error("Storage probe failed"), { name: err.name, stage, status: err.status ?? err.$metadata?.httpStatusCode });
+  } finally {
+    if (uploaded) await deleteSnapshot(key).catch(() => {});
+  }
 }
