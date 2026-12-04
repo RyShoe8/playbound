@@ -1,14 +1,14 @@
 {
-  "status": "catalog-rollout-prepared",
+  "status": "catalog-configured",
   "reviewedOn": "2026-12-04",
-  "activation": "Prepared in the reviewed catalog wave. Filtered directory recipes are ignored by older launchers. Community validation is authorized; no gameplay-verified claim is made.",
+  "activation": "Applied successfully by catalog wave run 47282381737 and verified against the live launcher catalog. Requires the new filtered-save launcher; desktop signing remains pending. Community validation is authorized; no gameplay-verified claim is made.",
   "candidates": [
     {
       "gameSlug": "re-volt-rvgl",
       "editionSlug": "rvgl-original",
       "platform": "win32",
       "versionObserved": "2023.10.30 (parent catalog label)",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "observedLayout": "Existing rvgl-original install contains profiles, times and replays beside rvgl.exe. No game files downloaded or save contents read.",
       "pathToInvestigate": "{installDir}",
       "entriesToInvestigate": [
@@ -23,13 +23,6 @@
         "The -prefpath argument can relocate saves. The current Original Soundtrack edition recipe has no launch arguments, but effective launch arguments and working directory still need validation.",
         "The profiles directory can also contain race CSVs and event/chat logs. Do not blindly synchronize the whole folder. Current include rules select only top-level entries and cannot exclude files nested inside a selected profile directory."
       ],
-      "requiredChecks": [
-        "Create an isolated test profile with the installed game; identify the exact progression files and any credentials or logs without copying the player's existing profile.",
-        "Determine whether a safe top-level allowlist suffices; otherwise implement a generic tested filtering capability before proposing a recipe.",
-        "Win an unlock and record a lap; upload and restore into a clean profile, then confirm both in the game.",
-        "Confirm restore preserves unrelated settings and files, and test catalog removal, offline cache refresh and edition isolation.",
-        "Activate only rvgl-original on Windows after validation; evaluate rvgl-online and other platforms separately."
-      ],
       "recipe": {
         "win32": {
           "path": {
@@ -43,13 +36,21 @@
           },
           "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. RVGL docs: Profiles; installed profile layout inspected. Excludes root logs and replays."
         }
-      }
+      },
+      "followUpValidation": [
+        "Create an isolated test profile with the installed game; identify the exact progression files and any credentials or logs without copying the player's existing profile.",
+        "Determine whether a safe top-level allowlist suffices; otherwise implement a generic tested filtering capability before proposing a recipe.",
+        "Win an unlock and record a lap; upload and restore into a clean profile, then confirm both in the game.",
+        "Confirm restore preserves unrelated settings and files, and test catalog removal, offline cache refresh and edition isolation.",
+        "Activate only rvgl-original on Windows after validation; evaluate rvgl-online and other platforms separately."
+      ],
+      "validationNote": "Historical candidate checks retained as follow-up gameplay validation, not a claim of completion. User authorized source-confirmed community rollout after synthetic safety tests; current scope is the game-level Windows recipe."
     },
     {
       "gameSlug": "wolfenstein",
       "platform": "win32",
       "versionObserved": "1.4.2",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "pathToInvestigate": "%USERPROFILE%/Saved Games/ECWolf",
       "sources": [
         "https://github.com/ECWolfEngine/ECWolf/blob/1.4.2/src/filesys.cpp",
@@ -63,12 +64,6 @@
         "ECWolf can fall back to its configuration directory and supports --savedir. Resolve the effective location before selecting an allowlist; do not back up the entire fallback config directory.",
         "ECWolf 1.4.2 fixed Windows save portability involving absolute game-data paths. Test different install roots and matching game data; do not assume older saves are portable."
       ],
-      "requiredChecks": [
-        "Use the already-installed ECWolf with isolated --savedir and --config paths to create a genuine save without changing the player's files.",
-        "Verify redirected Saved Games handling and fallback behavior through a reusable path capability, or a validated catalog-controlled save directory that preserves existing saves.",
-        "Restore a genuine save on a second install root using matching shareware/retail data and confirm it loads without bypassing validity checks.",
-        "Test recipe removal and offline behavior before adding a verified Windows-only catalog save entry."
-      ],
       "recipe": {
         "win32": {
           "path": {
@@ -79,13 +74,20 @@
           },
           "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. ECWolf 1.4.2 source: filesys.cpp and wl_loadsave.cpp."
         }
-      }
+      },
+      "followUpValidation": [
+        "Use the already-installed ECWolf with isolated --savedir and --config paths to create a genuine save without changing the player's files.",
+        "Verify redirected Saved Games handling and fallback behavior through a reusable path capability, or a validated catalog-controlled save directory that preserves existing saves.",
+        "Restore a genuine save on a second install root using matching shareware/retail data and confirm it loads without bypassing validity checks.",
+        "Test recipe removal and offline behavior before adding a verified Windows-only catalog save entry."
+      ],
+      "validationNote": "Historical candidate checks retained as follow-up gameplay validation, not a claim of completion. User authorized source-confirmed community rollout after synthetic safety tests; current scope is the game-level Windows recipe."
     },
     {
       "gameSlug": "supertuxkart",
       "platform": "win32",
       "versionObserved": "1.5",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "pathToInvestigate": "%APPDATA%/supertuxkart/config-0.10",
       "entriesToInvestigate": [
         "players.xml"
@@ -99,12 +101,6 @@
         "The 1.5 source writes player progress, achievements and story state into players.xml.",
         "The same file persists saved-token, saved-user and saved-session fields. A file allowlist alone cannot separate progress from authentication data.",
         "No active cloud-save recipe should copy this file unchanged. Config-directory documentation is not proof that it is safe to synchronize."
-      ],
-      "requiredChecks": [
-        "Design a generic structured save transform that removes authentication data from upload copies and preserves destination-local authentication on restore without modifying source files.",
-        "Test multiple player profiles, offline players, XML escaping, malformed input and restore conflict handling using synthetic data.",
-        "Then validate actual story progress and achievements through an isolated game save/restore test, including a logged-in destination profile.",
-        "Keep support unadvertised until those checks pass; evaluate later game versions separately."
       ],
       "recipe": {
         "win32": {
@@ -144,11 +140,19 @@
                   }
                 ]
               }
-            ]
+            ],
+            "notice": "Your story progress is backed up without your login details. After restoring, sign in to SuperTuxKart again to play online."
           },
           "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. SuperTuxKart 1.5 player_manager.cpp/player_profile.cpp. Restored players must sign in again."
         }
-      }
+      },
+      "followUpValidation": [
+        "Design a generic structured save transform that removes authentication data from upload copies and preserves destination-local authentication on restore without modifying source files.",
+        "Test multiple player profiles, offline players, XML escaping, malformed input and restore conflict handling using synthetic data.",
+        "Then validate actual story progress and achievements through an isolated game save/restore test, including a logged-in destination profile.",
+        "Keep support unadvertised until those checks pass; evaluate later game versions separately."
+      ],
+      "validationNote": "Historical candidate checks retained as follow-up gameplay validation, not a claim of completion. User authorized source-confirmed community rollout after synthetic safety tests; current scope is the game-level Windows recipe."
     }
   ]
 }

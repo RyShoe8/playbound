@@ -36,6 +36,8 @@ function saveContextFor(slug, editionSlug = null) {
     null;
   return {
     userData: app.getPath("userData"),
+    // Honor relocated/OneDrive Documents folders instead of guessing under home.
+    documents: app.getPath("documents"),
     editionFixes: edition?.editionFixes,
     installDir: installDir && fs.existsSync(installDir) ? installDir : installDir,
   };
