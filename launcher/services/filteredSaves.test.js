@@ -7,6 +7,28 @@ const { createSaveData } = require("./SaveData");
 const { validateFilter, sanitizeXml, selectedFiles, restoreFiltered } = require("./filteredSaves");
 const locations = require("./saveLocations");
 
+test("recursive filters never inspect unrelated shared-root directories", async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "pb-filter-prefix-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  for (const name of ["Publisher/Game/Saves/slot/deep", "Publisher/Other", "Private"]) {
+    await fs.mkdir(path.join(root, name), { recursive: true });
+  }
+  for (const name of ["Publisher/Game/Saves/direct.sav", "Publisher/Game/Saves/slot/deep/progress.sav", "Private/secret.sav"]) {
+    await fs.writeFile(path.join(root, name), "fixture");
+  }
+  const read = fs.readdir.bind(fs);
+  t.mock.method(fs, "readdir", async (dir, options) => {
+    if (["Private", "Other"].includes(path.basename(dir))) throw Object.assign(new Error("unrelated access"), { code: "EACCES" });
+    return read(dir, options);
+  });
+  assert.deepEqual((await selectedFiles(root, { files: ["Publisher/Game/Saves/**/*.sav"] })).sort(), [
+    "Publisher/Game/Saves/direct.sav", "Publisher/Game/Saves/slot/deep/progress.sav",
+  ]);
+  assert.deepEqual(await selectedFiles(root, { files: ["Publisher/Gam?/Saves/**/deep/*.sav"] }), [
+    "Publisher/Game/Saves/slot/deep/progress.sav",
+  ]);
+});
+
 test("sync timestamps ignore unrelated game files and logs", async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "pb-sync-filter-"));
   t.after(async () => {
