@@ -337,6 +337,34 @@ function savePathCandidates(value, ctx) {
     }
     return [];
   }
+  if (value.preferExisting !== undefined) {
+    if (!Array.isArray(value.preferExisting) || !value.preferExisting.length || value.preferExisting.length > 10
+      || value.preferExisting.some(p => typeof p !== "string" || !p)
+      || typeof value.defaultRoot !== "string" || !value.defaultRoot
+      || typeof value.child !== "string" || !value.child || /[:*?\0]/.test(value.child)
+      || value.child.split(/[\\/]/).some(p => !p || p === "." || p === "..")) return [];
+    const roots = savePathCandidates(value.preferExisting, ctx);
+    const defaults = savePathCandidates(value.defaultRoot, ctx);
+    if (defaults.length !== 1 || !path.isAbsolute(defaults[0]) || roots.some(p => !path.isAbsolute(p))) return [];
+    let root;
+    for (const candidate of roots) {
+      try {
+        const stat = fs.lstatSync(candidate);
+        if (stat.isSymbolicLink()) return [];
+        if (stat.isDirectory()) { root = candidate; break; }
+      } catch (error) { if (error.code !== "ENOENT") throw error; }
+    }
+    root ||= defaults[0];
+    let target = root;
+    for (const part of ["", ...value.child.split(/[\\/]/)]) {
+      if (part) target = path.join(target, part);
+      try {
+        const stat = fs.lstatSync(target);
+        if (stat.isSymbolicLink() || !stat.isDirectory()) return [];
+      } catch (error) { if (error.code !== "ENOENT") throw error; }
+    }
+    return [target];
+  }
   if (typeof value.parents !== "string" && !Array.isArray(value.parents)) return [];
   const child = value.child;
   if (typeof child !== "string" || !child || /[:\0]/.test(child)
@@ -373,8 +401,9 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
     const paths = savePathCandidates(rule.path, pathContext);
     const existing = paths.find(isDirectory);
     if (existing) return existing;
-    // A marker identifies the destination even before a game's first save.
-    if (rule.path?.ancestor || rule.path?.directory?.ancestor) return paths[0] || null;
+    // These selectors identify the destination even before a game's first save.
+    const selector = rule.path?.directory || rule.path;
+    if (selector?.ancestor || selector?.preferExisting) return paths[0] || null;
     // A malformed selector must not silently redirect a restore to its fallback.
     if (!paths.length && rule.path && typeof rule.path === "object" && !Array.isArray(rule.path)) return null;
     const fallback = savePathCandidates(rule.fallbackPath, pathContext);

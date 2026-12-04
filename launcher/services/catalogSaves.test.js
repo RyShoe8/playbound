@@ -8,6 +8,29 @@ const { createCloudSaves } = require("./CloudSaves");
 const { createSaveData } = require("./SaveData");
 const pending = require("./saveLocations.pending.json");
 
+test("preferred roots select the game user folder before saves exist", async t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-preferred-save-root-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const preferred = path.join(home, "Documents", "triplea");
+  const fallback = path.join(home, "triplea");
+  const selector = { preferExisting: ["%HOME%/Documents/triplea"], defaultRoot: "%HOME%/triplea", child: "savedGames" };
+  const resolve = (directory = selector) => locations.saveDirFor("fixture", { home, platform: "win32", fixes: { saves: { path: { directory, files: ["**/*.tsvg"] }, fallbackPath: "%HOME%/wrong", verified: "Fixture" } } });
+  assert.equal(resolve(), path.join(fallback, "savedGames"));
+  assert.equal(fs.existsSync(fallback), false);
+  fs.mkdirSync(path.join(fallback, "savedGames"), { recursive: true });
+  fs.mkdirSync(preferred, { recursive: true });
+  assert.equal(resolve(), path.join(preferred, "savedGames"), "parent precedence wins even when only the other root has saves");
+  assert.equal(fs.existsSync(path.join(preferred, "savedGames")), false);
+  const originalLstat = fs.lstatSync;
+  try {
+    fs.lstatSync = () => { throw Object.assign(new Error("permission denied"), { code: "EACCES" }); };
+    assert.throws(() => resolve(), { code: "EACCES" }, "permission errors must reach save reporting");
+  } finally { fs.lstatSync = originalLstat; }
+  for (const change of [{ preferExisting: [] }, { child: "../outside" }, { child: "*" }, { defaultRoot: "relative" }]) assert.equal(resolve({ ...selector, ...change }), null);
+  fs.symlinkSync(fallback, path.join(preferred, "savedGames"), "junction");
+  assert.equal(resolve(), null, "do not restore through a linked save folder");
+});
+
 test("campaign recipes restore complete saves and preserve excluded files", async t => {
   const candidates = require("../../docs/cloud-save-candidates.json").candidates;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
