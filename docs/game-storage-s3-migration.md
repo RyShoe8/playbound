@@ -162,7 +162,7 @@ objects cause a failure rather than an overwrite. R2 originals are retained.
 Run the probe, migrate until completion, then check inventories. A failed run
 can be restarted: identical existing objects are reverified. Storage errors
 return failures rather than being treated as an empty save folder. New uploads
-always target Rogly; games without a readable Rogly backup can still read R2.
+target Rogly after activation; games without a readable Rogly backup can still read R2.
 The current completed backup is retained while a replacement uploads, so up to
 two snapshots can exist until the next upload prunes the older one.
 

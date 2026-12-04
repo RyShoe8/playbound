@@ -56,6 +56,8 @@ it("uses private signed range metadata when gateway HEAD is forbidden", async ()
   vi.stubGlobal("fetch", fetcher);
   expect(await headSave(store, key)).toMatchObject({ ContentLength: 1234, ETag: "test", Metadata: { "migration-pending": "true" } });
   expect(new URL(fetcher.mock.calls[0][0]).origin).toBe("https://s3.rogly.net");
+  expect(new URL(fetcher.mock.calls[0][0]).searchParams.has("x-amz-checksum-mode")).toBe(false);
+  expect(new URL(fetcher.mock.calls[0][0]).searchParams.get("X-Amz-SignedHeaders")).toBe("host");
   expect(fetcher.mock.calls[0][1].headers.Range).toBe("bytes=0-0");
   store.client.destroy();
 });
