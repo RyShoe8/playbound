@@ -13,6 +13,9 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["star-wars-knights-of-the-old-republic", ["000001 - Game1/SAVEGAME.sav", "000001 - Game1/savenfo.res", "000001 - Game1/PARTYTABLE.res"], ["../swkotor.ini"]],
+    ["star-wars-knights-of-the-old-republic-ii-the-sith-lords", ["000001 - Game1/SAVEGAME.sav", "000001 - Game1/savenfo.res", "000001 - Game1/PARTYTABLE.res"], ["../swkotor2.ini"]],
+    ["sonic-robo-blast-2-kart", ["kartdata.dat"], ["kartconfig.cfg", "replay/demo.lmp", "srb2kart.exe"]],
     ["stalker-anomaly", ["campaign.scop", "campaign.scoc", "campaign.dds"], ["../user.ltx", "debug.log", "campaign.scop.bak"]],
     ["stalker-lost-alpha", ["campaign.sav", "campaign.dds"], ["../user.ltx", "../logs/crash.log"]],
     ["yarntown", ["save1.dat"], ["settings.dat", "save1.dat.bak", "other.dat"]],
