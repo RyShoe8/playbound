@@ -26,29 +26,6 @@
     },
     {
       "kind": "edition",
-      "key": "morrowind/official",
-      "expected": {
-        "installConfig.playbound_installer.fixes": null
-      },
-      "set": {
-        "installConfig.playbound_installer.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
-                "files": [
-                  "**/*.omwsave"
-                ],
-                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
-              },
-              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
-            }
-          }
-        }
-      }
-    },
-    {
-      "kind": "edition",
       "key": "dungeon-keeper-gold/keeperfx",
       "expected": {
         "installConfig.playbound_installer.fixes": null

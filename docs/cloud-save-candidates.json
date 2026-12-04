@@ -1,7 +1,7 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Applied successfully by catalog wave run 47282381737 and verified against the live launcher catalog. Requires the new filtered-save launcher; desktop signing remains pending. Community validation is authorized; no gameplay-verified claim is made.",
+  "activation": "Five game recipes verified live. The engine edition wave initially stopped before writes because morrowind/official is virtual; corrected to target only real OpenMW and KeeperFX editions. No gameplay-verified claim is made. Filtered recipes require the updated launcher.",
   "candidates": [
     {
       "gameSlug": "re-volt-rvgl",
@@ -157,7 +157,7 @@
     {
       "gameSlug": "factorio",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://wiki.factorio.com/Application_directory"
       ],
@@ -178,7 +178,7 @@
     {
       "gameSlug": "stardew-valley",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://stardewvalleywiki.com/Saves"
       ],
@@ -199,29 +199,6 @@
     {
       "gameSlug": "morrowind",
       "editionSlug": "openmw",
-      "platform": "win32",
-      "status": "prepared-for-community-rollout",
-      "recipe": {
-        "win32": {
-          "path": {
-            "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
-            "files": [
-              "**/*.omwsave"
-            ],
-            "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
-          },
-          "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
-        }
-      },
-      "sources": [
-        "https://openmw.readthedocs.io/en/stable/reference/modding/paths.html",
-        "https://github.com/OpenMW/openmw/blob/openmw-0.51.0/apps/openmw/mwstate/character.cpp"
-      ],
-      "validationNote": "Synthetic filesystem snapshot/restore and recipe-removal checks passed. Edition-scoped, standard Windows path only. Gameplay validation outstanding; community rollout authorized."
-    },
-    {
-      "gameSlug": "morrowind",
-      "editionSlug": "official",
       "platform": "win32",
       "status": "prepared-for-community-rollout",
       "recipe": {
