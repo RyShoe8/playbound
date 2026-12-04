@@ -325,8 +325,20 @@
         {
           "slug": "horizon",
           "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "official",
+          "status": "provider-managed-progress",
+          "sources": [
+            "https://support.na.square-enix.com/faqarticle.php?id=20&kid=11888&la=1"
+          ],
+          "reviewedOn": "2026-12-04"
         }
-      ]
+      ],
+      "sources": [
+        "https://support.na.square-enix.com/faqarticle.php?id=20&kid=11888&la=1"
+      ],
+      "researchNote": "Square Enix confirms official character levels, items and missions are server-side; local PlayOnline data includes credentials, mail and settings and must not be backed up wholesale. The catalog defaults to HorizonXI, so retain base research status until that separate service is verified."
     },
     {
       "gameSlug": "fishing-planet",
@@ -482,7 +494,13 @@
     {
       "gameSlug": "hurrican",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://www.winterworks.de/project/hurrican/",
+        "https://github.com/NebuPookins/hurrican/blob/dc23fa2a52939b2366dbaee3cfb5c965ef5fcb34/Hurrican/src/Menu.cpp"
+      ],
+      "researchNote": "Catalog Windows package is original 1.0.0.4 installer, whereas Linux uses a newer port. Older source writes Savegame<number>.sav in its working directory; verify original installer save root and high-score location rather than use modern port paths. No installer was downloaded or run.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "hurry-curry",
@@ -654,7 +672,12 @@
     {
       "gameSlug": "once-human",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://www.oncehuman.game/news/update/20260820/40780_1311772.html"
+      ],
+      "researchNote": "Official console FAQ supports linked-account progression across devices but says linking is not mandatory for new players. Verify the unlinked-account path before classifying every platform as provider-managed. Do not back up authentication tokens.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "openarena",
@@ -814,8 +837,13 @@
     },
     {
       "gameSlug": "quake-champions",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://slayersclub.bethesda.net/en-US/news/quake-champions-1-31-point-release"
+      ],
+      "researchNote": "id Software's September 23, 2026 release FAQ confirms player profiles and rankings persist with the same Bethesda.net account after the Steam-only transition. Canonical online progression is provider-managed; local settings are outside campaign-save scope. Catalog ownership/platform messaging should be checked against this transition.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "quake-ii-enhanced",
@@ -1067,7 +1095,13 @@
     {
       "gameSlug": "starbound",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://playstarbound.com/broken-saves/",
+        "https://starbounder.org/mediawiki/index.php?title=Modding:Save&oldid=197287"
+      ],
+      "researchNote": "Official recovery guide confirms storage/player contains characters and ships; the official site's linked wiki documents storage/universe world and outpost data. Need a verified root selector for the catalog's external win64 executable and bounded large-universe handling. Do not back up player/metadata indiscriminately: it contains chat history. Custom storage paths and remote-server worlds require separate handling.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "stardew-valley",
@@ -1305,8 +1339,14 @@
     },
     {
       "gameSlug": "rainbow-six-siege",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://www.ubisoft.com/en-au/game/rainbow-six/siege/news-updates/5VKFbvEGOggfkM9nQ8pC6i/crossplatform-synchronization",
+        "https://www.ubisoft.com/en-us/help/rainbow-six-siege/purchases-and-rewards/article/cross-platform-content-sharing-in-rainbow-six-siege/000064948?origin=middle"
+      ],
+      "researchNote": "Ubisoft states cross-progression data is saved to the Ubisoft account. Canonical online progression is provider-managed; local settings, replays and platform-specific customization are outside campaign-save scope. This does not promise every content type transfers across platforms.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "tomb-raider-123",
