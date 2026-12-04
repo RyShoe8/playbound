@@ -1072,7 +1072,7 @@
     },
     {
       "gameSlug": "morrowind",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "openmw",
@@ -1080,7 +1080,7 @@
         },
         {
           "slug": "tes3mp",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-explicit-opt-out"
         },
         {
           "slug": "rebirth",

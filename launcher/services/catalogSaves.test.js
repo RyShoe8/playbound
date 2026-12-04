@@ -13,6 +13,8 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["morrowind", ["Character/quicksave.omwsave", "Character/autosave.omwsave"], ["../settings.cfg", "Character/debug.log"]],
+    ["morrowind", ["Character/slot.omwsave"], ["../openmw.cfg", "Character/slot.ess"], "openmw"],
     ["quake-ii-enhanced", ["save0/server.ssv", "save0/game.ssv"], ["../config.cfg"]],
     ["quake-ii-enhanced", ["save1/server.ssv", "save1/game.ssv", "save1/base1.sav", "save1/base1.sv2"], ["../config.cfg"], "original"],
     ["quake-ii-enhanced", ["save0/server.ssv", "save0/game.ssv", "save0/base1.sav", "save0/base1.sv2"], ["../config.cfg"], "quake-ii-rtx"],

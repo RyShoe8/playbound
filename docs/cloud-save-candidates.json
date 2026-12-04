@@ -4,6 +4,28 @@
   "activation": "Previous catalog waves are retained. Quake II edition recipes are prepared. Lost Alpha is withdrawn pending installer-root resolution. Gameplay restoration remains unvalidated.",
   "candidates": [
     {
+      "gameSlug": "morrowind",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+            "files": [
+              "**/*.omwsave"
+            ],
+            "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+          },
+          "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+        }
+      },
+      "sources": [
+        "https://openmw.readthedocs.io/en/stable/reference/modding/paths.html",
+        "https://github.com/OpenMW/openmw/blob/openmw-0.51.0/apps/openmw/mwstate/character.cpp"
+      ],
+      "validationNote": "Default catalog installer is OpenMW/openmw 0.51.0 with openmw.exe. Uses the same standard Windows save folder as the explicit OpenMW edition. TES3MP is explicitly excluded; non-launcher original-engine editions are outside this rollout. Synthetic backup/restore passed for both OpenMW scopes, preserving settings and original-engine files. Gameplay restore remains unvalidated."
+    },
+    {
       "gameSlug": "quake-ii-enhanced",
       "platform": "win32",
       "status": "catalog-configured",
