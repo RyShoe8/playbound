@@ -243,7 +243,12 @@ export function deriveGameEnhancements(input: {
     collect(game, editions, () => set.has(game.slug), (e) => set.has(e.slug));
   const scopeRecipes = (applies: Applies | null, baseMatches: boolean) => applies?.base && baseMatches ? [gameRecipe]
     : editions.filter(e => e.status !== "archived" && e.status !== "deprecated" && (applies?.base ? e.isDefault || e.virtual : applies?.editions.includes(e.name))).map(playboundRecipe);
-  const saveApplies = collect(game, editions, () => hasSaveRecipe(gameRecipe, game.slug), e => hasSaveRecipe(playboundRecipe(e), e.slug));
+  // SaveData keys legacy locations by the parent game, never by edition slug.
+  // Merge catalog overrides first so a base opt-out cannot reappear via an alias.
+  const saveApplies = collect(game, editions, () => hasSaveRecipe(gameRecipe, game.slug), e => {
+    const recipe = playboundRecipe(e);
+    return hasSaveRecipe({ ...recipe, fixes: { ...gameRecipe?.fixes, ...recipe?.fixes } }, game.slug);
+  });
   const savePlatforms = [...new Set(scopeRecipes(saveApplies, hasSaveRecipe(gameRecipe, game.slug)).flatMap(r => recipeFeaturePlatforms(r, "saves")))];
 
   push(
