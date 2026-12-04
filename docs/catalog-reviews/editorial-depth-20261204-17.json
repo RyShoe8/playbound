@@ -1,0 +1,300 @@
+{
+  "waveId": "editorial-depth-20261204-17",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "where-winds-meet",
+      "words": 985,
+      "sources": [
+        {
+          "url": "https://blog.playstation.com/2025/11/07/where-winds-meet-dive-deeper-into-gameplay-and-story-details",
+          "notes": "Developer-authored launch account: Aunt Han/Uncle Jiang, pendant/clinic, Qinghe/Kaifeng locales and hidden narratives. Two narrative paragraphs plus brief named context under 200 words."
+        },
+        {
+          "url": "https://www.wherewindsmeetgame.com/",
+          "notes": "Official weapons, criminal consequences, exploration and behaviour. Broad traversal/combat and social premise also provided by baseline. No future Jiangnan content presented as released."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=fAgwP_9XneE",
+          "notes": "Official PlayStation developer behind-the-scenes description confirms Stephen Tung Wai umbrella choreography; under 200 words."
+        },
+        {
+          "url": "https://ir.netease.com/node/15146/pdf",
+          "notes": "Publisher launch release confirms credits, period, named Mystic Arts, solo/cooperative and cross-play. Avoided ambiguous 'up to four others' exact party count and marketing absolutes."
+        },
+        {
+          "url": "https://blog.playstation.com/2026/02/27/where-winds-meet-launches-new-hexi-expansion-on-march-5/",
+          "notes": "Developer primary source on Hexi dream/Tang setting, Sand Race/Cosmic Reversal and Wandering Ark; under 200 words. Current official homepage lists Hexi."
+        },
+        {
+          "url": "https://blog.playstation.com/2026/10/27/where-winds-meets-climactic-hutuo-battlefield-narrative-arc-revealed-out-nov-13/",
+          "notes": "Developer-authored Hutuo setting and Zhongdu Bridge stakes; under 200 words. No platform-specific performance claims imported."
+        },
+        {
+          "url": "https://www.gamespress.com/zh-TW/Where-Winds-Meet-1st-Anniversary-Launches-Today-New-Hutuo-Region-Puts-",
+          "notes": "Publisher press release indexed November 13 2026 confirms Hutuo launch, distinguished from future December25 Jiangnan announcement."
+        }
+      ],
+      "sha256": "65c853b6e8c000de4b8f5003eb9979f1e2ef8065d1bf9bc9740f38ccf9868fa3"
+    },
+    {
+      "key": "wreckage",
+      "words": 968,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/wreckage",
+          "notes": "Developer summary: trilogy, single-player, German voices and subtitles."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wreckage/downloads/wreckage-standalone-version",
+          "notes": "May4 2012 release and standalone package; creator comments distinguish earlier entries."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wreckage/news/wreckage-storymedia-update1",
+          "notes": "Creator story premise and rescue backstory."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wreckage/news/wreckage-gameplay-trailer-ii-and-leveldesign1",
+          "notes": "Creator level-design explanation: independent combat approaches, Voices of Yesterdays dockyard and jeep sequence."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wreckage/news/wreckage-models-and-weapons1",
+          "notes": "Developer credits for Black Hawk, tents, walls, UMP45 and M110."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wreckage/news/wreckage-scriptscutscenes3",
+          "notes": "Developer account of cinematics, scripting and Patrick H. contribution."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wreckage/news/wreckage-chapter-system",
+          "notes": "Fresh chapter states and replay utility; not a bug-free guarantee."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wreckage/news/wreckage-standalone-released2",
+          "notes": "Released scope, engine, standalone versus mod prerequisites."
+        }
+      ],
+      "sha256": "3e3164911045c291d30c1fbfdb3fffa6ef06770eea7f3fb8be935f89e66abd6d"
+    },
+    {
+      "key": "dune-legacy/playbound-edition",
+      "words": 950,
+      "sources": [
+        {
+          "notes": "Separately offered classic 0.99.5 versus DuneCity releases.",
+          "url": "https://dunelegacy.com/"
+        },
+        {
+          "notes": "Modern controls, building-based production, individual infantry, viewport-independent logic.",
+          "url": "https://dunelegacy.sourceforge.net/website/development/differencestod2.html"
+        },
+        {
+          "notes": "Historical HD overlay rendering, OpenSuperDune, extended-map editor; not DuneCity features.",
+          "url": "https://github.com/philippkeller/dunelegacy/blob/master/doc/ChangeLog"
+        },
+        {
+          "notes": "Groups, zoom, speed, building cycling, harvester return, original PAK dependency.",
+          "url": "https://dunelegacy.sourceforge.net/website/manual.html"
+        },
+        {
+          "notes": "0.99 QuantBot behavior, mod editor/management, automatic mod/map sharing. Used selectively, under source paraphrase budget.",
+          "url": "https://dunelegacy.sourceforge.net/website/news.html"
+        },
+        {
+          "notes": "Credits and exact established map-pack counts, Kuffar maps.",
+          "url": "https://dunelegacy.sourceforge.net/website/maps.html"
+        },
+        {
+          "notes": "Dune II and extended scenario formats.",
+          "url": "https://dunelegacy.sourceforge.net/website/development/mapformat.html"
+        },
+        {
+          "notes": "Specific editable stats, tech requirements and house-specific values.",
+          "url": "https://dunelegacy.sourceforge.net/website/development/modding.html"
+        }
+      ],
+      "sha256": "82a0a012736fdd2a6589d59e01a39bd7ebdaa2604969c23001e7cc058b346365"
+    },
+    {
+      "key": "marathon-2/marathon-1",
+      "words": 972,
+      "sources": [
+        {
+          "url": "https://alephone.lhowon.org/games/marathon.html",
+          "notes": "Official port page: original Marathon data, native platforms and separate campaign downloads."
+        },
+        {
+          "url": "https://alephone.lhowon.org/",
+          "notes": "Engine provenance from Marathon 2, trilogy distinctions."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2398450/Classic_Marathon/",
+          "notes": "Developer listing: 1994 original, free permission-based redistribution, optional widescreen/positional audio/interpolation."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/manuals/Marathon-Manual.pdf",
+          "notes": "Bungie primary manual archived by community: weapons, suit systems, map and controls; paraphrase concentrated in combat/suit paragraphs."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/arrival.html",
+          "notes": "Archived primary game terminal text: Leela, hangar, disabled doors, pattern buffer and terminal navigation."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/counterattack.html",
+          "notes": "Archived primary terminal text: defense circuits, Pfhor/S'pht network attack and Durandal; named levels."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/rebellion.html",
+          "notes": "Archived primary dialogue: changing alien allegiances and AI conflict; article avoids revealing specific outcome."
+        }
+      ],
+      "sha256": "481345306e55df453d5af8a850a930056c6c3b3baf5c39258d3375244fd34898"
+    },
+    {
+      "key": "daggerfall/daggerfall-online",
+      "words": 1033,
+      "sources": [
+        {
+          "url": "https://daggerfalljs.dev/",
+          "notes": "Developer site: origin, ARENA2/free original, desktop offline disk saves/platforms, expanded Tamriel. Under200words derived; avoid obsolete homepage no-mod blanket and import claims."
+        },
+        {
+          "url": "https://github.com/Lattymoy/daggerfall-js-source",
+          "notes": "README current public source frozen Nov2,2026 and live development private; snapshot client may not connect live. Credits MIT DFU."
+        },
+        {
+          "url": "https://downloads.ctfassets.net/rporu91m20dc/64TCuMQANyymi2m88GoYQG/a7bf45a208dca3d23fef1fc8825b0c0e/manual_daggerfall_pc_en-us.pdf",
+          "notes": "Original class identity, background, skills and adventure context; no full base-game retelling."
+        },
+        {
+          "url": "https://newreleases.io/project/github/Lattymoy/daggerfall-js-source/release/app-v0.1.14473",
+          "notes": "Preserved developer release notes: private server10inclhost, address joining/networking, onlinecopy one-way. Original GitHub tag currently inaccessible."
+        },
+        {
+          "url": "https://newreleases.io/project/github/Lattymoy/daggerfall-js-source/release/app-v0.1.11634",
+          "notes": "Preserved developer notes party instance return, party travel, market/player traders, sharedstorage, offlinecopy. Combined derivation below200words."
+        },
+        {
+          "url": "https://github.com/JaeTheBoo/dfo-online-releases/releases",
+          "notes": "Current official site links this new repository. December3 ownserver migration retainedcharacters but reset someworldstates; Dec4loot/enchant fixes and tag16336guildservices outsideBay includingAlinor. Baseline current opensource and install/cloud promises corrected or omitted."
+        }
+      ],
+      "sha256": "50e0da71d8eedd22c628ef3d7636bdb76ffaf8d9087c6be8a74542ca11725085"
+    },
+    {
+      "key": "heroes-of-might-and-magic-3-complete/hota",
+      "words": 956,
+      "sources": [
+        {
+          "url": "https://h3hota.com/en/faq",
+          "notes": "Fan status, NWC/3DO credits, continuity goal, original files preserved, WoG incompatibility, Forge separately in development."
+        },
+        {
+          "url": "https://h3hota.com/en/download",
+          "notes": "Current 1.8.1 August 2026; Complete/SoD prerequisites; Ubisoft HD Edition excluded."
+        },
+        {
+          "url": "https://store.steampowered.com/app/5061200/Heroes_of_Might_and_Magic_III_Horn_of_the_Abyss",
+          "notes": "Developer storefront confirms three released factions, themes and required paid original."
+        },
+        {
+          "url": "https://h3hota.com/en/documentation",
+          "notes": "Factory repair/detonation and five campaign summaries; treatment kept under 200 words."
+        },
+        {
+          "url": "https://www.moddb.com/mods/horn-of-the-abyss/news/bulwark-in-hota-out-now",
+          "notes": "Crew announcement: Bulwark roster, Runes, extended event variables and graphical editor."
+        },
+        {
+          "url": "https://download.h3hota.com/upd/changelogs/eng.txt",
+          "notes": "1.8.1 still excludes Bulwark campaign; revised tutorial and Cyclops ammunition fix."
+        },
+        {
+          "url": "https://h3hota.com/en/templates",
+          "notes": "Template structure, Jebus Cross rich center and acknowledged starting randomness."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/hd",
+          "notes": "HD+ multiplayer features."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/simultaneous-turns-st",
+          "notes": "Simultaneous turns are interrupted by interaction; possible replay."
+        }
+      ],
+      "sha256": "40b319fc81cec85cd2501c30cd18f849bc5fab1650cdfade2bb89af7af1f5d0e"
+    },
+    {
+      "key": "widelands",
+      "words": 993,
+      "sources": [
+        {
+          "url": "https://github.com/widelands/widelands/releases/tag/v1.3.1",
+          "notes": "Current released project version; used to pin primary game-data research instead of relying on development branch."
+        },
+        {
+          "url": "https://github.com/widelands/widelands/blob/v1.3.1/data/campaigns/tutorial01_basic_control.wmf/scripting/texts.lua",
+          "notes": "Shipped official tutorial confirms HQ supplies, road segment carriers and flags. Under 200 words paraphrase; broader economy interpretation uses supplied baseline."
+        },
+        {
+          "url": "https://github.com/widelands/widelands/blob/v1.3.1/data/tribes/initialization/barbarians/units.lua",
+          "notes": "Shipped barbarians encyclopedia/help text read from raw official repository after project website failed. Distinct food/material/worker/training examples, roughly one paragraph and well under 200 words per source. No development-only features imported."
+        },
+        {
+          "url": "https://github.com/widelands/widelands/blob/v1.3.1/data/tribes/initialization/empire/units.lua",
+          "notes": "Shipped empire encyclopedia/help text read from raw official repository after project website failed. Distinct food/material/worker/training examples, roughly one paragraph and well under 200 words per source. No development-only features imported."
+        },
+        {
+          "url": "https://github.com/widelands/widelands/blob/v1.3.1/data/tribes/initialization/atlanteans/units.lua",
+          "notes": "Shipped atlanteans encyclopedia/help text read from raw official repository after project website failed. Distinct food/material/worker/training examples, roughly one paragraph and well under 200 words per source. No development-only features imported."
+        },
+        {
+          "url": "https://github.com/widelands/widelands/blob/v1.3.1/data/tribes/initialization/frisians/units.lua",
+          "notes": "Shipped frisians encyclopedia/help text read from raw official repository after project website failed. Distinct food/material/worker/training examples, roughly one paragraph and well under 200 words per source. No development-only features imported."
+        },
+        {
+          "url": "https://github.com/widelands/widelands/blob/v1.3.1/data/tribes/initialization/amazons/units.lua",
+          "notes": "Shipped amazons encyclopedia/help text read from raw official repository after project website failed. Distinct food/material/worker/training examples, roughly one paragraph and well under 200 words per source. No development-only features imported."
+        }
+      ],
+      "sha256": "0da97a5fc4e497bed1d6d16ffbd9ee42837d691a387bae96ab35a255fc132dc3"
+    },
+    {
+      "key": "marathon-2/marathon-infinity",
+      "words": 986,
+      "sources": [
+        {
+          "url": "https://alephone.lhowon.org/games/infinity.html",
+          "notes": "Official Aleph One package, campaign identity, graphics options and platforms; omitted simplistic level count because branching map count differs."
+        },
+        {
+          "url": "https://alephone.lhowon.org/",
+          "notes": "Official engine lineage, eight-player LAN/internet/co-op, global lobby and scenario ecosystem."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/manuals/Marathon_Infinity_Manual.pdf",
+          "notes": "Primary manual: Double Aught credits, KKV-7, Forge/Anvil; combined derived discussion kept brief."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/necedemalis.html",
+          "notes": "Primary game text archived: opening crisis, Durandal's uncertainty, station/escape and poetic terminal."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/riserobotrise.html",
+          "notes": "Primary game text: Tycho's command and crew/enforcer split."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/dream.html",
+          "notes": "Primary creator interview excerpts with Kirkpatrick/Geisel confirm possible futures and branches; avoid treating fan theories as settled."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/contents.html",
+          "notes": "Named campaign chapters and Electric Sheep/dream sequence structure."
+        }
+      ],
+      "sha256": "72ab99a61a29a288a7ffed61a395f4fa0c85d71f6e775b0445c41d5ac9603ab0"
+    }
+  ]
+}
