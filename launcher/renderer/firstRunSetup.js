@@ -80,6 +80,7 @@ export async function maybeShowFirstRunSetup({ force = false } = {}) {
   if (!info?.show || !Array.isArray(info.components) || !info.components.length) return;
   open = true;
   const os = info.os;
+  const previousFocus = document.activeElement;
   const root = document.createElement("div");
   root.className = "pb-setup-overlay";
   root.setAttribute("role", "dialog");
@@ -118,12 +119,16 @@ export async function maybeShowFirstRunSetup({ force = false } = {}) {
 
   return new Promise((resolve) => {
     let busy = false;
+    let closed = false;
     const close = (outcome) => {
+      if (closed) return;
+      closed = true;
       open = false;
       void window.playbound.completeFirstRunSetup?.(outcome);
       root.classList.remove("open");
       root.classList.add("closing");
       setTimeout(() => root.remove(), 260);
+      if (previousFocus?.isConnected) previousFocus.focus?.();
       resolve(outcome);
     };
     const setStatus = (id, html, cls = "") => {
@@ -137,7 +142,17 @@ export async function maybeShowFirstRunSetup({ force = false } = {}) {
       if (pick) root.querySelector(`[data-pb-card="${pick.dataset.pbPick}"]`)?.classList.toggle("is-selected", pick.checked);
     });
     root.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !busy) close("skipped");
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!busy) close("skipped");
+      } else if (event.key === "Tab") {
+        const controls = [...root.querySelectorAll("button:not(:disabled), input:not(:disabled)")];
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
     });
     root.addEventListener("click", async (event) => {
       const link = event.target.closest?.("[data-pb-link]");
