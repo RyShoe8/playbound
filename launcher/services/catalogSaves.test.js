@@ -13,6 +13,9 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["rollercoaster-tycoon", ["Forest Frontiers.SV4"], ["../Data/Game.cfg"]],
+    ["rollercoaster-tycoon", ["save/Park.park", "save/autosave/park.park", "highscores.dat", "scores.dat"], ["config.ini", "users.json", "plugin.js"], "openrct2"],
+    ["theme-hospital", ["Hospital.sav", "Autosaves/Autosave1.sav"], ["../config.txt", "notes.txt"], "corsixth"],
     ["seven-kingdoms-ancient-adversaries", ["AUTO.SAV", "AUTO2.SVM"], ["CONFIG.DAT", "config.txt", "7K01.BMP"]],
     ["soldier-of-fortune-platinum-edition", ["slot1/game.sav", "slot1/server.ssv"], ["../config.cfg"]],
     ["ground-control-anthology", ["game0001", "game0002"], ["settings.dat"]],
@@ -20,10 +23,13 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
     ["deus-ex-goty-edition", ["Save0001/SaveInfo.dxs", "Save0001/01_NYC_UNATCOIsland.dxs"], ["../System/DeusEx.ini"]],
     ["thief-2-the-metal-age", ["game0000.sav", "game0001.sav"], ["cfg0000.bnd", "../cam.cfg"]],
   ];
-  for (const [slug, included, excluded] of cases) {
-    const recipe = candidates.find(c => c.gameSlug === slug).recipe;
-    const base = path.join(root, slug);
-    const ctx = { installDir: base, localAppData: base, appData: base, platform: "win32", fixes: { saves: recipe } };
+  for (const [slug, included, excluded, editionSlug] of cases) {
+    const recipe = candidates.find(c => c.gameSlug === slug && c.editionSlug === editionSlug).recipe;
+    const base = path.join(root, slug, editionSlug || "official");
+    const { mergeFixes } = require("./launchFixes/catalogFixes");
+    const parent = candidates.find(c => c.gameSlug === slug && !c.editionSlug)?.recipe;
+    const fixes = editionSlug ? mergeFixes({ saves: parent }, { saves: recipe }) : { saves: recipe };
+    const ctx = { installDir: base, localAppData: base, appData: base, documents: base, platform: "win32", fixes };
     const dir = locations.saveDirFor(slug, ctx);
     const policy = locations.policyFor(slug, ctx);
     assert.ok(dir.startsWith(base));
@@ -41,7 +47,6 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
     for (const name of excluded) assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), "changed " + name);
     assert.equal(locations.supportsCloudSaves(slug, { ...ctx, platform: "darwin" }), false);
     assert.equal(locations.supportsCloudSaves(slug, { ...ctx, fixes: {} }), false);
-    const { mergeFixes } = require("./launchFixes/catalogFixes");
     assert.equal(locations.supportsCloudSaves(slug, { ...ctx, fixes: mergeFixes(ctx.fixes, { saves: false }) }), false);
   }
 });

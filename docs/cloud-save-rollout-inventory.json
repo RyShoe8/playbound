@@ -370,7 +370,7 @@
     },
     {
       "gameSlug": "ground-control-anthology",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -792,11 +792,11 @@
     },
     {
       "gameSlug": "rollercoaster-tycoon",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "openrct2",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-filtered-rollout"
         }
       ]
     },
@@ -832,7 +832,7 @@
     },
     {
       "gameSlug": "seven-kingdoms-ancient-adversaries",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -871,7 +871,7 @@
     },
     {
       "gameSlug": "soldier-of-fortune-platinum-edition",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "openmerc",
@@ -1151,7 +1151,7 @@
       "editions": [
         {
           "slug": "corsixth",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-filtered-rollout"
         }
       ]
     },
