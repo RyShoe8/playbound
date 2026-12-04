@@ -7,6 +7,7 @@ import type { PartyReadiness } from "@/lib/playTogether/partyReadiness";
 import type { PartyActions } from "@/lib/playTogether/partyActions";
 import type { PartyHostMode } from "@/lib/multiplayer/adapters";
 import type { HostModeOption } from "@/lib/multiplayer/hostModes";
+import type { VersionGap } from "@/lib/playTogether/versionPreflight";
 
 export const PLAY_INVITE_STATUSES = [
   "pending",
@@ -142,6 +143,11 @@ export type ConfigSyncMember = {
   installedEditionSlug: string | null;
   /** Live presence status is `playing` (in a game process right now). */
   playing: boolean;
+  /**
+   * Where their game build or a shared mod is a different version from the
+   * host's. Advisory: it never affects allInSync. Absent from older servers.
+   */
+  versionGaps?: VersionGap[];
 };
 
 export type ConfigSyncResult = {

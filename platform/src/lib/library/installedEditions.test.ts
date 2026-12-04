@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   groupInstallsBySlug,
+  editionVersionFromRow,
   editionsFromRow,
   primaryEditionFromRow,
 } from "./installedEditions";
@@ -64,6 +65,28 @@ describe("grouping the launcher's per-edition entries", () => {
 
   it("ignores entries with no slug", () => {
     expect(groupInstallsBySlug([{ slug: "", editionSlug: "official" }])).toEqual([]);
+  });
+});
+
+describe("versions per edition", () => {
+  it("records each edition's own version", () => {
+    const [row] = groupInstallsBySlug([
+      { slug: "wesnoth", editionSlug: "official", version: "1.18.4" },
+      { slug: "wesnoth", editionSlug: "dev", version: "1.19.2" },
+      { slug: "wesnoth", editionSlug: "dev", version: "1.19.1" },
+    ]);
+    expect(row.editionVersions).toEqual([
+      { editionSlug: "__base__", version: "1.18.4" },
+      { editionSlug: "dev", version: "1.19.2" },
+    ]);
+    expect(editionVersionFromRow({ installed: true, ...row }, "dev")).toBe("1.19.2");
+    expect(editionVersionFromRow({ installed: true, ...row }, null)).toBe("1.18.4");
+  });
+
+  it("reads a legacy row's single version only for its primary edition", () => {
+    const legacy = { installed: true, editionSlug: "dev", version: "1.19.0" };
+    expect(editionVersionFromRow(legacy, "dev")).toBe("1.19.0");
+    expect(editionVersionFromRow(legacy, "official")).toBeNull();
   });
 });
 

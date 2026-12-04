@@ -9,6 +9,7 @@ import { userFromLauncherBearer } from "@/lib/library";
 import { saveEvent } from "@/lib/telemetry/server/saveEvent";
 import { trackServerEvent } from "@/lib/telemetry/server/trackServerEvent";
 import { removeLibraryModsForGame, revalidateLibraryPages } from "@/lib/libraryCascade";
+import { editionVersionKey } from "@/lib/library/installedEditions";
 
 const syncSchema = z.object({
   kind: z.enum(["game", "mod"]).optional().default("game"),
@@ -135,6 +136,18 @@ export async function POST(req: Request) {
         },
         { upsert: true, returnDocument: "after" }
       );
+      if (body.version && body.editionSlug !== undefined) {
+        // Replace this edition's version, leaving the others' alone.
+        const editionSlug = editionVersionKey(body.editionSlug);
+        const filter = { userId: user._id, gameSlug: body.slug, platform: "desktop" };
+        const updated = await LibraryEntry.updateOne(
+          { ...filter, "editionVersions.editionSlug": editionSlug },
+          { $set: { "editionVersions.$.version": body.version } }
+        );
+        if (updated.matchedCount === 0) {
+          await LibraryEntry.updateOne(filter, { $push: { editionVersions: { editionSlug, version: body.version } } });
+        }
+      }
       void trackServerEvent({
         event: "game_installed",
         properties: {

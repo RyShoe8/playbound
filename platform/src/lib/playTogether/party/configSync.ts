@@ -13,7 +13,8 @@ import { sharedCacheGet, sharedCacheSet } from "@/lib/realtime/sharedCache";
 import { modBaseGameSlugsForCatalogGame } from "@/lib/catalogGameAliases";
 import { BASE_EDITION_KEY, isBaseEditionSlug, libraryHasRequiredEdition } from "@/lib/playTogether/editionMatch";
 import { preferredPartyEditionSlug, requiredPartyEditionSlug } from "@/lib/playTogether/partyEdition";
-import { editionsFromRow, primaryEditionFromRow } from "@/lib/library/installedEditions";
+import { editionVersionFromRow, editionsFromRow, primaryEditionFromRow } from "@/lib/library/installedEditions";
+import { memberVersionGaps } from "@/lib/playTogether/versionPreflight";
 import { resolveUsernames } from "./people";
 import { supportsLauncherParty } from "@/lib/multiplayer/support";
 
@@ -60,7 +61,7 @@ const configSyncCache = new Map<string, { expires: number; value: ConfigSyncOutc
  * Versioned so a change to the payload shape cannot be served stale entries
  * written by the previous deploy, which share the store across rollouts.
  */
-const configSyncCacheKey = (partyId: string) => `pb:cfgsync:v1:${partyId}`;
+const configSyncCacheKey = (partyId: string) => `pb:cfgsync:v2:${partyId}`;
 
 /**
  * Concurrent pollers of the same party share one in-flight computation.
@@ -179,14 +180,14 @@ async function checkConfigSyncUncached(
       userId: { $in: memberLookup },
       gameSlug: doc.gameSlug,
     })
-      .select("userId gameSlug editionSlug installedEditions installed")
+      .select("userId gameSlug editionSlug installedEditions installed version editionVersions")
       .lean(),
     LibraryModEntry.find({
       userId: { $in: memberLookup },
       baseGameSlug: { $in: modBaseGameSlugsForCatalogGame(String(doc.gameSlug || "")) },
       installed: true,
     })
-      .select("userId modSlug")
+      .select("userId modSlug version")
       .lean(),
     Presence.find({
       userId: { $in: memberLookup },
@@ -206,8 +207,10 @@ async function checkConfigSyncUncached(
    */
   const installedByUser = new Map<string, Set<string>>();
   const primaryByUser = new Map<string, string>();
+  const rowByUser = new Map<string, (typeof libraryEntries)[number]>();
   for (const entry of libraryEntries) {
     const uid = String(entry.userId);
+    rowByUser.set(uid, entry);
     if (!installedByUser.has(uid)) installedByUser.set(uid, new Set());
     const editions = editionsFromRow(entry);
     for (const slug of editions) installedByUser.get(uid)!.add(slug);
@@ -216,10 +219,15 @@ async function checkConfigSyncUncached(
 
   // userId → set of installed mod slugs for this game.
   const modsByUser = new Map<string, Set<string>>();
+  const modVersionsByUser = new Map<string, Map<string, string>>();
   for (const entry of modEntries) {
     const uid = String(entry.userId);
     if (!modsByUser.has(uid)) modsByUser.set(uid, new Set());
     modsByUser.get(uid)!.add(String(entry.modSlug));
+    if (entry.version) {
+      if (!modVersionsByUser.has(uid)) modVersionsByUser.set(uid, new Map());
+      modVersionsByUser.get(uid)!.set(String(entry.modSlug), String(entry.version));
+    }
   }
 
   /*
@@ -324,6 +332,15 @@ async function checkConfigSyncUncached(
       .map((row) => String(row.userId))
   );
 
+  /*
+   * Versions are compared against the host's own install of the same edition,
+   * so only when the host's setup is the reference. Advisory: never part of
+   * allInSync, see versionPreflight.ts.
+   */
+  const hostRow = useHostConfig && hostId ? rowByUser.get(hostId) : undefined;
+  const hostEditionVersion = hostRow ? editionVersionFromRow(hostRow, editionSlug) : null;
+  const hostModVersions = (hostId && modVersionsByUser.get(hostId)) || new Map<string, string>();
+
   const members: ConfigSyncMember[] = memberIds.map((uid) => {
     const editions = installedByUser.get(uid) || new Set<string>();
     const inThisGame = playingThisGame.has(uid);
@@ -331,6 +348,17 @@ async function checkConfigSyncUncached(
     const hasGame = browserSession || editions.size > 0 || inThisGame;
     const isHost = uid === hostId;
     const theirMods = modsByUser.get(uid) || new Set<string>();
+    const theirRow = rowByUser.get(uid);
+    const versionGaps =
+      hostRow && !isHost && theirRow && !browserSession
+        ? memberVersionGaps({
+            memberEditionVersion: editionVersionFromRow(theirRow, editionSlug),
+            hostEditionVersion,
+            memberModVersions: modVersionsByUser.get(uid) || new Map<string, string>(),
+            hostModVersions,
+            modSlugs: modSlugs.filter((slug) => theirMods.has(slug)),
+          })
+        : [];
     return {
       userId: uid,
       username: nameById.get(uid) || "Player",
@@ -343,6 +371,7 @@ async function checkConfigSyncUncached(
       installedEditionSlug: hasGame && !browserSession
         ? primaryByUser.get(uid) ?? BASE_EDITION_KEY
         : null,
+      versionGaps,
     };
   });
 

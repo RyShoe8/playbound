@@ -16,6 +16,7 @@ import { ensureHostDisplayStream } from "../hostDisplayStream.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
 import { browserPartyUrl, catalogGameSupportsParty } from "../partyGameEligibility.js";
 import { mountPlayAvailability } from "../playAvailability.js";
+import { buildPartyVersionGapsHtml } from "../partyVersionGaps.js";
 import { partyConnectFailed, partyConnectReady } from "../partyConnectState.js";
 import {
   api,
@@ -2525,6 +2526,13 @@ function missingSummary(m, editionSlug) {
 }
 
 function buildPartyConfigSyncHtml(party, userId) {
+  const card = buildPartyConfigSyncCardHtml(party, userId);
+  if (!party.gameSlug || !party.configSync) return card;
+  const modName = (slug) => String(slug || "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return card + buildPartyVersionGapsHtml(party.configSync, userId, { mod: modName });
+}
+
+function buildPartyConfigSyncCardHtml(party, userId) {
   const sync = party.configSync;
   if (!party.gameSlug) return "";
   if (!sync) {
@@ -3622,6 +3630,23 @@ function wirePartyView(slot, party) {
         await window.playbound.setPartyEdition(partyId, edition);
       }
       await installFromParty(party.gameSlug, btn.dataset.edition || null, party.configSync?.modSlugs || []);
+    });
+  });
+
+  slot.querySelectorAll(".party-version-update").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const mods = String(btn.dataset.mods || "").split(",").filter(Boolean);
+      if (!mods.length || !window.playbound.installMod) return;
+      btn.disabled = true;
+      try {
+        for (const mod of mods) await window.playbound.installMod(mod, null);
+        setStatus("Updated to match the host.");
+        void window.playbound.syncLibraryNow?.({ quiet: true, force: true });
+        void api.refreshFriendsData();
+      } catch (err) {
+        btn.disabled = false;
+        setStatus(err?.message || String(err), true);
+      }
     });
   });
 
