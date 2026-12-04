@@ -12,6 +12,12 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("validates preferred user roots with an explicit fresh-install default", () => {
+    const selector = { preferExisting: ["%HOME%/Documents/triplea"], defaultRoot: "%HOME%/triplea", child: "savedGames" };
+    const parse = (directory: unknown) => launchFixesSchema.safeParse({ saves: { path: { directory, files: ["**/*.tsvg"] }, verified: "Fixture save location" } }).success;
+    expect(parse(selector)).toBe(true);
+    for (const change of [{ preferExisting: [] }, { preferExisting: "root" }, { defaultRoot: "" }, { child: "../outside" }, { child: "*" }, { child: "a\\b" }]) expect(parse({ ...selector, ...change })).toBe(false);
+  });
   it("validates bounded executable ancestor selectors", () => {
     const selector = { ancestor: "{exeDir}", marker: "fsgame.ltx", child: "appdata/savedgames", maxParents: 2 };
     const parse = (value: unknown) => launchFixesSchema.safeParse({ saves: { path: { directory: value, files: ["**/*"] }, verified: "Fixture save location" } }).success;

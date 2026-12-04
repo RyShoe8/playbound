@@ -211,6 +211,17 @@ a relative directory without traversal. With no `newestChildMatching`, the
 selector uses the first existing parent, otherwise the first expanded parent.
 `parents` accepts one path or an ordered array of paths.
 
+For a game that chooses an existing user root before it creates any saves, use
+`{ "preferExisting": ["%HOME%/Documents/triplea"], "defaultRoot": "%HOME%/triplea", "child": "savedGames" }`.
+The first existing directory wins; otherwise `defaultRoot` supplies the destination.
+Selection checks the parent, not whether its save subfolder exists. This preserves
+the game's precedence on a new computer. The selector creates no directories,
+rejects linked roots/save subfolders, and reports filesystem access failures.
+It ignores `fallbackPath` and can be used as a filtered rule's `directory`.
+Older launchers fail closed on this selector. Release the capability before
+activating dependent recipes; custom locations configured inside a game still
+require separate support.
+
 For installer packages whose recorded directory may be `bin` or `bins`, use
 `{ "ancestor": "{exeDir}", "marker": "fsgame.ltx", "child": "appdata/savedgames", "maxParents": 2 }`.
 This starts at the selected edition's actual executable directory and checks
