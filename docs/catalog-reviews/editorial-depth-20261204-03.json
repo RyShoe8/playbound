@@ -1,0 +1,361 @@
+{
+  "waveId": "editorial-depth-20261204-03",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "alien-swarm",
+      "words": 1049,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/630/Alien_Swarm/",
+          "notes": "Valve primary listing: 2010 release, mod-community developers, four-player top-down co-op, eight characters/four classes, persistent unlocks, 40+ equipment, colony environments, code and tools."
+        },
+        {
+          "url": "https://steamcommunity.com/achievements/630",
+          "notes": "Valve-authored achievements verify Jacob's Rest, door welder, Heal Beacon, Stun Grenade, named weapons/enemies, infestation, friendly fire and difficulty goals. Concentrated factual summaries; surrounding teamwork interpretation draws on supplied baseline."
+        },
+        {
+          "url": "https://store.steampowered.com/app/563560/Alien_Swarm_Reactive_Drop/",
+          "notes": "Reactive Drop Team primary listing establishes separate expansion, eight-player capacity, campaigns/challenges/Workshop; not attributed to original. Original bot-completion claim omitted."
+        },
+        {
+          "url": "https://store.steampowered.com/app/270370/Lambda_Wars/",
+          "notes": "Vortal Storm primary listing establishes separate free Alien Swarm modification, Half-Life 2 RTS and factions. Not described as another co-op campaign."
+        }
+      ],
+      "sha256": "7b04dfbf992f67e69a8ab18950dc97a26859f3f53e2379cb2c750f28c0191bce"
+    },
+    {
+      "key": "core-keeper",
+      "words": 1053,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1621690/Core_Keeper/",
+          "notes": "Official paid game page: developer, named biomes, boats, 1–8 players, drop-in/out co-op, dedicated server support, skills and home activities. No PlayBound hosting or fixed price claims."
+        },
+        {
+          "url": "https://corekeeper.atma.gg/en/Cooking",
+          "notes": "Supplemental community mechanics reference: two-ingredient cooking and combined food buffs."
+        },
+        {
+          "url": "https://corekeeper.atma.gg/en/Progression_guide_for_items_and_bosses",
+          "notes": "Supplemental early boss/Core progression, checked against official 1.0 notes."
+        },
+        {
+          "url": "https://store.steampowered.com/news/app/1621690/view/4247544173389770568",
+          "notes": "Official 1.0 launch notes: Malugaz replaces Hive Mother as story gate, optional Hive Mother, Mage/Warlock equipment-based styles."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appids=1621690&enddate=1772719220",
+          "notes": "Official Void & Voltage announcement: Breaker's Reach, named bosses and automation equipment."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appids=1621690&enddate=1782835245&feed=steam_community_announcements",
+          "notes": "Official May 2026 notes: Casual character inventory/hunger/parry/potion behavior and machinery. No claim torches prevent enemy spawns. Interpretive discussion is original."
+        }
+      ],
+      "sha256": "6ed85958b346ce97e3d0a282b9934766fb7b4dfff8500bb1400d926e97169cb3"
+    },
+    {
+      "key": "dota-2",
+      "words": 967,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/570/Dota_2/",
+          "notes": "Valve listing: free hero roster, competitive team play, learning options and continuing updates."
+        },
+        {
+          "url": "https://www.dota2.com/newfrontiers?l=english",
+          "notes": "Valve gameplay documentation covering map objectives, hero systems and items. Avoids current patch numbers or precise timings."
+        },
+        {
+          "url": "https://www.dota2.com/rekindlingsoul",
+          "notes": "Valve historical update: Shadow Fiend thematic mechanics and map/item evolution; historical numeric balance not used."
+        },
+        {
+          "url": "https://www.dota2.com/reborn/part2",
+          "notes": "Valve: community custom games and original Overthrow concept, kept distinct from core matches."
+        },
+        {
+          "url": "https://www.dota2.com/newsentry/2995430596679058277",
+          "notes": "Valve onboarding update identified; page dynamically rendered. Corroborating publisher text preserved at SteamDB patchnotes/6435447."
+        },
+        {
+          "url": "https://steamdb.info/patchnotes/6435447/",
+          "notes": "Mirror of Valve onboarding announcement: tutorials, demos and bots."
+        }
+      ],
+      "sha256": "18f0003b56645b3ccb0d6216e66913d97ec87fb7fa9e4b6753bae6dcaa1f8af7"
+    },
+    {
+      "key": "everquest",
+      "words": 999,
+      "sources": [
+        {
+          "url": "https://www.everquest.com/home",
+          "notes": "Official current service and publisher identity."
+        },
+        {
+          "url": "https://www.everquest.com/news/imported-eq-enus-51200",
+          "notes": "Official class guide supports class identities and crowd-control roles."
+        },
+        {
+          "url": "https://www-cdn.everquest.com/update-notes/eq-update-notes-6-15-2022",
+          "notes": "Official mercenary changes and free-account access."
+        },
+        {
+          "url": "https://www.everquest.com/membership",
+          "notes": "Free/All Access distinctions; avoids promising every expansion free."
+        },
+        {
+          "url": "https://www.everquest.com/guides/eq-what-is-a-progression-server",
+          "notes": "Official progression server definition and membership requirement."
+        },
+        {
+          "url": "https://www.everquest.com/update-notes/eq-update-notes-6-17-26",
+          "notes": "Official update demonstrates selected expansions become free; current Live remains distinct from classic."
+        },
+        {
+          "url": "https://projectquarm.com/",
+          "notes": "Operator identifies Quarm as independent fan server; no unconfirmed current unlock phase stated."
+        },
+        {
+          "url": "https://wiki.project1999.com/Classes",
+          "notes": "Project-hosted classic-era class reference. Baseline classic-server scope retained without unverifiable population claims."
+        }
+      ],
+      "sha256": "4a88103ca7c3ed45072a6e5dd66366129774687d18300cecedad7ba947d8286a"
+    },
+    {
+      "key": "genshin-impact",
+      "words": 977,
+      "sources": [
+        {
+          "url": "https://store.playstation.com/en-us/concept/10000896/",
+          "notes": "Official product description: premise, elements, exploration, randomized purchases."
+        },
+        {
+          "url": "https://www.playstation.com/en-us/games/genshin-impact/",
+          "notes": "Official current platform listing: free-to-play, online requirement and four-player support. Avoided transient version/platform promises."
+        },
+        {
+          "url": "https://blog.ja.playstation.com/2022/09/28/20220928-genshin-2/",
+          "notes": "Official guide: Mora, levels, ascension, talents, artifacts, Adventure Rank and Resin. No outdated level-cap numbers carried over."
+        },
+        {
+          "url": "https://blog.playstation.com/2022/09/16/genshin-impact-version-3-1-a-journey-through-the-desert/",
+          "notes": "HoYoverse developer article: Sumeru desert, King Deshret, Cyno, Nilou and Hydro/Dendro team mechanic."
+        },
+        {
+          "url": "https://blog.playstation.com/?p=382973",
+          "notes": "HoYoverse Fontaine article: underwater powers, no oxygen depletion, Aquatic Stamina, aquabus, meka and Opera Epiclese."
+        },
+        {
+          "url": "https://blog.playstation.com/2025/08/29/genshin-impact-version-luna-i-song-of-the-welkin-moon-segue-launches-september-10/",
+          "notes": "Developer introduction of Nod-Krai, Kuuvahki, Lauma/Lunar-Bloom and Flins/Lunar-Charged; no claim these are latest content."
+        },
+        {
+          "url": "https://blog.playstation.com/2022/10/24/genshin-impact-version-3-2-akasha-pulses-and-the-kalpa-flame-rises-in-new-update/",
+          "notes": "Developer article confirms Serenitea Pot layout replication. Omitted baseline's blanket Oculi/stamina and story-Xiangling claims."
+        }
+      ],
+      "sha256": "9c80f48ac4f5cbb4bb97e239cd33878bf5fe4ce29671242961e7b6aacc962e8f"
+    },
+    {
+      "key": "among-us",
+      "words": 988,
+      "sources": [
+        {
+          "url": "https://www.innersloth.com/games/among-us/",
+          "notes": "Official core rules, sabotage, tasks, voting, 4–15 players and local Wi-Fi. Baseline supports platform/payment distinction; no PlayBound installation claims."
+        },
+        {
+          "url": "https://innersloth.zendesk.com/hc/en-us/articles/7913947403924-Roles-Explanation",
+          "notes": "Official role abilities; named role summaries kept under 200 words. No reliance on venting as automatic guilt."
+        },
+        {
+          "url": "https://www.innersloth.com/lets-go-airship-%F0%9F%8E%89-new-update-out-now/",
+          "notes": "Official Airship update: ladders, platform, spawn selection, jewel task and Henry Stickmin connection."
+        },
+        {
+          "url": "https://innersloth.zendesk.com/hc/en-us/articles/20214220893844-How-does-Mushroom-Mixup-work",
+          "notes": "Official Fungle sabotage support article, temporary cosmetic scrambling and spores."
+        },
+        {
+          "url": "https://www.innersloth.com/new-game-mode-hide-n-seek-is-here-emergency-meeting-35/",
+          "notes": "Official Hide n Seek rules: tasks/timer, danger meter, limited vents and final-hunt tools."
+        },
+        {
+          "url": "https://innersloth.zendesk.com/hc/en-us/articles/7094991564820-Currencies-Items-Stars-Beans-Cosmicubes-Explanation",
+          "notes": "Official currency/cosmetic progression; no expired collaboration availability claims."
+        },
+        {
+          "url": "https://innersloth.zendesk.com/hc/en-us/articles/35117411022740-How-do-I-use-the-updated-Matchmaking-in-update-16-0-0",
+          "notes": "Official public/private matchmaking and filters; avoids saying every lobby has all roles enabled."
+        }
+      ],
+      "sha256": "db97168f3c66b785953dee815abe8908f2f8465053167ced106dcafc74ae3110"
+    },
+    {
+      "key": "battlefield-1942-anthology",
+      "words": 984,
+      "sources": [
+        {
+          "url": "https://eaassets-a.akamaihd.net/eahelp/manuals/battlefield-1942-manual_PC.pdf",
+          "notes": "EA manual: Conquest, kits, vehicles and solo battle modes; selective core-mechanics paraphrase."
+        },
+        {
+          "url": "https://device.report/m/ff2b1655f4e1c42703d4b446d07c34e0947b3a8f1a2c66ae34a6f25797b06eb8.pdf",
+          "notes": "Archived publisher manual: historical gameplay and map context, not current compatibility."
+        },
+        {
+          "url": "https://forums.ea.com/discussions/battlefield-franchise-discussion-en/battlefield-1942-in-2022/6071209",
+          "notes": "EA staff: no longer sold through service."
+        },
+        {
+          "url": "https://www.mobygames.com/game/8732/battlefield-1942-the-road-to-rome/",
+          "notes": "Supplemental expansion reference: maps, factions and equipment."
+        },
+        {
+          "url": "https://www.gamespot.com/reviews/battlefield-1942-secret-weapons-of-wwii-review/1900-6074737/",
+          "notes": "Contemporary review: eight expansion maps, experimental equipment and objective mode."
+        },
+        {
+          "url": "https://www.gamespot.com/articles/battlefield-1942-secret-weapons-of-wwii-hands-on-impressions/1100-6071305/",
+          "notes": "Contemporary EA event report: V2 objective example."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Battlefield_1942",
+          "notes": "Supplemental identification of Anthology contents; base game plus both expansions."
+        }
+      ],
+      "sha256": "9ed4c4af1bd3a6d0fa07e0310d99bf091bbb74f314214a41459bae1daec56cba"
+    },
+    {
+      "key": "counter-strike-2",
+      "words": 1036,
+      "sources": [
+        {
+          "url": "https://www.counter-strike.net/cs2",
+          "notes": "Official feature page, retrieved via indexed search: Source 2, responsive volumetric smokes, sub-tick design, Premier rating/pick-ban and refreshed maps. Does not promise latency-free play."
+        },
+        {
+          "url": "https://help.steampowered.com/faqs/view/4D81-BB44-4F5C-9B6B",
+          "notes": "Official current Prime/free FAQ: paid upgrade, Premier requires Prime and profile level 10, XP/ranks/care packages."
+        },
+        {
+          "url": "https://help.steampowered.com/en/faqs/view/1BCF-10D0-1AF1-302C",
+          "notes": "Official leaderboard explanation; no transient ranking thresholds repeated."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appids=730&enddate=1687304634&feed=steam_community_announcements",
+          "notes": "Official loadout categories, both M4 availability and unused same-round purchase refund system."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appids=730&enddate=1696285765&feed=steam_community_announcements",
+          "notes": "Official release availability, Competitive, Wingman, Private Matchmaking and introductory training."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appids=730%2C240%2C10%2C80&enddate=1688085097&feed=steam_community_announcements",
+          "notes": "Official first major CS2 test update: buy-menu teammate equipment information and Workshop tools. Tactical examples are original analysis, not claims of personal matches. Omits PlayBound server/party promises."
+        }
+      ],
+      "sha256": "e6db563e4bee686bfba693080aed5d88058538b8eff37e59e777b6a792c2086a"
+    },
+    {
+      "key": "double-dragon-trilogy",
+      "words": 1002,
+      "sources": [
+        {
+          "notes": "Dotemu listing: three arcade titles and their premises, modes, difficulty, soundtrack, paid release and shared-screen co-op.",
+          "url": "https://store.steampowered.com/app/314150/Double_Dragon_Trilogy/"
+        },
+        {
+          "notes": "Distributor confirms customizable controls, Easy/Original/Expert and Arcade/Story distinction.",
+          "url": "https://www.gog.com/en/game/double_dragon_trilogy"
+        },
+        {
+          "notes": "Dotemu official PC trailer and developer description: martial-arts move vocabulary and weapons.",
+          "url": "https://www.youtube.com/watch?v=__e_ciVMa5I"
+        },
+        {
+          "notes": "Dotemu mobile listing used only for compilation identity/history; mobile-specific Bluetooth features not attributed to PC.",
+          "url": "https://apps.apple.com/us/app/double-dragon-trilogy/id730919094"
+        }
+      ],
+      "sha256": "25fc97b877aefafe2a1bd1f545b7ed87a0969847cee8cc81ac4847f1ab19b05d"
+    },
+    {
+      "key": "f-e-a-r-platinum",
+      "words": 995,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/fear_platinum?countryCode=GQ&currencyCode=USD",
+          "notes": "Licensed Platinum listing confirms original plus two expansions and their distinct premises."
+        },
+        {
+          "url": "https://store.steampowered.com/app/21090/FEAR/",
+          "notes": "Publisher storefront confirms developer credits and modern single-player sale; no assumed functioning multiplayer promise."
+        },
+        {
+          "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/21090/manuals/FEAR_combined.pdf?t=1681232225",
+          "notes": "Original publisher manual: SlowMo, inventory, medkits, boosters, melee and named weapons. No verbatim copying."
+        },
+        {
+          "url": "https://www.gamedevs.org/uploads/three-states-plan-ai-of-fear.pdf",
+          "notes": "Primary technical account by developer Jeff Orkin supports planning-based enemy behaviour."
+        },
+        {
+          "url": "https://www.gameaipro.com/GameAIPro2/GameAIPro2_Chapter02_Combat_Dialogue_in_FEAR_The_Illusion_of_Communication.pdf",
+          "notes": "Primary developer chapter supports role of vocalised intent and combat dialogue; editorial discussion stays below per-source paraphrase limit."
+        },
+        {
+          "url": "https://gdcvault.com/play/1013459/Three-States-and-a-Plan",
+          "notes": "Developer session metadata confirms AI account. FEAR EVO/PlayBound networking omitted because not established by reviewed sources."
+        }
+      ],
+      "sha256": "c3dc33cb450dfed9ff4b16d0fcc877a212dc26bd141ce865af60e395889b6ed4"
+    },
+    {
+      "key": "goldeneye-source",
+      "words": 978,
+      "sources": [
+        {
+          "url": "https://www.geshl2.com/about/",
+          "notes": "Project authors: free fan recreation of GoldenEye multiplayer, Source engine and content scope; no single-player campaign claims."
+        },
+        {
+          "url": "https://docs.geshl2.com/levels/reimagined/ge_facility/",
+          "notes": "Official documentation credits Fourtecks and explains film-inspired industrial reinterpretation."
+        },
+        {
+          "url": "https://docs.geshl2.com/levels/",
+          "notes": "Official map catalog distinguishes Reimagined and Classic versions; named map examples."
+        },
+        {
+          "url": "https://docs.geshl2.com/weapons/",
+          "notes": "Official weapon names and categories."
+        },
+        {
+          "url": "https://docs.geshl2.com/weaponsets/",
+          "notes": "Official round loadouts, random rotation, arena and themed sets."
+        },
+        {
+          "url": "https://docs.geshl2.com/scenarios/",
+          "notes": "Mode mechanics summarized in two short paragraphs, under 200 words; no static total count asserted."
+        },
+        {
+          "url": "https://docs.geshl2.com/characters/oddjob/",
+          "notes": "Official playable Oddjob identity and cross-film roster; no unsupported size advantage."
+        },
+        {
+          "url": "https://docs.geshl2.com/guides/",
+          "notes": "Official installation/support index. Baseline SDK prerequisite retained, PlayBound networking claims omitted."
+        }
+      ],
+      "sha256": "a35fcf2a8918c02a2262dbd9ba6c5e05f75564a1a1301febc233587049f56fb5"
+    }
+  ]
+}
