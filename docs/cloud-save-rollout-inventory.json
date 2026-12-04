@@ -59,7 +59,7 @@
     },
     {
       "gameSlug": "barotrauma",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -149,7 +149,7 @@
     },
     {
       "gameSlug": "deus-ex-goty-edition",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "gmdx",
@@ -370,7 +370,7 @@
     },
     {
       "gameSlug": "ground-control-anthology",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -832,7 +832,7 @@
     },
     {
       "gameSlug": "seven-kingdoms-ancient-adversaries",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -871,7 +871,7 @@
     },
     {
       "gameSlug": "soldier-of-fortune-platinum-edition",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "openmerc",
@@ -1157,7 +1157,7 @@
     },
     {
       "gameSlug": "thief-2-the-metal-age",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "t2x-shadows-of-the-metal-age",

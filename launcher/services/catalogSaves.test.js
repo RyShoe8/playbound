@@ -13,6 +13,9 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["seven-kingdoms-ancient-adversaries", ["AUTO.SAV", "AUTO2.SVM"], ["CONFIG.DAT", "config.txt", "7K01.BMP"]],
+    ["soldier-of-fortune-platinum-edition", ["slot1/game.sav", "slot1/server.ssv"], ["../config.cfg"]],
+    ["ground-control-anthology", ["game0001", "game0002"], ["settings.dat"]],
     ["barotrauma", ["solo.save", "Multiplayer/crew.save", "Multiplayer/crew_CharacterData.xml"], ["config.xml", "Multiplayer/server.log", "old.save.bk"]],
     ["deus-ex-goty-edition", ["Save0001/SaveInfo.dxs", "Save0001/01_NYC_UNATCOIsland.dxs"], ["../System/DeusEx.ini"]],
     ["thief-2-the-metal-age", ["game0000.sav", "game0001.sav"], ["cfg0000.bnd", "../cam.cfg"]],
@@ -20,7 +23,7 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   for (const [slug, included, excluded] of cases) {
     const recipe = candidates.find(c => c.gameSlug === slug).recipe;
     const base = path.join(root, slug);
-    const ctx = { installDir: base, localAppData: base, platform: "win32", fixes: { saves: recipe } };
+    const ctx = { installDir: base, localAppData: base, appData: base, platform: "win32", fixes: { saves: recipe } };
     const dir = locations.saveDirFor(slug, ctx);
     const policy = locations.policyFor(slug, ctx);
     assert.ok(dir.startsWith(base));
