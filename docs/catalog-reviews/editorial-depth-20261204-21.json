@@ -1,0 +1,379 @@
+{
+  "waveId": "editorial-depth-20261204-21",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "ysoccer",
+      "words": 1001,
+      "sources": [
+        {
+          "url": "https://sourceforge.net/projects/ysoccer/",
+          "notes": "Project identity, editor/custom competitions and released desktop features."
+        },
+        {
+          "url": "https://ysoccer.sourceforge.io/",
+          "notes": "Version 19 release: tournaments, tackles, fouls/free kicks/penalties; no inference that development-branch networking shipped."
+        },
+        {
+          "url": "https://ysoccer.sourceforge.io/news_eng.htm",
+          "notes": "Historical implementation of distinct surface friction/bounce, substitutions, fixed-player mode and tactics."
+        },
+        {
+          "url": "https://sourceforge.net/p/ysoccer/code/ci/ysoccer19/tree/java/android/assets/docs/readme.htm",
+          "notes": "Release-specific original documentation: skills, keyboard/joystick support, replay/highlights, player editing and data customization."
+        },
+        {
+          "url": "https://ysoccer.sourceforge.io/ysf/viewtopic.php?t=187",
+          "notes": "Original team attribution: Massimo Modica, Daniele Giannarini, Marco Modica. Baseline Massimo D’Amico is incorrect."
+        },
+        {
+          "url": "https://ysoccer.sourceforge.io/ysf/viewtopic.php?t=1825",
+          "notes": "Developer discussion of passing and aftertouch; old AI criticisms not repeated as current defects."
+        },
+        {
+          "url": "https://sourceforge.net/projects/ysoccer-touch/",
+          "notes": "Separate simplified Android branch, not desktop scope."
+        },
+        {
+          "url": "https://lebottinlinux.vps.a-lec.org/Bottin_T-Z_files/YSoccer-13556.html",
+          "notes": "Supplemental project history and top-down single-action control design; old roadmap not treated as released."
+        }
+      ],
+      "sha256": "35b951c765f98057d73912d677a8a03ff11ae124bba66f19681470d37be88ba5"
+    },
+    {
+      "key": "final-fantasy-xi/horizon",
+      "words": 1032,
+      "sources": [
+        {
+          "notes": "Official present scope: CoP launch, ToAU now live, Era+ identity.",
+          "url": "https://horizonxi.com/"
+        },
+        {
+          "notes": "Official horizontal progression, job identity, single-box, player economy and activities; derived prose kept under 200 words.",
+          "url": "https://horizonxi.com/server-info"
+        },
+        {
+          "notes": "Community documentation of individual sync penalty and gear unequip. Exact population percentages omitted.",
+          "url": "https://horizonffxi.wiki/Level_Sync"
+        },
+        {
+          "notes": "Basic monster-learned spells and set limits only; numerical Era+ changes not used because page warns of changes.",
+          "url": "https://horizonffxi.wiki/Blue_Mage"
+        },
+        {
+          "notes": "Basic automaton heads/frames/attachments and role selection, not unverified balance numbers.",
+          "url": "https://horizonffxi.wiki/Puppetmaster"
+        },
+        {
+          "notes": "Reproduced team release notes for first HENM tier, spawn items, Confrontation and Cerulean Shards.",
+          "url": "https://horizonffxi.wiki/Patch_Notes%3A_November_17th_2023"
+        },
+        {
+          "notes": "Reproduced team release notes for tier two, access and loot lockouts.",
+          "url": "https://horizonffxi.wiki/Patch_Notes%3A_June_15th_2024"
+        },
+        {
+          "notes": "Custom reward and Drain/Aspir effect.",
+          "url": "https://horizonffxi.wiki/Overlord%27s_Ring"
+        },
+        {
+          "notes": "Primary staff development update: ToAU release completed, 2.1 still testing, Nyzul/Besieged and tier three forthcoming; no roadmap represented as released.",
+          "url": "https://horizonxi.com/news/2026-11-16_announcements_1571957949767745557"
+        },
+        {
+          "notes": "Official account/client/disk requirements and three new jobs plus initial Assault available. Original Square Enix ownership notice.",
+          "url": "https://horizonxi.com/play-now"
+        }
+      ],
+      "sha256": "bb15e9c27947f97b8fa811f61dcb8423595fc4111432355e94ba1c4790fdd2da"
+    },
+    {
+      "key": "morrowind/openmw",
+      "words": 1002,
+      "sources": [
+        {
+          "url": "https://openmw.org/faq/",
+          "notes": "Primary FAQ read directly: identity, platforms, game ownership, save organization, spell search, version philosophy and TES3MP distinction; baseline also supports core facts."
+        },
+        {
+          "url": "https://openmw.org/2025/openmw-0-50-0-released/",
+          "notes": "Released November7 2025, not RC. ControllerMenus and Alt-click transfer; two paragraphs under200words."
+        },
+        {
+          "url": "https://openmw.readthedocs.io/en/stable/reference/modding/settings/terrain.html",
+          "notes": "Distant terrain paging/LOD and viewing distance."
+        },
+        {
+          "url": "https://openmw.readthedocs.io/en/stable/reference/modding/differences.html",
+          "notes": "Multiple folders, load order, content lists and incompatible executable patches; two paragraphs under200words."
+        },
+        {
+          "url": "https://openmw.org/2026/openmw-0-51-0-released/",
+          "notes": "Released June19 2026: custom magic effects and newer save format. Does not claim 0.52 RC deployed."
+        },
+        {
+          "url": "https://openmw.readthedocs.io/en/stable/manuals/openmw-cs/tour.html",
+          "notes": "Official editor tutorial begins making a magic ring."
+        }
+      ],
+      "sha256": "c7a02cc625f65960b6240a375d11f3051170e37c6efcbc0250e7d039ab0a9fda"
+    },
+    {
+      "key": "team-fortress-2/tf2-classified",
+      "words": 984,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/3545060/Team_Fortress_2_Classified/",
+          "notes": "EMINOMA credits, Jan 30 2026 Steam release, free mod requiring TF2, visual direction, modding support."
+        },
+        {
+          "url": "https://tf2classified.com/about",
+          "notes": "Developer design goals, distinct setting and new content rather than frozen historic TF2 build."
+        },
+        {
+          "url": "https://tf2classified.com/history",
+          "notes": "Official release history."
+        },
+        {
+          "url": "https://wiki.tf2classified.com/Four-Team",
+          "notes": "Project-hosted documentation: GRN/YLW, supported modes, named maps."
+        },
+        {
+          "url": "https://wiki.tf2classified.com/Civilian",
+          "notes": "Project-hosted role documentation: escort, weak melee, aura, Umbrella and Derby Cane boosts."
+        },
+        {
+          "url": "https://wiki.tf2classified.com/VIP_Race",
+          "notes": "Two escorts, capture sequence and progress reset on VIP death."
+        },
+        {
+          "url": "https://wiki.tf2classified.com/Domination",
+          "notes": "Territory score generation and contesting effects."
+        },
+        {
+          "url": "https://wiki.tf2classified.com/Nail_Gun",
+          "notes": "Projectile-based Scout primary; no fragile numerical balance values reproduced."
+        },
+        {
+          "url": "https://wiki.tf2classified.com/Coilgun",
+          "notes": "Engineer charge, ricochet and overcharge behaviors."
+        },
+        {
+          "url": "https://wiki.tf2classified.com/Jump_Pad",
+          "notes": "Alternative to Teleporters, team vertical mobility and role tradeoff."
+        }
+      ],
+      "sha256": "cbd4c2c5b79fdc95432679cb25e45be1b009b35eb886481fe18a44599a3a4e96"
+    },
+    {
+      "key": "tomb-raider-123/desktop-native",
+      "words": 970,
+      "sources": [
+        {
+          "url": "https://github.com/XProger/OpenLara",
+          "notes": "Primary engine identity, author, standalone/browser distinction and BSD license."
+        },
+        {
+          "url": "https://github.com/XProger/OpenLara/issues/353",
+          "notes": "Creator roadmap and February 2022 clarification: established engine completes TR1, rewrite and sequels distinct. No roadmap items claimed shipped."
+        },
+        {
+          "url": "https://github.com/XProger/OpenLara/releases/tag/latest",
+          "notes": "Separate platform update dates (Windows listed March 2021, macOS/Linux March 2023); avoided treating tag timestamp as current universal feature release."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/src/lang/en.h",
+          "notes": "Primary game/menu strings support movement tutorial, original equipment, named levels and options; no dialogue quotations."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/src/inventory.h",
+          "notes": "Primary implementation of separate players/gamepads, stereo/split-screen, rendering settings and aiming options; no claim all platform builds equivalent."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/src/level.h",
+          "notes": "Primary rendering implementation, shadows/water/player views. Visual significance is editorial analysis."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/src/platform/win/main.cpp",
+          "notes": "Upstream VR uses OpenVR and has explicit experimental TODOs; baseline OpenXR claim corrected."
+        },
+        {
+          "url": "https://github.com/Team-Beef-Studios/BeefRaiderXR",
+          "notes": "Separate OpenXR fork identified, its exclusive features not attributed to upstream desktop."
+        }
+      ],
+      "sha256": "6698359bdcffa5ea7059a02e5648e6eba7f2ad8dadec4cd48f98a5d33f5d3d43"
+    },
+    {
+      "key": "dragons-dogma-online/dogma-rising",
+      "words": 972,
+      "sources": [
+        {
+          "url": "https://play.dogmarising.org/",
+          "notes": "Server identity; progression philosophy; December 4 2026 roadmap distinguishes planned Season3.2/Pawn Expeditions from released content."
+        },
+        {
+          "url": "https://play.dogmarising.org/about",
+          "notes": "Operator feature list: recipes, random loot, elites, catchup, BO, cosmetic shops, autoloot, trading and Hardcore. BO is Blood Orbs, not Bitterblack progression."
+        },
+        {
+          "url": "https://play.dogmarising.org/howtoplay",
+          "notes": "Client archive, launcher registration and English translation; no PlayBound technical promises."
+        },
+        {
+          "url": "https://play.dogmarising.org/map-selection",
+          "notes": "Normal/Endgame map scope and excluded quest/script rewards."
+        },
+        {
+          "url": "https://blog.ja.playstation.com/?p=5660",
+          "notes": "Official historical DDON guide explaining Blood Orbs and foundational character progression."
+        },
+        {
+          "url": "https://blog.ja.playstation.com/?p=7140",
+          "notes": "Official historical introduction: Lestania, White Dragon Temple, Fabio/Leo/Iris, pawn creation and crafting."
+        },
+        {
+          "url": "https://www.famitsu.com/news/201912/31190151.html",
+          "notes": "Primary farewell interview with Capcom producer Minae Matsukawa and director Kento Kinoshita; December2019 closure and multiplayer-action origins."
+        }
+      ],
+      "sha256": "224e09aa292157de738a87658e0f528b67395dbd93cb88fec47a4507359e4d80"
+    },
+    {
+      "key": "zero-k",
+      "words": 1033,
+      "sources": [
+        {
+          "url": "https://zero-k.info/",
+          "notes": "Project, free open source strategy, physics and scale."
+        },
+        {
+          "url": "https://store.steampowered.com/app/334920/ZeroK/",
+          "notes": "Team credits, 70+ campaign, coop and 16v16; corrects baseline total-sixteen implication. PlanetWars hiatus not advertised as current."
+        },
+        {
+          "url": "https://zero-k.info/mediawiki/Terraform",
+          "notes": "Earthwork commands, slope distinctions, cost and nearby-enemy slowdown."
+        },
+        {
+          "url": "https://zero-k.info/mediawiki/Lobster",
+          "notes": "Actual unit launching behavior, friendly and enemy uses."
+        },
+        {
+          "url": "https://zero-k.info/mediawiki/Units",
+          "notes": "Factories, roles and Tremor terrain alteration."
+        },
+        {
+          "url": "https://zero-k.info/mediawiki/Economy_Guide",
+          "notes": "Metal, energy, buildpower, reclaim and priorities."
+        },
+        {
+          "url": "https://zero-k.info/mediawiki/Overdrive",
+          "notes": "Grid linkage, surplus energy, diminishing returns and efficiency display."
+        },
+        {
+          "url": "https://zero-k.info/mediawiki/Unit_AI",
+          "notes": "Attack Move kiting and dodging, limits against guided/instant fire."
+        },
+        {
+          "url": "https://zero-k.info/mediawiki/Unit_commands",
+          "notes": "Command queues and line formations."
+        },
+        {
+          "url": "https://zero-k.info/mediawiki/Unit_states",
+          "notes": "Retreat and production behavior settings."
+        },
+        {
+          "url": "https://zero-k.info/mediawiki/Commander",
+          "notes": "Chassis and paid-in-match morph/module choices."
+        }
+      ],
+      "sha256": "e60dddfd5592b284caae4710b8bb1a0fb9986eb48ee1b4da1dcea441ad839407"
+    },
+    {
+      "key": "morrowind/rebirth",
+      "words": 1006,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/morrowind-rebirth",
+          "notes": "Author project identity and indexed current feature list: enchanting restrictions/unique souls; broad baseline mechanics also supplied."
+        },
+        {
+          "url": "https://www.moddb.com/mods/morrowind-rebirth/news/release-morrowind-rebirth-72",
+          "notes": "Actual release October23 2026: infrastructure and interior examples, under200words derived; no cumulative version list."
+        },
+        {
+          "url": "https://www.moddb.com/mods/morrowind-rebirth/news/release-morrowind-rebirth-60",
+          "notes": "Author release September2 2022: Tel Branora, food, weapons, saint cards and unique darts; under200words derived."
+        },
+        {
+          "url": "https://www.moddb.com/mods/morrowind-rebirth/news/release-morrowind-rebirth-4-8",
+          "notes": "Author release: skills/birthsigns separated into optional plugins."
+        },
+        {
+          "url": "https://www.moddb.com/tutorials/compatibility",
+          "notes": "Author guidance and author OpenMW reply: landscape/models vs textures/scripts; tailored PatchProject."
+        },
+        {
+          "url": "https://www.tamriel-rebuilt.org/about/frequently-asked-questions",
+          "notes": "Current TR FAQ warns Rebirth conflicts; older incompatible-mods page is less strict, so no absolute technical impossibility claim."
+        }
+      ],
+      "sha256": "ba03274ce249eca4059d45c605d52118e629dbdc26965c69fd5602f1c632758b"
+    },
+    {
+      "key": "teeworlds/ddnet",
+      "words": 1016,
+      "sources": [
+        {
+          "url": "https://ddnet.org/",
+          "notes": "Official project identity, worldwide servers, up to128 players, maps and tournaments."
+        },
+        {
+          "url": "https://store.steampowered.com/app/412220/DDraceNetwork/",
+          "notes": "Developer description of free/open source cooperative platformer, editor and platforms."
+        },
+        {
+          "url": "https://ddnet-wiki.gitlab.io/game-mechanics/hook/",
+          "notes": "Archived project wiki: terrain/tee hooking and momentum; stable mechanisms only, no timing constants."
+        },
+        {
+          "url": "https://ddnet-wiki.gitlab.io/weapons/hammer/",
+          "notes": "Hammer knockback and unfreezing, including brief action while on freeze."
+        },
+        {
+          "url": "https://ddnet-wiki.gitlab.io/weapons/laser/",
+          "notes": "Laser ranged unfreezing and reflected shots."
+        },
+        {
+          "url": "https://ddnet-wiki.gitlab.io/fly-techniques/hammerfly/",
+          "notes": "Coordinated two-tee flight technique."
+        },
+        {
+          "url": "https://ddnet.org/ranks/",
+          "notes": "Current map categories, map points, individual/team times."
+        },
+        {
+          "url": "https://ddnet.org/news/practice/",
+          "notes": "Practice rescue versus ranked completion."
+        },
+        {
+          "url": "https://ddnet.org/client/",
+          "notes": "Dummy, hook collision and entities overlay."
+        },
+        {
+          "url": "https://ddnet.org/server/",
+          "notes": "Team locking, saving and timeout protection. Older64player figure superseded by current official homepage128."
+        },
+        {
+          "url": "https://ddnet.org/downloads/",
+          "notes": "Standalone releases and supported systems. No PlayBound-specific networking/controller/cloud assertions."
+        }
+      ],
+      "sha256": "f5ce391519560b60391e427a73d26c9c52d2ec0e96987990bb4fd197535707bb"
+    }
+  ]
+}
