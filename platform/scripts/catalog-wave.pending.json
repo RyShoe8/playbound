@@ -1,42 +1,4 @@
 {
-  "id": "cloud-saves-openseek-20261204",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "openseek",
-      "expected": {
-        "launcherInstall.fixes": null
-      },
-      "set": {
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%APPDATA%/openseek",
-                "files": [
-                  "autosave.json",
-                  "saves/*.json",
-                  "data/highscores.json"
-                ],
-                "notice": "Backs up campaign autosaves, named campaign saves and high scores for openSEEK shareware 2654965. Restore with the same game build and campaign assets. Custom maps, custom-map records/replays, graphics/input settings and screenshots are not included."
-              },
-              "verified": "Shipped Windows Lua save code and LÖVE 11.5 fused-app root verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
-            },
-            "darwin": {
-              "path": {
-                "directory": "%HOME%/Library/Application Support/openseek",
-                "files": [
-                  "autosave.json",
-                  "saves/*.json",
-                  "data/highscores.json"
-                ],
-                "notice": "Backs up campaign autosaves, named campaign saves and high scores for openSEEK shareware 2654965. Restore with the same game build and campaign assets. Custom maps, custom-map records/replays, graphics/input settings and screenshots are not included."
-              },
-              "verified": "Shipped macOS Lua save code and LÖVE 11.5 app-bundle root verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
-            }
-          }
-        }
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
