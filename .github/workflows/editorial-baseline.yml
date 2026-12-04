@@ -1,0 +1,37 @@
+name: Snapshot editorial baseline
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - platform/scripts/export-editorial-baseline.mjs
+permissions:
+  contents: write
+concurrency:
+  group: editorial-baseline
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - run: npm ci
+        working-directory: platform
+      - run: node scripts/export-editorial-baseline.mjs
+        working-directory: platform
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      - name: Save non-sensitive editorial snapshot
+        run: |
+          git add docs/catalog-reviews/editorial-baseline-20261204.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='playbound-catalog-wave[bot]' -c user.email='playbound-catalog-wave@users.noreply.github.com' commit -m 'Snapshot game and edition editorial fields [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main
