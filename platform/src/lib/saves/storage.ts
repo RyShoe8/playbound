@@ -10,7 +10,11 @@ export function saveStorageConfigured() { return Boolean(s3ArchiveConfig()); }
 export function saveStore(): Store {
   const config = s3ArchiveConfig();
   if (!config || config.endpoint !== "https://s3.rogly.net" || config.bucket !== "playbound") throw Error("Rogly save storage is not configured");
-  return { client: s3ArchiveClient(config), bucket: config.bucket };
+  const client = s3ArchiveClient(config);
+  // Older S3-compatible gateways do not support the SDK's optional GET
+  // checksum-mode parameter. Save migration verifies content with SHA-256.
+  client.config.responseChecksumValidation = async () => "WHEN_REQUIRED";
+  return { client, bucket: config.bucket };
 }
 export function legacyStore(): Store | null {
   return legacy.r2Configured() ? { client: legacy.legacySaveClient(), bucket: legacy.legacySaveBucket() } : null;
@@ -36,7 +40,7 @@ export async function headSave(store: Store, key: string) {
     // though signed object transfers work. Read only one byte using the same
     // private signed GET path used by launchers. Never interpret 403 as absent.
     if (status === 403) {
-      const url = await getSignedUrl(store.client, new GetObjectCommand({ Bucket: store.bucket, Key: key, Range: "bytes=0-0" }), { expiresIn: 60 });
+      const url = await getSignedUrl(store.client, new GetObjectCommand({ Bucket: store.bucket, Key: key }), { expiresIn: 60 });
       const response = await fetch(url, { headers: { Range: "bytes=0-0" }, signal: AbortSignal.timeout(15000) });
       if (response.status === 404) return null;
       if (!response.ok) {
