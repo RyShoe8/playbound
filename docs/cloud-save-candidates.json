@@ -4,6 +4,33 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "trigger-rally",
+      "platform": "win32",
+      "status": "prepared",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/trigger-rally-team/trigger-rally/players",
+            "files": [
+              "*.player"
+            ],
+            "notice": "Backs up player race results and event/car unlocks for Trigger Rally 0.6.6.1. Use the same player name in the game configuration after restoring, and keep the same game version and tracks. Graphics/input settings, screenshots and track assets are not included."
+          },
+          "verified": "Official 0.6.6.1 source and Windows save-directory API verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://sourceforge.net/projects/trigger-rally/files/trigger-0.6.6.1/",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/GNUmakefile",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/PEngine/physfs_rw.cpp",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/include/app.h",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/include/hiscore1.h",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/Trigger/main.cpp",
+        "https://raw.githubusercontent.com/icculus/physfs/release-3.0.1/src/physfs_platform_windows.c"
+      ],
+      "validationNote": "Official SVN dated-revision lookup at the 2019-03-04 release resolves r943, whose GNUmakefile declares 0.6.6.1, matching the live Windows ZIP. physfs_getDir uses PHYSFS_getPrefDir(trigger-rally-team, trigger-rally); Windows PhysFS uses CSIDL_APPDATA. HiScore1 reads/writes players/<name>.player containing unlocks and race data. Player selection remains in the excluded versioned config. Source and synthetic filesystem validation only; no game installed or run."
+    },
+    {
       "gameSlug": "ysoccer",
       "platform": "win32",
       "status": "catalog-configured",

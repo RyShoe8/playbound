@@ -36,6 +36,7 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["trigger-rally", ["Player.player", "My Racer.player"], ["Player.player.bak", "debug.log", "nested/Other.player", "../trigger-rally-0.6.6.1.config", "../screenshot.png", "../plugins/map.zip"]],
     ["ysoccer", ["savegame.json", "DIY/My league.json", "PRESET/World Cup.json"], ["settings.json", "savegame.json.bak", "DIY/debug.log", "../teams/team.json", "../tactics/custom.TAC", "../../config.json"]],
     ["unturned", ["Singleplayer_0/Level/PEI/Barricades.dat", "Singleplayer_0/Level/PEI/Vehicles.dat", "Singleplayer_0/Players/76561198000000000_0/PEI/Player/Inventory.dat", "Singleplayer_2/Players/76561198000000000_2/Washington/Player/Skills.dat"], ["Singleplayer_0/Config.json", "Singleplayer_0/Config_Normal.txt", "Hotkeys/Equip_123.dat", "Singleplayer_0/Level/PEI/Objects.dat~", "Singleplayer_0/Level/PEI/debug.log", "../Servers/MyServer/Level/PEI/Barricades.dat", "../Preferences.json"]],
     ["the-legend-of-zelda-book-of-mudora", ["save1.dat", "save2.dat", "save3.dat"], ["settings.dat", "error.txt", "save1.dat.bak"]],
