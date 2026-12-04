@@ -1,4 +1,119 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cloud-saves-dynamic-catalog-migration-20261204",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "luanti",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": {
+            "paths": [
+              "%APPDATA%/Luanti"
+            ],
+            "fallback": "%APPDATA%/Minetest"
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": {
+            "paths": [
+              "%APPDATA%/Luanti"
+            ],
+            "fallback": "%APPDATA%/Minetest"
+          },
+          "saves": {
+            "path": "%APPDATA%/Luanti/worlds",
+            "fallbackPath": "%APPDATA%/Minetest/worlds",
+            "verified": "same user-data root the launcher writes Luanti mods into"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battle-for-wesnoth",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": {
+            "paths": [
+              "%DOCUMENTS%/My Games/Wesnoth1.18/data/add-ons"
+            ],
+            "fallback": "%APPDATA%/Wesnoth1.18/data/add-ons"
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": {
+            "paths": [
+              "%DOCUMENTS%/My Games/Wesnoth1.18/data/add-ons"
+            ],
+            "fallback": "%APPDATA%/Wesnoth1.18/data/add-ons"
+          },
+          "saves": {
+            "path": {
+              "parents": "%DOCUMENTS%/My Games",
+              "newestChildMatching": "^Wesnoth[\\d.]+$",
+              "child": "saves"
+            },
+            "verified": "documented — Wesnoth user data directory"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "warzone-2100",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": {
+              "parents": "%APPDATA%/Warzone 2100 Project",
+              "newestChildMatching": "^Warzone 2100",
+              "child": "savegames"
+            },
+            "verified": "documented — Warzone 2100 Project user data directory"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "baseball-stars-2",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": [
+              "%USERDATA%/runtimes/retroarch/current/RetroArch-Win64/saves/fbneo",
+              "%USERDATA%/runtimes/retroarch/current/RetroArch-Win64/saves/FBNeo",
+              "%USERDATA%/runtimes/retroarch/current/saves/fbneo",
+              "%USERDATA%/runtimes/retroarch/current/saves/FBNeo",
+              "%USERDATA%/runtimes/retroarch/current/RetroArch.app/Contents/Resources/saves/fbneo",
+              "%USERDATA%/runtimes/retroarch/current/RetroArch.app/Contents/Resources/saves/FBNeo"
+            ],
+            "fallbackPath": {
+              "parents": [
+                "%USERDATA%/runtimes/retroarch/current/RetroArch-Win64",
+                "%USERDATA%/runtimes/retroarch/current",
+                "%USERDATA%/runtimes/retroarch/current/RetroArch.app/Contents/Resources"
+              ],
+              "child": "saves/fbneo"
+            },
+            "verified": "documented — FBNeo stores Neo Geo NVRAM in SAVEFILES_DIRECTORY/fbneo as bstars2.fs (and occasionally .nv); PlayBound's managed RetroArch uses that layout",
+            "include": [
+              "bstars2.fs",
+              "bstars2.nv"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }

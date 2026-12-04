@@ -190,18 +190,17 @@ not retroactively gain these diagnostics.
 
 Research for additional games is tracked in
 [`cloud-save-candidates.json`](cloud-save-candidates.json). This file is not
-loaded by the launcher or deployment workflow. Its entries deliberately omit
-`verified`: documented paths and existing directories are not proof of a
-working restore. Complete each entry's scope and gameplay checks before
-preparing a separate reviewed catalog wave. Do not advertise these candidates
-as supported games.
+loaded by the launcher or deployment workflow. Each entry records its status,
+source evidence and validation limits. Source-confirmed community rollouts need
+synthetic restore tests and reporting; gameplay validation must only be claimed
+when performed. Prepared entries are not yet advertised as supported games.
 
 `fixes.saves` declares a verified save location once or per platform, e.g.
 `{ "win32": { "path": "{installDir}/saves", "verified": "Played, saved and restored on a fresh Windows install" } }`.
 Use `false` to disable saves for a platform or the whole game. Edition overrides
 use the same merge rules as other fixes. New entries need no launcher release.
 Existing legacy locations remain the fallback only when `saves` is absent.
-The 21 migrated published-game locations are listed in
+The 25 migrated published-game locations are listed in
 `launcher/services/saveLocations.migrated.json` for tests and the packaging
 guard only. They have no hardcoded runtime fallback: clearing them in the
 catalog stops their use. Packaging refuses a catalog missing their save field;
@@ -246,21 +245,21 @@ primary save directories exists. `%USERDATA%` identifies the launcher's managed
 data directory; an unavailable token resolves to no candidate. These operations
 only choose a path: they never create folders or change player files.
 
-The four dynamic conversions in `launcher/services/saveLocations.pending.json`
-are parity-test fixtures, **not active catalog entries or runtime fallbacks**.
-Ship these selector capabilities in a signed launcher before activating those
-recipes through the reviewed catalog wave. Then remove their legacy entries,
-move the fixtures to `saveLocations.migrated.json`, and refresh the bundled
-catalog. Older clients must retain their legacy handling until they update;
-do not activate object-valued paths on clients that only accept string paths.
+The four dynamic conversions (Luanti, Wesnoth, Warzone 2100 and Baseball Stars 2)
+are in `saveLocations.migrated.json`. Their exact-field wave must be coordinated
+with a compatible launcher release: older clients that cannot parse selectors
+must keep working until upgraded. The prepared migration must not be merged or
+applied independently of that release. The packaging guard requires all four
+live catalog fields before producing the release bundle.
 
 `include` optionally lists **top-level** file/folder names when saves live
 beside game assets. Snapshot size checks, cloud uploads and restores all honor
 that allowlist. Restore preserves unrelated assets and creates a safety snapshot
 of the old saves. `*` and `?` filename patterns are supported without recursing
 outside those selected entries. Do not use an empty allowlist or paths containing
-separators. A game/edition needs a real play/save/restore test before setting
-`verified`; tests of the transport alone do not establish game compatibility.
+separators. The verification text must state the actual evidence. Source-confirmed community
+rollouts require synthetic restore checks and reporting; transport tests alone
+do not establish gameplay compatibility.
 
 Game and promotional pages derive save, graphics, hardware-default and
 compatibility-preset claims from catalog entries, with edition/platform scope.

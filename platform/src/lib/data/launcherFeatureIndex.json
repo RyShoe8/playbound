@@ -1,14 +1,11 @@
 {
   "cloudSaves": [
     "alephone",
-    "baseball-stars-2",
-    "battle-for-wesnoth",
     "cataclysm-dda",
     "gradius",
     "gradius-remake",
     "jfsw",
     "keeperfx",
-    "luanti",
     "openlara",
     "openmohaa",
     "opentyrian",
@@ -16,7 +13,6 @@
     "srb2kart",
     "stunt-rally",
     "torcs",
-    "warzone-2100",
     "yorg"
   ],
   "controllerAutoConfig": [
