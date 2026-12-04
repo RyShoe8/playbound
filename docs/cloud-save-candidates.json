@@ -1,5 +1,5 @@
 {
-  "status": "catalog-configured",
+  "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
   "activation": "Applied successfully by catalog wave run 47282381737 and verified against the live launcher catalog. Requires the new filtered-save launcher; desktop signing remains pending. Community validation is authorized; no gameplay-verified claim is made.",
   "candidates": [
@@ -153,6 +153,48 @@
         "Keep support unadvertised until those checks pass; evaluate later game versions separately."
       ],
       "validationNote": "Historical candidate checks retained as follow-up gameplay validation, not a claim of completion. User authorized source-confirmed community rollout after synthetic safety tests; current scope is the game-level Windows recipe."
+    },
+    {
+      "gameSlug": "factorio",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "sources": [
+        "https://wiki.factorio.com/Application_directory"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Factorio/saves",
+            "files": [
+              "*.zip"
+            ],
+            "notice": "Backs up saved worlds in the standard Windows save folder. Custom or portable save locations are not included. Restore with the same game version and mods, after closing the game."
+          },
+          "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://wiki.factorio.com/Application_directory"
+        }
+      },
+      "validationNote": "Synthetic filtered snapshot and restore passed with world ZIPs or paired farm/SaveGameInfo files and previous-day backups. Unrelated log preserved. Gameplay restore not independently validated. Standard Windows locations only; external installs are detected by existing knownExePaths."
+    },
+    {
+      "gameSlug": "stardew-valley",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "sources": [
+        "https://stardewvalleywiki.com/Saves"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/StardewValley/Saves",
+            "files": [
+              "*/*"
+            ],
+            "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+          },
+          "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+        }
+      },
+      "validationNote": "Synthetic filtered snapshot and restore passed with world ZIPs or paired farm/SaveGameInfo files and previous-day backups. Unrelated log preserved. Gameplay restore not independently validated. Standard Windows locations only; external installs are detected by existing knownExePaths."
     }
   ]
 }

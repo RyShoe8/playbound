@@ -280,7 +280,7 @@
     },
     {
       "gameSlug": "factorio",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -964,7 +964,7 @@
     },
     {
       "gameSlug": "stardew-valley",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
