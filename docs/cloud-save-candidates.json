@@ -6,7 +6,7 @@
     {
       "gameSlug": "openseek",
       "platform": "win32,darwin",
-      "status": "prepared",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -41,7 +41,8 @@
         "https://raw.githubusercontent.com/love2d/love/11.5/src/love.cpp",
         "https://raw.githubusercontent.com/love2d/love/11.5/src/common/macosx.mm"
       ],
-      "validationNote": "Inspected the fused Lua ZIP in the shipped Windows executable using a bounded 3.3 MB archive range; no executable was written or run. conf.lua sets identity openseek; savegame.lua writes autosave.json and saves/*.json; hiscores.lua writes data/highscores.json. LÖVE 11.5 uses APPDATA/identity for fused Windows apps. Mac/Linux packaged roots remain under review. No gameplay validation. The Mac and Linux .love payloads share SHA256 7b5a748e4675502f80cd32964bc17103185f1fdd12d9be52e586e92a9d604be2; conf.lua, savegame.lua and hiscores.lua match Windows by SHA256. Mac bundle Resources/openseek-sw.love triggers LÖVE pseudo-fused mode, giving Library/Application Support/openseek. Linux starts an unfused .love through AppImage; XDG path fallback still needs launcher support before activation."
+      "validationNote": "Inspected the fused Lua ZIP in the shipped Windows executable using a bounded 3.3 MB archive range; no executable was written or run. conf.lua sets identity openseek; savegame.lua writes autosave.json and saves/*.json; hiscores.lua writes data/highscores.json. LÖVE 11.5 uses APPDATA/identity for fused Windows apps. Mac/Linux packaged roots remain under review. No gameplay validation. The Mac and Linux .love payloads share SHA256 7b5a748e4675502f80cd32964bc17103185f1fdd12d9be52e586e92a9d604be2; conf.lua, savegame.lua and hiscores.lua match Windows by SHA256. Mac bundle Resources/openseek-sw.love triggers LÖVE pseudo-fused mode, giving Library/Application Support/openseek. Linux starts an unfused .love through AppImage; XDG path fallback still needs launcher support before activation.",
+      "rolloutEvidence": "PR 78 merged; Apply catalog wave run 47351945683 succeeded. Live install endpoint verified Windows/macOS recipes. Source and synthetic restore verified; gameplay restoration not independently tested. Linux remains prepared pending compatible launcher distribution."
     },
     {
       "gameSlug": "openseek",

@@ -1647,8 +1647,10 @@
     },
     {
       "gameSlug": "openseek",
-      "status": "needs-research",
-      "editions": []
+      "status": "catalog-configured",
+      "editions": [],
+      "rolloutEvidence": "PR 78 merged; Apply catalog wave run 47351945683 succeeded. Live install endpoint verified Windows/macOS recipes. Source and synthetic restore verified; gameplay restoration not independently tested. Linux remains prepared pending compatible launcher distribution.",
+      "reviewedOn": "2026-12-04"
     }
   ]
 }
