@@ -1535,13 +1535,21 @@
     },
     {
       "gameSlug": "ysoccer",
-      "status": "needs-research",
+      "status": "prepared",
       "editions": [
         {
           "slug": "ysoccer-tournament",
           "status": "inherits-parent-or-needs-research"
         }
-      ]
+      ],
+      "sources": [
+        "https://ysoccer.sourceforge.io/",
+        "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/framework/Assets.java",
+        "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/framework/GLGame.java",
+        "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/competitions/Competition.java",
+        "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download"
+      ],
+      "researchNote": "Release branch ysoccer19 at 689d8b5cb162e5f270a4d6df44b5eeb82b6170d7 writes local data/saves/competitions/savegame.json and DIY/PRESET named JSON files. Windows ZIP central directory places ysoccer.exe next to data; config.json selects DesktopLauncher with no user.dir override. PlayBound launches from the executable directory. Preferences and team/tactics assets excluded. Source and synthetic filesystem validation only; no game installed or run."
     },
     {
       "gameSlug": "yarntown",

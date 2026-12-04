@@ -4,6 +4,33 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "ysoccer",
+      "platform": "win32",
+      "status": "prepared",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{exeDir}/data/saves/competitions",
+            "files": [
+              "savegame.json",
+              "DIY/*.json",
+              "PRESET/*.json"
+            ],
+            "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
+          },
+          "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://ysoccer.sourceforge.io/",
+        "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/framework/Assets.java",
+        "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/framework/GLGame.java",
+        "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/competitions/Competition.java",
+        "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download"
+      ],
+      "validationNote": "Release branch ysoccer19 at 689d8b5cb162e5f270a4d6df44b5eeb82b6170d7 writes local data/saves/competitions/savegame.json and DIY/PRESET named JSON files. Windows ZIP central directory places ysoccer.exe next to data; config.json selects DesktopLauncher with no user.dir override. PlayBound launches from the executable directory. Preferences and team/tactics assets excluded. Source and synthetic filesystem validation only; no game installed or run."
+    },
+    {
       "gameSlug": "unturned",
       "platform": "win32",
       "status": "catalog-configured",
