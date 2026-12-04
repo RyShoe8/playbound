@@ -1,0 +1,374 @@
+{
+  "waveId": "editorial-depth-20261204-20",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "wolfenstein-enemy-territory",
+      "words": 963,
+      "sources": [
+        {
+          "url": "https://www.splashdamage.com/games/wolfenstein-enemy-territory/",
+          "notes": "Official free multiplayer overview and cooperation/fireteams."
+        },
+        {
+          "url": "https://simonoc.com/pages/design/games_pro/et_goldrush.html",
+          "notes": "Original designer account; Kelly's Heroes and layout/architecture. Two paragraphs under200words."
+        },
+        {
+          "url": "https://www.splashdamage.com/news/the-wolfenfiles-researching-enemy-territorys-maps-weapons-and-vehicles/",
+          "notes": "Developer firsthand research history, museum hardware, Jagdpanther and Fuel Dump origins; under200words."
+        },
+        {
+          "url": "https://etlegacy.readthedocs.io/en/latest/manual.html",
+          "notes": "Covert Ops, escort controls, wave spawning, campaign skills and Stopwatch; specialist mechanics paragraphs under200words. Core class roles already in supplied baseline."
+        },
+        {
+          "url": "https://www.etlegacy.com/about",
+          "notes": "Community team, founder, source release, engine/mod distinction and compatibility limitations."
+        }
+      ],
+      "sha256": "025afc73b357215fc14531a374dd549a491a9bc6f07bcb5a8a45cbdb515e6dd4"
+    },
+    {
+      "key": "ye-guild-clerk",
+      "words": 994,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/3715020/Ye_Guild_Clerk/",
+          "notes": "Full release scope, credits, five days, individual endings, decorations, music, no saving and stated duration."
+        },
+        {
+          "url": "https://thechunkypenguin.itch.io/ye-guild-clerk",
+          "notes": "Creator explicitly labels browser version legacy."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=CFPw8_FnCYU",
+          "notes": "Official trailer description: student team, characters and clerk role."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1816307528972256",
+          "notes": "Official shipped update establishes individual reputation and physical item boundaries; interpreted as player-facing interaction, not changelog inventory."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3619952726",
+          "notes": "Supplemental character detail: Lorne, Finch, Nomira and Zeto equipment/quest interaction; under 200 words derived."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3619618699",
+          "notes": "Supplemental Greg mushroom, decoration tradeoff and Zeke item interactions; under 200 words derived."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3620355640",
+          "notes": "Supplemental adverse outcomes and character-specific responses; under 200 words derived."
+        },
+        {
+          "url": "https://steamcommunity.com/app/3715020/discussions/0/689742806942551916/",
+          "notes": "Supplemental consequences of Lotest seed choice; exact disputed routing omitted."
+        }
+      ],
+      "sha256": "a8ae015be91f955a7c8ec58014a34c812126d160ef33d35531773f141d8dc519"
+    },
+    {
+      "key": "dota-2/dota-2-workshop",
+      "words": 1050,
+      "sources": [
+        {
+          "url": "https://www.dota2.com/reborn/part2/",
+          "notes": "Valve2015primary history/tools/lobbies; under200derived words excluding independent editorial judgments. Overthrow was Valveauthored not communitythenValve."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=455312245",
+          "notes": "OriginalValveOverthrow MidasThrone goldXP coins delivery, combat objective. No currentavailabilityguarantee."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1613886175",
+          "notes": "DrodoAutoChess original Jan2019,8x8autofighting; current listing Dec2026 includes externalXiaoheiheclient guidance, no claim onlyDota install needed."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1530300",
+          "notes": "Drodo/Dragonest standaloneAutoChess distinct from originalmod and lineage."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=474619917",
+          "notes": "CreatorGemTD DrodoStudio1–4mazeTD Warcraft3roots. No promise oldentry works currentclient; recent comments distribution complaints not treated factualproof."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=470524658",
+          "notes": "CreatorPudgeWars onehookonekill variant, selectablekilltargets."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=440115357",
+          "notes": "CreatorIMBA excess, teamvariants and river/wormhole/golem mutators. Examples identify range not universal availability."
+        },
+        {
+          "url": "https://store.steampowered.com/app/570/Dota_2/",
+          "notes": "Valve regular freeclient; no fixed60GBclaim or guaranteeduniversalcustomgame monetization/network/playercount."
+        }
+      ],
+      "sha256": "e9f4f40ff8327a31143cec33a613a0db2a2c5f4877b5a2ee53b478f2e8b61050"
+    },
+    {
+      "key": "stronghold-crusader-hd/ucp3-playbound",
+      "words": 970,
+      "sources": [
+        {
+          "url": "https://unofficialcrusaderpatch.com/",
+          "notes": "Official project scope, GUI framework, content and extension ecosystem."
+        },
+        {
+          "url": "https://github.com/UnofficialCrusaderPatch/UnofficialCrusaderPatch",
+          "notes": "Installation prerequisites, supported original versions, AI versus AI Applied slots, module/plugin distinction, no Firefly assets, no Definitive Edition support."
+        },
+        {
+          "url": "https://github.com/UnofficialCrusaderPatch/UnofficialCrusaderPatch3/wiki/Configuration",
+          "notes": "Ordering, required versus suggested values and conflict handling."
+        },
+        {
+          "url": "https://github.com/UnofficialCrusaderPatch/extension-aivloader",
+          "notes": "Custom castle-plan loader."
+        },
+        {
+          "url": "https://github.com/UnofficialCrusaderPatch/extension-aicloader",
+          "notes": "AI personality configuration loader."
+        },
+        {
+          "url": "https://github.com/UnofficialCrusaderPatch/extension-ucp2-evrey-aiv",
+          "notes": "Named Evrey castle collection from UCP2."
+        },
+        {
+          "url": "https://github.com/UnofficialCrusaderPatch/extension-ucp2-tatha-aiv",
+          "notes": "Named Tatha castle collection from UCP2."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/UnofficialCrusaderPatch/extension-ucp2-legacy/main/locale/en.yml",
+          "notes": "Optional attack, defender, economic and placement features; no assertion all are enabled in catalog preset."
+        },
+        {
+          "url": "https://github.com/UnofficialCrusaderPatch/UnofficialCrusaderPatch3",
+          "notes": "Framework credits and GPL-3.0 licensing. Exact PlayBound preset not publicly specified; no installer/network promises included."
+        }
+      ],
+      "sha256": "00dce6a1eb85f66ed4eb38fd853cb61748fe455ef109c244cc311f9afe3d6e7c"
+    },
+    {
+      "key": "thief-2-the-metal-age/t2x-shadows-of-the-metal-age",
+      "words": 981,
+      "sources": [
+        {
+          "url": "https://www.thief2x.com/about/",
+          "notes": "Official creator/history, thirteen missions and production scope; corrected baseline credit: Zaya is protagonist, Dark Engineering Guild created campaign."
+        },
+        {
+          "url": "https://www.thief2x.com/faq/",
+          "notes": "Official Thief II ownership prerequisite and independent protagonist."
+        },
+        {
+          "url": "https://www.thief2x.com/walkthrough/mission1/",
+          "notes": "Official guide: spice merchant, Kedar, waterfront, ambush and derelict house."
+        },
+        {
+          "url": "https://www.thief2x.com/walkthrough/mission2/",
+          "notes": "Official indexed guide: hairpin lockpick, museum layout and changing objectives."
+        },
+        {
+          "url": "https://www.thief2x.com/walkthrough/mission4/",
+          "notes": "Official indexed guide: elemental catalyst converts water arrows into ice platforms."
+        },
+        {
+          "url": "https://www.thief2x.com/walkthrough/mission6/",
+          "notes": "Official indexed guide: cathedral spaces, upper routes and keys."
+        },
+        {
+          "url": "https://www.thief2x.com/walkthrough/mission11/",
+          "notes": "Official indexed guide: hotel spaces, Watchers and alternative approaches; avoids puzzle solutions."
+        },
+        {
+          "url": "https://thief2x.com/",
+          "notes": "Official v1.1 release and development context."
+        }
+      ],
+      "sha256": "f2e5e881901b38bbedf22129bb23624f71bd82645256f827372f5c3835a2d5c9"
+    },
+    {
+      "key": "everquest/project-quarm",
+      "words": 1024,
+      "sources": [
+        {
+          "notes": "Official identity: noncommercial fan server, not affiliated with Daybreak.",
+          "url": "https://projectquarm.com/"
+        },
+        {
+          "notes": "TAKP foundation, single-box focus, instanced raids and client conveniences.",
+          "url": "https://quarm.guide/"
+        },
+        {
+          "notes": "Community-maintained rules reference: intended expansion endpoint, optional modes and legacy variants. Roadmap is not evidence of deployed Planes of Power; no current PoP cap, flag-command or deployment claims retained.",
+          "url": "https://quarm.guide/about-project-quarm"
+        },
+        {
+          "notes": "AA level 51 and allocation, named general/archetype/class abilities.",
+          "url": "https://quarm.guide/aa"
+        },
+        {
+          "notes": "Categories of spell focus effects.",
+          "url": "https://quarm.guide/focus"
+        },
+        {
+          "notes": "Four key components, location and chamber access.",
+          "url": "https://quarm.guide/ring-of-the-shissar"
+        },
+        {
+          "notes": "Mirrored Project Quarm Team announcement: instanced raid model, offline Bazaar, shared bank retained. No legal guarantee repeated.",
+          "url": "https://quarm.guide/2025/07/15/project-quarm-daybreak-agreement-announcement/"
+        },
+        {
+          "notes": "Primary client project documentation: map, camera, timers and corpse drag.",
+          "url": "https://github.com/CoastalRedwood/Zeal"
+        },
+        {
+          "notes": "TAKP forum and game account, client and Quarm server-files requirements.",
+          "url": "https://quarm.guide/installing-the-game"
+        }
+      ],
+      "sha256": "47d1ad25d60e089623a1b9e5728c420277521c9501141f206f74e1b39807f71e"
+    },
+    {
+      "key": "f-e-a-r-platinum/fear-evo-combat-evolved",
+      "words": 969,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/rtx-mod1",
+          "notes": "Creator identity, early-access scope, own comments on models/team colors and limited contributors; paused features not represented as released. Not RTX Remix."
+        },
+        {
+          "url": "https://www.moddb.com/downloads/rtxmodfull17c",
+          "notes": "Creator package description: textures, lighting/reflections, voice, updates and regional servers. No population guarantee."
+        },
+        {
+          "url": "https://rtxmod.com/",
+          "notes": "Current EVO branding, rendering, gameplay fixes and competitive intent."
+        },
+        {
+          "url": "https://www.moddb.com/mods/rtx-mod1/downloads",
+          "notes": "Distinct full and mod-only packages; baseline identifies this edition as mod-only for Platinum."
+        },
+        {
+          "url": "https://rtxmod.com/install-help.html",
+          "notes": "Current versus historical launcher naming."
+        },
+        {
+          "url": "https://www.gamespot.com/articles/fear-qanda-story-weapons-multiplayer/1100-6121461/",
+          "notes": "Primary interview with Monolith lead designer Craig Hubbard: weapon roles, three-gun limit and movement tradeoffs; no pre-release proposed features treated as shipped."
+        },
+        {
+          "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/21090/manuals/FEAR_combined.pdf?t=1681232225",
+          "notes": "Original publisher manual: melee, resource stations, SlowMo modes. Derived prose under 200 words; no assertion every EVO server runs these modes."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/motka0rast/FEAR-COMBAT-RTXMOD/main/Rtxmodmain.ps1",
+          "notes": "Public launcher inspected read-only: server listing, nonmod entries, FPS and HUD/small text controls; historical launcher identified as such."
+        },
+        {
+          "url": "https://fear-community.org/",
+          "notes": "SEC2 maintainers primary history and online support. Did not substantiate baseline individual SEC2 attribution, so omitted it."
+        }
+      ],
+      "sha256": "9168858e3f9c5b38c2d3acec489b08a38e30355d525ee494d6463d49d0f72468"
+    },
+    {
+      "key": "morrowind/classic-goty",
+      "words": 963,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/22320/The_Elder_Scrolls_III_Morrowind_Game_of_the_Year_Edition/",
+          "notes": "Bethesda official listing; commercial GOTY contents and expansion settings/content. No playtime or bundled-tools promises."
+        },
+        {
+          "url": "https://tesarchive.wordpress.com/2002/09/20/the-adrenaline-vault-the-elder-scrolls-iii-tribunal-interview/",
+          "notes": "Archived primary Todd Howard interview, September2002: Tribunal design and character continuity."
+        },
+        {
+          "url": "https://mocagh.org/miscgame/morrowind-refcard.pdf",
+          "notes": "Original Bethesda GOTY addendum: lycanthropy rules, journal/map improvements and high-level difficulty; under200words derived."
+        },
+        {
+          "url": "https://www.nexusmods.com/morrowind/mods/19510",
+          "notes": "Author listing indexed description: executable patch, original-engine-only scope."
+        },
+        {
+          "url": "https://mwse.github.io/MWSE/",
+          "notes": "Primary MWSE documentation: expanded functions and MCP/MGE XE prerequisites."
+        },
+        {
+          "url": "https://www.nexusmods.com/morrowind/mods/41102",
+          "notes": "Author indexed listing: MGE XE distant view, shaders and lighting; optional not bundled."
+        }
+      ],
+      "sha256": "f5ce6f5248a91d821ce783910f44dc4893343f4992d7cfd1bf2f9818c182cfa0"
+    },
+    {
+      "key": "team-fortress-2/open-fortress",
+      "words": 974,
+      "sources": [
+        {
+          "url": "https://openfortress.fun/faq/",
+          "notes": "Official scope, alpha versus future Steam release, Get Psyched Games credit, canceled mode plans, Proton/client distinction and no TF2 cosmetic transfer."
+        },
+        {
+          "url": "https://openfortress.fun/download/",
+          "notes": "Current alpha prerequisites TF2 and Source SDK 2013 Multiplayer; explicit launch issue/workaround. No standalone/native macOS/PlayBound hosting assertions."
+        },
+        {
+          "url": "https://store.steampowered.com/app/3561320/Open_Fortress/",
+          "notes": "Steam release still upcoming, Mercenary, 1979 setting, cosmetics, original music and map themes. Future content is labeled."
+        },
+        {
+          "url": "https://steamcommunity.com/app/3561320/allnews/",
+          "notes": "Developer July 2025 Pulling into Port explains port, refined map pool and audiovisual work, distinguished from released alpha."
+        },
+        {
+          "url": "https://github.com/openfortress",
+          "notes": "Official project description identifies seventies deathmatch and bunnyhopping."
+        },
+        {
+          "url": "https://open-fortress.fandom.com/wiki/Open_Fortress",
+          "notes": "Supplementary community documentation of alpha deathmatch pickup/respawn loop; current official FAQ overrides stale open-source designation."
+        },
+        {
+          "url": "https://open-fortress.fandom.com/wiki/Weapons",
+          "notes": "Supplementary alpha weapon inventory and distinct weapon behaviors; no numeric balance claims."
+        },
+        {
+          "url": "https://open-fortress.fandom.com/wiki/The_Mercenary",
+          "notes": "Supplementary character and Jonathan Stachekip Biondi voice credit."
+        }
+      ],
+      "sha256": "e9fe58f5d2b1837193c24656c4332194c80ea029a181126b843e3b80fdc4081c"
+    },
+    {
+      "key": "thief-gold/the-black-parade",
+      "words": 969,
+      "sources": [
+        {
+          "url": "https://www.ttlg.com/forums/showthread.php?t=152429",
+          "notes": "Creator release post: Hume/Dahlquist premise, team, ten missions, voiced production, AI banter and mechanical changes. Discussion supplements supplied baseline rather than wholesale paraphrase."
+        },
+        {
+          "url": "https://www.moddb.com/mods/thief-the-black-parade",
+          "notes": "Creator-maintained release listing and exact Thief Gold/NewDark prerequisite, loader and incompatible replacement-art guidance."
+        },
+        {
+          "url": "https://www.thiefguild.com/fanmissions/26275/",
+          "notes": "Creator credits and campaign identity; baseline's linked 26297 is not relied on. Known NPC pathfinding limitation."
+        },
+        {
+          "url": "https://www.ttlg.com/forums/showthread.php?page=22&t=152429",
+          "notes": "Skacky's 3 December 2026 primary release announcement: separate NewDark and Remastered 1.1 packages; same original look and recommendation to disable HD art. No companion-app feature inference."
+        }
+      ],
+      "sha256": "7adbc7bd57b81a1cbac2609013aad81ddb706dcc0c520252556f0aeed68ac2a6"
+    }
+  ]
+}
