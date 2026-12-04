@@ -1,12 +1,95 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Previous waves through Seven Kingdoms, Soldier of Fortune and Ground Control have applied. Original RollerCoaster Tycoon, OpenRCT2 and CorsixTH Windows recipes are prepared. Gameplay restoration remains unvalidated.",
+  "activation": "Previous waves through the management-game recipes are live. Thief Gold, original Allied Assault and Yarntown Windows recipes are prepared. Gameplay restoration remains unvalidated.",
   "candidates": [
+    {
+      "gameSlug": "yarntown",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://maxatrillionator.itch.io/yarntown/devlog/174421/savegame-locations-have-changed",
+        "https://maxatrillionator.itch.io/yarntown",
+        "https://gitlab.com/maxmraz/yarntown/-/blob/30531d9abb2cddb8b6d41b15d421cc40477c9442/data/scripts/menus/start_game.lua"
+      ],
+      "findings": [
+        "Developer's v1.0.6 release note and subsequent reply confirm AppData/Roaming/Yarntown/Yarntown. start_game.lua opens save1.dat. The Windows bundled build uses this location rather than the older generic Solarus quest directory.",
+        "Only save1.dat is selected. Global settings.dat stays local; control bindings embedded in the save travel with progress."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Yarntown/Yarntown",
+            "files": [
+              "save1.dat"
+            ],
+            "notice": "Backs up progress from the bundled Windows v1.0.6 release, including control bindings stored in the save. Global settings and older Solarus save folders are separate."
+          },
+          "verified": "Developer-confirmed v1.0.6 save path and save1.dat source. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm restoration and embedded control bindings in the bundled Windows v1.0.6 build."
+      ]
+    },
+    {
+      "gameSlug": "thief-gold",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "The manifest identifies Thief: The Dark Project / Thief Gold saves as SAVES/game*.sav. Binding files and root configuration are excluded. The Black Parade opts out until its fan-mission save layout is independently confirmed."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/SAVES",
+            "files": [
+              "game*.sav"
+            ],
+            "notice": "Backs up original campaign save slots. Fan missions, custom save folders and key bindings are separate. Restore with matching game content."
+          },
+          "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm original campaign restoration with the installed TFix/NewDark version."
+      ]
+    },
+    {
+      "gameSlug": "medal-of-honor-allied-assault",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "The community manifest identifies main/save, mainta/save and maintt/save for original Allied Assault and its expansions. OpenMoHAA already has an explicit AppData recipe, which overrides this original-game recipe."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}",
+            "files": [
+              "main/save/**/*",
+              "mainta/save/**/*",
+              "maintt/save/**/*"
+            ],
+            "notice": "Backs up original Allied Assault and expansion campaign saves. Configuration, game assets and custom mod folders are separate. Restore with matching game content and versions."
+          },
+          "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm campaign restoration for the base game and both expansions."
+      ]
+    },
     {
       "gameSlug": "rollercoaster-tycoon",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
@@ -33,7 +116,7 @@
       "gameSlug": "rollercoaster-tycoon",
       "editionSlug": "openrct2",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/OpenRCT2/OpenRCT2/blob/v0.5.7/src/openrct2/PlatformEnvironment.cpp",
         "https://github.com/OpenRCT2/OpenRCT2/blob/v0.5.7/src/openrct2/platform/Platform.Win32.cpp"
@@ -63,7 +146,7 @@
       "gameSlug": "theme-hospital",
       "editionSlug": "corsixth",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/CorsixTH/CorsixTH/blob/v0.70.1/CorsixTH/Lua/config_finder.lua",
         "https://github.com/CorsixTH/CorsixTH/blob/v0.70.1/CorsixTH/Lua/app.lua"
@@ -631,7 +714,7 @@
       "findings": [
         "Archive files live below save/<config stem> within the active game directory under fs_homepath. Windows default home is APPDATA/openmohaa.",
         "Level/server save pairs use sav/ssv; persistent state uses spv; thumbnail uses tga. Only these files beneath main/mainta/maintt save directories are selected.",
-        "Live edition has no custom launch arguments or existing fixes; official parent is virtual and remains unchanged."
+        "The edition's explicit AppData recipe overrides the original game's install-folder recipe. No custom launch arguments change this path."
       ],
       "recipe": {
         "win32": {

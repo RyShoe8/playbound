@@ -1,4 +1,88 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cloud-saves-classic-campaigns-20261204",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "thief-gold/the-black-parade",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "thief-gold",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/SAVES",
+                "files": [
+                  "game*.sav"
+                ],
+                "notice": "Backs up original campaign save slots. Fan missions, custom save folders and key bindings are separate. Restore with matching game content."
+              },
+              "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "medal-of-honor-allied-assault",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "main/save/**/*",
+                  "mainta/save/**/*",
+                  "maintt/save/**/*"
+                ],
+                "notice": "Backs up original Allied Assault and expansion campaign saves. Configuration, game assets and custom mod folders are separate. Restore with matching game content and versions."
+              },
+              "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "yarntown",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Yarntown/Yarntown",
+                "files": [
+                  "save1.dat"
+                ],
+                "notice": "Backs up progress from the bundled Windows v1.0.6 release, including control bindings stored in the save. Global settings and older Solarus save folders are separate."
+              },
+              "verified": "Developer-confirmed v1.0.6 save path and save1.dat source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    }
+  ]
 }
