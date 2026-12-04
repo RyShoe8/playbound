@@ -30,7 +30,7 @@ describe("cloud save coverage notices", () => {
     const feature = deriveEditionEnhancements({ game, edition: selected }).find(e => e.key === "cloud_saves");
     expect(feature?.detail).toContain("Mod save slots only.");
     expect(feature?.detail).not.toContain("trail progress");
-    const off = { ...selected, installConfig: { playbound_installer: { fixes: { saves: false } } } };
+    const off = edition({ ...selected, installConfig: { playbound_installer: { fixes: { saves: false } } } });
     expect(keys(deriveEditionEnhancements({ game, edition: off }))).not.toContain("cloud_saves");
     const parentOff = { ...game, launcherInstall: { ...game.launcherInstall, fixes: { saves: false } } } as typeof game;
     expect(deriveGameEnhancements({ game: parentOff, editions: [selected] }).find(e => e.key === "cloud_saves")?.detail).toContain("mod — Windows: Mod save slots only.");
