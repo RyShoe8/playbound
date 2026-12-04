@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { CopyObjectCommand, GetObjectCommand, HeadBucketCommand, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
-import { assertSaveKey, headSave, legacyStore, saveStore, type Store } from "./storage";
+import { assertSaveKey, headSave, legacyStore, saveStore, roglyReady, READY_KEY, type Store } from "./storage";
 
 async function hashObject(store: Store, key: string) {
   const object = await store.client.send(new GetObjectCommand({ Bucket: store.bucket, Key: key }));
@@ -59,7 +59,7 @@ export async function storageStatus() {
       } while (token);
       return { objects, bytes };
     };
-    return { destination: "Rogly S3", bucket: target.bucket, prefix: "saves/", target: await count(target), source: source ? await count(source) : null };
+    return { destination: "Rogly S3", activeBackend: await roglyReady() ? "Rogly S3" : "R2 (awaiting successful private probe)", bucket: target.bucket, prefix: "saves/", target: await count(target), source: source ? await count(source) : null };
   } finally { target.client.destroy(); }
 }
 
@@ -80,7 +80,7 @@ export async function migratePage(cursor?: string) {
 
 /** Verify private access and the exact signed upload path used by launchers. */
 export async function probeSaveStorage() {
-  const { presignUpload, presignDownload, deleteSnapshot } = await import("./storage");
+  const { presignRoglyUpload: presignUpload, presignRoglyDownload: presignDownload, deleteRoglySnapshot: deleteSnapshot } = await import("./storage");
   const key = `saves/storage-probe/check/default/${randomUUID()}.zip`;
   const body = Buffer.from("PlayBound cloud-save storage probe");
   let stage = "sign-upload", uploaded = false;
@@ -101,6 +101,11 @@ export async function probeSaveStorage() {
     stage = "cleanup";
     await deleteSnapshot(key);
     uploaded = false;
+    stage = "activate";
+    const store = saveStore();
+    try {
+      await store.client.send(new PutObjectCommand({ Bucket: store.bucket, Key: READY_KEY, Body: JSON.stringify({ verifiedAt: new Date().toISOString() }), ContentType: "application/json", ACL: "private" }));
+    } finally { store.client.destroy(); }
     return { upload: true, download: true, private: true };
   } catch (error) {
     const err = error as { name?: string; status?: number; $metadata?: { httpStatusCode?: number } };

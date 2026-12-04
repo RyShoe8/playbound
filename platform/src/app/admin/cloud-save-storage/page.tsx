@@ -22,7 +22,7 @@ export default function CloudSaveStoragePage() {
   }
   return <div className="mx-auto max-w-3xl space-y-6 p-6">
     <h1 className="text-2xl font-bold">Cloud save storage</h1>
-    <p>New backups use private Rogly S3 storage. Verify access, then copy existing R2 saves with checksum verification. Original R2 saves are retained for recovery. Transfers stream between services without using this computer’s disk.</p>
+    <p>Rogly S3 is the destination. New backups stay on R2 until the private upload/download probe succeeds and activates Rogly. Copy existing R2 saves with checksum verification; originals are retained for recovery. Transfers stream between services without using this computer’s disk.</p>
     <div className="flex flex-wrap gap-3">
       {([ ["status", "Check storage"], ["probe", "Test private upload and download"], ["migrate", "Migrate and verify existing saves"] ] as const).map(([action, label]) => <button key={action} disabled={busy} onClick={() => run(action)} className="rounded-lg border border-border bg-secondary px-4 py-2 disabled:opacity-50">{label}</button>)}
     </div>
