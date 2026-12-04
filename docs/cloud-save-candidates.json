@@ -56,7 +56,7 @@
       "gameSlug": "diablo-hellfire",
       "editionSlug": "devilutionx",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {

@@ -149,8 +149,13 @@
     },
     {
       "gameSlug": "dc-universe-online",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://help.daybreakgames.com/hc/en-us/articles/231256388-What-is-the-DCUO-Reimbursement-Policy"
+      ],
+      "reviewNote": "Daybreak documents server saves and server-crash rollbacks of character experience, items and abilities. Canonical progression is provider-managed; local files are not a substitute for those saves.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "deadeus",
@@ -177,7 +182,7 @@
       "editions": [
         {
           "slug": "devilutionx",
-          "status": "prepared-filtered-rollout"
+          "status": "catalog-configured"
         }
       ]
     },
@@ -261,8 +266,13 @@
     },
     {
       "gameSlug": "enlisted",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://enlisted.net/en/news/show/768-enlisted-returns-to-steam-en/"
+      ],
+      "reviewNote": "The developer documents account-linked progress and equipment retained between its launcher and Steam clients. Canonical progression is provider-managed; this audit does not promise current account-linking eligibility or back up local settings.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "everquest",
@@ -395,8 +405,13 @@
     },
     {
       "gameSlug": "guild-wars-2",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://help.guildwars2.com/hc/en-us/articles/230555167-Account-Restorations-Rollbacks"
+      ],
+      "reviewNote": "ArenaNet documents provider snapshots and rollback of account characters, items and progression. PlayBound local-file backups cannot restore that authoritative state; local settings remain outside scope.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "hawken-hawkening",
@@ -618,7 +633,11 @@
     {
       "gameSlug": "openciv3",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "reviewNote": "Source review found SaveFolder may come from explicit C7.ini settings, an external Civ3 Conquests/Saves folder, or beside the settings file. Do not assume installDir/Saves or back up an entire user folder. Needs a scoped config-aware resolver and release-version verification.",
+      "sources": [
+        "https://github.com/C7-Game/OpenCiv3/blob/cfc85d79fadca884b1ca1deeb6497e9966e08e40/C7Engine/SavePaths.cs"
+      ]
     },
     {
       "gameSlug": "openclonk",
@@ -680,7 +699,12 @@
     {
       "gameSlug": "palia",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://support.palia.com/hc/en-us/articles/38110295672724-How-to-Utilize-Cross-Platform-Play-in-Palia",
+        "https://support.palia.com/hc/en-us/articles/37965096889620--Understanding-the-Difference-Between-Account-Deletion-Character-Deletion-and-Device-Unlinking"
+      ],
+      "reviewNote": "Linked Palia accounts retain progress across devices, but support distinguishes local/unlinked accounts that can lose progress on unlinking. Do not mark every account covered or copy account caches; the unlinked-account case still needs research."
     },
     {
       "gameSlug": "panzer-marshal",
@@ -704,8 +728,13 @@
     },
     {
       "gameSlug": "planetside-2",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://help.daybreakgames.com/hc/en-us/articles/230644627-Can-I-transfer-characters-in-PlanetSide2"
+      ],
+      "reviewNote": "Daybreak identifies characters as belonging to particular game servers and controls whether they can transfer. Treat authoritative character progression as provider-managed; local settings and captures remain outside campaign backups.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "pokemon-dawn-of-darkness",
@@ -959,8 +988,13 @@
     },
     {
       "gameSlug": "star-wars-the-old-republic",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://help.ea.com/en/articles/star-wars/star-wars-the-old-republic/character-transfer/"
+      ],
+      "reviewNote": "EA documents account-based transfers of characters and progression between game servers. Canonical character progress is provider-managed; local settings are outside this backup rollout.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "star-wars-jedi-knight-ii",
@@ -1029,8 +1063,13 @@
     },
     {
       "gameSlug": "the-finals",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://id.embark.games/the-finals/support/faq/245-what-is-embark-id"
+      ],
+      "reviewNote": "Embark states that the required Embark ID holds progress, purchases and cosmetics across supported platforms. Local configuration files cannot restore that provider-managed progression.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "team-fortress-2",
@@ -1139,8 +1178,13 @@
     },
     {
       "gameSlug": "lord-of-the-rings-online",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://help.standingstonegames.com/hc/en-us/articles/115002138988-LOTRO-Character-Undelete-FAQs"
+      ],
+      "reviewNote": "Standing Stone describes restoring server characters with experience, rank, quest progression and inventory. This establishes provider-managed character state, not a local campaign archive. Local UI/plugin data is outside scope.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "the-spike-cross",
@@ -1222,13 +1266,14 @@
     },
     {
       "gameSlug": "triplea",
-      "status": "needs-research",
+      "status": "prepared-needs-launcher",
       "editions": [
         {
           "slug": "triplea-portable",
           "status": "inherits-parent-or-needs-research"
         }
-      ]
+      ],
+      "reviewNote": "Source-pinned default Windows/macOS profiles and synthetic round trips are prepared in cloud-save-candidates.json. Activation waits for the preferred-root selector in a distributed launcher; custom save folder settings remain outside scope."
     },
     {
       "gameSlug": "unknown-horizons",
