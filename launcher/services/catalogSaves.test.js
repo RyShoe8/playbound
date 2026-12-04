@@ -126,6 +126,34 @@ test("version selectors follow modification time, ignore files and fail closed",
   assert.equal(locations.saveDirFor("new-game", { fixes: {} }), null);
 });
 
+test("ancestor selectors locate the executable's game root and fail closed", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-save-ancestor-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, "fsgame.ltx"), "marker");
+  for (const folder of ["bin", "bins", "bins/x64"]) fs.mkdirSync(path.join(root, folder), { recursive: true });
+  const selector = { ancestor: "{exeDir}", marker: "fsgame.ltx", child: "appdata/savedgames" };
+  const resolve = (directory, changes = {}, extra = {}) => locations.saveDirFor("new-game", {
+    installDir: path.join(root, "wrong-extraction-folder"), exeDir: directory,
+    fixes: { saves: { path: { directory: { ...selector, ...changes }, files: ["**/*"] }, verified: "Fixture", fallbackPath: "{installDir}" } }, ...extra,
+  });
+  for (const folder of ["", "bin", "bins", "bins/x64"]) assert.equal(resolve(path.join(root, folder)), path.join(root, "appdata/savedgames"));
+  assert.equal(fs.existsSync(path.join(root, "appdata")), false);
+  assert.equal(resolve(undefined), null);
+  assert.equal(resolve("relative/bin"), null);
+  assert.equal(resolve(path.join(root, "bins/x64"), { maxParents: 1 }), null);
+  for (const changes of [{ marker: "missing" }, { marker: "../fsgame.ltx" }, { marker: "*" }, { child: "../outside" }, { child: "/absolute" }, { child: "C:/other" }, { maxParents: 5 }, { maxParents: -1 }, { maxParents: 1.5 }]) assert.equal(resolve(root, changes), null);
+  assert.equal(resolve(root, {}, { fixes: {} }), null);
+  assert.equal(resolve(root, {}, { fixes: { saves: false } }), null);
+  const outside = path.join(root, "outside");
+  fs.mkdirSync(outside);
+  fs.symlinkSync(outside, path.join(root, "linked"), process.platform === "win32" ? "junction" : "dir");
+  assert.equal(resolve(path.join(root, "linked")), null);
+  assert.equal(resolve(root, { child: "linked/savedgames" }), null);
+  fs.mkdirSync(path.join(root, "appdata"));
+  fs.writeFileSync(path.join(root, "appdata/savedgames"), "not a directory");
+  assert.equal(resolve(root), null);
+});
+
 test("catalog saves cover new games, editions, platform opt-outs, and rollback", t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-catalog-saves-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

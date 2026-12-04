@@ -6,7 +6,7 @@
     {
       "gameSlug": "quake-ii-enhanced",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
@@ -33,7 +33,7 @@
       "gameSlug": "quake-ii-enhanced",
       "editionSlug": "original",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/id-Software/Quake-2/blob/372afde46e7defc9dd2d719a1732b8ace1fa096e/server/sv_ccmds.c",
         "https://github.com/id-Software/Quake-2/blob/372afde46e7defc9dd2d719a1732b8ace1fa096e/qcommon/files.c"
@@ -61,7 +61,7 @@
       "gameSlug": "quake-ii-enhanced",
       "editionSlug": "quake-ii-rtx",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/NVIDIA/Q2RTX/blob/v1.8.1/src/server/save.c",
         "https://github.com/NVIDIA/Q2RTX/blob/v1.8.1/src/common/files.c",
