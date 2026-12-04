@@ -1,0 +1,550 @@
+{
+  "waveId": "editorial-depth-20261204-28",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "unmech3",
+      "words": 975,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/unmech3",
+          "notes": "Creator description: mech3ax, expanded components, multiplayer available, offline campaign/salvage preview, original 1.2 dependency and optional Pirates Moon."
+        },
+        {
+          "url": "https://unmech3.org/",
+          "notes": "Live page read December 4 2026 now lists Windows, Mac and Linux stable builds, CD/image first-run setup and automatic 1.2 patching; supersedes baseline and older portal instructions."
+        },
+        {
+          "url": "https://unmech3.org/how.php",
+          "notes": "Primary implementation history and contributor credits: Sake906, Eledore, Wolf74, Finnegan McCool, AncientFreako, Zunder and artists."
+        },
+        {
+          "url": "https://www.moddb.com/mods/unmech3/images",
+          "notes": "Creator Catapult MechLab screenshot visually inspected: compartments, supply categories, tonnage/critical slots, engine/speeds and weapon statistics. Description based on displayed UI; no claimed live testing."
+        },
+        {
+          "url": "https://www.moddb.com/mods/unmech3/videos/new-mechs-teaser-2026",
+          "notes": "October 2026 creator showcase names COM, RVN, Stone Rhino, ZEU; presented as showcase rather than guaranteed stable roster."
+        },
+        {
+          "url": "https://unmech3.org/Portal/UnMechUpdater.html",
+          "notes": "Updater history, multiplayer version coordination, Windows/Linux clients and Linux server."
+        },
+        {
+          "url": "https://unmech3.org/Release/",
+          "notes": "Live release index confirms all three current platform archives on December 4 2026."
+        }
+      ],
+      "sha256": "b788051d78faedc40b74e6b79b007670c0776ff4abc9a3cff8c45c74041adaf6"
+    },
+    {
+      "key": "diablo-hellfire/belzebub",
+      "words": 945,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/diablo_1_hd_mod_belzebub",
+          "notes": "GOG distribution, owned Diablo + Hellfire prerequisite, Windows single-player, widescreen and four difficulties. Exact item totals omitted because documentation versions differ."
+        },
+        {
+          "url": "https://mod.diablo.noktis.pl/doc/Documentation_-_DIABLO_1_HD_%28Belzebub%29_v3.0/24_DOCSv3.0.html",
+          "notes": "Hosted documentation credits BrightLord and Noktis for making and hosting; avoids treating storefront company field as sole creator credit."
+        },
+        {
+          "url": "https://mod.diablo.noktis.pl/doc/Documentation_-_DIABLO_1_HD_%28Belzebub%29_v3.0/1_Introduction.html",
+          "notes": "Explicitly original Diablo without Hellfire. Expanded spellbook, stash/waypoints, rare gear, salvage/recipes; combined paraphrase kept under 200 words. Later Tchernobog changelog not imported."
+        },
+        {
+          "url": "https://mod.diablo.noktis.pl/characters",
+          "notes": "Six classes and exact Warrior/Barbarian/Necromancer/Assassin skills; character paragraphs collectively below 200 words."
+        },
+        {
+          "url": "https://mod.diablo.noktis.pl/quests",
+          "notes": "Anvil of Fury crafting unlock, Horazon, Sunless Sea, Fleshdoom/River of Flame, Map of Stars timer. Avoids detailed quest solutions."
+        },
+        {
+          "url": "https://mod.diablo.noktis.pl/",
+          "notes": "Noktis September 3 2025 Belzebub GOG announcement and separately named Tchernobog updates support distribution/branch distinction. No multiplayer promise for Belzebub."
+        }
+      ],
+      "sha256": "939990848de96b2a97b6ad735ac35ef855c78ce9146aecc66f87d17d3c3d9db9"
+    },
+    {
+      "key": "holocure/official",
+      "words": 1005,
+      "sources": [
+        {
+          "url": "https://kay-yu.itch.io/holocure",
+          "notes": "Original release, free/unaffiliated, autoattack baseline, currency-only gacha, Eufrik credits; avoids fixed roster count."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2420510/HoloCure__Save_the_Fans/",
+          "notes": "KayAnimate credit, single-player Windows, mind-controlled fans and genre."
+        },
+        {
+          "url": "https://steamcommunity.com/games/2420510/announcements/detail/1783238125289895",
+          "notes": "Developer Smol Update Nov16 2024: Marine Cutlass&Pistol, Coco DragonKatana/HeatActions, Pekora Pyromaniac. Retrieved via official SteamNews API."
+        },
+        {
+          "url": "https://steamcommunity.com/games/2420510/announcements/detail/1783238125235194",
+          "notes": "Developer0.7release: bombcollab behaviour, Holozon upgrade, stockpiledfood and casino; under200 derived words."
+        },
+        {
+          "url": "https://steamcommunity.com/games/2420510/announcements/detail/1791580426111030",
+          "notes": "Feb17 2025 developer balance update confirms Noelhealth/attack, Marine skilldamagecoin effects and Koronestun."
+        },
+        {
+          "url": "https://steamcommunity.com/games/2420510/announcements/detail/1783238125312507",
+          "notes": "Developer TowerofSuffering jumping fixes; no made-up stage layout."
+        },
+        {
+          "url": "https://steamcommunity.com/games/2420510/announcements/detail/1819386365113966",
+          "notes": "KayYu devblog: hobby development, collaborators,0.8unfinished; no roadmap feature treated as shipped."
+        }
+      ],
+      "sha256": "8999508b1f8fe4ed42263ce0d43faba3c48f8ea7c8b01bf3418aa5ff3e91e4de"
+    },
+    {
+      "key": "star-wars-galaxies/restoration",
+      "words": 1046,
+      "sources": [
+        {
+          "notes": "Official2025 overview:2021 launch, CU mechanics with later content,32professions250points, client supplied; under200 derived words.",
+          "url": "https://swgr.org/post/swgr-new-and-returning-player-guide.4988/"
+        },
+        {
+          "notes": "Official suggested hybrid builds, independent piloting, encounter scope.",
+          "url": "https://swgr.org/post/top-100-things-to-do-in-star-wars-galaxies.6024/"
+        },
+        {
+          "notes": "Released February2026 war and Echo Base features; combined derived prose under200words.",
+          "url": "https://swgr.org/post/shatterpoint.6016/"
+        },
+        {
+          "notes": "Factional dancer/musician intel and counterintel, April2026 revisions.",
+          "url": "https://swgr.org/wiki/galactic_civil_war_intel_missions/"
+        },
+        {
+          "notes": "Released event objectives; omit tentative schedules, exact rewards and known-issue assumptions.",
+          "url": "https://swgr.org/wiki/gcw_communications_blackout_shatterpoint/"
+        },
+        {
+          "notes": "Three/nine squadron distinctions, Idiots Array, Lando, storage and hangar rewards.",
+          "url": "https://swgr.org/wiki/ace_of_aces/"
+        },
+        {
+          "notes": "October2026 A New Dawn released advanced tame, study and behavioral cues; distinction from basic tame and Bio-Engineered pets.",
+          "url": "https://swgr.org/wiki/taming/"
+        },
+        {
+          "notes": "Irreversible conversion, added slot, available Initiate/Padawan and explicitly unreleased Knight; hunter exposure.",
+          "url": "https://swgr.org/wiki/jedi/"
+        },
+        {
+          "notes": "Weekly Village phases and branch training requirements.",
+          "url": "https://swgr.org/wiki/the_village/?redirect=the-village"
+        },
+        {
+          "notes": "Premium NPC-city plots, billion-credit threshold and custom exteriors.",
+          "url": "https://swgr.org/wiki/etinoca-realty/"
+        },
+        {
+          "notes": "Free volunteer fan project, no affiliation.",
+          "url": "https://swgr.org/terms/"
+        }
+      ],
+      "sha256": "fa429bab9b27d8ae1bb16044d44ff85e405ef3d13581b0106c110cac93275961"
+    },
+    {
+      "key": "disciples-2-gold/gallean",
+      "words": 970,
+      "sources": [
+        {
+          "url": "https://gallean.org/features",
+          "notes": "Released campaign scope, original audio, rebuilt interface, hotseat, desktop platforms and AI behavior; paraphrase limited across corresponding paragraphs."
+        },
+        {
+          "url": "https://gallean.org/blog/remaking-disciples-2-gallean",
+          "notes": "October 22 2026 developer article: independent remake, public release, original animations enlarged, painted backgrounds/normal maps/dynamic lighting; remote multiplayer not released at introduction."
+        },
+        {
+          "url": "https://gallean.org/releases",
+          "notes": "Released 0.14 leader import/export, 0.15 multi-turn routes, 0.18 original scenario/campaign imports, 0.19 battle-avoiding routes, 0.20 inventory improvements. Selected experiential consequences only, not full changelog."
+        },
+        {
+          "url": "https://gallean.org/roadmap",
+          "notes": "Q1 2027 mobile optimization remains planned; no Android availability claim."
+        },
+        {
+          "url": "https://github.com/GalleanDev/Gallean",
+          "notes": "Engine independent from Strategy First; own original assets can be converted with packer; native Windows/Linux/macOS."
+        },
+        {
+          "url": "https://www.gog.com/en/game/disciples_2_gold",
+          "notes": "Original Strategy First credit, setting and included commercial campaigns; distinguishes Gallean remake from Gallean's Return."
+        },
+        {
+          "url": "https://manuals.plus/m/ac61986f73b2b5016fec8ab1d17d7874a84463082bbb10d7dd6c1c3d3a0557a9",
+          "notes": "Mirror of official Dark Prophecy manual: compact formation, experience plus capital buildings, Apprentice/Mage example, gold/mana ownership and rods. Combined factual summary kept around 200 words."
+        },
+        {
+          "url": "https://device.report/m/e52da98b6e15d035a49f9483bf6dab70b9d21cde4060bcfde2c27c86f2cb63a4",
+          "notes": "Official Rise of the Elves manual mirror: Elven Alliance and campaign/leader progression. Published prose does not promise perfect original-rule parity."
+        }
+      ],
+      "sha256": "822aa3454759be25b7cd960766dbad69d16c06a7261683e2e99f4fe119bde33b"
+    },
+    {
+      "key": "privateer-gemini-gold/openprivateer",
+      "words": 1008,
+      "sources": [
+        {
+          "url": "https://openprivateer.org/",
+          "notes": "Current site public beta; both campaigns playable; server browser, missions and trading supersede baseline alpha/no-network-missions statement."
+        },
+        {
+          "url": "https://download.wcnews.com/files/manuals/Privateer%20-%20Playguide-Manual.pdf",
+          "notes": "Origin original manual: Tarsus, Achilles, trade, jump drive, cockpit and autopilot."
+        },
+        {
+          "url": "https://openprivateer.org/manual.pdf",
+          "notes": "Fleet ownership, wingmen risk/cargo and Enhanced/Modern mission conveniences; 193-word focused treatment."
+        },
+        {
+          "url": "https://www.reddit.com/r/dosgaming/comments/1wuficm/openprivateer_public_alpha_is_now_available/",
+          "notes": "Developer schlangz announcement: preservation, modes, controls, filters and mandatory original assets; old network limitation superseded."
+        },
+        {
+          "url": "https://www.reddit.com/r/decomps/comments/1x8cwc9/openprivateer_modding_update_whats_here_and_whats/",
+          "notes": "Developer details actual mod mission/universe/equipment capabilities."
+        },
+        {
+          "url": "https://github.com/schlangz/openprivateer-project/releases/tag/build_20261129_1631",
+          "notes": "Published Nov29 2026: experimental VR/converted cockpits and testing limits."
+        },
+        {
+          "url": "https://github.com/schlangz/openprivateer-project/releases/tag/build_20261130_0132",
+          "notes": "Published Nov30 2026: compatible Enhanced/Modern servers, Classic separation and asset requirements."
+        },
+        {
+          "url": "https://github.com/schlangz/openprivateer-project/releases/tag/build_20261124_0234",
+          "notes": "Published Nov24 2026: total conversion support."
+        }
+      ],
+      "sha256": "97fc9fb3d42b01edf8aba4700d6a24a5298c53a8d4952ae1e4013ccd77e7cf87"
+    },
+    {
+      "key": "quake-ii-enhanced/original",
+      "words": 981,
+      "sources": [
+        {
+          "url": "https://files.replacementdocs.com/Quake_II_-_Manual_-_PC.pdf",
+          "notes": "Original publisher manual: credits, invasion, units, objectives, field computer and original multiplayer."
+        },
+        {
+          "url": "https://github.com/id-Software/Quake-2",
+          "notes": "Official GPL release distinguishes engine code from copyrighted game data."
+        },
+        {
+          "url": "https://github.com/id-Software/Quake-2/blob/master/game/p_weapon.c",
+          "notes": "Original arsenal, firing sequence, quad multiplier and campaign/deathmatch railgun difference."
+        },
+        {
+          "url": "https://github.com/id-Software/Quake-2/blob/master/game/g_weapon.c",
+          "notes": "Rail penetration, rockets and BFG behavior."
+        },
+        {
+          "url": "https://github.com/id-Software/Quake-2/blob/master/game/g_items.c",
+          "notes": "Pickup, armor and timed powerup behavior."
+        },
+        {
+          "url": "https://github.com/id-Software/Quake-2/blob/master/game/m_medic.c",
+          "notes": "Original resurrection behavior."
+        },
+        {
+          "url": "https://github.com/id-Software/Quake-2/blob/master/game/m_gunner.c",
+          "notes": "Original chain-gun and grenade behavior."
+        },
+        {
+          "url": "https://github.com/id-Software/Quake-2/blob/master/ctf/g_ctf.c",
+          "notes": "Official CTF rules and team objective provenance."
+        },
+        {
+          "url": "https://bethesda.net/en-US/news/quake-ii-enhanced-release",
+          "notes": "Original remains available alongside Enhanced; remaster additions and credits."
+        },
+        {
+          "url": "https://bethesda.net/en-AU/news/quake-ii-release-notes-and-faq",
+          "notes": "GOG/Steam original access, incompatible saves, new compass and enhanced feature boundary. No unverified PlayBound server claims retained."
+        }
+      ],
+      "sha256": "76eb60c28fa3670f6e282c4773fe6766b2751cd730a934f4b0fc2ed7c873dd30"
+    },
+    {
+      "key": "star-wars-jedi-knight-ii/jk2mv",
+      "words": 1020,
+      "sources": [
+        {
+          "notes": "Three multiplayer versions and bidirectional legacy compatibility.",
+          "url": "https://jk2mv.org/"
+        },
+        {
+          "notes": "Explicit multiplayer scope, raw input, widescreen UI, goals, some Academy asset support and GPL; under200 derived words.",
+          "url": "https://raw.githubusercontent.com/mvdevs/jk2mv/master/README.md"
+        },
+        {
+          "notes": "Publisher listing: Raven/LucasArts attribution, multiplayer modes, weapons, Force mechanics.",
+          "url": "https://store.steampowered.com/app/6030/"
+        },
+        {
+          "notes": "Server version choice, dynamic glow opt-in, display/sound/gamma and minimizer.",
+          "url": "https://jk2mv.org/features/"
+        },
+        {
+          "notes": "Optional original fonts, downloaded package isolation and permanent/delete controls; under200 derived words.",
+          "url": "https://jk2mv.org/qa/"
+        },
+        {
+          "notes": "Download permission dialog, mod compatibility and extensions.",
+          "url": "https://github.com/mvdevs/jk2mv/wiki"
+        },
+        {
+          "notes": "Continuous demo, save/previous-save commands and timestamp markers.",
+          "url": "https://github.com/mvdevs/jk2mv/wiki/Auto-Demo-Recording"
+        },
+        {
+          "notes": "Chosen frame rate AVI/MJPEG export; avoid blanket audio capture promise because OpenAL must be disabled for recorded sound.",
+          "url": "https://github.com/mvdevs/jk2mv/wiki/AVI-Demo-Capturing"
+        },
+        {
+          "notes": "Dedicated executable and legacy compatibility.",
+          "url": "https://github.com/mvdevs/jk2mv/wiki/Server-Hosting"
+        },
+        {
+          "notes": "1.4 server hibernation, playerghosting and fast-system mouse freeze fixes.",
+          "url": "https://github.com/mvdevs/jk2mv/releases"
+        },
+        {
+          "notes": "Original game ownership/assets prerequisites; no PlayBound installation promises.",
+          "url": "https://jk2mv.org/downloads/"
+        }
+      ],
+      "sha256": "09303ce7b102a72c7441c099de19c679ddac3059266856d76756c616f14cfef6"
+    },
+    {
+      "key": "cityrt",
+      "words": 1028,
+      "sources": [
+        {
+          "url": "https://cityrt.com/en/",
+          "notes": "Current homepage: browser/desktop solo and online premise, free entry, Pass boundaries and current feature announcements. Used under200words. English current page supersedes stale translated cached subscription offer."
+        },
+        {
+          "url": "https://cityrt.com/en/how",
+          "notes": "Rendered how-to content independently read from deployed main-BwPtgjEu.js: road drawing, zoning, stretch houses, mixed district styles, speed and pause. Approximately170words derived acrossparagraphs2/8."
+        },
+        {
+          "url": "https://cityrt.com/en/catalog",
+          "notes": "Catalogue data and descriptions read from /cat/catalog.json and deployed English strings. School footprint examples and buildings as visual places; under200words."
+        },
+        {
+          "url": "https://cityrt.com/en/styles",
+          "notes": "Styles definitions read from deployed styles-D4_k4RxV.js with English translations: European/Japanese/Slavic/Italian/Scandinavian/American/futurist architecture and mixing. Paragraphs4/5 totalunder200words."
+        },
+        {
+          "url": "https://cityrt.com/assets/en-CPiJwJS4.js",
+          "notes": "Current deployed English game UI independently describes Sandbox/Mayor/Hard, service funding, taxes/loans/upkeep, removal, growth and unhappiness. Paragraphs6/7 about190words; progression and evening explained separately in how-to."
+        },
+        {
+          "url": "https://cityrt.com/en/pass",
+          "notes": "Current Pass UI rendered via main-BwPtgjEu.js and pass assets: threefree/allstyles, maps, walks/zombies and one-time offer. Paragraph10under110words; no precise price fixed."
+        }
+      ],
+      "sha256": "87e3e9a9b36c97ba4feeda78b49b1e731fd08b05a2d0441a55eda32ae82def88"
+    },
+    {
+      "key": "wendyquest-legend-of-the-four-corner-stones",
+      "words": 959,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/3339970/WendyQuest_Legend_of_the_Four_Corner_Stones/",
+          "notes": "Official current release, free single-player Windows RPG, timed attacks, enemy and companion classes, handcrafted visuals."
+        },
+        {
+          "url": "https://www.81monkeys.com/support",
+          "notes": "Primary developer FAQ: FP, Momentum unlocks/drops, level recovery, Frozen cures and Wendy characterization. Derived wording constrained to 200 words."
+        },
+        {
+          "url": "https://www.wendys.com/blog/wendysr-square-deal-blog/rpg-mobile-game-real-food-rewards-wendyquest-just-dropped",
+          "notes": "Brand launch article names companions, regions/enemies, ultimate Beef Stone and multi-year development. Length estimates conflict with brand landing page; no fixed completion time asserted."
+        },
+        {
+          "url": "https://www.wendys.com/wendyquest",
+          "notes": "Brand game page, visual world, platforms and purchase-required U.S. reward terms. Rewards distinguished from free game."
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?id=com.monkeys.freshquest",
+          "notes": "Developer mobile listing confirms Android release, five regions and five Mech Bosses."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643347496",
+          "notes": "81monkeys released update 1.2 confirms Steam achievements; no patch-note inventory in prose."
+        },
+        {
+          "url": "https://www.vml.com/work/wendyquest-legend-of-the-four-corner-stones",
+          "notes": "Participating creative agency confirms Wendy collaboration and substantial dialogue/adventure scope."
+        }
+      ],
+      "sha256": "ea18466b1bd0a30b7d00b712731b1c46bbd60a021c8549d0f1faedd6da48acfb"
+    },
+    {
+      "key": "wing-commander-35th-anniversary-edition",
+      "words": 1021,
+      "sources": [
+        {
+          "url": "https://www.ea.com/news/from-the-vault-to-your-library",
+          "notes": "EA producer Jim Vessella explains exact restoration scope and credits James Touton, Pat Caron and Lance AllTinker Burns; avoids baseline overattribution to GOG."
+        },
+        {
+          "url": "https://www.gog.com/en/game/wing_commander_35th_anniversary_edition",
+          "notes": "Paid edition, included versions/expansions and archival goodies. Does not imply trilogy or external fan projects included."
+        },
+        {
+          "url": "https://store.steampowered.com/news/app/1996640/view/703284199845528335",
+          "notes": "Publisher FAQ: launch branches, manual saves, controller menu limits, optional cheats and speed/difficulty link. Full content read through public Steam news API."
+        },
+        {
+          "url": "https://github.com/Bekenn/wcdx",
+          "notes": "Original Wcdx author documents display/aspect, missing backgrounds and presentation corrections."
+        },
+        {
+          "url": "https://alltinker.itch.io/wcat",
+          "notes": "WCAT author explains machine-independent timing, awards fixes, transfer/save management and asteroid options; distinguishes original-game features from sequel features."
+        },
+        {
+          "url": "https://download.wcnews.com/files/manuals/Claw%20Marks%20%28scanned%29.pdf",
+          "notes": "Original Origin manual: flight, carrier routine and branching campaign context."
+        },
+        {
+          "url": "https://download.wcnews.com/files/manuals/Wing%20Commander%20-%20SM2%20Reference%20Card.pdf",
+          "notes": "Original expansion documentation: Firekka, defending diplomats, Kilrathi religious offensive and undercover fighter."
+        },
+        {
+          "url": "https://download.wcnews.com/files/documents/WC_Bible_91-97.pdf",
+          "notes": "Origin development bible summary of Secret Missions Sivar weapon pursuit; limited premise only."
+        }
+      ],
+      "sha256": "230fffaf6e1fa889865ec47dba794cec17254fe89d967810047517cc1beb39fd"
+    },
+    {
+      "key": "dota-2/dota-2-steam",
+      "words": 948,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/570/Dota_2/",
+          "notes": "Valve developer/publisher, July 2013 release, free heroes, demo/bots, supported desktop platforms; avoid unconditional all-hero first-match or instant ranked claims."
+        },
+        {
+          "url": "https://www.dota2.com/hero/earthshaker",
+          "notes": "Official hero page indexed search text verifies Fissure terrain/stun and Echo Slam group interaction; no stale numerical balance values."
+        },
+        {
+          "url": "https://www.dota2.com/hero/rubick",
+          "notes": "Official current Spell Steal and Telekinesis descriptions."
+        },
+        {
+          "url": "https://www.dota2.com/newfrontiers?l=english",
+          "notes": "Valve map/gameplay documentation and item interactions; no obsolete exact Roshan positions or patch-specific percentages."
+        },
+        {
+          "url": "https://www.dota2.com/duelingfates?l=english",
+          "notes": "Original official Turbo explanation: faster gold/XP, weaker towers, shorter respawns."
+        },
+        {
+          "url": "https://www.dota2.com/reborn/part1/?l=english",
+          "notes": "Valve client design: party/lobbies, hero demo and DotaTV spectating/replays; used as feature history, not claim of current unchanged UI."
+        },
+        {
+          "url": "https://www.dota2.com/reborn/part2/?l=english",
+          "notes": "Official community custom-games ecosystem and distinction from main queues."
+        },
+        {
+          "url": "https://www.dota2.com/plus/?l=english",
+          "notes": "Optional paid Plus includes analytics/assistant/progression rather than only cosmetics."
+        },
+        {
+          "url": "https://www.dota2.com/news/updates/8659/",
+          "notes": "Current December 3 2026 update checked for ongoing game identity; no seasonal numerical counts or old patch presented as latest."
+        }
+      ],
+      "sha256": "d5ab055f494335bd436e8fd6f1bbf211967469314c80af7959bd39dc9514bf4c"
+    },
+    {
+      "key": "luanti/official",
+      "words": 1019,
+      "sources": [
+        {
+          "url": "https://www.luanti.org/en/",
+          "notes": "Engine scope, platforms, map dimensions, texturepacks and generators."
+        },
+        {
+          "url": "https://docs.luanti.org/faq/",
+          "notes": "Origin celeron55/2010 and platform versus single-game distinction."
+        },
+        {
+          "url": "https://docs.luanti.org/for-players/getting-started/",
+          "notes": "Content categories, per-world mods, server-side mod architecture/resources and decentralised accounts."
+        },
+        {
+          "url": "https://docs.luanti.org/for-players/mods/",
+          "notes": "Mods/modpacks, individual enabling and compatibility caveats."
+        },
+        {
+          "url": "https://github.com/luanti-org/minetest_game",
+          "notes": "MinetestGame peaceful sandbox, no enemy mobs, maintenance-only; optional separate game."
+        },
+        {
+          "url": "https://github.com/VoxeLibre/VoxeLibre",
+          "notes": "VoxeLibre game-specific survival/creative, hunger, enchanting, redstone and minecarts."
+        },
+        {
+          "url": "https://www.luanti.org/en/get-involved/",
+          "notes": "Volunteerdevelopment, C++engine/Luabehaviour and content authorship."
+        }
+      ],
+      "sha256": "32abad0e0be0a4568018d73624ae7077f64a715a35422c9abd2dc3148c58e934"
+    },
+    {
+      "key": "marathon-2/official",
+      "words": 981,
+      "sources": [
+        {
+          "url": "https://alephone.lhowon.org/games/marathon2.html",
+          "notes": "Standalone platform builds and classic/XBLA graphics inclusion."
+        },
+        {
+          "url": "https://alephone.lhowon.org/",
+          "notes": "Engine continuity, optional scenarios, peer-to-peer8players and Infinity multiplayer focus."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2398490/Classic_Marathon_2/",
+          "notes": "1995Bungiegame, originaldata, modernpresentation, authorisedfreeredistribution."
+        },
+        {
+          "url": "https://store.steampowered.com/manual/2398490",
+          "notes": "OriginalBungiemanual: patternbuffers, oxygen/recharge, secondaryfire, BOBs; under200 derivedwords."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/lhowon.html",
+          "notes": "Archive of original in-game Bungie terminal text: WaterlooWaterparkchips, adapted suit and17yearinterval; paraphrased."
+        },
+        {
+          "url": "https://github.com/Aleph-One-Marathon/alephone/wiki/Changes-Based-on-Difficulty",
+          "notes": "Primaryengine difficulty rules, TotalCarnage promotion/ammunitionscope."
+        }
+      ],
+      "sha256": "11e2b5e78f80914916f1a7e22b1587079564004bba62b4bed1b180d5c460c6c3"
+    }
+  ]
+}
