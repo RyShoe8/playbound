@@ -50,6 +50,7 @@ import { withOutboundUtm } from "@/lib/utm";
 import { GameArt } from "@/components/GameArt";
 import { GameFeatureIcon } from "@/components/GameFeatureIcon";
 import { SectionHeader } from "@/components/ui/bits";
+import { GameEnhancementChips, GameEnhancementsSection } from "@/components/GameEnhancements";
 import { Badge, EmptyHint } from "@/components/ui/bits";
 import { JsonLd, graph, breadcrumbSchema, faqSchema } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
@@ -378,6 +379,7 @@ export default async function EditionPage({
             ) : null}
           </div>
           <RatingBadges ratings={ratings} href={`${pageBase}?tab=reviews`} />
+          <GameEnhancementChips game={game} edition={edition} href={`${pageBase}#playbound-enhancements`} />
           <div className="flex flex-wrap items-center gap-3 pt-2">
             {isInstalled ? (
               <PlayCta game={game} installed editionSlug={edition.slug} size="lg" />
@@ -621,6 +623,7 @@ function OverviewTab({
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0 space-y-10">
+        <GameEnhancementsSection game={game} edition={edition} />
         {game.thatOneThing && (
           <section className="relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card p-6 shadow-sm sm:p-7">
             <div aria-hidden className="absolute -right-10 -top-12 size-36 rounded-full bg-primary/15 blur-3xl" />
