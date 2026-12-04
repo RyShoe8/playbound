@@ -4,6 +4,62 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "the-dark-mod",
+      "platform": "win32",
+      "status": "prepared",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{exeDir}/fms",
+            "files": [
+              "*/savegames/*.save",
+              "*/savegames/*.txt",
+              "*/savegames/*.jpg",
+              "*/savegames/*.tga"
+            ],
+            "notice": "Backs up fan-mission save slots and their descriptions/previews. Install and select the same mission before loading. Game or mission updates can invalidate saves; restore with matching versions. Mission downloads, completion history, settings and custom save-path overrides are not included."
+          },
+          "verified": "Official installation/mission documentation and pinned save writer reviewed. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://www.thedarkmod.com/downloads/",
+        "https://wiki.thedarkmod.com/index.php?title=Installing_and_Running_Fan_Missions&oldid=34000",
+        "https://github.com/stgatilov/darkmod_src/blob/c8ce738360c0ca5d94275d3b63d32a30dfde1622/framework/Session.cpp",
+        "https://github.com/stgatilov/darkmod_src/blob/c8ce738360c0ca5d94275d3b63d32a30dfde1622/sys/win32/win_main.cpp"
+      ],
+      "validationNote": "Official installer runs the executable in its installation folder. Windows default fs_basepath is the executable folder and fs_modSavePath appends fms. Each mission saves .save plus .txt and .jpg/.tga preview sidecars under its savegames folder. Only Windows standard writable installs are covered; custom paths, UAC-virtualized installs, mission completion history and Linux root overrides are excluded. No mission packages downloaded or game run."
+    },
+    {
+      "gameSlug": "star-wars-jedi-knight-ii",
+      "platform": "win32",
+      "status": "prepared",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": {
+              "ancestor": "{exeDir}",
+              "marker": "jk2sp.exe",
+              "child": "base/saves",
+              "maxParents": 2
+            },
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Backs up the original Jedi Outcast single-player campaign saves. Restore with the same game patch and original base assets. Custom fs_game/fs_basepath overrides, mod saves, screenshots and settings are not included. JK2MV multiplayer uses a separate profile and is excluded."
+          },
+          "verified": "Raven-released original save code and GOG-matched backup manifest reviewed. Synthetic backup/restore tested; gameplay restore not independently validated. Requires ancestor-root and filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://github.com/grayj/Jedi-Outcast/blob/85f58467344d3ccbc6e2501a9af573ff4488a898/code/server/sv_savegame.cpp",
+        "https://github.com/grayj/Jedi-Outcast/blob/85f58467344d3ccbc6e2501a9af573ff4488a898/code/qcommon/files.cpp",
+        "https://github.com/grayj/Jedi-Outcast/blob/85f58467344d3ccbc6e2501a9af573ff4488a898/code/win32/win_main.cpp",
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "validationNote": "Raven-released original code (preserved mirror) builds saves/<name>.sav under fs_basepath/base; Windows default base is working directory and PlayBound uses the executable directory. GOG-matched manifest id 1428935917 maps GameData/base/saves. Marker jk2sp.exe identifies GameData and fails closed for unknown executable roots. Does not cover custom fs_game/fs_basepath, other source ports or UAC-virtualized legacy installs. JK2MV is explicitly opted out. Source and synthetic validation only."
+    },
+    {
       "gameSlug": "openseek",
       "platform": "win32,darwin",
       "status": "catalog-configured",

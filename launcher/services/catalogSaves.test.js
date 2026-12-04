@@ -8,6 +8,36 @@ const { createCloudSaves } = require("./CloudSaves");
 const { createSaveData } = require("./SaveData");
 const pending = require("./saveLocations.pending.json");
 
+test("original Jedi Outcast saves require the game marker and exclude multiplayer/config files", async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-jk2-save-root-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const recipe = require("../../docs/cloud-save-candidates.json").candidates.find(c => c.gameSlug === "star-wars-jedi-knight-ii").recipe;
+  const exeDir = path.join(root, "GameData");
+  fs.mkdirSync(exeDir);
+  const ctx = { installDir: root, exeDir, platform: "win32", fixes: { saves: recipe } };
+  assert.equal(locations.saveDirFor("star-wars-jedi-knight-ii", ctx), null);
+  fs.writeFileSync(path.join(exeDir, "jk2sp.exe"), "marker");
+  const dir = locations.saveDirFor("star-wars-jedi-knight-ii", ctx);
+  assert.equal(dir, path.join(exeDir, "base", "saves"));
+  assert.equal(fs.existsSync(dir), false);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "quik.sav"), "old campaign");
+  fs.writeFileSync(path.join(dir, "debug.log"), "keep log");
+  fs.writeFileSync(path.join(exeDir, "base", "jk2config.cfg"), "keep preferences");
+  const policy = locations.policyFor("star-wars-jedi-knight-ii", ctx);
+  const saves = createSaveData({ snapshotRoot: path.join(root, "snapshots") });
+  const snap = await saves.snapshot("jk2", "official", dir, { filter: policy.filter });
+  assert.equal(snap.files, 1);
+  fs.writeFileSync(path.join(dir, "quik.sav"), "new campaign");
+  await saves.restore("jk2", "official", dir, snap.id, { filter: policy.filter });
+  assert.equal(fs.readFileSync(path.join(dir, "quik.sav"), "utf8"), "old campaign");
+  assert.equal(fs.readFileSync(path.join(dir, "debug.log"), "utf8"), "keep log");
+  assert.equal(fs.readFileSync(path.join(exeDir, "base", "jk2config.cfg"), "utf8"), "keep preferences");
+  const { mergeFixes } = require("./launchFixes/catalogFixes");
+  assert.equal(locations.saveDirFor("star-wars-jedi-knight-ii", { ...ctx, fixes: mergeFixes(ctx.fixes, { saves: false }) }), null);
+  assert.equal(locations.saveDirFor("star-wars-jedi-knight-ii", { ...ctx, fixes: {} }), null);
+});
+
 test("XDG save roots honor custom locations before creation and default only when unset", t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-xdg-save-root-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
@@ -70,6 +100,7 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["the-dark-mod", ["stlucia/savegames/Quick.save", "stlucia/savegames/Quick.txt", "stlucia/savegames/Quick.jpg", "training_mission/savegames/Slot.tga"], ["stlucia/stlucia.pk4", "stlucia/Darkmod.cfg", "stlucia/screenshots/shot.jpg", "stlucia/savegames/debug.log", "../Darkmod.cfg", "../currentfm.txt"]],
     ["trigger-rally", ["Player.player", "My Racer.player"], ["Player.player.bak", "debug.log", "nested/Other.player", "../trigger-rally-0.6.6.1.config", "../screenshot.png", "../plugins/map.zip"]],
     ["ysoccer", ["savegame.json", "DIY/My league.json", "PRESET/World Cup.json"], ["settings.json", "savegame.json.bak", "DIY/debug.log", "../teams/team.json", "../tactics/custom.TAC", "../../config.json"]],
     ["unturned", ["Singleplayer_0/Level/PEI/Barricades.dat", "Singleplayer_0/Level/PEI/Vehicles.dat", "Singleplayer_0/Players/76561198000000000_0/PEI/Player/Inventory.dat", "Singleplayer_2/Players/76561198000000000_2/Washington/Player/Skills.dat"], ["Singleplayer_0/Config.json", "Singleplayer_0/Config_Normal.txt", "Hotkeys/Equip_123.dat", "Singleplayer_0/Level/PEI/Objects.dat~", "Singleplayer_0/Level/PEI/debug.log", "../Servers/MyServer/Level/PEI/Barricades.dat", "../Preferences.json"]],
