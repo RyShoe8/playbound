@@ -2,10 +2,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { Readable } from "node:stream";
 import { S3Client } from "@aws-sdk/client-s3";
 import { migrateSave } from "./migration";
-import { headSave, presignUpload, presignDownload, listRemoteSnapshots, assertSaveKey, type Store } from "./storage";
+import { headSave, presignUpload, presignDownload, listRemoteSnapshots, assertSaveKey, saveStore, type Store } from "./storage";
 import * as legacy from "./r2";
 
-afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 const key = "saves/user/game/default/snapshot.zip";
 function configure() {
   for (const [k, v] of Object.entries({ S3_ARCHIVE_ENDPOINT: "https://s3.rogly.net", S3_ARCHIVE_BUCKET: "playbound", S3_ARCHIVE_REGION: "us-east-1", S3_ARCHIVE_ACCESS_KEY_ID: "test-id", S3_ARCHIVE_SECRET_ACCESS_KEY: "test-secret" })) vi.stubEnv(k, v);
@@ -36,11 +36,25 @@ it("hides pending migration copies and reads the original R2 save", async () => 
 it("rejects non-save keys and does not turn storage outages into missing saves", async () => {
   expect(() => assertSaveKey("games/user.zip")).toThrow();
   expect(() => assertSaveKey("saves/../game/default/test.zip")).toThrow();
-  const send = vi.fn().mockRejectedValue({ $metadata: { httpStatusCode: 403 } });
-  const store = { bucket: "test", client: { send } as unknown as S3Client };
+  configure();
+  const store = saveStore();
+  const send = vi.spyOn(store.client, "send").mockRejectedValue({ $metadata: { httpStatusCode: 403 } });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 403 })));
   await expect(headSave(store, key)).rejects.toMatchObject({ $metadata: { httpStatusCode: 403 } });
   send.mockRejectedValue({ $metadata: { httpStatusCode: 404 } });
   await expect(headSave(store, key)).resolves.toBeNull();
+  store.client.destroy();
+});
+it("uses private signed range metadata when gateway HEAD is forbidden", async () => {
+  configure();
+  const store = saveStore();
+  vi.spyOn(store.client, "send").mockRejectedValue({ $metadata: { httpStatusCode: 403 } });
+  const fetcher = vi.fn().mockResolvedValue(new Response("x", { status: 206, headers: { "content-range": "bytes 0-0/1234", "last-modified": "Thu, 01 Jan 2026 00:00:00 GMT", "etag": "test", "x-amz-meta-migration-pending": "true" } }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await headSave(store, key)).toMatchObject({ ContentLength: 1234, ETag: "test", Metadata: { "migration-pending": "true" } });
+  expect(new URL(fetcher.mock.calls[0][0]).origin).toBe("https://s3.rogly.net");
+  expect(fetcher.mock.calls[0][1].headers.Range).toBe("bytes=0-0");
+  store.client.destroy();
 });
 function fakeStore(initial?: string, corrupt = false) {
   let bytes = initial === undefined ? null : Buffer.from(initial);
