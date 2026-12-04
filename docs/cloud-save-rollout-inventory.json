@@ -148,7 +148,13 @@
     {
       "gameSlug": "citadel-remonstered",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://www.gog.com/en/game/citadel_remonstered",
+        "https://github.com/pawelmat/Amiga-Citadel-Remonstered/blob/195eda2653e0fab18083d4215db75748bee6a1d1/README.md"
+      ],
+      "researchNote": "Catalog Windows GOG build launches citadel.exe. The Amiga-Citadel-Remonstered repository documents the older Amiga/WHDLoad release and is not evidence of the Windows GOG save root. GOG describes quicksave/quickload but does not establish filenames or location. Verify Windows release before enabling; do not reuse Amiga paths.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "city-of-heroes-homecoming",
@@ -1094,7 +1100,13 @@
     {
       "gameSlug": "soccer-brawl",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://docs.libretro.com/library/fbneo/",
+        "https://github.com/libretro/FBNeo/blob/9792e0b0f10e985299278fd772f3b4425b9ed8dd/src/burner/libretro/libretro.cpp"
+      ],
+      "researchNote": "Catalog/managed netplay selects socbrawl.zip with FBNeo. Source writes socbrawl.fs beneath SAVEFILES_DIRECTORY/fbneo, but falls back to the ROM directory when unset; memory cards can be shared.memcard or game-specific and are separate from NVRAM and RetroArch states. Resolve effective managed RetroArch save directory and game-specific card/state behavior before activation. Do not copy another game's files or imply NVRAM alone resumes a tournament. No game installed or run.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "soldier-of-fortune-platinum-edition",
@@ -1230,16 +1242,23 @@
     },
     {
       "gameSlug": "stronghold-crusader-hd",
-      "status": "needs-research",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "ucp3-playbound",
-          "status": "inherits-parent-or-needs-research"
+          "status": "explicit-save-opt-out",
+          "researchNote": "Live saves:false prevents inheritance of the original HD save-slot rule until separately validated."
+        },
+        {
+          "slug": "stronghold-europe",
+          "status": "explicit-save-opt-out",
+          "researchNote": "Live saves:false prevents inheritance of the original HD save-slot rule until separately validated."
         }
       ],
-      "researchNote": "Prepared Windows HD .sav-slot-only catalog rule from Firefly documentation, with synthetic backup/restore. Trail completion remains excluded because crusader.cfg mixes progress and settings. UCP3/Stronghold Europe explicitly opt out. Not deployed yet; no gameplay restore claim.",
+      "researchNote": "Windows HD .sav-slot-only catalog rule deployed in PR 83; Apply catalog wave 47362819414 succeeded and public endpoints verified. Trail completion, preferences, custom maps and configpath overrides remain excluded. No gameplay restore claim.",
       "sources": [
-        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml",
+        "https://firefly-studios.helpshift.com/hc/en/9-stronghold-crusader-legacy-hd/faq/202-how-do-i-transfer-my-old-save-game/",
+        "https://firefly-studios.helpshift.com/hc/en/9-stronghold-crusader-legacy-hd/faq/279-cannot-load-or-save/",
         "https://support.fireflyops.com/hc/articles/367/the-skip-current-mission-chicken-button-has-stopped-working-in-the-skirmish-trail"
       ],
       "reviewedOn": "2026-12-04"
@@ -1252,7 +1271,13 @@
     {
       "gameSlug": "super-sidekicks",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://docs.libretro.com/library/fbneo/",
+        "https://github.com/libretro/FBNeo/blob/9792e0b0f10e985299278fd772f3b4425b9ed8dd/src/burner/libretro/libretro.cpp"
+      ],
+      "researchNote": "Catalog/managed netplay selects ssideki.zip with FBNeo. Source writes ssideki.fs beneath SAVEFILES_DIRECTORY/fbneo, but falls back to the ROM directory when unset; memory cards can be shared.memcard or game-specific and are separate from NVRAM and RetroArch states. Resolve effective managed RetroArch save directory and game-specific card/state behavior before activation. Do not copy another game's files or imply NVRAM alone resumes a tournament. No game installed or run.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "supertux",
@@ -1560,7 +1585,18 @@
     {
       "gameSlug": "veloren",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://book.veloren.net/players/airshipper.html",
+        "https://book.veloren.net/players/userdata-folder-structure.html",
+        "https://github.com/veloren/airshipper/blob/v0.17.0/client/src/io/fs.rs",
+        "https://github.com/veloren/airshipper/blob/v0.17.0/client/src/profiles.rs",
+        "https://github.com/veloren/airshipper/blob/v0.17.0/client/src/io/process.rs",
+        "https://github.com/veloren/veloren/blob/f212c51dd5cb21b75865fad4c1c76d302f8bb782/voxygen/src/singleplayer/singleplayer_world.rs",
+        "https://github.com/veloren/veloren/blob/f212c51dd5cb21b75865fad4c1c76d302f8bb782/server/src/persistence/mod.rs"
+      ],
+      "researchNote": "Catalog launches Airshipper 0.17.0, which updates Veloren separately. Airshipper uses its data root (AIRSHIPPER_ROOT override or OS data directory)/profiles/default/userdata and launches veloren-voxygen without kill-on-drop. Current Veloren source migrates singleplayer into singleplayer_worlds/<world>, including meta.ron/map.bin and saves/db.sqlite; SQLite uses WAL. Older book singleplayer/saves guidance alone is insufficient. Verify actual Voxygen exit, database/WAL consistency and world metadata before activation; exclude auth/config/log files and remote-server characters. No game installed or run.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "villagers-and-heroes",
