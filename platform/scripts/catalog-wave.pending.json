@@ -1,4 +1,90 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cloud-saves-stalker-campaigns-20261204",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "stalker-anomaly/gamma",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stalker-anomaly",
+      "expected": {
+        "launcherInstall.fixes": {
+          "exeHint": "AnomalyLauncher|AnomalyDX11|AnomalyDX10|AnomalyDX9|AnomalyDX8|AnomalyDX11AVX|AnomalyDX10AVX|AnomalyDX9AVX|AnomalyDX8AVX|AnomalyDX11EXE|AnomalyDX9EXE",
+          "extraExePaths": [
+            "AnomalyLauncher.exe",
+            "bin\\AnomalyDX11.exe",
+            "bin\\AnomalyDX11AVX.exe",
+            "bin\\AnomalyDX10.exe",
+            "bin\\AnomalyDX10AVX.exe",
+            "bin\\AnomalyDX9.exe",
+            "bin\\AnomalyDX8.exe",
+            "bin\\AnomalyDX11EXE.exe",
+            "bin\\AnomalyDX9EXE.exe"
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "exeHint": "AnomalyLauncher|AnomalyDX11|AnomalyDX10|AnomalyDX9|AnomalyDX8|AnomalyDX11AVX|AnomalyDX10AVX|AnomalyDX9AVX|AnomalyDX8AVX|AnomalyDX11EXE|AnomalyDX9EXE",
+          "extraExePaths": [
+            "AnomalyLauncher.exe",
+            "bin\\AnomalyDX11.exe",
+            "bin\\AnomalyDX11AVX.exe",
+            "bin\\AnomalyDX10.exe",
+            "bin\\AnomalyDX10AVX.exe",
+            "bin\\AnomalyDX9.exe",
+            "bin\\AnomalyDX8.exe",
+            "bin\\AnomalyDX11EXE.exe",
+            "bin\\AnomalyDX9EXE.exe"
+          ],
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/appdata/savedgames",
+                "files": [
+                  "*.scop",
+                  "*.scoc",
+                  "*.dds"
+                ],
+                "notice": "Backs up standard Anomaly saves and companion files when located through AnomalyLauncher.exe. Restore with the same Anomaly version and mods. GAMMA, custom save paths and installs located only through a bin executable are separate."
+              },
+              "verified": "Source-confirmed from Mod Organizer Anomaly integration. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stalker-lost-alpha",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/appdata/savedgames",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up campaign saves in the standard PlayBound installation. Restore with matching Lost Alpha version and game content. Settings and custom save folders are separate."
+              },
+              "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    }
+  ]
 }
