@@ -1,0 +1,489 @@
+{
+  "waveId": "editorial-depth-20261204-18",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "wild-rift",
+      "words": 992,
+      "sources": [
+        {
+          "url": "https://wildrift.leagueoflegends.com/en-us/game-overview/",
+          "notes": "Official mobile rebuild, 5v5 objective/lanes and per-match XP/items; related paraphrase under 200 words, broader strategic premise supplied baseline. Avoids obsolete roster count and exact Ahri numbers."
+        },
+        {
+          "url": "https://wildrift.leagueoflegends.com/en-us/champions/jinx/",
+          "notes": "Official Pow-Pow/Fishbones and Get Excited mechanics, under 200 words."
+        },
+        {
+          "url": "https://wildrift.leagueoflegends.com/en-us/champions/ahri/",
+          "notes": "Official named abilities and Charm identity; avoids stale passive/damage amplification specifics."
+        },
+        {
+          "url": "https://wildrift.leagueoflegends.com/en-us/champions/blitzcrank/",
+          "notes": "Official tank/support identity and named Rocket Grab; pull behavior confirmed official game overview."
+        },
+        {
+          "url": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-2-4/",
+          "notes": "Primary targeting options; only general adjustable targeting retained, no obsolete menu pathway."
+        },
+        {
+          "url": "https://wildrift.leagueoflegends.com/en-sg/news/game-updates/wild-rift-patch-notes-2-6/",
+          "notes": "Primary control presets. No current mode availability inferred from historical patch."
+        },
+        {
+          "url": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/rift-pacing-and-jungle-updates-coming-in-patch-73/",
+          "notes": "Developer current design account for objective/wave connection and jungle roles; under 200 words. No speculative precise Smite statistics included."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/wild-rift/gameplay/ranked-overview",
+          "notes": "Ranked Marks and Fortitude; no tier count, deadlines or detailed match rules."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/wild-rift/store/in-game-currencies",
+          "notes": "Blue Motes earned/unlock champions, Wild Cores paid cosmetic and champion access. Under 200 words."
+        }
+      ],
+      "sha256": "ff4d03b8140b6ae7e2ddad89503c145c05b1f8ed7d572f53aedbc0e4ce4b7ffb"
+    },
+    {
+      "key": "daggerfall/daggerfall-unity",
+      "words": 1052,
+      "sources": [
+        {
+          "url": "https://github.com/Interkarma/daggerfall-unity",
+          "notes": "Official repository credit, MIT, platforms, original free data requirement."
+        },
+        {
+          "url": "https://github.com/Interkarma/daggerfall-unity/releases/tag/v1.0.0",
+          "notes": "Fullrelease milestone Dec31,2023."
+        },
+        {
+          "url": "https://www.dfworkshop.net/june-builds-map-upgrades-retro-rendering-crime-features-and-more/",
+          "notes": "Developer RetroRendering320x200/640x400."
+        },
+        {
+          "url": "https://www.dfworkshop.net/january-builds-vampirism-spell-icons-more-magic-stuff-new-quest-actions-and-more/",
+          "notes": "SmallerDungeons one interior/fourborder, excludes mainquest and already small; optional."
+        },
+        {
+          "url": "https://github.com/Interkarma/daggerfall-unity/releases/tag/v1.1.0-rc",
+          "notes": "Community1.1 tutorial rewrite, restored KnightTheme andtemplemusic; included in released1.1 lineage."
+        },
+        {
+          "url": "https://github.com/Interkarma/daggerfall-unity/wiki/Importing-Classic-Saves",
+          "notes": "Character only, patched1.07.213, noquests/homes, one-way."
+        },
+        {
+          "url": "https://www.dfworkshop.net/projects/daggerfall-unity/modding/",
+          "notes": "dfmod assets scripts andsettings support."
+        },
+        {
+          "url": "https://www.nexusmods.com/daggerfallunity/mods/249",
+          "notes": "Creator WorldofDaggerfall separate environment/terrain components; no bundled claim."
+        },
+        {
+          "url": "https://www.nexusmods.com/daggerfallunity/mods/76",
+          "notes": "Creator PhysicalCombatArmorOverhaul damage reduction/equipmentdegradation contrasted with original resolution. Unsupported PlayBound autosetup/cloud/controller promises omitted."
+        }
+      ],
+      "sha256": "9bad5704cf20a616f52804b260ee03e670e27c22e53931b505a8af7fae1c4682"
+    },
+    {
+      "key": "dungeon-keeper-gold/classic-dos",
+      "words": 968,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/dungeon_keeper",
+          "notes": "Paid Gold package, original and Deeper Dungeons, Bullfrog/EA credits and classic presentation."
+        },
+        {
+          "url": "https://www.dosbox-staging.org/about/",
+          "notes": "Emulation project distinction; no automatic PlayBound features asserted."
+        },
+        {
+          "url": "https://keeperfx.net/history",
+          "notes": "KeeperFX rewrite history establishes meaningful contrast with DOS program."
+        },
+        {
+          "url": "https://retrogamer.biz/wp-content/uploads/2016/06/Dungeon_Keeper_Gold_-_Manual_-_PC.pdf",
+          "notes": "Primary Bullfrog manual: digging, room functions, hand interaction, possession, credits."
+        },
+        {
+          "url": "https://dungeonkeeper.fandom.com/wiki/Workshop",
+          "notes": "Supplemental mechanics: manufacturer preferences and trap supply chain."
+        },
+        {
+          "url": "https://dungeonkeeper.fandom.com/wiki/Training_Room",
+          "notes": "Original DK1 training behavior and economic costs; sequel limits not used."
+        },
+        {
+          "url": "https://dungeonkeeper.fandom.com/wiki/Horned_Reaper",
+          "notes": "Original temperament, temple occupation, irreversible berserk state and sacrifice recipe."
+        },
+        {
+          "url": "https://dungeonkeeper.fandom.com/wiki/Temple",
+          "notes": "Original sacrifice system, distinguished from FX recipes."
+        },
+        {
+          "url": "https://dungeonkeeper.fandom.com/wiki/Transfer_Creature",
+          "notes": "Campaign transfer specials."
+        },
+        {
+          "url": "https://dungeonkeeper.fandom.com/wiki/Increase_Level",
+          "notes": "Level-improvement special."
+        },
+        {
+          "url": "https://www.gamesradar.com/games/strategy/dungeon-keeper-was-meant-to-feel-like-d-and-d-but-youre-running-the-dungeon-and-it-wouldnt-have-existed-without-some-very-surprising-inspirations/",
+          "notes": "Developer interview with Carter and Molyneux credits Healey visual identity; used under 100-word source limit."
+        }
+      ],
+      "sha256": "61410bdbc7ba5be2bc840793584548d2fa02d5b9a43fea57d75cc9a21bc4c0e9"
+    },
+    {
+      "key": "heroes-of-might-and-magic-3-complete/playbound-hd-multiplayer",
+      "words": 973,
+      "sources": [
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/author",
+          "notes": "Alexander Barinov/baratorch attribution."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/description",
+          "notes": "Fan mod purpose, prerequisites, original files preserved."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/graphics",
+          "notes": "Source resolution, scaling and unchanged town/combat layouts."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/functionality",
+          "notes": "Army transfers, movement points, Costumes, spellbook and combat footprints; under 200-word treatment."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/hd",
+          "notes": "Optional HD+ changes original settings; always active in HotA; Quick Combat replay, timers and protected saves."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/simultaneous-turns-st",
+          "notes": "Concurrent turns and interaction/replay limits."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/changelog",
+          "notes": "Separate SoD/HotA lobby support and compatible version requirements."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/original-game-bug-fixing",
+          "notes": "Concrete crash corrections, multiplayer information leaks and Quick Combat bugs."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/sound",
+          "notes": "Parallel event sound handling."
+        },
+        {
+          "url": "https://h3hota.com/en/download",
+          "notes": "Distinction from separate Ubisoft HD Edition; base original required."
+        }
+      ],
+      "sha256": "1bd86c1dded637656f48d5e43f23793f7c1aa45d5596931c96bbfe836113ca55"
+    },
+    {
+      "key": "medal-of-honor-allied-assault/openmohaa",
+      "words": 983,
+      "sources": [
+        {
+          "url": "https://github.com/openmoh/openmohaa",
+          "notes": "Primary README: project lineage, all three campaigns, supported modes, Freeze-Tag and pre-1.0 status; campaign landmarks also supplied baseline."
+        },
+        {
+          "url": "https://www.openmohaa.org/",
+          "notes": "Official site: original files required, independent free engine and native platforms."
+        },
+        {
+          "url": "https://github.com/openmoh/openmohaa/blob/main/docs/markdown/01-intro/04-differences.md",
+          "notes": "Modern display/UI/FOV/audio/64-bit and multiple master servers; avoided listing planned features as shipped."
+        },
+        {
+          "url": "https://github.com/openmoh/openmohaa/blob/main/docs/markdown/02-running/01-running.md",
+          "notes": "Distinct launchers, game data/protocol selection and separate local user-data locations."
+        },
+        {
+          "url": "https://github.com/openmoh/openmohaa/blob/main/docs/markdown/02-running/03-faq.md",
+          "notes": "Mod file precedence and custom resolution settings; no universal mod-compatibility claim."
+        },
+        {
+          "url": "https://github.com/openmoh/openmohaa/blob/main/docs/markdown/03-configuration/01-configuration.md",
+          "notes": "Bot count/fill and concrete limitations: no objective completion, minefields/obstacles."
+        },
+        {
+          "url": "https://github.com/openmoh/openmohaa/blob/main/CHANGELOG.md",
+          "notes": "Released 0.82.0 Recast/custom-map navigation and Instant Action; excluded Unreleased bot settings/names and other roadmap changes."
+        }
+      ],
+      "sha256": "d43a8b48964ca3bb3c431052a146826b84efd58e3baaa243831a0989e40ec5e6"
+    },
+    {
+      "key": "wings-of-dawn",
+      "words": 992,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/wings-of-dawn",
+          "notes": "Developer-maintained project identity, Dawn/factions, standalone Episodes1/2 and single-player scope. Under 200 words; not the unrelated Steam survival game."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wings-of-dawn/news/release-trailer-with-release-date",
+          "notes": "KingSpoon release statement confirms >26 missions,25VN segments,Kaze/Caliburn,crafting,animated portraits; creator reply explains reimagining rather than sequel. Combined associated paraphrase under 200 words."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wings-of-dawn/news/wings-of-dawn-status-update-1",
+          "notes": "Developer history: Emofuri learned during Just Another Day art work; animation plans subsequently confirmed by final release. Under 200 words."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wings-of-dawn/news/wings-of-dawn-status-update-3",
+          "notes": "Developer account of sound variety/culling, updated ships/asteroids. Described as development work, not importing projected full future ship roster. Under 200 words."
+        },
+        {
+          "url": "https://www.hard-light.net/forums/index.php?topic=95368.0",
+          "notes": "Spoon final release/patch notes and credits read using direct HTTP after web open failed. Race/minigames,simulator,addedGauntlets and named collaborator contributions; related prose under 200 words. No third-party forum feedback treated as developer evidence."
+        },
+        {
+          "url": "https://www.moddb.com/mods/wings-of-dawn/news/wings-of-dawn-new-release",
+          "notes": "KingSpoon April2015 standalone launch, noFS2 requirement. Original2010 distinction confirmed developer reply in release trailer."
+        },
+        {
+          "url": "https://download.tuxfamily.org/sdtraces/BottinHTML/Bottin_T-Z_files/Wings_Of_Dawn__with_Freespace_2_SCP_engine_-15741.html",
+          "notes": "Archived reproduction of project English description corroborates multi-lock and crafting also in supplied baseline. Live project site blocked. Avoided stronger unsupported branching-story or ending claims; episode scope corroborated official download."
+        }
+      ],
+      "sha256": "04f5dbdc25ff5525e1e80c098d903e6d848ae4bd280d91760a52eab4109b31e4"
+    },
+    {
+      "key": "x-men-arcade-remake",
+      "words": 970,
+      "sources": [
+        {
+          "url": "https://www.chronocrash.com/forum/threads/x-men-arcade-remake.7584/",
+          "notes": "Creator announcement: extracted from Marvel Infinity War into separate remake; May2025 release."
+        },
+        {
+          "url": "https://www.chronocrash.com/forum/resources/x-men-arcade-remake.395/",
+          "notes": "Creator explains sprite provenance, four-player local support and CPU partner rationale/limitations."
+        },
+        {
+          "url": "https://www.zvitor.com/projeto/XMKO.html",
+          "notes": "Current creator page and illustrated version header: 2.0 September2025; links standalone V2 package."
+        },
+        {
+          "url": "https://www.zvitor.com/imagens/XMKO02.png",
+          "notes": "Creator screenshot inspected: four slots and choose-palette prompt."
+        },
+        {
+          "url": "https://www.zvitor.com/imagens/XMKO03.png",
+          "notes": "Creator screenshot inspected: mission scene and arcade presentation."
+        },
+        {
+          "url": "https://www.zvitor.com/imagens/XMKO04.png",
+          "notes": "Creator screenshot inspected: Magneto and Sentinel invasion."
+        },
+        {
+          "url": "https://www.zvitor.com/imagens/XMKO05.png",
+          "notes": "Creator screenshot inspected: Storm whirlwind and CPU Rogue/Gambit labels."
+        },
+        {
+          "url": "https://www.zvitor.com/imagens/XMKO06.png",
+          "notes": "Creator screenshot inspected: forest/root scenery, CPU partners."
+        },
+        {
+          "url": "https://www.zvitor.com/imagens/XMKO07.png",
+          "notes": "Creator screenshot inspected: Cyclops optic blast, wrecked street and enemies."
+        },
+        {
+          "url": "https://www.zvitor.com/imagens/XMKO08.png",
+          "notes": "Creator screenshot inspected: Wolverine claw attack and depth-plane combat."
+        },
+        {
+          "url": "https://arcarc.xmission.com/PDF_Arcade_Manuals_and_Schematics/X-Men_4_Player_Instruction_Manual.pdf",
+          "notes": "Original Konami manual supports historical1992 context and original six heroes; not used to assert remake resource costs."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=BVFs9jToHR8",
+          "notes": "Creator V2 release announcement cross-check."
+        }
+      ],
+      "sha256": "9cb874c70413fff8e0e4a33b00631a6b3508d45e3cb4229ad337fb7958aa5fb1"
+    },
+    {
+      "key": "deus-ex-goty-edition/gmdx",
+      "words": 1051,
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/tunbridgep/gmdx-vrsd-fork/master/Docs/credits.txt",
+          "notes": "Authoritative credits Sarge lead, original Totalitarian/CyberP and vRSD RoSoDude; corrects baseline Cozmo attribution."
+        },
+        {
+          "url": "https://www.moddb.com/mods/give-me-deus-ex-augmented-edition/downloads/gmdx-ae-12-lite",
+          "notes": "Exact1.2Lite contents; excludes HDTP/NewVision. Localeditionconfig pins1.2Lite, no assumption hotfix1.22 installed."
+        },
+        {
+          "url": "https://www.moddb.com/mods/give-me-deus-ex-augmented-edition",
+          "notes": "Augmentationresource/toggle/swap and securityreboot system; mainpage derived content below200words."
+        },
+        {
+          "url": "https://www.moddb.com/mods/give-me-deus-ex-augmented-edition/news/gmdx-augmented-edition-version-11-released",
+          "notes": "Released stealthsound/backattack changes, inventorydrag, notesbykeypads, visibleattachments/Augmentique; derived words kept below200 across paragraphs."
+        },
+        {
+          "url": "https://www.moddb.com/mods/give-me-deus-ex-augmented-edition/news/gmdxae-12-released-and-a-major-feature-reveal",
+          "notes": "May1,2026 1.2: optionalTrauma, medkit/bothealing current not proposedfuture restriction, highFPSfixes, DXVKdisabled, experimentalweathervsnormalrain."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/tunbridgep/gmdx-vrsd-fork/master/Docs/GMDX%20AE%20User%27s%20Manual.txt",
+          "notes": "v1.112fm/purchasedGOTY/newgame, included optionalmods, editedmaps unlike baseline, do not combine broadfixmods. PlayBound install/controller promises omitted."
+        },
+        {
+          "url": "https://github.com/tunbridgep/gmdx-vrsd-fork",
+          "notes": "Official project scope/lineage and gameplay overhaul intent."
+        }
+      ],
+      "sha256": "e8e113e2b0f8289efb3ae240cc77403f1466933bd59772f335289aa8c5c051a4"
+    },
+    {
+      "key": "dungeon-keeper-gold/keeperfx",
+      "words": 1017,
+      "sources": [
+        {
+          "notes": "Project authorship, converted-executable origins and completed rewrite chronology.",
+          "url": "https://keeperfx.net/history"
+        },
+        {
+          "notes": "Released one-click controls, decoupled rendering, possession work, expanded maps and new creatures.",
+          "url": "https://keeperfx.net/wiki/history-of-keeperfx-releases"
+        },
+        {
+          "notes": "Controls overview; only longstanding controls corroborated by release history used, not unshipped current-source details.",
+          "url": "https://keeperfx.net/wiki/new-game-controls-and-commands"
+        },
+        {
+          "notes": "Released four-player lobby multiplayer, latency, controller, defense fixes, Maiden/Burdened Imp updates.",
+          "url": "https://keeperfx.net/news/25/2026-07-04/keeperfx-1-4-0-released"
+        },
+        {
+          "notes": "Standard, Classic, Legacy and Personal differences, custom content scope.",
+          "url": "https://keeperfx.net/wiki/playing-custom-maps"
+        },
+        {
+          "notes": "Creator Gatrithor and reversed original campaign perspective.",
+          "url": "https://keeperfx.net/workshop/item/490/the-blue-campaign"
+        },
+        {
+          "notes": "walter253 modifier project; named released modifiers.",
+          "url": "https://keeperfx.net/workshop/item/28/og-custom-mode"
+        },
+        {
+          "notes": "rainlizard editor and direct play features.",
+          "url": "https://keeperfx.net/workshop/item/1/unearth"
+        },
+        {
+          "notes": "Map/campaign customization scope.",
+          "url": "https://keeperfx.net/wiki/custom-configuration-files"
+        },
+        {
+          "notes": "Original ownership prerequisite, supported sources, independent fan project.",
+          "url": "https://keeperfx.net/wiki/home"
+        }
+      ],
+      "sha256": "5f3f21bb0f74c700fe3fe3deaced7e596acc63aba7d72d6dd037984bb9b44fd0"
+    },
+    {
+      "key": "everquest/project-99",
+      "words": 1042,
+      "sources": [
+        {
+          "url": "https://www.project1999.com/",
+          "notes": "Official project mission, era scope, free service and current distinct server status."
+        },
+        {
+          "url": "https://project1999.com/forums/showthread.php?mode=threaded&p=2905651",
+          "notes": "Official staff getting-started guide indexed by web: Titanium and forum/login prerequisites."
+        },
+        {
+          "url": "https://wiki.project1999.com/Green",
+          "notes": "Historical launch/progression and staff quotations; no fresh-launch/reset claim."
+        },
+        {
+          "url": "https://wiki.project1999.com/Xornns_Enchanter_Guide",
+          "notes": "Charm risk and crowd control; mechanics rather than guide strategy paraphrase."
+        },
+        {
+          "url": "https://wiki.project1999.com/Going_Solo_Guide",
+          "notes": "Class-dependent solo viability; corrects baseline categorical groups-required claim."
+        },
+        {
+          "url": "https://wiki.project1999.com/Travel_Guide",
+          "notes": "Boats, Kunark routes, druid and wizard teleportation."
+        },
+        {
+          "url": "https://wiki.project1999.com/Newbie_Guide",
+          "notes": "Bind/corpse consequences and disabled in-game map."
+        },
+        {
+          "url": "https://wiki.project1999.com/Dumbledorf%27s_Norrath_in_a_Nutshell%3A_A_Beginner%27s_Guide",
+          "notes": "Tunnel trade and No Drop/Lore restrictions."
+        },
+        {
+          "url": "https://wiki.project1999.com/Class_Epic_Quest_List",
+          "notes": "Class-specific multistep epic weapons."
+        },
+        {
+          "url": "https://wiki.project1999.com/Paladin_Epic_Quest",
+          "notes": "Fiery Defender reward."
+        },
+        {
+          "url": "https://wiki.project1999.com/The_Missing_Velious_Guide",
+          "notes": "Faction armor paths, Coldain shawl and ring projects."
+        },
+        {
+          "url": "https://wiki.project1999.com/Play_Nice_Policy_Enhanced",
+          "notes": "Reproduced server no-boxing policy and shared-space rules; no player-added specific camp ruling presented as official."
+        }
+      ],
+      "sha256": "c315b97318717691fc71fa897e28bf7c91b675b425fb64a1689c8a20dc1e2f4d"
+    },
+    {
+      "key": "theme-hospital/corsixth",
+      "words": 998,
+      "sources": [
+        {
+          "url": "https://corsixth.com/",
+          "notes": "Official identity and full/demo data prerequisites; releases current through 0.70.3."
+        },
+        {
+          "url": "https://github.com/CorsixTH/CorsixTH",
+          "notes": "Full campaign systems, build-while-paused option, originals required and concrete missing features; supplied baseline also supports core humour/mechanics."
+        },
+        {
+          "url": "https://corsixth.lewri.me/index.php/2026/06/30/a-more-accessible-corsixth/",
+          "notes": "Developer explanation of UI scale, subtitles, earthquake shake option and adviser history; release confirms shipped."
+        },
+        {
+          "url": "https://github.com/CorsixTH/CorsixTH/releases/tag/v0.70.0",
+          "notes": "Released accessibility changes; no roadmap claims."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/CorsixTH/CorsixTH/master/changelog.txt",
+          "notes": "Released machine overview, staff sorting, autosave and machine information; avoided copying changelog filler."
+        },
+        {
+          "url": "https://github.com/CorsixTH/CorsixTH/wiki/Map-Editor",
+          "notes": "Official editor documentation: tile/wall/entrance/map creation."
+        },
+        {
+          "url": "https://github.com/CorsixTH/CorsixTH/wiki/Custom-Levels",
+          "notes": "Official configuration documentation: map versus scenario, custom briefings and level files."
+        }
+      ],
+      "sha256": "d096ad2482a76f07c2edd884085333582e0c3a25068b0a3ec5948e53a0f943ae"
+    }
+  ]
+}
