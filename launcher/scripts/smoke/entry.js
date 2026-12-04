@@ -121,6 +121,7 @@ if (process.env.PLAYBOUND_SMOKE_ARMA) {
 }
 const handle = ipcMain.handle.bind(ipcMain);
 if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
+  handlers['get-hardware-defaults'] = () => ({ profiles: ['Balanced'] });
   let enabled = false;
   handlers['get-graphics-enhancement'] = () => ({ recipe: { wrapper: 'dgvoodoo', api: 'd3d9', arch: 'x86' }, enabled });
   handlers['set-graphics-enhancement'] = (_event, _slug, _edition, value) => ({ enabled: (enabled = value) });

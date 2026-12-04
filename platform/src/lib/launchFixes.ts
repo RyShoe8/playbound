@@ -43,6 +43,7 @@ const pathOrPaths = z.union([shortText, z.array(shortText).min(1).max(10)]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [
+  "hardware-defaults",
   "seed-file",
   "json-merge",
   "openbor-cfg",
@@ -63,6 +64,17 @@ const jsonValue: z.ZodType<unknown> = z.lazy(() =>
     z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), jsonValue),
   ])
 );
+
+const hardwareDefaultsParams = z.object({
+  format: z.enum(["json", "ini"]),
+  profiles: z.array(z.object({
+    label: z.string().trim().min(1).max(80),
+    minRamMB: z.number().int().nonnegative().max(1048576).optional(),
+    minVramMB: z.number().int().nonnegative().max(1048576).optional(),
+    dedicatedGpu: z.boolean().optional(),
+    values: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), jsonValue),
+  }).strict()).min(1).max(10),
+}).strict();
 
 export const launchFixesSchema = z
   .object({
@@ -149,7 +161,12 @@ export const launchFixesSchema = z
             editions: editionList,
             excludeEditions: editionList,
           })
-          .strict()
+          .strict().superRefine((rule, ctx) => {
+            if (rule.writer !== "hardware-defaults") return;
+            if (typeof rule.path !== "string" || !hardwareDefaultsParams.safeParse(rule.params).success) {
+              ctx.addIssue({ code: "custom", message: "Hardware defaults require one path, a JSON/INI format, and valid hardware profiles" });
+            }
+          })
       )
       .max(20)
       .optional(),

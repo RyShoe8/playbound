@@ -27,3 +27,15 @@ export async function mountGraphicsEnhancement(target, slug, editionSlug = null)
     });
   } catch { /* An unavailable catalog must not block the game page. */ }
 }
+
+export async function mountHardwareDefaults(target, slug, editionSlug = null) {
+  if (!target || !window.playbound.getHardwareDefaults) return;
+  try {
+    const data = await window.playbound.getHardwareDefaults(slug, editionSlug);
+    if (!target.isConnected || !data?.profiles?.length) return;
+    target.innerHTML = `<h2 class="detail-section-title">Settings for your PC</h2>
+      <p class="detail-prose">Recommended starting profile: <strong>${data.profiles.map(escapeHtml).join(", ")}</strong>.</p>
+      <p class="view-sub">PlayBound uses this game's catalog preset when creating its first settings file. Existing settings stay unchanged, and you can adjust them in the game.</p>`;
+    target.hidden = false;
+  } catch { /* Detection is optional and must not block the detail page. */ }
+}

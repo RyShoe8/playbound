@@ -20,6 +20,7 @@ const fsp = require("fs/promises");
 const path = require("path");
 const { expandPath } = require("./catalogFixes");
 const { isFirstRun, markFirstRunDone } = require("./firstRun");
+const { applyHardwareDefaults } = require("../hardwareDefaults");
 
 function pathCtx(ctx) {
   const exeDir = ctx.info?.exe ? path.dirname(ctx.info.exe) : null;
@@ -170,6 +171,7 @@ async function renegadeXPrepare(_rule, ctx) {
 }
 
 const WRITERS = new Map([
+  ["hardware-defaults", applyHardwareDefaults],
   ["seed-file", seedFile],
   ["json-merge", jsonMerge],
   ["openbor-cfg", openborCfg],
