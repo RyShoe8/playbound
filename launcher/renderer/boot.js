@@ -2,6 +2,8 @@ import { renderHomeView } from "./home.js";
 import { mountSiteShell } from "./siteShell.js";
 import { setSystemIdle } from "./pollGate.js";
 import { promptDaggerfallBaseChoice } from "./daggerfallBaseChoice.js";
+import { wireBrandedPrompts } from "./installPrompt.js";
+import { maybeShowFirstRunSetup } from "./firstRunSetup.js";
 import { enablePlayBoundControlsBridge, disablePlayBoundControlsBridge } from "./gamepadBridge.js";
 import {
   api,
@@ -1000,6 +1002,7 @@ async function boot() {
       .then((choice) => window.playbound.replyDaggerfallBaseChoice(requestId, choice))
       .catch(() => window.playbound.replyDaggerfallBaseChoice(requestId, "cancel"));
   });
+  wireBrandedPrompts();
   wireGamepadReporting();
   wireNotifications();
 
@@ -1047,6 +1050,9 @@ async function boot() {
    */
   const accountReady = refreshAccountStatus();
   void accountReady.then(() => onNotificationsAccountChanged());
+
+  // Once, after PlayBound is installed: explain NetBird and controller support.
+  void maybeShowFirstRunSetup();
 
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 400));
   idle(() => {

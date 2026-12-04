@@ -48,6 +48,12 @@ dialog.showMessageBox = async (...args) => {
 let dealsRequests = 0;
 let homeRequests = 0;
 const handlers = {
+  // Ordinary smoke profiles have finished onboarding. The setup-specific
+  // tests below override this; never probe or install real host drivers.
+  'get-first-run-setup': () => ({ show: false }),
+  'complete-first-run-setup': () => true,
+  'install-vigem': () => { throw new Error('Driver installation disabled in smoke tests'); },
+  'install-netbird': () => { throw new Error('Network installation disabled in smoke tests'); },
   'workspace-request': (_event,input) => input.path === '/api/hosting/me' ? {subscription:{status:'active',tierName:'PlayBound Dedicated',slotCapacity:8,regionLabel:'US Central'},servers:[],shared:[]} : input.path === '/api/developer/games' ? {games:[]} : {developers:[]},
   'get-deals': () => process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' && dealsRequests++ === 0 ? {ok:false,freeOffers:[],discounted:[]} : ({ok:true,freeOffers:[],discounted:[{title:'Fixture Deal',genres:['Strategy'],storeKey:'steam',storeName:'Steam',currentPriceCents:100,regularPriceCents:1000,discountPercent:90}]}),
   'get-server-index': () => ({ games: [{...fixture,supported:true}] }),
@@ -97,6 +103,16 @@ const handlers = {
   },
   // No 'uninstall' entry: the real handler in main.js runs.
 };
+// First-run setup as Windows or macOS would show it (Linux has nothing to offer).
+if (process.env.PLAYBOUND_SMOKE_SETUP_OS) {
+  const { firstRunComponents } = require('../../services/setupComponents');
+  const os = process.env.PLAYBOUND_SMOKE_SETUP_OS;
+  handlers['get-first-run-setup'] = () => ({ show: true, os, components: firstRunComponents(os).map(c => ({ ...c, installed: false })) });
+  handlers['complete-first-run-setup'] = () => true;
+  const slowOk = () => new Promise(resolve => setTimeout(() => resolve({ ok: true }), 900));
+  handlers['install-vigem'] = slowOk;
+  handlers['install-netbird'] = slowOk;
+}
 if (process.env.PLAYBOUND_SMOKE_HOSTING) handlers['workspace-request'] = require('./hosting-fixture').createHostingFixture(root);
 if (process.env.PLAYBOUND_SMOKE_ARMA) {
   const arma = require('./arma-fixture');

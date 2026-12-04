@@ -91,6 +91,8 @@ module.exports = {
     "services/**/*",
     "renderer/**/*",
     "assets/**/*",
+    // Disk-image artwork is used at build time only.
+    "!assets/dmg-background*.png",
     /*
      * 7zip-bin ships binaries for every platform (~12 MB); a Windows build only
      * ever runs the Windows x64 one. Dropping the others keeps the installer close
@@ -195,6 +197,8 @@ module.exports = {
      */
     installerIcon: "assets/icon.ico",
     uninstallerIcon: "assets/icon.ico",
+    // The one-click installer's progress window shows this above its bar.
+    installerHeaderIcon: "assets/icon.ico",
     /** Shortcut refresh and bundled controller/network prerequisite setup. */
     include: "nsis/installer.nsh",
   },
@@ -215,6 +219,20 @@ module.exports = {
   dmg: {
     title: "PlayBound",
     artifactName: "PlayBound-macOS-${version}.${ext}",
+    /*
+     * Branded install window: navy background with the PlayBound logo and a
+     * "drag into Applications" arrow. Regenerate with
+     * `node scripts/generate-installer-art.js`; the @2x file beside it is used
+     * on Retina screens. Icon positions match the drop targets drawn in it.
+     */
+    background: "assets/dmg-background.png",
+    window: { width: 660, height: 400 },
+    iconSize: 100,
+    iconTextSize: 12,
+    contents: [
+      { x: 180, y: 216, type: "file" },
+      { x: 480, y: 216, type: "link", path: "/Applications" },
+    ],
   },
 
   linux: {
