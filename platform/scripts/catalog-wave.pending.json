@@ -34,6 +34,52 @@
           }
         }
       }
+    },
+    {
+      "kind": "game",
+      "key": "unknown-horizons",
+      "expected": {
+        "launcherInstall.fixes": {
+          "extraExePaths": {
+            "win32": [
+              "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.bat",
+              "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.py"
+            ]
+          },
+          "configs": [
+            {
+              "writer": "unknown-horizons-display"
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "extraExePaths": {
+            "win32": [
+              "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.bat",
+              "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.py"
+            ]
+          },
+          "configs": [
+            {
+              "writer": "unknown-horizons-display"
+            }
+          ],
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/unknown-horizons/save",
+                "files": [
+                  "**/*.sqlite"
+                ],
+                "notice": "Backs up saved games, autosaves and quicksaves in the standard Windows folder. Restore using compatible game content; custom user directories and custom maps are separate."
+              },
+              "verified": "Source-confirmed community rollout: Unknown Horizons 2019.1 platform.py, constants.py and savegamemanager.py. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Eleven game recipes plus OpenMW and KeeperFX edition recipes are live; library wave 47288995238 succeeded. OpenMoHAA edition recipe is prepared. Gameplay validation remains outstanding.",
+  "activation": "Eleven game recipes plus OpenMW and KeeperFX edition recipes are live; library wave 47288995238 succeeded. OpenMoHAA edition recipe is prepared. Gameplay validation remains outstanding. Unknown Horizons Windows recipe is also prepared.",
   "candidates": [
     {
       "gameSlug": "re-volt-rvgl",
@@ -411,6 +411,36 @@
       "followUpValidation": [
         "Create campaign saves in each installed expansion, restore with matching engine/content, and confirm in-game loading.",
         "Custom fs_homepath and mod-specific game directories are not covered."
+      ]
+    },
+    {
+      "gameSlug": "unknown-horizons",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/unknown-horizons/unknown-horizons/wiki/FAQ",
+        "https://github.com/unknown-horizons/unknown-horizons/blob/2019.1/horizons/util/platform.py",
+        "https://github.com/unknown-horizons/unknown-horizons/blob/2019.1/horizons/constants.py",
+        "https://github.com/unknown-horizons/unknown-horizons/blob/2019.1/horizons/savegamemanager.py"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/My Games/unknown-horizons/save",
+            "files": [
+              "**/*.sqlite"
+            ],
+            "notice": "Backs up saved games, autosaves and quicksaves in the standard Windows folder. Restore using compatible game content; custom user directories and custom maps are separate."
+          },
+          "verified": "Source-confirmed community rollout: Unknown Horizons 2019.1 platform.py, constants.py and savegamemanager.py. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "findings": [
+        "Windows Documents resolved through SHGetFolderPathW; saves use sqlite extension including autosave/quicksave/multiplayer_save subfolders.",
+        "Preserves existing extraExePaths and display config writer."
+      ],
+      "followUpValidation": [
+        "Load restored campaign and autosave in the game with compatible maps/content."
       ]
     }
   ]
