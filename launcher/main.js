@@ -7650,6 +7650,8 @@ async function installModInner(slug, baseDirOverride) {
  * playGameInner tags errors it already reported so this doesn't double them.
  */
 async function playGame(slug, join = null, editionSlug = null, opts = null) {
+  // Refuse before the failure cleanup: an existing session must not be altered.
+  const finishStarting = saveOperationGuard.beginLaunch(slug);
   try {
     return await playGameInner(slug, join, editionSlug, opts);
   } catch (err) {
@@ -7677,6 +7679,8 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
       }
     }
     throw err;
+  } finally {
+    finishStarting();
   }
 }
 
@@ -9026,6 +9030,9 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
 
 /** @type {Map<string, { child: import("child_process").ChildProcess, imageNames: string[], pollTimer: ReturnType<typeof setInterval> | null, settleTimer: ReturnType<typeof setTimeout> | null }>} */
 const activeLaunches = new Map();
+const saveOperationGuard = require("./services/saveOperationGuard").createSaveOperationGuard({
+  isRunning: (slug) => activeLaunches.has(slug),
+});
 const GAME_EXIT_DEBOUNCE_MS = 3000;
 const GAME_RUNNING_POLL_MS = 10000;
 
@@ -10918,7 +10925,7 @@ ipcMain.handle("get-cloud-library", async () => {
 
 /* ── saves ─────────────────────────────────────────────────── */
 
-const reportSaveOperation = require("./services/saveReporting").createSaveReporter({
+const saveReporter = require("./services/saveReporting").createSaveReporter({
   report: (event, data) => telemetry.track(event, data),
   context: (slug, editionSlug) => {
     const ctx = saveContextFor(slug, editionSlug);
@@ -10926,6 +10933,9 @@ const reportSaveOperation = require("./services/saveReporting").createSaveReport
   },
   log: (data) => console.log("[saves]", JSON.stringify(data)),
 });
+function reportSaveOperation(name, handler) {
+  return saveReporter(name, saveOperationGuard.wrap(name, handler));
+}
 function handleSaveOperation(name, handler) {
   ipcMain.handle(`saves-${name}`, reportSaveOperation(name, handler));
 }

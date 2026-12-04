@@ -188,6 +188,16 @@ being treated as empty. Reporting failure cannot block save recovery. This
 requires the launcher build containing the reporting changes; older clients do
 not retroactively gain these diagnostics.
 
+Save mutations (manual snapshots, restores, uploads, downloads and after-play
+snapshots) share a per-game reservation across editions. They refuse to run
+while PlayBound is starting or tracking that game, and launching waits for the
+player to retry after an in-progress save operation completes. Read-only save
+lists remain available. Reservations are released on success and failure.
+Expected refusals report `SAVE_GAME_RUNNING` or `SAVE_OPERATION_BUSY` as a
+`save_operation` with outcome `blocked`, with an actionable message and support
+reference; they do not create automatic crash bugs. This protects PlayBound's
+tracked sessions, not games started independently outside the launcher.
+
 Research for additional games is tracked in
 [`cloud-save-candidates.json`](cloud-save-candidates.json). This file is not
 loaded by the launcher or deployment workflow. Its entries deliberately omit
