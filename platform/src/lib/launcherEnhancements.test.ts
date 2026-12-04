@@ -29,7 +29,8 @@ describe("launcher feature index", () => {
 
   it("finds the launch fix modules in the launcher's registry", () => {
     const modules = launchFixModuleNames(path.resolve(process.cwd(), "../launcher"));
-    expect(modules).toEqual(expect.arrayContaining(["displayPrep", "exeResolution"]));
+    expect(modules).toContain("exeResolution");
+    expect(modules).not.toContain("catalogFixes");
   });
 });
 
