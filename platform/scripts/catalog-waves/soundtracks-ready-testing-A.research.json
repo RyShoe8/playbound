@@ -1,0 +1,309 @@
+[
+  {
+    "key": "resident-evil-containment",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Containment brings new music to Ghost's mission inside the Arklay Research Facility, alongside the fan campaign's new story and locations.",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://www.moddb.com/mods/resident-evil-containment"
+    ],
+    "confidence": "medium",
+    "notes": "Developer AydanWatkins confirms new music, but does not name its composer or establish that every cue is newly composed. No verified standalone soundtrack album or separate downloadable music files found. Do not carry over the original Resident Evil composers or attribute music to the mod developer without credits."
+  },
+  {
+    "key": "no-one-lives-forever-browser",
+    "soundtrack": {
+      "composers": [
+        "Guy Whitmore",
+        "Erik Aho",
+        "Nathan Grigg",
+        "Tobin Buttram",
+        "Rich Ragsdale"
+      ],
+      "summary": "Cate Archer's spy caper comes with music that knows when to sneak and when to make an entrance. Guy Whitmore's adaptive score draws on 1950s and 1960s spy music, moving between suspense, ambience and action; Rich Ragsdale supplied the title theme, with additional composition and DirectMusic arrangements by Erik Aho, Nathan Grigg and Tobin Buttram.",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://playnolf.com/making-of/",
+      "https://flylib.com/books/en/2.395.1.110/1/",
+      "https://smetisteher.cz/manualy/nolf_manual.pdf"
+    ],
+    "confidence": "high",
+    "notes": "Credits describe the original PC score retained by the unofficial browser port, not a newly commissioned browser album. Whitmore's first-person case study spells Aho as Eric; the game manual credits Erik. Port developer documents original GOTY music and rebuilt DirectMusic playback. No verified official standalone listening destination or separate soundtrack-file entitlement for this port. PS2 music is also discussed by the port developer; this is not an exhaustive PS2-specific credit list."
+  },
+  {
+    "key": "steel-legions",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://steellegions.com/de/imprint-2/",
+      "https://www.steellegions.com/",
+      "https://steellegions.com/en/media/",
+      "https://steellegions.com/en/faq/",
+      "https://splitscreen-games.com/en/games/steel-legions/",
+      "https://www.youtube.com/watch?v=9tu6bU-fRVY"
+    ],
+    "confidence": "low",
+    "notes": "Identity: Splitscreen's Steel Legions. No verified named music composer, official album, music-file entitlement or source-supported musical description located. Leave the public block empty. Search results for Legions of Steel, Metal Legion and similarly named bands are unrelated. Follow-up 2026-12-04: checked official Media/FAQ and Splitscreen product pages, official gameplay-trailer metadata, and targeted English/German music, soundtrack and composer searches. No primary music credit or dedicated album/audio destination established. Official trailers are not soundtrack releases and do not establish their music as the in-game score. No client package was executed or inspected. Additional unrelated results include Discreation and Silver 9 x 19 songs named Steel Legions; neither is game evidence."
+  },
+  {
+    "key": "castlevania-simons-destiny",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Simon's Destiny gives its castle a musical tour of Castlevania: Konami album selections sit alongside fan arrangements. Level five uses Dinnick the 3rd's metal cover of Heart of Fire, while Dracula's final phase brings in Friedrich Habetler's rock cover of Simon's Theme. JILost's Stalker remix accompanies level two.",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": [
+        {
+          "kind": "video",
+          "label": "Heart of Fire — Dinnick the 3rd (level five)",
+          "url": "https://www.youtube.com/watch?v=PcZj7q0phq4",
+          "price": null
+        },
+        {
+          "kind": "video",
+          "label": "Simon's Theme — Friedrich Habetler (final Dracula phase)",
+          "url": "https://www.youtube.com/watch?v=KPXjixmyOK4",
+          "price": null
+        },
+        {
+          "kind": "stream",
+          "label": "Stalker remix — JILost (level two)",
+          "url": "https://soundcloud.com/jesse-ingram/jilost-castlevania-stalker",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://batandy.itch.io/simonsdestiny",
+      "https://www.youtube.com/watch?v=PcZj7q0phq4",
+      "https://www.youtube.com/watch?v=KPXjixmyOK4",
+      "https://soundcloud.com/jesse-ingram/jilost-castlevania-stalker"
+    ],
+    "confidence": "high",
+    "notes": "Verified 2026-12-04: current itch.io upload 2374364, v1.4 ZIP (75,429,791 bytes), read in memory. README.txt credits Poison Mind/Yaworski Remix Studio; level 1/Dracula Battle I; 2/JILost; 3/devilbelmont; 4/Castlevania The Arcade; 5/Dinnick the 3rd; 6/nijeil arrangement from The Lost Vampire Killer; Den/Dracula Battle II; title/Dracula New Classic; Dracula phases 1/Matthew Beckham, 2/Castlevania The Arcade, 3/Friedrich Habetler. Felgerian supplied Ogg loops. Composer field remains empty: acknowledgments identify arrangements and source recordings, not an exhaustive original-composition credit list. All three listening links come from this README; platform oEmbed verified titles and creator accounts despite web-reader failures. Archive contains README, changelog and game IPK3, with music embedded inside the latter; no separate soundtrack album verified, so includedWithGame remains null."
+  },
+  {
+    "key": "star-wars-empire-at-war-gold-pack",
+    "soundtrack": {
+      "composers": [
+        "Frank Klepacki",
+        "John Williams"
+      ],
+      "summary": "The galaxy brings its familiar musical history with it: John Williams's film music sits alongside Frank Klepacki's original game score. Gold Pack also includes Forces of Corruption, whose own themes give the Zann Consortium its musical identity. Klepacki hosts listening selections from both games, so you can visit the battlefield without managing a single production queue.",
+      "includedWithGame": null,
+      "includedNote": "The composer hosts selections from both scores. A separate soundtrack-file bonus with Gold Pack was not confirmed.",
+      "links": [
+        {
+          "kind": "stream",
+          "label": "Empire at War — listen on Frank Klepacki's site",
+          "url": "https://www.frankklepacki.com/ost/vg/sw-eaw",
+          "price": null
+        },
+        {
+          "kind": "stream",
+          "label": "Forces of Corruption — listen on the composer's site",
+          "url": "https://www.frankklepacki.com/ost/vg/sw-eaw-foc",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.frankklepacki.com/ost/vg/sw-eaw",
+      "https://www.frankklepacki.com/ost/vg/sw-eaw-foc",
+      "https://www.frankklepacki.com/press",
+      "https://www.gamespot.com/articles/star-wars-empire-at-war-designer-diary-4-audio-in-a-galaxy-far-far-away/1100-6143589/",
+      "https://custcareportal.kobo.com/https/web.archive.org/web/20160110090915/http%3A/www.gamespot.com/articles/star-wars-empire-at-war-designer-diary-4-audio-in-a-galaxy-far-far-away/1100-6143589/"
+    ],
+    "confidence": "high",
+    "notes": "Both links are actual composer-hosted audio-player destinations, not generic homepages. Williams credit is for existing film music; Klepacki composed original game material. Composer-authored designer diary was accessible through an indexed archival mirror; direct GameSpot open failed. Do not call the streamed selections a complete Gold Pack album or advertise downloadable soundtrack files as bundled."
+  },
+  {
+    "key": "syndicate-wars",
+    "soundtrack": {
+      "composers": [
+        "Russell Shaw",
+        "Adrian Moore"
+      ],
+      "summary": "Bullfrog's cyberpunk sequel credits Russell Shaw and Adrian Moore for its music and sound.",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://syndicate.lubiki.pl/downloads/swars_docs/swars_pc_manual_usa_release.pdf#page=28",
+      "https://www.gog.com/en/game/syndicate_wars"
+    ],
+    "confidence": "medium",
+    "notes": "Original publisher manual preserved on a fan archive is the primary credit source: the joint role is 'Music and Sound', not individual track authorship. No verified official standalone album/listening destination located. GOG lists wallpaper, manual, avatars and quick-reference card as goodies, not a soundtrack; absence from that list is not treated as proof of no music files. Do not substitute the first Syndicate's credits or an unofficial CD rip."
+  },
+  {
+    "key": "loria",
+    "soundtrack": {
+      "composers": [
+        "Michal Ratkowski"
+      ],
+      "summary": "Order and Chaos both get their say in Michal Ratkowski's 24-track Loria album: attacks, defences, bosses and moments of tension have their own cues. The official Bandcamp release gathers the score into a listenable campaign of its own, with MP3 and FLAC downloads available to buy.",
+      "includedWithGame": null,
+      "includedNote": "The composer sells the digital album separately on Bandcamp. A soundtrack-file bonus with the game was not confirmed.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Official soundtrack — Bandcamp download and listening",
+          "url": "https://michalratkowski.bandcamp.com/album/loria-official-soundtrack",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://michalratkowski.bandcamp.com/album/loria-official-soundtrack"
+    ],
+    "confidence": "high",
+    "notes": "Composer-owned album page explicitly identifies this as Loria's official soundtrack, credits Michal Ratkowski and lists 24 tracks. Released 2020-01-14. Paid digital album with listening available; not a free download. Price intentionally null as requested."
+  },
+  {
+    "key": "metal-slug",
+    "soundtrack": {
+      "composers": [
+        "Takushi Hiyamuta"
+      ],
+      "summary": "Takushi Hiyamuta's original 1996 score gets a dedicated release from DATA DISCS, mastered from audio sourced through SNK's Neo Geo development hardware. The track list runs from the first stage's Main Theme to separate one-player and two-player endings. Even the victory lap changes when a friend makes it through with you.",
+      "includedWithGame": null,
+      "includedNote": "The separate DATA DISCS vinyl release includes a digital album code, but is currently sold out. That code is not a bonus included with the game.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "DATA DISCS: Metal Slug vinyl + download code (sold out)",
+          "url": "https://data-discs.com/collections/records/products/data013-metal-slug",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://data-discs.com/collections/records/products/data013-metal-slug",
+      "https://data-discs.com/collections/records",
+      "https://data-discs.com/pages/faqs"
+    ],
+    "confidence": "high",
+    "notes": "Licensed label confirms Takushi Hiyamuta, 1996 first game, SNK collaboration and digital download code with vinyl. Records collection marks sold out. Album link is preserved as an official release destination, not an assertion of current stock. Do not mix in composers from later Metal Slug games."
+  },
+  {
+    "key": "last-resort",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Last Resort's arcade music has a home on SNK Arcade Sound Digital Collection Vol.9. Its portion follows the stages from Jack to the Metro through Sonar and The Melting Point, before reaching The Sunset Sky Part II. Clarice Disc recorded the music from arcade hardware, preserving the game versions rather than replacing them with new arrangements.",
+      "includedWithGame": null,
+      "includedNote": "The soundtrack appears on a separate two-CD collection, currently sold out at the label's shop. A soundtrack-file bonus with the game was not confirmed.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Clarice Disc: SNK Sound Collection Vol.9 (sold out)",
+          "url": "https://clariceshop.com/products/m_snk_09",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://clariceshop.com/products/m_snk_09"
+    ],
+    "confidence": "medium",
+    "notes": "Official licensed City Connection/Clarice Disc release CLRC-10030, 2019-12-25. Last Resort (1992) occupies disc 2 tracks 22–45; the compilation also includes ASO II, Ghost Pilots and Andro Dunos. Individual composer attribution was not established by the primary release page; do not apply compilation-wide credits to this game. Sold-out status explicit."
+  },
+  {
+    "key": "shock-troopers",
+    "soundtrack": {
+      "composers": [],
+      "summary": "The original Shock Troopers and its sequel share SNK Arcade Sound Digital Collection Vol.27, an official Clarice Disc release. It's an album pairing for anyone who wants both games' music in one collection.",
+      "includedWithGame": null,
+      "includedNote": "The separate Clarice Disc collection is currently sold out at the label's shop. A soundtrack-file bonus with the game was not confirmed.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Clarice Disc: Shock Troopers 1 + 2 collection (sold out)",
+          "url": "https://clariceshop.com/products/m_snk_27",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://clariceshop.com/products/m_snk_27"
+    ],
+    "confidence": "medium",
+    "notes": "Primary licensed label page confirms both Shock Troopers and Shock Troopers 2nd Squad, and sold-out status. Individual first-game composer credits not verified from a primary credit source; leave composers empty. Secondary credit transcriptions suggest Masahiko Hataya and Masaki Kase under a combined composition/S.E. role, but not promoted here. No unsupported jazz/techno/instrumentation claims."
+  },
+  {
+    "key": "wing-commander-35th-anniversary-edition",
+    "soundtrack": {
+      "composers": [
+        "George A. Sanger",
+        "David Govett"
+      ],
+      "summary": "Wing Commander's score responds to the dogfight, shifting its pace and mood with the action. The 35th Anniversary Edition includes the DOS game and the Kilrathi Saga version with its re-orchestrated digital music. George A. Sanger and David Govett composed the original score; Paul Baker and George Oldziey prepared the Kilrathi Saga versions.",
+      "includedWithGame": null,
+      "includedNote": "Xeen Music offers a separate Kilrathi Saga soundtrack download through a qualifying paid Patreon membership. Separate soundtrack files with the Anniversary Edition purchase were not confirmed.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Xeen Music: Kilrathi Saga album (paid membership required)",
+          "url": "https://www.patreon.com/xeenmusic/posts/prextra-wing-i-59411305",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.gog.com/en/game/wing_commander_35th_anniversary_edition",
+      "https://www.patreon.com/xeenmusic/posts/prextra-wing-i-59411305"
+    ],
+    "confidence": "high",
+    "notes": "GOG confirms DOS/Kilrathi Saga scope and re-orchestration. Xeen's album is explicitly made in association with Sanger and Govett; its page credits Baker/Oldziey for the 1996 versions and lists MP3/FLAC ZIP attachments. Requires PREMIUM/PREMIUM+ membership per page, so kind paid, never free. The 41-track archive is not a newly recorded 2026 anniversary album. Composer versus arrangement roles preserved."
+  },
+  {
+    "key": "disciples-2-gold",
+    "soundtrack": {
+      "composers": [
+        "Philippe Charron"
+      ],
+      "summary": "Philippe Charron composed Disciples II's music, and GOG's Gold package lets you take the score beyond the Sacred Lands: its extras include the in-game soundtrack in both MP3 and FLAC.",
+      "includedWithGame": true,
+      "includedNote": "GOG's Disciples 2 Gold listing includes downloadable in-game soundtrack extras in MP3 and FLAC. This entitlement is specific to that package.",
+      "links": []
+    },
+    "sources": [
+      "https://www.gog.com/en/game/disciples_2_gold",
+      "https://www.mogelpower.de/manuals/Disciples_II_Dark_Prophecy_Manual_Englisch.pdf#page=30",
+      "https://www.scribd.com/document/133906631/Disciples-II-Rise-of-the-Elves-Manual-PC"
+    ],
+    "confidence": "high",
+    "notes": "Original publisher manuals name Philippe Charron as Music Designer/Composer; GOG explicitly lists MP3 and FLAC soundtrack goodies. includedWithGame=true means those separate files, not in-game playback. No claim that every expansion cue is included in the bonus archive: track-level scope was not exposed. GOG product page is a source, not mislabeled as a streaming destination, so links remains empty."
+  },
+  {
+    "key": "arma-cold-war-assault-remastered",
+    "soundtrack": {
+      "composers": [
+        "Ondřej Matějka"
+      ],
+      "summary": "The return to Everon keeps its musical memory intact: Bohemia's remaster preserves the original game's music. Ondřej Matějka composed the original Operation Flashpoint theme, so this is a return to that score rather than a newly commissioned remaster soundtrack.",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://old.bohemia.net/blog/Arma-Cold-War-Assault-Remastered-Out-Now",
+      "https://arma3.com/news/report-in-jan-dusek-audio",
+      "https://community.bohemia.net/wiki/Operation_Flashpoint%3A_FAQ%3A_Miscellaneous"
+    ],
+    "confidence": "medium",
+    "notes": "Official remaster announcement dated 2026-07-16 says original music preserved. Official Bohemia interview with Jan Dusek directly credits Matejka for original theme. This is a verified partial composer list, not an exhaustive score credit. Bohemia-hosted community FAQ also credits band Seventh and describes its rock tracks, but that community contribution is not promoted to verified primary composition credit here. No official remaster-specific standalone album or soundtrack-file entitlement found; do not link Arma 3/Reforger albums as this game's soundtrack."
+  }
+]

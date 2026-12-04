@@ -1,0 +1,118 @@
+{
+  "id": "soundtracks-ready-testing-c-20261204",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "resident-evil",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Koichi Hiroki",
+            "Makoto Tomozawa",
+            "Masami Ueda",
+            "Ludwig van Beethoven"
+          ],
+          "summary": "The mansion has a musical memory of its own: the save-room theme, Moonlight Sonata, and the rush toward the final explosion. Laced's licensed release pairs the original 1996 score with Soundtrack Remix, an arranged album that folds dialogue and sound effects into the music.",
+          "includedWithGame": null,
+          "includedNote": "The linked vinyl set is a separate physical release and is currently sold out. A downloadable soundtrack bonus with the GOG game was not confirmed.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Laced: 1996 score + Soundtrack Remix (sold out)",
+              "url": "https://www.lacedrecords.co/products/resident-evil-original-soundtrack-and-original-soundtrack-remix-limited-edition-deluxe-triple-vinyl",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battle-drones",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Battle Drones builds its score as the battle unfolds: a calm melody while you build, a bass pulse when units make contact, drums for on-screen fights, and an arpeggio as things heat up. Each biome changes the musical palette, while an alarm cuts in when your base takes a hit.",
+          "includedWithGame": null,
+          "includedNote": "A separate soundtrack-file download has not been verified.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tung",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "TUNG gives its speedrun mode its own music, with a separate mute setting for players who would rather concentrate on the timer.",
+          "includedWithGame": null,
+          "includedNote": "A separate soundtrack-file download has not been verified.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ballisticng",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Atlanticore",
+            "Paradise Decay",
+            "Shem",
+            "Shiftdelete (Emil Nord)",
+            "Shiryu",
+            "Vonsnake",
+            "Xpand"
+          ],
+          "summary": "BallisticNG brings more than five hours of electronic music to the starting grid. Its official soundtrack gathers several artists, while Shiftdelete's separate BallisticNG Sessions collects his contributions and remixes, with breakbeat, drum and bass, techno and trance in the mix.",
+          "includedWithGame": false,
+          "includedNote": "Steam sells the downloadable 320 kbps MP3 soundtrack separately; it is also part of the Steam Deluxe Edition bundle. The Bandcamp album contains Shiftdelete's contributions and remixes, not the complete game soundtrack.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Steam: official BallisticNG soundtrack",
+              "url": "https://store.steampowered.com/app/837830/BallisticNG_Soundtrack/",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Shiftdelete: The BallisticNG Sessions",
+              "url": "https://shiftdelete.bandcamp.com/album/the-ballisticng-sessions",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bigboard",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Bigboard lets the table choose its mood. Calm and Zen styles follow the pace of play, with flute, erhu and guzheng in the Zen music for games such as Chess, Checkers, Sea Battle, Islands and Billiards. One chosen device handles the music, so every phone needn't join the orchestra.",
+          "includedWithGame": null,
+          "includedNote": "A separate soundtrack-file download has not been verified.",
+          "links": []
+        }
+      }
+    }
+  ]
+}

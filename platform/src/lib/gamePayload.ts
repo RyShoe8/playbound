@@ -541,7 +541,7 @@ export const soundtrackSchema = z
     ),
     composers: z.preprocess(
       (v) => Array.isArray(v) ? v.filter((c) => typeof c === "string" && c.trim()) : v,
-      z.array(z.string().trim().min(1).max(120)).max(12).default([])
+      z.array(z.string().trim().min(1).max(120)).max(32).default([])
     ),
   })
   .nullable()

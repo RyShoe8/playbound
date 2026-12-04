@@ -1,4 +1,4 @@
-import { SoundtrackSchema } from "@/lib/models/soundtrackSchema";
+import { SoundtrackSchema } from "@/lib/soundtrackModelSchema";
 import { Schema, model, models } from "mongoose";
 import {
   EDITION_STATUSES,

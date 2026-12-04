@@ -1,0 +1,308 @@
+[
+  {
+    "key": "unmech3",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "No separate soundtrack-file entitlement verified.",
+      "links": []
+    },
+    "sources": [
+      "https://unmech3.org/",
+      "https://unmech3.org/how.php",
+      "https://www.moddb.com/mods/unmech3/videos/new-mechs-teaser-2026"
+    ],
+    "confidence": "low",
+    "notes": "Checked 2026-12-04. Official project requires original MechWarrior 3 data but does not establish which music is shipped or a standalone album credit. Sake906 credits Solar Fields — Star Carnival in the October 2026 teaser only; that is not evidence of an in-game soundtrack credit, so it is not listed as composer or soundtrack link. No verified album/download found; summary intentionally blank."
+  },
+  {
+    "key": "richard-burns-rally-rally-sim-fans",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "No separate soundtrack files or album entitlement verified for the RallySimFans installation.",
+      "links": []
+    },
+    "sources": [
+      "https://www.rallysimfans.hu/rbr/index.php",
+      "https://www.rallysimfans.hu/rbr/downloads/dokumentum/RBR_instructions_v7.pdf"
+    ],
+    "confidence": "low",
+    "notes": "Checked 2026-12-04. RSF guide documents FMOD audio banks and car sounds, not a soundtrack album or composer roster. Historical original-game credit listings name Paul Oakenfold/Ian Green, Plump DJs, Andy Hunter and Pepe Deluxé, but these were not verified from primary credits for the current RSF package. Do not present original commercial music as an RSF album. No verified album/download; summary intentionally blank."
+  },
+  {
+    "key": "reticulating-splines",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Give the skyline its own playlist: Reticulating Splines includes replacement music, can import the classic SimCity 2000 tracks from your own copy, and also supports your own MP3 folders.",
+      "includedWithGame": true,
+      "includedNote": "The replacement audio pack contains 19 separate MP3 music files. These are game assets, not a separately packaged album; original SimCity 2000 music must be imported from an owned copy.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Replacement music files — official source repository",
+          "url": "https://github.com/Realm667/Reticulating-Splines/tree/reticulating-splines/packs/standalone-audio/music",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.moddb.com/mods/reticulating-splines-simcity-2000-reimagined",
+      "https://github.com/Realm667/Reticulating-Splines/blob/reticulating-splines/game/assets/licenses/Reticulating-Splines-assets.txt",
+      "https://github.com/Realm667/Reticulating-Splines/blob/reticulating-splines/packs/standalone-audio/provenance.json"
+    ],
+    "confidence": "medium",
+    "notes": "Checked 2026-12-04. The project credits Daniel Gimmer (Realm667) for replacement music/audio contributions and licenses the 19 MP3s CC BY 4.0. That establishes asset attribution, not an explicit track-by-track composition credit; composers left empty rather than promote licensor to composer. Original Maxis audio excluded from that license. Unrelated artist/album called Reticulating Splines rejected."
+  },
+  {
+    "key": "caesar-3",
+    "soundtrack": {
+      "composers": [
+        "Rob Euvino"
+      ],
+      "summary": "Rob Euvino wrote the music that accompanies Caesar III’s city building and imperial ambitions.",
+      "includedWithGame": null,
+      "includedNote": "GOG lists a manual, wallpaper, reference card and avatar as extras, but no separate soundtrack download was verified.",
+      "links": []
+    },
+    "sources": [
+      "https://sierrahelp.com/Documents/Manuals/Caesar_III_-_Manual.pdf",
+      "https://www.gog.com/en/game/caesar_3"
+    ],
+    "confidence": "high",
+    "notes": "Checked 2026-12-04. Original Sierra/Impressions manual credits MUSIC: Rob Euvino (also known as Robert L. Euvino). No authorized album/listening destination verified. MusicBrainz entries and fan YouTube uploads were not treated as official releases; do not mistake music within the installed game for a soundtrack-file entitlement."
+  },
+  {
+    "key": "zeldamon",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Zeldamon gives its fan-made Hyrule original music of its own. Its browser score combines synthesized bells and plucks with piano, harp, marimba and ensemble sounds, alongside short item and cooking jingles.",
+      "includedWithGame": null,
+      "includedNote": "The browser synthesizes the score; no separate soundtrack-file download was verified.",
+      "links": []
+    },
+    "sources": [
+      "https://zeldamon.pages.dev/",
+      "https://zeldamon.pages.dev/src/audio.js"
+    ],
+    "confidence": "medium",
+    "notes": "Checked 2026-12-04. Live title-page notice explicitly says all music is original. Live audio.js describes and implements the synthesized instrumentation and jingles. No named music composer or official album credit found; @mozetech is project attribution, not a verified composer credit. Do not automatically credit Nintendo composers or describe borrowed Pokémon cries as original music."
+  },
+  {
+    "key": "wendyquest-legend-of-the-four-corner-stones",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "No separate soundtrack-file download or purchase entitlement verified.",
+      "links": []
+    },
+    "sources": [
+      "https://www.wendys.com/wendyquest",
+      "https://store.steampowered.com/app/3339970/",
+      "https://www.81monkeys.com/home",
+      "https://www.81monkeys.com/support"
+    ],
+    "confidence": "low",
+    "notes": "Checked 2026-12-04. Official game/store/support pages do not supply a game-specific music credit or album destination. Studio roster names Cameron Gomez and Sam Ricketts as audio composers, but does not establish which composed WendyQuest; neither inferred into composers. Third-party mentions of unlockable music packs are not proof of downloadable soundtrack files. No verified album credit; summary intentionally blank."
+  },
+  {
+    "key": "the-legend-of-zelda-return-of-the-hylian",
+    "soundtrack": {
+      "composers": [],
+      "summary": "The Solarus Edition packs themes for the overworld, Kakariko Village, the Lost Woods and Ganon into the quest, with separate cues for discoveries and victory.",
+      "includedWithGame": true,
+      "includedNote": "Music files are included as .it tracker modules in the quest data and are individually accessible in the official source repository. This is not a standalone album.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Solarus Edition music modules — official repository",
+          "url": "https://gitlab.com/solarus-games/games/zelda-roth-se/-/tree/master/data/musics",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.solarus-games.org/games/the-legend-of-zelda-return-of-the-hylian-se/",
+      "https://gitlab.com/solarus-games/games/zelda-roth-se/-/blob/master/data/project_db.dat",
+      "https://gitlab.com/solarus-games/games/zelda-roth-se/-/blob/master/license.txt",
+      "https://gitlab.com/solarus-games/games/zelda-roth-se/-/tree/master/data/musics"
+    ],
+    "confidence": "medium",
+    "notes": "Checked 2026-12-04. Catalog upstream is the Solarus Edition, not Vincent Jouillat’s original executable. Project database names the cues and repository contains separate music modules. Nintendo-derived assets coexist with team-created data; do not describe all music as original or freely licensed. No composer/arranger roster or separately released album verified. Public GitLab API worked; website source link has a stray trailing apostrophe and redirects to login, so use the corrected repository URL."
+  },
+  {
+    "key": "opensc2k",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Bring the city music you remember: OpenSC2K imports music from your own SimCity 2000 files and plays it through FluidSynth, with custom SoundFonts and music packs supported.",
+      "includedWithGame": null,
+      "includedNote": "The OpenSC2K engine download excludes original game assets, including SimCity 2000 music; supply those from your own copy. No separate OpenSC2K album verified.",
+      "links": []
+    },
+    "sources": [
+      "https://opensc2k.net/",
+      "https://github.com/OpenSC2K/OpenSC2K"
+    ],
+    "confidence": "high",
+    "notes": "Checked 2026-12-04. Official site excludes original game assets from the engine download, but that alone is not a comprehensive soundtrack entitlement check; includedWithGame remains null. No new original score/composer credit verified. Do not confuse this upstream engine with Reticulating Splines, which does bundle replacement MP3s. Original SimCity 2000 composer credits vary with source version and were not independently verified for imported files."
+  },
+  {
+    "key": "hyperdisc-arena",
+    "soundtrack": {
+      "composers": [],
+      "summary": "HyperDisc’s music system is built around mixtapes, with artist information attached to the tracks rather than a single fixed score.",
+      "includedWithGame": null,
+      "includedNote": "Music is designed to stream from a remote mixtape catalog. No separate soundtrack download or confirmed current album entitlement was verified.",
+      "links": []
+    },
+    "sources": [
+      "https://github.com/RyShoe8/hyperdisc-arena/blob/main/docs/MIXTAPE.md",
+      "https://github.com/RyShoe8/hyperdisc-arena/blob/main/docs/AUDIO.md"
+    ],
+    "confidence": "medium",
+    "notes": "Checked 2026-12-04. Public developer documentation describes streamed artist-approved music and explicitly says the initial catalog is empty; code/docs do not verify a currently populated deployed library. No DB or admin access performed. No artist, track, genre or release invented. Kenney/Sonniss credits concern sound effects, not composers. Confirm the published mixtape roster before displaying album links."
+  },
+  {
+    "key": "librecorsa",
+    "soundtrack": {
+      "composers": [
+        "J.S. Bach",
+        "Claude Debussy",
+        "Erik Satie",
+        "Frédéric Chopin",
+        "Ludwig van Beethoven",
+        "Edvard Grieg",
+        "Josef Suk",
+        "Antonín Dvořák",
+        "Joseph Haydn",
+        "Franz Schubert",
+        "Felix Mendelssohn",
+        "Gioachino Rossini",
+        "Georges Bizet",
+        "W.A. Mozart",
+        "Johannes Brahms",
+        "Pyotr Ilyich Tchaikovsky",
+        "Johann Pachelbel"
+      ],
+      "summary": "LibreCorsa puts classical music on the grid: Bach and Debussy appear in the menu selection, while Rossini’s William Tell finale joins the racing music. Dvořák’s New World Symphony supplies the career pre-race cue.",
+      "includedWithGame": null,
+      "includedNote": "Classical recordings are served to the browser as MP3s. No separately packaged LibreCorsa soundtrack download is documented.",
+      "links": [
+        {
+          "kind": "stream",
+          "label": "Air on the G String — in-game recording (US Air Force Strings)",
+          "url": "https://librecorsa.org/music/air.mp3",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://github.com/KhazP/librecorsa/blob/main/CREDITS.md",
+      "https://github.com/KhazP/librecorsa/blob/main/src/lib/audio/music-catalog.ts",
+      "https://librecorsa.org/music/air.mp3"
+    ],
+    "confidence": "high",
+    "notes": "Checked 2026-12-04. Composer array follows the official music catalog and describes existing classical works, not newly commissioned game composition. Recordings are attributed separately to performers (including US Air Force ensembles, Czech National Symphony Orchestra, Musopen String Quartet, Paul Pitman and others). Project documents CC0/public-domain recording sources. Live linked audio returned 200 audio/mpeg. Do not credit engine-sound creators as soundtrack composers."
+  },
+  {
+    "key": "sephiria",
+    "soundtrack": {
+      "composers": [
+        "Dahee Kim (Studio Mosso)"
+      ],
+      "summary": "Sephiria gives Bunnyville, the tower’s regions and its bosses their own musical cues. Composer Studio Mosso shares a preview spanning the village, training area, library, wasteland and fluorescent caves, plus individual boss tracks.",
+      "includedWithGame": null,
+      "includedNote": "Official composer uploads are available to stream; no separate soundtrack-file entitlement with the game was verified.",
+      "links": [
+        {
+          "kind": "stream",
+          "label": "Soundtrack preview — Studio Mosso",
+          "url": "https://www.youtube.com/watch?v=1EkvYzNz5_k",
+          "price": null
+        },
+        {
+          "kind": "stream",
+          "label": "Haz, the Mind-Eater Root — Studio Mosso",
+          "url": "https://www.youtube.com/watch?v=8esUOuaQYsU",
+          "price": null
+        },
+        {
+          "kind": "stream",
+          "label": "Qliphoth — Studio Mosso",
+          "url": "https://www.youtube.com/watch?v=LQNtDiqpy-U",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.youtube.com/watch?v=1EkvYzNz5_k",
+      "https://www.youtube.com/watch?v=8esUOuaQYsU",
+      "https://www.youtube.com/watch?v=LQNtDiqpy-U",
+      "https://store.steampowered.com/app/2436940/Sephiria/"
+    ],
+    "confidence": "medium",
+    "notes": "Checked 2026-12-04. Composer’s uploads explicitly credit Studio Mosso (김다희 / Dahee Kim), produced by Team Horay. This is a confirmed partial credit, not a sole-composer claim. Secondary credit lists also name Woorim Ahn/Kinetic Studio, Studio EIM and Hodge Kim/Studio K&K; primary confirmation of those additional credits remains outstanding. TEAM HORAY’s Dungreed soundtrack is a different game and must not be linked here. No verified album download found."
+  },
+  {
+    "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Mystery of Solarus DX adds newly created music to its fan-made Zelda adventure. Its quest includes mountain and Southern Shrine tracks alongside themes for the overworld, villages, dungeons and bosses.",
+      "includedWithGame": true,
+      "includedNote": "The quest contains separate .it and .ogg music assets, also accessible in the official source repository. No separately packaged soundtrack album verified.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Quest music files — official repository",
+          "url": "https://gitlab.com/solarus-games/games/zsdx/-/tree/master/data/musics",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.solarus-games.org/games/the-legend-of-zelda-mystery-of-solarus-dx/",
+      "https://gitlab.com/solarus-games/games/zsdx/-/blob/master/data/project_db.dat",
+      "https://gitlab.com/solarus-games/games/zsdx/-/blob/master/license.txt",
+      "https://gitlab.com/solarus-games/games/zsdx/-/tree/master/data/musics"
+    ],
+    "confidence": "medium",
+    "notes": "Checked 2026-12-04. Official game page explicitly confirms new music for DX; source lists named music assets. No verified per-track composer/arranger roster found. Project contributors are not automatically music composers. Nintendo-derived assets and Solarus-created material have different rights; do not label the entire score original, CC-BY-SA or Nintendo-authorized."
+  },
+  {
+    "key": "unfortunate-spacemen",
+    "soundtrack": {
+      "composers": [
+        "Hunter J. Pierce"
+      ],
+      "summary": "Space Madness brings Hunter J. Pierce’s electronic dance music to the menu, while the in-game music reacts when the Monster attacks and builds with combat intensity in co-op and Survival. Even the soundtrack knows this shift is going badly.",
+      "includedWithGame": null,
+      "includedNote": "Space Madness is available as a separately streamed single; no soundtrack-file entitlement with the free game was verified.",
+      "links": [
+        {
+          "kind": "stream",
+          "label": "Space Madness — official New Blood upload",
+          "url": "https://www.youtube.com/watch?v=BEPMJ7r51UI",
+          "price": null
+        },
+        {
+          "kind": "stream",
+          "label": "Space Madness — Apple Music single",
+          "url": "https://music.apple.com/us/album/space-madness-single/1547779585",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.youtube.com/watch?v=BEPMJ7r51UI",
+      "https://music.apple.com/us/album/space-madness-single/1547779585",
+      "https://store.steampowered.com/news/posts/?appgroupname=Unfortunate+Spacemen&appids=408900&enddate=1617675470&feed=steam_community_announcements",
+      "https://steamcommunity.com/app/408900/discussions/2/1751232561624838091/",
+      "https://steamcommunity.com/app/408900/discussions/2/1735468693697207641/"
+    ],
+    "confidence": "medium",
+    "notes": "Checked 2026-12-04. Hunter J. Pierce is confirmed for Space Madness, not asserted as sole composer of all map/combat music. Publisher upload and 1.3 announcement establish the single’s menu use; developer 0.2.30/0.2.31 notes establish adaptive music behavior. Apple Music single is an actual listening destination. No complete official soundtrack album or complete credit roster verified."
+  }
+]

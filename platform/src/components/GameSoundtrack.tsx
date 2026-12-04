@@ -42,7 +42,7 @@ export function GameSoundtrack({ title, soundtrack }: { title: string; soundtrac
           )}
           {included === false && (
             <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-              Sold separately
+              Available separately
             </span>
           )}
           {soundtrack.includedNote && <span className="text-muted-foreground">{soundtrack.includedNote}</span>}

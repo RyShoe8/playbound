@@ -25,4 +25,10 @@ describe("soundtrackSchema", () => {
   it("rejects non-http links", () => {
     expect(() => soundtrackSchema.parse({ links: [{ kind: "free", label: "x", url: "javascript:alert(1)" }] })).toThrow();
   });
+
+  it("preserves larger credited ensembles while bounding payload size", () => {
+    const composers = Array.from({ length: 17 }, (_, index) => `Composer ${index + 1}`);
+    expect(soundtrackSchema.parse({ composers })?.composers).toEqual(composers);
+    expect(soundtrackSchema.safeParse({ composers: Array.from({ length: 33 }, () => "Composer") }).success).toBe(false);
+  });
 });

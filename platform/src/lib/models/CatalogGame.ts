@@ -1,4 +1,4 @@
-import { SoundtrackSchema } from "@/lib/models/soundtrackSchema";
+import { SoundtrackSchema } from "@/lib/soundtrackModelSchema";
 import { Schema, model, models } from "mongoose";
 import { HardwareRequirementsBlockSchema } from "@/lib/models/hardwareRequirementsSchema";
 import { LAUNCHER_INSTALL_KINDS } from "@/lib/launcherInstall";

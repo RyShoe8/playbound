@@ -1,0 +1,248 @@
+[
+  {
+    "key": "ironwolf",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://store.steampowered.com/app/2530670/"
+    ],
+    "confidence": "low",
+    "notes": "Identity confirmed as Ionized Studios' IronWolf: Free Non-VR Edition, not an unrelated Ironwolf artist or album. No verified composer, standalone album, download entitlement or music-style description found in the official listing or targeted soundtrack searches. Leave the public soundtrack block empty pending in-game credits or developer confirmation. Third-party video intro/outro music is not game credit."
+  },
+  {
+    "key": "resident-evil",
+    "soundtrack": {
+      "composers": [
+        "Koichi Hiroki",
+        "Makoto Tomozawa",
+        "Masami Ueda",
+        "Ludwig van Beethoven"
+      ],
+      "summary": "The mansion has a musical memory of its own: the save-room theme, Moonlight Sonata, and the rush toward the final explosion. Laced's licensed release pairs the original 1996 score with Soundtrack Remix, an arranged album that folds dialogue and sound effects into the music.",
+      "includedWithGame": null,
+      "includedNote": "The linked vinyl set is a separate physical release and is currently sold out. A downloadable soundtrack bonus with the GOG game was not confirmed.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Laced: 1996 score + Soundtrack Remix (sold out)",
+          "url": "https://www.lacedrecords.co/products/resident-evil-original-soundtrack-and-original-soundtrack-remix-limited-edition-deluxe-triple-vinyl",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.gog.com/en/game/resident_evil",
+      "https://www.lacedrecords.co/products/resident-evil-original-soundtrack-and-original-soundtrack-remix-limited-edition-deluxe-triple-vinyl",
+      "https://www.projectumbrella.net/bio-hazard-sound-team-interview-project-umbrella.html"
+    ],
+    "confidence": "medium",
+    "notes": "Catalog is original Resident Evil, not the 2002 remake/HD Remaster or Director's Cut DualShock replacement score. Composer list follows the Capcom-partnered Laced 1996 release's explicit Music by credit, including Beethoven for Moonlight Sonata. Do not automatically copy Akari Kaida from common database credit lists; the primary sound-team interview confirms her team membership but does not establish a composition attribution for the original score here. Credits for Japanese vocal themes and arrangements also differ. Laced's page itself inconsistently dates the Remix album 1997 in its bullets and 1996 in prose; no year assigned to Remix in summary. Limited vinyl is sold out, not an available immediate purchase. No GOG soundtrack inclusion inferred from in-game playback."
+  },
+  {
+    "key": "cityrt",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://cityrt.com/en/",
+      "https://cityrt.com/en/rules"
+    ],
+    "confidence": "low",
+    "notes": "Official browser-game identity confirmed. No verified album, composer or musical characteristics found. The rules' generic reference to music ownership is not a music credit or proof of a downloadable album. City-building videos crediting Master Planned Music/Epidemic Sound are creator-added video music, not evidence of CityRT's soundtrack. Leave public block empty."
+  },
+  {
+    "key": "baseball-9",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://play.google.com/store/apps/details?id=us.kr.baseballnine",
+      "https://apps.apple.com/us/app/baseball-9/id1340866223"
+    ],
+    "confidence": "low",
+    "notes": "Confirmed playus soft's BASEBALL 9. Official mobile listings do not identify a music composer or standalone soundtrack. No verified album credit or authorized soundtrack release found; do not attribute music from gameplay creators' descriptions to the game. Empty fields deliberately avoid unsupported musical adjectives or an assertion that the game has no music."
+  },
+  {
+    "key": "battle-drones",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Battle Drones builds its score as the battle unfolds: a calm melody while you build, a bass pulse when units make contact, drums for on-screen fights, and an arpeggio as things heat up. Each biome changes the musical palette, while an alarm cuts in when your base takes a hit.",
+      "includedWithGame": null,
+      "includedNote": "A separate soundtrack-file download has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://simonw.github.io/battledrones/",
+      "https://github.com/simonw/battledrones/blob/ca4f13b36013e1980289046e731a295d2bf02a3e/src/game/music.ts"
+    ],
+    "confidence": "medium",
+    "notes": "Primary public source inspected at commit ca4f13b36013e1980289046e731a295d2bf02a3e. Header and implementation describe adaptive synthesized music, biome modes/timbres, base-hit tritone, stingers and pause behavior. No named human composer or album release verified; Simon Willison's repository ownership is not a composer credit. Separate soundtrack-file availability is unknown; procedural in-game playback does not establish inclusion. Source-backed functionality; no separate browser listening session performed."
+  },
+  {
+    "key": "bang-average-football",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://www.ruairidx.com/bangaveragefootball",
+      "https://www.ruairidx.com/bangaveragefootball/presskit",
+      "https://www.ruairidx.com/music",
+      "https://store.steampowered.com/app/2393770/"
+    ],
+    "confidence": "low",
+    "notes": "Official developer page, press kit and personal discography checked. ruairi dx also releases music, but that alone does not establish the game's composition credit. No specifically identified game album or music credit verified. Petruality's 8 Bit Chiptune Arcade Game Logo appears in a review video's production credits, not the game's credits; excluded. No source-supported genre description retained."
+  },
+  {
+    "key": "bombanana",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://bombanana.leftostudio.com/",
+      "https://store.steampowered.com/app/4656000/BOMBANANA/"
+    ],
+    "confidence": "low",
+    "notes": "Confirmed Lefto Studio/TARK game. Official site/store do not provide a verified composer or album credit. Fan menu/BGM uploads and third-party wiki soundtrack pages are not an authorized release. Karl Casey/White Bat Audio credited in a gameplay video and an unrelated BOMBANANA music single are not established game credits. Leave public block empty."
+  },
+  {
+    "key": "property-rush",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://playboardit.com/play/highroad"
+    ],
+    "confidence": "low",
+    "notes": "Confirmed Boardit's Property Rush at /play/highroad, not a similarly named mobile property game. Official page does not identify soundtrack credits or a separate release; targeted searches found no verified album. No music-style, inclusion or composer claim warranted. Empty public block pending direct developer/in-game credits."
+  },
+  {
+    "key": "tung",
+    "soundtrack": {
+      "composers": [],
+      "summary": "TUNG gives its speedrun mode its own music, with a separate mute setting for players who would rather concentrate on the timer.",
+      "includedWithGame": null,
+      "includedNote": "A separate soundtrack-file download has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://store.steampowered.com/app/4341400/",
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1840944183777295",
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1840944183789428",
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1840944183789534"
+    ],
+    "confidence": "medium",
+    "notes": "Official Niche Games Steam announcements read via ISteamNews/GetNewsForApp for app 4341400. Major speedrunning update explicitly adds timer/music; subsequent update adds mute; later fix addresses timer visibility when music disabled. No composer, track names, genre or authorized album verified. Do not infer credits from the Tung Tung Tung Sahur meme or unrelated music with the same title. Separate soundtrack-file availability is unknown; in-game music does not establish inclusion."
+  },
+  {
+    "key": "ballisticng",
+    "soundtrack": {
+      "composers": [
+        "Atlanticore",
+        "Paradise Decay",
+        "Shem",
+        "Shiftdelete (Emil Nord)",
+        "Shiryu",
+        "Vonsnake",
+        "Xpand"
+      ],
+      "summary": "BallisticNG brings more than five hours of electronic music to the starting grid. Its official soundtrack gathers several artists, while Shiftdelete's separate BallisticNG Sessions collects his contributions and remixes, with breakbeat, drum and bass, techno and trance in the mix.",
+      "includedWithGame": false,
+      "includedNote": "Steam sells the downloadable 320 kbps MP3 soundtrack separately; it is also part of the Steam Deluxe Edition bundle. The Bandcamp album contains Shiftdelete's contributions and remixes, not the complete game soundtrack.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Steam: official BallisticNG soundtrack",
+          "url": "https://store.steampowered.com/app/837830/BallisticNG_Soundtrack/",
+          "price": null
+        },
+        {
+          "kind": "paid",
+          "label": "Shiftdelete: The BallisticNG Sessions",
+          "url": "https://shiftdelete.bandcamp.com/album/the-ballisticng-sessions",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://store.steampowered.com/app/837830/BallisticNG_Soundtrack/",
+      "https://shiftdelete.bandcamp.com/album/the-ballisticng-sessions"
+    ],
+    "confidence": "high",
+    "notes": "Steam's official description names six artists; its actual track list additionally credits Shiryu for Flinch Twitch, so included here. Artist aliases retained rather than inventing legal names; Shiftdelete's own album credits identify writing/production/mixing as Emil Nord. Bandcamp genre tags support the style description specifically for his release. Distinguish paid download entitlement from music audible in the game. No current streaming-service availability or GOG soundtrack entitlement assumed; prices intentionally null."
+  },
+  {
+    "key": "bigboard",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Bigboard lets the table choose its mood. Calm and Zen styles follow the pace of play, with flute, erhu and guzheng in the Zen music for games such as Chess, Checkers, Sea Battle, Islands and Billiards. One chosen device handles the music, so every phone needn't join the orchestra.",
+      "includedWithGame": null,
+      "includedNote": "A separate soundtrack-file download has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://bigboard.games/about",
+      "https://bigboard.games/whats-new",
+      "https://bigboard.games/blog/november-2026-in-review"
+    ],
+    "confidence": "medium",
+    "notes": "Primary release notes explicitly document table music, one-device selection, Calm/Zen and named instruments. No composer credit found; founder Nikita Savchenko is not automatically credited as composer. Separate soundtrack-file availability is unknown; built-in playback does not establish inclusion. No unsupported claim of live acoustic recordings or downloadable music."
+  },
+  {
+    "key": "initial-unity",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://initialunityreborn.com/",
+      "https://initialunityreborn.com/credits"
+    ],
+    "confidence": "low",
+    "notes": "Catalog identity is Initial Unity: Reborn. Official credits list original and Reborn developers, porters and asset creators but no music composer or album. No verified soundtrack release found. Do not infer licensed Initial D/Eurobeat tracks from anime inspiration, or import Touge Shakai's soundtrack credits from the predecessor developers' separate commercial project. Leave public block empty."
+  },
+  {
+    "key": "blastlane-racers",
+    "soundtrack": {
+      "composers": [],
+      "summary": "",
+      "includedWithGame": null,
+      "includedNote": "",
+      "links": []
+    },
+    "sources": [
+      "https://store.steampowered.com/app/4398020/Blastlane_Racers/",
+      "https://www.highmountaingames.de/",
+      "https://www.youtube.com/watch?v=qU9rYO7quCU"
+    ],
+    "confidence": "low",
+    "notes": "High Mountain Games' official reveal trailer explicitly credits Synergy (Cinematic Rock) by Infraction, licensed via InAudio. This verifies trailer music ONLY, not in-game composition, album credits or soundtrack availability; deliberately not placed in composers or public soundtrack links. Steam description/news search yielded no verified album credit. Third-party rock/techno descriptions were not used as primary evidence. Leave public block empty until game credits are available."
+  }
+]

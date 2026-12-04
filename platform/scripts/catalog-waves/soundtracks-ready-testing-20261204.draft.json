@@ -1,0 +1,593 @@
+{
+  "id": "soundtracks-ready-testing-20261204",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "resident-evil",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Koichi Hiroki",
+            "Makoto Tomozawa",
+            "Masami Ueda",
+            "Ludwig van Beethoven"
+          ],
+          "summary": "The mansion has a musical memory of its own: the save-room theme, Moonlight Sonata, and the rush toward the final explosion. Laced's licensed release pairs the original 1996 score with Soundtrack Remix, an arranged album that folds dialogue and sound effects into the music.",
+          "includedWithGame": null,
+          "includedNote": "The linked vinyl set is a separate physical release and is currently sold out. A downloadable soundtrack bonus with the GOG game was not confirmed.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Laced: 1996 score + Soundtrack Remix (sold out)",
+              "url": "https://www.lacedrecords.co/products/resident-evil-original-soundtrack-and-original-soundtrack-remix-limited-edition-deluxe-triple-vinyl",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battle-drones",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Battle Drones builds its score as the battle unfolds: a calm melody while you build, a bass pulse when units make contact, drums for on-screen fights, and an arpeggio as things heat up. Each biome changes the musical palette, while an alarm cuts in when your base takes a hit.",
+          "includedWithGame": null,
+          "includedNote": "A separate soundtrack-file download has not been verified.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tung",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "TUNG gives its speedrun mode its own music, with a separate mute setting for players who would rather concentrate on the timer.",
+          "includedWithGame": null,
+          "includedNote": "A separate soundtrack-file download has not been verified.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ballisticng",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Atlanticore",
+            "Paradise Decay",
+            "Shem",
+            "Shiftdelete (Emil Nord)",
+            "Shiryu",
+            "Vonsnake",
+            "Xpand"
+          ],
+          "summary": "BallisticNG brings more than five hours of electronic music to the starting grid. Its official soundtrack gathers several artists, while Shiftdelete's separate BallisticNG Sessions collects his contributions and remixes, with breakbeat, drum and bass, techno and trance in the mix.",
+          "includedWithGame": false,
+          "includedNote": "Steam sells the downloadable 320 kbps MP3 soundtrack separately; it is also part of the Steam Deluxe Edition bundle. The Bandcamp album contains Shiftdelete's contributions and remixes, not the complete game soundtrack.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Steam: official BallisticNG soundtrack",
+              "url": "https://store.steampowered.com/app/837830/BallisticNG_Soundtrack/",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Shiftdelete: The BallisticNG Sessions",
+              "url": "https://shiftdelete.bandcamp.com/album/the-ballisticng-sessions",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bigboard",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Bigboard lets the table choose its mood. Calm and Zen styles follow the pace of play, with flute, erhu and guzheng in the Zen music for games such as Chess, Checkers, Sea Battle, Islands and Billiards. One chosen device handles the music, so every phone needn't join the orchestra.",
+          "includedWithGame": null,
+          "includedNote": "A separate soundtrack-file download has not been verified.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "reticulating-splines",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Give the skyline its own playlist: Reticulating Splines includes replacement music, can import the classic SimCity 2000 tracks from your own copy, and also supports your own MP3 folders.",
+          "includedWithGame": true,
+          "includedNote": "The replacement audio pack contains 19 separate MP3 music files. These are game assets, not a separately packaged album; original SimCity 2000 music must be imported from an owned copy.",
+          "links": [
+            {
+              "kind": "free",
+              "label": "Replacement music files — official source repository",
+              "url": "https://github.com/Realm667/Reticulating-Splines/tree/reticulating-splines/packs/standalone-audio/music",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "caesar-3",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Rob Euvino"
+          ],
+          "summary": "Rob Euvino wrote the music that accompanies Caesar III’s city building and imperial ambitions.",
+          "includedWithGame": null,
+          "includedNote": "GOG lists a manual, wallpaper, reference card and avatar as extras, but no separate soundtrack download was verified.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "zeldamon",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Zeldamon gives its fan-made Hyrule original music of its own. Its browser score combines synthesized bells and plucks with piano, harp, marimba and ensemble sounds, alongside short item and cooking jingles.",
+          "includedWithGame": null,
+          "includedNote": "The browser synthesizes the score; no separate soundtrack-file download was verified.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-return-of-the-hylian",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "The Solarus Edition packs themes for the overworld, Kakariko Village, the Lost Woods and Ganon into the quest, with separate cues for discoveries and victory.",
+          "includedWithGame": true,
+          "includedNote": "Music files are included as .it tracker modules in the quest data and are individually accessible in the official source repository. This is not a standalone album.",
+          "links": [
+            {
+              "kind": "free",
+              "label": "Solarus Edition music modules — official repository",
+              "url": "https://gitlab.com/solarus-games/games/zelda-roth-se/-/tree/master/data/musics",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "opensc2k",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Bring the city music you remember: OpenSC2K imports music from your own SimCity 2000 files and plays it through FluidSynth, with custom SoundFonts and music packs supported.",
+          "includedWithGame": null,
+          "includedNote": "The OpenSC2K engine download excludes original game assets, including SimCity 2000 music; supply those from your own copy. No separate OpenSC2K album verified.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "librecorsa",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "J.S. Bach",
+            "Claude Debussy",
+            "Erik Satie",
+            "Frédéric Chopin",
+            "Ludwig van Beethoven",
+            "Edvard Grieg",
+            "Josef Suk",
+            "Antonín Dvořák",
+            "Joseph Haydn",
+            "Franz Schubert",
+            "Felix Mendelssohn",
+            "Gioachino Rossini",
+            "Georges Bizet",
+            "W.A. Mozart",
+            "Johannes Brahms",
+            "Pyotr Ilyich Tchaikovsky",
+            "Johann Pachelbel"
+          ],
+          "summary": "LibreCorsa puts classical music on the grid: Bach and Debussy appear in the menu selection, while Rossini’s William Tell finale joins the racing music. Dvořák’s New World Symphony supplies the career pre-race cue.",
+          "includedWithGame": null,
+          "includedNote": "Classical recordings are served to the browser as MP3s. No separately packaged LibreCorsa soundtrack download is documented.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Air on the G String — in-game recording (US Air Force Strings)",
+              "url": "https://librecorsa.org/music/air.mp3",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sephiria",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Dahee Kim (Studio Mosso)"
+          ],
+          "summary": "Sephiria gives Bunnyville, the tower’s regions and its bosses their own musical cues. Composer Studio Mosso shares a preview spanning the village, training area, library, wasteland and fluorescent caves, plus individual boss tracks.",
+          "includedWithGame": null,
+          "includedNote": "Official composer uploads are available to stream; no separate soundtrack-file entitlement with the game was verified.",
+          "links": [
+            {
+              "kind": "video",
+              "label": "Soundtrack preview — Studio Mosso",
+              "url": "https://www.youtube.com/watch?v=1EkvYzNz5_k",
+              "price": null
+            },
+            {
+              "kind": "video",
+              "label": "Haz, the Mind-Eater Root — Studio Mosso",
+              "url": "https://www.youtube.com/watch?v=8esUOuaQYsU",
+              "price": null
+            },
+            {
+              "kind": "video",
+              "label": "Qliphoth — Studio Mosso",
+              "url": "https://www.youtube.com/watch?v=LQNtDiqpy-U",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Mystery of Solarus DX adds newly created music to its fan-made Zelda adventure. Its quest includes mountain and Southern Shrine tracks alongside themes for the overworld, villages, dungeons and bosses.",
+          "includedWithGame": true,
+          "includedNote": "The quest contains separate .it and .ogg music assets, also accessible in the official source repository. No separately packaged soundtrack album verified.",
+          "links": [
+            {
+              "kind": "free",
+              "label": "Quest music files — official repository",
+              "url": "https://gitlab.com/solarus-games/games/zsdx/-/tree/master/data/musics",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unfortunate-spacemen",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Hunter J. Pierce"
+          ],
+          "summary": "Space Madness brings Hunter J. Pierce’s electronic dance music to the menu, while the in-game music reacts when the Monster attacks and builds with combat intensity in co-op and Survival. Even the soundtrack knows this shift is going badly.",
+          "includedWithGame": null,
+          "includedNote": "Space Madness is available as a separately streamed single; no soundtrack-file entitlement with the free game was verified.",
+          "links": [
+            {
+              "kind": "video",
+              "label": "Space Madness — official New Blood upload",
+              "url": "https://www.youtube.com/watch?v=BEPMJ7r51UI",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Space Madness — Apple Music single",
+              "url": "https://music.apple.com/us/album/space-madness-single/1547779585",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil-containment",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Containment brings new music to Ghost's mission inside the Arklay Research Facility, alongside the fan campaign's new story and locations.",
+          "includedWithGame": null,
+          "includedNote": "",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "no-one-lives-forever-browser",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Guy Whitmore",
+            "Erik Aho",
+            "Nathan Grigg",
+            "Tobin Buttram",
+            "Rich Ragsdale"
+          ],
+          "summary": "Cate Archer's spy caper comes with music that knows when to sneak and when to make an entrance. Guy Whitmore's adaptive score draws on 1950s and 1960s spy music, moving between suspense, ambience and action; Rich Ragsdale supplied the title theme, with additional composition and DirectMusic arrangements by Erik Aho, Nathan Grigg and Tobin Buttram.",
+          "includedWithGame": null,
+          "includedNote": "",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-empire-at-war-gold-pack",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Frank Klepacki",
+            "John Williams"
+          ],
+          "summary": "The galaxy brings its familiar musical history with it: John Williams's film music sits alongside Frank Klepacki's original game score. Gold Pack also includes Forces of Corruption, whose own themes give the Zann Consortium its musical identity. Klepacki hosts listening selections from both games, so you can visit the battlefield without managing a single production queue.",
+          "includedWithGame": null,
+          "includedNote": "The composer hosts selections from both scores. A separate soundtrack-file bonus with Gold Pack was not confirmed.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Empire at War — listen on Frank Klepacki's site",
+              "url": "https://www.frankklepacki.com/ost/vg/sw-eaw",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Forces of Corruption — listen on the composer's site",
+              "url": "https://www.frankklepacki.com/ost/vg/sw-eaw-foc",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "syndicate-wars",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Russell Shaw",
+            "Adrian Moore"
+          ],
+          "summary": "Bullfrog's cyberpunk sequel credits Russell Shaw and Adrian Moore for its music and sound.",
+          "includedWithGame": null,
+          "includedNote": "",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "loria",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Michal Ratkowski"
+          ],
+          "summary": "Order and Chaos both get their say in Michal Ratkowski's 24-track Loria album: attacks, defences, bosses and moments of tension have their own cues. The official Bandcamp release gathers the score into a listenable campaign of its own, with MP3 and FLAC downloads available to buy.",
+          "includedWithGame": null,
+          "includedNote": "The composer sells the digital album separately on Bandcamp. A soundtrack-file bonus with the game was not confirmed.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Official soundtrack — Bandcamp download and listening",
+              "url": "https://michalratkowski.bandcamp.com/album/loria-official-soundtrack",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metal-slug",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Takushi Hiyamuta"
+          ],
+          "summary": "Takushi Hiyamuta's original 1996 score gets a dedicated release from DATA DISCS, mastered from audio sourced through SNK's Neo Geo development hardware. The track list runs from the first stage's Main Theme to separate one-player and two-player endings. Even the victory lap changes when a friend makes it through with you.",
+          "includedWithGame": null,
+          "includedNote": "The separate DATA DISCS vinyl release includes a digital album code, but is currently sold out. That code is not a bonus included with the game.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "DATA DISCS: Metal Slug vinyl + download code (sold out)",
+              "url": "https://data-discs.com/collections/records/products/data013-metal-slug",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "last-resort",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Last Resort's arcade music has a home on SNK Arcade Sound Digital Collection Vol.9. Its portion follows the stages from Jack to the Metro through Sonar and The Melting Point, before reaching The Sunset Sky Part II. Clarice Disc recorded the music from arcade hardware, preserving the game versions rather than replacing them with new arrangements.",
+          "includedWithGame": null,
+          "includedNote": "The soundtrack appears on a separate two-CD collection, currently sold out at the label's shop. A soundtrack-file bonus with the game was not confirmed.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Clarice Disc: SNK Sound Collection Vol.9 (sold out)",
+              "url": "https://clariceshop.com/products/m_snk_09",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shock-troopers",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "The original Shock Troopers and its sequel share SNK Arcade Sound Digital Collection Vol.27, an official Clarice Disc release. It's an album pairing for anyone who wants both games' music in one collection.",
+          "includedWithGame": null,
+          "includedNote": "The separate Clarice Disc collection is currently sold out at the label's shop. A soundtrack-file bonus with the game was not confirmed.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Clarice Disc: Shock Troopers 1 + 2 collection (sold out)",
+              "url": "https://clariceshop.com/products/m_snk_27",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wing-commander-35th-anniversary-edition",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "George A. Sanger",
+            "David Govett"
+          ],
+          "summary": "Wing Commander's score responds to the dogfight, shifting its pace and mood with the action. The 35th Anniversary Edition includes the DOS game and the Kilrathi Saga version with its re-orchestrated digital music. George A. Sanger and David Govett composed the original score; Paul Baker and George Oldziey prepared the Kilrathi Saga versions.",
+          "includedWithGame": null,
+          "includedNote": "Xeen Music offers a separate Kilrathi Saga soundtrack download through a qualifying paid Patreon membership. Separate soundtrack files with the Anniversary Edition purchase were not confirmed.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Xeen Music: Kilrathi Saga album (paid membership required)",
+              "url": "https://www.patreon.com/xeenmusic/posts/prextra-wing-i-59411305",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "disciples-2-gold",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Philippe Charron"
+          ],
+          "summary": "Philippe Charron composed Disciples II's music, and GOG's Gold package lets you take the score beyond the Sacred Lands: its extras include the in-game soundtrack in both MP3 and FLAC.",
+          "includedWithGame": true,
+          "includedNote": "GOG's Disciples 2 Gold listing includes downloadable in-game soundtrack extras in MP3 and FLAC. This entitlement is specific to that package.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "arma-cold-war-assault-remastered",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Ondřej Matějka"
+          ],
+          "summary": "The return to Everon keeps its musical memory intact: Bohemia's remaster preserves the original game's music. Ondřej Matějka composed the original Operation Flashpoint theme, so this is a return to that score rather than a newly commissioned remaster soundtrack.",
+          "includedWithGame": null,
+          "includedNote": "",
+          "links": []
+        }
+      }
+    }
+  ]
+}
