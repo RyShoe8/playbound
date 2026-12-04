@@ -537,7 +537,12 @@
     {
       "gameSlug": "hurry-curry",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://codeberg.org/hurrycurry/hurrycurry/src/commit/520bb97c094fba5c5a943443d9edb8a13c7acded/client/system/profile.gd",
+        "https://codeberg.org/hurrycurry/hurrycurry/src/commit/520bb97c094fba5c5a943443d9edb8a13c7acded/server/src/scoreboard.rs"
+      ],
+      "researchNote": "Catalog labels v3.1.1 but uses an unversioned download URL. Tagged client profile stores tutorial ingredients alongside character styling, last server and input tutorial preferences in a Godot Variant binary; do not sync the entire profile as campaign progress. Server stores scoreboards.json via ProjectDirs(org,hurrycurry,hurrycurry); establish whether catalog solo play embeds this server and match shipped build/root before enabling score backup. No game installed or run."
     },
     {
       "gameSlug": "hydorah",
@@ -859,8 +864,12 @@
     },
     {
       "gameSlug": "pokemon-dawn-of-darkness",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://www.pokecommunity.com/threads/pokemon-dawn-of-darkness-pdod-%E2%80%94-the-classic-fan-mmo-is-back-gens-1-6-megas-ranked-pvp-open-beta.544113/"
+      ],
+      "researchNote": "Revival-team announcement explicitly states saves are kept on the server and follow login between PCs. It links pdod.dev and PDoD_Beta.zip, matching the catalog revival identity/package. Canonical progression is provider-managed; no PlayBound backup, recovery or server-availability guarantee. Local client preferences and authentication material are excluded."
     },
     {
       "gameSlug": "pokemon-blaze-online",
@@ -1161,15 +1170,18 @@
     },
     {
       "gameSlug": "star-wars-jedi-knight-ii",
-      "status": "needs-research",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "jk2mv",
-          "status": "inherits-parent-or-needs-research"
+          "status": "explicit-opt-out"
         }
       ],
-      "researchNote": "Pinned manifest identifies GameData/base/saves. Base external GOG recipe has no known executable path; verify install-root resolution before enabling. JK2MV is a separate multiplayer engine and must not inherit original campaign saves.",
+      "researchNote": "Raven-released original code (preserved mirror) builds saves/<name>.sav under fs_basepath/base; Windows default base is working directory and PlayBound uses the executable directory. GOG-matched manifest id 1428935917 maps GameData/base/saves. Marker jk2sp.exe identifies GameData and fails closed for unknown executable roots. Does not cover custom fs_game/fs_basepath, other source ports or UAC-virtualized legacy installs. JK2MV is explicitly opted out. Source and synthetic validation only.",
       "sources": [
+        "https://github.com/grayj/Jedi-Outcast/blob/85f58467344d3ccbc6e2501a9af573ff4488a898/code/server/sv_savegame.cpp",
+        "https://github.com/grayj/Jedi-Outcast/blob/85f58467344d3ccbc6e2501a9af573ff4488a898/code/qcommon/files.cpp",
+        "https://github.com/grayj/Jedi-Outcast/blob/85f58467344d3ccbc6e2501a9af573ff4488a898/code/win32/win_main.cpp",
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ]
     },
@@ -1213,9 +1225,10 @@
           "status": "inherits-parent-or-needs-research"
         }
       ],
-      "researchNote": "Pinned manifest lists Documents/Stronghold Crusader/Saves and Extreme/Saves plus crusader.cfg. Determine whether trail/unlock progress in crusader.cfg needs selective handling without overwriting preferences. UCP3 launcher and manual Stronghold Europe editions require separate compatibility review.",
+      "researchNote": "Pinned manifest lists Documents/Stronghold Crusader/Saves and Extreme/Saves plus crusader.cfg. Determine whether trail/unlock progress in crusader.cfg needs selective handling without overwriting preferences. UCP3 launcher and manual Stronghold Europe editions require separate compatibility review. Official Firefly support confirms deleting crusader.cfg also loses trail progress, so Saves-only coverage would be incomplete and whole CFG backup would overwrite settings.",
       "sources": [
-        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml",
+        "https://support.fireflyops.com/hc/articles/367/the-skip-current-mission-chicken-button-has-stopped-working-in-the-skirmish-trail"
       ]
     },
     {
@@ -1296,8 +1309,15 @@
     },
     {
       "gameSlug": "the-dark-mod",
-      "status": "needs-research",
-      "editions": []
+      "status": "catalog-configured",
+      "editions": [],
+      "sources": [
+        "https://www.thedarkmod.com/downloads/",
+        "https://wiki.thedarkmod.com/index.php?title=Installing_and_Running_Fan_Missions&oldid=34000",
+        "https://github.com/stgatilov/darkmod_src/blob/c8ce738360c0ca5d94275d3b63d32a30dfde1622/framework/Session.cpp",
+        "https://github.com/stgatilov/darkmod_src/blob/c8ce738360c0ca5d94275d3b63d32a30dfde1622/sys/win32/win_main.cpp"
+      ],
+      "researchNote": "Official installer runs the executable in its installation folder. Windows default fs_basepath is the executable folder and fs_modSavePath appends fms. Each mission saves .save plus .txt and .jpg/.tga preview sidecars under its savegames folder. Only Windows standard writable installs are covered; custom paths, UAC-virtualized installs, mission completion history and Linux root overrides are excluded. No mission packages downloaded or game run."
     },
     {
       "gameSlug": "daggerfall",
