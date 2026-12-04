@@ -389,6 +389,7 @@ function toGame(doc: LeanGame): Game {
     comparableTo: (doc.comparableTo as string[])?.length
       ? (doc.comparableTo as string[])
       : seed?.comparableTo ?? extra?.comparableTo,
+    soundtrack: mapSoundtrack(doc.soundtrack),
     adminUpdatedAt: (doc as { adminUpdatedAt?: Date | null }).adminUpdatedAt
       ? new Date((doc as { adminUpdatedAt: Date }).adminUpdatedAt).toISOString()
       : null,
@@ -414,6 +415,22 @@ function toGame(doc: LeanGame): Game {
       repairBrowserOnlyFromSeed(attachLauncherInstall(repairMorrowindMultiplayerFromSeed(base, seed), doc))
     )
   );
+}
+
+function mapSoundtrack(raw: unknown): Game["soundtrack"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const value = JSON.parse(JSON.stringify(raw)) as NonNullable<Game["soundtrack"]>;
+  const links = Array.isArray(value.links) ? value.links.filter((l) => l?.url && l?.label) : [];
+  const composers = Array.isArray(value.composers) ? value.composers.filter(Boolean) : [];
+  if (!composers.length && !links.length && !value.summary && !value.includedNote &&
+    typeof value.includedWithGame !== "boolean") return undefined;
+  return {
+    composers,
+    summary: value.summary || null,
+    includedWithGame: typeof value.includedWithGame === "boolean" ? value.includedWithGame : null,
+    includedNote: value.includedNote || null,
+    links: links.map((l) => ({ kind: l.kind, label: l.label, url: l.url, price: l.price || null })),
+  };
 }
 
 function mapCommunityLinks(raw: unknown): Game["communityLinks"] | undefined {
@@ -714,7 +731,7 @@ async function computeAllGames(): Promise<AdminGame[]> {
     await dbConnect();
     const docs = await CatalogGame.find().sort({ adminUpdatedAt: -1, updatedAt: -1 })
       .select(
-        "-description -longDescription -whyWePickedIt -thatOneThing -installSteps -firstPlaySteps -multiplayerGamingSteps -faq -screenshots -videos -hardwareRequirements -reviews -evidence -sourceMaterial"
+        "-description -longDescription -whyWePickedIt -thatOneThing -soundtrack -installSteps -firstPlaySteps -multiplayerGamingSteps -faq -screenshots -videos -hardwareRequirements -reviews -evidence -sourceMaterial"
       )
       .lean();
     const dbGames = docs.map((d) => {

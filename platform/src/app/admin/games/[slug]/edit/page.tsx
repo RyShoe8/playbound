@@ -95,6 +95,7 @@ export default async function AdminEditGamePage({ params }: { params: Promise<{ 
     bestFor: game.bestFor ?? [],
     notFor: game.notFor ?? [],
     comparableTo: game.comparableTo ?? [],
+    soundtrack: game.soundtrack ?? null,
     access: toPayloadAccess(game.access),
   };
 

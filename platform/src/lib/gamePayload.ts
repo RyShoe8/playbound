@@ -507,6 +507,52 @@ const optionalProse = (max: number) =>
     .optional()
     .transform((v) => (!v ? undefined : v));
 
+export const SOUNDTRACK_LINK_KINDS = ["free", "paid", "stream", "video"] as const;
+
+export const soundtrackLinkSchema = z.object({
+  kind: z.enum(SOUNDTRACK_LINK_KINDS),
+  label: z.string().trim().min(1).max(80),
+  url: z.string().trim().max(500).refine(isHttpUrl, "Soundtrack links must be http(s) URLs"),
+  price: z
+    .union([z.string().trim().max(40), z.literal(""), z.null()])
+    .optional()
+    .transform((v) => (!v ? null : v)),
+});
+
+/** Blank soundtrack blocks collapse to null so the page never shows an empty section. */
+export const soundtrackSchema = z
+  .object({
+    summary: z
+      .union([z.string().trim().max(1500), z.literal(""), z.null()])
+      .optional()
+      .transform((v) => (!v ? null : v)),
+    includedWithGame: z.boolean().nullable().optional().transform((v) => v ?? null),
+    includedNote: z
+      .union([z.string().trim().max(500), z.literal(""), z.null()])
+      .optional()
+      .transform((v) => (!v ? null : v)),
+    // Rows the editor added but never filled in are dropped, not rejected.
+    links: z.preprocess(
+      (v) => Array.isArray(v)
+        ? v.filter((l) => l && typeof l === "object" &&
+          (String((l as { url?: unknown }).url ?? "").trim() || String((l as { label?: unknown }).label ?? "").trim()))
+        : v,
+      z.array(soundtrackLinkSchema).max(12).default([])
+    ),
+    composers: z.preprocess(
+      (v) => Array.isArray(v) ? v.filter((c) => typeof c === "string" && c.trim()) : v,
+      z.array(z.string().trim().min(1).max(120)).max(12).default([])
+    ),
+  })
+  .nullable()
+  .optional()
+  .transform((v) => {
+    if (!v) return null;
+    const empty = v.composers.length === 0 && !v.summary && v.includedWithGame === null &&
+      !v.includedNote && v.links.length === 0;
+    return empty ? null : v;
+  });
+
 export const gamePayloadSchema = z.object({
   slug: z
     .string()
@@ -674,6 +720,7 @@ export const gamePayloadSchema = z.object({
   bestFor: z.array(z.string().trim().min(1).max(300)).max(20).default([]),
   notFor: z.array(z.string().trim().min(1).max(300)).max(20).default([]),
   comparableTo: z.array(z.string().trim().min(1).max(120)).max(20).default([]),
+  soundtrack: soundtrackSchema,
 });
 
 export type GamePayload = z.infer<typeof gamePayloadSchema>;
@@ -911,4 +958,5 @@ export const emptyGameDraft = (): GamePayload => ({
   bestFor: [],
   notFor: [],
   comparableTo: [],
+  soundtrack: null,
 });

@@ -61,6 +61,7 @@ async function buildCatalogJson() {
         bestFor: game.bestFor ?? [],
         notFor: game.notFor ?? [],
         comparableTo: game.comparableTo ?? [],
+        soundtrack: game.soundtrack ?? null,
         systemRequirements: game.systemRequirements,
       })),
       collections: collections.map((c) => ({

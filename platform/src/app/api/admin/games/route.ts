@@ -33,7 +33,7 @@ const DRAFT_AUDIT_FIELDS = [
   "githubRepo", "access", "art", "coverImage", "screenshots", "videos", "systemRequirements",
   "hardwareRequirements", "qualityBar", "longDescription", "whyWePickedIt",
   "thatOneThing", "installSteps", "firstPlaySteps", "multiplayerGamingSteps",
-  "faq", "bestFor", "notFor", "comparableTo", "controls", "launcherInstall",
+  "faq", "bestFor", "notFor", "comparableTo", "soundtrack", "controls", "launcherInstall",
   "communityLinks",
 ].join(" ");
 

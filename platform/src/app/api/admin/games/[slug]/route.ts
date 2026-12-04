@@ -105,11 +105,15 @@ export async function PATCH(
       publishedAt = new Date();
     }
 
+    // Older admin tools PATCH without a soundtrack key; leave the stored one alone then.
+    const { soundtrack, ...bodyWithoutSoundtrack } = body;
+    const keepsSoundtrack = Boolean(raw && typeof raw === "object" && "soundtrack" in raw);
     let doc = await CatalogGame.findOneAndUpdate(
       { slug },
       {
         $set: {
-          ...body,
+          ...bodyWithoutSoundtrack,
+          ...(keepsSoundtrack ? { soundtrack } : {}),
           developerSlug,
           developerName,
           publishedAt: body.status === "published" ? (publishedAt ?? new Date()) : null,

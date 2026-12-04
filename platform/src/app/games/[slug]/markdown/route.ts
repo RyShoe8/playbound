@@ -117,6 +117,23 @@ export async function GET(
   for (const f of game.features) out.push(`- ${f}`);
   out.push("");
 
+  if (game.soundtrack) {
+    const st = game.soundtrack;
+    out.push("## Soundtrack");
+    out.push("");
+    if (st.composers.length) out.push(`- Music by: ${st.composers.join(", ")}`);
+    if (typeof st.includedWithGame === "boolean") {
+      out.push(`- Included with the game: ${st.includedWithGame ? "yes" : "no"}${st.includedNote ? ` (${st.includedNote})` : ""}`);
+    } else if (st.includedNote) {
+      out.push(`- ${st.includedNote}`);
+    }
+    for (const link of st.links) {
+      out.push(`- [${link.label}](${link.url}) — ${link.kind}${link.price ? `, ${link.price}` : ""}`);
+    }
+    if (st.summary) out.push("", st.summary);
+    out.push("");
+  }
+
   out.push("## System requirements");
   out.push("");
   out.push(`- Minimum: ${game.systemRequirements.min}`);

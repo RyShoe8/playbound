@@ -137,6 +137,29 @@ const FaqSchema = new Schema(
   { _id: false }
 );
 
+/** One place to hear a game's music: a store, a free download, a stream or a video. */
+const SoundtrackLinkSchema = new Schema(
+  {
+    kind: { type: String, enum: ["free", "paid", "stream", "video"], required: true },
+    label: { type: String, required: true },
+    url: { type: String, required: true },
+    price: { type: String, default: null },
+  },
+  { _id: false }
+);
+
+/** Who wrote the music and where to get it. Only official or rights-holder sources. */
+const SoundtrackSchema = new Schema(
+  {
+    composers: { type: [String], default: [] },
+    summary: { type: String, default: null },
+    includedWithGame: { type: Boolean, default: null },
+    includedNote: { type: String, default: null },
+    links: { type: [SoundtrackLinkSchema], default: [] },
+  },
+  { _id: false }
+);
+
 /** Lobby login for Zero-K / 0 A.D. server listings (admin-only; not public). */
 const ServerLobbyAuthSchema = new Schema(
   {
@@ -262,6 +285,7 @@ const CatalogGameSchema = new Schema(
     bestFor: { type: [String], default: [] },
     notFor: { type: [String], default: [] },
     comparableTo: { type: [String], default: [] },
+    soundtrack: { type: SoundtrackSchema, default: null },
     published: { type: Boolean, default: true, index: true },
     /**
      * When this game was last moved to published.
