@@ -1,5 +1,5 @@
 {
-  "id": "cloud-saves-cry-of-fear-20261204",
+  "id": "cloud-saves-horror-platformer-20261204",
   "operations": [
     {
       "kind": "game",
@@ -21,6 +21,32 @@
                 "notice": "Backs up campaign saves and unlock progress in the standard Cry of Fear package. Restore with the same game version and content; older saves may be incompatible after game updates. Graphics, controls and custom content are excluded."
               },
               "verified": "Community save-manifest-confirmed layout plus unlock-data guidance in the Steam developer-message discussion. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mega-man-unlimited",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": [
+                  "{installDir}/MegaMan Unlimited",
+                  "{installDir}"
+                ],
+                "files": [
+                  "savedgame.mmu"
+                ],
+                "notice": "Backs up Mega Man Unlimited campaign save slots. Restore with the same game version: the creator warns that saves from older versions may be incompatible. Controls, graphics options and game assets are excluded."
+              },
+              "verified": "Official MegaManUnlimitedV131.zip README identifies savedgame.mmu; ZIP directory verifies the nested MegaMan Unlimited/MMU.exe layout. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
             }
           }
         }

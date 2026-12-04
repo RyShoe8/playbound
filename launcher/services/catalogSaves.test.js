@@ -36,6 +36,7 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["mega-man-unlimited", ["savedgame.mmu"], ["options.xopts", "Assets/levels.mmu", "MMU.exe"]],
     ["cry-of-fear", ["SAVE/cofsave1.sav", "cryoffear/SAVE/cofsave1.sav", "cryoffear/scriptsettings.dat"], ["cryoffear/config.cfg", "cryoffear/autoexec.cfg", "cryoffear/maps/test.bsp", "cof.exe"]],
     ["triplea", ["campaign.tsvg", "autoSave/autosave_round_odd.tsvg", "legacy.svg", "download.tsvg.gz"], ["../downloadedMaps/map.zip", "../settings.ini", "debug.log"]],
     ["triplea", ["campaign.tsvg", "autoSave/autosave_round_even.tsvg"], ["../downloadedMaps/map.zip", "debug.log"], undefined, "darwin"],
