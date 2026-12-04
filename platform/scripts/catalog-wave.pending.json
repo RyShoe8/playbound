@@ -1,15 +1,4 @@
 {
-  "id": "long-descriptions-2026-12-04-w7",
-  "operations": [
-    {
-      "kind": "edition",
-      "key": "ysoccer/ysoccer-tournament",
-      "expected": {
-        "longDescription": "This is YSoccer set up for a night of competition. It is a tournament-tailored profile of the free, open-source football game, with classic Sensible Soccer pitch textures, tuned camera follow speeds, gamepad mappings calibrated for four players and retro tactical formations. The idea is to save you the fiddling, so that a group of friends can plug in controllers and start a cup instead of working through options screens.\n\nThe game underneath is the same love letter to Sensible World of Soccer: a tiny top-down pitch, quick passing and a control scheme that does almost everything with one button, with volleys and bicycle kicks for those who can time them. Weather such as rain, snow, fog and wind can change a match, and custom leagues and cups are perfect for settling arguments. Automatic or fixed player control lets you match the setup to your group's skill.\n\nIt makes the most sense on a shared screen with several people and enough controllers to go around. If you only want a quick solo game, or prefer the default setup, the portable edition is a simpler choice. Everything here remains free, with YSoccer itself released under the GPL version 2. Expect shouting, a few unfair goals, and at least one rematch that nobody agreed to."
-      },
-      "set": {
-        "longDescription": "This is YSoccer set up for a night of competition. It is a tournament profile of the free, open-source football game, with classic Sensible Soccer pitch textures, tuned camera follow speeds, gamepad mappings calibrated for four players and legendary retro tactical formations. The idea is simple: plug in controllers and start a cup, instead of working through options screens.\n\nWhat we love is the game underneath, a pure love letter to Sensible World of Soccer. A tiny top-down pitch, lightning-fast passing and a control scheme that does almost everything with one button, plus volleys and bicycle kicks for anyone who can time them. Rain, snow, fog and wind change how a match plays, and custom leagues and cups are perfect for settling long-running arguments. Automatic or fixed player control lets you match the setup to your group's skill.\n\nIt makes the most sense on a shared screen with several friends and enough controllers to go around, where one ridiculous banana shot can decide the whole tournament. Expect shouting, a few unfair goals and at least one rematch nobody agreed to.\n\nPlayBound helps on and off the sofa. Plug in controllers and the launcher writes their bindings for you, and launch fixes from our testing make sure it starts cleanly. For online matches, start a party and PlayBound Connect hosts a dedicated server for your group, then launches everyone straight in.\n\nCredit goes to the YSoccer contributors, who release it under the GPL, inspired by Sensible Software's classic. The honest catch is that this profile is built for groups; for a quick solo game or the default settings, the standard edition is simpler. Everything here is free."
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
