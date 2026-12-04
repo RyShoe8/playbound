@@ -1,8 +1,37 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Previous catalog waves are retained. Thief Gold and original Medal of Honor: Allied Assault Windows campaign recipes are prepared, with community editions handled separately. Gameplay restoration remains unvalidated.",
+  "activation": "Previous waves through the management-game recipes are live. Thief Gold, original Allied Assault and Yarntown Windows recipes are prepared. Gameplay restoration remains unvalidated.",
   "candidates": [
+    {
+      "gameSlug": "yarntown",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://maxatrillionator.itch.io/yarntown/devlog/174421/savegame-locations-have-changed",
+        "https://maxatrillionator.itch.io/yarntown",
+        "https://gitlab.com/maxmraz/yarntown/-/blob/30531d9abb2cddb8b6d41b15d421cc40477c9442/data/scripts/menus/start_game.lua"
+      ],
+      "findings": [
+        "Developer's v1.0.6 release note and subsequent reply confirm AppData/Roaming/Yarntown/Yarntown. start_game.lua opens save1.dat. The Windows bundled build uses this location rather than the older generic Solarus quest directory.",
+        "Only save1.dat is selected. Global settings.dat stays local; control bindings embedded in the save travel with progress."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Yarntown/Yarntown",
+            "files": [
+              "save1.dat"
+            ],
+            "notice": "Backs up progress from the bundled Windows v1.0.6 release, including control bindings stored in the save. Global settings and older Solarus save folders are separate."
+          },
+          "verified": "Developer-confirmed v1.0.6 save path and save1.dat source. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm restoration and embedded control bindings in the bundled Windows v1.0.6 build."
+      ]
+    },
     {
       "gameSlug": "thief-gold",
       "platform": "win32",

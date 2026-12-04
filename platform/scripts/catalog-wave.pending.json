@@ -60,6 +60,29 @@
           }
         }
       }
+    },
+    {
+      "kind": "game",
+      "key": "yarntown",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Yarntown/Yarntown",
+                "files": [
+                  "save1.dat"
+                ],
+                "notice": "Backs up progress from the bundled Windows v1.0.6 release, including control bindings stored in the save. Global settings and older Solarus save folders are separate."
+              },
+              "verified": "Developer-confirmed v1.0.6 save path and save1.dat source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
     }
   ]
 }

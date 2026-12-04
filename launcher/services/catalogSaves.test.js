@@ -13,6 +13,7 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["yarntown", ["save1.dat"], ["settings.dat", "save1.dat.bak", "other.dat"]],
     ["thief-gold", ["game0000.sav", "game0001.sav"], ["cfg0000.bnd", "../cam.cfg"]],
     ["medal-of-honor-allied-assault", ["main/save/slot1.sav", "mainta/save/slot2.sav", "maintt/save/slot3.sav"], ["main/configs/unnamedsoldier.cfg", "main/pak0.pk3"]],
     ["medal-of-honor-allied-assault", ["main/save/player/slot.sav", "main/save/player/slot.ssv", "mainta/save/slot.spv", "maintt/save/slot.tga"], ["main/configs/unnamedsoldier.cfg", "main/save/debug.log"], "openmohaa"],
