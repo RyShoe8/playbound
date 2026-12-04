@@ -1,0 +1,336 @@
+{
+  "waveId": "editorial-depth-20261204-01",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "0ad",
+      "words": 986,
+      "sources": [
+        {
+          "url": "https://play0ad.com/game-info/features/",
+          "notes": "Official citizen-soldier experience, civilization differentiation, historical presentation, editor and mod features; kept concise rather than reproducing feature copy."
+        },
+        {
+          "url": "https://play0ad.com/community/tips/",
+          "notes": "Official worker specialties, barter, garrisoned towers, control groups, formations and fishing. Advice around those systems is editorial inference."
+        },
+        {
+          "url": "https://play0ad.com/game-info/factions/",
+          "notes": "Official faction roster and distinct historical identities; avoids precise balance bonuses."
+        },
+        {
+          "url": "https://play0ad.com/game-info/project-overview/",
+          "notes": "Official free open-source ancient-warfare project overview."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=ya5-tN1PV4Y",
+          "notes": "Wildfire Games official territory/building tutorial; broad territory concept only, not old balance details."
+        },
+        {
+          "url": "https://play0ad.com/download/",
+          "notes": "Current official release/download context; omitted baseline alpha label and all unverified PlayBound integration promises."
+        }
+      ],
+      "sha256": "513ac6a2eb1cdd4ae7afa48e69e33beba522dad13783db5e657b612589f106b7"
+    },
+    {
+      "key": "barotrauma",
+      "words": 949,
+      "sources": [
+        {
+          "url": "https://barotraumagame.com/",
+          "notes": "Official overview: Europa, submarine systems, multiplayer and solo; used for introductory framing."
+        },
+        {
+          "url": "https://barotraumagame.com/press/",
+          "notes": "Developer press kit: roles, modes, editors, Workshop; no PlayBound service claims carried forward."
+        },
+        {
+          "url": "https://barotraumagame.com/wiki/Jobs",
+          "notes": "Official-hosted wiki: six roles, skill and talent distinctions."
+        },
+        {
+          "url": "https://barotraumagame.com/wiki/Medical_Doctor",
+          "notes": "Official-hosted wiki: diagnosis, treatment and medical fabrication; omitted version-sensitive talent numbers."
+        },
+        {
+          "url": "https://barotraumagame.com/wiki/Campaign",
+          "notes": "Official-hosted campaign reference: outposts, missions, economy, hiring and submarine purchases."
+        },
+        {
+          "url": "https://barotraumagame.com/wiki/Submarines",
+          "notes": "Official-hosted vessel comparison: layout, equipment, crew sizes and missing early fabrication equipment; numerical balance details omitted."
+        },
+        {
+          "url": "https://barotraumagame.com/wiki/Crafting",
+          "notes": "Official-hosted crafting reference: fabrication, recycling, skills and recipes."
+        }
+      ],
+      "sha256": "4275b21b80e3316a326d387ad2e55f55b71526083e99f99babd6c95ba9c6853c"
+    },
+    {
+      "key": "battle-for-wesnoth",
+      "words": 1015,
+      "sources": [
+        {
+          "url": "https://wesnoth.itch.io/battle-for-wesnoth",
+          "notes": "Project-owned distribution page: free/open-source identity and campaign/multiplayer scope."
+        },
+        {
+          "url": "https://github.com/wesnoth/wesnoth/blob/master/doc/manual/manual.en.html",
+          "notes": "Project manual: recruitment, attack ranges, resistances and alignment/day cycle; limited to core mechanics."
+        },
+        {
+          "url": "https://wiki.wesnoth.org/GettingStarted",
+          "notes": "Project-hosted introduction: terrain, villages, recall and beginner campaign guidance."
+        },
+        {
+          "url": "https://wiki.wesnoth.org/BasicStrategy",
+          "notes": "Project-hosted tactical guide: zones of control, protection and checking enemy reach."
+        },
+        {
+          "url": "https://wiki.wesnoth.org/AdvancedTactics",
+          "notes": "Project-hosted guide: risk management, map assessment and army development."
+        },
+        {
+          "url": "https://wiki.wesnoth.org/MainlineCampaigns",
+          "notes": "Project campaign catalogue: named campaigns and differing scope; avoided fixed campaign totals."
+        },
+        {
+          "url": "https://wiki.wesnoth.org/BuildingMaps",
+          "notes": "Project editor documentation: map construction versus more involved scenarios."
+        }
+      ],
+      "sha256": "30192d8db5467f175fc9a7233cd0805c91b98c72c94e2dfa1cac734aefe6d673"
+    },
+    {
+      "key": "caravan-sandwitch",
+      "words": 1007,
+      "sources": [
+        {
+          "url": "https://www.caravansandwitch.com/",
+          "notes": "Official Cigalo setting, Reinetos/robot/human communities and tool-gated exploration. Corrects baseline Rea."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1582650/Caravan_SandWitch/",
+          "notes": "Paid single-player release, credits, no-combat/no-death/no-timer structure. No PlayBound integration claims inferred."
+        },
+        {
+          "url": "https://www.reddit.com/r/CaravanSandWitch/comments/1s552ws/official_dev_retrospective_download_all_caravan/",
+          "notes": "Primary co-creator account of exploration, climbing and environmental interaction foundations, Provence origins and abrupt-ending limitation. Prototype-exclusive features excluded."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=MRFmHJtuukw",
+          "notes": "Official PlayStation reveal: missing sister, community tasks, driving and walking. Advice and interpretation are original editorial analysis; limited factual paraphrase per source."
+        }
+      ],
+      "sha256": "421d260f2286b694aecb3a9d00ddb2bd6b3e60c5a06a2aa3034b40f814ddd56f"
+    },
+    {
+      "key": "citadel-remonstered",
+      "words": 987,
+      "sources": [
+        {
+          "url": "https://www.citadel-universe.com/",
+          "notes": "Project maintained by original developers; original identity and PC release context."
+        },
+        {
+          "url": "https://www.citadel-universe.com/versions.html",
+          "notes": "Separates original Amiga, 2022 Remonstered, WebGL and modern PC release; PC detail settings. Factual paraphrase kept below 200 words."
+        },
+        {
+          "url": "https://www.citadel-universe.com/play.html",
+          "notes": "Current core implementation: six-part bomb objective, map, remote switches and F5/F9 quick save/load. PC shared-engine relationship checked on versions page."
+        },
+        {
+          "url": "https://www.citadel-universe.com/files/remonstered/1_31_26_02_19_02/Manual.pdf",
+          "notes": "Developer manual supports weapon variety, robot fire resistance, ammunition and weapon condition. Amiga-only saving/control details not transplanted to PC."
+        },
+        {
+          "url": "https://www.gog.com/en/game/citadel_remonstered",
+          "notes": "Official distribution confirms premise, free DRM-free single-player PC release. No PlayBound install/cloud promises. Tactical advice is original editorial analysis."
+        }
+      ],
+      "sha256": "d721cb229983f7d64ad529e22fa2a5e4f465d0bc2c3cfadd11ec10086fd30f98"
+    },
+    {
+      "key": "deadeus",
+      "words": 966,
+      "sources": [
+        {
+          "notes": "Developer: premise, GB Studio, Stuart Busby, eleven endings, ROM delivery, name-your-own-price release and special-edition extras. Corrects baseline ending count; no launcher promises.",
+          "url": "https://izma.itch.io/deadeus"
+        },
+        {
+          "notes": "Publisher: Game Boy hardware, single player, adult rating and estimated one-to-three-hour runs.",
+          "url": "https://incube8games.com/blogs/press-kits/deadeus-gbc-press-kit"
+        },
+        {
+          "notes": "Supplementary GB Studio specialist coverage: days advance by sleeping, events and prerequisites change, some endings are failure states. Advice and aesthetic interpretation are original editorial analysis.",
+          "url": "https://gbstudiocentral.com/spotlight/deadeus/"
+        }
+      ],
+      "sha256": "854db23bd9d7621df870dd4814a3675786c94237ced02d3056dd41490cfccbfd"
+    },
+    {
+      "key": "deponia",
+      "words": 945,
+      "sources": [
+        {
+          "notes": "Developer store: junk planet, Rufus and Goal, Elysium, comedy and hand-drawn presentation.",
+          "url": "https://store.daedalic.com/games/deponia"
+        },
+        {
+          "notes": "Publisher-authored listing: point-and-click inventory adventure, single-player commercial release and presentation.",
+          "url": "https://store.steampowered.com/app/214340/Deponia/"
+        },
+        {
+          "notes": "Official support for original game and controls; distinguishes original title.",
+          "url": "https://www.daedalicsupport.com/en/games/deponia/"
+        },
+        {
+          "notes": "Official press material: protagonist characterization, setting and adventure premise. Puzzle-solving advice and criticism are original analysis.",
+          "url": "https://cosmocover.com/socialmediaroom/daedalic/games/Deponia/assets/deponia_pressinfo_engl_final.pdf"
+        }
+      ],
+      "sha256": "12fb8aa87c099fa0e4695174219e54f5ac476a5aa9e570c618d8a7e8830fbc82"
+    },
+    {
+      "key": "deus-ex-goty-edition",
+      "words": 970,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/6910/Deus_Ex_Game_of_the_Year_Edition/",
+          "notes": "Publisher listing: Ion Storm, 2000, 2052 setting, skills/augmentations, multiple solutions, commercial GOTY release."
+        },
+        {
+          "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/6910/manuals/manual.pdf",
+          "notes": "Original manual: training, skill categories, aiming, inventory grid, security, equipment and save system. Mechanical summary kept concise; strategy discussion is original interpretation."
+        },
+        {
+          "url": "https://www.gog.com/en/game/deus_ex",
+          "notes": "Official distributor: original GOTY product and separately offered GMDX/Revision mods. Baseline HX hosting and PlayBound integration claims omitted as unverified."
+        }
+      ],
+      "sha256": "c4b55bdafb8618175cf9f747bb591a06774f1ffdaeee24b415c830f3a4d17910"
+    },
+    {
+      "key": "dungeon-keeper-gold",
+      "words": 983,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/dungeon_keeper",
+          "notes": "Official licensed storefront: original game, villainous dungeon management, commercial Gold collection."
+        },
+        {
+          "url": "https://retrogamer.biz/wp-content/uploads/2016/06/Dungeon_Keeper_Gold_-_Manual_-_PC.pdf",
+          "notes": "Publisher manual mirrored publicly: rooms, economy, creatures, possession and fifteen Deeper Dungeons solo levels. Used for concise mechanic verification, not copied prose."
+        },
+        {
+          "url": "https://keeperfx.net/",
+          "notes": "Project's own description: community remake, features, original game files required; no PlayBound default-install or network promises retained."
+        },
+        {
+          "url": "https://keeperfx.net/wiki/home",
+          "notes": "Project installation documentation distinguishes original purchased data from community software."
+        },
+        {
+          "url": "https://www.gamesradar.com/games/strategy/dungeon-keeper-was-meant-to-feel-like-d-and-d-but-youre-running-the-dungeon-and-it-wouldnt-have-existed-without-some-very-surprising-inspirations/",
+          "notes": "First-person developer interview with Simon Carter and Peter Molyneux supports design intent; only short factual attribution used. Baseline mechanics and original editorial analysis supply additional context."
+        }
+      ],
+      "sha256": "3ef642a216cb989fda546e4bbf96502f687b446b1162b44e1c6260e610811676"
+    },
+    {
+      "key": "endless-sky",
+      "words": 1012,
+      "sources": [
+        {
+          "url": "https://endless-sky.github.io/index.html",
+          "notes": "Developer introduction: free open-source game, three starting hull types, trading, fleets and discovery."
+        },
+        {
+          "url": "https://github.com/endless-sky/endless-sky/wiki/PlayersManual",
+          "notes": "Project manual: jobs, travel, outfitting, combat. Original editorial advice elaborates implications rather than reproducing instructions."
+        },
+        {
+          "url": "https://github.com/endless-sky/endless-sky/wiki/HumanSpace",
+          "notes": "Developer worldbuilding distinguishes regions and their social/economic character."
+        },
+        {
+          "url": "https://github.com/endless-sky/endless-sky/wiki/MajorOrganizations",
+          "notes": "Project background on Republic and Free Worlds; avoids plot spoilers and promises about trigger timing."
+        },
+        {
+          "url": "https://github.com/endless-sky/endless-sky/wiki/CreatingPlugins",
+          "notes": "Developer plugin documentation confirms extensibility."
+        },
+        {
+          "url": "https://github.com/endless-sky/endless-sky/wiki",
+          "notes": "Official development wiki documents community contributions and continuing development. Unsupported PlayBound backups removed."
+        }
+      ],
+      "sha256": "e9bba436d0bc793d03311c37e7132639f0b6038311790efdd53b96ff6d413b33"
+    },
+    {
+      "key": "fountains",
+      "words": 975,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1841240/FOUNTAINS/",
+          "notes": "Official developer listing: premise, interconnected world, tools, messages, adjustable difficulty and paid base game. No PlayBound integration claims."
+        },
+        {
+          "url": "https://news.xbox.com/en-us/2026/09/17/five-years-of-solo-development-interview/",
+          "notes": "Developer interview: Dark Souls/Hollow Knight influences, minimal direction, ability gates, attacks replenish magic. Related explanatory prose kept brief; advice is editorial."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?enddate=1734704470&feed=steam_community_announcements",
+          "notes": "Developer launch announcement: boss powers and item-based progression; deliberate combat."
+        },
+        {
+          "url": "https://store.steampowered.com/app/4922440/FOUNTAINS__Shattered_Shape/",
+          "notes": "Official DLC description: southern Vainlands, equipment, prophecy, base-game requirement; clearly distinguished from base content."
+        },
+        {
+          "url": "https://johnpywell.itch.io/",
+          "notes": "Creator profile confirms solo developer attribution."
+        }
+      ],
+      "sha256": "ca01afb7376ba9029dff599475b27125c385101e03f87caf75a4a6138819c980"
+    },
+    {
+      "key": "freeciv",
+      "words": 990,
+      "sources": [
+        {
+          "url": "https://www.freeciv.org/",
+          "notes": "Official project: free/open-source empire building, community history from 1996, configurable ecosystem."
+        },
+        {
+          "url": "https://github.com/freeciv/freeciv/blob/main/data/helpdata.txt",
+          "notes": "Project-maintained in-game help: ruleset variability, science/tax/luxury distribution and government-dependent constraints. Specific numeric rules intentionally omitted."
+        },
+        {
+          "url": "https://freeciv.fandom.com/wiki/Introduction_to_Freeciv",
+          "notes": "Project community documentation indexed by web: terrain allocation and food/production/trade basics."
+        },
+        {
+          "url": "https://freeciv.fandom.com/wiki/Economy",
+          "notes": "Economy documentation indexed by web: population support and food surplus. Avoided version-specific rates."
+        },
+        {
+          "url": "https://freeciv.fandom.com/wiki/City_manager",
+          "notes": "City allocation and management documentation indexed by web; review cities as conditions change."
+        },
+        {
+          "url": "https://freeciv.fandom.com/wiki/Server_options",
+          "notes": "Configurable game rules documented by project community; advice explicitly depends on ruleset. Fandom direct pages blocked but indexed extracts available."
+        }
+      ],
+      "sha256": "2d257f48fffe2a895e79c723c4569b0bdb477a2f32fadf00ca4e8c9b55a67154"
+    }
+  ]
+}
