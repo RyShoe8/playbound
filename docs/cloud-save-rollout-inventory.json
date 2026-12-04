@@ -89,7 +89,15 @@
     {
       "gameSlug": "boll-deluxe",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://boll-team.itch.io/boll-deluxe",
+        "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE/blob/804ef2977f5ca69d49d820d6b73e338c659b401a/scripts/system_start.gml",
+        "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE/blob/804ef2977f5ca69d49d820d6b73e338c659b401a/scripts/saveopt.gml",
+        "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE/blob/804ef2977f5ca69d49d820d6b73e338c659b401a/scripts/unlockchar.gml",
+        "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE/blob/804ef2977f5ca69d49d820d6b73e338c659b401a/scripts/ta_save.gml"
+      ],
+      "researchNote": "Catalog currently installs 2.1.5.2, while the linked Old Engine source is 2.1.6 development. In that source, SBDX_save contains times.cfg and a game-title or machine-derived CFG combining unlocks/statistics with settings. Match the shipped version and preserve settings before enabling; editor autosave_*.lemon files are custom levels, not campaign slots."
     },
     {
       "gameSlug": "bombsquad",
@@ -693,10 +701,14 @@
       "gameSlug": "openciv3",
       "status": "needs-research",
       "editions": [],
-      "reviewNote": "Source review found SaveFolder may come from explicit C7.ini settings, an external Civ3 Conquests/Saves folder, or beside the settings file. Do not assume installDir/Saves or back up an entire user folder. Needs a scoped config-aware resolver and release-version verification.",
+      "reviewNote": "Development-source review found SaveFolder may come from explicit C7.ini settings, an external Civ3 Conquests/Saves folder, or beside the settings file. Do not assume installDir/Saves or back up an entire user folder. Needs a scoped config-aware resolver and release-version verification.",
       "sources": [
-        "https://github.com/C7-Game/OpenCiv3/blob/cfc85d79fadca884b1ca1deeb6497e9966e08e40/C7Engine/SavePaths.cs"
-      ]
+        "https://github.com/C7-Game/OpenCiv3/blob/cfc85d79fadca884b1ca1deeb6497e9966e08e40/C7Engine/SavePaths.cs",
+        "https://openciv3.org/",
+        "https://github.com/C7-Game/OpenCiv3/blob/5ae04f1b2023e750c7dd4f93e98bc98cf59b8298/C7/UIElements/Civ3FileDialog.cs",
+        "https://github.com/C7-Game/OpenCiv3/blob/5ae04f1b2023e750c7dd4f93e98bc98cf59b8298/C7/GamePaths.cs"
+      ],
+      "researchNote": "Catalog v0.3-dutch-2 save dialog defaults under Util.Civ3Root and allows arbitrary filesystem destinations. GamePaths.WritableDir is for C7.ini/log.txt, not proof of a save root. Development branch has newer SavePaths logic; do not apply that to the catalog release. Native JSON save compatibility across releases is not guaranteed. Resolve the release-specific default and custom save selection before enabling."
     },
     {
       "gameSlug": "openclonk",
@@ -1381,8 +1393,19 @@
     },
     {
       "gameSlug": "unturned",
-      "status": "needs-research",
-      "editions": []
+      "status": "prepared",
+      "editions": [],
+      "sources": [
+        "https://docs.smartlydressedgames.com/en/latest/u3-sdk/unity-project.html",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Files/UnturnedPaths.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Files/ServerSavedata.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Files/LevelSavedata.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Files/PlayerSavedata.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Command/CommandSync.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Managers/BarricadeManager.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Player/PlayerInventory.cs"
+      ],
+      "researchNote": "Standard Windows single-player DAT saves only; same Steam identity and character slot required. Separate difficulty and input settings preserved. No game installed or run. Existing size limits and sync diagnostics remain in force."
     },
     {
       "gameSlug": "unvanquished",
