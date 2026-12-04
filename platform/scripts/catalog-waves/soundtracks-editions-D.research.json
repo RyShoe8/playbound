@@ -1,0 +1,331 @@
+[
+  {
+    "key": "arma-cold-war-assault-remastered/fdfmod",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "FDFmod adds music featuring Finnish rock band Airut alongside classical pieces, distinct from the base soundtrack.",
+      "includedWithGame": null,
+      "includedNote": "Standalone soundtrack-file entitlement is unverified.",
+      "links": []
+    },
+    "sources": [
+      "https://simhq.net/forum/ubbthreads.php/topics/674277/fdfmod-1-2-with-campaign-released",
+      "https://community.bistudio.com/wiki/FDFMod"
+    ],
+    "notes": "The contemporary release announcement posted by Gerhard Blake lists Airut and classical tracks in the 1.0/1.1 history. The publisher-hosted project wiki corroborates this and identifies Blake on the team. Added music selection is verified, not newly commissioned composition. Airut is a band credit; individual composers, classical recording credits and official track-matched listening sources remain unresolved. Do not attribute the later FDF 1.4 WWII music to this 1.35 collection."
+  },
+  {
+    "key": "arma-cold-war-assault-remastered/csla-ii",
+    "custom": null,
+    "soundtrack": null,
+    "sources": [
+      "https://forums.bohemia.net/forums/topic/42193-csla-2-update1/"
+    ],
+    "notes": "Unknown, not confirmed no-custom. MAA's official release announcement and credits establish new weapon, explosion and vehicle sounds, but not a changed soundtrack or music composers. User comments about music quality are insufficient. Do not import soundtrack claims from the separate Arma 3 CSLA Iron Curtain DLC. The catalog csla.cz URL is a military-history site and does not establish this mod's music."
+  },
+  {
+    "key": "resident-evil/shattered",
+    "custom": null,
+    "soundtrack": null,
+    "sources": [
+      "https://depmify.github.io/Resident-Evil-SHATTERED/",
+      "https://github.com/Depmify/Resident-Evil-SHATTERED/blob/main/INSTALL.md",
+      "https://github.com/Depmify/Resident-Evil-SHATTERED/blob/main/CHANGELOG.md"
+    ],
+    "notes": "Original-asset reuse is documented: installation requires the player's Resident Evil PC Sound folder and other game data. The changelog describes broader music support, not newly composed or replacement music. No edition score, composer credits or official album verified. Retain unknown rather than infer that every cue is unchanged; active source and development assets are private."
+  },
+  {
+    "key": "resident-evil/bio-crisis",
+    "custom": null,
+    "soundtrack": null,
+    "sources": [
+      "https://www.moddb.com/mods/resident-evil-bio-crisis/downloads/bio-crisis"
+    ],
+    "notes": "Unknown. Solid-Head's official v1.23 release page documents scenarios, weapons, enemies and modes but no distinct soundtrack or music credits. Original Resident Evil PC USA assets are required; this establishes base-data reuse, not proof that every cue is unchanged. No official edition soundtrack source verified."
+  },
+  {
+    "key": "the-ur-quan-masters/uqm-hd",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "Classic UQM HD Beta 1 includes a small number of custom music replacements alongside the inherited Star Control II music, rather than an entirely new score.",
+      "includedWithGame": null,
+      "includedNote": "Developer discussion establishes in-game replacements, not separately accessible soundtrack-file entitlement.",
+      "links": []
+    },
+    "sources": [
+      "https://forum.uqm.stack.nl/index.php?action=printpage%3Btopic%3D5541.0",
+      "https://sourceforge.net/projects/urquanmastershd/",
+      "https://sourceforge.net/projects/ur-quan-masters-hd-remix/"
+    ],
+    "notes": "In the original Beta 1 thread, developer dczanik responds on 2013-10-26 to a custom QuasiSpace remix appearing in the 3DO package, acknowledges the packaging mistake and describes only two custom songs. Their exact recording authors were not established. Do not conflate classic HD with the later HD Remix fork or MegaMod. HD Remix explicitly identifies itself as a separate fork enabling Precursors music; this does not establish that all those packs ship with classic Beta 1."
+  },
+  {
+    "key": "the-ur-quan-masters/uqm-playbound-edition",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Riku Nuottajärvi",
+        "Jouni Airaksinen",
+        "Tore Aune Fjellstad",
+        "Espen Gätzschmann",
+        "Dan Nicholson",
+        "Eric Berge",
+        "Aaron Grier",
+        "Harri Hakala"
+      ],
+      "summary": "The Precursors packs provide new arrangements of Star Control II themes and additional music. These optional UQM releases are shared with other installations, not composed exclusively for PlayBound.",
+      "includedWithGame": null,
+      "includedNote": "Official packs and individual tracks are freely downloadable separately; automatic inclusion in this edition's installation is unverified.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Precursors — official remix packs and individual tracks",
+          "url": "https://www.medievalfuture.com/precursors/music.php",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.medievalfuture.com/precursors/main.php",
+      "https://www.medievalfuture.com/precursors/music.php",
+      "https://sc2.sourceforge.net/downloads.php"
+    ],
+    "notes": "The local edition names four Precursors packs, independently verified on the composer project's site. custom=true identifies those available arrangements, not verified automatic installation. Core remixers: Nuottajärvi, Airaksinen, Fjellstad and Gätzschmann. Underlying composition credits also include Nicholson, Berge and Grier; Hakala shares composition credit on the credits cue. Guest arrangers include Matt Bentley, A. Keren, George E. Nowik, András Barják and Casey Monroe. Preserve per-track distinctions. The original 3DO music alone is reused legacy music, not PlayBound-created music."
+  },
+  {
+    "key": "the-elder-scrolls-v-skyrim-special-edition/enderal-forgotten-stories",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Marvin Kopp",
+        "Simon Autenrieth"
+      ],
+      "summary": "Enderal has its own score rather than Skyrim's soundtrack. The Shards of Order album contains 119 tracks; Forgotten Stories adds an eleven-track score by Marvin Kopp.",
+      "includedWithGame": null,
+      "includedNote": "Separate official Steam soundtrack downloads exist, including free versions. Bundled file entitlement specifically with the Special Edition installation is unverified.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "The Shards of Order — FLAC soundtrack",
+          "url": "https://store.steampowered.com/app/944240/",
+          "price": null
+        },
+        {
+          "kind": "free",
+          "label": "Forgotten Stories — free MP3 soundtrack",
+          "url": "https://store.steampowered.com/app/1027920/",
+          "price": null
+        },
+        {
+          "kind": "paid",
+          "label": "Forgotten Stories — support soundtrack, FLAC and MP3",
+          "url": "https://store.steampowered.com/app/1225960/",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://store.steampowered.com/app/944240/",
+      "https://store.steampowered.com/app/1027920/",
+      "https://store.steampowered.com/app/1225960/"
+    ],
+    "notes": "SureAI lists Kopp and Autenrieth as Shards of Order composers. Andreas Makusev, Sebastian Loebbers, Nicolas Lietzau and Philipp Kapusta additionally receive artist credits, not automatically composer credits here. Forgotten Stories credits Kopp. Its free MP3 and paid support releases cover the same eleven tracks; payment is not the only download option. These are Enderal scores, not Jeremy Soule's Skyrim soundtrack."
+  },
+  {
+    "key": "fallout-4-game-of-the-year-edition/fallout-london",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Daniel Morrison Neil",
+        "Kyle Downes",
+        "Jordan Albon (C3Delight)",
+        "Callum J. Quick"
+      ],
+      "summary": "Fallout: London has a dedicated original score spanning orchestral, electronic, ambient and combat music. The official album is available as a free download.",
+      "includedWithGame": null,
+      "includedNote": "Free album files are offered separately on the official Bandcamp page; inclusion in the game download is unverified.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Fallout: London — official original soundtrack",
+          "url": "https://danielmorrisonneil.bandcamp.com/album/fallout-london-original-soundtrack",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://fallout4london.com/sounds-of-fallout-london/",
+      "https://danielmorrisonneil.bandcamp.com/album/fallout-london-original-soundtrack"
+    ],
+    "notes": "All four names are explicitly credited under Composed by. Avalon Gatenby supplies additional vocals on Memore, not a listed composition credit. This is the Team FOLON/composer score release, not Bethesda's Fallout 4 album or a verified compilation of every radio recording."
+  },
+  {
+    "key": "gothic-2-gold-edition/the-chronicles-of-myrtana-archolos",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Kamil Jędrzejewski"
+      ],
+      "summary": "Archolos combines new music with fresh interpretations of Gothic trilogy themes, recorded with live instruments and the Andante’s Inferno orchestra.",
+      "includedWithGame": null,
+      "includedNote": "The team offers a separate free Steam soundtrack. Automatic album-file inclusion with the mod is unverified.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Archolos — official soundtrack",
+          "url": "https://store.steampowered.com/app/1475230/",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://store.steampowered.com/app/1475230/The_Chronicles_Of_Myrtana_Archolos__Soundtrack/"
+    ],
+    "notes": "The team-published album explicitly credits Jędrzejewski as composer. Szymon Nawrocki and Andante’s Inferno receive artist credits; do not automatically label them composers. The album acknowledges reinterpretations of existing Gothic themes, so its composer field must not imply sole authorship of every underlying melody."
+  },
+  {
+    "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "Wing Commander RTX adds songs for the title, bar, takeoff, cruising, dogfights, kills, death and funeral, retaining the original score elsewhere.",
+      "includedWithGame": null,
+      "includedNote": "New in-game music is documented; separately accessible soundtrack files are not.",
+      "links": []
+    },
+    "sources": [
+      "https://www.wingcommanderrtx.com/"
+    ],
+    "notes": "The current official site's Story, voices and music section explicitly lists new songs for release 2026-12-03. This exceeds merely playing original MIDI through GeneralUser GS. Composer credits, provenance of the new songs and a separate official music release remain unresolved. Do not assign original Wing Commander composers to the added material."
+  },
+  {
+    "key": "wing-commander-35th-anniversary-edition/wing-commander-reloaded",
+    "custom": null,
+    "soundtrack": null,
+    "sources": [
+      "https://wingcomreloaded.itch.io/wingcommander1reloaded"
+    ],
+    "notes": "Unknown. Cryptomax's official page credits the Unity reconstruction and Howard Day's work but does not establish new/rearranged music or music composers. Original game files are required; this is base-content reuse, not proof all music is unchanged. SM1_Dialog_Audio_Pack.zip is dialogue, not an album. Do not transfer RTX's new-song claims to Reloaded."
+  },
+  {
+    "key": "risk-of-rain-2/alloyed-collective",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Stavros Markonis"
+      ],
+      "summary": "Alloyed Collective adds a score by Stavros Markonis. Its nine-track album features keyboard solos by Chris Christodoulou and Orestis Zafiriou, and guitar solos by Foivos Zacharopoulos.",
+      "includedWithGame": null,
+      "includedNote": "The composer sells the album separately; DLC ownership is not verified to grant soundtrack-file entitlement.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Alloyed Collective — composer's album and listening page",
+          "url": "https://stavrosmarkonis.bandcamp.com/album/risk-of-rain-2-alloyed-collective",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://stavrosmarkonis.bandcamp.com/album/risk-of-rain-2-alloyed-collective"
+    ],
+    "notes": "The album explicitly credits Markonis with composition. Christodoulou co-produced, mixed and mastered, and performs keyboard solos. Zafiriou contributes synth/drum programming and a keyboard solo; Zacharopoulos performs guitar solos. Those roles are not automatically co-composition credits. Track nine is marked bonus, so the album is not asserted to match the in-game cue list exactly."
+  },
+  {
+    "key": "freedoom/ashes-2063-standalone",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "John S. Weekley (PRIMEVAL)"
+      ],
+      "summary": "Ashes has an original score by John S. Weekley. Composer albums cover Episode 1, Afterglow and Dead Man Walking, and Hard Reset.",
+      "includedWithGame": null,
+      "includedNote": "Composer albums are separate paid downloads. In-game playback does not establish album-file entitlement.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Ashes 2063: Episode 1 — composer's album",
+          "url": "https://johnsweekley.bandcamp.com/album/ashes-2063-episode-1",
+          "price": null
+        },
+        {
+          "kind": "paid",
+          "label": "Afterglow and Dead Man Walking — composer's album",
+          "url": "https://johnsweekley.bandcamp.com/album/ashes-afterglow-original-game-soundtrack",
+          "price": null
+        },
+        {
+          "kind": "paid",
+          "label": "Ashes: Hard Reset — composer's album",
+          "url": "https://johnsweekley.bandcamp.com/album/ashes-hard-reset-original-game-soundtrack",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://johnsweekley.bandcamp.com/album/ashes-2063-episode-1",
+      "https://johnsweekley.bandcamp.com/album/ashes-afterglow-original-game-soundtrack",
+      "https://johnsweekley.bandcamp.com/album/ashes-hard-reset-original-game-soundtrack",
+      "https://www.moddb.com/mods/ashes-2063/downloads/ashes-stand-alone-version-101"
+    ],
+    "notes": "The Afterglow album explicitly also covers Dead Man Walking. Both requested Ashes records share this music family, not independently composed edition scores. Freedoom provides host/base data, not the Ashes score."
+  },
+  {
+    "key": "freedoom/ashes-2063",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "John S. Weekley (PRIMEVAL)"
+      ],
+      "summary": "Ashes has an original score by John S. Weekley. Composer albums cover Episode 1, Afterglow and Dead Man Walking, and Hard Reset.",
+      "includedWithGame": null,
+      "includedNote": "Composer albums are separate paid downloads. In-game playback does not establish album-file entitlement.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Ashes 2063: Episode 1 — composer's album",
+          "url": "https://johnsweekley.bandcamp.com/album/ashes-2063-episode-1",
+          "price": null
+        },
+        {
+          "kind": "paid",
+          "label": "Afterglow and Dead Man Walking — composer's album",
+          "url": "https://johnsweekley.bandcamp.com/album/ashes-afterglow-original-game-soundtrack",
+          "price": null
+        },
+        {
+          "kind": "paid",
+          "label": "Ashes: Hard Reset — composer's album",
+          "url": "https://johnsweekley.bandcamp.com/album/ashes-hard-reset-original-game-soundtrack",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://johnsweekley.bandcamp.com/album/ashes-2063-episode-1",
+      "https://johnsweekley.bandcamp.com/album/ashes-afterglow-original-game-soundtrack",
+      "https://johnsweekley.bandcamp.com/album/ashes-hard-reset-original-game-soundtrack",
+      "https://www.moddb.com/mods/ashes-2063/downloads/ashes-stand-alone-version-101"
+    ],
+    "notes": "The Afterglow album explicitly also covers Dead Man Walking. Both requested Ashes records share this music family, not independently composed edition scores. Freedoom provides host/base data, not the Ashes score."
+  },
+  {
+    "key": "freedoom/pirate-doom",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "Pirate Doom replaces the base soundtrack with existing game music and other pieces, including music credited to Monkey Island, Banjo-Kazooie and Banjo-Tooie. It is not an original Pirate Doom score.",
+      "includedWithGame": null,
+      "includedNote": "Music embedded in the WAD is not treated as standalone soundtrack-file entitlement.",
+      "links": []
+    },
+    "sources": [
+      "https://youfailit.net/pub/idgames/levels/doom2/Ports/p-r/pirates.txt",
+      "https://youfailit.net/pub/idgames/levels/doom2/Ports/p-r/pirates.zip",
+      "https://www.moddb.com/mods/pirate-doom/downloads/pirate-doom-v-18"
+    ],
+    "notes": "Read Arch's original archive directly in memory. credits!.txt names the Monkey Island series, Super Mario World, Ghosts and Goblins, Grim Fandango, Warcraft, Outlaws, Stan Jones, Day of the Tentacle, Banjo-Kazooie, Banjo-Tooie, Mozart and AC/DC. This establishes replacement selections, not newly composed music or a licensed standalone compilation. Credits mostly identify source works rather than complete track-by-track composers/arrangers, so no speculative roster is supplied. No official rights-holder album for this selection was verified. Archive URLs are research evidence, not listening/download recommendations."
+  }
+]

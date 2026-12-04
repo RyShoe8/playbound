@@ -1,0 +1,444 @@
+[
+  {
+    "key": "openra/combined-arms",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Darkademic"
+      ],
+      "summary": "Combined Arms adds Darkademic's original themes and Command & Conquer remixes alongside music from the classic games. The mod's music definitions identify March on Instinct, Subversion, Gateway, Malevolence and several CA remixes as Darkademic themes.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://github.com/Inq8/CAmod/blob/master/mods/ca/audio/music.yaml",
+      "https://github.com/Inq8/CAmod/tree/master/mods/ca/bits/music"
+    ],
+    "notes": "Verified added music in the developer repository. Darkademic is the credited creator of this added group, not the sole composer of the full playlist; underlying compositions in the remixes retain their original credits. No independently verified official album/listening URL selected."
+  },
+  {
+    "key": "openra/crystallized-nexus",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "Crystallized Nexus defines a substantial mod-specific playlist, including faction themes and tracks such as Hightech Battle, Stealth Ops, Mutation and Ascension.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://github.com/DoGyAUT/crystallized-nexus/blob/main/.modsdk/mods/cn/audio/music.yaml",
+      "https://www.moddb.com/mods/cc-tiberian-sun-project-nemesis/videos/cabal-gameplay-new-soundtrack"
+    ],
+    "notes": "Current Nexus music definitions support custom=true. The developer's 2014 Crystallized Doom video credits Dean Harris for the historical Cabal music, but that does not establish authorship of the current Nexus playlist. Audio-artist roles are not treated as composer credits. Current track-by-track attribution and authorized standalone release unresolved."
+  },
+  {
+    "key": "openra/ra2",
+    "custom": false,
+    "soundtrack": null,
+    "sources": [
+      "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/master/mods/rv/audio/music.yaml",
+      "https://github.com/MustaphaTR/Romanovs-Vengeance"
+    ],
+    "notes": "Catalog edition identity is Romanov's Vengeance. The examined playlist reuses Red Alert 2 and Yuri's Revenge music; no edition-specific additional composition or rearrangement verified. This is reused source-game music, not evidence of a new OpenRA soundtrack."
+  },
+  {
+    "key": "openra/opene2140",
+    "custom": false,
+    "soundtrack": null,
+    "sources": [
+      "https://github.com/OpenE2140/OpenE2140/blob/master/mods/e2140/music.yaml",
+      "https://opene2140.net/faq/"
+    ],
+    "notes": "Playlist draws from Earth 2140, its mission packs and existing alternate/extended tracks. No newly composed or rearranged OpenE2140 score verified. Reuse of the source game's music is distinguished from a custom remake soundtrack."
+  },
+  {
+    "key": "openra/openhv",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Tim Beek"
+      ],
+      "summary": "OpenHV uses Tim Beek's music, including Quantum, Take Cover, Mountains, Purple Black and Laser Quest. These are licensed tracks from his wider music library rather than an exclusively commissioned OpenHV album.",
+      "includedWithGame": null,
+      "includedNote": "Composer offers a separate name-your-price/free music pack. This does not establish a distinct soundtrack entitlement bundled with OpenHV.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Tim Beek's music pack (includes OpenHV tracks)",
+          "url": "https://timbeek.itch.io/royalty-free-music-pack",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://github.com/OpenHV/OpenHV/blob/main/mods/hv/CREDITS",
+      "https://github.com/OpenHV/OpenHV/blob/main/mods/hv/audio/music.yaml",
+      "https://openhv.itch.io/openhv",
+      "https://timbeek.itch.io/royalty-free-music-pack"
+    ],
+    "notes": "SEED-ONLY: research record only; do not apply directly to a database edition. Credits specify CC BY 4.0. Composer's pack supplies authorized downloads of matching tracks."
+  },
+  {
+    "key": "luanti/voxelibre",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Dark Reaven Music",
+        "Jester",
+        "Exhale",
+        "Tim Unwin",
+        "Diminixed",
+        "Herowl"
+      ],
+      "summary": "VoxeLibre's credited music includes Dark Reaven Music's Calmed Cube menu theme and numerous in-game pieces, plus contributions by Jester, Exhale and Tim Unwin, Diminixed, and Herowl.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": [
+        {
+          "kind": "stream",
+          "label": "Dark Reaven Music on SoundCloud",
+          "url": "https://soundcloud.com/dark-reaven-music",
+          "price": null
+        },
+        {
+          "kind": "video",
+          "label": "Jester's official channel",
+          "url": "https://www.youtube.com/@Jester-8-bit",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://github.com/VoxeLibre/VoxeLibre/blob/master/CREDITS.md",
+      "https://github.com/VoxeLibre/VoxeLibre/tree/master/mods/PLAYER/mcl_music"
+    ],
+    "notes": "Credits distinguish CC BY-SA 3.0 and 4.0 contributions. Names identify the music contributors listed for these tracks, not every author in the inherited jukebox compilation. Diminixed also receives mastering/leveling credit. Artist links are supplied by the game's own credits; they are artist libraries rather than a verified complete VoxeLibre album."
+  },
+  {
+    "key": "luanti/mineclonia",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "SoundHelix",
+        "Jordach",
+        "mactonite",
+        "Tom Peter",
+        "HeroOfTheWinds"
+      ],
+      "summary": "Mineclonia includes a jukebox repertoire with music credited to SoundHelix, Jordach, mactonite, Tom Peter and HeroOfTheWinds. Some tracks are explicitly Jordach mixes.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Tom Peter — Winter Feeling (credited source)",
+          "url": "https://opengameart.org/content/winter-feeling",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://content.luanti.org/api/packages/ryvnf/mineclonia/",
+      "https://codeberg.org/mineclonia/mineclonia/src/branch/main/mods/ITEMS/mcl_jukebox/README.md",
+      "https://codeberg.org/mineclonia/mineclonia/src/branch/main/mods/ITEMS/mcl_jukebox/init.lua"
+    ],
+    "notes": "custom=true means added music relative to the Luanti engine, not an exclusive Mineclonia commission: this repertoire is inherited from the MineClone-family jukebox. Credits distinguish CC0, CC BY and CC BY-SA works. External optional music mods are not counted as bundled content. Current repository is the mineclonia organization on Codeberg, not the old ryvnf GitHub URL."
+  },
+  {
+    "key": "luanti/nodecore",
+    "custom": false,
+    "soundtrack": null,
+    "sources": [
+      "https://gitlab.com/sztest/nodecore",
+      "https://gitlab.com/api/v4/projects/sztest%2Fnodecore/repository/tree?recursive=true&per_page=100"
+    ],
+    "notes": "No custom soundtrack identified in the examined official repository: recursive inventory covered 971 entries; the menu contains artwork and no theme music, and no music paths were found. Environmental sounds are not treated as a soundtrack. This finding concerns the distributed game, not optional external mods or music added to gameplay videos."
+  },
+  {
+    "key": "luanti/exile",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Scott Buckley"
+      ],
+      "summary": "Exile's menu theme adapts Celestial by Scott Buckley, credited under CC BY 4.0.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Scott Buckley — Celestial",
+          "url": "https://www.scottbuckley.com.au/library/celestial/",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://codeberg.org/Mantar/Exile/src/branch/master/menu/credit.txt",
+      "https://www.scottbuckley.com.au/library/celestial/"
+    ],
+    "notes": "Verified scope is the menu theme, not a full original Exile score. Separately distributed Exile Ambient Music mods are excluded."
+  },
+  {
+    "key": "luanti/asuna",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Scott Buckley",
+        "Kevin MacLeod",
+        "Rafael Krux",
+        "Jason Shaw",
+        "Sascha Ende"
+      ],
+      "summary": "Asuna curates music by Scott Buckley, Kevin MacLeod, Rafael Krux, Jason Shaw and Sascha Ende. Its credits identify licensed tracks and mark selected files with trimming or fade edits.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://github.com/asuna-mt/asuna_game_mods/blob/asuna/asuna_core/sounds/music/CREDITS.md",
+      "https://github.com/asuna-mt/asuna"
+    ],
+    "notes": "Use the asuna_core music credits, not the stale upstream music_modpack README: the actual Asuna list has 31 tracks from these five creators. This is a curated licensed soundtrack, not an exclusive original commission. CC BY 3.0, CC BY 4.0 and CC0 terms vary by track. No complete official Asuna album verified."
+  },
+  {
+    "key": "re-volt-rvgl/rvgl-online",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Qvarcos",
+        "ZetaSphere",
+        "The Man"
+      ],
+      "summary": "The RVGL online package offers the community RV Soundtrack Project, with tracks credited to Qvarcos, ZetaSphere and The Man, including Apex, Active Groove, Kraut Stream and Voltspirit.",
+      "includedWithGame": null,
+      "includedNote": "The project offers a separate soundtrack archive for in-game use. A soundtrack-file entitlement attached to the edition, beyond that freely available package, is not established.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "RV Soundtrack Project — creator-posted download",
+          "url": "https://gitlab.com/re-volt/rvio/ost/-/archive/master/ost-master.zip",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://run.re-volt.io/",
+      "https://re-volt.io/downloads",
+      "https://forum.rvgl.org/viewtopic.php?f=12&p=784&t=157",
+      "https://gitlab.com/re-volt/rvio/ost"
+    ],
+    "notes": "Verified io_soundtrack package, distinct from the original Re-Volt soundtrack. Composer credits concern the RV Soundtrack Project, not every custom track's music. The project's own forum links the download archive. Original Re-Volt composers are not assigned to these additions."
+  },
+  {
+    "key": "alien-swarm/lambda-wars",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Sbeast"
+      ],
+      "summary": "Lambda Wars has original Half-Life-inspired music. Sbeast identifies his music contribution in the project's own soundtrack discussion.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://lambdawars.com/forum/viewtopic.php?t=2145"
+    ],
+    "notes": "Partial composer attribution only: Sbeast's first-person confirmation is verified, but the full soundtrack credit list is unresolved. The 2014 discussion says an OST might be released later; that is not evidence of an actual album release. The formerly associated sbeastmusic.com music page now serves unrelated content and is intentionally excluded. Old SVN links are not promoted as working music downloads."
+  },
+  {
+    "key": "alien-swarm/alien-swarm-reactive-drop",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "Reactive Drop includes additional campaign music files for Nam Humanum, with cues for arena combat, hacking and escape sequences.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://github.com/ReactiveDrop/reactivedrop_public_src/tree/master/reactivedrop/content/nam_humanum/sound/music",
+      "https://github.com/ReactiveDrop/reactivedrop_public_src/blob/master/reactivedrop/scripts/game_sounds_nh_music.txt"
+    ],
+    "notes": "The official repository contains additional Nam Humanum campaign music assets and corresponding sound definitions. Composer attribution and an authorized standalone album are unresolved. Do not assign Alien Swarm's base composer to added music or infer ownership from unrelated rd_music music-kit references."
+  },
+  {
+    "key": "space-station-14/frontier-station",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "pigeonbeans"
+      ],
+      "summary": "Frontier Station adds Stargazing, an ambient piece made specifically for Frontier by pigeonbeans and credited under CC BY 3.0.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://github.com/new-frontiers-14/frontier-station-14/blob/master/Resources/Audio/_NF/Ambience/attributions.yml",
+      "https://github.com/new-frontiers-14/frontier-station-14/blob/master/Resources/Prototypes/_NF/SoundCollections/lobby.yml"
+    ],
+    "notes": "The edition-specific finding is Stargazing. The examined lobby playlist reuses upstream Space Station 14 tracks and should not be presented as a new Frontier score. Attribution supplies https://on.soundcloud.com/YSTLVw3SUTqg63cvKO, but that short link could not be resolved in this audit, so it is not promoted as a verified listening link."
+  },
+  {
+    "key": "freelancer/crossfire",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "Crossfire changes Freelancer's musical presentation, including selectable main-menu music and additional atmospheric tracks.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://www.moddb.com/mods/crossfire",
+      "https://swat-portal.com/forum/thread/75572-crossfire-2-0-main-menu-music/?postID=458996",
+      "https://swat-portal.com/forum/thread/75398-how-to-change-prisons-background-music/"
+    ],
+    "notes": "Added/replacement music is documented, but full composer attribution and an authorized standalone soundtrack release remain unresolved. Do not describe the whole collection as an original commission. New soundtrack announcements do not establish that future/reworked material is already deployed; this finding uses existing Crossfire 2.0 discussion."
+  },
+  {
+    "key": "freelancer/discovery",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Oganalp Canatan"
+      ],
+      "summary": "Oganalp Canatan credits himself with composing, arranging and recording 30 tracks for Discovery 4.86.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://gamedev.net/forums/topic/551918-composer-with-a-passion-for-games/",
+      "https://gamedev.net/forums/topic/581000-professional-music-composer/"
+    ],
+    "notes": "First-person composer portfolio evidence is specifically for the historical 4.86 release, circa 2010. The present edition's complete music inventory has not been reconciled with those 30 tracks. No current official album/download URL verified; old personal-site/MySpace addresses are not assumed to remain valid."
+  },
+  {
+    "key": "freelancer/shattered-worlds",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "The Shattered Worlds developers describe a changed musical score as part of the mod's atmosphere and identity.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://www.moddb.com/mods/shattered-worlds/features/features-of-the-shattered-worlds-mod",
+      "https://swat-portal.com/forum/thread/15712-mod-interview-with-shattered-worlds-developer-forsaken-freelancer/"
+    ],
+    "notes": "SEED-ONLY: research record only; do not apply directly to a database edition. Developer evidence concerns the historical Shattered Worlds/War Torn mod. Added score is documented, but no composer credits or rights-holder standalone listening/download release verified. Do not characterize all music as newly composed."
+  },
+  {
+    "key": "dune-legacy/dunecity",
+    "custom": false,
+    "soundtrack": null,
+    "sources": [
+      "https://github.com/VR48/dunecity/blob/master/docs/music-packs.md",
+      "https://www.dunelegacy.com/changelog.html"
+    ],
+    "notes": "DuneCity supports optional, local, user-supplied alternative music packs; its documentation explicitly says no audio is included in that feature. This is not evidence of a distributed edition-specific soundtrack. Stock Dune II playback and playback/pitch fixes are not new compositions or rearrangements. Private music-pack URLs are not redistributable listening sources."
+  },
+  {
+    "key": "cataclysm-dda/bright-nights",
+    "custom": false,
+    "soundtrack": null,
+    "sources": [
+      "https://github.com/cataclysmbn/Cataclysm-BN"
+    ],
+    "notes": "The official README directs users who want sound/music to install third-party soundpacks such as Otopack. No Bright Nights-specific bundled score verified. Optional third-party packs and their music rights must be researched independently; they are not evidence of an included edition soundtrack."
+  },
+  {
+    "key": "shattered-pixel-dungeon/rat-king-adventure",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "Rat King Adventure adds five Abyss music files beyond its inherited Pixel Dungeon-family soundtrack.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://github.com/TrashboxBobylev/Rat-King-Adventure/tree/master/core/src/main/assets/music",
+      "https://github.com/TrashboxBobylev/Rat-King-Adventure/commit/101020fa46f056ca26ac8fe2475c5efc3b318bb8",
+      "https://github.com/TrashboxBobylev/Rat-King-Adventure/blob/master/core/src/main/java/com/zrp200/rkpd2/scenes/AboutScene.java"
+    ],
+    "notes": "The Abyss introduction commit calls the five additions placeholder music. Added files establish changed soundtrack content, not original authorship. Their composers and redistribution rights remain unresolved. Kristjan Haaristo and CubeCode appear in inherited game credits; those credits do not identify the authors of these five additions. No fan rip or unverified download linked."
+  },
+  {
+    "key": "shattered-pixel-dungeon/rkpd2",
+    "custom": false,
+    "soundtrack": null,
+    "sources": [
+      "https://github.com/Zrp200/rkpd2/tree/master/core/src/main/assets/music",
+      "https://github.com/00-Evan/shattered-pixel-dungeon/tree/master/core/src/main/assets/music"
+    ],
+    "notes": "Compared current default-branch Git object hashes on 2026-12-04: all 31 OGG music assets in RKPD2 match the corresponding Shattered Pixel Dungeon assets byte for byte. Reused base soundtrack, not a distinct RKPD2 score. Do not conflate RKPD2 with Rat King Adventure's additional Abyss tracks."
+  },
+  {
+    "key": "openarena/omega",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Kevin MacLeod"
+      ],
+      "summary": "OmegA adds Kevin MacLeod's Abstract Anxiety as sonic6.ogg; the project's README identifies new music heard in slimefac.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://github.com/Bishop-333/OmegA-mod",
+      "https://github.com/Bishop-333/OmegA-mod/blob/master/omega_assets/assets/credits.txt",
+      "https://github.com/Bishop-333/OmegA-mod/tree/master/omega_assets/assets/music"
+    ],
+    "notes": "Composer and track identity are explicit in official asset credits. This is an added existing composition, not a new OmegA commission. The separate Uplifting Music Mod is excluded. No current rights-holder listening/download URL for this exact track verified; repository-wide GPL text alone is not treated as proof of track-specific music licensing."
+  },
+  {
+    "key": "stronghold-crusader-hd/stronghold-europe",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "Historical Stronghold Europe HD release material advertises additional music from castle-metal band The Hand.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://stronghold-eu.ucoz.com/",
+      "https://www.moddb.com/mods/stronghold-europe/features/developers-and-credits"
+    ],
+    "notes": "Historical 2014 bonus-music evidence, not a verified current in-game track list. The Hand is credited as the supplying band; individual composition credits are unresolved. AKINFEEV's graphics/animation/music development role does not establish composition authorship. Confirm current package retention before presenting this historical addition as an included modern soundtrack. No current official listening/download URL verified."
+  },
+  {
+    "key": "star-wars-galactic-battlegrounds-saga/expanding-fronts",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "Expanding Fronts 1.3 introduced a new medley assembled from music across the Star Wars films.",
+      "includedWithGame": null,
+      "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+      "links": []
+    },
+    "sources": [
+      "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts/news/june-2020-progress-report"
+    ],
+    "notes": "The developer's June 2020 report describes the medley as already included in 1.3, while dynamic music was future work. Treat this as an added arrangement/compilation, not a new original score. Medley arranger and exact underlying track credits were not verified. Separate arranged-soundtrack mods and later roadmap features are excluded. No authorized standalone EF medley release verified."
+  },
+  {
+    "key": "star-wars-empire-at-war-gold-pack/thrawns-revenge",
+    "custom": null,
+    "soundtrack": null,
+    "sources": [
+      "https://steamcommunity.com/sharedfiles/filedetails/?id=1125571106",
+      "https://www.moddb.com/mods/thrawns-revenge/videos/new-republic-intro",
+      "https://www.moddb.com/mods/thrawns-revenge/videos/empire-of-the-hand-intro"
+    ],
+    "notes": "Unresolved: developer material checked does not establish a current edition-specific soundtrack credit/list. Fan uploads attribute a menu piece to Daniel Ciurlizza, but no primary-source link from that composition to the current mod was verified. Do not publish that composer attribution or a fan rip on this evidence. Alternate Music and RESCORED submods are separate works, not proof of stock Thrawn's Revenge content."
+  }
+]

@@ -1,0 +1,311 @@
+[
+  {
+    "key": "heroes-of-might-and-magic-3-complete/hota",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Docent Picolan",
+        "Vlad \"Maigret\" Privezentsev",
+        "Paul Anthony Romero"
+      ],
+      "summary": "Horn of the Abyss adds original music. The released Factory town theme was composed by Maigret from Docent Picolan's leitmotif; Paul Anthony Romero supplied the Forged in Fire campaign-screen track.",
+      "includedWithGame": null,
+      "includedNote": "Music is used in the mod, but a bundled downloadable soundtrack-file entitlement was not established.",
+      "links": [
+        {
+          "kind": "video",
+          "label": "Factory theme — Heroes Orchestra with Paul Romero (live performance)",
+          "url": "https://www.youtube.com/watch?v=DpNzFUmIii4",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://t.me/s/h3hota?before=36",
+      "https://www.youtube.com/watch?v=Eev9qD7s9lg"
+    ],
+    "notes": "Verified against the team's official announcement. Do not credit Romero alone with the released Factory town composition: the 2020 WIP announcement and later concert performance can obscure Maigret's composing credit. Listening link is the concert recording explicitly promoted by the team, not the in-game master. Composer list covers these verified contributions, not a complete HotA cue sheet."
+  },
+  {
+    "key": "heroes-of-might-and-magic-3-complete/wog",
+    "custom": null,
+    "soundtrack": null,
+    "sources": [
+      "https://github.com/ERA-Projects/era-project-eng/blob/main/README.md",
+      "https://heroes3wog.net/noros-music-mod-download/"
+    ],
+    "notes": "Unresolved, not a verified no-custom result. ERA's installation instructions reuse the original game's MP3 folder. Noro's Music Mod is a separately installed replacement-music add-on and must not be attributed automatically to the WoG edition. No edition-specific original score, composer credits, or authorized soundtrack release was established."
+  },
+  {
+    "key": "thief-gold/the-black-parade",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "The Black Parade adds at least one verified music contribution beyond Thief's base soundtrack: MARMOT's song The Brand plays over the campaign's credits.",
+      "includedWithGame": null,
+      "includedNote": "The band sells the track separately. No soundtrack-file entitlement bundled with the campaign was established.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "The Brand — MARMOT (credits song; Bandcamp download and preview)",
+          "url": "https://marmotmusicofficial.bandcamp.com/track/the-brand",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://marmotmusicofficial.bandcamp.com/track/the-brand",
+      "https://marmotmusicofficial.bandcamp.com/album/the-last-of-the-leaves",
+      "https://www.thiefguild.com/news/?page=1"
+    ],
+    "notes": "Confirmed directly by the band's track page and Rob/Random_Taffer's creator interview. Album performance credits: vocals Rob Strain; guitars Nick Anderson and Richard DeFrancisco; drums Jason Stewart. These are performance credits, not explicit songwriting credits, so composers is intentionally empty. This verifies an added song; it does not establish a complete campaign-score composer list. Price omitted from structured field as requested."
+  },
+  {
+    "key": "thief-2-the-metal-age/t2x-shadows-of-the-metal-age",
+    "custom": true,
+    "soundtrack": {
+      "composers": [],
+      "summary": "T2X has a separately released soundtrack: the project offers its music in MP3 format and also includes that soundtrack in its Making Of archive.",
+      "includedWithGame": null,
+      "includedNote": "The project's optional Making Of archive explicitly contains soundtrack files. Whether the normal game download itself includes a listening-ready soundtrack album was not established.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "T2X official downloads — MP3 soundtrack and Making Of package",
+          "url": "https://www.thief2x.com/download/",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.thief2x.com/download/",
+      "https://www.thief2x.com/credits/",
+      "https://www.thiefmissions.com/m/T2XSoundtrack"
+    ],
+    "notes": "The official credits group Thomas 'Crimson' Young, Paul 'Lonestar' Billo, Paul Fox, Muzman, Manticore and Carsten 'Stringgod' Benninghoff together under Sound and Music Team. It does not separate composers from sound designers, so composers is intentionally empty rather than assigning everyone a composing role. Official download and credits pages were available in indexed results but direct opens failed; legacy mirror availability should be checked before presenting a one-click file download. The listening/download link is the project's own download index, not an unverified reupload."
+  },
+  {
+    "key": "s-t-a-l-k-e-r-shadow-of-chernobyl/true-stalker",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Anger of Darkness"
+      ],
+      "summary": "True Stalker's official soundtrack combines original compositions with covers and reinterpretations of MoozE's Shadow of Chernobyl score. Its music accompanies gameplay, menus and the ending.",
+      "includedWithGame": null,
+      "includedNote": "In-game use is documented; a bundled downloadable soundtrack-file entitlement was not established.",
+      "links": [
+        {
+          "kind": "video",
+          "label": "True Stalker — official soundtrack, Part 1",
+          "url": "https://www.youtube.com/watch?v=sn-p5n4-e1k",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.moddb.com/mods/true-stalker/news/true-stalker-original-soundtrack-part-1",
+      "https://ap-pro.ru/forums/topic/6476-true-stalker-oficialnyy-saundtrek/"
+    ],
+    "notes": "The developer announcement explicitly credits Anger of Darkness as composer and Kreazot-Maks and Rodion Lovchev as invited guests; guest composing versus performance roles are not resolved, so they are not silently promoted to composers. MoozE is the source composer for the reinterpreted material. Video URL was verified as the YouTube embed in the developer's announcement. Catalog parent key retained as assigned, although the official mod page identifies the technical base as Call of Pripyat."
+  },
+  {
+    "key": "s-t-a-l-k-e-r-shadow-of-chernobyl/lost-alpha",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Klangsegler",
+        "Cjayho",
+        "Dez"
+      ],
+      "summary": "Lost Alpha has a developer-released OST featuring Klangsegler's atmospheric pieces, Cjayho's Surreal and Final Peace, and a Dez remake of Final Peace.",
+      "includedWithGame": null,
+      "includedNote": "A free standalone OST ZIP is explicitly offered by the developer. Inclusion of that album with the game download is not established.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Lost Alpha OST — developer-uploaded ZIP",
+          "url": "https://www.moddb.com/mods/lost-alpha/addons/stalker-lost-alpha-ost",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.moddb.com/mods/lost-alpha/addons/stalker-lost-alpha-ost"
+    ],
+    "notes": "PARENT ACTION: Lost Alpha is seed-only in the current inventory, per user. Do not issue a guarded-wave update against a nonexistent DB record; parent UI materialization is required first. The OST was uploaded by dezodor on 26 April 2014 with explicit track credits. It also contains Dez's Priboi Story 1.2 main theme as a bonus; that bonus is not represented here as music composed specifically for Lost Alpha. Research only; no DB action taken."
+  },
+  {
+    "key": "s-t-a-l-k-e-r-shadow-of-chernobyl/the-true-path-standalone",
+    "custom": null,
+    "soundtrack": null,
+    "sources": [
+      "https://www.moddb.com/mods/the-true-path-v21",
+      "https://stalkerteam.pl/t/v2-1-the-true-path-2-1-wlasciwa-sciezka-2-1/29313"
+    ],
+    "notes": "Unresolved. The release is identified as Vova Miller/MyxTap's The True Path 2.1. A community-posted changelog mentions added bar music and sounds, but no primary-source cue credits, provenance, or creator-authorized soundtrack release was established. This does not establish an original score, and is not evidence that the edition only reuses base music. No listening link supplied."
+  },
+  {
+    "key": "team-fortress-2/open-fortress",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Withered Rose"
+      ],
+      "summary": "Open Fortress includes music written for the project. Withered Rose's Lunar Lobsters collects that contributor's tracks, including Lobsters on the Moon and Illinois, 1969.",
+      "includedWithGame": null,
+      "includedNote": "The composer's listening-quality album is sold separately. No soundtrack-file entitlement bundled with the game was established.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Lunar Lobsters — Songs I Did for Open Fortress (Withered Rose)",
+          "url": "https://witheredrose.bandcamp.com/album/lunar-lobsters-songs-i-did-for-open-fortress",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://witheredrose.bandcamp.com/album/lunar-lobsters-songs-i-did-for-open-fortress",
+      "https://openfortress.fun/credits/"
+    ],
+    "notes": "Verified composer-owned album, not a complete Open Fortress OST. The project's current credits also name ChargingTurnip, LN95, Mattie Konig and MrModez among composers, with further contributors, but explicitly say the list represents the final Steam release and may not reflect the playable alpha. Composer array is therefore limited to the independently verified album contributor rather than treating future-release credits as a confirmed alpha cue sheet."
+  },
+  {
+    "key": "team-fortress-2/tf2-classified",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "2P",
+        "Duncan \"Magnus\" Welch",
+        "MrModez",
+        "Ram99"
+      ],
+      "summary": "TF2 Classified combines reused Valve music with original and rearranged contributions credited as Off the Record. Additions include menu tracks and mode-specific class-selection music; Ram99's Magnum Opus supplies an original Sniper theme.",
+      "includedWithGame": null,
+      "includedNote": "In-game playback is documented. No bundled downloadable OST-file entitlement was established.",
+      "links": [
+        {
+          "kind": "stream",
+          "label": "Magnum Opus (Meet The Sniper) — Ram99, Apple Music",
+          "url": "https://music.apple.com/us/album/magnum-opus-meet-the-sniper-single/1838108529",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://wiki.tf2classified.com/Soundtrack",
+      "https://wiki.tf2classified.com/Magnum_Opus",
+      "https://music.apple.com/us/album/magnum-opus-meet-the-sniper-single/1838108529"
+    ],
+    "notes": "Credits distinguish new contributors from Mike Morasky's reused Valve score. Apple Music identifies the single as a Ram99 release (℗ 2025 Ram99); this is a verified partial listening source, not a claim to offer the entire Off the Record album. Do not substitute third-party gamerips. No release-date claim is needed because the wiki and store distinguish different versions/dates."
+  },
+  {
+    "key": "morrowind/rebirth",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Benedict Nichols",
+        "Rich Douglas",
+        "ComposerGuy"
+      ],
+      "summary": "Morrowind Rebirth adds a musical score credited by its developer to Benedict Nichols, Rich Douglas and ComposerGuy. Rich Douglas's Tales from Morrowind contains some of the music heard in the mod.",
+      "includedWithGame": null,
+      "includedNote": "Music use in the mod is documented, but entitlement to a bundled downloadable soundtrack album was not established. Rich Douglas's album is a separate purchase.",
+      "links": [
+        {
+          "kind": "paid",
+          "label": "Tales from Morrowind — Rich Douglas (includes some Rebirth music)",
+          "url": "https://richdouglasmusic.bandcamp.com/album/tales-from-morrowind-music-inspired-by-elder-scrolls-iii-morrowind",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.moddb.com/mods/morrowind-rebirth/news/morrowind-rebirth-music-some-news",
+      "https://richdouglasmusic.bandcamp.com/album/tales-from-morrowind-music-inspired-by-elder-scrolls-iii-morrowind"
+    ],
+    "notes": "The developer's 2012 music announcement explicitly lists the three composers and embeds examples. ComposerGuy is retained exactly as credited rather than inferring a legal-name identity from an old URL. The Bandcamp album is a broader concept album and only partially overlaps Rebirth; it is not the complete mod score. Trailer-only licensed music is excluded."
+  },
+  {
+    "key": "morrowind/tamriel-rebuilt",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "Rytelier",
+        "ASKII"
+      ],
+      "summary": "Tamriel Rebuilt has an original music add-on with compositions by Rytelier and ASKII. The creators publish an official soundtrack album separately from the main mod.",
+      "includedWithGame": null,
+      "includedNote": "The project explicitly offers the soundtrack separately as an optional download; no automatic soundtrack-file entitlement or installation with the main edition is asserted.",
+      "links": [
+        {
+          "kind": "free",
+          "label": "Tamriel Rebuilt (Original Mod Soundtrack) — name-your-price Bandcamp release",
+          "url": "https://askii.bandcamp.com/album/tamriel-rebuilt-original-mod-soundtrack",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://www.tamriel-rebuilt.org/downloads/main-release",
+      "https://www.tamriel-rebuilt.org/recommended-mods",
+      "https://askii.bandcamp.com/album/tamriel-rebuilt-original-mod-soundtrack"
+    ],
+    "notes": "Official artist page labels this the release of the Tamriel Rebuilt Music Addon and offers name-your-price download. Keep the optional music add-on distinct from the main world-expansion package. This verified album is not claimed to include every cue added by later regional releases."
+  },
+  {
+    "key": "final-fantasy-xi/horizon",
+    "custom": true,
+    "soundtrack": {
+      "composers": [
+        "C R S"
+      ],
+      "summary": "HorizonXI adds custom music to several zones, selectable through its launcher. UzzyTV publishes the 24-track HorizonXI (Original Game Soundtrack) album.",
+      "includedWithGame": null,
+      "includedNote": "Custom in-game music is documented, but no soundtrack-file entitlement bundled with the launcher or client was established.",
+      "links": [
+        {
+          "kind": "stream",
+          "label": "HorizonXI (Original Game Soundtrack) — UzzyTV, Apple Music",
+          "url": "https://music.apple.com/us/album/horizonxi-original-game-soundtrack/1721755420",
+          "price": null
+        },
+        {
+          "kind": "paid",
+          "label": "HorizonXI (Original Game Soundtrack) — Qobuz download",
+          "url": "https://www.qobuz.com/gb-en/album/horizonxi-original-game-soundtrack-uzzytv/lyrz0644z1aeb",
+          "price": null
+        }
+      ]
+    },
+    "sources": [
+      "https://horizonxi.com/news/patch-notes-12-16-22",
+      "https://music.apple.com/us/album/horizonxi-original-game-soundtrack/1721755420",
+      "https://www.qobuz.com/gb-en/album/horizonxi-original-game-soundtrack-uzzytv/lyrz0644z1aeb"
+    ],
+    "notes": "The server's launch notes establish custom music and its on/off option. Store metadata lists UzzyTV as main artist and C R S as composer/lyricist, so C R S is retained literally without inventing an expanded name. This is the community project's music release, not an official Square Enix soundtrack. Qobuz and Apple Music identify the release label as 4681221 Records DK."
+  },
+  {
+    "key": "star-wars-knights-of-the-old-republic/brotherhood-of-shadow",
+    "custom": null,
+    "soundtrack": null,
+    "sources": [
+      "https://deadlystream.com/files/file/761-brotherhood-of-shadow-solomons-revenge/",
+      "https://www.nexusmods.com/kotor/mods/95"
+    ],
+    "notes": "Unresolved. Checked Solomon's Revenge, which is the edition's actual scope. The authorized distribution pages document custom voice acting, but the Music category tag and VO credits do not establish a distinct composed or rearranged score. No verified composer or authorized edition-specific soundtrack release was found. Do not infer Jeremy Soule composed new music for this mod, or confuse separately installed cutscene-music replacements with the edition."
+  },
+  {
+    "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/m4-78-enhancement-project",
+    "custom": null,
+    "soundtrack": null,
+    "sources": [
+      "https://deadlystream.com/files/file/277-m4-78-enhancement-project/",
+      "https://leilukin.neocities.org/shrines/starwarskotor/resources/tslrcm-m478ep-modules-music/",
+      "https://docs.google.com/spreadsheets/d/1HWJaCCIEiDVQxDDBjJ0jRWK1mUydoDdc7p7NdtRGdPQ/edit",
+      "https://deadlystream.com/files/file/572-m4-78-movies-remade/?changelog=0",
+      "https://deadlystream.com/topic/5442-end-credit-music-an-plea-to-those-hoping-to-resolve-the-recent-issue/?comment=56939&do=findComment"
+    ],
+    "notes": "Restored/reused base-game music is documented; a distinct custom score for the exact edition remains unresolved. The release notes add M4-78 music to the completed-game music menu, which is not evidence of newly composed music or downloadable album entitlement. M4-78 Movies Remade separately credits original music by Delator and other M4-78 music by Mark Griskey; it is a separate add-on, not proof that those additions ship with M4-78EP 1.5. Historical end-credit mixes also changed. No separate authorized OST link or new composer attribution is supplied."
+  }
+]
