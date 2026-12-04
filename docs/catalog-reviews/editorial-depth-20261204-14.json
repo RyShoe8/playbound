@@ -1,0 +1,254 @@
+{
+  "waveId": "editorial-depth-20261204-14",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "star-wars-galactic-battlegrounds-saga",
+      "words": 969,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/356500/",
+          "notes": "Official commercial release, factions, land/sea/air, editor and Saga scope."
+        },
+        {
+          "url": "https://support.starwars.com/hc/en-us/articles/360000689443-About-STAR-WARS-Galactic-Battlegrounds-Saga",
+          "notes": "Lucasfilm confirms original plus Clone Campaigns."
+        },
+        {
+          "url": "https://cdn.akamai.steamstatic.com/steam/apps/356500/manuals/Galactic_Battlegrounds_Manual.pdf?t=1462237510",
+          "notes": "Official manual: economy, technology levels, population, Jedi, bounty hunters and holocrons."
+        },
+        {
+          "url": "https://swgb.fandom.com/wiki/Power_Core",
+          "notes": "Power dependencies and shield generator requirement."
+        },
+        {
+          "url": "https://www.gamespot.com/articles/star-wars-galactic-battlegrounds-updated-preview/1100-2798825/",
+          "notes": "Aircraft classes and differences from Age of Empires."
+        },
+        {
+          "url": "https://www.gamespot.com/articles/star-wars-galactic-battlegrounds-preview/1100-2760898/",
+          "notes": "Campaign characters and chronology."
+        },
+        {
+          "url": "https://gamefaqs.gamespot.com/pc/554221-star-wars-galactic-battlegrounds-clone-campaigns/faqs/24725",
+          "notes": "Campaign roster cross-check."
+        },
+        {
+          "url": "https://www.gamespot.com/articles/galactic-battlegrounds-clone-campaigns-qanda/1100-2859131/",
+          "notes": "Primary developer interview: Garry Gaber on expansion changes to original civilizations."
+        },
+        {
+          "url": "https://www.gog.com/en/game/star_wars_galactic_battlegrounds_saga",
+          "notes": "Official bundle and fourteen expansion missions; multiplayer."
+        },
+        {
+          "url": "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts/",
+          "notes": "Developer project listing distinguishes separate fan expansion."
+        }
+      ],
+      "sha256": "9ddecb88ceb736b80187034510f98938e4a4575f8389aa1e7b636e162cc21b26"
+    },
+    {
+      "key": "super-sidekicks",
+      "words": 997,
+      "sources": [
+        {
+          "url": "https://www.snk-corp.co.jp/us/games/acaneogeo/s-sidekick/",
+          "notes": "Official SNK original1992 identity and arcade football premise; mobile ACA metadata not transferred to GOG."
+        },
+        {
+          "url": "https://www.arcadearchives.com/en/title/ang-037/",
+          "notes": "HAMSTER official1–2player scope and distinction between MVS-derived ACA and other releases."
+        },
+        {
+          "url": "https://www.gog.com/en/game/super_sidekicks",
+          "notes": "Paid GOG listing credits Code Mystics; no automatic launcher/netplay promises."
+        },
+        {
+          "url": "https://www.gamesdatabase.org/mame-rom/ssideki",
+          "notes": "Game-derived control/credit reference: two buttons,8-way movement, offense and defense actions."
+        },
+        {
+          "url": "https://strategywiki.org/wiki/Super_Sidekicks/Controls",
+          "notes": "Control mapping corroboration; search indexed."
+        },
+        {
+          "url": "https://nintendoworldreport.com/review/45314/super-sidekicks-switch-review",
+          "notes": "Detailed original mechanics: assisted passing, automatic player switching, Ace and camera limitations; release-wrapper criticisms not generalized."
+        },
+        {
+          "url": "https://www.nintendolife.com/reviews/switch-eshop/super_sidekicks_neogeo",
+          "notes": "Presentation details, weather animations, tournament structure and kit oddity; under200words paraphrased."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Super_Sidekicks_(video_game)",
+          "notes": "Twelve teams/group composition and series chronology; no unrelated SoccerBrawl credits attributed."
+        }
+      ],
+      "sha256": "4326a97200fe1f792606e9497454b3bb4f692b2f057773a9861982d7ec1f9184"
+    },
+    {
+      "key": "the-king-of-fighters-97-global-match",
+      "words": 1015,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/702120/THE_KING_OF_FIGHTERS_97_GLOBAL_MATCH/",
+          "notes": "PC publisher listing: SNK/Code Mystics, 2018, paid, 35 characters/six unlocked secrets, gallery/menu music and Steam online."
+        },
+        {
+          "url": "https://www.gog.com/en/game/the_king_of_fighters_97_global_match",
+          "notes": "GOG confirms 35 characters, gallery and systems, but omits online matchmaking; no blanket cross-store online promise."
+        },
+        {
+          "url": "https://www.codemystics.com/games",
+          "notes": "Developer portfolio confirms this exact port."
+        },
+        {
+          "url": "https://game.snk-corp.co.jp/official/kof97gm/",
+          "notes": "Official port page: Team/Single/Survivor and presentation scope. Japanese count says34 whereas both PC listings say35; draft follows PC-specific listing."
+        },
+        {
+          "url": "https://www.snk-corp.co.jp/kof30th/en/materials/kof97/index.html",
+          "notes": "Official retrospective: system lineage and final Orochi chapter."
+        },
+        {
+          "url": "https://www.snk-corp.co.jp/us/games/kof-portal/series/97/",
+          "notes": "Official story: aftermath of96, sponsorship and renewed tournament. Does not repeat baseline incorrect four-year Orochi trilogy description."
+        },
+        {
+          "url": "https://game.snk-corp.co.jp/event/virtual-console/kof97/index_kof97-chara1_j.html",
+          "notes": "SNK original character move lists supporting contrasting roster roles and named Kyo/Daimon moves."
+        },
+        {
+          "url": "https://game.snk-corp.co.jp/event/virtual-console/kof97/index_kof97-chara2_j.html",
+          "notes": "SNK original hidden character list and selection-code context."
+        },
+        {
+          "url": "https://www.snk-corp.co.jp/us/games/kof-portal/characters/",
+          "notes": "Official Shingo character profile: Kyo imitation without special powers."
+        },
+        {
+          "url": "https://www.neo-arcadia.com/neoencyclopedia/king_of_fighters97_moves.pdf",
+          "notes": "Supplementary original-game move reference: four buttons, stock meter, run/roll vs hop/dodge/charge. Under200 words attributed."
+        }
+      ],
+      "sha256": "5f1a9a797b7adede791cc34990b7f8e8da5a65246faad9f5b673e7484ba4fcac"
+    },
+    {
+      "key": "freedoom/pirate-doom",
+      "words": 972,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/pirate-doom/downloads/pirate-doom-v-18",
+          "notes": "Original author release, history and version-specific audio warning."
+        },
+        {
+          "url": "https://www.moddb.com/mods/pirate-doom/downloads/piratedoom-v-18-fixed",
+          "notes": "Korell credit, actual author base 1.8b, 1.8b.6 fixes, tested engine versions and upstream Doom II prerequisite. Baseline claim 1.8 final corrected."
+        },
+        {
+          "url": "https://www.moddb.com/news/pirate-doom-at-doomed-doom-wad-reviews",
+          "notes": "Creator-posted review excerpt: weapon distinctions, dual pistol and alternate dynamite fire; kept paraphrase contribution limited."
+        },
+        {
+          "url": "https://cultclassiccornervideogames.wordpress.com/2017/09/19/mod-corner-pirate-doom-doom-ii-hell-on-earth-review/",
+          "notes": "Supplementary enemy transformations, graveyard/sunken vessel/circus environments."
+        },
+        {
+          "url": "https://modstalgia.com/doom-ii-hell-on-earth/mods/pirate-doom",
+          "notes": "Supplementary alternate-fire and setting details."
+        },
+        {
+          "url": "https://github.com/freedoom/freedoom/blob/master/manual/freedoom-manual-en.adoc",
+          "notes": "Phase 2 purpose as Doom II-compatible free base; not blanket individual mod verification."
+        },
+        {
+          "url": "https://www.moddb.com/mods/pirate-doom/downloads",
+          "notes": "Distinct original/fixed/weapon-only files; avoids treating them as same edition."
+        }
+      ],
+      "sha256": "193a2ff19972d86f9e4a0aad36f3ccf311640ea1288a8acf2f5b6052cdeaf856"
+    },
+    {
+      "key": "freedoom/zandronum",
+      "words": 958,
+      "sources": [
+        {
+          "url": "https://github.com/doomtech/zandronum",
+          "notes": "Historical upstream README: Skulltag lineage, client-server, 64-player capacity and supported modes; not used to claim newest version parity."
+        },
+        {
+          "url": "https://freedoom.github.io/download.html",
+          "notes": "Campaign versus FreeDM content and free assets."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/doomtech/zandronum/master/src/survival.cpp",
+          "notes": "Primary limited-life survival logic."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/doomtech/zandronum/master/src/invasion.cpp",
+          "notes": "Primary wave spawning and escalating encounter logic."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/doomtech/zandronum/master/src/possession.cpp",
+          "notes": "Primary artifact-carrier and hold-time behavior."
+        },
+        {
+          "url": "https://steamcommunity.com/groups/zandronum/announcements",
+          "notes": "Recent released server administration, voting, and map rotation changes; future 3.3 excluded."
+        },
+        {
+          "url": "https://github.com/DoomseekerTeam/Doomseeker",
+          "notes": "Companion browser identity and Wadseeker."
+        },
+        {
+          "url": "https://github.com/madame-rachelle/zandronum/blob/master/docs/zandronum-history.txt",
+          "notes": "Documented GZDoom heritage and multiplayer compatibility work."
+        }
+      ],
+      "sha256": "b0ee392f165881e88f14684dc7309a1fa063bd1990d2589cc8f9a8abc5261ab7"
+    },
+    {
+      "key": "luanti/exile",
+      "words": 1086,
+      "sources": [
+        {
+          "url": "https://codeberg.org/Mantar/Exile/raw/branch/master/README.md",
+          "notes": "Current team README read directly by HTTP: scope, generator choices, seasons, industry and development status."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/DokimiCU/Exile/master/doc/Design_Guide.md",
+          "notes": "Founder's design and lore; ancient-city future plot ambitions not represented as completed campaign."
+        },
+        {
+          "url": "https://codeberg.org/Mantar/Exile/raw/branch/master/mods/tech/clothing.lua",
+          "notes": "Current source: woven equipment, blankets and light/thick fabric distinction."
+        },
+        {
+          "url": "https://codeberg.org/Mantar/Exile/raw/branch/master/mods/tech/pottery.lua",
+          "notes": "Current source: unfired vessels, heat-duration processing, lamps and broken pottery."
+        },
+        {
+          "url": "https://codeberg.org/Mantar/Exile/raw/branch/master/mods/tech/glassworking.lua",
+          "notes": "Current source: ash/potash treatment, green/clear glass and tray casting."
+        },
+        {
+          "url": "https://codeberg.org/Mantar/Exile/raw/branch/master/mods/health/health_effects.lua",
+          "notes": "Current source: illness effects on control, perception and food/water."
+        },
+        {
+          "url": "https://codeberg.org/Mantar/Exile/raw/branch/master/mods/nodes_nature/dripping_water.lua",
+          "notes": "Current source: drinkable underground water drips."
+        },
+        {
+          "url": "https://github.com/jeremyshannon/Exile",
+          "notes": "Maintainer Mantar's parked repository identifies current Codeberg project; original Dokimi credit retained."
+        }
+      ],
+      "sha256": "cc08ae9652fad812a568d656e4e4e2613fc0c640eb41b9820d4971fae0e9d899"
+    }
+  ]
+}
