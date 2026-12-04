@@ -17,6 +17,8 @@ test('graphics control explains the wrapper and saves both choices', async ({}, 
     await page.locator('#sidebar [data-view="games"]').click();
     await page.locator('#view-games .card-title-text').filter({ hasText: 'Smoke Fixture Game' }).first().click();
     const panel = page.locator('#detail-graphics');
+    await expect(page.locator('#detail-tuning')).toContainText('Balanced');
+    await expect(page.locator('#detail-tuning')).toContainText('Existing settings stay unchanged');
     await expect(panel.getByRole('link', { name: 'About dgVoodoo' })).toHaveAttribute('href', 'https://dege.freeweb.hu/dgVoodoo2/');
     await panel.getByRole('button', { name: 'Enable enhancement' }).click();
     await expect(panel.getByRole('status')).toContainText('Enabled.');

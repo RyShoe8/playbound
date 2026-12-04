@@ -281,6 +281,7 @@ contextBridge.exposeInMainWorld("playbound", {
   pingHosts: (hosts) => ipcRenderer.invoke("ping-hosts", hosts),
   getSettings: () => ipcRenderer.invoke("get-settings"),
   getGraphicsEnhancement: (slug, editionSlug) => ipcRenderer.invoke("get-graphics-enhancement", slug, editionSlug),
+  getHardwareDefaults: (slug, editionSlug) => ipcRenderer.invoke("get-hardware-defaults", slug, editionSlug),
   setGraphicsEnhancement: (slug, editionSlug, enabled) => ipcRenderer.invoke("set-graphics-enhancement", slug, editionSlug, enabled),
   saveSettings: (patch) => ipcRenderer.invoke("save-settings", patch),
   getRecentlyPlayed: () => ipcRenderer.invoke("get-recently-played"),

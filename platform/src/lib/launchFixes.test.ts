@@ -12,6 +12,15 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("validates hardware profile thresholds and requires a single settings path", () => {
+    const rule = { writer: "hardware-defaults", path: "{installDir}/settings.json", params: {
+      format: "json", profiles: [{ label: "Balanced", minRamMB: 8192, values: { quality: "medium" } }],
+    } };
+    expect(launchFixesSchema.safeParse({ configs: [rule] }).success).toBe(true);
+    expect(launchFixesSchema.safeParse({ configs: [{ ...rule, path: [rule.path] }] }).success).toBe(false);
+    rule.params.profiles[0].minRamMB = -1;
+    expect(launchFixesSchema.safeParse({ configs: [rule] }).success).toBe(false);
+  });
   it("accepts valid graphics recipes and rejects unsupported combinations", () => {
     expect(launchFixesSchema.safeParse({ graphics: { linux: { wrapper: "dxvk", api: "d3d11", arch: "x64" } } }).success).toBe(true);
     expect(launchFixesSchema.safeParse({ graphics: { win32: { wrapper: "dgvoodoo", api: "directdraw", arch: "x86" } } }).success).toBe(true);

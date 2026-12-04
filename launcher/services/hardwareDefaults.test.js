@@ -1,0 +1,43 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { selectProfile, applyHardwareDefaults } = require("./hardwareDefaults");
+const profiles = [
+  { label: "High", minRamMB: 16000, minVramMB: 6000, dedicatedGpu: true, values: { quality: "high" } },
+  { label: "Balanced", minRamMB: 8000, values: { quality: "medium" } },
+];
+test("hardware thresholds handle integrated, virtual, and unknown devices conservatively", () => {
+  const hardware = { memory: { totalMB: 16000 }, primaryGpuIndex: 0, gpus: [{ vramMB: 8000, isIntegrated: false, isVirtual: false }] };
+  assert.equal(selectProfile(profiles, hardware).label, "High");
+  hardware.gpus[0].isIntegrated = true;
+  assert.equal(selectProfile(profiles, hardware).label, "Balanced");
+  hardware.gpus[0].isIntegrated = false; hardware.gpus[0].isVirtual = true;
+  assert.equal(selectProfile(profiles, hardware).label, "Balanced");
+  assert.equal(selectProfile(profiles, {}), null);
+});
+test("first launch seeds JSON and later launches preserve all player settings", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-tuning-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const rule = { path: "{installDir}/settings.json", params: { format: "json", profiles } };
+  const ctx = { info: { dir }, hardware: { memory: { totalMB: 8000 } } };
+  assert.equal((await applyHardwareDefaults(rule, ctx)).profile, "Balanced");
+  const file = path.join(dir, "settings.json");
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)), { quality: "medium" });
+  fs.writeFileSync(file, "player settings even if malformed");
+  assert.equal((await applyHardwareDefaults(rule, ctx)).status, "preserved");
+  assert.equal(fs.readFileSync(file, "utf8"), "player settings even if malformed");
+});
+test("INI defaults reject injected lines before writing any settings", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-tuning-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const rule = { path: "{installDir}/game.ini", params: { format: "ini", profiles: [{ label: "Low", values: { Graphics: { width: 1280, fullscreen: true } } }] } };
+  const ctx = { info: { dir } };
+  await applyHardwareDefaults(rule, ctx);
+  assert.match(fs.readFileSync(path.join(dir, "game.ini"), "utf8"), /\[Graphics\]\nwidth=1280\nfullscreen=true/);
+  rule.path = "{installDir}/bad.ini";
+  rule.params.profiles[0].values.Graphics.width = "1280\nother=1";
+  await assert.rejects(applyHardwareDefaults(rule, ctx), /Invalid INI/);
+  assert.equal(fs.existsSync(path.join(dir, "bad.ini")), false);
+});

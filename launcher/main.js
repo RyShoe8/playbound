@@ -8432,6 +8432,8 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     saveSettings,
     resourceRoots: [process.resourcesPath || "", path.join(__dirname, "resources")].filter(Boolean),
     workArea: screen.getPrimaryDisplay().workAreaSize,
+    hardware: launchCatalogFixes?.configs?.some(rule => rule.writer === "hardware-defaults")
+      ? await cachedHardwareProfile() : null,
   });
   if (fixEnv) {
     launchEnv = { ...(launchEnv || process.env), ...fixEnv };
@@ -12802,8 +12804,15 @@ async function graphicsEnhancementState(slug, editionSlug) {
     loadEdition: (key) => resolveEditionForInstall(slug, key),
   });
   const graphics = require("./services/graphicsEnhancements");
-  return { recipe: graphics.recipe(fixes), enabled: graphics.isEnabled(loadSettings(), slug, editionSlug) };
+  return { recipe: graphics.recipe(fixes), enabled: graphics.isEnabled(loadSettings(), slug, editionSlug), fixes };
 }
+ipcMain.handle("get-hardware-defaults", async (_event, slug, editionSlug) => {
+  const { fixes } = await graphicsEnhancementState(slug, editionSlug);
+  const rules = fixes?.configs?.filter(rule => rule.writer === "hardware-defaults" && catalogFixes.applies(rule, { platform: process.platform, editionSlug })) || [];
+  if (!rules.length) return null;
+  const hardware = await cachedHardwareProfile();
+  return { profiles: rules.map(rule => require("./services/hardwareDefaults").selectProfile(rule.params?.profiles, hardware)?.label).filter(Boolean) };
+});
 ipcMain.handle("get-graphics-enhancement", (_event, slug, editionSlug) => graphicsEnhancementState(slug, editionSlug));
 ipcMain.handle("set-graphics-enhancement", async (_event, slug, editionSlug, enabled) => {
   const current = await graphicsEnhancementState(slug, editionSlug);
