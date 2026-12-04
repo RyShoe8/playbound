@@ -4,6 +4,35 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "unturned",
+      "platform": "win32",
+      "status": "prepared",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{exeDir}/Worlds",
+            "files": [
+              "Singleplayer_*/Level/**/*.dat",
+              "Singleplayer_*/Players/**/*.dat"
+            ],
+            "notice": "Backs up standard single-player world and character progress for all local slots. Use the same Steam account, character slot, game version and installed maps/mods when restoring. Difficulty settings, hotkeys, cosmetics, multiplayer servers and custom mod save formats are not included."
+          },
+          "verified": "Developer source confirms Windows install root and single-player level/player DAT files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://docs.smartlydressedgames.com/en/latest/u3-sdk/unity-project.html",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Files/UnturnedPaths.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Files/ServerSavedata.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Files/LevelSavedata.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Files/PlayerSavedata.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Command/CommandSync.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Managers/BarricadeManager.cs",
+        "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Player/PlayerInventory.cs"
+      ],
+      "validationNote": "Standard Windows single-player DAT saves only; same Steam identity and character slot required. Separate difficulty and input settings preserved. No game installed or run. Existing size limits and sync diagnostics remain in force."
+    },
+    {
       "gameSlug": "the-legend-of-zelda-book-of-mudora",
       "platform": "win32",
       "status": "catalog-configured",
