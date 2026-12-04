@@ -1,0 +1,422 @@
+{
+  "waveId": "editorial-depth-20261204-23",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "morrowind/tes3mp",
+      "words": 1008,
+      "sources": [
+        {
+          "url": "https://tes3mp.com/",
+          "notes": "Current project credits,0.8.1/OpenMW0.47, synchronization/state, Lua and AI limits."
+        },
+        {
+          "url": "https://github.com/TES3MP/TES3MP/releases/tag/tes3mp-0.8.0",
+          "notes": "Released foundations: merchant/sound/effect sync, ally support,custom interiors and destination overrides. Relevant paragraphs collectively under200words."
+        },
+        {
+          "url": "https://github.com/TES3MP/CoreScripts/blob/0.8.1/scripts/config.lua",
+          "notes": "Read released0.8.1 raw source; sharing flags,death/respawn/time settings. Relevant two paragraphs under200words; no deployment claims for community servers."
+        },
+        {
+          "url": "https://github.com/TES3MP/CoreScripts",
+          "notes": "Official server-side Lua customization foundation."
+        },
+        {
+          "url": "https://github.com/TES3MP/TES3MP/wiki/Quickstart-guide",
+          "notes": "Official client data requirements, server browser and server-local character registration."
+        },
+        {
+          "url": "https://steamcommunity.com/groups/mwmulti/discussions/1/353916184342480541/",
+          "notes": "Developer David's linked FAQ: matching plugins/checksums, network configuration, script caveats. Newer OpenMW0.49-based TES3MP described as in development, not released."
+        }
+      ],
+      "sha256": "2e5293b2b4ac5f7dfe337c138c923afaec2816dca27e9e2586aff22de882d6b7"
+    },
+    {
+      "key": "the-ur-quan-masters/uqm-classic",
+      "words": 956,
+      "sources": [
+        {
+          "url": "https://sc2.sourceforge.net/",
+          "notes": "2002 source-release origin, native community preservation and named-save/control modernization."
+        },
+        {
+          "url": "https://sc2.sourceforge.net/petition/background.php",
+          "notes": "Creators Fred Ford/Paul Reiche III and1992 history."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Star_Control_Music",
+          "notes": "Cached project-wiki music history: MOD not MIDI, competition and composer credits."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Version_Comparison",
+          "notes": "Cached project-wiki version comparison: text versus optional3DO speech; presentation not exact DOS simulation."
+        },
+        {
+          "url": "https://www.medievalfuture.com/precursors/main.php",
+          "notes": "Original musicians remix project and Unzervalt/Precursor starting premise."
+        },
+        {
+          "url": "https://github.com/juj/sc2-uqm/blob/master/sc2/doc/users/manual.txt",
+          "notes": "Mirror of project-authored manual: PC menus/scans/zoom, landings, basic combat. No installer preset or permanent voiceless limitation asserted."
+        },
+        {
+          "url": "https://sc2.sourceforge.net/downloads.php",
+          "notes": "Optional speech/music packages, standard release availability and presentation choices."
+        },
+        {
+          "url": "https://sc2.sourceforge.net/info.php",
+          "notes": "Current official port identity and scope. Catalog classic build/version unspecified; described as presentation choice rather than verified bundle."
+        }
+      ],
+      "sha256": "b81ca02d8838722cd803a97262dfa32edce06e05d7999cb9435c6ffde03c495f"
+    },
+    {
+      "key": "valorant/epic",
+      "words": 954,
+      "sources": [
+        {
+          "url": "https://store.epicgames.com/en-US/p/valorant",
+          "notes": "Official Riot storefront; free base game, Windows and developer/publisher identity."
+        },
+        {
+          "url": "https://store.epicgames.com/news/riot-games-brings-league-of-legends-valorant-and-more-to-epic-games-store?lang=id",
+          "notes": "November2021 launch; installs RiotClient, existing accounts/friends retained. No unsupported Epic friends integration."
+        },
+        {
+          "url": "https://playvalorant.com/en-au/news/announcements/beginners-guide/",
+          "notes": "Plant/defuse, purchase phase, side switch and abilities."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/agents/omen/",
+          "notes": "Controller, shadow spheres and wall-penetrating Paranoia."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/agents/sova/",
+          "notes": "Recon line of sight/destructibility, charge and bounces; Shock Bolt."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/maps/",
+          "notes": "Lotus/Pearl/Abyss/Breeze distinguishing geography; no claim all are currently in competitive rotation."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/valorant/gameplay/valorant-console-guide",
+          "notes": "PC versus console matchmaking and account-content continuity."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/valorant/store/kingdom-credits-faq",
+          "notes": "Earned currency, agent unlocks and recruitment window."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/riot/performance/what-is-vanguard",
+          "notes": "Current official page includes kernel driver and Pre-Check on-demand eligibility; avoids baseline always-on universal claim."
+        }
+      ],
+      "sha256": "ae4cfe28e1c9ee6a25b1dde3e9e6d56f641fd7e925cf7594406f57731cf6f6cd"
+    },
+    {
+      "key": "openra/combined-arms",
+      "words": 960,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/command-conquer-combined-arms",
+          "notes": "Developer project identity, credits, standalone crossover; campaign restrictions."
+        },
+        {
+          "url": "https://www.moddb.com/mods/command-conquer-combined-arms/downloads/combined-arms-108",
+          "notes": "Released eighth campaign chapter, six Allied missions, campaign co-op up to six, difficulty settings."
+        },
+        {
+          "url": "https://github.com/Inq8/CAmod/blob/1.09/mods/ca/fluent/factions.ftl",
+          "notes": "Released faction specializations; approximately 170 words derived."
+        },
+        {
+          "url": "https://github.com/Inq8/CAmod/blob/1.09/mods/ca/rules/upgrades.yaml",
+          "notes": "Released GDI strategies, gyro stabilizers, Nod covenants."
+        },
+        {
+          "url": "https://github.com/Inq8/CAmod/blob/1.09/mods/ca/rules/powers.yaml",
+          "notes": "Time Warp, Frenzy and Technology Hack mechanics."
+        },
+        {
+          "url": "https://github.com/Inq8/CAmod/blob/1.09/mods/ca/rules/scrin.yaml",
+          "notes": "Scrin healing, repairs, Mastermind, Leecher orb, resource structures."
+        },
+        {
+          "url": "https://github.com/Inq8/CAmod/blob/1.09/mods/ca/rules/ships.yaml",
+          "notes": "Naval roster and roles."
+        },
+        {
+          "url": "https://github.com/Inq8/CAmod/blob/1.09/mods/ca/fluent/encyclopedia.ftl",
+          "notes": "Power, engineers, repairs and sidegrade explanations."
+        },
+        {
+          "url": "https://github.com/Inq8/CAmod/blob/1.09/mods/ca/fluent/options.ftl",
+          "notes": "Naval toggle and exact production modes."
+        },
+        {
+          "url": "https://github.com/Inq8/CAmod/releases/tag/1.09",
+          "notes": "Stable July 2026 release anchors code evidence to deployed version."
+        }
+      ],
+      "sha256": "ccce76bc6cf343c4dfa1489cc0e117dcad6e334217b0e6421412babe0eb8a3f5"
+    },
+    {
+      "key": "rimworld/rimworld-together",
+      "words": 1003,
+      "sources": [
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3005289691",
+          "notes": "Developer Workshop description links project wiki; separate colonies/pace, shared planet and Harmony dependency; credits Nova/Noobert/Eragon001."
+        },
+        {
+          "url": "https://rimworldtogether.wiki.gg/wiki/Trading",
+          "notes": "Project-linked documentation: caravan counteroffers, gifts, pods, aid, online requirement and complex mod-item limitations."
+        },
+        {
+          "url": "https://rimworldtogether.wiki.gg/wiki/Miscelaneous_Items",
+          "notes": "Transfer, Chill and Defense Spots and their roles in transfers/offline activities."
+        },
+        {
+          "url": "https://github.com/RimWorld-Together/Rimworld-Together/releases",
+          "notes": "Released globalmarket feature and version warning: after26.10.15.1 onlyRimWorld1.7. Current releases are actual client/server releases."
+        },
+        {
+          "url": "https://rimworldtogether.wiki.gg/wiki/Road_Building",
+          "notes": "Caravan roadmenu, construction/removal, types and hostfees."
+        },
+        {
+          "url": "https://rimworldtogether.wiki.gg/wiki/Factions",
+          "notes": "Current Guild terminology, roles, colorcoding and sharedsites benefits."
+        },
+        {
+          "url": "https://rimworldtogether.wiki.gg/wiki/Server_Configuration",
+          "notes": "Host-controlled activities, events, NPCdestruction and pollution. No continuous offline colony simulation claimed."
+        },
+        {
+          "url": "https://rimworldtogether.wiki.gg/wiki/Creating_a_Server",
+          "notes": "Separate server and initialworld setup; configurable storyteller/scenario/difficulty."
+        },
+        {
+          "url": "https://rimworldtogether.wiki.gg/wiki/Adding_Mods_and_DLCs",
+          "notes": "Required/optional/forbidden mod policy corrects baseline identicalmodlistclaim; no DLCownership bypass instructions or freeDLC claims."
+        },
+        {
+          "url": "https://rimworldtogether.wiki.gg/wiki/Troubleshooting",
+          "notes": "Client/server version matching; PlayBound hosting promises omitted."
+        }
+      ],
+      "sha256": "f4fb35bb4fdf75434d64053c0eede78fea53f89119bfc60c3cb7e1fd5dc494f9"
+    },
+    {
+      "key": "risk-of-rain-2/alloyed-collective",
+      "words": 1014,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/2781620/Risk_of_Rain_2_Alloyed_Collective/",
+          "notes": "Released Steam DLC, developer Gearbox/publisher2K/basegame requirement; stage atmosphere, enemybehavior and lobby sharing/ownership limits."
+        },
+        {
+          "url": "https://support.2k.com/hc/en-us/articles/46614659423891-Risk-of-Rain-2-Alloyed-Collective-and-Patch-Notes-November-18-2025",
+          "notes": "Final released counts7stages+variant,18items,2teleporterbosses/finalboss; Operatorimmediate/Drifterunlockable; RemoteOperation/baseAI freeupdate notpaidexclusive."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appgroupname=Risk+of+Rain+2&appids=632360&enddate=1759857453&feed=steam_community_announcements",
+          "notes": "Developer Diary3 Sept5 2025: Operator's pistol/queue/ADMIN-OVERRIDE/AscentProtocol/EjectionCore. Avoid precise prerelease damagevalues."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appgroupname=Risk+of+Rain+2&appids=632360&enddate=1773941295&feed=steam_community_announcements",
+          "notes": "Developer Diary4: Returns-originDrifter, Junk/BluntForce/Salvage/Repossess and unlockableJunkCube. Mechanics corroborated by release storefront; no prerelease cooldown percentages."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appgroupname=Risk+of+Rain+2&appids=632360&enddate=1750957239&feed=steam_community_announcements",
+          "notes": "Developer Diary2 June12 2025: named contributors, Markonis soundtrack, design rationale for drone power separate from itempool, Freeze/Bombardment synergy. Early contentcounts superseded by launch."
+        }
+      ],
+      "sha256": "d3fe1b97e2289bd48cb8b86847462938b0294303b42d94e18308714a2860479d"
+    },
+    {
+      "key": "the-ur-quan-masters/uqm-hd",
+      "words": 980,
+      "sources": [
+        {
+          "url": "https://sourceforge.net/projects/urquanmastershd/",
+          "notes": "Original HD project identity, free full-game package and release listing; not conflated with MegaMod."
+        },
+        {
+          "url": "https://sourceforge.net/projects/urquanmastershd/files/Beta%201/",
+          "notes": "Beta1 dated desktop packages, resolution/scaling/fullscreen limitations and Czanik/Seppälä credit."
+        },
+        {
+          "url": "https://forum.uqm.stack.nl/index.php?topic=5541.0",
+          "notes": "Developer Beta1 announcement: map views/range warnings, mineral handling, AI adjustments, Mycon/Utwig audio and optional non-vanilla features."
+        },
+        {
+          "url": "https://ejrh.wordpress.com/2011/12/08/project-6014-demo-0-2/",
+          "notes": "Developer firsthand history of donated HD art/programming, separate6014identity and animated system presentation."
+        },
+        {
+          "url": "https://www.moddb.com/mods/ur-quan-masters-hd",
+          "notes": "Creator-maintained project description of redrawn art/full package and classicgraphics option; not every legacy platform claimed compatible today."
+        },
+        {
+          "url": "https://github.com/juj/sc2-uqm/blob/master/sc2/doc/users/manual.txt",
+          "notes": "Project manual mirror: campaign loop and SuperMelee ship examples."
+        },
+        {
+          "url": "https://sc2.sourceforge.net/info.php",
+          "notes": "Standard0.8release distinct from originalHD Beta1."
+        },
+        {
+          "url": "https://sc2.sourceforge.net/petition/background.php",
+          "notes": "Original ToysforBob creators and community preservation origin."
+        }
+      ],
+      "sha256": "bfe928c42ff0cd716a0795b6aedcb4afe66db5af58a6105c338a489613080e88"
+    },
+    {
+      "key": "the-ur-quan-masters/uqm-playbound-edition",
+      "words": 950,
+      "sources": [
+        {
+          "url": "https://sc2.sourceforge.net/",
+          "notes": "Official0.8release, named saves,SDL2 and2002source origin."
+        },
+        {
+          "url": "https://sc2.sourceforge.net/info.php",
+          "notes": "Official release scope; no particular bundled PlayBound extras certified."
+        },
+        {
+          "url": "https://sc2.sourceforge.net/downloads.php",
+          "notes": "Basecontent/optional3DOmusic/voice distinct; Macbase-only default; four separate remixpacks. Unsupported all-included installer promise removed."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Version_Comparison",
+          "notes": "Cached project-wiki evidence for original text,3DOvoices and specific soundtrack differences."
+        },
+        {
+          "url": "https://www.medievalfuture.com/precursors/main.php",
+          "notes": "Firsthand composer project history and team credits; remixes separate from3DOmusic."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Melnorme",
+          "notes": "Cached project-wiki account of biological data trade and information value."
+        },
+        {
+          "url": "https://wiki.starcontrol.com/index.php/Star_Control_II_Gameplay_FAQ",
+          "notes": "Project FAQ mirrored on official franchise wiki confirms campaign time limit; no plot-spoiling exact dates included."
+        },
+        {
+          "url": "https://github.com/juj/sc2-uqm/blob/master/sc2/doc/users/manual.txt",
+          "notes": "Project manual mirror confirms local/AI/network SuperMelee scope and own menus, not cooperative campaign or automatic PlayBoundnetplay."
+        },
+        {
+          "url": "https://sc2.sourceforge.net/team.php",
+          "notes": "Original and port team credits."
+        }
+      ],
+      "sha256": "fdd96bc7c1f27d60c188dee6244e352a4f0ba378e08255441b7107db8ea18986"
+    },
+    {
+      "key": "war-thunder/gaijin-client",
+      "words": 950,
+      "sources": [
+        {
+          "url": "https://warthunder.com/en/game/about/",
+          "notes": "Official scope and combined-arms formats; no universal land/air/sea single-match promise."
+        },
+        {
+          "url": "https://support.gaijin.net/hc/en-us/articles/17968737387153--Linking-Gaijin-account-to-Steam-profile",
+          "notes": "Existing Gaijin accounts cannot simply be linked to Steam; Steam purchases restricted."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appids=236390&enddate=1647267503&feed=all",
+          "notes": "Developer Dagor6.5 March2022 client-content/UltraHD explanation."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1945930/",
+          "notes": "Official high-resolution pack also available through Steam, not direct-exclusive."
+        },
+        {
+          "url": "https://warthunder.com/en/news/384-Devel",
+          "notes": "Developer foundations of ground damage model; no then-roadmap features represented as released."
+        },
+        {
+          "url": "https://warthunder.com/en/news/158",
+          "notes": "Developer aircraft structural/control/engine damage principles."
+        },
+        {
+          "url": "https://wiki.warthunder.com/640-ship-crew-mechanics",
+          "notes": "Official wiki crew compartments and protection analysis overlay."
+        },
+        {
+          "url": "https://warthunder.com/en/game/faq/controlsanddifficulty/",
+          "notes": "Modes, Assault/user missions and online connection requirement."
+        },
+        {
+          "url": "https://wiki.warthunder.com/mechanics/basic_economy",
+          "notes": "ResearchPoints,SilverLions and GoldenEagles roles."
+        },
+        {
+          "url": "https://wiki.warthunder.com/mechanics/175-premium-account",
+          "notes": "Premium account reward boosts."
+        },
+        {
+          "url": "https://wiki.warthunder.com/530-vehicle-customization",
+          "notes": "Local user skins versus officially distributed marketplace camouflages."
+        }
+      ],
+      "sha256": "70c950b44a8382181c323fe333c991526bf6cf5f9765ea4329bf425803e88aa7"
+    },
+    {
+      "key": "war-thunder/official",
+      "words": 972,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/236390/War_Thunder/",
+          "notes": "Official Steam distribution, exact developer/publisher credits, achievements,VR,free base and separate paid packs."
+        },
+        {
+          "url": "https://support.gaijin.net/hc/en-us/articles/27962402396690-Steam-Store-Purchase-Not-Received",
+          "notes": "Current Steam client automatic login and store entitlement destination."
+        },
+        {
+          "url": "https://support.gaijin.net/hc/en-us/articles/17968737387153--Linking-Gaijin-account-to-Steam-profile",
+          "notes": "Existing Gaijin account cannot simply be linked to Steam; no account-merging promise."
+        },
+        {
+          "url": "https://support.gaijin.net/hc/en-us/articles/209617049-Binding-a-Steam-account-to-your-e-mail-address",
+          "notes": "Email binding for Steam-created account to access forums/webstore."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1945930/",
+          "notes": "Optional high-res environment pack; base store lists corresponding air/ground packs."
+        },
+        {
+          "url": "https://warthunder.com/en/game/changelog/current/1246",
+          "notes": "Released RedSkies transition to OpenXR; VR not Steam-exclusive."
+        },
+        {
+          "url": "https://wiki.warthunder.com/mechanics/matchmaking",
+          "notes": "BattleRating based matchmaking, mode differences, highest groundlineup and single aircraft AirRealistic."
+        },
+        {
+          "url": "https://wiki.warthunder.com/mechanics/182-crew-skills",
+          "notes": "Crew experience, named effects, vehicle-specific Expert/Ace qualifications."
+        },
+        {
+          "url": "https://wiki.warthunder.com/mechanics/basic_economy",
+          "notes": "RP/SL/premium progression distinctions."
+        },
+        {
+          "url": "https://warthunder.com/en/game/about/",
+          "notes": "Combined arms scope; no unsupported fullSteamDeck integration or all vehicle categories together guarantee."
+        }
+      ],
+      "sha256": "be20f627e53abfdf1b251d99632c1384a1387f041c34791bbabefbcdf07dbb95"
+    }
+  ]
+}
