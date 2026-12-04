@@ -120,6 +120,11 @@ if (process.env.PLAYBOUND_SMOKE_ARMA) {
   app.whenReady().then(() => arma.verifyInstallPaths(root));
 }
 const handle = ipcMain.handle.bind(ipcMain);
+if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
+  let enabled = false;
+  handlers['get-graphics-enhancement'] = () => ({ recipe: { wrapper: 'dgvoodoo', api: 'd3d9', arch: 'x86' }, enabled });
+  handlers['set-graphics-enhancement'] = (_event, _slug, _edition, value) => ({ enabled: (enabled = value) });
+}
 ipcMain.handle = (name, listener) => handle(name, name === 'get-bootstrap-state'
   ? async (...args) => ({ ...await listener(...args), catalog: [detail()], account, recent: [] })
   : handlers[name] || listener);

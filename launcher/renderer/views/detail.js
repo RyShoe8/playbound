@@ -1,4 +1,5 @@
 import { brandedConfirm } from "../installPrompt.js";
+import { mountGraphicsEnhancement } from "../graphicsEnhancement.js";
 import { bindGamePartyButton } from "../gamePartyAction.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountHeroMedia } from "../heroMedia.js";
@@ -998,6 +999,7 @@ async function renderGameDetailView(slug, opts = {}) {
                 : ""
             }
 
+            <section class="detail-section detail-about-card" id="detail-graphics" hidden></section>
             <section class="detail-section detail-about-card" id="detail-hw-compat">
               <div class="detail-section-heading"><div><h2 class="detail-section-title">Will this run on your PC?</h2><p>A quick comparison with the gaming PC saved in your settings.</p></div></div>
               <div class="hardware-compat-panel" id="detail-hw-compat-body"><span class="hardware-compat-loading" aria-hidden="true"></span>Checking compatibility with your hardware…</div>
@@ -1774,6 +1776,7 @@ async function renderGameDetailView(slug, opts = {}) {
     window.playbound.openExternal(`https://playbound.club/games/${encodeURIComponent(slug)}`);
   });
   void api.fillGameHardwareCompat(slug);
+  void mountGraphicsEnhancement(document.getElementById("detail-graphics"), slug);
   container.querySelectorAll("a.shot-thumb").forEach((a) => {
     a.addEventListener("click", (e) => {
       e.preventDefault();
@@ -3088,6 +3091,11 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
   // ── Hardware Compatibility ────────────────────────────────────────────────
   void fillGameHardwareCompat(gameSlug, "edition-hw-compat-body");
+  const graphicsPanel = document.createElement("section");
+  graphicsPanel.className = "detail-section detail-about-card";
+  graphicsPanel.hidden = true;
+  document.getElementById("edition-hw-compat-body")?.parentElement?.after(graphicsPanel);
+  void mountGraphicsEnhancement(graphicsPanel, gameSlug, editionSlug);
 
   // ── Sibling Edition Navigation ────────────────────────────────────────────
   container.querySelectorAll("[data-sibling-slug]").forEach((el) => {

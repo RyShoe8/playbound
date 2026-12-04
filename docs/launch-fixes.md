@@ -55,6 +55,30 @@ Recipe environment variables survive Wine/Proton launch; the launcher still
 owns the isolated prefix path. Removing the preset restores default selection.
 Do not advertise a game as Mac-tested until it has been played on a Mac.
 
+## Optional graphics enhancements
+
+`fixes.graphics` names a tested wrapper, API and executable architecture. For
+example, `{ "win32": { "wrapper": "dgvoodoo", "api": "directdraw", "arch": "x86" } }`
+or `{ "linux": { "wrapper": "dxvk", "api": "d3d9", "arch": "x86" } }`.
+The launcher shows an optional enable/disable control on game and edition pages.
+Game preferences are inherited by editions unless the player overrides them.
+Changes apply on the next launch; removing the catalog recipe also removes the
+wrapper on the next launch, including from cached offline recipes after refresh.
+
+dgVoodoo uses the bundled x86 DirectDraw/D3D8/D3D9 components on Windows. DXVK
+3.2 is pinned to the official release and its SHA-256 digest, downloaded once,
+and reused offline for Linux/Wine. It supports D3D8/9/10/11 with both x86 and
+x64 binaries. Architecture mismatches stop the optional setup with guidance.
+The game needs a Vulkan-capable driver meeting DXVK's requirements; do not
+enable a catalog preset until it has been played with that wrapper and platform.
+Do not offer DLL wrappers for games whose anti-cheat disallows them.
+
+The launcher does not replace game-supplied DLLs or custom wrapper DLLs. It
+records the hashes of its own files and only removes unchanged files. Player
+edits survive disabling. DXVK DLL overrides apply only to the launched process;
+no Wine registry or global Windows COM changes are made by this feature.
+No new per-game support claims are implied by adding this capability.
+
 ## Remaining specialized workflows
 
 Fixes that are whole workflows rather than settings: Daggerfall data setup,

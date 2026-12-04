@@ -12,6 +12,12 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("accepts valid graphics recipes and rejects unsupported combinations", () => {
+    expect(launchFixesSchema.safeParse({ graphics: { linux: { wrapper: "dxvk", api: "d3d11", arch: "x64" } } }).success).toBe(true);
+    expect(launchFixesSchema.safeParse({ graphics: { win32: { wrapper: "dgvoodoo", api: "directdraw", arch: "x86" } } }).success).toBe(true);
+    expect(launchFixesSchema.safeParse({ graphics: { wrapper: "dgvoodoo", api: "d3d11", arch: "x64" } }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ graphics: { wrapper: "dxvk", api: "directdraw", arch: "x86" } }).success).toBe(false);
+  });
   it("accepts platform presets and rejects unknown compatibility runtimes", () => {
     expect(launchFixesSchema.safeParse({ compatibility: { darwin: { preferredRunners: ["crossover", "wine"] } } }).success).toBe(true);
     expect(launchFixesSchema.safeParse({ compatibility: { preferredRunners: ["arbitrary-command"] } }).success).toBe(false);
