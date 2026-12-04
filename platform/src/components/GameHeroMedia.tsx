@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX } from "lucide-react";
+import { HeroEmbedVideo } from "@/components/HeroEmbedVideo";
 import { HlsVideo } from "@/components/HlsVideo";
 
 /**
@@ -19,10 +20,8 @@ import { HlsVideo } from "@/components/HlsVideo";
  * nothing that competes with the
  * text or moves under someone's cursor while they aim for Install.
  *
- * **An embed is not a backdrop.** YouTube and Vimeo cannot be autoplayed
- * muted-and-silent reliably, and loading an iframe per slide would cost far
- * more than the page is worth. Those slides show their poster frame and swap
- * in the real player only when someone asks for it.
+ * Only the active slide mounts a player. All video types start muted and
+ * expose explicit playback and sound controls.
  */
 
 export type HeroMediaItem =
@@ -40,7 +39,6 @@ export function GameHeroMedia({
   poster?: string | null;
 }) {
   const [index, setIndex] = useState(0);
-  const [playingEmbed, setPlayingEmbed] = useState<number | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
 
   const count = items.length;
@@ -50,8 +48,6 @@ export function GameHeroMedia({
       // Wrapping is what makes the arrows always useful; a reel that dead-ends
       // on the last screenshot just looks broken.
       setIndex((i) => (i + delta + count) % count);
-      // A player left running behind a different slide would keep talking.
-      setPlayingEmbed(null);
     },
     [count]
   );
@@ -93,7 +89,7 @@ export function GameHeroMedia({
     >
       {/* Media must not contribute its intrinsic dimensions to the preview grid row. */}
       <div className="absolute inset-0 overflow-hidden">
-        <Slide item={item} title={title} poster={poster} position={index + 1} count={count} playing={playingEmbed === index} onPlay={() => setPlayingEmbed(index)} />
+        <Slide item={item} title={title} poster={poster} position={index + 1} count={count} />
       </div>
 
       {count > 1 ? (
@@ -113,7 +109,6 @@ export function GameHeroMedia({
                   type="button"
                   onClick={() => {
                     setIndex(i);
-                    setPlayingEmbed(null);
                   }}
                   aria-label={`Show ${entry.type === "image" ? "screenshot" : "video"} ${i + 1} of ${count}`}
                   aria-current={i === index}
@@ -159,16 +154,12 @@ function Slide({
   poster,
   position,
   count,
-  playing,
-  onPlay,
 }: {
   item: HeroMediaItem;
   title: string;
   poster?: string | null;
   position: number;
   count: number;
-  playing: boolean;
-  onPlay: () => void;
 }) {
   if (item.type === "image") {
     return (
@@ -181,49 +172,13 @@ function Slide({
     return <HeroVideo key={item.src} src={item.src} poster={poster} title={title} />;
   }
 
-  if (playing) {
-    return (
-      <iframe
-        src={`${item.embedUrl}${item.embedUrl.includes("?") ? "&" : "?"}autoplay=1`}
-        title={`${title} video`}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        className="h-full w-full"
-      />
-    );
-  }
-
-  /*
-   * The poster is scenery and the play control is a button, rather than the
-   * whole slide being one. A full-bleed button means any stray click in the
-   * hero starts a video, and it puts a hit target under the title and the
-   * install buttons — which is exactly how this shipped broken the first time.
-   */
-  return (
-    <>
-      {item.poster ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.poster} alt={`${title} video preview`} className="h-full w-full object-contain" />
-      ) : (
-        <span className="block h-full w-full bg-black" />
-      )}
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <button
-          type="button"
-          onClick={onPlay}
-          aria-label={`Play ${title} video`}
-          className="pointer-events-auto rounded-full bg-black/50 p-4 text-white transition hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          <Play className="size-7 fill-current" />
-        </button>
-      </span>
-    </>
-  );
+  return <HeroEmbedVideo key={item.src} item={item} title={title} />;
 }
 
 function HeroVideo({ src, poster, title }: { src: string; poster?: string | null; title: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(true);
 
   function toggleSound() {
     const video = videoRef.current;
@@ -246,20 +201,32 @@ function HeroVideo({ src, poster, title }: { src: string; poster?: string | null
         controls={false}
         autoPlay
         muted={muted}
+        onPlay={() => setPaused(false)}
+        onPause={() => setPaused(true)}
         onVolumeChange={(event) => setMuted(event.currentTarget.muted || event.currentTarget.volume === 0)}
         loop
         className="h-full w-full object-contain"
       />
+      <div className="absolute right-3 top-3 z-20 flex gap-2">
+      <button type="button" onClick={() => {
+        const video = videoRef.current;
+        if (!video) return;
+        if (video.paused) void video.play().catch(() => {});
+        else video.pause();
+      }} aria-label={paused ? "Play video" : "Pause video"} className="pointer-events-auto flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/75 px-3 text-white focus-visible:outline-2 focus-visible:outline-white">
+        {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
+      </button>
       <button
         type="button"
         onClick={toggleSound}
         aria-label={muted ? "Turn video sound on" : "Turn video sound off"}
         aria-pressed={!muted}
-        className="pointer-events-auto absolute right-3 top-3 z-20 flex min-h-11 min-w-11 items-center gap-2 rounded-full bg-black/75 px-3 text-sm font-semibold text-white shadow-sm backdrop-blur-sm transition hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="pointer-events-auto flex min-h-11 min-w-11 items-center gap-2 rounded-full bg-black/75 px-3 text-sm font-semibold text-white shadow-sm backdrop-blur-sm transition hover:bg-black/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         {muted ? <VolumeX className="size-5" aria-hidden="true" /> : <Volume2 className="size-5" aria-hidden="true" />}
         <span>{muted ? "Sound off" : "Sound on"}</span>
       </button>
+      </div>
     </>
   );
 }

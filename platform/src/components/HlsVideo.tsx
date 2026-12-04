@@ -19,6 +19,8 @@ export function HlsVideo({
   loop = false,
   videoRef,
   onVolumeChange,
+  onPlay,
+  onPause,
 }: {
   src: string;
   poster?: string;
@@ -30,6 +32,8 @@ export function HlsVideo({
   loop?: boolean;
   videoRef?: RefObject<HTMLVideoElement | null>;
   onVolumeChange?: ReactEventHandler<HTMLVideoElement>;
+  onPlay?: ReactEventHandler<HTMLVideoElement>;
+  onPause?: ReactEventHandler<HTMLVideoElement>;
 }) {
   const internalRef = useRef<HTMLVideoElement>(null);
   const ref = videoRef ?? internalRef;
@@ -67,6 +71,17 @@ export function HlsVideo({
     };
   }, [src, ref]);
 
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || !autoPlay) return;
+    // Retry when async HLS/native sources become playable. A visible Play
+    // control in the hero remains available when browser policy blocks this.
+    const play = () => { void video.play().catch(() => {}); };
+    video.addEventListener("canplay", play, { once: true });
+    if (video.readyState >= 3) play();
+    return () => video.removeEventListener("canplay", play);
+  }, [autoPlay, src, ref]);
+
   return (
     <video
       ref={ref}
@@ -74,6 +89,8 @@ export function HlsVideo({
       autoPlay={autoPlay}
       muted={muted}
       onVolumeChange={onVolumeChange}
+      onPlay={onPlay}
+      onPause={onPause}
       loop={loop}
       playsInline
       preload="metadata"

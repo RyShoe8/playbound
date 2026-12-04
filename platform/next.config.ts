@@ -21,7 +21,7 @@ const csp = [
   // (dev tooling, previews) keep working; cross-origin framing is what matters.
   "frame-ancestors 'self'",
   "form-action 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://analytics.ahrefs.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://cdn.cookie-script.com`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://analytics.ahrefs.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://cdn.cookie-script.com https://www.youtube.com https://s.ytimg.com https://player.vimeo.com`,
   "style-src 'self' 'unsafe-inline'",
   // Game art comes from many upstream CDNs; next/image remotePatterns is the
   // real allowlist for optimized images.
