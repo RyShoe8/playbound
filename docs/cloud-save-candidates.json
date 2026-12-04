@@ -4,6 +4,30 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "meteorite",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Godot/app_userdata/Meteorite",
+            "files": [
+              "savegame.save"
+            ],
+            "notice": "Backs up Meteorite's saved player progress in its standard Windows user folder. Restore with the same game version. Custom XDG data-folder overrides are not covered; settings and game assets are excluded."
+          },
+          "verified": "Meteorite v1.0.1 source identifies user://savegame.save and project name Meteorite; Godot 3.0 source confirms the default Windows user-data folder. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://bauxite.itch.io/meteorite",
+        "https://github.com/Bauxitedev/meteorite/blob/a0f084c3430e62c0023b66cf86313b37e593cb58/scripts/singletons/Saver.gd",
+        "https://github.com/Bauxitedev/meteorite/blob/a0f084c3430e62c0023b66cf86313b37e593cb58/project.godot",
+        "https://github.com/godotengine/godot/blob/3.0-stable/platform/windows/os_windows.cpp"
+      ],
+      "validationNote": "Pinned v1.0.1 tag matches the catalog package version. Saver serializes player health, position, upgrades, weapon and boss state to one file. Engine defaults to non-custom user data; standard APPDATA location only. No game installed or run."
+    },
+    {
       "gameSlug": "opents",
       "platform": "win32",
       "status": "prepared-filtered-rollout",

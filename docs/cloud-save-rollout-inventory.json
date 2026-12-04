@@ -400,6 +400,10 @@
           "slug": "playbound-essentials",
           "status": "inherits-parent-or-needs-research"
         }
+      ],
+      "researchNote": "Pinned Ludusavi manifest lists profiles/[profile number]/*.gciisave and sibling [profile number].profile (tagged config). Catalog base and Essentials edition both use root gcii.exe. Verify whether .profile is required to enumerate/load restored slots before enabling a save-only rule; preserve per-edition installs.",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ]
     },
     {
@@ -580,7 +584,7 @@
     },
     {
       "gameSlug": "meteorite",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -1021,6 +1025,10 @@
           "slug": "jk2mv",
           "status": "inherits-parent-or-needs-research"
         }
+      ],
+      "researchNote": "Pinned manifest identifies GameData/base/saves. Base external GOG recipe has no known executable path; verify install-root resolution before enabling. JK2MV is a separate multiplayer engine and must not inherit original campaign saves.",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ]
     },
     {
@@ -1056,6 +1064,10 @@
           "slug": "ucp3-playbound",
           "status": "inherits-parent-or-needs-research"
         }
+      ],
+      "researchNote": "Pinned manifest lists Documents/Stronghold Crusader/Saves and Extreme/Saves plus crusader.cfg. Determine whether trail/unlock progress in crusader.cfg needs selective handling without overwriting preferences. UCP3 launcher and manual Stronghold Europe editions require separate compatibility review.",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ]
     },
     {
