@@ -325,8 +325,20 @@
         {
           "slug": "horizon",
           "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "official",
+          "status": "provider-managed-progress",
+          "sources": [
+            "https://support.na.square-enix.com/faqarticle.php?id=20&kid=11888&la=1"
+          ],
+          "reviewedOn": "2026-12-04"
         }
-      ]
+      ],
+      "sources": [
+        "https://support.na.square-enix.com/faqarticle.php?id=20&kid=11888&la=1"
+      ],
+      "researchNote": "Square Enix confirms official character levels, items and missions are server-side; local PlayOnline data includes credentials, mail and settings and must not be backed up wholesale. The catalog defaults to HorizonXI, so retain base research status until that separate service is verified."
     },
     {
       "gameSlug": "fishing-planet",
