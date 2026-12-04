@@ -138,3 +138,43 @@ export const listPublicControlProfiles = unstable_cache(queryPublicProfiles, ["c
   revalidate: 300,
   tags: ["control-profiles"],
 });
+
+/**
+ * Which games and editions a player actually gets PlayBound Controls on, for
+ * the launcher-enhancement badges.
+ *
+ * The same bar the launcher applies before activating a profile
+ * (launcher/services/controlsAvailability.js): verified, anti-cheat verified,
+ * keyboard-and-mouse strategy. A profile the launcher would refuse is not
+ * something to advertise.
+ */
+async function queryActivatableProfileCoverage(): Promise<Record<string, { base: boolean; editionSlugs: string[] }>> {
+  try {
+    await dbConnect();
+    const rows = await ControlProfile.find({
+      status: "verified",
+      antiCheatCompatibility: "verified",
+      inputStrategy: "keyboard_mouse",
+    })
+      .select("gameSlug editionSlug")
+      .lean();
+    const out: Record<string, { base: boolean; editionSlugs: string[] }> = {};
+    for (const row of rows) {
+      const slug = String(row.gameSlug || "");
+      if (!slug) continue;
+      const entry = (out[slug] ||= { base: false, editionSlugs: [] });
+      if (row.editionSlug) entry.editionSlugs.push(String(row.editionSlug));
+      else entry.base = true;
+    }
+    return out;
+  } catch (err) {
+    console.error("[controlProfiles] queryActivatableProfileCoverage failed:", err);
+    return {};
+  }
+}
+
+export const activatableControlProfileCoverage = unstable_cache(
+  queryActivatableProfileCoverage,
+  ["control-profiles", "activatable-coverage"],
+  { revalidate: 300, tags: ["control-profiles"] }
+);
