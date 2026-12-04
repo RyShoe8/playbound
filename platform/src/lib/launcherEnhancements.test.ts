@@ -35,6 +35,21 @@ describe("launcher feature index", () => {
 });
 
 describe("deriveGameEnhancements", () => {
+  it("promotes catalog enhancements with platform scope and respects save opt-outs", () => {
+    const game = { slug: "catalog-feature-test", title: "Catalog", launcherInstall: { enabled: true, kind: "direct-zip", fixes: {
+      saves: { win32: { path: "{installDir}/saves", verified: "Restore verified on Windows" } },
+      graphics: { linux: { wrapper: "dxvk", api: "d3d9", arch: "x86" } },
+      compatibility: { darwin: { preferredRunners: ["crossover"] } },
+      configs: [{ writer: "hardware-defaults", path: "{installDir}/settings.json", params: { format: "json", profiles: [{ label: "Low", values: {} }] } }],
+    } } } as never;
+    const enhancements = deriveGameEnhancements({ game });
+    expect(keys(enhancements)).toContain("cloud_saves");
+    expect(enhancements.find(e => e.key === "cloud_saves")?.platforms).toEqual(["Windows"]);
+    expect(enhancements.find(e => e.key === "graphics_options")?.platforms).toEqual(["Linux"]);
+    expect(enhancements.find(e => e.key === "compatibility_preset")?.platforms).toEqual(["macOS"]);
+    expect(keys(enhancements)).toContain("hardware_defaults");
+    expect(keys(deriveGameEnhancements({ game: { slug: launcherFeatureIndex.cloudSaves[0], title: "X", launcherInstall: { fixes: { saves: false } } as never } }))).not.toContain("cloud_saves");
+  });
   it("claims nothing for a game the launcher does nothing special for", () => {
     expect(
       deriveGameEnhancements({ game: { slug: "no-such-game-xyz", title: "Nothing", features: [], tags: [] } })

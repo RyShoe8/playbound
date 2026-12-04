@@ -16,6 +16,9 @@ export const ENHANCEMENT_ICONS: Record<EnhancementKey, LucideIcon> = {
   runtime_setup: Cpu,
   mod_loader: Puzzle,
   mac_install: Laptop,
+  graphics_options: MonitorCheck,
+  hardware_defaults: Cpu,
+  compatibility_preset: Laptop,
 };
 
 /** Short chip labels for the hero, where the full titles are too long. */
@@ -29,6 +32,9 @@ const CHIP_LABELS: Record<EnhancementKey, string> = {
   runtime_setup: "Runtimes included",
   mod_loader: "Mods kept working",
   mac_install: "Mac install",
+  graphics_options: "Graphics options",
+  hardware_defaults: "Hardware defaults",
+  compatibility_preset: "Compatibility preset",
 };
 
 export async function loadGameEnhancements(game: Game, editions: Edition[]): Promise<GameEnhancement[]> {

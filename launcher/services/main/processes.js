@@ -24,11 +24,11 @@ const { DEFAULT_EDITION_SLUG, ensureGameInstallRecord, loadState, normalizeProce
  * being held open. Failures are logged and swallowed; a backup must never be
  * able to interfere with having just finished playing.
  */
-function saveContextFor(slug) {
+function saveContextFor(slug, editionSlug = null) {
   const state = loadState();
   const game = ensureGameInstallRecord(state[slug]);
   const edition =
-    game?.editions && game.editionSlug ? game.editions[game.editionSlug] : null;
+    game?.editions ? game.editions[editionSlug || game.editionSlug] : null;
   const installDir =
     (edition && edition.dir) ||
     game?.dir ||
@@ -36,21 +36,23 @@ function saveContextFor(slug) {
     null;
   return {
     userData: app.getPath("userData"),
+    editionFixes: edition?.editionFixes,
     installDir: installDir && fs.existsSync(installDir) ? installDir : installDir,
   };
 }
 
 async function snapshotSavesAfterPlay(slug) {
   try {
-    if (!saveLocations.supportsCloudSaves(slug)) return;
-    const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug));
+    const context = saveContextFor(slug);
+    if (!saveLocations.supportsCloudSaves(slug, context)) return;
+    const saveDir = saveLocations.saveDirFor(slug, context);
     if (!saveDir || !fs.existsSync(saveDir)) return;
 
     const state = loadState();
     const game = ensureGameInstallRecord(state[slug]);
     const editionSlug = game.editionSlug || DEFAULT_EDITION_SLUG;
 
-    const policy = saveLocations.policyFor(slug);
+    const policy = saveLocations.policyFor(slug, context);
     const result = await saveData.snapshot(slug, editionSlug, saveDir, {
       only: policy.only,
       reason: "after-play",

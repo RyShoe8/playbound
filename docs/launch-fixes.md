@@ -106,6 +106,25 @@ binary, Freedoom's IWAD choice, Unvanquished's updater arguments and the
 Solarus quest path. Controller bindings, multiplayer connect handling and save
 locations have their own registries and are not part of this.
 
+## Catalog save locations
+
+`fixes.saves` declares a verified save location once or per platform, e.g.
+`{ "win32": { "path": "{installDir}/saves", "verified": "Played, saved and restored on a fresh Windows install" } }`.
+Use `false` to disable saves for a platform or the whole game. Edition overrides
+use the same merge rules as other fixes. New entries need no launcher release.
+Existing legacy locations remain the fallback only when `saves` is absent.
+
+`include` optionally lists **top-level** file/folder names when saves live
+beside game assets. Snapshot size checks, cloud uploads and restores all honor
+that allowlist. Restore preserves unrelated assets and creates a safety snapshot
+of the old saves. `*` and `?` filename patterns are supported without recursing
+outside those selected entries. Do not use an empty allowlist or paths containing
+separators. A game/edition needs a real play/save/restore test before setting
+`verified`; tests of the transport alone do not establish game compatibility.
+
+Game and promotional pages derive save, graphics, hardware-default and
+compatibility-preset claims from catalog entries, with edition/platform scope.
+
 ## Rollout of the first migration
 
 The first 30 games moved out of launcher code are in

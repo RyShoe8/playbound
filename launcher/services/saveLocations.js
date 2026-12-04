@@ -17,6 +17,15 @@
  */
 const path = require("path");
 const fs = require("fs");
+const { forPlatform, expandPath } = require("./launchFixes/catalogFixes");
+let catalogResolver = () => null;
+function setCatalogResolver(resolve) { catalogResolver = resolve; }
+function catalogSaveRule(slug, ctx = {}) {
+  const fixes = ctx.fixes === undefined ? catalogResolver(slug, ctx) : ctx.fixes;
+  if (!fixes || !Object.prototype.hasOwnProperty.call(fixes, "saves")) return undefined;
+  // A missing platform or false is an explicit opt-out, never a legacy fallback.
+  return forPlatform(fixes.saves, ctx.platform || process.platform) || false;
+}
 
 /** The first of `rels` under `root` that exists, else the first one (it will be created on first save). */
 function firstExistingDir(root, rels) {
@@ -415,6 +424,16 @@ function defaultContext() {
  * several entries need one or both.
  */
 function saveDirFor(gameSlug, ctx = defaultContext()) {
+  const rule = catalogSaveRule(gameSlug, ctx);
+  if (rule !== undefined) {
+    if (!rule || !rule.verified) return null;
+    const c = { ...defaultContext(), ...ctx };
+    const paths = (Array.isArray(rule.path) ? rule.path : [rule.path]).flatMap(raw => expandPath(raw, {
+      platform: c.platform || process.platform, installDir: c.installDir, exeDir: c.exeDir || c.installDir,
+      roots: { USERPROFILE: c.home, HOME: c.home, APPDATA: c.appData, LOCALAPPDATA: c.localAppData, DOCUMENTS: c.documents },
+    }));
+    return paths.find(p => { try { return fs.statSync(p).isDirectory(); } catch { return false; } }) || paths[0] || null;
+  }
   const entry = LOCATIONS[gameSlug];
   if (!entry) return null;
   try {
@@ -424,7 +443,9 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
   }
 }
 
-function supportsCloudSaves(gameSlug) {
+function supportsCloudSaves(gameSlug, ctx = {}) {
+  const rule = catalogSaveRule(gameSlug, ctx);
+  if (rule !== undefined) return Boolean(rule && rule.verified && rule.path);
   return Object.prototype.hasOwnProperty.call(LOCATIONS, gameSlug);
 }
 
@@ -432,8 +453,9 @@ function supportsCloudSaves(gameSlug) {
  * Local retention for a game. Unlimited unless a game opts into a limit,
  * because this storage belongs to the player, not to us.
  */
-function policyFor(gameSlug) {
-  const entry = LOCATIONS[gameSlug];
+function policyFor(gameSlug, ctx = {}) {
+  const rule = catalogSaveRule(gameSlug, ctx);
+  const entry = rule === undefined ? LOCATIONS[gameSlug] : rule || null;
   return {
     maxSnapshotMb: entry?.maxSnapshotMb ?? DEFAULT_MAX_SNAPSHOT_MB,
     keep: entry?.keep ?? DEFAULT_KEEP_LOCAL,
@@ -471,6 +493,7 @@ function noLocalSavesReason(gameSlug) {
 }
 
 module.exports = {
+  setCatalogResolver,
   LOCATIONS,
   NO_LOCAL_SAVES,
   noLocalSavesReason,

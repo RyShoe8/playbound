@@ -78,6 +78,11 @@ const hardwareDefaultsParams = z.object({
 
 export const launchFixesSchema = z
   .object({
+    saves: perPlatform(z.union([z.literal(false), z.object({
+      path: pathOrPaths,
+      verified: z.string().trim().min(10).max(1000),
+      include: z.array(z.string().min(1).max(200).refine(v => v !== "." && v !== ".." && !/[\\/:\0]/.test(v), "Use top-level save file or folder names")).min(1).max(50).optional(),
+    }).strict()])).optional(),
     graphics: perPlatform(z.object({
       wrapper: z.enum(["dgvoodoo", "dxvk"]),
       api: z.enum(["directdraw", "d3d8", "d3d9", "d3d10", "d3d11"]),

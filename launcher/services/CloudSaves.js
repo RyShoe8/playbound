@@ -180,10 +180,11 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
    * straight to storage through a presigned URL rather than through our API,
    * which is what makes a 200MB save possible at all.
    */
-  async function upload(gameSlug, editionSlug, saveDir, { maxSnapshotMb = null } = {}) {
+  async function upload(gameSlug, editionSlug, saveDir, { maxSnapshotMb = null, only = null } = {}) {
     const snap = await saveData.snapshot(gameSlug, editionSlug, saveDir, {
       reason: "cloud-upload",
       maxSnapshotMb,
+      only,
     });
     if (snap.status !== "captured") return { status: snap.status, ...snap };
 
@@ -226,7 +227,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
    * save folder, so the same safety snapshot is taken as any other restore and
    * a bad cloud copy stays undoable.
    */
-  async function download(gameSlug, editionSlug, saveDir, snapshotId = null) {
+  async function download(gameSlug, editionSlug, saveDir, snapshotId = null, { only = null } = {}) {
     const res = await authedFetch(
       endpoint(gameSlug, editionSlug, `/download${snapshotId ? `?snapshot=${encodeURIComponent(snapshotId)}` : ""}`),
       { method: "GET" }
@@ -234,6 +235,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
     if (res.status === 404) return { status: "none" };
     if (!res.ok) throw new Error(`Couldn't fetch cloud save (${res.status})`);
     const { downloadUrl, snapshotId: id } = await res.json();
+    if (!require("./SaveData").isSafeSnapshotId(id)) throw new Error("Cloud returned an invalid snapshot id");
 
     const zipPath = path.join(tempDir(), `pb-save-dl-${gameSlug}-${id}.zip`);
     try {
@@ -247,7 +249,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
       await fsp.mkdir(localDir, { recursive: true });
       await unzip(zipPath, localDir);
 
-      const restored = await saveData.restore(gameSlug, editionSlug, saveDir, id);
+      const restored = await saveData.restore(gameSlug, editionSlug, saveDir, id, { only });
       log(`restored ${gameSlug} from cloud save ${id}`);
       return { status: "restored", snapshotId: id, ...restored };
     } finally {
