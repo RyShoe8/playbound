@@ -226,7 +226,7 @@
       "editions": [
         {
           "slug": "keeperfx",
-          "status": "prepared-filtered-rollout"
+          "status": "catalog-configured"
         },
         {
           "slug": "classic-dos",
@@ -553,7 +553,7 @@
     },
     {
       "gameSlug": "necesse",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -607,7 +607,7 @@
     },
     {
       "gameSlug": "openhv",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -777,7 +777,7 @@
     },
     {
       "gameSlug": "rimworld",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "rimworld-together",
@@ -1043,7 +1043,7 @@
     },
     {
       "gameSlug": "terraria",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -1076,7 +1076,7 @@
       "editions": [
         {
           "slug": "openmw",
-          "status": "prepared-filtered-rollout"
+          "status": "catalog-configured"
         },
         {
           "slug": "tes3mp",
@@ -1242,7 +1242,7 @@
     },
     {
       "gameSlug": "vintage-story",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -1282,7 +1282,7 @@
     },
     {
       "gameSlug": "widelands",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {

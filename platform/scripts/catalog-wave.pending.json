@@ -1,4 +1,145 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cloud-saves-library-wave-20261204",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "necesse",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Necesse/saves",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up local characters and worlds. Remote server progress is controlled by that server. Restore with compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openhv",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/OpenRA/Saves/hv",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up OpenHV saved games. Restore using a compatible OpenHV version."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "widelands",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/.widelands/save",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up Widelands saved games in the standard Windows save folder. Custom user-data locations are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "vintage-story",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/VintagestoryData/Saves",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up local Vintage Story worlds. Server worlds, mods and custom data locations are separate; restore with compatible mods and game version."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rimworld",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+                "files": [
+                  "RimWorld/Saves/*.rws",
+                  "RimWorld by Ludeon Studios/Saves/*.rws"
+                ],
+                "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "terraria",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/Terraria",
+                "files": [
+                  "Players/**/*",
+                  "Worlds/**/*"
+                ],
+                "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    }
+  ]
 }
