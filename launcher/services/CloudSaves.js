@@ -118,8 +118,9 @@ async function newestMtime(fsp, path, dir, { skip } = {}) {
     let entries;
     try {
       entries = await fsp.readdir(current, { withFileTypes: true });
-    } catch {
-      return;
+    } catch (error) {
+      if (current === dir && error.code === "ENOENT") return;
+      throw error;
     }
     for (const entry of entries) {
       if (skip && skip.has(entry.name.toLowerCase())) continue;
@@ -127,12 +128,8 @@ async function newestMtime(fsp, path, dir, { skip } = {}) {
       if (entry.isDirectory()) {
         await walk(full);
       } else if (entry.isFile()) {
-        try {
-          const st = await fsp.stat(full);
-          if (newest === null || st.mtimeMs > newest) newest = st.mtimeMs;
-        } catch {
-          /* unreadable file: ignore rather than fail the whole scan */
-        }
+        const st = await fsp.stat(full);
+        if (newest === null || st.mtimeMs > newest) newest = st.mtimeMs;
       }
     }
   }
@@ -154,6 +151,17 @@ async function newestMtime(fsp, path, dir, { skip } = {}) {
  * @param {(zipPath: string, destDir: string) => Promise<void>} deps.unzip
  * @param {() => string} deps.tempDir
  */
+function cloudError(message, status) {
+  return Object.assign(new Error(message), { httpStatus: status });
+}
+
+async function saveStage(stage, work) {
+  try { return await work(); } catch (error) {
+    error.saveStage = stage;
+    throw error;
+  }
+}
+
 function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempDir, fsp, path, log = () => {} }) {
   function endpoint(gameSlug, editionSlug, suffix = "") {
     return (
@@ -165,11 +173,12 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
   async function listRemote(gameSlug, editionSlug) {
     const res = await authedFetch(endpoint(gameSlug, editionSlug), { method: "GET" });
     if (res.status === 404) return [];
-    if (res.status === 503) throw new Error("Cloud saves aren't switched on yet.");
-    if (res.status === 401) throw new Error("Sign in to PlayBound to use cloud saves.");
-    if (!res.ok) throw new Error(`Couldn't read cloud saves (${res.status})`);
+    if (res.status === 503) throw cloudError("Cloud saves aren't switched on yet.", 503);
+    if (res.status === 401) throw cloudError("Sign in to PlayBound to use cloud saves.", 401);
+    if (!res.ok) throw cloudError(`Couldn't read cloud saves (${res.status})`, res.status);
     const data = await res.json();
-    return Array.isArray(data?.snapshots) ? data.snapshots : [];
+    if (!Array.isArray(data?.snapshots)) throw Object.assign(new Error("Invalid cloud save list response"), { code: "INVALID_RESPONSE" });
+    return data.snapshots;
   }
 
   /**
@@ -181,18 +190,17 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
    * which is what makes a 200MB save possible at all.
    */
   async function upload(gameSlug, editionSlug, saveDir, { maxSnapshotMb = null, only = null } = {}) {
-    const snap = await saveData.snapshot(gameSlug, editionSlug, saveDir, {
+    const snap = await saveStage("snapshot", () => saveData.snapshot(gameSlug, editionSlug, saveDir, {
       reason: "cloud-upload",
       maxSnapshotMb,
       only,
-    });
+    }));
     if (snap.status !== "captured") return { status: snap.status, ...snap };
 
     const zipPath = path.join(tempDir(), `pb-save-${gameSlug}-${snap.id}.zip`);
-    await zipDir(snap.dir, zipPath);
-    const { size } = await fsp.stat(zipPath);
-
     try {
+      await saveStage("archive", () => zipDir(snap.dir, zipPath));
+      const { size } = await fsp.stat(zipPath);
       const res = await authedFetch(endpoint(gameSlug, editionSlug), {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -203,7 +211,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
         const body = await res.json().catch(() => ({}));
         return { status: "too-large", message: body.message, bytes: size };
       }
-      if (!res.ok) throw new Error(`Couldn't start upload (${res.status})`);
+      if (!res.ok) throw cloudError(`Couldn't start upload (${res.status})`, res.status);
 
       const { uploadUrl } = await res.json();
       const put = await fetch(uploadUrl, {
@@ -211,7 +219,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
         headers: { "content-type": "application/zip", "content-length": String(size) },
         body: await fsp.readFile(zipPath),
       });
-      if (!put.ok) throw new Error(`Upload rejected by storage (${put.status})`);
+      if (!put.ok) throw cloudError(`Upload rejected by storage (${put.status})`, put.status);
 
       log(`uploaded ${gameSlug} save ${snap.id} (${size} bytes)`);
       return { status: "uploaded", snapshotId: snap.id, files: snap.files, bytes: size };
@@ -233,23 +241,23 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
       { method: "GET" }
     );
     if (res.status === 404) return { status: "none" };
-    if (!res.ok) throw new Error(`Couldn't fetch cloud save (${res.status})`);
+    if (!res.ok) throw cloudError(`Couldn't fetch cloud save (${res.status})`, res.status);
     const { downloadUrl, snapshotId: id } = await res.json();
     if (!require("./SaveData").isSafeSnapshotId(id)) throw new Error("Cloud returned an invalid snapshot id");
 
     const zipPath = path.join(tempDir(), `pb-save-dl-${gameSlug}-${id}.zip`);
     try {
       const blob = await fetch(downloadUrl);
-      if (!blob.ok) throw new Error(`Storage refused the download (${blob.status})`);
+      if (!blob.ok) throw cloudError(`Storage refused the download (${blob.status})`, blob.status);
       await fsp.writeFile(zipPath, Buffer.from(await blob.arrayBuffer()));
 
       // Unpack into the local snapshot store, then restore from it, so the
       // cloud copy becomes an ordinary entry in the player's history.
       const localDir = path.join(saveData.gameRoot(gameSlug, editionSlug), id);
       await fsp.mkdir(localDir, { recursive: true });
-      await unzip(zipPath, localDir);
+      await saveStage("extract", () => unzip(zipPath, localDir));
 
-      const restored = await saveData.restore(gameSlug, editionSlug, saveDir, id, { only });
+      const restored = await saveStage("restore", () => saveData.restore(gameSlug, editionSlug, saveDir, id, { only }));
       log(`restored ${gameSlug} from cloud save ${id}`);
       return { status: "restored", snapshotId: id, ...restored };
     } finally {

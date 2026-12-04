@@ -143,6 +143,20 @@ only dynamic lookups and unpublished records retain the legacy registry.
 
 ## Catalog save locations
 
+Save operations report failures through the existing launcher telemetry queue
+and Admin auto-bugs. Reports include game/edition, launcher and OS versions,
+operation, archive/extract/restore stage when known, duration, HTTP or filesystem
+error category, and a fingerprint of the effective save recipe. The support
+reference shown to the player also appears in local logs and telemetry. Repeated
+failures group by stable error text rather than creating a bug per reference.
+Automatic after-play backups use the same reporting. Successful status polling
+is silent; mutations, conflicts and no-save outcomes have separate telemetry.
+No save contents, raw exception messages, local paths or signed URLs are sent.
+Unreadable local saves and malformed cloud lists abort the sync check instead of
+being treated as empty. Reporting failure cannot block save recovery. This
+requires the launcher build containing the reporting changes; older clients do
+not retroactively gain these diagnostics.
+
 Research for additional games is tracked in
 [`cloud-save-candidates.json`](cloud-save-candidates.json). This file is not
 loaded by the launcher or deployment workflow. Its entries deliberately omit

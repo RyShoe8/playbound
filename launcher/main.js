@@ -9040,7 +9040,7 @@ function sendGameExited(slug, editionSlug) {
   // Reported from here rather than the renderer so a session still closes when
   // the window is hidden to the tray or the game outlived the launcher UI.
   void telemetry.editionExited(editionInfoFor(slug, { editionSlug }));
-  void snapshotSavesAfterPlay(slug);
+  void snapshotSavesAfterPlay(slug, reportSaveOperation);
   try {
     void deviceControllerStorage.onGameExited(app.getPath("userData"), slug);
   } catch (err) {
@@ -10918,8 +10918,20 @@ ipcMain.handle("get-cloud-library", async () => {
 
 /* ── saves ─────────────────────────────────────────────────── */
 
+const reportSaveOperation = require("./services/saveReporting").createSaveReporter({
+  report: (event, data) => telemetry.track(event, data),
+  context: (slug, editionSlug) => {
+    const ctx = saveContextFor(slug, editionSlug);
+    return { fixes: catalogFixes.mergeFixes(catalogEntry(slug)?.fixes, ctx.editionFixes) };
+  },
+  log: (data) => console.log("[saves]", JSON.stringify(data)),
+});
+function handleSaveOperation(name, handler) {
+  ipcMain.handle(`saves-${name}`, reportSaveOperation(name, handler));
+}
+
 /** Snapshots for a game, newest first, plus whether saves are supported here. */
-ipcMain.handle("saves-list", async (_event, slug, editionSlug) => {
+handleSaveOperation("list", async (_event, slug, editionSlug) => {
   if (!saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug))) {
     // Distinguish "this game keeps nothing locally" from "we haven't got to it
     // yet" — the first is a permanent answer the player deserves to be told.
@@ -10946,10 +10958,10 @@ ipcMain.handle("saves-list", async (_event, slug, editionSlug) => {
 });
 
 /** Back up the current saves on demand, rather than waiting for the game to exit. */
-ipcMain.handle("saves-snapshot", async (_event, slug, editionSlug) => {
+handleSaveOperation("snapshot", async (_event, slug, editionSlug) => {
   if (!saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug))) throw new Error("Saves are not supported for this game yet.");
   const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  if (!saveDir || !fs.existsSync(saveDir)) throw new Error("No save folder found for this game yet.");
+  if (!saveDir) throw Object.assign(new Error("No save folder found for this game yet."), { code: "SAVE_PATH_UNKNOWN" });
   const policy = saveLocations.policyFor(slug, saveContextFor(slug, editionSlug));
   const result = await saveData.snapshot(slug, editionSlug || DEFAULT_EDITION_SLUG, saveDir, {
     reason: "manual",
@@ -10966,10 +10978,10 @@ ipcMain.handle("saves-snapshot", async (_event, slug, editionSlug) => {
  * The engine takes its own safety snapshot first, so this is reversible — the
  * renderer surfaces that id so "undo" is a real option rather than advice.
  */
-ipcMain.handle("saves-restore", async (_event, slug, editionSlug, snapshotId) => {
+handleSaveOperation("restore", async (_event, slug, editionSlug, snapshotId) => {
   if (!snapshotId) throw new Error("No snapshot chosen.");
   const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  if (!saveDir) throw new Error("No save folder is known for this game.");
+  if (!saveDir) throw Object.assign(new Error("No save folder is known for this game."), { code: "SAVE_PATH_UNKNOWN" });
   return saveData.restore(slug, editionSlug || DEFAULT_EDITION_SLUG, saveDir, snapshotId, {
     only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
   });
@@ -10982,19 +10994,14 @@ ipcMain.handle("saves-restore", async (_event, slug, editionSlug, snapshotId) =>
  * rather than resolved silently — see decideSync, which refuses to guess when
  * both sides changed.
  */
-ipcMain.handle("saves-sync-status", async (_event, slug, editionSlug) => {
+handleSaveOperation("sync-status", async (_event, slug, editionSlug) => {
   const ed = editionSlug || DEFAULT_EDITION_SLUG;
   if (!saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug))) return { supported: false };
   if (!loadSettings().launcherToken) return { supported: true, signedIn: false };
 
   const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
   const [local] = await saveData.list(slug, ed);
-  let remote = [];
-  try {
-    remote = await cloudSaves.listRemote(slug, ed);
-  } catch (err) {
-    return { supported: true, signedIn: true, error: err?.message || String(err) };
-  }
+  const remote = await cloudSaves.listRemote(slug, ed);
 
   const localUpdatedAt =
     (saveDir && (await cloudSaves.newestMtime(fsp, path, saveDir))) || local?.createdAt || null;
@@ -11027,10 +11034,10 @@ function markSynced(slug, editionSlug) {
   saveSettings(settings);
 }
 
-ipcMain.handle("saves-upload", async (_event, slug, editionSlug) => {
+handleSaveOperation("upload", async (_event, slug, editionSlug) => {
   const ed = editionSlug || DEFAULT_EDITION_SLUG;
   const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  if (!saveDir) throw new Error("No save folder is known for this game.");
+  if (!saveDir) throw Object.assign(new Error("No save folder is known for this game."), { code: "SAVE_PATH_UNKNOWN" });
   const result = await cloudSaves.upload(slug, ed, saveDir, {
     maxSnapshotMb: saveLocations.cloudPolicyFor().maxSnapshotMb,
     only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
@@ -11039,10 +11046,10 @@ ipcMain.handle("saves-upload", async (_event, slug, editionSlug) => {
   return result;
 });
 
-ipcMain.handle("saves-download", async (_event, slug, editionSlug, snapshotId) => {
+handleSaveOperation("download", async (_event, slug, editionSlug, snapshotId) => {
   const ed = editionSlug || DEFAULT_EDITION_SLUG;
   const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  if (!saveDir) throw new Error("No save folder is known for this game.");
+  if (!saveDir) throw Object.assign(new Error("No save folder is known for this game."), { code: "SAVE_PATH_UNKNOWN" });
   const result = await cloudSaves.download(slug, ed, saveDir, snapshotId || null, {
     only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
   });

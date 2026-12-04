@@ -41,38 +41,41 @@ function saveContextFor(slug, editionSlug = null) {
   };
 }
 
-async function snapshotSavesAfterPlay(slug) {
+async function snapshotSavesAfterPlay(slug, wrap = (_operation, handler) => handler) {
   try {
-    const context = saveContextFor(slug);
-    if (!saveLocations.supportsCloudSaves(slug, context)) return;
-    const saveDir = saveLocations.saveDirFor(slug, context);
-    if (!saveDir || !fs.existsSync(saveDir)) return;
-
     const state = loadState();
     const game = ensureGameInstallRecord(state[slug]);
     const editionSlug = game.editionSlug || DEFAULT_EDITION_SLUG;
+    await wrap("after-play", async () => {
+      const context = saveContextFor(slug, editionSlug);
+      if (!saveLocations.supportsCloudSaves(slug, context)) return { status: "unsupported" };
+      const saveDir = saveLocations.saveDirFor(slug, context);
+      if (!saveDir) return { status: "no-saves" };
 
-    const policy = saveLocations.policyFor(slug, context);
-    const result = await saveData.snapshot(slug, editionSlug, saveDir, {
-      only: policy.only,
-      reason: "after-play",
-      maxSnapshotMb: policy.maxSnapshotMb,
-    });
 
-    if (result.status === "too-large") {
-      // Sandbox worlds outgrow this legitimately. Say so once rather than
-      // silently doing nothing, so a player is never under the impression
-      // their saves are protected when they are not.
-      console.warn(
-        `[saves] ${slug}: saves are ${(result.bytes / 1048576).toFixed(0)}MB, over the ` +
-          `${policy.maxSnapshotMb}MB limit — skipping backup.`
-      );
-      return;
-    }
-    if (result.status !== "captured") return;
+      const policy = saveLocations.policyFor(slug, context);
+      const result = await saveData.snapshot(slug, editionSlug, saveDir, {
+        only: policy.only,
+        reason: "after-play",
+        maxSnapshotMb: policy.maxSnapshotMb,
+      });
 
-    await saveData.prune(slug, editionSlug, policy.keep);
-    console.log(`[saves] ${slug}: captured ${result.files} file(s) as ${result.id}`);
+      if (result.status === "too-large") {
+        // Sandbox worlds outgrow this legitimately. Say so once rather than
+        // silently doing nothing, so a player is never under the impression
+        // their saves are protected when they are not.
+        console.warn(
+          `[saves] ${slug}: saves are ${(result.bytes / 1048576).toFixed(0)}MB, over the ` +
+            `${policy.maxSnapshotMb}MB limit — skipping backup.`
+        );
+        return result;
+      }
+      if (result.status !== "captured") return result;
+
+      await saveData.prune(slug, editionSlug, policy.keep);
+      console.log(`[saves] ${slug}: captured ${result.files} file(s) as ${result.id}`);
+      return result;
+    })(null, slug, editionSlug);
   } catch (err) {
     console.warn(`[saves] snapshot after play failed for ${slug}:`, err?.message || err);
   }
