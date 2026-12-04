@@ -33,6 +33,7 @@ describe("edition enhancement scope", () => {
   });
   it("does not advertise unavailable platforms or inactive editions", () => {
     expect(deriveEditionEnhancements({ game, edition: edition({ slug: "plain", platforms: ["Linux"] }) })).toEqual([]);
+    expect(deriveEditionEnhancements({ game: { ...game, platforms: ["Linux"] }, edition: edition({ slug: "plain" }) })).toEqual([]);
     expect(deriveEditionEnhancements({ game, edition: edition({ slug: "plain", status: "archived" }) })).toEqual([]);
   });
 });

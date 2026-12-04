@@ -396,9 +396,10 @@ export function deriveEditionEnhancements(input: {
     controlProfiles: controlProfiles ? { base: controlProfiles.base || controlProfiles.editionSlugs.includes(edition.slug), editionSlugs: [] } : null,
   });
   // Parent connect adapters do not prove support for a particular edition.
+  const editionPlatforms = edition.platforms?.length ? edition.platforms : game.platforms;
   return list.filter(e => e.key !== "multiplayer_connect").flatMap(e => {
-    if (!e.platforms?.length || !edition.platforms?.length) return [e];
-    const supported = new Set(edition.platforms.map(p => p.toLowerCase().replace("macos", "mac").replace("os x", "mac")));
+    if (!e.platforms?.length || !editionPlatforms?.length) return [e];
+    const supported = new Set(editionPlatforms.map(p => p.toLowerCase().replace("macos", "mac").replace("os x", "mac")));
     const platforms = e.platforms.filter(p => supported.has(p.toLowerCase().replace("macos", "mac")));
     return platforms.length ? [{ ...e, platforms }] : [];
   });
