@@ -6314,6 +6314,17 @@ textarea.input-text {
   font-weight: 700;
 }
 .party-sync-blocked .party-member-sub { padding: 10px 12px 0; }
+.party-sync-versions { padding: 0; margin-top: 8px; }
+.party-sync-versions-head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(240, 180, 60, 0.12);
+  color: var(--warning, #e0a83a);
+  font-size: 12px;
+  font-weight: 700;
+}
+.party-sync-versions .party-member-sub { padding: 10px 12px 0; }
+.party-sync-versions .party-sync-row .party-member-sub { padding: 0; }
 .party-sync-list { list-style: none; margin: 0; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
 .party-sync-row {
   display: flex;

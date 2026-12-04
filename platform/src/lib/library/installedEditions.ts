@@ -28,6 +28,14 @@ export interface GroupedInstall {
   editionSlug: string | null;
   /** Every edition present on the device, deduped and stable-sorted. */
   installedEditions: string[];
+  /** The version reported for each edition, so a party can compare builds. */
+  editionVersions: EditionVersion[];
+}
+
+export interface EditionVersion {
+  /** BASE_EDITION_KEY for an unlabelled install. */
+  editionSlug: string;
+  version: string;
 }
 
 /**
@@ -50,6 +58,7 @@ export function groupInstallsBySlug(installs: InstallItem[]): GroupedInstall[] {
       version: undefined,
       editionSlug: null,
       installedEditions: [],
+      editionVersions: [],
     };
 
     const edition = item.editionSlug ? String(item.editionSlug) : null;
@@ -64,6 +73,10 @@ export function groupInstallsBySlug(installs: InstallItem[]): GroupedInstall[] {
      */
     if (!existing.editionSlug && edition) existing.editionSlug = edition;
     if (!existing.version && item.version) existing.version = item.version;
+    const versionKey = editionVersionKey(edition);
+    if (item.version && !existing.editionVersions.some((row) => row.editionSlug === versionKey)) {
+      existing.editionVersions.push({ editionSlug: versionKey, version: String(item.version) });
+    }
 
     bySlug.set(slug, existing);
   }
@@ -115,4 +128,25 @@ export function primaryEditionFromRow(row: LibraryEditionRow): string {
     if (slug && !isBaseEditionSlug(slug)) return String(slug);
   }
   return BASE_EDITION_KEY;
+}
+
+/**
+ * The version a row records for one edition, or null when it was never
+ * reported. Legacy rows only have the single `version`, which belongs to the
+ * primary edition, so it answers for that edition and nothing else.
+ */
+export function editionVersionFromRow(
+  row: LibraryEditionRow & { version?: string | null; editionVersions?: EditionVersion[] | null },
+  editionSlug: string | null
+): string | null {
+  const key = editionVersionKey(editionSlug);
+  const listed = (row.editionVersions ?? []).find((entry) => editionVersionKey(entry?.editionSlug) === key)?.version;
+  if (listed) return String(listed);
+  if (row.version && primaryEditionFromRow(row) === key) return String(row.version);
+  return null;
+}
+
+/** Official, default and unlabelled builds share one key. */
+export function editionVersionKey(editionSlug: string | null | undefined): string {
+  return editionSlug && !isBaseEditionSlug(editionSlug) ? String(editionSlug) : BASE_EDITION_KEY;
 }

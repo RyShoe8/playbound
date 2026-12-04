@@ -399,9 +399,11 @@ async function runLibrarySync() {
     const listed = Boolean(playableExePath(game) || game.pending || editions.length);
     if (!listed) continue;
     const primaryEditionSlug = game.editionSlug || (editions.length > 0 ? editions[0]?.editionSlug : null);
+    // The primary edition's own version, so a party can compare like with like.
+    const primaryVersion = editions.find((ed) => ed?.editionSlug === primaryEditionSlug)?.version || game.version;
     installs.push({
       slug,
-      ...(game.version ? { version: String(game.version) } : {}),
+      ...(primaryVersion ? { version: String(primaryVersion) } : {}),
       ...(primaryEditionSlug ? { editionSlug: String(primaryEditionSlug) } : {}),
     });
     for (const ed of editions) {

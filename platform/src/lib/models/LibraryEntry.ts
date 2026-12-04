@@ -53,6 +53,15 @@ const LibraryEntrySchema = new Schema({
    */
   installedEditions: { type: [String], default: [] },
   /**
+   * The version of each installed edition, as `{ editionSlug, version }`.
+   * `version` above only ever held one of them. Party preflight compares these
+   * so a member on an older build is told before the game refuses to connect.
+   */
+  editionVersions: {
+    type: [{ _id: false, editionSlug: { type: String, required: true }, version: { type: String, required: true } }],
+    default: [],
+  },
+  /**
    * Editions the player added to their library without installing them.
    *
    * Kept apart from `installedEditions` on purpose: launcher sync treats that
@@ -87,6 +96,7 @@ export type LibraryEntryDoc = {
   version?: string;
   editionSlug?: string | null;
   installedEditions?: string[];
+  editionVersions?: { editionSlug: string; version: string }[];
   savedEditions?: string[];
   installedAt?: Date;
   addedAt: Date;

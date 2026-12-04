@@ -88,6 +88,7 @@ export async function POST(req: Request) {
             // Authoritative: this batch is the full picture for this device, so
             // an edition the player removed disappears rather than lingering.
             installedEditions: item.installedEditions,
+            editionVersions: item.editionVersions,
             installedAt: now,
             updatedAt: now,
           },
