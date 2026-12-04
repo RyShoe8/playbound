@@ -1,0 +1,46 @@
+{
+  "luanti": {
+    "path": "%APPDATA%/Luanti/worlds",
+    "fallbackPath": "%APPDATA%/Minetest/worlds",
+    "verified": "same user-data root the launcher writes Luanti mods into"
+  },
+  "battle-for-wesnoth": {
+    "path": {
+      "parents": "%DOCUMENTS%/My Games",
+      "newestChildMatching": "^Wesnoth[\\d.]+$",
+      "child": "saves"
+    },
+    "verified": "documented — Wesnoth user data directory"
+  },
+  "warzone-2100": {
+    "path": {
+      "parents": "%APPDATA%/Warzone 2100 Project",
+      "newestChildMatching": "^Warzone 2100",
+      "child": "savegames"
+    },
+    "verified": "documented — Warzone 2100 Project user data directory"
+  },
+  "baseball-stars-2": {
+    "path": [
+      "%USERDATA%/runtimes/retroarch/current/RetroArch-Win64/saves/fbneo",
+      "%USERDATA%/runtimes/retroarch/current/RetroArch-Win64/saves/FBNeo",
+      "%USERDATA%/runtimes/retroarch/current/saves/fbneo",
+      "%USERDATA%/runtimes/retroarch/current/saves/FBNeo",
+      "%USERDATA%/runtimes/retroarch/current/RetroArch.app/Contents/Resources/saves/fbneo",
+      "%USERDATA%/runtimes/retroarch/current/RetroArch.app/Contents/Resources/saves/FBNeo"
+    ],
+    "fallbackPath": {
+      "parents": [
+        "%USERDATA%/runtimes/retroarch/current/RetroArch-Win64",
+        "%USERDATA%/runtimes/retroarch/current",
+        "%USERDATA%/runtimes/retroarch/current/RetroArch.app/Contents/Resources"
+      ],
+      "child": "saves/fbneo"
+    },
+    "verified": "documented — FBNeo stores Neo Geo NVRAM in SAVEFILES_DIRECTORY/fbneo as bstars2.fs (and occasionally .nv); PlayBound's managed RetroArch uses that layout",
+    "include": [
+      "bstars2.fs",
+      "bstars2.nv"
+    ]
+  }
+}
