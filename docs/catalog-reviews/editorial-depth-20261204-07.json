@@ -1,0 +1,475 @@
+{
+  "waveId": "editorial-depth-20261204-07",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "hurry-curry",
+      "words": 929,
+      "sources": [
+        {
+          "url": "https://hurrycurry.org/",
+          "notes": "Official project overview: free AGPL3, cooperative cooking, order-taking/serving, burns/customer patience, bots, counters/conveyors, map leaderboards, solo Sophomore recommendation. Core mechanics also supplied in baseline."
+        },
+        {
+          "url": "https://hurrycurry.metamuffin.org/book.html",
+          "notes": "Official recipe book supports named dish/ingredient examples. Recipe-specific discussion kept under200 words; no invented ingredient quantities or full cooking procedures."
+        },
+        {
+          "url": "https://hurrycurry.metamuffin.org/changelog.html",
+          "notes": "Official shipped changes through3.1.2: maps Burgers Inc/Ring/Souping, adjustable timer/hand count, lobby cooking equipment, recipe diagrams, bot roles. No removed maps or future music promises used."
+        }
+      ],
+      "sha256": "c5bc0943936a9fe3c995b4c6c3097dfa1aeb72952464432541b5273b8a8a604f"
+    },
+    {
+      "key": "hydorah",
+      "words": 947,
+      "sources": [
+        {
+          "url": "https://locomalito.com/games/hydorah",
+          "notes": "Creator page: original release/credits, Omios/Meropticon,16levels30bosses,50min, weapon progression, aesthetic influences, Giger/Caterpillar, handmade virginal and extras. Credits/counts also user-supplied; distinct Super Hydorah."
+        },
+        {
+          "url": "https://manualzz.com/doc/5305331/locomalito-hydorah-video-game-user-manual",
+          "notes": "Original bilingual Locomalito manual transcript (not host AI summary): loadout categories, named weapons, capsules, three saves. Manual-derived description held under200 words."
+        },
+        {
+          "url": "https://m.vgthought.com/commune/interview/Locomalito",
+          "notes": "Primary June2013 developer interview: difficult branches unlock advantageous weapons, partial power loss, saving as decision, overlapping dangers and small random variation. Under200 words paraphrased."
+        },
+        {
+          "url": "https://computeremuzone.com/desarrollo/1221-hydorah-des.pdf",
+          "notes": "Original creator making-of PDF mirrored: began as small NES-style shooter after revisiting Gradius/Abadox/Salamander, expanded scope to space adventure with routes/secrets/two endings; intended experienced classic-shooter audience. Under200 words derived."
+        }
+      ],
+      "sha256": "7b7301383e03796da187c06b21b3f104657a0af0b540ad3ca6754952ff04d3f3"
+    },
+    {
+      "key": "medal-of-honor-retro-remake",
+      "words": 1056,
+      "sources": [
+        {
+          "url": "https://elber88.itch.io/medal-of-honor-retro-remake",
+          "notes": "Developer source: Windows, single-player, rebuilt logic, Allied Assault gameplay/enemy assets, DreamWorks source and non-commercial status."
+        },
+        {
+          "url": "https://elber88.itch.io/medal-of-honor-retro-remake/devlog/1548715/medal-of-honor-retro-remake-final-release",
+          "notes": "Developer version 1.1 statement: retained geometry/textures/sound; Colditz explicitly personal interpretation from limited information, correcting baseline exact-restoration implication."
+        },
+        {
+          "url": "https://www.moddb.com/games/medal-of-honor-retro-remake/downloads/medal-of-honor-retro-remake-final-release",
+          "notes": "Developer release entry confirms fixes, added mission and likely final version; no promises of future content."
+        },
+        {
+          "url": "https://www.dsogaming.com/pc-performance-analyses/medal-of-honor-1999-unreal-engine-4-fan-remake-released/",
+          "notes": "Supplementary reporting of full playable campaign, UE4 implementation and deliberately dated presentation."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=bbiwfahReh4",
+          "notes": "Indexed remake walkthrough chapter text corroborates Find the Downed Plane and Search the Town; no claim to firsthand play."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=hSL4qeKqTRI",
+          "notes": "Indexed remake walkthrough chapter text corroborates rescue operation and Fort Schmerzen."
+        },
+        {
+          "url": "https://psxdatacenter.com/games/P/M/SLES-02471.html",
+          "notes": "Historical original-game identity, objectives, locations and weapons; original context distinguished from precise remake behavior."
+        },
+        {
+          "url": "https://www.gamesradar.com/making-medal-honor/",
+          "notes": "Interviews with original developers: Spielberg concept, GoldenEye influence, Dale Dye, sound and Giacchino score."
+        }
+      ],
+      "sha256": "c193b1829761f8868e8f8c04fe8a106d6c7850ac8c9dd2ae039e33cf99b901c8"
+    },
+    {
+      "key": "mega-man-unlimited",
+      "words": 1024,
+      "sources": [
+        {
+          "url": "https://megaphilx.com/index.php/home/games/mega-man-unlimited/",
+          "notes": "Primary current v1.3.1 features: difficulty, secret character, YOKU letters, WhirlpoolMan, modes and controller notes."
+        },
+        {
+          "url": "https://megaphilx.com/index.php/home/games/mega-man-unlimited/credits/",
+          "notes": "Full primary credits: Poulin, Brochu, Leblanc, music contributors and extra-content collaborators."
+        },
+        {
+          "url": "https://megaphilx.com/index.php/home/games/mega-man-unlimited/soundtrack/",
+          "notes": "Primary music authorship, later replacement tracks and named stage themes."
+        },
+        {
+          "url": "https://www.destructoid.com/reviews/review-mega-man-unlimited/",
+          "notes": "Supplementary contemporary history and specific weapon/stage mechanisms; original prose avoids adopting reviewer play experience."
+        },
+        {
+          "url": "https://www.destructoid.com/mega-man-unlimited-gets-super-tough-omega-bosses-and-more/",
+          "notes": "Supplementary update history, Perfect/Omega rules, energy reward and WhirlpoolMan addition."
+        },
+        {
+          "url": "https://www.mobygames.com/game/105307/mega-man-unlimited/",
+          "notes": "Indexed historical entry corroborates full Robot Master lineup, selectable order, fortress progression and post-release modes."
+        }
+      ],
+      "sha256": "536e6947c29a737d63bbab564cbd3b413834d85eb8c81d22e4da6419ea87c9db"
+    },
+    {
+      "key": "old-school-runescape",
+      "words": 1048,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1343370/Old_School_RuneScape/",
+          "notes": "Jagex attribution, 2013 launch, free/member structure and ongoing sandbox identity."
+        },
+        {
+          "url": "https://oldschool.runescape.wiki/w/New_player_guide",
+          "notes": "Officially partnered community wiki: skills, early locations, player-directed progression and membership."
+        },
+        {
+          "url": "https://oldschool.runescape.wiki/w/Cook%27s_Assistant",
+          "notes": "Named introductory quest and ingredient premise."
+        },
+        {
+          "url": "https://oldschool.runescape.wiki/w/Dragon_Slayer_I",
+          "notes": "Specific Elvarg/Crandor quest goal."
+        },
+        {
+          "url": "https://oldschool.runescape.wiki/w/Combat_triangle",
+          "notes": "Combat-style relationships and protection-prayer context; no blanket superiority promise."
+        },
+        {
+          "url": "https://oldschool.runescape.wiki/w/Slayer",
+          "notes": "Assignments from Slayer Masters and combat training structure."
+        },
+        {
+          "url": "https://oldschool.runescape.wiki/w/Tombs_of_Amascut",
+          "notes": "Invocation system, adjustable Raid Level and rewards; fixed raid totals omitted."
+        },
+        {
+          "url": "https://oldschool.runescape.wiki/w/Grand_Exchange",
+          "notes": "Player marketplace and trading mechanics."
+        },
+        {
+          "url": "https://oldschool.runescape.wiki/w/Ironman",
+          "notes": "Self-sufficiency and trading restrictions; not confused with RuneScape 3 Ironman rules."
+        },
+        {
+          "url": "https://www.jagex.com/news/set-sail-in-old-school-runescape-with-first-new-skill-sailing-to-land-in-the-beloved-mmo-coming-november-19th",
+          "notes": "Primary Sailing announcement, Pandemonium and Great Conch; release corroborated by live skill page."
+        },
+        {
+          "url": "https://oldschool.runescape.wiki/w/Sailing",
+          "notes": "Confirms released 19 November 2025, not roadmap content."
+        },
+        {
+          "url": "https://osrs.runescape.com/polling-charter",
+          "notes": "Primary polling scope corrects baseline's claim that every update needs supermajority approval."
+        }
+      ],
+      "sha256": "84eded3f63381c80089d8280d29e1392b991ada8d86a66aa9671b96a47787952"
+    },
+    {
+      "key": "omega-strikers",
+      "words": 1028,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1869590/Omega_Strikers/",
+          "notes": "Official identity, developer, free-to-play 3v3 scoring/brawling and presentation."
+        },
+        {
+          "url": "https://omegastrikers.wiki.gg/wiki/Playbook",
+          "notes": "Official wiki indexed playbook: core, barriers, roles and match terminology."
+        },
+        {
+          "url": "https://omegastrikers.wiki.gg/wiki/Arenas",
+          "notes": "Goal barriers/gates and arena layout; specific Ai.Mi hole corroborated by same page's Power_Orb redirect."
+        },
+        {
+          "url": "https://omegastrikers.wiki.gg/wiki/Juliette",
+          "notes": "Named kit corroborated by official announcement archive and supplementary character description; no balance numbers."
+        },
+        {
+          "url": "https://omegastrikers.wiki.gg/wiki/Juno",
+          "notes": "Blob creation and core/player interaction."
+        },
+        {
+          "url": "https://omegastrikers.wiki.gg/wiki/Dubu",
+          "notes": "Tofu Fortress and defensive terrain; obsolete Bamboozle name excluded."
+        },
+        {
+          "url": "https://omegastrikers.wiki.gg/wiki/Energy",
+          "notes": "Evade versus full-meter Burst, exclusive control and empowered core hit."
+        },
+        {
+          "url": "https://omegastrikers.wiki.gg/wiki/Awakenings",
+          "notes": "Upgrade structure and Quick Play distinction."
+        },
+        {
+          "url": "https://omegastrikers.wiki.gg/wiki/Experience",
+          "notes": "Experience determines between-set selection order."
+        },
+        {
+          "url": "https://support.odysseyinteractive.gg/hc/en-us/articles/20078372545819-Future-of-Omega-Strikers-FAQ",
+          "notes": "Historical end of planned major-content schedule distinguished from shutdown."
+        },
+        {
+          "url": "https://steamcommunity.com/app/1869590/announcements/",
+          "notes": "Current official October 12 patch and 2026 updates confirm ongoing balancing and new Awakenings despite historical FAQ. Future trio-queue change explicitly not treated as released. Mobile availability and server-population claims omitted."
+        }
+      ],
+      "sha256": "130a4b4537146deab4e5f3e142eb4bdebfd2e90c16e3aa201ed7ba54b42b8f73"
+    },
+    {
+      "key": "openttd",
+      "words": 1013,
+      "sources": [
+        {
+          "notes": "Project identity, original credits, multiplayer shared companies, vehicles and online content scope.",
+          "url": "https://www.openttd.org/about"
+        },
+        {
+          "notes": "Production, acceptance and station coverage mechanics.",
+          "url": "https://wiki.openttd.org/en/Manual/Cargo"
+        },
+        {
+          "notes": "Rail infrastructure, stations, junctions, tracks and trains.",
+          "url": "https://wiki.openttd.org/en/Manual/Railway%20construction"
+        },
+        {
+          "notes": "Path signals as current default; reservations and shared tracks. Avoided legacy block-signal framing.",
+          "url": "https://wiki.openttd.org/en/Manual/Signals"
+        },
+        {
+          "notes": "Loading, transfer, shared and conditional orders, servicing and timetables.",
+          "url": "https://wiki.openttd.org/en/Manual/Orders"
+        },
+        {
+          "notes": "Multimodal relay and airport feeder example.",
+          "url": "https://wiki.openttd.org/en/Manual/Feeder%20service"
+        },
+        {
+          "notes": "Loans and interest; no claims optional recession/inflation are defaults.",
+          "url": "https://wiki.openttd.org/en/Manual/Economy"
+        },
+        {
+          "notes": "Four climates and differing industries, vehicles and town requirements.",
+          "url": "https://wiki.openttd.org/en/Manual/Climates"
+        },
+        {
+          "notes": "Town growth, passenger demand and local authorities.",
+          "url": "https://wiki.openttd.org/en/Manual/Towns"
+        },
+        {
+          "notes": "Content changes extend beyond graphics; configure before starting a game.",
+          "url": "https://wiki.openttd.org/en/Manual/NewGRF"
+        }
+      ],
+      "sha256": "be398994814e9dd73c5ad425c1ebec672fb34c731046b4275909041f7121d764"
+    },
+    {
+      "key": "outrun",
+      "words": 935,
+      "sources": [
+        {
+          "notes": "Author Ruben Rodriguez, unofficial 1986/1991-inspired remake, platforms and configurable features.",
+          "url": "https://github.com/ZgzInfinity/OutRun"
+        },
+        {
+          "notes": "SEGA original-console overview: fifteen courses and five goals; corrects baseline fifteen destinations.",
+          "url": "https://www.sega.jp/mdmini2/soft/out-run.html"
+        },
+        {
+          "notes": "SEGA historical overview: branching driving concept and radio selection. AGES-specific enhancements not attributed to the fan project.",
+          "url": "https://archives.sega.jp/segaages/outrun/"
+        },
+        {
+          "notes": "Developer implementation: five levels Original; fifteen Continuous/Survival, timed checkpoints.",
+          "url": "https://github.com/ZgzInfinity/OutRun/blob/master/src/Game/Game.cpp"
+        },
+        {
+          "notes": "Implemented mode routes and survivalFinished set on player collision.",
+          "url": "https://github.com/ZgzInfinity/OutRun/blob/master/src/Scene/Map/Map.cpp"
+        },
+        {
+          "notes": "Implemented PACIFIC, EVASIVE and OBSTACLE AI movement types.",
+          "url": "https://github.com/ZgzInfinity/OutRun/blob/master/src/Car/TrafficCar/TrafficCar.cpp"
+        },
+        {
+          "notes": "Manual/automatic low/high shifting, acceleration and crash behavior.",
+          "url": "https://github.com/ZgzInfinity/OutRun/blob/master/src/Car/PlayerCar/PlayerCar.cpp"
+        },
+        {
+          "notes": "Explicitly loaded soundtrack includes Magical Sound Shower, Passing Breeze, Splash Wave and Cruising Line.",
+          "url": "https://github.com/ZgzInfinity/OutRun/blob/master/src/Audio/Audio.cpp"
+        },
+        {
+          "notes": "University project design report: road geometry, curves, elevation and pseudo-3D rendering; not used for invented driver backstory.",
+          "url": "https://webdiis.unizar.es/asignaturas/videojuegos/Practicas%202019-2020/memoria%20Grupo6-Outrun.pdf"
+        }
+      ],
+      "sha256": "a83711bd3f153dd7bc6f42e511e50a960d2ce3fb1d3fa2ea75a2bed2a825d454"
+    },
+    {
+      "key": "project-celeste",
+      "words": 1012,
+      "sources": [
+        {
+          "url": "https://www.projectceleste.com/",
+          "notes": "Current eight civilizations, free content, gearless Champion PvP, quest gear and Crete; no unverified party limits."
+        },
+        {
+          "url": "https://www.projectceleste.com/guides/scouting/",
+          "notes": "Huntables, Storehouses, stone scouting and Watch Posts."
+        },
+        {
+          "url": "https://forums.projectceleste.com/threads/introduction-to-celeste-project.3037/",
+          "notes": "Project moderator guide: capitals, crafting, level40 Legendary quests, advisers; avoided dated numeric capacity claims."
+        },
+        {
+          "url": "https://forums.projectceleste.com/threads/weekly-blog-38-developer-spotlight-paul-flores.5058/",
+          "notes": "Original designer participation and fan revisions to Roman concepts."
+        },
+        {
+          "url": "https://forums.projectceleste.com/threads/server-maintenance-december-22-2024.6096/",
+          "notes": "Specific civilization units, separate Champion balance, map rotations and batch crafting."
+        }
+      ],
+      "sha256": "42559ee1f5ad62b4de3530420a178b69b04a014e9b4b0ddf0620e16549054200"
+    },
+    {
+      "key": "rimworld",
+      "words": 1004,
+      "sources": [
+        {
+          "url": "https://rimworldgame.com/",
+          "notes": "Official base systems: characters, medicine/body parts, generated biomes, animals, caravan travel and single-player colony premise; baseline also provides core mood/skill/relationship detail."
+        },
+        {
+          "url": "https://rimworld.double11.com/features",
+          "notes": "Official licensed developer explanation of shared storyteller behaviour and colony defence; no console-specific availability projected onto PC."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=JvK0Q17808g",
+          "notes": "Official historical Alpha 8 developer presentation: temperature, yearly cycle and food spoilage underpin settlement simulation."
+        },
+        {
+          "url": "https://rimworldgame.com/royalty/",
+          "notes": "Official Royalty: Imperial titles, psychic powers and colony demands; clearly separate paid expansion."
+        },
+        {
+          "url": "https://rimworldgame.com/ideology/",
+          "notes": "Official Ideology: beliefs, memes/precepts and ritual/social changes."
+        },
+        {
+          "url": "https://ludeon.com/blog/page/8/",
+          "notes": "Developer Biotech announcement: children, genetic modification and mechanitor control."
+        },
+        {
+          "url": "https://ludeon.com/blog/2024/03/anomaly-expansion-and-update-1-5-announced/",
+          "notes": "Developer Anomaly reveal: horror threats and containment/study."
+        },
+        {
+          "url": "https://ludeon.com/blog/2025/06/odyssey-preview-2-gravships-and-space/",
+          "notes": "Developer Odyssey gravship/orbital systems, released July2025; not presented as base-game content. Together mod distinction retained from supplied baseline, no unverified technical integration claims."
+        }
+      ],
+      "sha256": "c9763e6c3680e6832b39fafdf22cac92200fb4ffbcd7b6b8aa1fd9e605057e83"
+    },
+    {
+      "key": "risk-of-rain-2",
+      "words": 995,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/632360/Risk_of_Rain_2/",
+          "notes": "Official store: original Hopoo credit, four-player co-op, escape/loop structure, alternate skills and artifact rule examples; baseline supplies time/teleporter escalation."
+        },
+        {
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=Risk+of+Rain+2&appids=632360&enddate=1641024000&feed=steam_community_announcements&l=italian",
+          "notes": "Hopoo developer notes on Scrapper/3D printer tradeoff and temporary loss of item benefits."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appids=632360&enddate=1585666899&feed=steam_community_announcements",
+          "notes": "Developer Skills2.0 announcement: Loader grapple/bruiser identity and loadout/alternate-skill system."
+        },
+        {
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=Risk+of+Rain+2&appids=632360&enddate=1672560000&feed=steam_community_announcements&l=schinese",
+          "notes": "Developer updates corroborate Engineer turret distinctions and survivor identities; no obsolete numerical tuning."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1607890/",
+          "notes": "Official Survivors of the Void description establishes Railgunner/Void Fiend are DLC, correcting baseline roster implication."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appgroupname=Risk+of+Rain+2&appids=632360&enddate=1773941295&feed=steam_community_announcements",
+          "notes": "Official Alloyed Collective release notes: Operator/Drifter and distinct paid expansion content."
+        },
+        {
+          "url": "https://store.steampowered.com/app/3055670/Risk_of_Rain_2_Hallowed_Concepts/",
+          "notes": "Current official paid expansion listing, prevents stale claim that Alloyed is latest. No unverified launcher/network assertions."
+        }
+      ],
+      "sha256": "03521a2521c7918a5aa47853bd54112856719dbdcefe61f88045c574c9d570f1"
+    },
+    {
+      "key": "the-legend-of-zelda-xd2-mercuris-chess",
+      "words": 966,
+      "sources": [
+        {
+          "url": "https://www.solarus-games.org/games/the-legend-of-zelda-xd2-mercuris-chess/",
+          "notes": "Identity, premise, ten-week origin, Diarandor, completed two-dungeon parody distinct from Mercuris Chest."
+        },
+        {
+          "url": "https://solarus-games.org/fr/news/2017-04-04-nouvelle-version-de-zelda-xd2-et-explications-d-avril/",
+          "notes": "Developer production account and individual artwork/dungeon/map/script credits."
+        },
+        {
+          "url": "https://www.solarus-games.org/news/2018-04-01-english-release-for-zelda-xd2-mercuris-chess/",
+          "notes": "English release, French cultural references, developer duration7–12hours rather than unsupported brief-runtime baseline."
+        },
+        {
+          "url": "https://gitlab.com/solarus-games/games/zelda-xd2-mercuris-chess/-/raw/master/data/languages/en/text/dialogs.dat",
+          "notes": "Primary game dialogue and item descriptions; paraphrased under200words, no major puzzle solutions."
+        },
+        {
+          "url": "https://www.solarus-games.org/news/2025-12-01-solarus-2-0-2-release/",
+          "notes": "Released collision/hookshot/audio fixes, no PlayBound install guarantees."
+        }
+      ],
+      "sha256": "ea608e724acf617eeb78d77c150cf6cef9e4857ada9a21e86dba9e3908401f0c"
+    },
+    {
+      "key": "hypersomnia",
+      "words": 926,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/2660970/Hypersomnia/",
+          "notes": "Official developer/publisher, Early Access, Bomb Defusal/Gun Game, spells, three named factions and their setting. Scripting/more modes are roadmap, not released."
+        },
+        {
+          "url": "https://hypersomnia.io/weapons",
+          "notes": "Official firearm/movement/penetration statistics and melee names; only relative contrasts, no stale balance numbers. Under200 words derived."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/TeamHypersomnia/Hypersomnia/master/GUIDE.md",
+          "notes": "Developer controls: stamina sprint/dash, quiet movement, stationary defusing while shooting, melee throws during other actions. Under200 words derived."
+        },
+        {
+          "url": "https://hypersomnia.io/arenas",
+          "notes": "Official catalog map names, author credits, silo/underwater lab/space-station descriptions."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/TeamHypersomnia/Hypersomnia/master/README.md",
+          "notes": "Developer README: live editor playtests with resource delivery; fish/insect reactions; native/browser shared servers. No network performance or router guarantees copied."
+        },
+        {
+          "url": "https://hypersomnia.io/",
+          "notes": "Official no-cost/open-source status, native/browser platforms and community focus; avoid volatile sizes/player counts."
+        }
+      ],
+      "sha256": "5c72296386f7ea279eb491094180a9b31049eab596c9268016174b339fac1292"
+    }
+  ]
+}
