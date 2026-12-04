@@ -1,28 +1,4 @@
 {
-  "id": "cloud-saves-trigger-rally-20261204",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "trigger-rally",
-      "expected": {
-        "launcherInstall.fixes": null
-      },
-      "set": {
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%APPDATA%/trigger-rally-team/trigger-rally/players",
-                "files": [
-                  "*.player"
-                ],
-                "notice": "Backs up player race results and event/car unlocks for Trigger Rally 0.6.6.1. Use the same player name in the game configuration after restoring, and keep the same game version and tracks. Graphics/input settings, screenshots and track assets are not included."
-              },
-              "verified": "Official 0.6.6.1 source and Windows save-directory API verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
-            }
-          }
-        }
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
