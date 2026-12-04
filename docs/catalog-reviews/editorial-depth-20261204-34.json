@@ -1,0 +1,598 @@
+{
+  "waveId": "editorial-depth-20261204-34",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "tes-arena/official",
+      "words": 1031,
+      "sources": [
+        {
+          "url": "https://elderscrolls.bethesda.net/en-US/arena",
+          "notes": "Official original-game identity, Jagar Tharn/Uriel Septim/Staff of Chaos premise and full-game distribution."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1812290/The_Elder_Scrolls_Arena/",
+          "notes": "Current official free distribution; 2022 Steam date is not original 1994 release."
+        },
+        {
+          "url": "https://archive.dumpstat.ru/2024/09/07/ted-peterson-interview-i-by-morrowind-italia-2001-04-09/",
+          "notes": "Archived firsthand designer interview for Lakshman/Peterson/LeFay credits, tournament origins, influences and repeated city assets; below 200 derived words."
+        },
+        {
+          "url": "https://www.dosbox.com/information.php",
+          "notes": "Emulation versus engine-remake distinction; no unsupported automated PlayBound setup or MT-32 promise."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/afritz1/OpenTESArena/master/README.md",
+          "notes": "Current developer statement identifies unfinished quests/spells/save-load; separate-engine distinction only, not attributed to original DOS release."
+        },
+        {
+          "url": "https://assets.ctfassets.net/rporu91m20dc/7CDqjBHgo8GMqyssMIkQQg/68a17d4cfa7296ed4e92fdd98a61c7ef/manual_arena_pc_en-int.pdf",
+          "notes": "Official condensed manual for class selection, restrictions and Sorcerer absorption; class discussion under 200 words."
+        },
+        {
+          "url": "https://www.retrogames.cz/manualy/DOS/Arena_-_DOS_-_Manual.pdf",
+          "notes": "Bethesda original 96-page Player's Guide, distinct from condensed reference: spellmaking, Passwall and original credits. Limited derived discussion."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/wiki/Combat",
+          "notes": "Engine developers' direct analysis of original executable: hit chance, material resistance, body-slot armor, silver versus undead, skeleton reductions and durability."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/wiki/City-Generation",
+          "notes": "Original-game reverse-engineering documentation for templates, block-based cities and named services."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/wiki/Dungeon-Generation",
+          "notes": "Unique main-quest dungeon files versus assembled non-main dungeons."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/wiki/Resting",
+          "notes": "Original restoration timing, tavern bonus and Sorcerer exception."
+        }
+      ],
+      "sha256": "b7365c48614da831f43b994e42aadcbc56eb1ed0d459fc2411a5eeb3b63d56c2"
+    },
+    {
+      "key": "property-rush",
+      "words": 939,
+      "sources": [
+        {
+          "url": "https://playboardit.com/play/highroad",
+          "notes": "Creator rules: free 2–6 player browser game; debt and inability to roll while owing; 32-house supply; Vacation and cash pot. Supports opening/debt and Vacation rules, not the entire article. No full-match playtest claimed."
+        },
+        {
+          "url": "https://playboardit.com/about",
+          "notes": "Creator Ahmed Moaz; guest access, five-character invitations, public/private tables, no voice/video; bots buy/build/trade/bid and a human can take over a bot. Supports final paragraph and bot capabilities."
+        },
+        {
+          "url": "https://playboardit.com/_next/static/chunks/01w25mdgz0f7_.js",
+          "notes": "Independently fetched and inspected deployed board/economy module 2026-12-04: 40-space board, 22 city properties/eight countries, Marseille/Paris and Vancouver/Toronto, airports/utilities; completed-set rent multiplier, mortgage redemption at 110%, house liquidation at half cost. Supports geography, ownership leverage and liquidation details."
+        },
+        {
+          "url": "https://playboardit.com/_next/static/chunks/2s8pp968q_gh6.js",
+          "notes": "Independently inspected deployed game action engine, not a rules-page mirror: auction bid validation; BUILD/SELL_HOUSE/MORTGAGE actions, finite bank stock and hotel house returns; debt prevents rolls; timeout state transition to full bot coverage after two consecutive missed turns and return-seat handling. Supports auction consequences, construction constraints and timed interruptions."
+        },
+        {
+          "url": "https://playboardit.com/_next/static/chunks/24_0q62q7-n5v.js",
+          "notes": "Independently inspected deployed lobby/host-controls implementation: starting purse and distinct doubleRentOnSet, freeParkingJackpot, auctionOnDecline, mortgageAllowed, evenBuildAndShortage, fastDice and speedDie settings. Supports discussion of host-selected economy and pacing."
+        },
+        {
+          "url": "https://playboardit.com/_next/static/chunks/3be5w0q2zy5w0.js",
+          "notes": "Actual exported Highroad constants/defaults inspected separately from bundled explanatory text: turn duration 60000 ms, personal bank 180000 ms, missed-turn threshold 2, maxRounds 0, distinct fastDice and speedDie flags. Supports timer and absence of an automatic round cap; rules text embedded in this bundle is not counted as an independent source."
+        },
+        {
+          "url": "https://playboardit.com/_next/static/chunks/30x_2jolfxmd4.js",
+          "notes": "Independently inspected deployed property/trade interface: current owner and rent table, complete-country and mortgaged-group build restrictions, property-management controls, trade property chips and cash-limited auction bids. Supports discussion of holdings becoming bargaining leverage. These are implementation observations, not an invented match experience."
+        }
+      ],
+      "sha256": "c534fed9616303588e33d8782b2e2994abb2d781d43f40d1b3318f7ec1014c75"
+    },
+    {
+      "key": "blastlane-racers",
+      "words": 949,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/4398020/Blastlane_Racers/",
+          "notes": "Full content, environments, championship economy, gold livery, paid Windows/controller recommendation."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702695239",
+          "notes": "Developer announcement read through Steam News API: Update 1.0.4: Online Multiplayer is Here! 🏁. Distinct articles apportioned below200 words each; newer online release supersedes baseline local-only framing."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643345059",
+          "notes": "Developer announcement read through Steam News API: Update 1.0.3: Difficulty Balancing & AI Fixes. Distinct articles apportioned below200 words each; newer online release supersedes baseline local-only framing."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643342318",
+          "notes": "Developer announcement read through Steam News API: Update 1.0.2 – Major Balance & Driving Improvements. Distinct articles apportioned below200 words each; newer online release supersedes baseline local-only framing."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302248723",
+          "notes": "Developer announcement read through Steam News API: Blastlane Racers is OUT NOW! 🏁. Distinct articles apportioned below200 words each; newer online release supersedes baseline local-only framing."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302242514",
+          "notes": "Developer announcement read through Steam News API: Final Pre-Launch Update – Customizable Controls & Bug Fixes. Distinct articles apportioned below200 words each; newer online release supersedes baseline local-only framing."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1845383656380285",
+          "notes": "Developer announcement read through Steam News API: New Modes, Progression & Gameplay Improvements!. Distinct articles apportioned below200 words each; newer online release supersedes baseline local-only framing."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1841579228666840",
+          "notes": "Developer announcement read through Steam News API: The Blastlane Racers Demo Is Out Now! 🚗💥. Distinct articles apportioned below200 words each; newer online release supersedes baseline local-only framing."
+        }
+      ],
+      "sha256": "fae82a199ce25a12f743f2993800b1227131693ddd811c17d4b144d4d62b2b27"
+    },
+    {
+      "key": "loria",
+      "words": 980,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/946660/Loria/",
+          "notes": "Developer storefront: 2018 release, two eight-mission campaigns, six heroes/inventory/veterans, single-player and soundtrack. Shared store marketing kept below 200 derived words."
+        },
+        {
+          "url": "https://www.gog.com/en/game/loria",
+          "notes": "Current GOG availability/free DRM-free package; do not infer Steam Workshop delivery on GOG."
+        },
+        {
+          "url": "https://bigbossbattle.com/loria-offers-real-time-strategy-of-old/",
+          "notes": "Secondary contemporary corroboration only: Dalt, Order/Chaos roster differences, economy, campaign order and tactical/base variety; under 200 derived words. Mechanics independently checked against developer updates."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/3244179105166861622",
+          "notes": "Developer Update 1.1.0 via official Steam News API: released editor/Workshop, Manticore siege, Gunship flak, Mage Meteor, Necromancer Pestilence."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/2462808987395799884",
+          "notes": "Developer Update 1.1.7: ranger mounting hippogriff."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/3556075649722238177",
+          "notes": "Developer Update 1.2.0: Wide Swing fluent tasks, potion autotriggers, siege not hitting air, named released abilities. Under 200 derived words."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/2711631078224868809",
+          "notes": "Developer Update 1.1.4: mixed building groups, idle peasant camera shortcut, gunship veteran bonuses."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/2417769111280487797",
+          "notes": "Developer Update 1.1.1: skirmish merchants and 75–125% game speed."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/2415515408464698272",
+          "notes": "Developer Update 1.0.1: double-tap group camera centering."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/2415515408488040361",
+          "notes": "Developer Update 1.0.7: AI allies request aid."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/2417769111308801896",
+          "notes": "Developer Update 1.1.2: optional graveyard objective in Order-06."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4093189347042243290",
+          "notes": "Developer free-transition announcement: Liquidation focus, support reason; distinct from speculative multiplayer announcements."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=jiBiflZC4v8",
+          "notes": "Recorded released-game mission chronology corroborates named Order/Chaos chapters; not a claim of hands-on play. Sources accessed December 4, 2026."
+        }
+      ],
+      "sha256": "1579aaa985880b31c85566eb43639f18eed79164927d71bed30ad05d89c8e497"
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/tslrcm",
+      "words": 971,
+      "sources": [
+        {
+          "url": "https://deadlystream.com/files/file/578-tsl-restored-content-mod/",
+          "notes": "Core author credits, restored scope and installation/new-save requirements; under 200 derived words."
+        },
+        {
+          "url": "https://store.steampowered.com/app/208580/",
+          "notes": "Publisher base-game identity, Obsidian/LucasArts and Jedi Exile premise; paid base prerequisite."
+        },
+        {
+          "url": "https://www.moddb.com/mods/the-sith-lords-restored-content-mod-tslrcm",
+          "notes": "Project primary overview/history and restored Malachor material, distinct from new fan campaigns."
+        },
+        {
+          "url": "https://deadlystream.com/topic/1622-hk-factory/",
+          "notes": "Project forum explanation of HK-47 sonic-sensor investigation and HK-50 encounters; used for factory lead-in."
+        },
+        {
+          "url": "https://deadlystream.com/topic/9578-tslrcm-released-a-2022-update/",
+          "notes": "Developer 2022 revision: Handmaiden autosave, HK Factory balance and continuity respecting T3 sale; under 200 derived words."
+        },
+        {
+          "url": "https://www.moddb.com/mods/the-sith-lords-restored-content-mod-tslrcm/news/tslrcm-18-released",
+          "notes": "Developer 1.8 notes: loot/droid/crystal repairs and Ebon Hawk scene conditions; derived material under 200 words."
+        },
+        {
+          "url": "https://deadlystream.com/topic/1915-m4-78-released/?comment=19863&do=findComment",
+          "notes": "Project announcement distinguishes M4-78 Enhancement Project as separate add-on."
+        }
+      ],
+      "sha256": "268ed8591416dfb4b2afc58fe8eda84610ce3ba97d9aee5d59345f3032b72cb5"
+    },
+    {
+      "key": "bombanana",
+      "words": 962,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/4656000/BOMBANANA/",
+          "notes": "Core roles, exact-three requirement, paid Windows/macOS and colorblind/controller scope; duplicated site text budget shared."
+        },
+        {
+          "url": "https://bombanana.leftostudio.com/",
+          "notes": "Creator/publisher and role communication structure; no universal timer inferred."
+        },
+        {
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4656000/edb04b7f1714524fc59691ad0368492488e317cc/ss_edb04b7f1714524fc59691ad0368492488e317cc.1920x1080.jpg?t=1795779405",
+          "notes": "Inspected official Cable Module screenshot: cable-count and active-light lookup, chart and illustrated manual."
+        },
+        {
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4656000/429d033410531fc2ec6ba0cd24956868beaff095/ss_429d033410531fc2ec6ba0cd24956868beaff095.1920x1080.jpg?t=1795779405",
+          "notes": "Inspected official shared van screenshot: tactile bomb, countdown, surroundings and role appearance."
+        },
+        {
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4656000/88b677bb5d6ec91c12ad8bfbdcc5faf3ff15a044/ss_88b677bb5d6ec91c12ad8bfbdcc5faf3ff15a044.1920x1080.jpg?t=1795779405",
+          "notes": "Inspected official manual-holder screenshot: physical book, expression and room presentation."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262693571",
+          "notes": "Official developer article read through Steam News API: v1.0.2 UPDATE. Campaign/custom/endless, shipped interactions and matchmaking; unique article budgets preserved."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1842846814440156",
+          "notes": "Official developer article read through Steam News API: BOMBANANA! Is out NOW. Campaign/custom/endless, shipped interactions and matchmaking; unique article budgets preserved."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1842212951305389",
+          "notes": "Official developer article read through Steam News API: Launch Features!. Campaign/custom/endless, shipped interactions and matchmaking; unique article budgets preserved."
+        }
+      ],
+      "sha256": "63ae1e6ac956f0b702d0382c34e8343a30a74ca696fd88590686228b73eb8811"
+    },
+    {
+      "key": "caesar-3",
+      "words": 1002,
+      "sources": [
+        {
+          "url": "https://sierrahelp.com/Documents/Manuals/Caesar_III_-_Manual.pdf",
+          "notes": "Original Impressions manual: credits, walker diagnosis and military roles; derived passage budget below200."
+        },
+        {
+          "url": "https://www.der-burtchen.de/2019/11/interview-mit-chris-beatrice/2/",
+          "notes": "First-person studio interview: Lester/Bradbury design and historical art approach."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/blob/master/src/building/house_evolution.c",
+          "notes": "Faithful original-game implementation: housing goods/services/desirability and wine sources."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/blob/master/src/building/house_service.c",
+          "notes": "Renewable service coverage and education/entertainment aggregation."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/blob/master/src/building/industry.c",
+          "notes": "Workforce and raw material gates, climate-sensitive production."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/blob/master/src/city/trade.c",
+          "notes": "Land/sea trade and multiple wine-source handling."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/blob/master/src/city/ratings.c",
+          "notes": "Four ratings and prosperity/peace/favor factors."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius",
+          "notes": "Faithful rules preservation, original assets prerequisite and distinction from Augustus."
+        },
+        {
+          "url": "https://github.com/Keriew/augustus",
+          "notes": "Separate gameplay-changing fork: roadblocks/global labor; asset requirement."
+        },
+        {
+          "url": "https://www.gog.com/en/game/caesar_3",
+          "notes": "Paid DRM-free Windows preservation package."
+        }
+      ],
+      "sha256": "9160185181607d9a4edfa208168532ee0f754823f7b83e06acdbf34d6c193d0d"
+    },
+    {
+      "key": "metal-slug",
+      "words": 979,
+      "sources": [
+        {
+          "url": "https://www.metalslug10th.com/english/history/series1/index.php",
+          "notes": "Official original-game history/story: Morden, PF squad and stolen prototype recovery; story paragraph."
+        },
+        {
+          "url": "https://game.snk-corp.co.jp/event/virtual-console/metalslug/index_metalslug_j.html",
+          "notes": "SNK original-game reference: exact HMG/flame/rocket/shotgun behaviours, ammunition and grenade/cannon refills. Weapon paragraph and pickup facts under 200 derived words; Wii-specific features not imported."
+        },
+        {
+          "url": "https://shmuplations.com/metalslug/",
+          "notes": "Translations of primary Nazca/Meeher interviews: tank movement, character-life animation intention, hidden-feature/scoring design. Corresponding commentary under 200 derived words; sequel interview material not conflated."
+        },
+        {
+          "url": "https://www.gamesradar.com/games/action/30-years-on-metal-slugs-arcade-action-and-stylish-visuals-owe-studio-ghibli-a-debt-we-were-very-much-inspired-by-hayao-miyazakis-book-daydream-note/",
+          "notes": "Primary Kujo interview within retrospective, recollection of tank-only prototype and location-test change. Only short development paragraph drawn from this 100-word-budget source."
+        },
+        {
+          "url": "https://www.arcade-history.com/?id=1613&n=metal-slug-super-vehicle-001&page=detail",
+          "notes": "Secondary mechanical corroboration: tank danger/ejection/ram, first-waterfall hidden prisoners, surviving tank score bonus. Under 200 derived words; disputed Dominion inspiration explicitly not used."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Metal_Slug_(1996_video_game)",
+          "notes": "Secondary corroboration: Nazca/SNK credit, melee/contact distinction, terrain sequence, idle soldier behaviour, prisoner tally reset. Under 200 derived words."
+        },
+        {
+          "url": "https://www.gog.com/en/game/metal_slug",
+          "notes": "Official exact PC product: paid, Mission Mode, achievements/boards, local co-op, Galaxy/GOG-only online requirement, unsupported Mac/Linux bonus builds. Port paragraph under 200 words."
+        },
+        {
+          "url": "https://store.steampowered.com/app/366250/METAL_SLUG/",
+          "notes": "Official PC storefront credits Dotemu/SNK and original arcade/Mission Mode scope. Store description overlap not treated as independent paraphrase allowance. Accessed December 4, 2026."
+        }
+      ],
+      "sha256": "778f77b10ea20bec38adee221667ebdd45f41588433c35fe63931e1af791cf30"
+    },
+    {
+      "key": "no-one-lives-forever-browser",
+      "words": 984,
+      "sources": [
+        {
+          "url": "https://playnolf.com/",
+          "notes": "Live port page read December 4, 2026, updated Nov24: 16 missions including GOTY, PS2 flashbacks/training grounds, mission-part selector and remappable controls/accounts. Port content/controls paragraph under 200 words; no blanket flawless/mobile performance promises."
+        },
+        {
+          "url": "https://playnolf.com/making-of/",
+          "notes": "Port creator Brightwork Digital: original credits, new LithTech-compatible engine/original assets, ongoing repairs, no multiplayer, unofficial copyrighted status. Combined introduction credit and reconstruction paragraph below 200 derived words. Development-only parity claims excluded."
+        },
+        {
+          "url": "https://www.gamedeveloper.com/design/postmortem-monolith-s-i-no-one-lives-forever-i-",
+          "notes": "Craig Hubbard primary postmortem June8 2001: cinema/television inspirations, competent protagonist, stealth/action/varied situation design. Dedicated design paragraph under 200 words."
+        },
+        {
+          "url": "https://manualmachine.com/gamespc/noonelivesforever/1118172-user-manual/",
+          "notes": "Original publisher manual: loadout choices, modifications/ammo, barrette/sunglasses/lipstick/perfume/decay powder/slippers. Gadget paragraph plus short environmental implication under 200 words. Not sequel mechanics."
+        },
+        {
+          "url": "https://www.gamespot.com/reviews/the-operative-no-one-lives-forever-review/1900-2652466/",
+          "notes": "Contemporary corroboration: opening Morocco sniper/stealth/close-combat sequence, cover/body investigation and overheard conversations; dedicated paragraph under 200 words."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/The_Operative:_No_One_Lives_Forever",
+          "notes": "Secondary corroboration: Cate/UNITY/HARM context, snow footprints, intelligence items and rank bonuses. Combined remaining derived facts under 200 words; exact1966/1967 not asserted due conflicting accounts."
+        },
+        {
+          "url": "https://www.pcgamesn.com/no-one-lives-forever-s-cutting-room-floor-revealed",
+          "notes": "Reporting on direct Craig Hubbard interview, confirms strict detection-failure stealth sequences. Limitation paragraph original analysis grounded in this account. No sequel skill-point system conflated."
+        }
+      ],
+      "sha256": "91aedb2a8f30768c33985b306b57abe60b758cae4f43d8cf8952370a8e5d3c8f"
+    },
+    {
+      "key": "resident-evil",
+      "words": 962,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/resident_evil",
+          "notes": "Official current product details: Capcom/GOG credits, paid single-player Windows release, original content, Windows10/11, controller/rendering/cutscene improvements, four localizations, DRM-free/Galaxy optional. Creature roster includes zombies, dogs and crows. Not the HD remaster."
+        },
+        {
+          "url": "https://retrogamer.biz/wp-content/uploads/2016/06/Resident-Evil-Manual.pdf",
+          "notes": "Original publisher PC manual, inspected as primary historical material: character scenario differences, Chris six/Jill eight inventory slots and lockpick, inventory examine/use/combine, maps/files/item boxes, movement/aiming. Historical system requirements not treated as current. Inventory and character discussion limited to under200 derived words."
+        },
+        {
+          "url": "https://news.capcomusa.com/lets/browse/resident-evil-producer-hiroyuki-kobayashi-reflects-on-20-years-of-horror",
+          "notes": "Capcom1996 origin and developer retrospective: Kobayashi programmed crows and the lab creature; supports specific creature/history discussion without invented development claims."
+        },
+        {
+          "url": "https://news.capcomusa.com/lets/browse/resident-evil-20th-anniversary-franchise-sale-brings-a-horde-of-savings-to-psn",
+          "notes": "Capcom historical mansion/Arklay context and its own Barry sandwich reference; supports discussion of original theatrical tone. No expired promotional price reproduced."
+        },
+        {
+          "url": "https://www.gog.com/en/news/capcom_and_gog_join_forces_to_release_the_original_resident_evil_trilogy",
+          "notes": "Joint restoration announcement, original mansion exploration/puzzles and preservation rather than replacement; supports discussion of original identity and spatial adventure. Baseline supplies existing fixed-camera/route analysis, expanded with original editorial interpretation."
+        },
+        {
+          "url": "https://www.gog.com/forum/general/capcom_and_gog_join_forces_to_release_the_original_resident_evil_trilogy_2ad34/post325",
+          "notes": "Primary team Q&A reproduced in GOG launch discussion: technical producer Adam explains 1997 PC build/languages and retaining original audiovisual presentation. Used for dedicated preservation paragraph, distinct from product changelog."
+        },
+        {
+          "url": "https://classicrebirth.com/index.php/resident-evil-classic-rebirth/",
+          "notes": "Apple of Eden primary project documentation: Japanese MediaKite target, regional compatibility limits, input/graphics/video/modding scope. Original movement discussion and optional patch paragraph; no universal GOG compatibility claim."
+        },
+        {
+          "url": "https://www.gog.com/pressroom/resident-evil-hd-remaster-and-resident-evil-0-are-now-on-gog-get-the-ultimate-classic-bundle/",
+          "notes": "Official catalog announcement distinguishes original trilogy from separately offered HD REMASTER and RE0. No outdated bundle discount included."
+        }
+      ],
+      "sha256": "b478cc19980dcaf9ba48d0150732704a4de6b3a2e5343a3606d67ac27f475152"
+    },
+    {
+      "key": "reticulating-splines",
+      "words": 983,
+      "sources": [
+        {
+          "url": "https://rs.realm667.com/",
+          "notes": "Creator feature overview: day/night and weather controls, interface variants, zoom/layers, middle-click picker, photo export; Classic/Expanded choice and core city-building."
+        },
+        {
+          "url": "https://github.com/Realm667/Reticulating-Splines",
+          "notes": "Creator and OpenSC2K ancestry; independent Rust/Godot project; MIT code and CC-BY replacement asset licensing, original commercial assets optional and separately supplied."
+        },
+        {
+          "url": "https://github.com/Realm667/Reticulating-Splines/releases/tag/v1.0.0-beta.1",
+          "notes": "Actual published prerelease, not roadmap: bundled replacement assets, desktop platform packages and Android release. Beta scope kept explicit."
+        },
+        {
+          "url": "https://github.com/Realm667/Reticulating-Splines/blob/v1.0.0-beta.1/docs/expanded-city-rules.txt",
+          "notes": "Release-pinned documentation: eight population rewards, Museum150000/Exhibition4000000, health/education effects, persistent unlocks and upkeep; two facility upgrade stages, construction duration, increased costs, fixed footprint and retained power-plant age."
+        },
+        {
+          "url": "https://github.com/Realm667/Reticulating-Splines/blob/v1.0.0-beta.1/docs/regions.md",
+          "notes": "Release-pinned region rules: 2x2/3x3/4x4, edge-adjacent purchases, matching border terrain, annual fee, inactive financial accounting without growth/traffic simulation, transport connections but no intercity utility/commuter/goods simulation. Region expansion player limits differ from general multiplayer."
+        },
+        {
+          "url": "https://github.com/Realm667/Reticulating-Splines/blob/v1.0.0-beta.1/docs/multiplayer.md",
+          "notes": "Release-pinned implementation documentation: 2–8 players, co-op/shared-competitive/region-competitive distinctions, plots and loans, population or wealth leadership goals, tie/time treatment, matching builds and host-authoritative pace, direct TCP with directory discovery. No live multiplayer test claimed."
+        }
+      ],
+      "sha256": "4a87015bba5f3558b353e7af8994e9abe01fc13a8a04a90c65d4b818cd312a97"
+    },
+    {
+      "key": "star-wars-empire-at-war-gold-pack",
+      "words": 1038,
+      "sources": [
+        {
+          "notes": "Target release identity, paid ownership and included base game/Forces of Corruption.",
+          "url": "https://www.gog.com/en/game/star_wars_empire_at_war_gold_pack"
+        },
+        {
+          "notes": "Primary designer Chris Rubyor: galactic construction, asymmetric attacker/defender preparation and reinforcement-linked population. Paragraphs 3/4 under 200 words.",
+          "url": "https://www.gamespot.com/articles/star-wars-empire-at-war-designer-diary-2-galactic-conquest-for-two/1100-6141818/"
+        },
+        {
+          "notes": "Primary designer Joe Bostic: 2.5D combat, squadron behavior and capital ship momentum.",
+          "url": "https://www.gamespot.com/articles/star-wars-empire-at-war-designer-diary-1-when-fleets-collide/1100-6131525/"
+        },
+        {
+          "notes": "Primary Petroglyph development history explains hardpoint design; used under 100 words.",
+          "url": "https://www.gamespot.com/articles/star-wars-empire-at-war-designer-diary-5-the-history-of-empire-at-war/1100-6144180/"
+        },
+        {
+          "notes": "Publisher game contents, credits, named heroes/Death Star and crime tactics. No Steam-only features asserted for GOG.",
+          "url": "https://store.steampowered.com/app/32470/STAR_WARS_Empire_at_War__Gold_Pack/"
+        },
+        {
+          "notes": "Primary Joe Bostic: economic asymmetry, cash vulnerability, asteroid hiding and shield siphoning. Combined relevant paragraph material under 200 words.",
+          "url": "https://www.gamespot.com/articles/star-wars-empire-at-war-forces-of-corruption-designer-diary-2-improving-the-game/1100-6153802/"
+        },
+        {
+          "notes": "Primary Pat Pannullo: Kessel opening, Urai Fen, Silri and Hypori storyline. No ending spoiler.",
+          "url": "https://www.gamespot.com/articles/star-wars-empire-at-war-forces-of-corruption-designer-diary-3-how-to-create-a-star-wars-story-and-characters/1100-6154936/"
+        },
+        {
+          "notes": "Mod-team primary page confirms separate era/progression overhaul; no claim the current mod works on all retail builds.",
+          "url": "https://thrawnsrevenge.com/features/"
+        },
+        {
+          "notes": "Developer Steam Workshop mod-tool scope, distinguished from GOG.",
+          "url": "https://www.petroglyphgames.com/eawmodtool/index.html"
+        }
+      ],
+      "sha256": "fd44240522f0b59894071dc5ecb3675fbe5ea7562dab761168e1ba02293a09df"
+    },
+    {
+      "key": "steel-legions",
+      "words": 1022,
+      "sources": [
+        {
+          "url": "https://steellegions.com/en/",
+          "notes": "Official premise, studio attribution, four factions, resource dependence, crewed vehicles and marauder opening. No browser plug-in or untested launcher promises."
+        },
+        {
+          "url": "https://steellegions.com/en/factions/",
+          "notes": "Primary faction histories for Phoenix, Pandora and Golden Territories, plus Tundran faction identity."
+        },
+        {
+          "url": "https://forum.steellegions.com/threads/a-guide-for-newbies.145/",
+          "notes": "Historical player guide on official forum: component/resource loop, mission objective names and terrain effects. Paragraphs 4/5 under 200 words combined. Avoids stale numeric costs, level caps and daily gold amounts."
+        },
+        {
+          "url": "https://steellegions.com/en/steel-legions-may-update/",
+          "notes": "Developer released update: five named crew roles with training and marauder-boss mission fallback. Combined paragraphs 6/10 under 200 words."
+        },
+        {
+          "url": "https://steellegions.com/fr/open-beta/",
+          "notes": "Developer open-beta launch announcement in English: shipped Neon-fueled tactical weapons. No future-prospect promises carried forward."
+        },
+        {
+          "url": "https://steellegions.com/en/get-ready-for-platinum-wars/",
+          "notes": "Developer historical Storm Lands introduction: resource types, trucks, dynamite and ranking contributions. Subsequent stationary-gun release and 2026 Stormlands events corroborate released mode."
+        },
+        {
+          "url": "https://steellegions.com/en/steel-legions-update-stationary-gun/",
+          "notes": "Developer release notice: player-produced emplacements, automatic range attacks and opposing destruction rewards."
+        },
+        {
+          "url": "https://steellegions.com/en/faq/",
+          "notes": "Primary free-to-play, Windows and client/account access; premium-currency model. Avoids repeating promotional assurance of perfectly fair matchmaking."
+        },
+        {
+          "url": "https://forum.steellegions.com/forums/events/",
+          "notes": "Official staff event postings through October 2026 support continued operation without inventing active-player counts."
+        },
+        {
+          "url": "https://steellegions.com/en/the-warfare-update/",
+          "notes": "Primary marketplace and experience-module history supports concise paid-progression caveat; no numeric current offer guarantees."
+        }
+      ],
+      "sha256": "3b2df2931d6bc9487a92a8ea7554114f42814affb9c037a042ae6adb0af7a07d"
+    },
+    {
+      "key": "tomb-raider-123/web-wasm",
+      "words": 1008,
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/README.md",
+          "notes": "Developer describes official project browser destination as WebGL build with demo level; standalone separate."
+        },
+        {
+          "url": "http://xproger.info/projects/OpenLara/",
+          "notes": "Fetched live HTML with Invoke-WebRequest on 2026-12-04: HTTP reachable despite HTTPS/web fetch failures; WebAssembly loader, fullscreen, Browse Level for PHD/PSX/TR2/TR4, local FileReader, and host date 13.08.2022. Baseline claim that owned-level loading requires desktop is incorrect. No hands-on gameplay claimed."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/src/platform/web/build_wasm.bat",
+          "notes": "Developer browser build enables WebAssembly and WebGL. Live hosted JS independently references OpenLara_wasm.wasm."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/LICENSE",
+          "notes": "BSD-2-Clause engine license and Timur XProger Gagiev credit; not license to commercial game content."
+        },
+        {
+          "url": "https://www.retrogames.cz/manualy/DOS/Tomb_Raider_-_Manual_-_PC.pdf",
+          "notes": "Original publisher manual indexed movement excerpt; movement/action analysis under 200 words."
+        },
+        {
+          "url": "https://core-design.com/article117.html",
+          "notes": "Firsthand Paul Douglas Q&A archived by Core Design fan site: original movement/grid rationale, unlimited pistol ammo decision; not mistaken for current official company website."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/src/lara.h",
+          "notes": "Direct developer implementation of swim/surface/oxygen, blocks/keys/switches and first-person camera; approximately 190 derived words across these details."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/src/inventory.h",
+          "notes": "Lighting/shadow/water quality settings and inventory interactions; commented-out web level-selection block not treated as current shipped content proof."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=ROWWsQvRRaI",
+          "notes": "XProger's own 2017 water simulation/refraction/reflection demonstration; supported by shader implementations."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/XProger/OpenLara/master/src/shaders/water_caustics.hlsl",
+          "notes": "Developer water caustics implementation corroborates rendering description."
+        },
+        {
+          "url": "https://github.com/XProger/OpenLara/issues/353",
+          "notes": "Developer roadmap and replies distinguish main-branch TR1 playability from experimental rewrite and later-game support. No roadmap feature or later repository update assumed deployed in 2022-hosted build."
+        }
+      ],
+      "sha256": "a12b7826e675ad0909eb8c3a185d6de99658e6e96a7a2d13de68625b165ee850"
+    }
+  ]
+}
