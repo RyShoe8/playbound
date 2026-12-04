@@ -1,12 +1,96 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Previous waves through Barotrauma, Deus Ex GOTY and Thief II are live. Seven Kingdoms, Soldier of Fortune and Ground Control Windows recipes are prepared. Gameplay restoration remains unvalidated.",
+  "activation": "Previous waves through Seven Kingdoms, Soldier of Fortune and Ground Control have applied. Original RollerCoaster Tycoon, OpenRCT2 and CorsixTH Windows recipes are prepared. Gameplay restoration remains unvalidated.",
   "candidates": [
+    {
+      "gameSlug": "rollercoaster-tycoon",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "Original RollerCoaster Tycoon Deluxe stores saved parks in Saved Games beside rct.exe. Data/Game.cfg and CUSTOM.TXT remain outside the selected folder. OpenRCT2 receives an explicit separate recipe."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/Saved Games",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up original RollerCoaster Tycoon saved parks. Custom tracks, configuration and scenario completion records outside this folder are separate. Restore with compatible game content."
+          },
+          "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm park restoration in the original game with matching expansion content."
+      ]
+    },
+    {
+      "gameSlug": "rollercoaster-tycoon",
+      "editionSlug": "openrct2",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/OpenRCT2/OpenRCT2/blob/v0.5.7/src/openrct2/PlatformEnvironment.cpp",
+        "https://github.com/OpenRCT2/OpenRCT2/blob/v0.5.7/src/openrct2/platform/Platform.Win32.cpp"
+      ],
+      "findings": [
+        "OpenRCT2 uses the Windows Documents known folder for user data. Saves live in save; highscores.dat and legacy scores.dat preserve scenario completion. Excludes configuration, network users, plugins, screenshots and custom assets."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/OpenRCT2",
+            "files": [
+              "save/**/*",
+              "highscores.dat",
+              "scores.dat"
+            ],
+            "notice": "Backs up parks and scenario records in the standard OpenRCT2 Documents folder. Custom user-data paths, plugins and downloaded assets are separate. Restore with compatible game content."
+          },
+          "verified": "Developer-source-confirmed OpenRCT2 v0.5.7 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm park loading and scenario completion records with matching assets and plugins."
+      ]
+    },
+    {
+      "gameSlug": "theme-hospital",
+      "editionSlug": "corsixth",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/CorsixTH/CorsixTH/blob/v0.70.1/CorsixTH/Lua/config_finder.lua",
+        "https://github.com/CorsixTH/CorsixTH/blob/v0.70.1/CorsixTH/Lua/app.lua"
+      ],
+      "findings": [
+        "CorsixTH uses AppData/CorsixTH/config.txt and a sibling Saves directory by default. Autosaves are below Saves/Autosaves. config.path.txt and the savegames setting can override the location; custom locations are outside this recipe."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/CorsixTH/Saves",
+            "files": [
+              "**/*.sav"
+            ],
+            "notice": "Backs up saved hospitals and autosaves in the standard Windows folder. Custom save folders and downloaded campaigns are separate. Restore with a compatible CorsixTH version."
+          },
+          "verified": "Developer-source-confirmed CorsixTH v0.70.1 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm saved hospital and autosave restoration with matching game content."
+      ]
+    },
     {
       "gameSlug": "seven-kingdoms-ancient-adversaries",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml",
         "https://github.com/the3dfxdude/7kaa/blob/v2.15.6/src/OSYS.cpp"
@@ -34,7 +118,7 @@
     {
       "gameSlug": "soldier-of-fortune-platinum-edition",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
@@ -60,7 +144,7 @@
     {
       "gameSlug": "ground-control-anthology",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
@@ -92,54 +176,80 @@
         "https://github.com/FakeFishGames/Barotrauma/blob/f2e2ea89722f4a53345fa8354bdb3d28ffe3689b/Barotrauma/BarotraumaShared/SharedSource/Utils/SaveUtil.cs",
         "https://steamcommunity.com/app/602960/discussions/0/2992043384043567154/"
       ],
-      "findings": ["Developer source confirms the LocalApplicationData save directory and Multiplayer child. Multiplayer character data must accompany campaign saves."],
+      "findings": [
+        "Developer source confirms the LocalApplicationData save directory and Multiplayer child. Multiplayer character data must accompany campaign saves."
+      ],
       "recipe": {
         "win32": {
           "path": {
             "directory": "%LOCALAPPDATA%/Daedalic Entertainment GmbH/Barotrauma",
-            "files": ["*.save", "Multiplayer/*.save", "Multiplayer/*_CharacterData.xml"],
+            "files": [
+              "*.save",
+              "Multiplayer/*.save",
+              "Multiplayer/*_CharacterData.xml"
+            ],
             "notice": "Backs up single-player and locally hosted multiplayer campaigns, including multiplayer character data. Remote server saves, custom save folders, mods and downloaded submarines are separate."
           },
           "verified": "Developer-source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
         }
       },
-      "followUpValidation": ["Confirm single-player and hosted multiplayer campaign progression and character inventories after restoring with matching content."]
+      "followUpValidation": [
+        "Confirm single-player and hosted multiplayer campaign progression and character inventories after restoring with matching content."
+      ]
     },
     {
       "gameSlug": "deus-ex-goty-edition",
       "platform": "win32",
       "status": "catalog-configured",
-      "sources": ["https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"],
-      "findings": ["Community save manifest identifies the Save directory. System INI settings are excluded. Launcher resolves the game root above System.", "GMDX and HX have explicit saves:false edition overrides pending independent save-location research; they must not inherit this original-campaign recipe."],
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "Community save manifest identifies the Save directory. System INI settings are excluded. Launcher resolves the game root above System.",
+        "GMDX and HX have explicit saves:false edition overrides pending independent save-location research; they must not inherit this original-campaign recipe."
+      ],
       "recipe": {
         "win32": {
           "path": {
             "directory": "{installDir}/Save",
-            "files": ["**/*"],
+            "files": [
+              "**/*"
+            ],
             "notice": "Backs up original campaign saves. Total conversions and custom save folders are separate. Restore with compatible game content."
           },
           "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
         }
       },
-      "followUpValidation": ["Confirm campaign progression after restoring into a clean installation with matching content."]
+      "followUpValidation": [
+        "Confirm campaign progression after restoring into a clean installation with matching content."
+      ]
     },
     {
       "gameSlug": "thief-2-the-metal-age",
       "platform": "win32",
       "status": "catalog-configured",
-      "sources": ["https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"],
-      "findings": ["Community save manifest identifies SAVES/game*.sav. cfg*.bnd bindings and root configuration files are excluded.", "T2X has an explicit saves:false edition override pending independent save-location research; it must not inherit this base-campaign recipe."],
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "Community save manifest identifies SAVES/game*.sav. cfg*.bnd bindings and root configuration files are excluded.",
+        "T2X has an explicit saves:false edition override pending independent save-location research; it must not inherit this base-campaign recipe."
+      ],
       "recipe": {
         "win32": {
           "path": {
             "directory": "{installDir}/SAVES",
-            "files": ["game*.sav"],
+            "files": [
+              "game*.sav"
+            ],
             "notice": "Backs up campaign save slots. Key bindings, configuration files and custom save folders are separate. Restore with compatible game content."
           },
           "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
         }
       },
-      "followUpValidation": ["Confirm campaign progression after restoring into a clean installation with matching content."]
+      "followUpValidation": [
+        "Confirm campaign progression after restoring into a clean installation with matching content."
+      ]
     },
     {
       "gameSlug": "re-volt-rvgl",
