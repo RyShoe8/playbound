@@ -1,0 +1,336 @@
+{
+  "waveId": "editorial-depth-20261204-27",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "space-station-14/frontier-station",
+      "words": 1002,
+      "sources": [
+        {
+          "url": "https://www.frontierstation14.com/",
+          "notes": "Officialforkidentity, SS14hosting, community and ownshipfocus; nofixed80player/PlayBoundhostingclaims."
+        },
+        {
+          "url": "https://www.frontierstation14.com/ship-submission-guidelines",
+          "notes": "Official shiparchetypes support work-centeredselection, notuniversalupgrade ladder."
+        },
+        {
+          "url": "https://frontierstation.wiki.gg/wiki/Shipyard",
+          "notes": "IDdeed, NTGalacticBank purchase/sale/appraisal includeschanges."
+        },
+        {
+          "url": "https://frontierstation.wiki.gg/wiki/Getting_Started",
+          "notes": "Crewing/payarrangements, roles, cargo destinations, TradeMall and shipnonpersistence."
+        },
+        {
+          "url": "https://frontierstation.wiki.gg/wiki/Piloting",
+          "notes": "Thrust/rotation/brakes/dockingairlocks andtrafficcoordination."
+        },
+        {
+          "url": "https://frontierstation.wiki.gg/wiki/Basic_Salvaging",
+          "notes": "Current guideAugust2026 Surveyor/Chisel, massscanner/wreck salvage, wildlife andbank-onlypersistence."
+        },
+        {
+          "url": "https://frontierstation.wiki.gg/wiki/Expeditions",
+          "notes": "Expeditioncapableships, difficulty/rewards/daylight/atmosphere/Rush modifiers."
+        },
+        {
+          "url": "https://frontierstation.wiki.gg/wiki/Guide_to_Engineering",
+          "notes": "Powergeneration/distribution, atmospherics andairtighthull mechanics."
+        },
+        {
+          "url": "https://frontierstation.wiki.gg/wiki/Jobs",
+          "notes": "StationRepresentative/TrafficController/medical roles; framedassocialcommunity notsoloMMO."
+        }
+      ],
+      "sha256": "693992a3ba64a3da42a50c9b5d6fd24539130faac27ee056c24a66ad507d9062"
+    },
+    {
+      "key": "star-wars-galaxies/infinity",
+      "words": 1028,
+      "sources": [
+        {
+          "url": "https://www.swginfinity.com/server-information/heritage",
+          "notes": "Volunteer history, 2017, Core3, continuing development. Population superlatives omitted."
+        },
+        {
+          "url": "https://www.swginfinity.com/guides/profession-guides",
+          "notes": "Skill boxes, finite points, hybrid examples and profession categories; under 200 derived words."
+        },
+        {
+          "url": "https://www.swginfinity.com/new-player-guide",
+          "notes": "Player towns, municipal services, activity XP and economy; account and no subscription."
+        },
+        {
+          "url": "https://www.swginfinity.com/guides/treasure-hunting",
+          "notes": "Foraging, map search, guardians, Barn House schematic, advanced maps."
+        },
+        {
+          "url": "https://www.swginfinity.com/server-information/galactic-civil-war",
+          "notes": "Covert/overt distinction, faction points, ranks, base warfare."
+        },
+        {
+          "url": "https://www.swginfinity.com/guides/jedi-unlock",
+          "notes": "Masteries and badges, Old Man, Aurilia, three-day phases, Mellichae; under 200 derived words."
+        },
+        {
+          "url": "https://www.swginfinity.com/guides/padawan-trials",
+          "notes": "Trial themes and visibility/bounty exposure."
+        },
+        {
+          "url": "https://www.swginfinity.com/patchupdates/2026",
+          "notes": "March 13 release 2.0.108 explicitly integrates JTL and enumerates ships/components/pilots. Later releases contain shipped-space fixes. Prefer these dated release statements over contradictory roadmap/marketing pages still calling JTL forthcoming; parent should note website inconsistency."
+        },
+        {
+          "url": "https://www.swginfinity.com/",
+          "notes": "Original franchise credits and unofficial affiliation."
+        }
+      ],
+      "sha256": "b31fcc5a29ef5be0b61720ebb43aabbdbd78d9c3f025c65f7176dab24d6b1c24"
+    },
+    {
+      "key": "tung",
+      "words": 961,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/4341400/",
+          "notes": "Premise, free Windows single-player release, Niche Games and licensed character attribution; under 200 words derived directly from store."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1840944183777295",
+          "notes": "Primary developer announcement: MAJOR UPDATE: SPEEDRUNNING AND IMPROVEMENTS! 🥶. Used for implemented features/history, not a promise of announced LiveSplit or Start Position support."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1840944183789428",
+          "notes": "Primary developer announcement: 3 NEW ACHIEVEMENTS AND 70K PLAYERS 🤯. Used for implemented features/history, not a promise of announced LiveSplit or Start Position support."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846018067944161",
+          "notes": "Primary developer announcement: TUNG Update — Live Leaderboard, Crosshair & Sensitivity!. Used for implemented features/history, not a promise of announced LiveSplit or Start Position support."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846018067939078",
+          "notes": "Primary developer announcement: New Speedrun & Donation Leaderboards AND MORE!. Used for implemented features/history, not a promise of announced LiveSplit or Start Position support."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1845383656397124",
+          "notes": "Primary developer announcement: TUNG - FULL RELEASE IS HERE 😂😂🫱. Used for implemented features/history, not a promise of announced LiveSplit or Start Position support."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1845383656394352",
+          "notes": "Primary developer announcement: TUNG HAS RETURNED. 🥳🥳🥳. Used for implemented features/history, not a promise of announced LiveSplit or Start Position support."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262690126",
+          "notes": "Primary developer announcement: 100,000 PLAYERS! 🎉. Used for implemented features/history, not a promise of announced LiveSplit or Start Position support."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1840944183782542",
+          "notes": "Primary developer announcement: Patch: 2 New Graphics Settings :). Used for implemented features/history, not a promise of announced LiveSplit or Start Position support."
+        }
+      ],
+      "sha256": "f20a721ea7f0e15c33fc42a1fca30c4a996205943d762b43a3c2d669d4e57a3d"
+    },
+    {
+      "key": "the-legend-of-zelda-return-of-the-hylian",
+      "words": 947,
+      "sources": [
+        {
+          "url": "https://www.solarus-games.org/games/the-legend-of-zelda-return-of-the-hylian-se/",
+          "notes": "Official credits, original 2006 and remake 2015 dates, synopsis and quest format. Current page takes precedence over inconsistent 2009 date in old announcement."
+        },
+        {
+          "url": "https://www.solarus-games.org/news/2015-08-13-new-game-release-zelda-return-of-the-hylian-solarus-edition/",
+          "notes": "Developer describes shorter, more approachable dungeon design."
+        },
+        {
+          "url": "https://gitlab.com/solarus-games/games/zelda-roth-se/-/blob/v1.2.1/data/project_db.dat",
+          "notes": "Quest map registry, villages, multilevel dungeons, enemy and visual resources. Confirmed in released v1.2.1; prose unchanged."
+        },
+        {
+          "url": "https://gitlab.com/solarus-games/games/zelda-roth-se/-/blob/v1.2.1/data/languages/en/text/dialogs.dat",
+          "notes": "Implemented story, named temples, monster catalogue rewards, items and village roles; paraphrase limited. Confirmed in released v1.2.1; prose unchanged."
+        },
+        {
+          "url": "https://gitlab.com/solarus-games/games/zelda-roth-se/-/blob/v1.2.1/data/items/hookshot.lua",
+          "notes": "Traversal, enemy interactions and switch activation. Confirmed in released v1.2.1; prose unchanged."
+        },
+        {
+          "url": "https://gitlab.com/solarus-games/games/zelda-roth-se/-/blob/v1.2.1/data/items/fire_rod.lua",
+          "notes": "Directional fire and magic expenditure. Confirmed in released v1.2.1; prose unchanged."
+        },
+        {
+          "url": "https://gitlab.com/solarus-games/games/zelda-roth-se/-/blob/v1.2.1/data/items/ice_rod.lua",
+          "notes": "Directional beam and magic expenditure; no unsupported environmental freezing promise. Confirmed in released v1.2.1; prose unchanged."
+        },
+        {
+          "url": "https://gitlab.com/solarus-games/games/zelda-roth-se/-/blob/v1.2.1/data/enemies/armos_knight.lua",
+          "notes": "Pursuit and vulnerabilities support combat description; no playtesting claimed. Confirmed in released v1.2.1; prose unchanged."
+        }
+      ],
+      "sha256": "3a0ef24771e22616df6becc5deb85ae90158f45713ccf9778bdea06dc3b2593a"
+    },
+    {
+      "key": "pokemon-blaze-online/windows-32",
+      "words": 971,
+      "sources": [
+        {
+          "url": "https://www.pokemonblazeonline.com/downloads",
+          "notes": "Official alternative Windows 32-bit client; 64-bit recommended for most; shared account."
+        },
+        {
+          "url": "https://www.pokemonblazeonline.com/faq",
+          "notes": "Updated November 2026: fan project, current four regions, monetization, Showdown engine, scoped battle mechanics."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/getting-started/",
+          "notes": "Twinleaf opening, starters, Rowan, running shoes and Oreburgh."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/walkthroughs/jvaloh/",
+          "notes": "Original region story, Alola starters and imported-team badge caps."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/training/stats-ivs-evs-and-natures/",
+          "notes": "Allocation, IV items and fixed natures."
+        },
+        {
+          "url": "https://www.pokemonblazeonline.com/guides/co-op-and-hordes",
+          "notes": "Released September 2026 two-person co-op, assigned catches and separate horde encounters."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/battles/dynamax-invasions/",
+          "notes": "Shared HP, repeat attempts, Dynahax and Dynite rewards."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/economy/",
+          "notes": "Market currencies, carried money and purchase level restrictions."
+        }
+      ],
+      "sha256": "b7bbf224737605111571f082bf03e86a3e49cfc295f47e1fe62671166cac4bae"
+    },
+    {
+      "key": "star-wars-galaxies/legends",
+      "words": 1019,
+      "sources": [
+        {
+          "notes": "NGE continuation, primary professions, player economy and original franchise attribution.",
+          "url": "https://swglegends.com/"
+        },
+        {
+          "notes": "Primary and auxiliary professions, counselors, expertise; official project-hosted wiki.",
+          "url": "https://swglegends.com/wiki/index.php?title=Profession"
+        },
+        {
+          "notes": "Pilot and two gunner seats.",
+          "url": "https://swglegends.com/wiki/index.php?title=ARC-170"
+        },
+        {
+          "notes": "Developer launch announcement: post-Echo Base story; all may travel without starting questline.",
+          "url": "https://swglegends.com/forums/showthread.php?57993-Bespin-The-City-in-the-Clouds=&mode=hybrid"
+        },
+        {
+          "notes": "Qeeln, fifteen crates, temporary schematic and quality-linked gas rewards.",
+          "url": "https://swglegends.com/wiki/index.php?title=Bespin_Crafting_Quest"
+        },
+        {
+          "notes": "Released arena expansion to six/eight players, enemies, collections, subway and Flashpoint.",
+          "url": "https://swglegends.com/news/development-update-june-2026-remembrance-empire-day"
+        },
+        {
+          "notes": "Heroic encounters and Legends-exclusive theme parks.",
+          "url": "https://swglegends.com/wiki/index.php?title=After_the_Legacy_Quest"
+        },
+        {
+          "notes": "October2026 released Hunt Boards and community score, locations and weekly coordination.",
+          "url": "https://swglegends.com/forums/printthread.php?page=1&pp=10&t=69685"
+        },
+        {
+          "notes": "DNA, incubation, eggs, component effects and mutations.",
+          "url": "https://swglegends.com/wiki/index.php?title=Beast_Master"
+        },
+        {
+          "notes": "Released ranch and farm mechanics, seed grinder, domestic/decorative animals.",
+          "url": "https://swglegends.com/wiki/index.php?title=Development_Update%2C_2022-05%3A_Ranching_%26_Farming"
+        },
+        {
+          "notes": "Player-authored quests and holocrons, profession advancement.",
+          "url": "https://swglegends.com/wiki/index.php?title=Chronicles"
+        },
+        {
+          "notes": "5.1 requires legally purchased An Empire Divided, excludes trial;9.1free service. Baseline omitted ownership requirement; corrected here.",
+          "url": "https://swglegends.com/support/help/policies/terms-of-service"
+        }
+      ],
+      "sha256": "2e4c2a4a086715a46e210c0be008dd2571103b88c95732e1a2493bf1b1cbae4b"
+    },
+    {
+      "key": "unfortunate-spacemen",
+      "words": 1019,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/408900/Unfortunate_Spacemen/",
+          "notes": "Current credits, free status, player limits, proximity communication, modes and settings."
+        },
+        {
+          "url": "https://steamcommunity.com/app/408900/discussions/2/5015307809834558235/",
+          "notes": "Developer explanation of Traitor, B.R.I.C.K. sabotage and Monster evolution; numerical timings omitted."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4237326104320853384",
+          "notes": "Primary developer description: Update 1.6 - The Task Update. Supports specific tasks, roles, optional tribunal, Duress and released campaign content; each source paraphrase constrained."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5422856308627147972",
+          "notes": "Primary developer description: v1.2 - Make Your Mark. Supports specific tasks, roles, optional tribunal, Duress and released campaign content; each source paraphrase constrained."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/3856733252017514038",
+          "notes": "Primary developer description: v1.3 - Perkageddon. Supports specific tasks, roles, optional tribunal, Duress and released campaign content; each source paraphrase constrained."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/3763229740648734592",
+          "notes": "Primary developer description: Co-Op Finale!. Supports specific tasks, roles, optional tribunal, Duress and released campaign content; each source paraphrase constrained."
+        }
+      ],
+      "sha256": "85d93700cda4351d80294e2ff71de6c99693fd7a2c87ba5345465e3f996cbf17"
+    },
+    {
+      "key": "daggerfall/classic-dos",
+      "words": 961,
+      "sources": [
+        {
+          "url": "https://elderscrolls.bethesda.net/en-US/daggerfall",
+          "notes": "Bethesda official release/download and story premise; freeware availability."
+        },
+        {
+          "url": "https://downloads.ctfassets.net/rporu91m20dc/64TCuMQANyymi2m88GoYQG/a7bf45a208dca3d23fef1fc8825b0c0e/manual_daggerfall_pc_en-us.pdf",
+          "notes": "Official manual indexed pages: class creation/advancement, banking and letters of credit, guild spellmaker. Kept combined paraphrase below 200 words."
+        },
+        {
+          "url": "https://www.timeextension.com/features/the-making-of-the-elder-scrolls-ii-daggerfall-the-next-thing-i-know-im-building-one-of-the-largest-procedurally-generated-games-ever",
+          "notes": "October 4 2026 direct developer interviews: Peterson's political story goals and LeFay's persistent tabletop ambition; original development credits."
+        },
+        {
+          "url": "https://gamefaqs.gamespot.com/pc/29065-the-elder-scrolls-chapter-ii-daggerfall/faqs/50211",
+          "notes": "Classic-DOS-specific guide checked during research: mouse combat, statistical hits, travel choices and quest deadlines. Supplemental mechanical cross-check."
+        },
+        {
+          "url": "https://www.dfworkshop.net/january-builds-vampirism-spell-icons-more-magic-stuff-new-quest-actions-and-more/",
+          "notes": "Unity developer documents optional smaller procedural dungeons; explicitly distinguished from DOS."
+        },
+        {
+          "url": "https://www.dosbox.com/information.php",
+          "notes": "DOSBox official explanation of DOS and hardware emulation."
+        },
+        {
+          "url": "https://help.bethesda.net/app/answers/detail/a_id/17063/~/what-is-the-latest-update-available-for-daggerfall-and-where-can-i-get-it%3F",
+          "notes": "Bethesda identifies final official update 2.13; corrects baseline implication that classic must be an untouched launch build."
+        }
+      ],
+      "sha256": "efbecdfe7c0f1305030d0db68849c77cb728f39a9d9b4cdf0ad80ce0cec47cff"
+    }
+  ]
+}
