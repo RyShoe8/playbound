@@ -76,6 +76,7 @@ import { withAccurateMultiplayerFaq } from "@/lib/multiplayerFaq";
 import { alternativePages } from "@/lib/data/alternatives";
 import { classifyMediaUrl, heroMediaItems } from "@/lib/mediaEmbed";
 import { GameHeroMedia } from "@/components/GameHeroMedia";
+import { LegacyControlsAnchor } from "./ControlTypeSwitcher";
 import { GameControlsContent } from "./GameControlsContent";
 import { GameEnhancementChips, GameEnhancementsSection } from "@/components/GameEnhancements";
 import { HlsVideo } from "@/components/HlsVideo";
@@ -104,6 +105,7 @@ const tabs = [
   "media",
   "editions",
   "install",
+  "controls",
   "mods",
   "guides",
   "achievements",
@@ -113,20 +115,9 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number];
 
-/**
- * High-intent sections promoted out of `?tab=` into real indexable URLs.
- * Controls comes first so it sits straight after Install; Servers deep-link
- * into the global browser with the game pre-selected.
- * Install stays on the hub as ?tab=install (legacy /install redirects there).
- */
+/** Controls stays on the game hub; Servers opens the filtered browser. */
 const PROMOTED_ROUTES = [
-  /*
-   * Controls lives on the game page itself (the #controls section), so the
-   * game page is the one rich URL for "<game> controls" and "<game> keybinds"
-   * rather than splitting that relevance across two pages. The nav item is a
-   * jump link to the section.
-   */
-  { key: "controls", label: "controls", href: (slug: string) => `/games/${slug}#controls` },
+  { key: "controls", label: "controls", href: (slug: string) => `/games/${slug}?tab=controls` },
   { key: "servers", label: "servers", href: (slug: string) => `/multiplayer?game=${encodeURIComponent(slug)}` },
 ] as const;
 
@@ -195,8 +186,6 @@ export async function GamePageFrame({
     notFound();
   }
 
-  // Controls used to be ?tab=controls and then /controls; both now live on this page.
-  if (rawTab === "controls") permanentRedirect(`/games/${game.slug}#controls`);
   const tab: Tab = tabs.includes(rawTab as Tab) ? (rawTab as Tab) : "overview";
   // Trailers and screenshots for the hero reel — the same URLs the Media tab
   // renders, ordered videos-first. Empty for a game with no media, which is
@@ -374,6 +363,7 @@ export async function GamePageFrame({
       {/* ── Tabs ───────────────────────────────────────────────── */}
       <nav className="new-game-tabs no-scrollbar sticky top-0 z-20 flex gap-1 overflow-x-auto border-b border-border bg-background/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
         <ScrollActiveTab activeKey={tab} />
+        <LegacyControlsAnchor slug={game.slug} active={tab === "controls"} />
         <Link
           href={`/games/${game.slug}`}
           data-tab="overview"
@@ -438,24 +428,24 @@ export async function GamePageFrame({
           {isBrowserGame(game) ? "play" : "install"}
         </Link>
 
-        {/* Real URLs — these can rank. */}
+        {/* Controls tab and the filtered server browser. */}
         {PROMOTED_ROUTES.filter((r) => {
           if (r.key === "servers" && !hasServerBrowser(game.slug)) return false;
-          // The page 404s without bindings, so it must not be linked without them.
-          if (r.key === "controls" && !hasControls(game.controls)) return false;
+          // Keep an explicitly opened empty tab visible, but do not advertise missing bindings.
+          if (r.key === "controls" && !hasControls(game.controls) && tab !== "controls") return false;
           return true;
         }).map((r) => (
           <Link
             key={r.key}
             href={r.href(game.slug)}
             data-tab={r.key}
-            className="border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize text-muted-foreground transition-colors hover:text-foreground"
+            className={cn("border-b-2 px-3 py-3 text-sm font-semibold whitespace-nowrap capitalize transition-colors", tab === r.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
           >
             {r.label}
           </Link>
         ))}
 
-        {PARAM_TABS.filter((t) => t !== "overview" && t !== "install" && t !== "media" && t !== "editions")
+        {PARAM_TABS.filter((t) => t !== "overview" && t !== "install" && t !== "media" && t !== "editions" && t !== "controls")
           .filter((t) => {
             if (t === "mods" && gameMods.length === 0) return false;
             return true;
@@ -502,6 +492,15 @@ export async function GamePageFrame({
             kind="game"
             slug={game.slug}
           />
+        )}
+        {tab === "controls" && (
+          <section id="controls" className="scroll-mt-24">
+            {hasControls(game.controls) ? (
+              <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-muted/30" />}>
+                <GameControlsContent game={game} />
+              </Suspense>
+            ) : <p className="text-muted-foreground">Controls haven&apos;t been documented for this game yet.</p>}
+          </section>
         )}
         {tab === "install" && (
           <>
@@ -881,19 +880,6 @@ async function OverviewTab({
             <CompatibleGearList gameSlug={game.slug} gameTitle={game.title} />
           </Suspense>
         </section>
-
-        {/*
-         * The complete controls reference, in the page's own HTML. This is the
-         * page worth ranking for "<game> controls", so it carries every
-         * binding rather than a preview with a link to a thinner second URL.
-         */}
-        {hasControls(game.controls) && (
-          <section id="controls" className="scroll-mt-24">
-            <Suspense fallback={<div className="h-48 animate-pulse rounded-xl bg-muted/30" />}>
-              <GameControlsContent game={game} />
-            </Suspense>
-          </section>
-        )}
 
         <Suspense fallback={<GameSimilarFallback />}>
           <GameSimilarBlock game={game} />

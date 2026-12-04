@@ -95,9 +95,11 @@ describe("media lives in its own tab, second after Overview", () => {
 });
 
 describe("controls on the game page", () => {
-  it("the overview carries the complete controls reference in its own HTML", () => {
-    expect(overviewTab()).toMatch(/<section id="controls"/);
-    expect(overviewTab()).toMatch(/<GameControlsContent game=\{game\} \/>/);
+  it("the controls reference only renders in the Controls tab", () => {
+    expect(overviewTab()).not.toMatch(/<section id="controls"/);
+    expect(overviewTab()).not.toMatch(/<GameControlsContent/);
+    expect(PAGE).toContain('{tab === "controls" && (');
+    expect(PAGE).toContain('<GameControlsContent game={game} />');
   });
 
   it("the section is an h2 with h3 sub-sections, so the page keeps one h1", () => {
@@ -119,16 +121,16 @@ describe("controls on the game page", () => {
   });
 
   it("the old URLs redirect to the section instead of being separate pages", () => {
-    expect(PAGE).toMatch(/rawTab === "controls"\) permanentRedirect\(`\/games\/\$\{game\.slug\}#controls`\)/);
+    expect(PAGE).not.toContain('if (rawTab === "controls") permanentRedirect');
     const route = readFileSync(
       path.join(process.cwd(), "src", "app", "games", "[slug]", "controls", "page.tsx"),
       "utf8"
     );
-    expect(route).toMatch(/permanentRedirect\(`\/games\/\$\{game\.slug\}#controls`\)/);
+    expect(route).toMatch(/permanentRedirect\(`\/games\/\$\{game\.slug\}\?tab=controls`\)/);
   });
 
   it("only games with documented controls get the section", () => {
-    expect(overviewTab()).toMatch(/hasControls\(game\.controls\) && \(\s*<section id="controls"/);
+    expect(PAGE).toContain('hasControls(game.controls) ? (');
   });
 });
 

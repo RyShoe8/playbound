@@ -1,0 +1,312 @@
+{
+  "scope": "Live/published, Ready and Testing games and eligible editions; longDescription only",
+  "eligibleCount": 378,
+  "draftCount": 377,
+  "draftKinds": {
+    "game": 237,
+    "edition": 140
+  },
+  "words": {
+    "min": 900,
+    "max": 1090,
+    "total": 375963
+  },
+  "issues": [],
+  "held": [
+    {
+      "key": "strikers-club/strikers-club-pro",
+      "reason": "Catalog describes an unverified Competitive & League settings profile. Official paid Pro DLC is a different product; did not substitute its identity or invent profile implementation.",
+      "evidence": {
+        "catalogName": "Strikers Club (Competitive & League Profile)",
+        "unverifiedClaims": [
+          "automatic wide-angle camera presets",
+          "linear analog deadzones",
+          "high-contrast pitch markers"
+        ],
+        "separateProduct": "Strikers Club Pro, Steam DLC3590460",
+        "sources": [
+          "https://store.steampowered.com/app/3590460/Strikers_Club_Pro/",
+          "https://oddshot.gg/our-games/strikers-club/"
+        ]
+      }
+    }
+  ],
+  "metadataFollowupsNotChanged": [
+    {
+      "key": "quake-champions/qc-steam",
+      "field": "name",
+      "issue": "Name still says Free-to-Play; official current distribution is paid. Long description corrected."
+    },
+    {
+      "key": "resident-evil/bio-crisis",
+      "field": "installation artifact/version",
+      "issue": "Catalog package 1.2 predates upstream1.23. Description distinguishes them; installer untouched."
+    }
+  ],
+  "guards": "Existing wave expected.longDescription comparison; set.longDescription only. Other catalog fields preserved.",
+  "appliedCount": 377,
+  "finalApplyRun": "https://github.com/RyShoe8/playbound/actions/runs/47347633663",
+  "repositoryChecksRun": "https://github.com/RyShoe8/playbound/actions/runs/47347633835",
+  "repositoryChecksStatus": "success",
+  "publicSpotchecks": [
+    "JK2MV: updated description returned HTTP200",
+    "KOTOR Community Patch: updated description returned HTTP200",
+    "OpenArena OmegA: updated description returned HTTP200",
+    "Quake Champions official edition: existing streamed308 redirect to base page retained"
+  ],
+  "waves": [
+    {
+      "id": "editorial-depth-20261204-01",
+      "count": 12,
+      "status": "applied",
+      "commit": "7466aa9c9760312c8b79041faabf161813fda96f",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-02",
+      "count": 13,
+      "status": "applied",
+      "commit": "9daf0f50df06c0c02f25930a8e4c4c4d433e5239",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-03",
+      "count": 11,
+      "status": "applied",
+      "commit": "e02a3b4aa53391417849ea18c876d9c9e7a9366b",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-04",
+      "count": 25,
+      "status": "applied",
+      "commit": "fed0fec6c2ad60f737beb75cd12ad9c0707f0dce",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-05",
+      "count": 21,
+      "status": "applied",
+      "commit": "9c3a167aabe1494ec80cacac02e1ad8c137723f9",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-06",
+      "count": 19,
+      "status": "applied",
+      "commit": "9663ae1e27c735e8433eac28734b5eea4f12e0d1",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-07",
+      "count": 13,
+      "status": "applied",
+      "commit": "a6fb1e6d5f2ebce4b78cff4beda0197793e1270a",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-08",
+      "count": 11,
+      "status": "applied",
+      "commit": "90e7e506f79ed571adb8c082024baf0476ab5896",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-09",
+      "count": 9,
+      "status": "applied",
+      "commit": "48e176c4aa491223646ed34ddffdfd2e5389da90",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-10",
+      "count": 11,
+      "status": "applied",
+      "commit": "5af64e859167d346a32fc11fc1b8702d3a7c1bdd",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-11",
+      "count": 10,
+      "status": "applied",
+      "commit": "517a7fadf909b3781366ad3e4b871c0beff207db",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-12",
+      "count": 16,
+      "status": "applied",
+      "commit": "69de474cdbd2076efaec08ef66e4cdd07bc2039b",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-13",
+      "count": 7,
+      "status": "applied",
+      "commit": "e68a6848c0f4f7ed54472b953c9a5cf60c40f267",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-14",
+      "count": 6,
+      "status": "applied",
+      "commit": "79f846a28dd3c3582aa2d393f7d1d07820c5690c",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-15",
+      "count": 10,
+      "status": "applied",
+      "commit": "8a3a09c6c46fbfca1f5099488591977d84d0f9d2",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-16",
+      "count": 10,
+      "status": "applied",
+      "commit": "b5fd1fb0cc5d9d886f7ff4ca7a44dade2b1d020f",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-17",
+      "count": 8,
+      "status": "applied",
+      "commit": "e81aa32543a61021454329cdf05251c630459b7e",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-18",
+      "count": 11,
+      "status": "applied",
+      "commit": "ca69502e2050f36a1d036961020d4befcb832b0c",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-19",
+      "count": 7,
+      "status": "applied",
+      "commit": "1287330c9825b879dd4a247045c2eb2ac82bdefe",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-20",
+      "count": 10,
+      "status": "applied",
+      "commit": "073e6b07a02ad36ea4b4a9d7df698ed5f7794bf9",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-21",
+      "count": 9,
+      "status": "applied",
+      "commit": "b255b0913d435a677dd0b441cf70e4725762059a",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-22",
+      "count": 7,
+      "status": "applied",
+      "commit": "500c0abfb53215a8519b199b3f81bdd447c666e1",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-23",
+      "count": 10,
+      "status": "applied",
+      "commit": "26ca51e4d741220c87e7be043adce18102db18b7",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-24",
+      "count": 6,
+      "status": "applied",
+      "commit": "711ace0933e1107431a5e664bb84ef1729251098",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-25",
+      "count": 8,
+      "status": "applied",
+      "commit": "6a6da9339c0a0dea78520d6865ab2b7243715ba9",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-26",
+      "count": 8,
+      "status": "applied",
+      "commit": "3f9becaadb12fa0fbed36fb89d8231cd48774326",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-27",
+      "count": 8,
+      "status": "applied",
+      "commit": "dcab8b28aa62d52ff53a9124df27d8fa605b7230",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-28",
+      "count": 14,
+      "status": "applied",
+      "commit": "88a9a690a6a92eddca076bbd321f897b30c56cfb",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-29",
+      "count": 9,
+      "status": "applied",
+      "commit": "eaa6501beb000c78018d89903f2a8db19defeb2c",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-30",
+      "count": 7,
+      "status": "applied",
+      "commit": "8d48b1599f6174655562d837525532e1493ae14b",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-31",
+      "count": 6,
+      "status": "applied",
+      "commit": "7a27d51cc557e01399ac44cb45bbd2c73ae670e2",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-32",
+      "count": 8,
+      "status": "applied",
+      "commit": "3e65a1cbf1f9a62bfcb800eb638acbdc7890ad7f",
+      "runId": null
+    },
+    {
+      "id": "editorial-depth-20261204-33",
+      "count": 7,
+      "status": "applied",
+      "commit": "b296646789b0e501dd90b92895c145d1bb6e2a45",
+      "runId": 47344976702
+    },
+    {
+      "id": "editorial-depth-20261204-34",
+      "count": 14,
+      "status": "applied",
+      "commit": "079b7f1abc3055e50032bad5211e9af179b47688",
+      "runId": 47345817314
+    },
+    {
+      "id": "editorial-depth-20261204-35",
+      "count": 6,
+      "status": "applied",
+      "commit": "235f78d4160af6665fd7b628cacaac11ebd69b95",
+      "runId": 47346383628
+    },
+    {
+      "id": "editorial-depth-20261204-36",
+      "count": 10,
+      "status": "applied",
+      "commit": "ee83ad151bc266d6845990ef33d4cafb733eb9b1",
+      "runId": 47347633663
+    }
+  ],
+  "status": "377 applied; one edition held for unverified identity and feature claims"
+}
