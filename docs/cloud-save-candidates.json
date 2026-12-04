@@ -1,7 +1,7 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Five game recipes plus the OpenMW and KeeperFX edition recipes are live; corrected edition wave 47287641839 succeeded. Six additional Windows recipes are prepared from the pinned Ludusavi community manifest. Gameplay validation remains outstanding.",
+  "activation": "Eleven game recipes plus OpenMW and KeeperFX edition recipes are live; library wave 47288995238 succeeded. OpenMoHAA edition recipe is prepared. Gameplay validation remains outstanding.",
   "candidates": [
     {
       "gameSlug": "re-volt-rvgl",
@@ -368,6 +368,50 @@
         }
       },
       "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+    },
+    {
+      "gameSlug": "medal-of-honor-allied-assault",
+      "editionSlug": "openmohaa",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/openmoh/openmohaa/blob/v0.82.1/code/qcommon/common.c",
+        "https://github.com/openmoh/openmohaa/blob/v0.82.1/code/server/sv_ccmds.c",
+        "https://github.com/openmoh/openmohaa/blob/v0.82.1/code/qcommon/files.cpp",
+        "https://github.com/openmoh/openmohaa/blob/main/docs/markdown/03-configuration/01-configuration.md"
+      ],
+      "findings": [
+        "Archive files live below save/<config stem> within the active game directory under fs_homepath. Windows default home is APPDATA/openmohaa.",
+        "Level/server save pairs use sav/ssv; persistent state uses spv; thumbnail uses tga. Only these files beneath main/mainta/maintt save directories are selected.",
+        "Live edition has no custom launch arguments or existing fixes; official parent is virtual and remains unchanged."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/openmohaa",
+            "files": [
+              "main/save/**/*.sav",
+              "main/save/**/*.ssv",
+              "main/save/**/*.spv",
+              "main/save/**/*.tga",
+              "mainta/save/**/*.sav",
+              "mainta/save/**/*.ssv",
+              "mainta/save/**/*.spv",
+              "mainta/save/**/*.tga",
+              "maintt/save/**/*.sav",
+              "maintt/save/**/*.ssv",
+              "maintt/save/**/*.spv",
+              "maintt/save/**/*.tga"
+            ],
+            "notice": "Backs up OpenMoHAA campaign saves in its standard Windows data folder, including expansion saves. Restore with the same engine version and game content. Original retail saves, custom home paths and mod-specific folders are separate."
+          },
+          "verified": "Source-confirmed community rollout: OpenMoHAA v0.82.1 archive and filesystem code. Synthetic backup/restore checked; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Create campaign saves in each installed expansion, restore with matching engine/content, and confirm in-game loading.",
+        "Custom fs_homepath and mod-specific game directories are not covered."
+      ]
     }
   ]
 }

@@ -512,7 +512,7 @@
       "editions": [
         {
           "slug": "openmohaa",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-filtered-rollout"
         }
       ]
     },
@@ -553,7 +553,7 @@
     },
     {
       "gameSlug": "necesse",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -607,7 +607,7 @@
     },
     {
       "gameSlug": "openhv",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -777,7 +777,7 @@
     },
     {
       "gameSlug": "rimworld",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "rimworld-together",
@@ -1043,7 +1043,7 @@
     },
     {
       "gameSlug": "terraria",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -1242,7 +1242,7 @@
     },
     {
       "gameSlug": "vintage-story",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -1282,7 +1282,7 @@
     },
     {
       "gameSlug": "widelands",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
