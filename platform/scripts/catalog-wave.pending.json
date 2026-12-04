@@ -19,6 +19,16 @@
                 "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
               },
               "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
             }
           }
         }
@@ -33,6 +43,52 @@
       "set": {
         "installConfig.playbound_installer.fixes": {
           "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/openmw",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            }
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
         }
       }
     }

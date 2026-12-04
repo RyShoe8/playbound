@@ -15,6 +15,8 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const cases = [
     ["morrowind", ["Character/quicksave.omwsave", "Character/autosave.omwsave"], ["../settings.cfg", "Character/debug.log"]],
     ["morrowind", ["Character/slot.omwsave"], ["../openmw.cfg", "Character/slot.ess"], "openmw"],
+    ["morrowind", ["Character/quicksave.omwsave"], ["../settings.cfg", "Character/slot.ess"], undefined, "darwin"],
+    ["morrowind", ["Character/slot.omwsave"], ["../openmw.cfg", "Character/debug.log"], "openmw", "darwin"],
     ["quake-ii-enhanced", ["save0/server.ssv", "save0/game.ssv"], ["../config.cfg"]],
     ["quake-ii-enhanced", ["save1/server.ssv", "save1/game.ssv", "save1/base1.sav", "save1/base1.sv2"], ["../config.cfg"], "original"],
     ["quake-ii-enhanced", ["save0/server.ssv", "save0/game.ssv", "save0/base1.sav", "save0/base1.sv2"], ["../config.cfg"], "quake-ii-rtx"],
@@ -37,13 +39,13 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
     ["deus-ex-goty-edition", ["Save0001/SaveInfo.dxs", "Save0001/01_NYC_UNATCOIsland.dxs"], ["../System/DeusEx.ini"]],
     ["thief-2-the-metal-age", ["game0000.sav", "game0001.sav"], ["cfg0000.bnd", "../cam.cfg"]],
   ];
-  for (const [slug, included, excluded, editionSlug] of cases) {
+  for (const [slug, included, excluded, editionSlug, platform = "win32"] of cases) {
     const recipe = candidates.find(c => c.gameSlug === slug && c.editionSlug === editionSlug).recipe;
-    const base = path.join(root, slug, editionSlug || "official");
+    const base = path.join(root, slug, editionSlug || "official", platform);
     const { mergeFixes } = require("./launchFixes/catalogFixes");
     const parent = candidates.find(c => c.gameSlug === slug && !c.editionSlug)?.recipe;
     const fixes = editionSlug ? mergeFixes({ saves: parent }, { saves: recipe }) : { saves: recipe };
-    const ctx = { installDir: base, localAppData: base, appData: base, documents: base, savedGames: base, platform: "win32", fixes };
+    const ctx = { installDir: base, localAppData: base, appData: base, documents: base, savedGames: base, home: base, platform, fixes };
     const dir = locations.saveDirFor(slug, ctx);
     const policy = locations.policyFor(slug, ctx);
     assert.ok(dir.startsWith(base));
@@ -59,7 +61,8 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
     await saves.restore(slug, editionSlug || "official", dir, snap.id, { only: policy.only, filter: policy.filter });
     for (const name of included) assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), "original " + name);
     for (const name of excluded) assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), "changed " + name);
-    assert.equal(locations.supportsCloudSaves(slug, { ...ctx, platform: "darwin" }), false);
+    assert.equal(locations.supportsCloudSaves(slug, { ...ctx, platform: "darwin" }), Boolean(recipe.darwin));
+    assert.equal(locations.supportsCloudSaves(slug, { ...ctx, platform: "linux" }), Boolean(recipe.linux));
     assert.equal(locations.supportsCloudSaves(slug, { ...ctx, fixes: {} }), false);
     assert.equal(locations.supportsCloudSaves(slug, { ...ctx, fixes: mergeFixes(ctx.fixes, { saves: false }) }), false);
   }
