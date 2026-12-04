@@ -4,6 +4,41 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "diablo-hellfire",
+      "editionSlug": "devilutionx",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/diasurgical/devilution",
+            "files": [
+              "single_*.sv",
+              "single_*.hsv",
+              "multi_*.sv",
+              "multi_*.hsv",
+              "spawn_*.sv",
+              "spawn_*.hsv",
+              "share_*.sv",
+              "share_*.hsv",
+              "stash.sv",
+              "stash.hsv",
+              "stash_spawn.sv",
+              "stash_spawn.hsv"
+            ],
+            "notice": "Backs up DevilutionX characters and shared stashes in its standard Windows user folder. Restore with a compatible DevilutionX version and matching Diablo or Hellfire data. Portable diablo.ini, custom --save-dir and unpacked-save builds are outside this profile."
+          },
+          "verified": "Source-confirmed standard Windows profile from DevilutionX 1.5.5 pfile.cpp, utils/paths.cpp and Windows README. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://github.com/diasurgical/devilutionX/blob/1.5.5/Source/pfile.cpp",
+        "https://github.com/diasurgical/devilutionX/blob/1.5.5/Source/utils/paths.cpp",
+        "https://github.com/diasurgical/devilutionX/blob/1.5.5/Packaging/windows/README.txt"
+      ],
+      "validationNote": "Default Windows user-folder saves only. Preserve diablo.ini, game assets, demos and logs. Portable or custom save locations are excluded. Original Diablo/GOG remains a separate unconfigured scope."
+    },
+    {
       "gameSlug": "heroes-of-might-and-magic-3-complete",
       "platform": "win32",
       "status": "prepared-filtered-rollout",
@@ -30,7 +65,7 @@
     {
       "gameSlug": "morrowind",
       "platform": "win32,darwin",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
