@@ -76,6 +76,7 @@ import { alternativePages } from "@/lib/data/alternatives";
 import { classifyMediaUrl, heroMediaItems } from "@/lib/mediaEmbed";
 import { GameHeroMedia } from "@/components/GameHeroMedia";
 import { GameControlsContent } from "./GameControlsContent";
+import { GameEnhancementChips, GameEnhancementsSection } from "@/components/GameEnhancements";
 import { HlsVideo } from "@/components/HlsVideo";
 import { deriveInstallSteps, deriveFaq } from "@/lib/enrich";
 import {
@@ -345,6 +346,9 @@ export async function GamePageFrame({
                   <GameHeroRatings slug={game.slug} />
                 </Suspense>
               </div>
+              <Suspense fallback={null}>
+                <GameEnhancementChips game={game} editions={editions} />
+              </Suspense>
             </div>
             <div className="pointer-events-auto flex flex-wrap items-center gap-2">
               <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} />}>
@@ -660,6 +664,14 @@ async function OverviewTab({
             </div>
           </section>
         )}
+
+        {/* What the launcher adds to this game: cloud saves, Connect, fixes,
+            controller setup. Each claim comes from the data the launcher acts
+            on (see lib/launcherEnhancements.ts); renders nothing when the
+            launcher does nothing special for this game. */}
+        <Suspense fallback={null}>
+          <GameEnhancementsSection game={game} editions={editions} />
+        </Suspense>
 
         {(liveStats.playingNow > 0 || liveStats.playersThisMonth > 0) && (
           <section className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-border bg-card px-5 py-3.5 text-sm">

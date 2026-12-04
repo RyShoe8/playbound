@@ -1,0 +1,372 @@
+/**
+ * What the PlayBound launcher adds to a specific game, for game pages and the
+ * marketing pages that count them.
+ *
+ * Every claim here has to be true for the game it is shown on. A badge that
+ * promises cloud saves for a game with no confirmed save location is worse
+ * than no badge, so each enhancement is derived from the same data the
+ * launcher acts on, never from genre or tags:
+ *
+ *   - Catalog install recipes: `game.launcherInstall` and each edition's
+ *     `installConfig.playbound_installer` (DOSBox, .NET, DirectDraw wrapper,
+ *     mod loader, Mac builds, and the `fixes` object per-game fixes are
+ *     moving into).
+ *   - Verified PlayBound Controls profiles (`ControlProfile`), passed in by
+ *     the caller because they live in their own collection.
+ *   - Connect adapters (`MULTIPLAYER_ADAPTERS`).
+ *   - launcherFeatureIndex.json: a generated snapshot of the per-game lists
+ *     still kept in launcher code (save locations, controller config writers,
+ *     the launch fix registry). launcherEnhancements.test.ts fails when it
+ *     drifts from the launcher.
+ *
+ * Pure: no database or network access, so it is cheap to run over the whole
+ * catalog for counts.
+ */
+import featureIndex from "@/lib/data/launcherFeatureIndex.json";
+import type { Edition } from "@/lib/editionTypes";
+import type { LauncherInstall } from "@/lib/launcherInstall";
+import { getMultiplayerAdapter, type MultiplayerAdapterType } from "@/lib/multiplayer/adapters";
+import { supportsOnlineMultiplayer } from "@/lib/multiplayer/support";
+import type { Game } from "@/lib/data/types";
+
+export const ENHANCEMENT_KEYS = [
+  "cloud_saves",
+  "multiplayer_connect",
+  "launch_fixes",
+  "graphics_wrapper",
+  "controller_profile",
+  "controller_autoconfig",
+  "runtime_setup",
+  "mod_loader",
+  "mac_install",
+] as const;
+export type EnhancementKey = (typeof ENHANCEMENT_KEYS)[number];
+
+export type GameEnhancement = {
+  key: EnhancementKey;
+  title: string;
+  detail: string;
+  /**
+   * Set when only some editions get this. Names are edition display names.
+   * Absent means the base game (or its default edition) gets it.
+   */
+  editions?: string[];
+  /** Set when the enhancement only works on some operating systems. */
+  platforms?: string[];
+};
+
+/** Copy for the marketing pages, one line per enhancement type. */
+export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: string }> = {
+  cloud_saves: {
+    title: "Cloud saves",
+    pitch: "Your saves are backed up after every session, and a free account lets you upload them and restore them on another PC.",
+  },
+  multiplayer_connect: {
+    title: "Join friends in one click",
+    pitch: "PlayBound Connect hosts the room or puts your party on one private network. No port forwarding, no typing IP addresses.",
+  },
+  launch_fixes: {
+    title: "Launch fixes",
+    pitch: "Per-game fixes for the things that stop old games starting: the right executable, sane display settings, missing files.",
+  },
+  graphics_wrapper: {
+    title: "Graphics wrapper set up",
+    pitch: "Older DirectDraw games get a dgVoodoo2 wrapper installed and configured so they render on modern Windows.",
+  },
+  controller_profile: {
+    title: "PlayBound Controls",
+    pitch: "Play keyboard-and-mouse games with a controller, using a profile we have tested.",
+  },
+  controller_autoconfig: {
+    title: "Controller set up for you",
+    pitch: "Plug in a pad and the launcher writes its bindings into the game's own settings, so there is nothing to rebind.",
+  },
+  runtime_setup: {
+    title: "Runtimes handled",
+    pitch: "DOSBox, .NET and other runtimes a game needs are installed and wired up for you.",
+  },
+  mod_loader: {
+    title: "Mods kept working",
+    pitch: "The mod loader is re-applied before each launch, so a store update cannot silently switch your mods off.",
+  },
+  mac_install: {
+    title: "One-click Mac install",
+    pitch: "Native Mac builds install from the launcher like any other game.",
+  },
+};
+
+const index = featureIndex as { cloudSaves: string[]; controllerAutoConfig: string[]; launchFixes: string[] };
+const CLOUD_SAVES = new Set(index.cloudSaves);
+const CONTROLLER_AUTOCONFIG = new Set(index.controllerAutoConfig);
+const LAUNCH_FIXES = new Set(index.launchFixes);
+
+export const launcherFeatureIndex = index;
+
+/**
+ * Keys of the catalog `fixes` object that change how a game runs. Install
+ * bookkeeping keys (exeHint, extraExePaths, storeFolderNames, modsDir,
+ * uninstallSettleMs) help the launcher find a game, which is not a fix worth
+ * advertising.
+ */
+const FIX_KEYS = ["preferExe", "args", "env", "window", "configs"] as const;
+
+type Recipe = Partial<LauncherInstall> & {
+  modLoader?: unknown;
+  fixes?: Record<string, unknown> | null;
+  urlMac?: string | null;
+  assetPatternMac?: string | null;
+};
+
+function recipeHasFixes(recipe: Recipe | null | undefined): boolean {
+  const fixes = recipe?.fixes;
+  if (!fixes || typeof fixes !== "object") return false;
+  return FIX_KEYS.some((key) => {
+    const value = (fixes as Record<string, unknown>)[key];
+    if (value == null) return false;
+    if (Array.isArray(value)) return value.length > 0;
+    if (typeof value === "object") return Object.keys(value).length > 0;
+    return Boolean(value);
+  });
+}
+
+function hasMacBuild(recipe: Recipe | null | undefined): boolean {
+  return Boolean(recipe?.urlMac || recipe?.urlMacX64 || recipe?.assetPatternMac);
+}
+
+export type EnhancementGameInput = Pick<Game, "slug" | "title"> &
+  Partial<Pick<Game, "features" | "tags" | "launchMethods" | "launcherInstall" | "platforms">> & {
+    multiplayer?: boolean;
+    isMultiplayer?: boolean;
+  };
+
+export type EnhancementEditionInput = Pick<Edition, "slug" | "name" | "isDefault" | "virtual" | "installMethod"> & {
+  installConfig?: Edition["installConfig"];
+  status?: Edition["status"];
+  platforms?: string[];
+};
+
+export type ControlProfileCoverage = {
+  /** A verified profile applies to the whole game. */
+  base: boolean;
+  /** Edition slugs with their own verified profile. */
+  editionSlugs: string[];
+};
+
+type Applies = { base: boolean; editions: string[] };
+
+function collect(
+  game: EnhancementGameInput,
+  editions: EnhancementEditionInput[],
+  gameTest: () => boolean,
+  editionTest: (edition: EnhancementEditionInput) => boolean
+): Applies | null {
+  // Tests run lazily and stop at the first scope that applies, so a test with
+  // side effects (runtime names) only records what the shown scope gets.
+  if (gameTest()) return { base: true, editions: [] };
+  const live = editions.filter((e) => e.status !== "archived" && e.status !== "deprecated");
+  // The default edition is the base game as far as a reader is concerned.
+  if (live.some((e) => (e.isDefault || e.virtual) && editionTest(e))) return { base: true, editions: [] };
+  const named = live.filter((e) => !e.isDefault && !e.virtual && editionTest(e)).map((e) => e.name);
+  return named.length ? { base: false, editions: [...new Set(named)] } : null;
+}
+
+function playboundRecipe(edition: EnhancementEditionInput): Recipe | null {
+  return (edition.installConfig?.playbound_installer as Recipe | undefined) ?? null;
+}
+
+function push(
+  out: GameEnhancement[],
+  key: EnhancementKey,
+  applies: Applies | null,
+  detail: string,
+  extra: Partial<GameEnhancement> = {}
+) {
+  if (!applies) return;
+  out.push({
+    key,
+    title: ENHANCEMENT_COPY[key].title,
+    detail,
+    ...(applies.base ? {} : { editions: applies.editions }),
+    ...extra,
+  });
+}
+
+const MULTIPLAYER_DETAIL: Partial<Record<MultiplayerAdapterType, string>> = {
+  "managed-server": "Start a party and PlayBound Connect hosts a server for your group, then launches everyone straight into it.",
+  "virtual-lan": "PlayBound Connect puts your party on one private network, so the game's LAN mode works over the internet. No port forwarding.",
+  "direct-ip": "Friends join the host in one click. PlayBound Connect handles the address and the private network, so nobody types an IP.",
+  "playbound-native": "Online play through PlayBound's own multiplayer layer: share a room code and everyone is in.",
+};
+
+export function deriveGameEnhancements(input: {
+  game: EnhancementGameInput;
+  editions?: EnhancementEditionInput[];
+  controlProfiles?: ControlProfileCoverage | null;
+}): GameEnhancement[] {
+  const { game } = input;
+  const editions = input.editions ?? [];
+  const gameRecipe = (game.launcherInstall as Recipe | undefined) ?? null;
+  const installable = Boolean(gameRecipe?.enabled) || editions.some((e) => e.installMethod === "playbound_installer");
+  const out: GameEnhancement[] = [];
+
+  const slugOrEdition = (set: Set<string>) =>
+    collect(game, editions, () => set.has(game.slug), (e) => set.has(e.slug));
+
+  push(
+    out,
+    "cloud_saves",
+    slugOrEdition(CLOUD_SAVES),
+    `The launcher backs up your ${game.title} saves after every session. Sign in with a free PlayBound account to upload them and restore them after a reinstall or on another PC.`
+  );
+
+  const adapter = getMultiplayerAdapter(game.slug);
+  const mpDetail = MULTIPLAYER_DETAIL[adapter.adapterType];
+  if (mpDetail && supportsOnlineMultiplayer(game)) {
+    push(out, "multiplayer_connect", { base: true, editions: [] }, mpDetail);
+  }
+
+  push(
+    out,
+    "launch_fixes",
+    collect(
+      game,
+      editions,
+      () => LAUNCH_FIXES.has(game.slug) || recipeHasFixes(gameRecipe),
+      (e) => LAUNCH_FIXES.has(e.slug) || recipeHasFixes(playboundRecipe(e))
+    ),
+    `PlayBound applies fixes we found testing ${game.title}, so it starts with the right executable and settings instead of a crash or a blank window.`
+  );
+
+  push(
+    out,
+    "graphics_wrapper",
+    collect(
+      game,
+      editions,
+      () => Boolean(gameRecipe?.needsDirectDrawWrapper),
+      (e) => Boolean(playboundRecipe(e)?.needsDirectDrawWrapper)
+    ),
+    "Installs and configures the dgVoodoo2 DirectDraw wrapper beside the game, so its old graphics code renders on modern Windows without admin rights.",
+    { platforms: ["Windows"] }
+  );
+
+  const profiles = input.controlProfiles;
+  if (profiles && (profiles.base || profiles.editionSlugs.length)) {
+    const editionSet = new Set(profiles.editionSlugs);
+    push(
+      out,
+      "controller_profile",
+      collect(game, editions, () => profiles.base, (e) => editionSet.has(e.slug)),
+      `A tested PlayBound Controls profile maps your controller to ${game.title}'s keyboard and mouse controls. Switch it on from the launch screen.`,
+      { platforms: ["Windows"] }
+    );
+  }
+
+  push(
+    out,
+    "controller_autoconfig",
+    slugOrEdition(CONTROLLER_AUTOCONFIG),
+    `Plug in a controller and the launcher writes its bindings into ${game.title}'s own settings the first time, and leaves them alone if you rebind anything yourself.`
+  );
+
+  const runtimes = new Set<string>();
+  const addRuntimes = (recipe: Recipe | null | undefined): boolean => {
+    const found: string[] = [];
+    if (recipe?.needsDosBox) found.push("DOSBox");
+    if (recipe?.needsDotNetMajor) found.push(`.NET ${recipe.needsDotNetMajor}`);
+    found.forEach((name) => runtimes.add(name));
+    return found.length > 0;
+  };
+  const runtimeApplies = collect(
+    game,
+    editions,
+    () => addRuntimes(gameRecipe),
+    (e) => addRuntimes(playboundRecipe(e))
+  );
+  if (runtimeApplies && runtimes.size) {
+    const list = [...runtimes].sort();
+    push(
+      out,
+      "runtime_setup",
+      runtimeApplies,
+      `${list.join(" and ")} ${list.length === 1 ? "is" : "are"} installed and configured for you. No separate download or setup.`
+    );
+  }
+
+  push(
+    out,
+    "mod_loader",
+    collect(game, editions, () => Boolean(gameRecipe?.modLoader), (e) => Boolean(playboundRecipe(e)?.modLoader)),
+    "The launcher applies the community mod loader after install and checks it again before every launch, because a store update can restore the original files and switch your mods off."
+  );
+
+  if (installable) {
+    push(
+      out,
+      "mac_install",
+      collect(
+        game,
+        editions,
+        () => Boolean(gameRecipe?.enabled) && hasMacBuild(gameRecipe),
+        (e) => e.installMethod === "playbound_installer" && hasMacBuild(playboundRecipe(e))
+      ),
+      `The native Mac build of ${game.title} installs and launches from the PlayBound launcher in one click.`,
+      { platforms: ["macOS"] }
+    );
+  }
+
+  return out;
+}
+
+/** Counts per enhancement across a set of games, for the marketing pages. */
+export function countEnhancements(perGame: GameEnhancement[][]): Record<EnhancementKey, number> {
+  const counts = Object.fromEntries(ENHANCEMENT_KEYS.map((k) => [k, 0])) as Record<EnhancementKey, number>;
+  for (const list of perGame) {
+    for (const key of new Set(list.map((e) => e.key))) counts[key] += 1;
+  }
+  return counts;
+}
+
+export type EnhancementSummary = {
+  key: EnhancementKey;
+  title: string;
+  pitch: string;
+  count: number;
+  /** A few games that have it, for links. */
+  examples: { slug: string; title: string }[];
+};
+
+/**
+ * Per-enhancement totals over a set of games (normally the published
+ * catalog), with a few example games each. Types with no games are left out,
+ * so a page never advertises a feature at "0 games".
+ */
+export function summarizeCatalogEnhancements(
+  games: EnhancementGameInput[],
+  editionsByGame: Map<string, EnhancementEditionInput[]>,
+  controlCoverage: Record<string, ControlProfileCoverage> = {},
+  examplesPerKey = 4
+): EnhancementSummary[] {
+  const perKey = new Map<EnhancementKey, { slug: string; title: string }[]>();
+  for (const game of games) {
+    const list = deriveGameEnhancements({
+      game,
+      editions: editionsByGame.get(game.slug) ?? [],
+      controlProfiles: controlCoverage[game.slug] ?? null,
+    });
+    for (const key of new Set(list.map((e) => e.key))) {
+      const bucket = perKey.get(key) ?? [];
+      bucket.push({ slug: game.slug, title: game.title });
+      perKey.set(key, bucket);
+    }
+  }
+  return ENHANCEMENT_KEYS.filter((key) => (perKey.get(key)?.length ?? 0) > 0).map((key) => {
+    const bucket = perKey.get(key)!;
+    return {
+      key,
+      ...ENHANCEMENT_COPY[key],
+      count: bucket.length,
+      examples: bucket.slice(0, examplesPerKey),
+    };
+  });
+}
