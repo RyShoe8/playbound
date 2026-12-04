@@ -8416,6 +8416,13 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   }
 
   // Per-game fixes that live in services/launchFixes/ — one module per game.
+  const graphicsEnv = await require("./services/graphicsEnhancements").prepare({
+    fixes: launchCatalogFixes,
+    enabled: require("./services/graphicsEnhancements").isEnabled(loadSettings(), slug, edSlug),
+    exe: launchPath,
+    resourceRoots: [process.resourcesPath, path.join(__dirname, "resources")].filter(Boolean),
+    cacheDir: path.join(app.getPath("userData"), "runtimes"),
+  });
   const fixEnv = await launchFixes.prepareLaunch(slug, {
     fixes: launchCatalogFixes,
     editionSlug: edSlug,
@@ -8428,6 +8435,11 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   });
   if (fixEnv) {
     launchEnv = { ...(launchEnv || process.env), ...fixEnv };
+  }
+  if (graphicsEnv.WINEDLLOVERRIDES) {
+    // Keep unrelated catalog overrides; the selected wrapper wins for its DLLs.
+    launchEnv = { ...(launchEnv || process.env), WINEDLLOVERRIDES:
+      [launchEnv?.WINEDLLOVERRIDES || process.env.WINEDLLOVERRIDES, graphicsEnv.WINEDLLOVERRIDES].filter(Boolean).join(";") };
   }
 
   let openborBorderless = false;
@@ -12779,6 +12791,27 @@ ipcMain.handle("install-update", () => {
   } catch (err) {
     return { ok: false, message: err?.message || String(err) };
   }
+});
+async function graphicsEnhancementState(slug, editionSlug) {
+  if (typeof slug !== "string" || !/^[a-z0-9-]{1,120}$/.test(slug) ||
+      (editionSlug != null && (typeof editionSlug !== "string" || !/^[a-z0-9-]{1,120}$/.test(editionSlug)))) throw new Error("Invalid game or edition");
+  const entry = await ensureCatalogEntry(slug, true);
+  const cached = loadState()[slug]?.editions?.[editionSlug]?.editionFixes;
+  const { fixes } = await require("./services/launchFixes/refresh").refreshEditionFixes({
+    gameFixes: entry?.fixes, cachedEditionFixes: cached, editionSlug,
+    loadEdition: (key) => resolveEditionForInstall(slug, key),
+  });
+  const graphics = require("./services/graphicsEnhancements");
+  return { recipe: graphics.recipe(fixes), enabled: graphics.isEnabled(loadSettings(), slug, editionSlug) };
+}
+ipcMain.handle("get-graphics-enhancement", (_event, slug, editionSlug) => graphicsEnhancementState(slug, editionSlug));
+ipcMain.handle("set-graphics-enhancement", async (_event, slug, editionSlug, enabled) => {
+  const current = await graphicsEnhancementState(slug, editionSlug);
+  if (typeof enabled !== "boolean" || (enabled && !current.recipe)) throw new Error("No supported graphics preset for this game");
+  const settings = loadSettings();
+  settings.graphicsEnhancements = { ...settings.graphicsEnhancements, [`${slug}:${editionSlug || "*"}`]: enabled };
+  saveSettings(settings);
+  return { ...current, enabled };
 });
 ipcMain.handle("save-settings", (_event, patch) => {
   const settings = loadSettings();

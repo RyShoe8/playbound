@@ -66,6 +66,13 @@ const jsonValue: z.ZodType<unknown> = z.lazy(() =>
 
 export const launchFixesSchema = z
   .object({
+    graphics: perPlatform(z.object({
+      wrapper: z.enum(["dgvoodoo", "dxvk"]),
+      api: z.enum(["directdraw", "d3d8", "d3d9", "d3d10", "d3d11"]),
+      arch: z.enum(["x86", "x64"]),
+    }).strict().refine(v => v.wrapper === "dgvoodoo"
+      ? v.arch === "x86" && ["directdraw", "d3d8", "d3d9"].includes(v.api)
+      : v.api !== "directdraw", "Unsupported wrapper/API combination")).optional(),
     compatibility: perPlatform(z.object({
       preferredRunners: z.array(z.enum(["proton", "wine", "crossover", "whisky"])).max(4),
     }).strict()).optional(),
