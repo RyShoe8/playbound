@@ -1,27 +1,22 @@
 {
   "checkedAt": "2026-12-04",
   "readyTestingTotal": 39,
-  "readyTestingSoundtracksApplied": 27,
+  "readyTestingSoundtracksApplied": 34,
   "customEditionSoundtracksApplied": 33,
   "remainingUnverifiedGames": [
-    "steel-legions",
     "unmech3",
-    "richard-burns-rally-rally-sim-fans",
-    "wendyquest-legend-of-the-four-corner-stones",
-    "hyperdisc-arena",
-    "ironwolf",
     "cityrt",
     "baseball-9",
-    "bombanana",
-    "property-rush",
-    "initial-unity",
-    "blastlane-racers"
+    "bombanana"
   ],
   "notes": [
     "All writes changed only soundtrack, with expected-value guards.",
     "Unverified composer credits and standalone release links were not invented.",
     "Seed-only editions were not materialized or bulk-synced for a soundtrack edit.",
-    "Freelancer Discovery and Stronghold Europe have historical music evidence but current retention is unverified."
+    "Freelancer Discovery and Stronghold Europe have historical music evidence but current retention is unverified.",
+    "Final seven-entry wave applied successfully in production: GitHub Actions run 47357350665. Only soundtrack fields changed.",
+    "Coverage includes factual music/audio information, not complete composer credits for every game. Property Rush explicitly documents effects-only browser audio.",
+    "HyperDisc Arena excluded at user request; no soundtrack write performed."
   ],
   "researchFiles": [
     "soundtracks-ready-testing-A.research.json",
@@ -29,6 +24,21 @@
     "soundtracks-ready-testing-C.research.json",
     "soundtracks-editions-D.research.json",
     "soundtracks-editions-E.research.json",
-    "soundtracks-editions-F.research.json"
-  ]
+    "soundtracks-editions-F.research.json",
+    "soundtracks-remaining-1.research.json",
+    "soundtracks-remaining-2.research.json",
+    "soundtracks-remaining-3.research.json",
+    "soundtracks-remaining-4.research.json",
+    "soundtracks-remaining-5.research.json",
+    "soundtracks-remaining-6.research.json"
+  ],
+  "excludedByUser": [
+    "hyperdisc-arena"
+  ],
+  "remainingEvidenceNeeded": {
+    "unmech3": "Original MechWarrior 3 game assets or current client music credits; inspected downloadable client does not establish a score.",
+    "cityrt": "Authenticated game audio/credits; public installer contains a web wrapper, not the streamed game soundtrack.",
+    "baseball-9": "Verified current game credits or developer soundtrack information.",
+    "bombanana": "Verified game music credits or developer soundtrack information."
+  }
 }
