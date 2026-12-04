@@ -8,6 +8,34 @@ const { createCloudSaves } = require("./CloudSaves");
 const { createSaveData } = require("./SaveData");
 const pending = require("./saveLocations.pending.json");
 
+test("C-Dogs, OpenClonk and UQM catalog profiles restore progress without touching adjacent settings", async t => {
+  const candidates = require("../../docs/cloud-save-candidates.json").candidates;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-new-save-profiles-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const [slug, filename] of [["c-dogs-sdl", "autosave.json"], ["the-ur-quan-masters", "uqmsave.00"], ["openclonk", "Player.ocp"], ["openclonk", "Savegames.ocf/test.ocs"]]) {
+    const recipe = candidates.find(c => c.gameSlug === slug).recipe;
+    const ctx = { appData: path.join(root, slug, filename.replace(/[^a-z0-9]/gi, "_")), platform: "win32", fixes: { saves: recipe } };
+    const dir = locations.saveDirFor(slug, ctx);
+    const policy = locations.policyFor(slug, ctx);
+    assert.ok(dir.startsWith(ctx.appData));
+    fs.mkdirSync(dir, { recursive: true });
+    const settings = path.join(slug === "the-ur-quan-masters" ? path.dirname(dir) : dir, "settings.cfg");
+    fs.writeFileSync(settings, "keep player settings");
+    fs.mkdirSync(path.dirname(path.join(dir, filename)), { recursive: true });
+    fs.writeFileSync(path.join(dir, filename), "original progress");
+    const saves = createSaveData({ snapshotRoot: path.join(root, "snapshots") });
+    const snap = await saves.snapshot(slug, "default", dir, { only: policy.only, filter: policy.filter });
+    assert.equal(snap.status, "captured");
+    assert.equal(snap.files, 1);
+    fs.writeFileSync(path.join(dir, filename), "changed progress");
+    await saves.restore(slug, "default", dir, snap.id, { only: policy.only, filter: policy.filter });
+    assert.equal(fs.readFileSync(path.join(dir, filename), "utf8"), "original progress");
+    assert.equal(fs.readFileSync(settings, "utf8"), "keep player settings");
+    assert.equal(locations.supportsCloudSaves(slug, { ...ctx, platform: "linux" }), false);
+    assert.equal(locations.supportsCloudSaves(slug, { ...ctx, fixes: {} }), false);
+  }
+});
+
 test("pending catalog rules preserve dynamic legacy locations before and after saves exist", t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-save-selectors-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
