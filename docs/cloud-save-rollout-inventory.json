@@ -128,8 +128,14 @@
     },
     {
       "gameSlug": "city-of-heroes-homecoming",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://forums.homecomingservers.com/faq/",
+        "https://forums.homecomingservers.com/topic/22470-server-transfer/"
+      ],
+      "researchNote": "Homecoming's official FAQ describes player characters on service shards and provider-controlled character transfers. Game-master guidance confirms characters remain bound to the game account. Canonical progression is provider-managed; local costumes, keybinds and settings are outside campaign-save scope.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "core-keeper",
@@ -324,8 +330,13 @@
     },
     {
       "gameSlug": "fishing-planet",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://fishingplanet.com/support/"
+      ],
+      "researchNote": "Official support states progression is permanently tied to the platform account and cannot be moved or shared between accounts. Canonical progression is provider-managed; local client preferences are outside campaign-save scope. Cross-play does not imply account or save transfer.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "flightgear",
@@ -505,7 +516,11 @@
     {
       "gameSlug": "wild-rift",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://support.riotgames.com/en-us/riot/account/riot-games-guest-accounts-guide"
+      ],
+      "researchNote": "Riot documents device-bound guest progress as well as full-account progression. Keep in research rather than classify all players as provider-managed. Guest recovery requires Riot account upgrade/recovery; do not back up authentication tokens as campaign saves."
     },
     {
       "gameSlug": "luanti",
@@ -584,7 +599,7 @@
     },
     {
       "gameSlug": "meteorite",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -734,8 +749,13 @@
     },
     {
       "gameSlug": "path-of-exile",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://store.steampowered.com/news/posts/?appids=238960&enddate=1731568982&feed=steam_community_announcements"
+      ],
+      "researchNote": "Grinding Gear Games' account-system announcement describes characters attached to service sub-accounts and multiple PC login methods accessing the same account. Canonical progression is provider-managed. Path of Exile 1 PC and console characters remain separate; local filters, settings and screenshots are outside campaign-save scope.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "pinball-fx",
@@ -838,7 +858,11 @@
     {
       "gameSlug": "relic-hunters-zero-remix",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://github.com/mventurelli/relichunterszero/blob/eeee89c8ebcee1af5fdbe7d5402179794d2701cd/imported/RelicHuntersZero-2/scripts/save_all/save_all.gml"
+      ],
+      "researchNote": "Official open-source snapshot (2019-10-18, before Remix) writes saveData.ini containing progression plus Language, Input and Quality settings, including resolution and audio. Do not enable whole-directory backup from the manifest. Verify Remix/GOG format and use selective INI handling if settings remain mixed with progress."
     },
     {
       "gameSlug": "renegade-x",
@@ -927,7 +951,11 @@
     {
       "gameSlug": "sky-children-of-the-light",
       "status": "needs-research",
-      "editions": []
+      "editions": [],
+      "sources": [
+        "https://thatgamecompany.helpshift.com/hc/pt/17-sky-children-of-the-light/faq/703-how-do-i-save-my-progress/?contact=1som"
+      ],
+      "researchNote": "Official support distinguishes linked-account progression from unlinked local device progress. Steam automatically links the Steam account, but unlinked mobile profiles can be lost on uninstall. Keep the all-platform entry in research; do not treat credentials or device identifiers as campaign saves."
     },
     {
       "gameSlug": "slapshot-rebound",
@@ -1197,13 +1225,15 @@
     },
     {
       "gameSlug": "the-legend-of-zelda-xd2-mercuris-chess",
-      "status": "prepared-filtered-rollout",
-      "editions": []
+      "status": "catalog-configured",
+      "editions": [],
+      "rolloutEvidence": "PR 69 merged; Apply catalog wave run 47333353545 successfully patched launcherInstall.fixes for both quests. Synthetic restore validated; gameplay restore not independently tested."
     },
     {
       "gameSlug": "the-legend-of-zelda-book-of-mudora",
-      "status": "prepared-filtered-rollout",
-      "editions": []
+      "status": "catalog-configured",
+      "editions": [],
+      "rolloutEvidence": "PR 69 merged; Apply catalog wave run 47333353545 successfully patched launcherInstall.fixes for both quests. Synthetic restore validated; gameplay restore not independently tested."
     },
     {
       "gameSlug": "lord-of-the-rings-online",
