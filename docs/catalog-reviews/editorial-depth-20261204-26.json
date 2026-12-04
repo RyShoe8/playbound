@@ -1,0 +1,328 @@
+{
+  "waveId": "editorial-depth-20261204-26",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "shattered-pixel-dungeon/rkpd2",
+      "words": 1004,
+      "sources": [
+        {
+          "url": "https://github.com/Zrp200/rkpd2",
+          "notes": "Developer identity, April1 2021origin, strongerhero design, playableRatKing, challenges and Shatteredlineage."
+        },
+        {
+          "url": "https://zrp200.itch.io/rkpd2",
+          "notes": "Developer distribution/nameyourprice, intended easier/shorter play; oldversionnumber notused ascurrent."
+        },
+        {
+          "url": "https://github.com/Zrp200/rkpd2/releases/tag/v3.0.0",
+          "notes": "Latestpublicrelease incorporatesShattered3.0/Cleric; Android/Javabuilds. DoesnotassumeallfutureShatteredfeatures."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Zrp200/rkpd2/v3.0.0/core/src/main/assets/messages/actors/actors.properties",
+          "notes": "RatKing winunlock/signatureequipment; Mage/Rogue buffs and Cleric/Duelistidentities fromreleasedgame text."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Zrp200/rkpd2/v3.0.0/core/src/main/assets/messages/windows/windows.properties",
+          "notes": "RatKing-specific story framing and regions."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Zrp200/rkpd2/v3.0.0/core/src/main/assets/messages/levels/levels.properties",
+          "notes": "DM300electricalarena and DwarfKingtelegraphedsummoning."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Zrp200/rkpd2/v3.0.0/core/src/main/assets/messages/items/items.properties",
+          "notes": "WandDisintegration/DreamDarts/RatSkull/DivineInspiration exactmechanics; interpretedoriginally."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Zrp200/rkpd2/v3.0.0/core/src/main/assets/messages/misc/misc.properties",
+          "notes": "OnDiet/Pharmacophobia/HostileChampions/BadderBosses; noRKAchallengefeatures mixedin."
+        }
+      ],
+      "sha256": "916f8b2fddda05f6eed8cf7d5e0c03f4ae0b6b33a28967424d1a11a3c929eb28"
+    },
+    {
+      "key": "old-school-runescape/runelite",
+      "words": 1007,
+      "sources": [
+        {
+          "url": "https://runelite.net/",
+          "notes": "Free open-source client; loot tracking/status displays; credit and downloads."
+        },
+        {
+          "url": "https://support.runescape.com/hc/en-gb/articles/34153164257425-Jagex-Launcher-FAQ",
+          "notes": "Approved launcher integration and client selection; same characters."
+        },
+        {
+          "url": "https://github.com/runelite/runelite/wiki/GPU",
+          "notes": "GPU settings including platform-dependent extended distance."
+        },
+        {
+          "url": "https://github.com/117HD/RLHD",
+          "notes": "Optional117HD authorship/installation; baseline supplies lighting/shadow/texture description."
+        },
+        {
+          "url": "https://github.com/runelite/runelite/wiki/Bank-Tags",
+          "notes": "Tagtabs, multiple tags, potion/charge variants."
+        },
+        {
+          "url": "https://github.com/runelite/runelite/wiki/Ground-Markers",
+          "notes": "Persistent labelled coloured markers and sharing."
+        },
+        {
+          "url": "https://github.com/Zoinkwiz/quest-helper",
+          "notes": "Quest steps, requirements and optional NER/ShortestPath integrations; under200 derived words."
+        },
+        {
+          "url": "https://runelite.net/plugin-hub/",
+          "notes": "Third-party distinction and named activity plugins; avoids volatile counts."
+        }
+      ],
+      "sha256": "2bc896450d0197642583625f77ff69990ea10fb1f9be41b5d25d9df5be5416b7"
+    },
+    {
+      "key": "caesar-3/julius",
+      "words": 961,
+      "sources": [
+        {
+          "url": "https://github.com/bvschaik/julius",
+          "notes": "Project identity,fidelity,originaldata,platforms,save compatibility and Augustus distinction; original Impressionscredit fromSteam."
+        },
+        {
+          "url": "https://store.steampowered.com/app/517790/Caesar_3/",
+          "notes": "OriginaldeveloperImpressionsGames,commercialgame identity."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/wiki/Patches",
+          "notes": "Required1.0.1.0originaldataversion."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/wiki/Configuration",
+          "notes": "Display/cursor scaling,smoothscroll,waterpreviews,construction feedback/sidebar and optionalbugfixes; not blanket'allbugsunchanged'."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/bvschaik/julius/master/src/building/house_evolution.c",
+          "notes": "Primary implementation:house services/resource requirements and consumption."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/wiki/Caesar-3-bugs",
+          "notes": "Marketfoodgranaryrule,roadnetworkidiosyncrasies."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/bvschaik/julius/master/src/city/ratings.c",
+          "notes": "Primary ratingsimplementation culture/prosperity/peace/favor and missedemperorrequests."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/wiki/Improvements-from-Caesar-3",
+          "notes": "Acceptnone controls,filelist and fullcity screenshots; selectedreleasedUIbenefits rather than changeloglisting."
+        },
+        {
+          "url": "https://github.com/bvschaik/julius/wiki/MP3-Support",
+          "notes": "SierrahighqualityMP3support,originalwavfallback."
+        }
+      ],
+      "sha256": "b4692909cab606b1f70bc62037a39d8e7f42cbcd2b3c2b357d55edc06ab238cc"
+    },
+    {
+      "key": "openttd/jgrpp",
+      "words": 1034,
+      "sources": [
+        {
+          "url": "https://github.com/JGRennison/OpenTTD-patches",
+          "notes": "Separate fork identity, credits, automated timetables, replacement, depots and save compatibility. Combined derivation limited to approximately 190 words."
+        },
+        {
+          "url": "https://github.com/JGRennison/OpenTTD-patches/wiki/Realistic-braking",
+          "notes": "Stopping distances, reservations, slopes and prohibited signal types; under 200 words."
+        },
+        {
+          "url": "https://github.com/JGRennison/OpenTTD-patches/wiki/Signalling",
+          "notes": "Routing restriction conditions, penalties, slots and operational examples; under 200 words."
+        },
+        {
+          "url": "https://github.com/JGRennison/OpenTTD-patches/blob/jgrpp-0.73.5/src/schdispatch_gui.cpp",
+          "notes": "Released scheduled dispatch interface, repeating duration, slots, multiple schedules and vehicle requirement calculation."
+        },
+        {
+          "url": "https://github.com/JGRennison/OpenTTD-patches/wiki/Order-window-features",
+          "notes": "Through loading and reversed order lists."
+        },
+        {
+          "url": "https://github.com/JGRennison/OpenTTD-patches/wiki/One-way-roads",
+          "notes": "One-way continuity, overtaking and articulated vehicle limitation."
+        },
+        {
+          "url": "https://github.com/JGRennison/OpenTTD-patches/wiki/Calendar-and-economy-speeds",
+          "notes": "Exact economy versus calendar effects, unchanged movement/running costs/cargo ageing."
+        },
+        {
+          "url": "https://github.com/JGRennison/OpenTTD-patches/releases/tag/jgrpp-0.73.5",
+          "notes": "Released November 1 2026; current stable reference."
+        }
+      ],
+      "sha256": "68807a2f9b8e2776eef3332e03a44caf3080b24ada6524a3ce13187db8e4bfbb"
+    },
+    {
+      "key": "soldier-of-fortune-platinum-edition/openmerc",
+      "words": 999,
+      "sources": [
+        {
+          "url": "https://github.com/sidreshot/openMERC",
+          "notes": "CurrentREADME maintainsONLYmodeB; game/playerlogicunfinished. Identity/credits/assetsrequirements. Conflicts witholdertwo-modebaseline explicitlyresolved."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/sidreshot/openMERC/v0.2.4/README.md",
+          "notes": "TaggedreleasedREADME still describesA/B; historicalreleasecapability distinguished fromcurrentmaintainedscope. GL3/OpenAL/scaledUI."
+        },
+        {
+          "url": "https://github.com/sidreshot/openMERC/releases/tag/v0.2.4",
+          "notes": "Releasedweather/fog/weapon-use swap/trainandAI fixes. Notcompanionappfeatures."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/sidreshot/openMERC/v0.2.4/docs/EFFECTS.md",
+          "notes": "Releasedeffects completedlist; ongoingplans notpresented ascomplete. No claimall41done."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/sidreshot/openMERC/v0.2.4/docs/DEVIATIONS.md",
+          "notes": "Network/demoincompatibility,communitymaster/OpenSpylobby andfullviolencelockremoval."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/sidreshot/openMERC/v0.2.4/docs/KNOWN_ISSUES.md",
+          "notes": "DatedOct27issuefile usedonlyforgeneralreimplementation/damage/scriptscontext, notobsoleteplatformstatus."
+        },
+        {
+          "url": "https://www.gog.com/en/game/soldier_of_fortune_platinum_edition",
+          "notes": "Licensedbaseedition, stolenwarheads/globalmissionpremise, Raven/Activisioncredits. No freegameclaim orPlayBoundmultiplayer/runtimepromises."
+        }
+      ],
+      "sha256": "1e3c07c9a897370a7033b888cc0aba34aeeb1c617ad9a63fd7454eea0a57d5dc"
+    },
+    {
+      "key": "opentyrian-2000",
+      "words": 1038,
+      "sources": [
+        {
+          "notes": "Separate fork supports Tyrian 2000; cited only to distinguish it from the standard OpenTyrian project linked by this record. Identity resolved in prose per parent instruction; metadata and exact baseline unchanged.",
+          "url": "https://github.com/KScl/opentyrian2000"
+        },
+        {
+          "notes": "Standard port explicitly uses Tyrian2.1 data; distinction stated in prose, no silent conflation.",
+          "url": "https://github.com/opentyrian/opentyrian"
+        },
+        {
+          "notes": "Game-menu/manual-style documentation: datacubes, routes, shop, resale, sidekicks; derived prose below200words.",
+          "url": "https://tyrian.fandom.com/wiki/Full_Story_Mode"
+        },
+        {
+          "notes": "Separate Enhanced port developer reference to original underlying generator/weapon/shield mechanics; no Enhanced-exclusive functionality used.",
+          "url": "https://tyrian-enhanced.com/wiki/equipment/"
+        },
+        {
+          "notes": "Secondary item-name and Solar Shield behavior corroboration.",
+          "url": "https://gamefaqs.gamespot.com/pc/199140-tyrian-2000/faqs/53030"
+        },
+        {
+          "notes": "Pickup-driven mode distinctions.",
+          "url": "https://tyrian.fandom.com/wiki/Arcade_Mode"
+        },
+        {
+          "notes": "Steel Dragon link and split steering/turret roles.",
+          "url": "https://tyrian.fandom.com/wiki/Two_Player_Mode"
+        },
+        {
+          "notes": "Real-time artillery minigame.",
+          "url": "https://tyrian.fandom.com/wiki/Destruct"
+        },
+        {
+          "notes": "Original artist Daniel Cook first-person account and authorship.",
+          "url": "https://lostgarden.com/2007/04/05/free-game-graphics-tyrian-ships-and-tiles/"
+        },
+        {
+          "notes": "Composer primary credits: Brandon plus Andreas Molnar, named themes, Epic1995 publication.",
+          "url": "https://alexanderbrandon.bandcamp.com/album/tyrian-original-soundtrack"
+        }
+      ],
+      "sha256": "ac343b9ea62a4d815a3ac8db2d61b24730bcff23b0264e79c27d66ffb5135a62"
+    },
+    {
+      "key": "old-school-runescape/steam",
+      "words": 1019,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1343370/Old_School_RuneScape/",
+          "notes": "Official Jagex product, Steam achievements/cards, free access, shared MMO; no unsupported Deck verification claim."
+        },
+        {
+          "url": "https://support.runescape.com/hc/en-gb/articles/360013471957-Steam-login-FAQ",
+          "notes": "Existing character linkage, single-character limit, purchases remain on original character."
+        },
+        {
+          "url": "https://support.runescape.com/hc/en-gb/articles/360001247349-RuneScape-and-Old-School",
+          "notes": "Separate progress and2013 revival."
+        },
+        {
+          "url": "https://steamcommunity.com/stats/1343370/achievements/",
+          "notes": "Specific achievement activities, paraphrased without copying titles; under200 derived words."
+        },
+        {
+          "url": "https://secure.runescape.com/m=news/ground-item-indicators-loot-tracking--more?oldschool=1",
+          "notes": "Released Steam client ground-item/loot features and anti-aliasing."
+        },
+        {
+          "url": "https://secure.runescape.com/m=news/official-client-update---july-2024?oldschool=1",
+          "notes": "C++ client history and already-present tile/XP tools; future features omitted."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1474630/Old_School_RuneScape_1Month_Membership/",
+          "notes": "Membership scope and nonrecurring one-month product; avoids stale skill counts and prices."
+        }
+      ],
+      "sha256": "2896e36b60b22d3faf53648febea84f1fc768b2f441f9157afc076d5a4f92b5b"
+    },
+    {
+      "key": "pixreveal/browser",
+      "words": 1050,
+      "sources": [
+        {
+          "url": "https://www.pixreveal.com/",
+          "notes": "Current live manual: four choices, one answer, up to ten players, catch-up inventory and doubled bonus/final rounds. These exclusive derived passages stay below 200 words. Confirms modes and powerups are live."
+        },
+        {
+          "url": "https://eckeecke.itch.io/pixreveal",
+          "notes": "Developer identity and browser game, full collection beyond daily mode."
+        },
+        {
+          "url": "https://eckeecke.itch.io/pixreveal/devlog/1450814/pixreveal-social-chaos-party-multiplayer-in-jackbox-style",
+          "notes": "Developer explains inspiration and phone-based social format; no login/download."
+        },
+        {
+          "url": "https://github.com/EckeEcke/pixreveal",
+          "notes": "Creator README explains Classic, Gravity and Inspect, categories and editor. Under 200 words derived."
+        },
+        {
+          "url": "https://github.com/EckeEcke/pixreveal/blob/master/src/stores/survival.ts",
+          "notes": "30-second start, +3/-5 scoring and local highscore, corroborated by deployed manual."
+        },
+        {
+          "url": "https://eckeecke.itch.io/pixreveal/devlog/1601542/pixreveal-party-game-about-guessing-pixel-arts",
+          "notes": "Daily set, leaderboard, Hall of Fame and private online same-picture matches. Historical eight-player limit superseded by current live manual ten."
+        },
+        {
+          "url": "https://eckeecke.itch.io/pixreveal/devlog/1485329/a-free-jackbox-alternative-pixel-art-guessing-party-game-with-local-multiplayer",
+          "notes": "Party buzzer claims answer opportunity and reveals options."
+        },
+        {
+          "url": "https://github.com/EckeEcke/pixreveal/blob/master/src/composables/usePowerups.ts",
+          "notes": "Powerup implementation; effects independently corroborated in live manual."
+        },
+        {
+          "url": "https://www.reddit.com/r/Devvit/comments/1x3lf9u/feedback_wanted_for_pixreveal/",
+          "notes": "Developer specifically distinguishes web General/Mixed/Nerdy category filters and editor from separate Reddit edition. No Reddit-exclusive ranking behavior imported. Baseline daily-only, streak and PlayBound promises omitted."
+        }
+      ],
+      "sha256": "9d086a05e3b8fc1dc0c3f763a6d674f64ee1e18fda88e33eb0fde25b8b3507db"
+    }
+  ]
+}
