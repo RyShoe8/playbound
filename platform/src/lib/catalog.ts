@@ -7,6 +7,7 @@ import CatalogGame from "@/lib/models/CatalogGame";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import type { Game, Genre, LaunchMethod } from "@/lib/data/types";
 import type { LauncherInstall } from "@/lib/launcherInstall";
+import { withStoredLauncherFixes } from "@/lib/launcherInstall";
 import { games as seedGames } from "@/lib/data/games";
 import { editorial } from "@/lib/data/editorial";
 import {
@@ -167,7 +168,7 @@ function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
     }
     return { ...game, launcherInstall: merged };
   }
-  if (seed) return repairControllerClaims(repairBrowserOnlyFromSeed({ ...game, launcherInstall: seed }));
+  if (seed) return repairControllerClaims(repairBrowserOnlyFromSeed({ ...game, launcherInstall: withStoredLauncherFixes(seed, fromDoc) }));
   return repairControllerClaims(repairBrowserOnlyFromSeed(game));
 }
 

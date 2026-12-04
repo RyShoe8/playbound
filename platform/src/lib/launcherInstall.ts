@@ -1,4 +1,11 @@
 import type { LaunchFixes } from "@/lib/launchFixes";
+
+/** Catalog fixes remain authoritative even when installation uses a fallback recipe. */
+export function withStoredLauncherFixes(recipe: LauncherInstall, stored?: Partial<LauncherInstall> | null): LauncherInstall {
+  return stored && Object.prototype.hasOwnProperty.call(stored, "fixes")
+    ? { ...recipe, fixes: stored.fixes ?? null }
+    : recipe;
+}
 /** Install recipe kinds supported by the PlayBound Launcher. */
 export const LAUNCHER_INSTALL_KINDS = [
   "github-zip",

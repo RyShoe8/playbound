@@ -195,6 +195,74 @@
         }
       },
       "validationNote": "Synthetic filtered snapshot and restore passed with world ZIPs or paired farm/SaveGameInfo files and previous-day backups. Unrelated log preserved. Gameplay restore not independently validated. Standard Windows locations only; external installs are detected by existing knownExePaths."
+    },
+    {
+      "gameSlug": "morrowind",
+      "editionSlug": "openmw",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+            "files": [
+              "**/*.omwsave"
+            ],
+            "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+          },
+          "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+        }
+      },
+      "sources": [
+        "https://openmw.readthedocs.io/en/stable/reference/modding/paths.html",
+        "https://github.com/OpenMW/openmw/blob/openmw-0.51.0/apps/openmw/mwstate/character.cpp"
+      ],
+      "validationNote": "Synthetic filesystem snapshot/restore and recipe-removal checks passed. Edition-scoped, standard Windows path only. Gameplay validation outstanding; community rollout authorized."
+    },
+    {
+      "gameSlug": "morrowind",
+      "editionSlug": "official",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+            "files": [
+              "**/*.omwsave"
+            ],
+            "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+          },
+          "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+        }
+      },
+      "sources": [
+        "https://openmw.readthedocs.io/en/stable/reference/modding/paths.html",
+        "https://github.com/OpenMW/openmw/blob/openmw-0.51.0/apps/openmw/mwstate/character.cpp"
+      ],
+      "validationNote": "Synthetic filesystem snapshot/restore and recipe-removal checks passed. Edition-scoped, standard Windows path only. Gameplay validation outstanding; community rollout authorized."
+    },
+    {
+      "gameSlug": "dungeon-keeper-gold",
+      "editionSlug": "keeperfx",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/save",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up this KeeperFX installation’s saves and campaign progress. Restore using the same KeeperFX version; saves may be incompatible between releases."
+          },
+          "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. KeeperFX official wiki: Download and Play an Alpha version; save folder."
+        }
+      },
+      "sources": [
+        "https://keeperfx.net/wiki/download-and-play-an-alpha-version"
+      ],
+      "validationNote": "Synthetic filesystem snapshot/restore and recipe-removal checks passed. Edition-scoped, standard Windows path only. Gameplay validation outstanding; community rollout authorized."
     }
   ]
 }
