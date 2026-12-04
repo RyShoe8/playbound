@@ -6,7 +6,7 @@
     {
       "gameSlug": "unturned",
       "platform": "win32",
-      "status": "prepared",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -30,7 +30,8 @@
         "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Managers/BarricadeManager.cs",
         "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Player/PlayerInventory.cs"
       ],
-      "validationNote": "Standard Windows single-player DAT saves only; same Steam identity and character slot required. Separate difficulty and input settings preserved. No game installed or run. Existing size limits and sync diagnostics remain in force."
+      "validationNote": "Standard Windows single-player DAT saves only; same Steam identity and character slot required. Separate difficulty and input settings preserved. No game installed or run. Existing size limits and sync diagnostics remain in force.",
+      "rolloutEvidence": "PR 72 merged; Apply catalog wave run 47337726201 successfully patched launcherInstall.fixes. Source and synthetic restore verified; gameplay restore not independently tested."
     },
     {
       "gameSlug": "the-legend-of-zelda-book-of-mudora",
