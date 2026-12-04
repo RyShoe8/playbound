@@ -1,12 +1,66 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Previous waves through the management-game recipes are live. Thief Gold, original Allied Assault and Yarntown Windows recipes are prepared. Gameplay restoration remains unvalidated.",
+  "activation": "Previous waves through Thief Gold, Allied Assault and Yarntown have applied. Anomaly and Lost Alpha Windows recipes are prepared for their standard install roots. Gameplay restoration remains unvalidated.",
   "candidates": [
+    {
+      "gameSlug": "stalker-anomaly",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/ModOrganizer2/modorganizer-basic_games/blob/f1207d6398fbb4adda281f2bd5c563105391baaf/games/game_stalkeranomaly.py"
+      ],
+      "findings": [
+        "Mod Organizer's Anomaly integration identifies AnomalyLauncher.exe at the game root, appdata/savedgames, and scop saves with scoc state and dds thumbnails. The recipe targets the standard game-root install; GAMMA has an explicit opt-out pending its separate mod/profile layout review."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/appdata/savedgames",
+            "files": [
+              "*.scop",
+              "*.scoc",
+              "*.dds"
+            ],
+            "notice": "Backs up standard Anomaly saves and companion files when located through AnomalyLauncher.exe. Restore with the same Anomaly version and mods. GAMMA, custom save paths and installs located only through a bin executable are separate."
+          },
+          "verified": "Source-confirmed from Mod Organizer Anomaly integration. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm standard Anomaly save loading with matching version and mods."
+      ]
+    },
+    {
+      "gameSlug": "stalker-lost-alpha",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "Community manifest identifies appdata/savedgames relative to the game root. The PlayBound direct-zip installer records its extraction root as installDir; adjacent appdata/user.ltx configuration is excluded."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/appdata/savedgames",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up campaign saves in the standard PlayBound installation. Restore with matching Lost Alpha version and game content. Settings and custom save folders are separate."
+          },
+          "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm campaign save loading on the catalog's Lost Alpha DC 1.4007 build."
+      ]
+    },
     {
       "gameSlug": "yarntown",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://maxatrillionator.itch.io/yarntown/devlog/174421/savegame-locations-have-changed",
         "https://maxatrillionator.itch.io/yarntown",
@@ -35,7 +89,7 @@
     {
       "gameSlug": "thief-gold",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
@@ -61,7 +115,7 @@
     {
       "gameSlug": "medal-of-honor-allied-assault",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],

@@ -508,7 +508,7 @@
     },
     {
       "gameSlug": "medal-of-honor-allied-assault",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "openmohaa",
@@ -807,17 +807,17 @@
     },
     {
       "gameSlug": "stalker-anomaly",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "gamma",
-          "status": "inherits-parent-or-needs-research"
+          "status": "explicit-opt-out-pending-research"
         }
       ]
     },
     {
       "gameSlug": "stalker-lost-alpha",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -1167,7 +1167,7 @@
     },
     {
       "gameSlug": "thief-gold",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "the-black-parade",
@@ -1346,7 +1346,7 @@
     },
     {
       "gameSlug": "yarntown",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
