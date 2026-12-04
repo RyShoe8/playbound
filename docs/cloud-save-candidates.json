@@ -4,6 +4,55 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "triplea",
+      "platform": "win32,darwin",
+      "status": "prepared-needs-launcher",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": {
+              "preferExisting": [
+                "%HOME%/Documents/triplea"
+              ],
+              "defaultRoot": "%HOME%/triplea",
+              "child": "savedGames"
+            },
+            "files": [
+              "**/*.tsvg",
+              "**/*.svg",
+              "**/*.tsvg.gz"
+            ],
+            "notice": "Backs up TripleA saved games and autosaves in its standard user folder. Restore with a compatible engine and the same map installed. Custom save-folder settings and files saved elsewhere are outside this profile."
+          },
+          "verified": "Source-confirmed TripleA 2026-11.16.15918 user-root selection and save extensions. Synthetic backup/restore tested; gameplay restore not independently validated. Requires preferred-root selector launcher."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "preferExisting": [
+                "%HOME%/Documents/triplea"
+              ],
+              "defaultRoot": "%HOME%/triplea",
+              "child": "savedGames"
+            },
+            "files": [
+              "**/*.tsvg",
+              "**/*.svg",
+              "**/*.tsvg.gz"
+            ],
+            "notice": "Backs up TripleA saved games and autosaves in its standard user folder. Restore with a compatible engine and the same map installed. Custom save-folder settings and files saved elsewhere are outside this profile."
+          },
+          "verified": "Source-confirmed TripleA 2026-11.16.15918 user-root selection and save extensions. Synthetic backup/restore tested; gameplay restore not independently validated. Requires preferred-root selector launcher."
+        }
+      },
+      "sources": [
+        "https://github.com/triplea-game/triplea/blob/61c6128871542fb9b8ca63970f9e631a02afc463/game-app/game-core/src/main/java/games/strategy/engine/ClientFileSystemHelper.java",
+        "https://github.com/triplea-game/triplea/blob/61c6128871542fb9b8ca63970f9e631a02afc463/game-app/game-core/src/main/java/games/strategy/triplea/settings/ClientSetting.java",
+        "https://github.com/triplea-game/triplea/blob/61c6128871542fb9b8ca63970f9e631a02afc463/game-app/game-core/src/main/java/games/strategy/engine/framework/GameDataFileUtils.java"
+      ],
+      "validationNote": "Prepared only: not activated in the catalog. The engine prefers the literal HOME/Documents/triplea directory when it exists, otherwise HOME/triplea; this is not the Windows redirected Documents known folder. User preference overrides are excluded. Standard Windows and macOS installers are offered by the catalog."
+    },
+    {
       "gameSlug": "diablo-hellfire",
       "editionSlug": "devilutionx",
       "platform": "win32",
@@ -41,7 +90,7 @@
     {
       "gameSlug": "heroes-of-might-and-magic-3-complete",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],

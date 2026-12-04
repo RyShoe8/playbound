@@ -415,15 +415,15 @@
     },
     {
       "gameSlug": "heroes-of-might-and-magic-3-complete",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "playbound-hd-multiplayer",
-          "status": "prepared-explicit-opt-out"
+          "status": "explicit-opt-out"
         },
         {
           "slug": "hota",
-          "status": "prepared-explicit-opt-out"
+          "status": "explicit-opt-out"
         },
         {
           "slug": "wog",
