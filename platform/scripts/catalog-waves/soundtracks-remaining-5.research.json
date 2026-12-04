@@ -1,0 +1,48 @@
+[
+  {
+    "key": "bombanana",
+    "soundtrack": null,
+    "sources": [
+      "https://bombanana.leftostudio.com/",
+      "https://store.steampowered.com/api/appdetails?appids=4656000",
+      "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=4656000&count=100&maxlength=0",
+      "https://steamcommunity.com/app/4656000/discussions/4/580555398932660537/"
+    ],
+    "notes": "Unresolved after deeper public-source investigation on 2026-12-04. Read prior A/B/C research; inspected the developer website's HTML and all nine directly linked JavaScript chunks for music, credits, manual, press-kit and downloadable-package links; inspected the Steam app-details response and full-text developer news feed. No primary music description, cue sheet, composer credit, downloadable soundtrack or inspectable game package was exposed. Steam app-details returned no demo entry. The user confirms there is no installed copy. The public website scripts are promotional UI, not the game's Unity audio assets. Concrete blocker: neither playable-package audio metadata nor the in-game credits/radio contents are available in the inspected primary material. An official package/readme or developer-supplied in-game music/credits evidence is needed. Trailer music, fan BGM uploads and third-party radio descriptions were not treated as game-score evidence. No downloaded binary was executed, and no absence-of-music claim is made."
+  },
+  {
+    "key": "property-rush",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Property Rush’s browser audio focuses on dice, cash, building and turn notifications, with short celebratory cues for results. In the current browser build, the Sound toggle controls these effects; there is no background music player.",
+      "includedWithGame": null,
+      "includedNote": null,
+      "links": []
+    },
+    "sources": [
+      "https://playboardit.com/play/highroad",
+      "https://playboardit.com/embed/highroad/play",
+      "https://playboardit.com/_next/static/chunks/1956sd9sgw5kt.js",
+      "https://playboardit.com/_next/static/chunks/01w25mdgz0f7_.js",
+      "https://playboardit.com/_next/static/chunks/2s8pp968q_gh6.js",
+      "https://playboardit.com/_next/static/chunks/24_0q62q7-n5v.js",
+      "https://playboardit.com/_next/static/chunks/3be5w0q2zy5w0.js",
+      "https://playboardit.com/_next/static/chunks/30x_2jolfxmd4.js",
+      "https://playboardit.com/_next/static/chunks/1_w1474kxtxqn.js",
+      "https://playboardit.com/_next/static/chunks/1vvmn3_107sda.js",
+      "https://playboardit.com/_next/static/chunks/22bn86p4dlhus.js",
+      "https://playboardit.com/_next/static/chunks/2l5_w7ti-fhla.js",
+      "https://playboardit.com/_next/static/chunks/1-4uqs2vuklbw.js",
+      "https://playboardit.com/_next/static/chunks/2ha6or7tc4zkd.js",
+      "https://playboardit.com/_next/static/chunks/2l5il2hku5obp.js",
+      "https://playboardit.com/_next/static/chunks/0f-gphb1i7rbk.js",
+      "https://playboardit.com/_next/static/chunks/2cfjzhe8t7xpn.js",
+      "https://playboardit.com/_next/static/chunks/0ej7eujvxgzi7.js",
+      "https://playboardit.com/_next/static/chunks/11cd4riuprkmz.js",
+      "https://playboardit.com/_next/static/chunks/0lsh61--hef0m.js",
+      "https://playboardit.com/_next/static/chunks/0vidt1npmtlxq.js",
+      "https://playboardit.com/_next/static/chunks/2d4whke44db4h.js"
+    ],
+    "notes": "Resolved as effects-focused audio for the current public browser build inspected on 2026-12-04, not a separate musical score. Supplemented the earlier 44-chunk landing/embedded-play investigation with all 14 scripts supplied from the parent assistant’s active-table session and all four additional literal lazy JavaScript dependencies they reference (11cd4riuprkmz.js, 0lsh61--hef0m.js, 0vidt1npmtlxq.js and 2d4whke44db4h.js); all 18 fetched successfully. The active RushTableV21 component passes soundOn to the table controller. Active table module 0ej7eujvxgzi7.js routes dice movement, banknote animations, receiving/paying money, buying/building, tax, jail, bankruptcy and chat notifications through the shared cue engine; dice modules and results/rematch module similarly use bounded action/result cues. Its UI exposes Sound on/off. The parent assistant independently observed that control during a private guest game with one bot; this investigation inspected code and did not perform an additional playtest. Common module 1956sd9sgw5kt.js is the only audio implementation among these 18 scripts: sampled one-shot effects and synthesized event cues with finite envelopes/stop times. Its rush-note assets accompany banknotes, not a music playlist. Short win/turn motifs remain notification effects, not evidence of a soundtrack album. Full audio-module inspection and active-route dependency coverage found no background-music loop, playlist, music-streaming endpoint or separate music player. Audio-module SHA-256: 519bf0f36f2a4f7b80f5cbb5a309b89796ebbc5fb4f1af4d9a93628162200586. This supports the scoped absence of background music in this inspected browser build, not a claim about every historical or future version. No standalone soundtrack album or composer credit was verified; composers and links are intentionally empty. includedWithGame remains null because it refers to listening-ready soundtrack-file entitlement, not audible in-game effects."
+  }
+]

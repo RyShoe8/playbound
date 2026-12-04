@@ -1,0 +1,36 @@
+[
+  {
+    "key": "unmech3",
+    "soundtrack": null,
+    "sources": [
+      "https://unmech3.org/",
+      "https://unmech3.org/Release/UnMech3_Stable_Win.zip",
+      "https://unmech3.org/how.php",
+      "https://unmech3.org/Portal/Development.html",
+      "https://unmech3.org/Portal/Manual.html",
+      "https://raw.githubusercontent.com/Perfare/AssetStudio/master/AssetStudio/SerializedFile.cs",
+      "https://raw.githubusercontent.com/Perfare/AssetStudio/master/AssetStudio/Classes/AudioClip.cs",
+      "https://raw.githubusercontent.com/Perfare/AssetStudio/master/AssetStudio/Classes/MonoScript.cs",
+      "https://raw.githubusercontent.com/Perfare/AssetStudio/master/AssetStudio/Classes/MonoBehaviour.cs"
+    ],
+    "notes": "Investigated 2026-12-04 beyond the earlier B research. Downloaded the official current Windows ZIP into memory only: 60,669,510 bytes, Last-Modified 2026-12-04 01:45:39 GMT, SHA-256 2da24183aaec66b4aab84af520ac919f72f0cede219e3429424025a9c96f0b57. Inspected all 188 ZIP directory entries, Assembly-CSharp.dll strings, and readable strings from resources.assets, sharedassets0.assets and globalgamemanagers. No standalone MP3/OGG/FLAC/WAV/MIDI files or textual music credits found. The assembly contains musicVolume and a Music volume label, plus original-game sound import and CD-image parsing functionality; a setting label is not proof of a functioning score or retained CD music. Embedded Unity asset inspection was limited to readable strings, not a complete serialized-object decode; therefore this does NOT establish that the game is silent. Official setup requires original MW3 data, which the ZIP does not supply. The original manual linked by the portal returns 404. Concrete blocker: no verified current musical asset, playback mapping or developer credit tying the original MW3 score to UnMech3. Need the developer to identify the music paths or an authorized original-data installation with its music playback mapping. Solar Fields/Star Carnival remains trailer-only and excluded. No downloaded code or binaries executed. Final static-decoding pass 2026-12-04: UnityPy, unitypack, UnityAsset and dnfile were unavailable in the installed Python environment. Used an in-memory bounded decoder following AssetStudio SerializedFile/AudioClip/MonoScript/MonoBehaviour layouts, without installing packages or executing downloaded code. Parsed Unity 2022.1.25f1 serialized format 22 object tables from globalgamemanagers, globalgamemanagers.assets, resources.assets, sharedassets0.assets and level0. Their counts were respectively 18, 1836, 3303, 6985 and 2174 objects. Exactly one class-83 AudioClip occurred: sharedassets0.assets path ID 551, name nuke, stereo 44100 Hz, 16-bit, duration 4.934240341186523 seconds, Vorbis, external resource sharedassets0.resource offset 0, size 54336 bytes. All 88 AudioClip bytes parsed exactly; resource size matches the ZIP entry. The clip is referenced by level0 MonoBehaviour path ID 2141, whose MonoScript resolves to Main in Assembly-CSharp.dll. This establishes a short effect-like clip, not music. Resolved 2980 of 2982 MonoBehaviour script references; no instantiated music/audio-named behavior or identifiable MusicManager/score mapping found. MonoScript inventory includes AudioTool and FirePointAudio, but their presence does not establish musical content. No class-82 AudioSource was present in these serialized tables; dynamically instantiated playback remains possible. Original-game imports remain outside this archive, so the soundtrack stays null rather than claiming silence or borrowing original MW3 credits."
+  },
+  {
+    "key": "richard-burns-rally-rally-sim-fans",
+    "soundtrack": {
+      "composers": [],
+      "summary": "RallyRadio gives RallySimFans a soundtrack of your own choosing. It works with an external music player or browser service, pausing the music when you enter a stage and resuming it when you return to the menu. Your playlist gets the service break; the co-driver gets the stage.",
+      "includedWithGame": null,
+      "includedNote": null,
+      "links": []
+    },
+    "sources": [
+      "https://racesimcentral.net/richard-burns-rally-manual-2mb/",
+      "https://racesimcentral.net/download/?startdownload=1&file=ENGLISH_MANUAL.pdf",
+      "https://github.com/mika-n/NGPCarMenu/releases/tag/1.17.18",
+      "https://www.rallysimfans.hu/rbr/download.php?download=rsfrbr",
+      "https://www.rallysimfans.hu/rbr/downloads/Rallysimfans_Installer/rsf_installer_files_V4.11.torrent"
+    ],
+    "notes": "Partially resolved 2026-12-04. Retrieved the actual original publisher PC manual (2,588,663-byte PDF) from Race Sim Central through its normal download-page links and read it in memory. Printed page 34 (PDF page 33) explicitly credits In-Game Music: Burns Attack, performed/produced by Paul Oakenfold, written by Paul Oakenfold and Ian Green; Creepshow by Plump DJs, written by A. Gardner/L. Rous/C. Gibbs/R. Bell/G. Brown/R. Mickens/C. Smith/D. Thomas/R. Westfield, produced and arranged by L. Rous/A. Gardner, incorporating Rated X by Kool & the Gang; Go by Andy Hunter, written/produced/arranged by Tedd T and Andy Hunter; Cruel Youth by Pepe Deluxe, written by J. Salo. Printed page 14 separately documents music and replay-music volume controls. These resolve historical PC credits only; composer array remains empty to avoid presenting an unverified current-RSF composer roster. Public prose explicitly scopes those four tracks to original RBR. Developer NGPCarMenu 1.17.18 release documents RallyRadio as control of external Spotify/YouTube/YouTubeMusic/iTunes/web radio/media players, not shipped music. Official current RSF download-page release history corroborates RallyRadio and its stage-load pause behavior. Parsed the official V4.11 torrent metadata in memory without contacting peers: base game is rbr_install.7z.001–010 (879,086,890 bytes total), with separate audio_update.7z and AudioFMOD_v4.7z. This is only a package-level manifest, not proof of internal music files. Concrete remaining blocker: no extracted current RSF base-game music/credits manifest proving retention of the four original tracks. Do not advertise those songs as an RSF album or claim included listening-ready files. No installer or downloaded binary executed. Final review: public summary now covers verified current RallyRadio behavior only. Historical original-game credits above remain research context, not a claim of retention or a public track list."
+  }
+]

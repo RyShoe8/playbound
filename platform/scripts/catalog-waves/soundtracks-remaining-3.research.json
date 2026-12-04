@@ -1,0 +1,31 @@
+[
+  {
+    "key": "baseball-9",
+    "soundtrack": null,
+    "sources": [
+      "https://play.google.com/store/apps/details?id=us.kr.baseballnine",
+      "https://apps.apple.com/us/app/baseball-9/id1340866223",
+      "https://apps.apple.com/us/app/baseball-9/id1340866223?see-all=reviews",
+      "https://www.playussoft.com/"
+    ],
+    "notes": "Unresolved after renewed English/Korean credit, music and manual searches on 2026-12-04. Official listings and publisher responses identify playus soft and direct players to Settings > Options > Play Manual, but do not document music. The developer website returned no readable content. No publicly accessible official manual, source archive or direct publisher package was located for static inspection; the user confirms no installed copy. Unattributed menu uploads, APK mirrors and creators' added background music cannot establish a game credit or music characteristics. Concrete next evidence needed: the official app's audio settings/credits or a publisher-supplied package/manual. Null means insufficient verified evidence, not that the game has no music. No binary was executed or package installed."
+  },
+  {
+    "key": "initial-unity",
+    "soundtrack": {
+      "composers": [
+        "Turbo"
+      ],
+      "summary": "Initial Unity: Reborn lets you choose the music for the mountain run. Its built-in music is credited to Turbo, while the BGM source selector lets you switch to your own collection. Drop MP3 or OGG files into the BGM folder, select the folder source, and set the music volume in the audio options. Your playlist gets a seat in the car.",
+      "includedWithGame": null,
+      "includedNote": null,
+      "links": []
+    },
+    "sources": [
+      "https://initialunityreborn.com/download",
+      "https://downloads.initialunityreborn.com/Initial-Unity-Reborn-latest.zip",
+      "https://www.youtube.com/c/TurboA"
+    ],
+    "notes": "Resolved from official V313 package, not original-game guides or trailer audio. HTTP range requests inspected ZIP metadata and decompressed only selected entries in memory; no full 2.43 GB download or execution. Initial Unity Reborn_Data/level0 contains the credit Inbuilt-Music by Turbo, its TurboA YouTube link, MP3/OGG folder instructions, Built In/From Folder selector and audio-control bindings. Uncompressed level0 SHA-256: 39f8cd784052122265ea0806f9a45bbf25477269a65eb18d9d8cc5d298503cd2. IL2CPP metadata independently contains BGM loader and music-control identifiers. Turbo is the displayed music credit; individual composition/arrangement roles and track titles remain unidentified. No genre inferred. Artist channel is identity evidence, not a verified game-album destination; links remain empty. Separate listening-ready soundtrack files remain unverified. Inspected 2026-12-04."
+  }
+]

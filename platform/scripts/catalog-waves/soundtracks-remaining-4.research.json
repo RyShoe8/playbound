@@ -1,0 +1,37 @@
+[
+  {
+    "key": "wendyquest-legend-of-the-four-corner-stones",
+    "soundtrack": {
+      "composers": [],
+      "summary": "WendyQuest accompanies its retro RPG adventure with lively background music, including a dedicated theme for its Wendy’s shops and inns. An in-game jukebox lets players revisit unlocked music tracks.",
+      "includedWithGame": null,
+      "includedNote": null,
+      "links": []
+    },
+    "sources": [
+      "https://www.wendys.com/wendyquest",
+      "https://www.81monkeys.com/support",
+      "https://rpgamer.com/review/wendyquest-legend-of-the-four-corner-stones/",
+      "https://steamcommunity.com/app/3339970/discussions/0/563673525951715212/",
+      "https://steamcommunity.com/app/3339970/discussions/0/563674159937227232/",
+      "https://steamcommunity.com/app/3339970/discussions/0/563672718159143148/"
+    ],
+    "notes": "Checked 2026-12-04 after reading prior A/B/C research. Basic music content is resolved from independent firsthand accounts, not a newly found composer credit: RPGamer's review expressly discusses the musical score and store/inn BGM. The Wrong Music Error discussion describes the in-game jukebox at Exclamation Point Island, and the secret-island discussion independently describes unlockable music playback. These are review/player sources, not developer confirmation, and should not be represented as official composition credits. The OST discussion gives a concrete package lead: package.nw/audio, allegedly containing OGG music. Neither configured local Steam library has WendyQuest installed; no authenticated Steam depot package was obtained, so those file and entitlement claims remain unverified. Official support provides only general sound troubleshooting. Studio employment of Cameron Gomez or Sam Ricketts does not establish authorship of this game. No verified official listening release; do not link fan uploads or infer a chiptune instrumentation from pixel art. Remaining blocker: actual release credits/package or a game-specific composer statement. No downloaded program was executed."
+  },
+  {
+    "key": "cityrt",
+    "soundtrack": null,
+    "sources": [
+      "https://cityrt.com/en/",
+      "https://cityrt.com/en/how",
+      "https://cityrt.com/en/rules",
+      "https://cityrt.com/assets/index-C_L5fC2d.js",
+      "https://cityrt.com/assets/main-BwPtgjEu.js",
+      "https://cityrt.com/api/downloads",
+      "https://cityrt.com/download/CityRT-Windows.exe",
+      "https://www.7-zip.org/download.html",
+      "C:/Users/rysho/.codex/worktrees/game-controls-tabs/Site/platform/scripts/catalog-waves/tasktemp-cityrt-soundtrack/inspect/app.asar"
+    ],
+    "notes": "Checked 2026-12-04; static package inspection completed using official portable 7-Zip 26.06, downloaded through links verified on 7-zip.org. No global installation and no CityRT executable or installer was run. Official /api/downloads identifies Windows version 1.0.0. Listed the 111441388-byte NSIS installer, extracted only its app-64.7z payload, listed that archive, and extracted only resources/app.asar (8572 bytes). The outer package contains Electron runtime resources and licenses, not game music files or an audio manifest. Parsed the ASAR header without executing its contents and verified all three embedded files against their SHA-256 integrity entries. The ASAR contains exactly main.js (6224 bytes), offline.html (1354 bytes), and package.json (218 bytes). main.js sets SITE to https://cityrt.com by default and loads that remote URL in BrowserWindow. package.json describes the application as a window onto cityrt.com; offline.html confirms the game loads from the site. Thus the desktop download is a remote-site wrapper and provides no local game soundtrack, music credits, or game audio manifest. This resolves the previous extractor blocker, but does NOT establish that the remote game has no music. The browser game still requires sign-in; its actual gameplay music was not inspected. Keep soundtrack null pending accessible gameplay assets/credits or a developer statement. Generic music ownership terms and music added by video creators remain insufficient. Evidence and official portable tools are retained only in tasktemp-cityrt-soundtrack. app.asar SHA-256: 79b6eb652b55662aa218707a7d1bbe3bc3e6d5ca51a4d906664c27ce38f4076c."
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "key": "steel-legions",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Steel Legions gives its war machines separate title, pre-combat and combat music cues, with a dedicated music setting. The score has a place before the fighting as well as during it.",
+      "includedWithGame": null,
+      "includedNote": null,
+      "links": []
+    },
+    "sources": [
+      "https://steellegions.com/en/media/",
+      "https://steellegions.com/en/faq/",
+      "https://cdn.splitscreenstudios.com/splitscreen/games/steellegions/SteelLegions_Setup.exe",
+      "https://splitscreen-games.com/en/games/steel-legions/",
+      "https://api.splitscreenstudios.com/games/launcher/launcherCurrent.xml",
+      "https://api.splitscreenstudios.com/games/launcher/SplitscreenLauncher_041220261504.jar",
+      "https://api.splitscreenstudios.com/games/gamemap/gameUrlMap.xml",
+      "https://api.splitscreenstudios.com/games/steellegions/gameCurrent.xml",
+      "https://cdn.splitscreenstudios.com/splitscreen/games/steellegions/SteelLegions_320_110820251659.zip",
+      "https://cdn.splitscreenstudios.com/splitscreen/games/steellegions/core_320_110820251659.zip"
+    ],
+    "notes": "Music presence and cue roles resolved by static inspection of official public packages on 2026-12-04; composer and standalone release remain unverified. This supersedes the previous installer-only blocker. Decompressed the official NSIS installer in memory and opened the appended JAR inside Launcher.exe (payload 5). LauncherExecutable.properties exposed launcherCurrent.xml; its public launcher JAR exposed meta_map_url pointing to gameUrlMap.xml. That map led to the Steel Legions gameCurrent.xml, which supplied the CDN resource root and exact ZIP filenames. All fetched manifest/package resources returned HTTP 200 without authentication. Downloaded SteelLegions_320_110820251659.zip (5,023,527 bytes), inspected its SteelLegions.jar (16,256,285 bytes), and inspected the core package without executing any binary or class. Game manifest dates this client resource set to 2025-08-11. Explicit music references: com/splitscreen/afi.class contains music_title.ogg, music_beforecombat01.ogg and music_combat01.ogg; adb$19.class invokes the title cue through the audio component; ym.class references pre-combat/combat cues and mission states; yq.class references the pre-combat cue. abx$3.class contains settings.audio.music; AudioComponent and its AudioOption contain MUSIC independently of other sounds. Engine_01.ogg and atmosphere_01.ogg were excluded as effects/ambience. Public core bundle contains UI/shader resources; no composer credit was found in inspected package metadata, configuration or music-related classes. The three cue filenames establish music roles, not genre, instrumentation, duration, track count for the whole game, or individual authorship. No public standalone album or listening-ready soundtrack entitlement verified. Resource-streaming code receives URLs dynamically; no music-specific asset manifest or direct audio URL was recovered. The configured unauthenticated realm-list endpoint returned a game-server hostname, but no connection to that gameplay server, login, account flow, tracking or report endpoint was made. No binaries executed, no secrets accessed, no DB operations."
+  },
+  {
+    "key": "ironwolf",
+    "soundtrack": {
+      "composers": [],
+      "summary": "IronWolf brings music aboard through the submarine's gramophone. Its records give the crew something to listen to between the demands of running the boat.",
+      "includedWithGame": null,
+      "includedNote": null,
+      "links": []
+    },
+    "sources": [
+      "https://store.steampowered.com/news/posts/?appids=552080&enddate=1616434575&feed=steam_community_announcements",
+      "https://store.steampowered.com/oldnews/?appgroupname=IronWolf+VR&appids=552080&enddate=1641024000&feed=steam_community_announcements",
+      "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=552080&count=1000&maxlength=0",
+      "https://store.steampowered.com/oldnews/?appgroupname=IronWolf&appids=552080&feed=steam_community_announcements",
+      "https://steamcommunity.com/app/2530670/discussions/0/599656878323105874/"
+    ],
+    "notes": "Partially resolved: music content identified, original composer/recording roster still unresolved for the exact Free Non-VR Edition. Read prior C research; expanded investigation to the full developer announcement archive. Developer's 2021-03-04 update explicitly says non-open-world missions contain one record and its selection was changed from always Farewell to random. This matters because the free edition includes standard missions but excludes open-world/upgrades. A 2025-07-01 first-person player report in the exact free-edition Steam hub independently describes songs on its gramophone; this corroborates presence, but is not a developer credit list. The short proposed public summary claims only gramophone music, not the VR edition's full collection or upgrade system. Historical VR sources identify Paganini's Caprice No. 24 (2020-11-09), and Sirens Song written/performed by Amimi plus an orchestral Hungarian Rhapsody No. 2 (2021-08-03). Those names are research leads, NOT verified credits for every free-edition build; composers remains empty. Public depot listing was inspected as a discovery aid: content sits in packed Unity/FMOD assets, not a readable music-credit list; no downloaded package or local installed copy was available for track inspection. No standalone official listening destination or listening-ready bundled soundtrack files confirmed. Remaining blocker is a free-edition record/credit inventory or developer confirmation; do not label Amimi composer of the entire game or treat engine noises as music."
+  }
+]

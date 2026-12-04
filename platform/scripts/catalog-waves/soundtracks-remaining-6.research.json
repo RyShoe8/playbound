@@ -1,0 +1,20 @@
+[
+  {
+    "key": "blastlane-racers",
+    "soundtrack": {
+      "composers": [],
+      "summary": "Rock- and techno-flavored music accompanies Blastlane Racers' arcade racing, with music in the menus as well as on the track.",
+      "includedWithGame": null,
+      "includedNote": null,
+      "links": []
+    },
+    "sources": [
+      "https://steamcommunity.com/app/4398020/discussions/0/573805072991220980/",
+      "https://www.walawala.gg/games/blastlane-racers-preview/",
+      "https://www.highmountaingames.de/",
+      "https://store.steampowered.com/app/4398020/Blastlane_Racers/",
+      "https://www.youtube.com/watch?v=qU9rYO7quCU"
+    ],
+    "notes": "Checked 2026-12-04 after reading previous A/B/C research. Actual in-game music is supported by firsthand demo testimony, not trailer attribution: Joel's October 30 hands-on preview describes rock and techno music during racing; his pinned Steam discussion repeats that observation, and a separate player, Maximinus Thrax, explicitly identifies menu music. Developer Raphael replies in the same thread, but does not provide composer credits or explicitly verify the genre description. Treat the short summary as demo-observation evidence, not a verified final-release track list. No composer, track title, album, standalone download or entitlement is established. Infraction's Synergy remains reveal-trailer-only and is deliberately excluded. Additional investigation: read current developer site, located official OneDrive press kit, attempted public listing (HTTP 401), checked Steam discussion and all nine official news items, and checked local C:/Program Files (x86)/Steam/steamapps/common, D:/SteamLibrary/steamapps/common and D:/Games for a Blastlane installation; no matching installed folder found. Official press-kit URL: https://1drv.ms/f/c/db8680488e0184c4/IgCt7vMMKw4pT7dzpsNWWCMJAR9Qy1IW5bjKm6FjF-XY_oY?e=bVskFJ . Concrete remaining blocker: in-game credits/package assets are unavailable in the inspected local libraries, and the official press-kit listing requires authorization. No downloaded binary executed; no trailer-only composer inferred."
+  }
+]

@@ -1,4 +1,119 @@
 {
-  "id": null,
-  "operations": []
+  "id": "soundtracks-remaining-games-20261204",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "ironwolf",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "IronWolf brings music aboard through the submarine's gramophone. Its records give the crew something to listen to between the demands of running the boat.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "richard-burns-rally-rally-sim-fans",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "RallySimFans lets your own playlist handle the service break. Its RallyRadio feature can pause an external music player when you enter a stage and resume it when you return to the menu, leaving the co-driver clear space to call the corners. This controls music you choose; it is not a separate RallySimFans soundtrack album.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "initial-unity",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Turbo"
+          ],
+          "summary": "Initial Unity: Reborn lets you choose the music for the mountain run. Its built-in music is credited to Turbo, while the BGM source selector lets you switch to your own collection. Drop MP3 or OGG files into the BGM folder, select the folder source, and set the music volume in the audio options. Your playlist gets a seat in the car.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wendyquest-legend-of-the-four-corner-stones",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "WendyQuest gives its retro RPG adventure a lively musical backdrop, with a dedicated tune for its shops and inns. Its in-game jukebox lets you revisit unlocked music without having to retrace the whole adventure.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "blastlane-racers",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "The Blastlane Racers demo pairs its arcade racing with rock- and techno-flavored music. The score keeps company with the weapons and engines; its composer and individual track credits have not yet been confirmed.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "property-rush",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Property Rush’s browser audio focuses on dice, cash, building and turn notifications, with short celebratory cues for results. In the current browser build, the Sound toggle controls these effects; there is no background music player.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "steel-legions",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Steel Legions gives its war machines separate title, pre-combat and combat music cues, with a dedicated music setting. The score has a place before the fighting as well as during it.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    }
+  ]
 }
