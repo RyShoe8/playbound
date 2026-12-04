@@ -1,0 +1,273 @@
+{
+  "waveId": "editorial-depth-20261204-19",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "xonotic",
+      "words": 1029,
+      "sources": [
+        {
+          "url": "https://xonotic.org/",
+          "notes": "Official project scope and free/open-source model."
+        },
+        {
+          "url": "https://xonotic.org/posts/2010/welcome-to-xonotic/",
+          "notes": "Primary project announcement dates successor to2010, correcting baseline2011."
+        },
+        {
+          "url": "https://xonotic.org/guide/",
+          "notes": "Movement, Blaster utility and weapon-switch timing."
+        },
+        {
+          "url": "https://github-wiki-see.page/m/xonotic/xonotic/wiki/weapons",
+          "notes": "Mirror of official project wiki: weapon mechanics, checked against linked primary wiki."
+        },
+        {
+          "url": "https://github-wiki-see.page/m/xonotic/xonotic/wiki/Key-Hunt",
+          "notes": "Project wiki mode rules, key gathering and hazard consequences."
+        },
+        {
+          "url": "https://xonotic.org/posts/2023/xonotic-0-8-6-release/",
+          "notes": "Released maps Go/Trident and modes Mayhem/Team Keepaway."
+        },
+        {
+          "url": "https://xonotic.org/okguide/",
+          "notes": "Official Overkill guide: three starter weapons, infinite ammo and reloading."
+        },
+        {
+          "url": "https://xonotic.org/posts/2025/introducing-the-guide/",
+          "notes": "Autobuild-only introduction of guide, campaign and learning resources; not assumed in stable."
+        },
+        {
+          "url": "https://xonotic.org/download/",
+          "notes": "Supported systems and stable release distinction."
+        }
+      ],
+      "sha256": "d73a22cb384fa5e2cbc9c8d955335e01b971f31ac9968fbdc6b11bf8e8d63c60"
+    },
+    {
+      "key": "deus-ex-goty-edition/playbound-hx-coop",
+      "words": 1011,
+      "sources": [
+        {
+          "url": "https://www.patreon.com/hanfling/posts/hx-testing-0-9-4-27384003",
+          "notes": "Author June4,2019 0.9.89.4: newcharacters/JCmode, medkitsharing, mission/conversation/inventory conversion. Not laterthirdpartyHXFix or Steamrelay."
+        },
+        {
+          "url": "https://builds.hx.hanfling.de/testing/",
+          "notes": "Direct developer index confirms0.9.89.4.zip. Read ZIP in memory only: System/HX.int confirms named avatars; nofiles extracted or executed."
+        },
+        {
+          "url": "https://wiki.deusexcoop.com/index.php?title=FAQ",
+          "notes": "No conventional saves, latermission coldstart, LAN/internet, broadgameplaymods incompatible. Futureautosave proposal not represented as released."
+        },
+        {
+          "url": "https://wiki.deusexcoop.com/index.php?title=Hosting_a_Server",
+          "notes": "Dedicated vslisten, dedicated stabilityrecommendation, UI host/directIP/network requirements."
+        },
+        {
+          "url": "https://wiki.deusexcoop.com/index.php?title=Installation",
+          "notes": "HX separateexe/files and basegame install. No PlayBound server/controller/autojoin promises: localconfig verification note says end-to-end twoPC test outstanding."
+        },
+        {
+          "url": "https://cdn.akamai.steamstatic.com/steam/apps/6910/manuals/manual.pdf",
+          "notes": "Original equipment/skills/augmentations environmental choice context; co-op tactical examples framed as possibilities rather than claimed firsthand sessions."
+        }
+      ],
+      "sha256": "02fba79abab1aacab20153e2012a18f140c85ffb2fa79f59a66de5073b8e2df4"
+    },
+    {
+      "key": "stronghold-crusader-hd/stronghold-europe",
+      "words": 965,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/stronghold-europe",
+          "notes": "Project scope and development since2009; conversion of classic Crusader,not Definitive Edition."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stronghold-europe/features/developers-and-credits",
+          "notes": "Wider team credits including Just Perfect,Lord Lowenherz/TeutonenRitter,CyberCorpse,EaglePrince."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stronghold-europe/news/upcoming-features5",
+          "notes": "Creator describes Alfred/Edward campaigns,blue troops,wolves,birches;30-mission trail was planned,not shipped entirety."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stronghold-europe/downloads/stronghold-europe-hd-v15-beta",
+          "notes": "Actual1.5 release:3campaigns,10trail missions,3invasion/economic missions,Evrey AIV fixes. Corrects baseline no-new-content claim. Catalog does not specify exact bundled artifact; prose distinguishes released branches rather than guarantees bundled version."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stronghold-europe/downloads/stronghold-crusader-europe-30",
+          "notes": "OwenThorne3.0release candidate distinct from1.5,UCP2.14,Classic/Theater and castle sets."
+        },
+        {
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/40970/manuals/Stronghold_Crusader_HD_Manual_-_English.pdf?t=1742481898",
+          "notes": "Original economy,stockpile,granary,armory,popularity and siege mechanics."
+        },
+        {
+          "url": "https://fireflyworlds.com/games/strongholdcrusader/",
+          "notes": "Firefly original game identity and HD battlefield camera."
+        }
+      ],
+      "sha256": "d7e5915ad0cef428019c604c37e840fc0c2cf4ffdebcb7bbdef3c1413817d9db"
+    },
+    {
+      "key": "diablo-hellfire/devilutionx",
+      "words": 1044,
+      "sources": [
+        {
+          "url": "https://github.com/diasurgical/DevilutionX",
+          "notes": "Portidentity/data requirements/shareware distinction and optional presentation. Currentlicense SustainableUse, avoid incorrectlycalling OSIopensource."
+        },
+        {
+          "url": "https://www.gog.com/en/game/diablo",
+          "notes": "PurchasedDiablo+Hellfire, Synergistic1997 NaKrul Monk; not freebasegame."
+        },
+        {
+          "url": "https://www.sierragamers.com/wp-content/uploads/2019/12/1997-98_Sierra_Catalog.pdf",
+          "notes": "Contemporaneous Sierra catalogue Synergistic division/expansion credits."
+        },
+        {
+          "url": "https://github.com/diasurgical/DevilutionX/wiki/Config-File",
+          "notes": "Resolutionvsupscale, optionalbars/pickup, questselection/shrine switches; deliberate playerchoices."
+        },
+        {
+          "url": "https://github.com/diasurgical/DevilutionX/wiki/Summary-of-Changes-in-DevilutionX-from-Diablo",
+          "notes": "Gillianstash/storegold, shortcuts, quickcast/holdinput, singledifficulty, sharedautomap/friendlyfire. Not alloptions enableddefault."
+        },
+        {
+          "url": "https://github.com/diasurgical/DevilutionX/wiki/Multiplayer",
+          "notes": "IntegratedZeroTier/directTCP/offline multiplayerhero, separate singleplayer characters; noBattle.net."
+        },
+        {
+          "url": "https://github.com/diasurgical/DevilutionX/blob/master/docs/CHANGELOG.md",
+          "notes": "Released1.5 controllerremapping/layout,1.5.4 stashnavigation, allquestsMP; excludes Unreleased section. No PlayBound installation/cloud guarantees."
+        }
+      ],
+      "sha256": "5905e77f8c968a29f328897b631bf85f6d78fb787113d09c0153dfbfc20ec6e6"
+    },
+    {
+      "key": "strikers-club/strikers-club-steam",
+      "words": 1000,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1952920",
+          "notes": "Official Early Access release, free entry, core rules/practice, partial controller support and future scope."
+        },
+        {
+          "url": "https://oddshot.gg/our-games/strikers-club/",
+          "notes": "Developer identity and single-player-per-person team premise."
+        },
+        {
+          "url": "https://www.gamespress.com/nl/Skill-Based-Football-Sim-Strikers-Club-is-Out-Today-and-100-Free-To-Pl",
+          "notes": "Developer launch release: July 17,2026 and 1v1 through11v11."
+        },
+        {
+          "url": "https://steamcommunity.com/games/1952920/announcements/detail/719044258722481073",
+          "notes": "Developer v0.87 position assignment and queued kicks/dribble commitment."
+        },
+        {
+          "url": "https://steamcommunity.com/games/1952920/announcements/detail/712290127331725816",
+          "notes": "Developer v0.88 goalkeeper timer and header/backpass rules."
+        },
+        {
+          "url": "https://steamcommunity.com/games/1952920/announcements/detail/713416661425719838",
+          "notes": "Developer v0.89 ranked replaces Quickplay; divisions, points and My PC hosting. Content read via official announcements feed and public Steam news API; permalink resolved by HTTP."
+        },
+        {
+          "url": "https://steamcommunity.com/games/1952920/announcements/detail/668376226113520084",
+          "notes": "Developer v0.86 levels,Fame,career results,Pro Insights and match pages."
+        },
+        {
+          "url": "https://store.steampowered.com/app/3590460/Strikers_Club_Pro/",
+          "notes": "Optional lifetime Pro,Tokens for playstyles/cosmetics,not included in base free edition."
+        },
+        {
+          "url": "https://steamcommunity.com/games/1952920/announcements/detail/706653017740413088",
+          "notes": "Developer v0.84 controller remapping and Reduce Motion camera setting."
+        }
+      ],
+      "sha256": "d5a457d95a2dee735ea3bb893d81c51930dd26ad4e82232276d6fd916e210ede"
+    },
+    {
+      "key": "wolfenstein",
+      "words": 970,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/2270/Wolfenstein_3D/",
+          "notes": "Official listing: id, 1992, B.J., Eisenfaust, six episodes, Spear prequel premise."
+        },
+        {
+          "url": "https://github.com/id-Software/wolf3d/blob/master/WOLFSRC/WL_AGENT.C",
+          "notes": "Original developer source: shared ammo, weapons, healing and treasure values; under200words derived."
+        },
+        {
+          "url": "https://maniacsvault.net/ecwolf/",
+          "notes": "Developer credits, Wolf4SDL/ZDoom foundation, automap/saves/aspect and mod capabilities."
+        },
+        {
+          "url": "https://maniacsvault.net/ecwolf/notes.php",
+          "notes": "Compatibility limits and fidelity scope."
+        },
+        {
+          "url": "https://maniacsvault.net/ecwolf/multiplayer.php",
+          "notes": "Primary LAN lockstep documentation; no Internet hosting promises."
+        },
+        {
+          "url": "https://maniacsvault.net/ecwolf/download.php",
+          "notes": "Free engine requires registered or shareware data; supported games."
+        }
+      ],
+      "sha256": "c8db339a4359adfbdcf6241d7f1dab881e550230ac64efad596d36acb28e374c"
+    },
+    {
+      "key": "yarntown",
+      "words": 1014,
+      "sources": [
+        {
+          "url": "https://maxatrillionator.itch.io/yarntown",
+          "notes": "Creator, free fan project, controls and distribution."
+        },
+        {
+          "url": "https://www.solarus-games.org/games/yarntown/",
+          "notes": "Combat, stamina and scope; source-derived discussion limited across combat paragraphs."
+        },
+        {
+          "url": "https://gitlab.com/maxmraz/yarntown/-/blob/master/data/enemies/cleric_beast.lua",
+          "notes": "Boss swipe sequences and recovery."
+        },
+        {
+          "url": "https://gitlab.com/maxmraz/yarntown/-/blob/master/data/enemies/gascoigne.lua",
+          "notes": "Axe combinations and gunfire."
+        },
+        {
+          "url": "https://gitlab.com/maxmraz/yarntown/-/blob/master/data/entities/lantern.lua",
+          "notes": "Checkpoint, replenishment and enemy reset."
+        },
+        {
+          "url": "https://gitlab.com/maxmraz/yarntown/-/blob/master/data/entities/lost_echoes.lua",
+          "notes": "Echo retrieval."
+        },
+        {
+          "url": "https://gitlab.com/maxmraz/yarntown/-/blob/master/data/scripts/menus/level_up.lua",
+          "notes": "Four attributes and level expenditures."
+        },
+        {
+          "url": "https://gitlab.com/maxmraz/yarntown/-/blob/master/data/languages/en/text/dialogs.dat",
+          "notes": "Doll, upgrades and supply storage."
+        },
+        {
+          "url": "https://maxatrillionator.itch.io/yarntown/devlog/164216/more-controller-support-eileen-and-gascoigne-fix",
+          "notes": "Eileen addition."
+        },
+        {
+          "url": "https://www.destructoid.com/bloodborne-meets-zelda-in-yarntown-a-short-playable-top-down-adventure/",
+          "notes": "Short adventure scope and two bosses."
+        }
+      ],
+      "sha256": "f19ed9891f24b7042e8ad578f65746577bde84755baa4b98be3a35e32cec993c"
+    }
+  ]
+}
