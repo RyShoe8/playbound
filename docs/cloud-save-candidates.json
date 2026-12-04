@@ -1,7 +1,7 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Previous catalog waves are retained. Separate Windows base-campaign recipes for Quake II Enhanced, Original and RTX are prepared. Gameplay restoration remains unvalidated.",
+  "activation": "Previous catalog waves are retained. Quake II edition recipes are prepared. Lost Alpha is withdrawn pending installer-root resolution. Gameplay restoration remains unvalidated.",
   "candidates": [
     {
       "gameSlug": "quake-ii-enhanced",
@@ -197,12 +197,13 @@
     {
       "gameSlug": "stalker-lost-alpha",
       "platform": "win32",
-      "status": "catalog-configured",
+      "status": "withdrawn-root-resolution",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
       "findings": [
-        "Community manifest identifies appdata/savedgames relative to the game root. The PlayBound direct-zip installer records its extraction root as installDir; adjacent appdata/user.ltx configuration is excluded."
+        "Archive-prefix inspection found an installer bundle (IsMd5.md5 and setup-1a.bin), not unpacked game files. Installer detection can record bins as installDir, so the previous appdata-relative recipe is withdrawn pending reliable root resolution.",
+        "Community manifest still identifies appdata/savedgames relative to the actual game root. A root marker such as fsgame.ltx must be resolved before this recipe is re-enabled."
       ],
       "recipe": {
         "win32": {

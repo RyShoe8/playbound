@@ -69,6 +69,31 @@
           }
         }
       }
+    },
+    {
+      "kind": "game",
+      "key": "stalker-lost-alpha",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/appdata/savedgames",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up campaign saves in the standard PlayBound installation. Restore with matching Lost Alpha version and game content. Settings and custom save folders are separate."
+              },
+              "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
     }
   ]
 }
