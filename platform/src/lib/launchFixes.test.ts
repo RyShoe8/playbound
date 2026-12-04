@@ -43,6 +43,12 @@ describe("launch fixes", () => {
       expect(result.success, `${slug}: ${result.success ? "" : JSON.stringify(result.error.issues[0])}`).toBe(true);
     }
   });
+  it("every migrated save location matches the catalog schema", () => {
+    const saves = JSON.parse(readFileSync(resolve(__dirname, "../../../launcher/services/saveLocations.migrated.json"), "utf8")) as Record<string, unknown>;
+    for (const [slug, recipe] of Object.entries(saves)) {
+      expect(launchFixesSchema.safeParse({ saves: recipe }).success, slug).toBe(true);
+    }
+  });
 
   it("the writer list matches the launcher's", () => {
     const src = readFileSync(resolve(__dirname, "../../../launcher/services/launchFixes/writers.js"), "utf8");

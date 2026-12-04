@@ -27,7 +27,8 @@ test("offline editions retain the last successful recipe including revocations",
 test("all build paths reject incomplete migration, but permit explicit rollback", () => {
   assert.throws(() => checkCatalogFixes([{ slug: "holocure" }]), /holocure/);
   assert.throws(() => checkCatalogFixes([{ slug: "holocure", fixes: null }]), /holocure/);
-  assert.doesNotThrow(() => checkCatalogFixes([{ slug: "holocure", fixes: {} }]));
+  assert.throws(() => checkCatalogFixes([{ slug: "holocure", fixes: {} }]), /save recipes/);
+  assert.doesNotThrow(() => checkCatalogFixes([{ slug: "holocure", fixes: { saves: false } }]));
   assert.doesNotThrow(() => checkCatalogFixes([{ slug: "another-game" }]));
 });
 

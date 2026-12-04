@@ -113,6 +113,13 @@ locations have their own registries and are not part of this.
 Use `false` to disable saves for a platform or the whole game. Edition overrides
 use the same merge rules as other fixes. New entries need no launcher release.
 Existing legacy locations remain the fallback only when `saves` is absent.
+The 21 migrated published-game locations are listed in
+`launcher/services/saveLocations.migrated.json` for tests and the packaging
+guard only. They have no hardcoded runtime fallback: clearing them in the
+catalog stops their use. Packaging refuses a catalog missing their save field;
+set `saves: false` for an explicit rollback. Dynamic version-directory lookup
+and older entries not present in the public launcher catalog remain in the
+legacy registry until their catalog records can be verified.
 
 `include` optionally lists **top-level** file/folder names when saves live
 beside game assets. Snapshot size checks, cloud uploads and restores all honor

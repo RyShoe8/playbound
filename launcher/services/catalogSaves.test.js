@@ -19,7 +19,8 @@ test("catalog saves cover new games, editions, platform opt-outs, and rollback",
   assert.equal(locations.saveDirFor("new-game", { ...ctx, fixes: {} }), null);
   assert.equal(locations.supportsCloudSaves("0ad", { fixes: { saves: false } }), false);
   assert.equal(locations.saveDirFor("0ad", { fixes: { saves: false } }), null);
-  assert.equal(locations.supportsCloudSaves("0ad", { fixes: {} }), true);
+  assert.equal(locations.supportsCloudSaves("0ad", { fixes: {} }), false);
+  assert.equal(locations.supportsCloudSaves("luanti", { fixes: {} }), true);
 });
 
 test("cloud uploads pass the save allowlist into snapshotting", async () => {

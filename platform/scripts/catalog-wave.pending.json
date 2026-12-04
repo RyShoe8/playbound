@@ -1,4 +1,642 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-save-locations-2026-12-04",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "0ad",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": {
+            "darwin": "%APPDATA%/0ad/mods",
+            "default": "%DOCUMENTS%/My Games/0ad"
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": {
+            "darwin": "%APPDATA%/0ad/mods",
+            "default": "%DOCUMENTS%/My Games/0ad"
+          },
+          "saves": {
+            "win32": {
+              "path": "%DOCUMENTS%\\My Games\\0ad\\saves",
+              "verified": "same user-data root the launcher writes 0 A.D. mods into"
+            },
+            "darwin": {
+              "path": "%APPDATA%\\0ad\\saves",
+              "verified": "same user-data root the launcher writes 0 A.D. mods into"
+            },
+            "linux": {
+              "path": "%DOCUMENTS%\\My Games\\0ad\\saves",
+              "verified": "same user-data root the launcher writes 0 A.D. mods into"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mindustry",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/Mindustry"
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/Mindustry",
+          "saves": {
+            "path": "%APPDATA%\\Mindustry\\saves",
+            "verified": "same user-data root the launcher writes Mindustry mods into"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openttd",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/OpenTTD"
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/OpenTTD",
+          "saves": {
+            "path": "%APPDATA%\\OpenTTD\\save",
+            "verified": "same user-data root the launcher writes OpenTTD content into"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "endless-sky",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/endless-sky"
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/endless-sky",
+          "saves": {
+            "path": "%APPDATA%\\endless-sky\\saves",
+            "verified": "same user-data root the launcher writes Endless Sky plugins into"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "naev",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/naev"
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/naev",
+          "saves": {
+            "path": "%APPDATA%\\naev\\saves",
+            "verified": "same user-data root the launcher writes Naev plugins into"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openra",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": "%DOCUMENTS%\\OpenRA\\Saves",
+            "verified": "documented — OpenRA support directory"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "freeciv",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": "%APPDATA%\\freeciv\\saves",
+            "verified": "documented — Freeciv save directory"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hedgewars",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": "%DOCUMENTS%\\Hedgewars\\Saves",
+            "verified": "documented — Hedgewars user data directory"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "supertux",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": "%APPDATA%\\SuperTux2",
+            "verified": "documented — SuperTux profile directory"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shattered-pixel-dungeon",
+      "expected": {
+        "launcherInstall.fixes": {
+          "exeHint": {
+            "win32": "Shattered Pixel Dungeon.exe"
+          },
+          "preferExe": [
+            {
+              "names": [
+                "Shattered Pixel Dungeon.exe"
+              ],
+              "platforms": [
+                "win32"
+              ],
+              "editions": [
+                "official"
+              ]
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "exeHint": {
+            "win32": "Shattered Pixel Dungeon.exe"
+          },
+          "preferExe": [
+            {
+              "names": [
+                "Shattered Pixel Dungeon.exe"
+              ],
+              "platforms": [
+                "win32"
+              ],
+              "editions": [
+                "official"
+              ]
+            }
+          ],
+          "saves": {
+            "path": "%USERPROFILE%\\.shatteredpixel\\shattered-pixel-dungeon",
+            "verified": "documented — libGDX user directory used by the desktop build"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "streets-of-rage-remake",
+      "expected": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "seed-file",
+              "path": "{exeDir}/savegame/savegame.sor",
+              "params": {
+                "resource": "game-defaults/streets-of-rage-remake/savegame.sor"
+              }
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "seed-file",
+              "path": "{exeDir}/savegame/savegame.sor",
+              "params": {
+                "resource": "game-defaults/streets-of-rage-remake/savegame.sor"
+              }
+            }
+          ],
+          "saves": {
+            "path": [
+              "{installDir}\\StreetOfRageRemakev5\\SORRv5\\savegame",
+              "{installDir}\\SORRv5\\savegame",
+              "{installDir}\\savegame"
+            ],
+            "verified": "located on a real install 2026-10-04 — savegame.sor holds settings and progress"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tmnt-rescue-palooza",
+      "expected": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "openbor-pak-replace",
+              "path": [
+                "{installDir}/Paks/TMNT_RP_1_1_5.pak",
+                "{installDir}/TMNT Rescue-Palooza 1.15/Paks/TMNT_RP_1_1_5.pak"
+              ],
+              "params": {
+                "file": "data/scenes/logo.txt",
+                "content": "# PlayBound: skip cross-promo / long boot logos\r\nanimation\tdata/bgs/openbor_warning.gif 0 0 1 0\r\n"
+              }
+            },
+            {
+              "writer": "openbor-cfg",
+              "platforms": [
+                "win32"
+              ],
+              "path": [
+                "{installDir}/Saves/TMNT_RP_1_1_5.cfg",
+                "{installDir}/TMNT Rescue-Palooza 1.15/Saves/TMNT_RP_1_1_5.cfg"
+              ],
+              "params": {
+                "fullscreen": true
+              }
+            }
+          ],
+          "env": [
+            {
+              "name": "__COMPAT_LAYER",
+              "value": "HighDpiAware",
+              "platforms": [
+                "win32"
+              ]
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "openbor-pak-replace",
+              "path": [
+                "{installDir}/Paks/TMNT_RP_1_1_5.pak",
+                "{installDir}/TMNT Rescue-Palooza 1.15/Paks/TMNT_RP_1_1_5.pak"
+              ],
+              "params": {
+                "file": "data/scenes/logo.txt",
+                "content": "# PlayBound: skip cross-promo / long boot logos\r\nanimation\tdata/bgs/openbor_warning.gif 0 0 1 0\r\n"
+              }
+            },
+            {
+              "writer": "openbor-cfg",
+              "platforms": [
+                "win32"
+              ],
+              "path": [
+                "{installDir}/Saves/TMNT_RP_1_1_5.cfg",
+                "{installDir}/TMNT Rescue-Palooza 1.15/Saves/TMNT_RP_1_1_5.cfg"
+              ],
+              "params": {
+                "fullscreen": true
+              }
+            }
+          ],
+          "env": [
+            {
+              "name": "__COMPAT_LAYER",
+              "value": "HighDpiAware",
+              "platforms": [
+                "win32"
+              ]
+            }
+          ],
+          "saves": {
+            "path": [
+              "{installDir}\\TMNT Rescue-Palooza 1.15\\Saves",
+              "{installDir}\\Saves"
+            ],
+            "verified": "located on a real install 2026-10-04 — OpenBOR Saves/*.cfg (display, pad bindings) and progress"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "x-men-arcade-remake",
+      "expected": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "openbor-cfg",
+              "path": "{exeDir}/Saves/XMEN_Arcade.cfg",
+              "params": {
+                "bindUnboundP1": [
+                  618,
+                  619,
+                  616,
+                  617,
+                  602,
+                  604,
+                  603,
+                  606,
+                  601,
+                  605,
+                  610,
+                  614
+                ],
+                "fullscreen": true,
+                "firstRunInt32": [
+                  [
+                    260,
+                    1
+                  ],
+                  [
+                    284,
+                    5
+                  ],
+                  [
+                    288,
+                    7
+                  ]
+                ],
+                "requireLength": 352
+              }
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "openbor-cfg",
+              "path": "{exeDir}/Saves/XMEN_Arcade.cfg",
+              "params": {
+                "bindUnboundP1": [
+                  618,
+                  619,
+                  616,
+                  617,
+                  602,
+                  604,
+                  603,
+                  606,
+                  601,
+                  605,
+                  610,
+                  614
+                ],
+                "fullscreen": true,
+                "firstRunInt32": [
+                  [
+                    260,
+                    1
+                  ],
+                  [
+                    284,
+                    5
+                  ],
+                  [
+                    288,
+                    7
+                  ]
+                ],
+                "requireLength": 352
+              }
+            }
+          ],
+          "saves": {
+            "path": [
+              "{installDir}\\XMArcade\\Saves",
+              "{installDir}\\Saves"
+            ],
+            "verified": "located on a real install 2026-10-04 — OpenBOR Saves/*.cfg and *.hi"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "holocure",
+      "expected": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "json-merge",
+              "path": "%LOCALAPPDATA%/HoloCure/settings.json",
+              "params": {
+                "set": {
+                  "fullscreen": true
+                },
+                "setWhenCreating": {
+                  "controllerButtons": [
+                    "gp_face1",
+                    "gp_shoulderlb",
+                    "gp_face2",
+                    "gp_shoulderrb",
+                    "gp_start",
+                    "gp_select",
+                    "gp_face3"
+                  ]
+                },
+                "trailingNewline": true
+              }
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "json-merge",
+              "path": "%LOCALAPPDATA%/HoloCure/settings.json",
+              "params": {
+                "set": {
+                  "fullscreen": true
+                },
+                "setWhenCreating": {
+                  "controllerButtons": [
+                    "gp_face1",
+                    "gp_shoulderlb",
+                    "gp_face2",
+                    "gp_shoulderrb",
+                    "gp_start",
+                    "gp_select",
+                    "gp_face3"
+                  ]
+                },
+                "trailingNewline": true
+              }
+            }
+          ],
+          "saves": {
+            "path": "%LOCALAPPDATA%\\HoloCure",
+            "verified": "documented — GameMaker local app data directory"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "marathon-2",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%LOCALAPPDATA%\\AlephOne\\Saved Games",
+              "verified": "documented — Aleph One user saved games directory"
+            },
+            "darwin": {
+              "path": "%APPDATA%\\AlephOne\\Saved Games",
+              "verified": "documented — Aleph One user saved games directory"
+            },
+            "linux": {
+              "path": "%LOCALAPPDATA%\\AlephOne\\Saved Games",
+              "verified": "documented — Aleph One user saved games directory"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "opentyrian-2000",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": "{installDir}",
+            "verified": "OpenTyrian 2000 save and config location",
+            "include": [
+              "tyrian.sav",
+              "opentyrian.cfg",
+              "tyrian.cfg"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tes-arena",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": "{installDir}\\SAVE",
+            "verified": "documented — Arena save games directory"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starcraft",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": "%DOCUMENTS%\\StarCraft\\Save",
+            "verified": "documented — StarCraft user saves directory in Documents"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "daggerfall",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": "%APPDATA%\\Daggerfall Unity\\Saves",
+            "verified": "documented — Daggerfall Unity saves directory in AppData"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "freedoom",
+      "expected": {
+        "launcherInstall.fixes": {
+          "preferExe": [
+            {
+              "names": [
+                "zandronum.exe",
+                "zandronum"
+              ],
+              "pattern": "zandronum"
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "preferExe": [
+            {
+              "names": [
+                "zandronum.exe",
+                "zandronum"
+              ],
+              "pattern": "zandronum"
+            }
+          ],
+          "saves": {
+            "path": "%DOCUMENTS%\\My Games\\Doom\\saves",
+            "verified": "documented — Doom source port saves directory"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dune-legacy",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "path": "%APPDATA%\\dunelegacy\\save",
+            "verified": "documented — Dune Legacy saves in appData"
+          }
+        }
+      }
+    }
+  ]
 }
