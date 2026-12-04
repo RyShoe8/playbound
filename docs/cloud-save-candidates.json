@@ -6,7 +6,7 @@
     {
       "gameSlug": "trigger-rally",
       "platform": "win32",
-      "status": "prepared",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -28,7 +28,8 @@
         "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/Trigger/main.cpp",
         "https://raw.githubusercontent.com/icculus/physfs/release-3.0.1/src/physfs_platform_windows.c"
       ],
-      "validationNote": "Official SVN dated-revision lookup at the 2019-03-04 release resolves r943, whose GNUmakefile declares 0.6.6.1, matching the live Windows ZIP. physfs_getDir uses PHYSFS_getPrefDir(trigger-rally-team, trigger-rally); Windows PhysFS uses CSIDL_APPDATA. HiScore1 reads/writes players/<name>.player containing unlocks and race data. Player selection remains in the excluded versioned config. Source and synthetic filesystem validation only; no game installed or run."
+      "validationNote": "Official SVN dated-revision lookup at the 2019-03-04 release resolves r943, whose GNUmakefile declares 0.6.6.1, matching the live Windows ZIP. physfs_getDir uses PHYSFS_getPrefDir(trigger-rally-team, trigger-rally); Windows PhysFS uses CSIDL_APPDATA. HiScore1 reads/writes players/<name>.player containing unlocks and race data. Player selection remains in the excluded versioned config. Source and synthetic filesystem validation only; no game installed or run.",
+      "rolloutEvidence": "PR 76 merged; Apply catalog wave run 47346087093 successfully patched launcherInstall.fixes and cleared the pending wave. Both live install and launcher catalog endpoints verified. Source and synthetic restore verified; gameplay restoration not independently tested."
     },
     {
       "gameSlug": "ysoccer",
