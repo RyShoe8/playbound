@@ -1,0 +1,222 @@
+{
+  "waveId": "editorial-depth-20261204-35",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "castlevania-simons-destiny",
+      "words": 971,
+      "sources": [
+        {
+          "url": "https://batandy.itch.io/simonsdestiny",
+          "notes": "Official release/free non-profit standalone GZDoom identity."
+        },
+        {
+          "url": "https://www.moddb.com/downloads/castlevania-simons-destiny-v14",
+          "notes": "Batandy v1.4 release notes plus author comment: whip, hearts, Holy Water, single secondary slot, altfire, wall turkey. Under200 words derived."
+        },
+        {
+          "url": "https://castlevaniadungeon.net/forums/index.php?topic=9288.0",
+          "notes": "Batandy original post, six-level soundtrack credits, reimagining distinction, movement-speed response, install and credits."
+        },
+        {
+          "url": "https://i.imgur.com/HD7jHffl.jpg",
+          "notes": "Developer-posted gameplay image inspected: courtyard, flooded chamber or library spatial composition; prose describes visuals directly."
+        },
+        {
+          "url": "https://i.imgur.com/dVULeYHl.jpg",
+          "notes": "Developer-posted gameplay image inspected: courtyard, flooded chamber or library spatial composition; prose describes visuals directly."
+        },
+        {
+          "url": "https://i.imgur.com/bPdDppal.jpg",
+          "notes": "Developer-posted gameplay image inspected: courtyard, flooded chamber or library spatial composition; prose describes visuals directly."
+        },
+        {
+          "url": "https://batandy.itch.io/simonsdestiny/comments",
+          "notes": "Author reply confirms saves and bindable quicksave/quickload; user difficulty reports not adopted as factual systems."
+        },
+        {
+          "url": "https://www.moddb.com/mods/castlevania-3-for-simons-destiny-addon",
+          "notes": "Separate add-on author page and reproduced Batandy request distinguish it from base game."
+        }
+      ],
+      "sha256": "5d58373fbf76b0da8ba1f367d6042683b36ee9af970f0770d63ae112268ddfa5"
+    },
+    {
+      "key": "resident-evil-containment",
+      "words": 900,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/resident-evil-containment",
+          "notes": "Creator primary listing: Ghost/USS/Arklay distress call, pre-RE0/RE1 timeline, single-player standalone total conversion. These premise facts and prototype-art/new-location feature claims were also present in supplied authoritative baseline. News embedded here is not counted as a second independent source."
+        },
+        {
+          "url": "https://www.moddb.com/mods/resident-evil-containment/downloads/resident-evil-containment",
+          "notes": "Creator v1.3 release notes and author replies: one playable ending; second/third endings and areas still upcoming; voice acting/FMVs; complete Windows package,538.28MB; optional graphics patch risks. Episode structure corroborated by author discussion of final-episode knife fix. Release-derived technical/scope paragraph text stays under200 words; no promised future content presented as released."
+        },
+        {
+          "url": "https://www.relyonhorror.com/latest-news/a-new-resident-evil-resident-evil-containment/",
+          "notes": "Amy Balot release coverage independently describes fixed-camera exploration, inventory/files/puzzles, familiar and new locations, weapons/characters, tense music. Used only for gameplay paragraph and audiovisual context, not as a duplicate source for the creator synopsis."
+        },
+        {
+          "url": "https://www.relyonhorror.com/wp-content/uploads/2023/10/recontainment.jpg",
+          "notes": "Published gameplay still independently downloaded and visually inspected: yellow-uniform/dark-vest character, dressing table/lamp, framed picture, heavy curtains, close frontal fixed composition. Visual interpretation is original editorial analysis, not an invented play experience."
+        },
+        {
+          "url": "https://www.relyonhorror.com/wp-content/uploads/2023/10/RECONTAINMENT2.jpg",
+          "notes": "Published campaign image independently visually inspected: figure in rough stone passage beneath timber supports, with title overlay. Used only for visible environment/composition contrast, not to infer unseen mechanics or unreleased locations. Combined imagery discussion below200 words."
+        },
+        {
+          "url": "http://www.aydanwatkins.x10host.com/",
+          "notes": "Creator portfolio fetched successfully over HTTP: standalone Windows PC category and Barry/Ada/Wesker/Survivor Redux projects. Supports brief creator-history context; not evidence that every portfolio platform applies to Containment."
+        }
+      ],
+      "sha256": "ae0be12352c73270ad975d4915309ce40a9adb71f6df9d06b9a85e908bcbff26"
+    },
+    {
+      "key": "trigger-rally/trigger-rally-portable",
+      "words": 964,
+      "sources": [
+        {
+          "url": "https://sourceforge.net/projects/trigger-rally/files/trigger-0.6.7/",
+          "notes": "Official July17 2026 release directory: separate win32/win64 ZIP and setup executables. README content treated as same source as repository README below, not extra allowance."
+        },
+        {
+          "url": "https://svn.code.sf.net/p/trigger-rally/code/doc/README-win.txt",
+          "notes": "Primary Windows instructions: AppData profile/settings (baseline single-folder persistence claim corrected), basic controls/recovery and plugin folder. Under 200 derived words."
+        },
+        {
+          "url": "https://trigger-rally.sourceforge.io/",
+          "notes": "Official desktop single-player identity, separate related WebGL edition and documentation links."
+        },
+        {
+          "url": "https://trigger-rally.sourceforge.io/reference.htm",
+          "notes": "Primary route specification: checkpoint order/time limit/laps, offroad penalty mask, weather and co-driver vocabulary. Combined route/co-driver paragraphs under 200 words."
+        },
+        {
+          "url": "https://svn.code.sf.net/p/trigger-rally/code/data/events/01-triggercup/",
+          "notes": "Primary event definition: six-stage Trigger Cup by Richard Langridge, unlocks Alps Trophy."
+        },
+        {
+          "url": "https://svn.code.sf.net/p/trigger-rally/code/data/events/02-alps/",
+          "notes": "Primary Alps Trophy definition: seven stages, Onsemeliot, unlock Fox WRC and next event."
+        },
+        {
+          "url": "https://svn.code.sf.net/p/trigger-rally/code/data/events/09-marathon/",
+          "notes": "Primary Marathon event: five variants and Fox Super500 unlock."
+        },
+        {
+          "url": "https://svn.code.sf.net/p/trigger-rally/code/data/events/16-infinite/",
+          "notes": "Primary Infinite Dare event: standard/rain/offroad/reverse variants, Evo Super500 unlock."
+        },
+        {
+          "url": "https://svn.code.sf.net/p/trigger-rally/code/doc/README.txt",
+          "notes": "Primary release history matches released0.6.7: ghost/damage/menu controls; prior released vehicle differentiation/practice; original credits/GPLv2. Combined feature paragraph plus final credits under200 derived words. No later manual-transmission claim imported from HEAD."
+        },
+        {
+          "url": "https://trigger-rally.sourceforge.io/tutorial.htm",
+          "notes": "Independent primary map-building tutorial: image-based elevation/colour/foliage and XML path, GIMP/Inkscape. Creation paragraph under200 words. Accessed Dec4 2026."
+        }
+      ],
+      "sha256": "4bcf1b8b879eb4c9d442511089bba821f5756ddc9ef0126ec27eda850cc045fa"
+    },
+    {
+      "key": "openarena/omega",
+      "words": 988,
+      "sources": [
+        {
+          "url": "https://bishop-333.itch.io/openarena-omega",
+          "notes": "Developer release identity, complete download, bots and modes; no universal hardware performance promise."
+        },
+        {
+          "url": "https://github.com/Bishop-333/OmegA-mod",
+          "notes": "Configurable gameplay, movement, weapons and readability controls."
+        },
+        {
+          "url": "https://github.com/Bishop-333/OmegA-engine",
+          "notes": "Quake3e foundation, rendering and input; engine-only download lacks content."
+        },
+        {
+          "url": "https://www.moddb.com/mods/openarena-omega/downloads/omega-340",
+          "notes": "June 25 2026 full package contents; described as an example package, not the latest release."
+        },
+        {
+          "url": "https://github.com/Bishop-333/OmegA-mod/blob/main/omega_gamecode/code/bgame/bg_misc.c",
+          "notes": "Primary item definitions: armour, Mega Health and weapons."
+        },
+        {
+          "url": "https://github.com/Bishop-333/OmegA-mod/blob/main/omega_gamecode/code/game/g_weapon.c",
+          "notes": "Primary weapon implementation; baseline supplies railgun, rocket-jump and mode framing."
+        }
+      ],
+      "sha256": "8f5734624a5fb4d6a4676486f012ab00c231c3a9b037dc08119a6f3c7e4a5aa0"
+    },
+    {
+      "key": "resident-evil/bio-crisis",
+      "words": 1022,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/resident-evil-bio-crisis",
+          "notes": "Budget audit: paragraphs 2 and 5 = 174 words total, counting whole paragraphs including interpretation. Named roster, Chris/Jill scenario variants, credits and S-Battle. No extra budget claimed for duplicated descriptions on download/news mirrors."
+        },
+        {
+          "url": "https://www.moddb.com/mods/resident-evil-bio-crisis/downloads/bio-crisis",
+          "notes": "Budget audit: paragraphs 4 and 10 = 162 words total. Distinct dated file history and author replies: VP70/Browning, herbs, costumes, inventory, USA data, Classic REbirth incompatibility. Live download rechecked Dec4: Bio-Crisis_1.23.rar updated Dec3, not 1.2. New 1.23 adds Seamless HD instructions, Hot Doger and three HapHazard rooms; prose explicitly separates these from catalog 1.2. Parent follow-up: artifact/version may be stale; do not assume 1.23 is deployed."
+        },
+        {
+          "url": "https://www.moddb.com/mods/resident-evil-bio-crisis/news/haphazard",
+          "notes": "Budget audit: paragraphs 6 and 7 = 174 words total. Distinct developer mode article, Nov21 2026: randomized layout/loadout, unsaved 30–60-minute runs, survivors/minigames/events, variable heliport, ranking, BioRand RE2 inspiration. Mirrored overview excerpt is not an additional allowance."
+        },
+        {
+          "url": "https://retrogamer.biz/wp-content/uploads/2016/06/Resident-Evil-Manual.pdf",
+          "notes": "Added independent primary document: Capcom/Virgin original PC manual archived by RetroGamer. Budget audit: paragraphs 3 and 9 = 171 words total. Pages 12–17 item actions/boxes and original S.T.A.R.S. biographies; framed as original-game context, not invented character skills or modern compatibility."
+        },
+        {
+          "url": "https://www.gog.com/en/game/resident_evil",
+          "notes": "Budget audit: paragraph 11 = 81 words total. Official publisher storefront's original PC identity, staged presentation, changing camera angles and soundtrack. Steam eligibility also confirmed by mod author's download-page reply. No GOG controller/cloud features attributed to the mod. Remaining paragraphs 1, 8 and 12 total 260 words: expansion and interpretation of user-supplied authoritative baseline (familiarity, changed loadouts/threats, quick knife, looted-room map); no additional web-only mechanics in those passages."
+        }
+      ],
+      "sha256": "1b6e570b0c4c1175dccea10be80410c3d60d4b8d84ee14021cf061697b521b01"
+    },
+    {
+      "key": "resident-evil/shattered",
+      "words": 985,
+      "sources": [
+        {
+          "url": "https://depmify.github.io/Resident-Evil-SHATTERED/",
+          "notes": "Creator, mode scope and fixed-camera shared-horror intent."
+        },
+        {
+          "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/blob/main/INSTALL.md",
+          "notes": "Owned PC data per PC, no console substitutes, runtime, independent controls, local Tyrant Battle and rooms."
+        },
+        {
+          "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/releases/tag/v0.1.10",
+          "notes": "Individual developer release v0.1.10 read directly; distinct gameplay portions used below200 words each. Earlier disabled-online status superseded; complete two-player vs laboratory-limited larger sessions retained."
+        },
+        {
+          "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/releases/tag/v0.1.9",
+          "notes": "Individual developer release v0.1.9 read directly; distinct gameplay portions used below200 words each. Earlier disabled-online status superseded; complete two-player vs laboratory-limited larger sessions retained."
+        },
+        {
+          "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/releases/tag/v0.1.8",
+          "notes": "Individual developer release v0.1.8 read directly; distinct gameplay portions used below200 words each. Earlier disabled-online status superseded; complete two-player vs laboratory-limited larger sessions retained."
+        },
+        {
+          "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/releases/tag/v0.1.6",
+          "notes": "Individual developer release v0.1.6 read directly; distinct gameplay portions used below200 words each. Earlier disabled-online status superseded; complete two-player vs laboratory-limited larger sessions retained."
+        },
+        {
+          "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/releases/tag/v0.1.5",
+          "notes": "Individual developer release v0.1.5 read directly; distinct gameplay portions used below200 words each. Earlier disabled-online status superseded; complete two-player vs laboratory-limited larger sessions retained."
+        },
+        {
+          "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/releases/tag/v0.1.0",
+          "notes": "Individual developer release v0.1.0 read directly; distinct gameplay portions used below200 words each. Earlier disabled-online status superseded; complete two-player vs laboratory-limited larger sessions retained."
+        }
+      ],
+      "sha256": "8a80f16411a858355eb0a4aab0ade1ef97a8c383719d3da6b88c5ac257d123b4"
+    }
+  ]
+}
