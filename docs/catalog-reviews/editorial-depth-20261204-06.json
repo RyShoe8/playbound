@@ -1,0 +1,693 @@
+{
+  "waveId": "editorial-depth-20261204-06",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "mrboom",
+      "words": 981,
+      "sources": [
+        {
+          "url": "https://mrboom.mumblecore.org/",
+          "notes": "Official modern project: eight players, bomb pushing, remote controls, kangaroos, team options and distributions."
+        },
+        {
+          "url": "https://github.com/Javanaise/mrboom-libretro",
+          "notes": "Primary port repository: assembly conversion via asm2c, SDL/libretro implementations and added C++ bots. No attribution of DOS original solely to repository owner."
+        },
+        {
+          "url": "https://docs.libretro.com/library/mr_boom/",
+          "notes": "Official core documentation: Remdy credit, no-content startup, controllers, netplay, remote detonation and kangaroo jump."
+        },
+        {
+          "url": "https://mrboom.mumblecore.org/doc-mrboom.html",
+          "notes": "Original developer manual establishes multiplayer-round focus and lack of quest campaign; old network/setup limitations not attributed to modern port."
+        },
+        {
+          "url": "https://www.mobygames.com/game/1062/mr-boom/",
+          "notes": "Supplementary release history corroborates 1999 DOS release and Remdy Software attribution. Arena interaction discussion is original editorial analysis of established mechanics."
+        }
+      ],
+      "sha256": "c273ac90ec3d9a0f9aa8c889dae1f34a0db1142914819ba697f78620b84c6ef0"
+    },
+    {
+      "key": "red-eclipse",
+      "words": 1012,
+      "sources": [
+        {
+          "url": "https://redeclipse.net/docs/gameplay/Parkour-Guide",
+          "notes": "Official movement resources, wall techniques, slides and recovery; avoids version-specific numeric tuning."
+        },
+        {
+          "url": "https://redeclipse.net/docs/gameplay/Weapons-Guide",
+          "notes": "Official weapon roles, alternate attacks, loadouts and movement interaction."
+        },
+        {
+          "url": "https://redeclipse.net/docs/gameplay/Modes-and-Mutators",
+          "notes": "Official objective modes, Bomber Ball possession/pass mechanics and Basket, mutators and Speedrun."
+        },
+        {
+          "url": "https://redeclipse.net/docs/editing/Basics",
+          "notes": "Official in-game cube geometry editing, materials, lighting and real-time collaborative editing."
+        },
+        {
+          "url": "https://redeclipse.net/docs/Core-Principles",
+          "notes": "Volunteer/free identity and explicit design emphasis on varied player skills and distinctive useful weapons."
+        },
+        {
+          "url": "https://redeclipse.net/docs/",
+          "notes": "Engine lineage and official project overview. Small-scene limitation retained from supplied baseline without fabricated player counts."
+        }
+      ],
+      "sha256": "4e3573fd5fb84001268286687398e3c9f5c2b7d314ee9e8fad4f149391ff2394"
+    },
+    {
+      "key": "heroes-of-might-and-magic-3-complete",
+      "words": 954,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition",
+          "notes": "Official storefront: paid Complete contents, NWC credits, Erathia/Catherine setup. No stale fixed price."
+        },
+        {
+          "url": "https://draketungsten.org/arcade/pcmanuals/HoMM3_-_tutorial.pdf",
+          "notes": "Original NWC/3DO tutorial mirrored in full: hero movement, reinforcement transfer, town income and weekly recruits; less than 200 words derived, supported also by supplied baseline."
+        },
+        {
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/manuals/BONUS_Heroes_of_Might_and_Magic_III_HDEdition_OldManual1999_EN.pdf",
+          "notes": "Publisher-hosted original manual indexed excerpts on combat, morale, luck and siege; full open unavailable. Basic mechanics also present in user baseline."
+        },
+        {
+          "url": "https://staroceans.org/hero3/Shadow_of_Death_Manual",
+          "notes": "Mirrored original 3DO/NWC manual: combination artifacts preserve constituent bonuses; Angelic Alliance six pieces and opening Expert Prayer."
+        },
+        {
+          "url": "https://heroes3wog.net/download/%5BHeroes%203%5D%20Armageddons%20Blade%20Manual.pdf",
+          "notes": "Original expansion manual mirror: Conflux, four magic schools at Magic University, additional creatures/campaigns/random map content."
+        },
+        {
+          "url": "https://sites.google.com/site/heroes3hd/eng/description",
+          "notes": "HD Mod author documentation: unofficial multifunction patch, resolution/interface improvements, original style, Complete compatibility."
+        },
+        {
+          "url": "https://www.gog.com/en/game/heroes_of_might_and_magic_iii_horn_of_the_abyss",
+          "notes": "HotA Crew storefront identifies fan expansion; avoid stale faction counts and automatic installation promises."
+        }
+      ],
+      "sha256": "d357064db90271351ee0a8f3121693a820f90d151a4ad681cafc4760f9b31410"
+    },
+    {
+      "key": "pokemon-dawn-of-darkness",
+      "words": 1039,
+      "sources": [
+        {
+          "url": "https://pdod.dev/",
+          "notes": "Operator history, revival identity, original Team Eclipse plot, current open beta and features."
+        },
+        {
+          "url": "https://pdod.dev/guide/",
+          "notes": "Operator guide: Mega Stone acquisition, legendary catch converts to perks, field moves and Battle Tower. Avoids implying permanent legendary ownership."
+        },
+        {
+          "url": "https://pdod.dev/spawns/",
+          "notes": "Public operator spawn reference: named regions and encounter methods; no DB accessed, no claim all 721 species are currently catchable."
+        },
+        {
+          "url": "https://pdod.dev/ranked/",
+          "notes": "Operator competitive formats and rankings."
+        },
+        {
+          "url": "https://pdod.dev/changelog/",
+          "notes": "Current developer patch notes support weekend raids, Nuzlocke and active beta changes; roadmap-only second region omitted."
+        },
+        {
+          "url": "https://pdod.dev/pass/",
+          "notes": "Operator monthly activity structure."
+        },
+        {
+          "url": "https://pdod.dev/play/",
+          "notes": "Operator client and service identity."
+        },
+        {
+          "url": "https://pdod.dev/donate/",
+          "notes": "Optional donor progression/shiny benefits; free access is not described as cosmetic-only monetisation. Unsupported PlayBound fixes removed."
+        }
+      ],
+      "sha256": "3a86c25edfd5d24c9845801a083f214148b9ed92af1ded3f78cb81909e3dbbf7"
+    },
+    {
+      "key": "marathon-2",
+      "words": 1014,
+      "sources": [
+        {
+          "url": "https://alephone.lhowon.org/games/marathon2.html",
+          "notes": "Official modern distribution; setting and classic/XBLA graphics choices."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2398490/Classic_Marathon_2/",
+          "notes": "Aleph One developer listing; original data, modern options, free release and Bungie permission."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/lhowon.html",
+          "notes": "Archive of Bungie retail terminal text; Waterloo uplink objective, elapsed time, occupation and S'pht history."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/_files/Marathon_2_Manual.pdf",
+          "notes": "Original Bungie manual: weapons, secondary controls, buffers, rechargers, oxygen, map and in-character presentation."
+        },
+        {
+          "url": "https://marathon.bungie.org/story/Marathon_2_Strategy_Guide_corrected/Files/Index.html",
+          "notes": "Archived Bungie strategy guide campaign index: 28 levels and level names."
+        },
+        {
+          "url": "https://store.steampowered.com/app/3060640/Classic_Marathon_2_XBLA_Graphics_Pack/",
+          "notes": "Official graphics pack listing credits Freeverse XBLA replacement textures."
+        },
+        {
+          "url": "https://alephone.lhowon.org/",
+          "notes": "Engine preservation, platforms, eight-player networking, community scenarios and trilogy distinctions."
+        },
+        {
+          "url": "https://alephone.lhowon.org/games/infinity.html",
+          "notes": "Official Infinity campaign distinction and multiplayer prominence."
+        }
+      ],
+      "sha256": "457e2c76d68681db69bd7d360aed9f4f07691db76c3b359910fee27741161fe7"
+    },
+    {
+      "key": "regular-human-basketball",
+      "words": 1007,
+      "sources": [
+        {
+          "url": "https://www.powerhoof.com/press/sheet.php?p=Regular+Human+Basketball",
+          "notes": "Developer press kit: 2013 jam, 2015 free release, 2018 commercial edition and individual creator credits."
+        },
+        {
+          "url": "https://store.steampowered.com/app/661940/Regular_Human_Basketball/",
+          "notes": "Developer-authored store copy: magnet/rotation cooperation, opponent boarding, face generator and larger local groups; no false four-player cap."
+        },
+        {
+          "url": "https://powerhoof.itch.io/regular-human-basketball",
+          "notes": "Developer distribution page distinguishes free classic local version from paid enhanced game, six arenas and online additions."
+        },
+        {
+          "url": "https://www.powerhoof.com/regular-human-basketball/",
+          "notes": "Developer mechanics overview and historical update announcing commercial additions; underlying shared-control premise also supplied in authoritative baseline. Editorial analysis expands implications without claiming play experience."
+        }
+      ],
+      "sha256": "5f3266b22a08b957b8b36e842d74fb5513190e04c3c18ce83563c1bf76eb3dfa"
+    },
+    {
+      "key": "naev",
+      "words": 1009,
+      "sources": [
+        {
+          "url": "https://naev.org/",
+          "notes": "Official game identity: free space exploration, trade and combat."
+        },
+        {
+          "url": "https://naev.org/devmanual/spobs/services.html",
+          "notes": "Primary spaceport services: mission terminal, bar, outfitter, shipyard and commodity exchange."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/naev/naev/main/dat/naevpedia/mechanics/trading.md",
+          "notes": "Developer game documentation: fluctuating commodity pricing and map price views."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/naev/naev/main/dat/naevpedia/mechanics/equipment.md",
+          "notes": "Developer game documentation: slot classes, required cores and autoequip."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/naev/naev/main/dat/naevpedia/mechanics/ewarfare.md",
+          "notes": "Developer game documentation: detection/signature/tracking, scanning and stealth tradeoffs; exact formulas omitted."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/naev/naev/main/dat/naevpedia/mechanics/boarding.md",
+          "notes": "Developer game documentation: looting, repair and escort requirements for captures and reputation costs."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/naev/naev/main/dat/naevpedia/lore/factions/dvaered.md",
+          "notes": "Developer lore: worker rebellion origins and military hierarchy."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/naev/naev/main/dat/naevpedia/lore/factions/zalek.md",
+          "notes": "Developer lore: scientific origins, separation from Empire and attitude to manufacturing."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/naev/naev/main/dat/naevpedia/mechanics/bioships.md",
+          "notes": "Developer mechanics: Soromid living ships, experience, ranks and skills."
+        },
+        {
+          "url": "https://naev.org/blarg/2024-12-23_0.12.0/",
+          "notes": "Released features: 3D ship models within overhead game, local reputation, capture and in-game wiki. No claim of fully 3D flight."
+        }
+      ],
+      "sha256": "4dd808620bed6f303d257af4988f11c1be622629ee4c2eb96d601123eb36793a"
+    },
+    {
+      "key": "poolsim",
+      "words": 1013,
+      "sources": [
+        {
+          "url": "https://poolsim.com/",
+          "notes": "Developer overview: browser 3D physics, control inputs, previews, recommendation, positions/photos and recordings."
+        },
+        {
+          "url": "https://poolsim.com/help/",
+          "notes": "Developer manual: four table/rule formats, assistance restrictions, practice and Daily Run-out. Editorial explanation interprets implications without copying instructions."
+        },
+        {
+          "url": "https://poolsim.com/version-history/",
+          "notes": "Developer release history corroborates simulation refinement, daily puzzles, online/rating progression and features beyond baseline."
+        },
+        {
+          "url": "https://poolsim.com/leaderboard/",
+          "notes": "Official leaderboards distinguish US/UK eight-ball and rotation games."
+        },
+        {
+          "url": "https://poolsim.com/terms/",
+          "notes": "Operator identifies Entrinsic Ltd; free browser identity, no unsupported PlayBound service promises."
+        }
+      ],
+      "sha256": "b41c4b920cf7bfb55baf5b2055d7111357e7075460ff707d451f5367146cd23b"
+    },
+    {
+      "key": "holocure",
+      "words": 950,
+      "sources": [
+        {
+          "url": "https://kay-yu.itch.io/holocure",
+          "notes": "Creator page: unofficial free fangame, Vampire Survivors/Magic Survival influences, unique skills/special attacks, earned-currency gacha, no monetization, Eufrik remixes. No fixed character count."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2420510/HoloCure__Save_the_Fans/",
+          "notes": "Developer/publisher KayAnimate, single-player designation, mind-controlled fans premise."
+        },
+        {
+          "url": "https://steamcommunity.com/games/2420510/announcements/detail/6351858803517947961",
+          "notes": "Developer 0.7 release announcement read through official news feed: Usada Casino, food storage/Preparation screen, main weapons and character changes. No future content represented as released."
+        },
+        {
+          "url": "https://steamcommunity.com/app/2420510/allnews/?l=english",
+          "notes": "Official developer patch feed: Marine Cutlass & Pistol/Pirate Captain coin interaction, Noel Gyudon HP/ATK link, Baelz Play Dice. Core collabs/stamps/Holo House mechanics also supplied in baseline; avoid transient balance values."
+        },
+        {
+          "url": "https://steamcommunity.com/games/2420510/announcements/detail/498341245287925983",
+          "notes": "Kay Yu Dec30 2025 dev blog, read in official feed: hobby development alongside anime career and team availability; no promised schedule. Future 0.8 features excluded."
+        }
+      ],
+      "sha256": "4b16d28ffa654a774ca45153d4533b79ff8b649bd666841fb6e83901f55a2169"
+    },
+    {
+      "key": "marvel-snap",
+      "words": 1065,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1997040/MARVEL_SNAP/",
+          "notes": "Developer listing: twelve-card decks, three locations, six-turn core, free-to-play, updates and modes."
+        },
+        {
+          "url": "https://marvelsnap.helpshift.com/hc/en/3-marvel-snap/section/18-gameplay-1768314133/",
+          "notes": "Official gameplay support; reveal priority, collection and upgrade fundamentals."
+        },
+        {
+          "url": "https://marvelsnap.helpshift.com/hc/en/3-marvel-snap/section/29-location-library-1768314119/",
+          "notes": "Official location text for Valhalla, Eternity Range and Empire State University."
+        },
+        {
+          "url": "https://marvelsnapzone.com/cards/wolverine/",
+          "notes": "Supplementary current Wolverine card text, distinguished from Horseman variant character card."
+        },
+        {
+          "url": "https://marvelsnapzone.com/decks/wolverine/",
+          "notes": "Supplementary card text for destroy/discard interactions including Carnage."
+        },
+        {
+          "url": "https://marvelsnapzone.com/decks/nightcrawler/",
+          "notes": "Supplementary current Nightcrawler card text."
+        },
+        {
+          "url": "https://snap.fan/cards/IronMan/",
+          "notes": "Supplementary current Iron Man ability."
+        },
+        {
+          "url": "https://marvelsnap.helpshift.com/hc/en/3-marvel-snap/faq/28-what-is-snapping/?p=all",
+          "notes": "Official cube stakes and snap timing."
+        },
+        {
+          "url": "https://marvelsnap.helpshift.com/hc/en/3-marvel-snap/faq/29-what-does-retreating-do/",
+          "notes": "Official Retreat Now/Later and loss management."
+        },
+        {
+          "url": "https://marvelsnap.com/conquer-the-game-with-conquest-a-new-way-to-play-and-win/",
+          "notes": "Official Conquest format, ten health, locked decks and tiers."
+        },
+        {
+          "url": "https://marvelsnap.com/fntyspltlglpg/",
+          "notes": "Official cosmetic upgrading, credits, boosters, Collection Level and Infinity Splits."
+        },
+        {
+          "url": "https://marvelsnap.com/unlocking-the-future-of-your-collection-snap-packs/",
+          "notes": "Official replacement card-acquisition system; avoids obsolete Spotlight Key explanation."
+        },
+        {
+          "url": "https://marvelsnap.helpshift.com/hc/en/3-marvel-snap/faq/380-patch-notes---june-10-2025/",
+          "notes": "Baseline factual correction: Second Dinner self-publishing milestone, superseding Nuverse-present-tense credit."
+        }
+      ],
+      "sha256": "68b95aac18e2fb1d003b077e01bd3433592863cd598626774b4e4905ebe9d914"
+    },
+    {
+      "key": "relic-hunters-zero-remix",
+      "words": 998,
+      "sources": [
+        {
+          "url": "https://www.akuparagames.com/game/relic-hunters-zero/",
+          "notes": "Publisher overview: modes, two-player local co-op, relic unlocks and community weapons."
+        },
+        {
+          "url": "https://store.steampowered.com/app/382490/Relic_Hunters_Zero/",
+          "notes": "Current developer-authored PC listing confirms free status, cast and basic setting; Panzer replaces erroneous baseline Punny."
+        },
+        {
+          "url": "https://www.akuparagames.com/2020/02/11/announcing-relic-hunters-zero-remix/",
+          "notes": "Publisher announcement: Remix PC update/new Switch release, artwork/music/weapons and classic/modern looks."
+        },
+        {
+          "url": "https://www.reddit.com/r/NintendoSwitch/comments/gqzlib/",
+          "notes": "Primary-source developer AMA: Mark Venturelli on Pinkyy gloves/invulnerability, varied completion activities, and character design with Betu. No user comments relied upon."
+        },
+        {
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=Relic+Hunters+Zero&appids=382490&feed=steam_community_announcements",
+          "notes": "Developer historical announcements: Scrap/Recycle weapons into upgrade resource for Gunnar; Storm explicitly inspired by Risk of Rain."
+        },
+        {
+          "url": "https://github.com/mventurelli/relichunterszero",
+          "notes": "Creator repository confirms original Rogue Snail creators Mark Venturelli/Betu Souza and community contribution history; no future update promises."
+        }
+      ],
+      "sha256": "dede60ed309fbef96b9e8c2a73f46249b4c1282a4ecda125e79e1edee9d4c2a1"
+    },
+    {
+      "key": "necesse",
+      "words": 1003,
+      "sources": [
+        {
+          "url": "https://necessegame.com/",
+          "notes": "Official game identity, settlement/adventure combination, solo/co-op and scaled bosses."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1169040/Necesse/",
+          "notes": "Developer/publisher credits, paid game, equipment choices, settlement defense, cooperative/separate colonies and configurable raids."
+        },
+        {
+          "url": "https://necessewiki.com/Settlements",
+          "notes": "Official-site-linked project wiki: flag, housing, happiness and wheat/flour/bread automation; limited paraphrase."
+        },
+        {
+          "url": "https://necessewiki.com/Settlement_Interface",
+          "notes": "Project wiki: named job categories, Angler specialization, priorities, zones and storage/station configuration."
+        },
+        {
+          "url": "https://necessewiki.com/Guide:Settlement_basics",
+          "notes": "Automation purpose and recruitment basics."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=OPcP18oi-oQ",
+          "notes": "Official 1.0 release announcement confirms infinite seamless world; replaces outdated baseline emphasis on separate islands."
+        },
+        {
+          "url": "https://necessewiki.com/Void_Wizard",
+          "notes": "Specific dungeon boss location, homing fan/missile attacks and furniture projectile constraints."
+        },
+        {
+          "url": "https://necessewiki.com/Bosses",
+          "notes": "Pirate Captain/Deep Caves and Fallen Wizard/Incursions milestones; avoids baseline claim that every island gates progress through a boss."
+        },
+        {
+          "url": "https://necessewiki.com/Incursions",
+          "notes": "Tablets, Fallen Altar, temporary areas, modifiers and Hunt/Extraction/Trial objectives; avoids volatile numerical targets."
+        }
+      ],
+      "sha256": "656e8b7cb7ecc2f2303de5b5e2254741eccf38581edbb57c0f89cf113c6aba90"
+    },
+    {
+      "key": "opents",
+      "words": 973,
+      "sources": [
+        {
+          "url": "https://github.com/OpenTS-Developers/OpenTS",
+          "notes": "Engine identity, reconstruction provenance, original data requirement, supported platform, current campaign/skirmish status and modern renderer; omitted baseline blanket freeware setup claim."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2229880/Command__Conquer_Tiberian_Sun_and_Firestorm/",
+          "notes": "Publisher description: factions, terrain, veterancy, Firestorm content and original Westwood credits."
+        },
+        {
+          "url": "https://www.bestoldgames.net/download/games/command-and-conquer-tiberian-sun/command-and-conquer-tiberian-sun-win-manual.pdf",
+          "notes": "Archived original Westwood manual: faction roster including Titan, Mammoth Mk II and Subterranean APC."
+        },
+        {
+          "url": "https://opents-developers.github.io/OpenTS/systems/tiberium/",
+          "notes": "Developer system reference for harvesting, refinery delivery, credits, growth and spread."
+        },
+        {
+          "url": "https://opents-developers.github.io/OpenTS/systems/cloaking/",
+          "notes": "Cloaking, reveal events, sensor coverage; examples from shipped rules."
+        },
+        {
+          "url": "https://opents-developers.github.io/OpenTS/systems/laser-fences/",
+          "notes": "Laser posts and powered fence runs; Firestorm wall charge and activation."
+        },
+        {
+          "url": "https://opents-developers.github.io/OpenTS/systems/ion-storms/",
+          "notes": "Aircraft and hover disruption, lightning, warnings and lighting; avoided version-specific internals."
+        },
+        {
+          "url": "https://opents-developers.github.io/OpenTS/systems/campaign-progression/",
+          "notes": "Authored campaign sequence versus standalone skirmish progression."
+        }
+      ],
+      "sha256": "5559bd3d86c53deba34e311525ee7cc15125c1cfe154d11590b653d41c518193"
+    },
+    {
+      "key": "privateer-gemini-gold",
+      "words": 1013,
+      "sources": [
+        {
+          "url": "https://privateer.sourceforge.net/",
+          "notes": "Project primary introduction: Origin lineage, Grayson Burrows and inherited scout ship. Corrects baseline loan assumption."
+        },
+        {
+          "url": "https://privateer.sourceforge.net/faq.shtml.html",
+          "notes": "Project FAQ: freely available Vega Strike remake, single-player, optional plot, New Detroit trigger and Righteous Fire."
+        },
+        {
+          "url": "https://privateer.sourceforge.net/downloads/privateer-1.03-manual.pdf",
+          "notes": "Project manual verifies concourse, mission computer, guilds, four hulls, equipment and combat; concise mechanics support original editorial interpretation."
+        },
+        {
+          "url": "https://privateer.sourceforge.net/news.shtml",
+          "notes": "Developer release history: rendered interiors, ship presentation and Righteous Fire speech. Does not promise seamless current OS compatibility."
+        },
+        {
+          "url": "https://privateer.sourceforge.net/files.shtml",
+          "notes": "Official distribution/release identity. Separate OpenPrivateer edition not conflated; unverified controller/native install promises omitted."
+        }
+      ],
+      "sha256": "f3c88135363e83292565a15c9958cda4e1cf36186469ab7b5602ea65cc6f8d71"
+    },
+    {
+      "key": "openciv3",
+      "words": 954,
+      "sources": [
+        {
+          "url": "https://openciv3.org/",
+          "notes": "Project identity, pre-alpha status, standalone/community assets and optional locally owned Civ III media."
+        },
+        {
+          "url": "https://forums.civfanatics.com/threads/release-openciv3-dutch-2-now-available.705287/",
+          "notes": "Developer release announcement: current Dutch 2 victories, economy UI, movement, setup and combat additions. Distinguishes partial advisor implementations."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/releases",
+          "notes": "Developer release history: tile yields, city placement, AI exploration and transport/progression development."
+        },
+        {
+          "url": "https://forums.civfanatics.com/threads/welcome-to-openciv3-new-players-start-here.674451/",
+          "notes": "Developer project rationale: Civ III mod limits, new engine, incomplete state and future scope. Baseline multiplayer and full-mechanics claims omitted."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/releases/tag/v0.3-dutch-2",
+          "notes": "Checked direct GitHub release: Dutch 2, ability to win and standalone mode confirmed; detailed release notes delegated to CivFanatics."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7/UIElements/Advisors/DomesticAdvisor.cs",
+          "notes": "Corroborated corresponding implemented feature against public raw source at the released Dutch 2 tag, not development head."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7/UIElements/GameStatus/TransportInfoBox.cs",
+          "notes": "Corroborated corresponding implemented feature against public raw source at the released Dutch 2 tag, not development head."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7Engine/C7GameData/MapUnit_Bombard.cs",
+          "notes": "Corroborated corresponding implemented feature against public raw source at the released Dutch 2 tag, not development head."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7Engine/AI/UnitAI/WorkerAI.cs",
+          "notes": "Corroborated corresponding implemented feature against public raw source at the released Dutch 2 tag, not development head."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7Engine/C7GameData/Victory/DominationVictory.cs",
+          "notes": "Corroborated corresponding implemented feature against public raw source at the released Dutch 2 tag, not development head."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7/UIElements/NewGame/WorldSetup.cs",
+          "notes": "Dutch 2 tagged source corroborates world-size choices, barbarian activity and map seed passed to world generation."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7/UIElements/NewGame/PlayerSetup.cs",
+          "notes": "Dutch 2 tagged source includes NONE, RANDOM and named opponent selections, corroborating optional rivals."
+        },
+        {
+          "url": "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7/UnitSelector.cs",
+          "notes": "Dutch 2 selection handler sends MsgDisplayStopWorkerActionPopup for an active worker job; corroborates interruption confirmation."
+        }
+      ],
+      "sha256": "34abfa5ee78a9937ce90cebd85b32c0f87adb90b789d39048c73843480423a7e"
+    },
+    {
+      "key": "hurrican",
+      "words": 939,
+      "sources": [
+        {
+          "url": "https://www.winterworks.de/game/hurrican",
+          "notes": "Original creator's current home: 2007 freeware, nine levels, local two-player co-op, graphics/additional level credits, tracker soundtrack and Hülsbeck influence. Shared-flat history. Keep total paraphrase under200 alongside baseline."
+        },
+        {
+          "url": "https://github.com/rsn8887/Hurrican/releases",
+          "notes": "Port author's primary controls: separate lightning beam/angle control, powerline, grenade, smart bomb and weapon cycling. No Switch-specific controls or limitations attributed to original Windows."
+        },
+        {
+          "url": "https://c64.cz/data2/download/x18/180648/Lotek64_23.pdf",
+          "notes": "Page22 primary interview with Jörg Winterstein: five years from first code to1.0, reworked content, division of programming/music/art/level responsibilities. Only interview used, not adjacent review."
+        },
+        {
+          "url": "https://github.com/HurricanGame/Hurrican/blob/master/README.txt",
+          "notes": "Original creator's source-release letter includes game assets and editor; community port explanation."
+        },
+        {
+          "url": "https://github.com/HurricanGame/Hurrican",
+          "notes": "Maintainer README: original creator credit, SDL2/libopenmpt/CRT support and included user levels; distinguished from original release."
+        }
+      ],
+      "sha256": "4d43aef9912842b8033923ff1aedbd6bba95076b8751af5f546e079236a8ae5c"
+    },
+    {
+      "key": "renegade-x",
+      "words": 978,
+      "sources": [
+        {
+          "url": "https://www.gamewatcher.com/interviews/renegade-x-interview/11220",
+          "notes": "Primary interview with Totem Arts founder Bilal Bakri and lead artist Robin Nielsen: personal/shared economy, transfers, harvester income, superweapon beacon/disarm and permanent building loss. Under 200 derived words; other core systems independently supplied in baseline."
+        },
+        {
+          "url": "https://www.moddb.com/mods/renegade-x",
+          "notes": "Developer-owned original project page documents infrastructure roles and faction premise; historical numerical costs avoided."
+        },
+        {
+          "url": "https://renegade-x.fandom.com/wiki/Buildings",
+          "notes": "Official community wiki indexed text corroborates building-based design and base facilities; direct fetch unavailable."
+        },
+        {
+          "url": "https://renegade-x.fandom.com/wiki/Armor",
+          "notes": "Official community wiki indexed roster corroborates Mammoth, Flame and Stealth tanks; no numerical armour claims."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=MPjr-aitEyk",
+          "notes": "Totem Arts official 1.0 trailer indexed description corroborates 64-player GDI/Nod game. Current official site moved to totemarts.games; old renegade-x.com is parked. Avoided baseline unsupported commanders and launch/network promises."
+        }
+      ],
+      "sha256": "0bcc47238dc7c8680dee25dd2a036d1ca35298621d379f0f28c9006bfc5edf0c"
+    },
+    {
+      "key": "medal-of-honor-allied-assault",
+      "words": 1013,
+      "sources": [
+        {
+          "url": "https://www.ea.com/games/medal-of-honor/medal-of-honor-allied-assault-war-chest",
+          "notes": "Publisher source for Quake III technology, weapon variety, disguises, animations, weather and sound."
+        },
+        {
+          "url": "https://www.gog.com/en/game/medal_of_honor_allied_assault_war_chest",
+          "notes": "Authorized commercial War Chest listing: expansion theaters and original publisher online-service limitation."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Medal_of_Honor:_Allied_Assault",
+          "notes": "Supplementary credits, Powell and Barnes identities, opening Algeria/Norway sequence; corrects baseline Omaha-first claim."
+        },
+        {
+          "url": "https://www.neowin.net/news/new-expansion-for-moh---ea-press-release/",
+          "notes": "Reproduced EA press release: EALA/TKO credit, John Baker campaign and Liberation rescue mechanism."
+        },
+        {
+          "url": "https://github.com/openmoh/openmohaa",
+          "notes": "Project primary source: supported systems, campaigns/modes, bots, compatibility and pre-1.0 state."
+        },
+        {
+          "url": "https://github.com/openmoh/openmohaa/blob/main/docs/markdown/01-intro/01-installation.md",
+          "notes": "Project installation documentation requiring original game assets."
+        },
+        {
+          "url": "https://www.cgwmuseum.org/galleries/issues/cgw_211.pdf",
+          "notes": "Contemporaneous campaign account and developer commentary, supporting opening Operation Torch and cinematic design context."
+        }
+      ],
+      "sha256": "757e3e4431d7cac0ea968854bb0bd49d700d988355855a9a814c88f2c70f7a20"
+    },
+    {
+      "key": "next-gen-chess",
+      "words": 1012,
+      "sources": [
+        {
+          "url": "https://ngchess.com/",
+          "notes": "Official current product: Stockfish, live feedback, direct friend invitations and account distinctions. Replaces baseline computer-only claim."
+        },
+        {
+          "url": "https://ngchess.com/about",
+          "notes": "Official coach scope, adaptive trainer, custom board/pass-and-play limits, standard-board AI and absence of public matchmaking."
+        },
+        {
+          "url": "https://ngchess.com/pricing",
+          "notes": "Current authoritative plans: guest start, free account features, optional paid individual upgrade and separate institutional plans. No unlimited-free claim or stale price quoted."
+        },
+        {
+          "url": "https://ngchess.com/patterns",
+          "notes": "Official patterns library and interactive continuation into play; fixed entry count omitted."
+        },
+        {
+          "url": "https://ngchess.com/patterns/italian-game",
+          "notes": "Specific supported opening sequence and f7/central-development concepts only; questionable historical/example-game claims not repeated."
+        },
+        {
+          "url": "https://ngchess.com/patterns/back-rank-mate",
+          "notes": "Specific mate motif; categorical advice on automatically moving a pawn omitted."
+        },
+        {
+          "url": "https://ngchess.com/labs",
+          "notes": "Named available practice examples and play-from-position function."
+        },
+        {
+          "url": "https://ngchess.com/review",
+          "notes": "PGN review controls, material-versus-engine distinction and stated limits of explanatory coach."
+        },
+        {
+          "url": "https://ngchess.com/accessibility",
+          "notes": "Published accessibility options; no unsupported certification or blanket school-safety endorsement."
+        }
+      ],
+      "sha256": "27803e2f4fd10affd166b2723a1bb343e3d8459e4c39e404a74a0fe835143e87"
+    }
+  ]
+}
