@@ -6,7 +6,7 @@
     {
       "gameSlug": "ysoccer",
       "platform": "win32",
-      "status": "prepared",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -28,7 +28,8 @@
         "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/competitions/Competition.java",
         "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download"
       ],
-      "validationNote": "Release branch ysoccer19 at 689d8b5cb162e5f270a4d6df44b5eeb82b6170d7 writes local data/saves/competitions/savegame.json and DIY/PRESET named JSON files. Windows ZIP central directory places ysoccer.exe next to data; config.json selects DesktopLauncher with no user.dir override. PlayBound launches from the executable directory. Preferences and team/tactics assets excluded. Source and synthetic filesystem validation only; no game installed or run."
+      "validationNote": "Release branch ysoccer19 at 689d8b5cb162e5f270a4d6df44b5eeb82b6170d7 writes local data/saves/competitions/savegame.json and DIY/PRESET named JSON files. Windows ZIP central directory places ysoccer.exe next to data; config.json selects DesktopLauncher with no user.dir override. PlayBound launches from the executable directory. Preferences and team/tactics assets excluded. Source and synthetic filesystem validation only; no game installed or run.",
+      "rolloutEvidence": "PR 74 merged; Apply catalog wave run 47342144711 successfully patched launcherInstall.fixes and cleared the pending wave. Source and synthetic restore verified; gameplay restoration not independently tested."
     },
     {
       "gameSlug": "unturned",
