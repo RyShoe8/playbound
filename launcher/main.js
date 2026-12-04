@@ -9372,6 +9372,10 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   try {
     child = GameLauncher.spawnGame(exePath, args, {
       gameSlug: slug,
+      fixes: catalogFixes.mergeFixes(
+        catalogEntry(slug)?.fixes,
+        loadState()[slug]?.editions?.[opts.editionSlug]?.editionFixes
+      ),
       needsDosBox: Boolean(catalogEntry(slug)?.needsDosBox),
       /*
        * Never inferred from a failure — Windows reports "needs elevation" and

@@ -86,3 +86,43 @@ test("resolveDefaultRunner returns proton on Linux if available", () => {
     assert.equal(selected.type, "proton");
   }
 });
+
+test("catalog runtime preference is platform-specific and explicit player selection wins", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "playbound-presets-"));
+  const wine = { id: "wine", type: "wine", binaryPath: "/wine" };
+  const crossover = { id: "crossover", type: "crossover", binaryPath: "/crossover" };
+  const options = {
+    appDataPath: root, gameSlug: "sample", platform: "darwin",
+    availableRunners: [wine, crossover],
+    fixes: { compatibility: { darwin: { preferredRunners: ["crossover", "wine"] } } },
+    env: { WINEDEBUG: "+warn", WINEPREFIX: "/wrong-prefix", WINEDLLOVERRIDES: "d3d9=n,b" },
+  };
+  try {
+    const spec = buildRunnerLaunchSpec("/games/sample.exe", [], options);
+    assert.equal(spec.command, "/crossover");
+    assert.equal(spec.env.WINEDEBUG, "+warn");
+    assert.equal(spec.env.WINEDLLOVERRIDES, "d3d9=n,b");
+    assert.equal(spec.env.WINEPREFIX, path.join(root, "prefixes", "sample"));
+    assert.equal(buildRunnerLaunchSpec("/games/sample.exe", [], { ...options, runner: wine }).command, "/wine");
+    assert.equal(buildRunnerLaunchSpec("/games/sample.exe", [], { ...options, availableRunners: [wine] }).command, "/wine");
+    assert.equal(buildRunnerLaunchSpec("/games/sample.exe", [], { ...options, fixes: {} }).command,
+      resolveDefaultRunner(options.availableRunners).binaryPath);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("Proton retains catalog DXVK settings while protecting its data path", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "playbound-proton-preset-"));
+  try {
+    const spec = buildRunnerLaunchSpec("/game.exe", [], {
+      appDataPath: root, gameSlug: "sample",
+      runner: { type: "proton", binaryPath: "/proton", steamPath: "/steam" },
+      env: { DXVK_HUD: "fps", STEAM_COMPAT_DATA_PATH: "/wrong-prefix" },
+    });
+    assert.equal(spec.env.DXVK_HUD, "fps");
+    assert.equal(spec.env.STEAM_COMPAT_DATA_PATH, path.join(root, "prefixes", "sample"));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

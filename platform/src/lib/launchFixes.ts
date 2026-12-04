@@ -66,6 +66,9 @@ const jsonValue: z.ZodType<unknown> = z.lazy(() =>
 
 export const launchFixesSchema = z
   .object({
+    compatibility: perPlatform(z.object({
+      preferredRunners: z.array(z.enum(["proton", "wine", "crossover", "whisky"])).max(4),
+    }).strict()).optional(),
     exeHint: perPlatform(shortText).optional(),
     extraExePaths: perPlatform(z.array(shortText).max(20)).optional(),
     storeFolderNames: z.array(z.string().trim().min(1).max(120)).max(10).optional(),

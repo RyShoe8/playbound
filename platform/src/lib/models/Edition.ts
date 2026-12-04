@@ -209,7 +209,8 @@ const EditionSchema = new Schema(
      */
     suppressesSeed: { type: Boolean, default: false, index: true },
   },
-  { timestamps: true }
+  // Preserve explicit empty recipe overrides inside the mixed installConfig.
+  { timestamps: true, minimize: false }
 );
 
 // An edition slug is unique per game, not globally — two games may each have

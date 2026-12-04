@@ -84,7 +84,7 @@ const LauncherInstallSchema = new Schema(
     /** Per-game launch fixes the launcher applies; shape in src/lib/launchFixes.ts. */
     fixes: { type: Schema.Types.Mixed, default: null },
   },
-  { _id: false }
+  { _id: false, minimize: false }
 );
 
 /** Score against the published PlayBound Bar criteria. */
@@ -327,7 +327,8 @@ const CatalogGameSchema = new Schema(
      */
     adminUpdatedAt: { type: Date, default: null, index: true },
   },
-  { timestamps: true }
+  // Empty fixes objects explicitly revoke a recipe; do not strip them on save.
+  { timestamps: true, minimize: false }
 );
 
 CatalogGameSchema.index({ adminUpdatedAt: -1 });
