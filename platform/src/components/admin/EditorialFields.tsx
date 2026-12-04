@@ -554,3 +554,147 @@ export function ProseField({
     </div>
   );
 }
+
+type SoundtrackValue = {
+  composers: string[];
+  summary: string | null;
+  includedWithGame: boolean | null;
+  includedNote: string | null;
+  links: { kind: "free" | "paid" | "stream" | "video"; label: string; url: string; price: string | null }[];
+};
+
+const EMPTY_SOUNDTRACK: SoundtrackValue = {
+  composers: [], summary: null, includedWithGame: null, includedNote: null, links: [],
+};
+
+/**
+ * Composer credits plus official places to get the music. Link only stores,
+ * Bandcamp, the developer's own downloads and official streaming/YouTube
+ * channels, never fan rips.
+ */
+export function SoundtrackEditor({
+  value,
+  onChange,
+}: {
+  value: SoundtrackValue | null | undefined;
+  onChange: (next: SoundtrackValue | null) => void;
+}) {
+  const st = value ?? EMPTY_SOUNDTRACK;
+  const update = (partial: Partial<SoundtrackValue>) => onChange({ ...st, ...partial });
+  const included = st.includedWithGame === true ? "yes" : st.includedWithGame === false ? "no" : "";
+
+  return (
+    <div className="space-y-3 rounded-lg border border-border p-4">
+      <div>
+        <p className="text-sm font-bold">Soundtrack</p>
+        <p className="text-[11px] text-muted-foreground">
+          Shown on the game page. Link official sources only: stores, Bandcamp, the developer&apos;s
+          own downloads, and the rights holder&apos;s Spotify or YouTube. Leave everything blank to hide it.
+        </p>
+      </div>
+      <StringListEditor
+        title="Composers"
+        hint="One person or group per row."
+        values={st.composers}
+        onChange={(composers) => update({ composers })}
+      />
+      <div>
+        <label className={label}>About the music</label>
+        <textarea
+          rows={3}
+          value={st.summary ?? ""}
+          onChange={(e) => update({ summary: e.target.value })}
+          className={area}
+        />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
+        <div>
+          <label className={label}>Comes with the game?</label>
+          <select
+            value={included}
+            onChange={(e) =>
+              update({ includedWithGame: e.target.value === "yes" ? true : e.target.value === "no" ? false : null })
+            }
+            className={field}
+          >
+            <option value="">Not stated</option>
+            <option value="yes">Yes, included</option>
+            <option value="no">No, sold separately</option>
+          </select>
+        </div>
+        <div>
+          <label className={label}>Included note</label>
+          <input
+            value={st.includedNote ?? ""}
+            onChange={(e) => update({ includedNote: e.target.value })}
+            placeholder="e.g. The GOG version includes the MP3 soundtrack as a goodie."
+            className={field}
+          />
+        </div>
+      </div>
+      <div>
+        <label className={label}>Links</label>
+        <div className="mt-2 space-y-2">
+          {st.links.map((link, i) => {
+            const setLink = (partial: Partial<SoundtrackValue["links"][number]>) => {
+              const links = [...st.links];
+              links[i] = { ...link, ...partial };
+              update({ links });
+            };
+            return (
+              <div key={i} className="grid gap-2 sm:grid-cols-[8rem_9rem_1fr_7rem_auto]">
+                <select
+                  value={link.kind}
+                  onChange={(e) => setLink({ kind: e.target.value as SoundtrackValue["links"][number]["kind"] })}
+                  className={`${field} mt-0`}
+                  aria-label="Link type"
+                >
+                  <option value="free">Free download</option>
+                  <option value="paid">Paid</option>
+                  <option value="stream">Streaming</option>
+                  <option value="video">YouTube / video</option>
+                </select>
+                <input
+                  value={link.label}
+                  onChange={(e) => setLink({ label: e.target.value })}
+                  placeholder="Bandcamp"
+                  className={`${field} mt-0`}
+                  aria-label="Link label"
+                />
+                <input
+                  value={link.url}
+                  onChange={(e) => setLink({ url: e.target.value })}
+                  placeholder="https://"
+                  className={`${field} mt-0`}
+                  aria-label="Link URL"
+                />
+                <input
+                  value={link.price ?? ""}
+                  onChange={(e) => setLink({ price: e.target.value })}
+                  placeholder="$9.99"
+                  className={`${field} mt-0`}
+                  aria-label="Price"
+                />
+                <button
+                  type="button"
+                  onClick={() => update({ links: st.links.filter((_, x) => x !== i) })}
+                  className="shrink-0 rounded-lg border border-border px-2.5 text-muted-foreground hover:text-foreground"
+                  aria-label={`Remove ${link.label || "link"}`}
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => update({ links: [...st.links, { kind: "paid", label: "", url: "", price: null }] })}
+          className="mt-2 inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-3 py-1 text-xs font-bold"
+        >
+          <Plus className="size-3" /> Add link
+        </button>
+      </div>
+    </div>
+  );
+}

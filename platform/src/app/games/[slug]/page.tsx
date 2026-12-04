@@ -29,6 +29,7 @@ import { EditionsSection } from "@/components/editions/EditionsSection";
 import type { Game, Developer } from "@/lib/data/types";
 import { GameArt } from "@/components/GameArt";
 import { GameFeatureIcon } from "@/components/GameFeatureIcon";
+import { GameSoundtrack } from "@/components/GameSoundtrack";
 import { LaunchBadge } from "@/components/GameCard";
 import { CompatibleGearList } from "@/components/gear/CompatibleGearList";
 import { GameHardwareCompatibility } from "@/components/hardware/GameHardwareCompatibility";
@@ -778,6 +779,8 @@ async function OverviewTab({
             ))}
           </div>
         </section>
+
+        <GameSoundtrack title={game.title} soundtrack={game.soundtrack} />
 
         <section>
           <Suspense fallback={<div className="h-24 animate-pulse rounded-xl bg-muted/30" />}>

@@ -207,6 +207,8 @@ export interface Game {
   notFor?: string[];
   /** Commercial games it resembles — powers /alternatives cross-linking. */
   comparableTo?: string[];
+  /** Composer credits and official places to buy, download, stream or watch the music. */
+  soundtrack?: GameSoundtrack | null;
   /** ISO date of last content update. Feeds sitemap lastmod. */
   updatedAt?: string;
   /** ISO date when this game was last edited or modified by an administrator. */
@@ -266,4 +268,24 @@ export interface Collection {
   title: string;
   description: string;
   gameSlugs: string[];
+}
+
+export type SoundtrackLinkKind = "free" | "paid" | "stream" | "video";
+
+export interface SoundtrackLink {
+  kind: SoundtrackLinkKind;
+  /** Where it lives, e.g. "Bandcamp", "Steam soundtrack DLC", "Official YouTube playlist". */
+  label: string;
+  url: string;
+  /** Display price such as "$9.99" or "Name your price". */
+  price: string | null;
+}
+
+export interface GameSoundtrack {
+  composers: string[];
+  summary: string | null;
+  /** true when owning or downloading the game also gets you the soundtrack files. */
+  includedWithGame: boolean | null;
+  includedNote: string | null;
+  links: SoundtrackLink[];
 }

@@ -50,6 +50,7 @@ import {
   QualityBarEditor,
   ReadinessPanel,
   SourceMaterialPanel,
+  SoundtrackEditor,
   StringListEditor,
 } from "@/components/admin/EditorialFields";
 import { AdminCollapsibleSection } from "@/components/admin/AdminCollapsibleSection";
@@ -1309,6 +1310,11 @@ export function GameEditorForm({
             }
             values={form.comparableTo ?? []}
             onChange={(next) => patch("comparableTo", next)}
+          />
+
+          <SoundtrackEditor
+            value={form.soundtrack}
+            onChange={(next) => patch("soundtrack", next)}
           />
 
           <DerivedContentEditor
