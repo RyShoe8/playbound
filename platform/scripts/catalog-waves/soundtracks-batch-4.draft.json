@@ -1,0 +1,293 @@
+{
+  "id": "soundtracks-2026-12-batch-4",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "warframe",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Keith Power"
+          ],
+          "summary": "Keith Power's music ranges from tense Tenno combat tracks to \"We All Lift Together\", the Fortuna work song that became a fan anthem.",
+          "includedWithGame": false,
+          "includedNote": "Digital Extremes sells the soundtrack on Bandcamp and vinyl.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Bandcamp: Official Soundtrack I",
+              "url": "https://warframe.bandcamp.com/album/warframe-official-soundtrack-i",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Warframe store: vinyl 2xLP",
+              "url": "https://store.warframe.com/products/warframe-vinyl-soundtrack-2xlp-reissue",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "warframe-mobile",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Keith Power"
+          ],
+          "summary": "Keith Power's music ranges from tense Tenno combat tracks to \"We All Lift Together\", the Fortuna work song that became a fan anthem.",
+          "includedWithGame": false,
+          "includedNote": "Digital Extremes sells the soundtrack on Bandcamp and vinyl.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Bandcamp: Official Soundtrack I",
+              "url": "https://warframe.bandcamp.com/album/warframe-official-soundtrack-i",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Warframe store: vinyl 2xLP",
+              "url": "https://store.warframe.com/products/warframe-vinyl-soundtrack-2xlp-reissue",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "warzone-2100",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Atmospheric electronic tracks from the original Pumpkin Studios game set the tone for the post-apocalyptic campaign.",
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "where-winds-meet",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Lush Chinese orchestral and folk music for a wuxia open world, released in regional albums.",
+          "includedWithGame": false,
+          "includedNote": "Streamed separately by the publisher.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Apple Music: Where Winds Meet",
+              "url": "https://music.apple.com/us/artist/where-winds-meet/1849120613",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "widelands",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Calm, pastoral music that suits slowly building a settlers-style economy.",
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wings-of-dawn",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free download: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wolfenstein",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Bobby Prince"
+          ],
+          "summary": "Bobby Prince's AdLib music, from \"Get Them Before They Get You\" to \"Wondering About My Loved Ones\", is as iconic as the game, and he went on to score Doom.",
+          "includedWithGame": true,
+          "includedNote": "The music is part of the Wolfenstein 3D game data you own; ECWolf plays it.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wolfenstein-enemy-territory",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Bill Brown"
+          ],
+          "summary": "Bill Brown's sweeping WWII orchestral menu music is still the first thing two decades of ET players hear before a match.",
+          "includedWithGame": true,
+          "includedNote": "Freeware: the music comes with the free game data.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "world-of-sea-battle",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Rousing age-of-sail music with sea shanty flavour for naval battles and port life.",
+          "includedWithGame": false,
+          "includedNote": "Sold separately on Bandcamp.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Bandcamp (Sea Battle)",
+              "url": "https://seabattle.bandcamp.com/",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wreckage",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free download: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "x-men-arcade-remake",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free download: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "xonotic",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Fast electronic and industrial tracks built for arena fragging, all released under free licences.",
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ysoccer",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "yarntown",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free download: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "zero-k",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Atmospheric electronic music for large-scale robot wars, chosen to sit under the battle sounds.",
+          "includedWithGame": true,
+          "includedNote": "Free and open source: the music ships with the game.",
+          "links": []
+        }
+      }
+    }
+  ]
+}
