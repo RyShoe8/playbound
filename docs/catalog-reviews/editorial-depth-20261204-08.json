@@ -1,0 +1,425 @@
+{
+  "waveId": "editorial-depth-20261204-08",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "the-spike-cross",
+      "words": 1052,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/3983810/",
+          "notes": "Developer storefront: 3v3, single-player control, Siwoo, modes, free-to-play with random purchases, local modes, Remote Play Together, network/account requirements; omit baseline libero/phone claims."
+        },
+        {
+          "url": "https://www.suncyan.com/",
+          "notes": "Studio identity, character-driven sports, official webtoon and animation."
+        },
+        {
+          "url": "https://steamcommunity.com/app/3983810/announcements/",
+          "notes": "Nov2026 released granular control assist and story difficulties; December weekly objectives. Aggregate paraphrase kept compact; no upcoming social/voice features claimed."
+        },
+        {
+          "url": "https://steamcommunity.com/games/3983810/announcements/detail/508482584447027191",
+          "notes": "Wind Spiker developer announcement; readable mirror https://steamdb.info/patchnotes/22505657/ confirms released chapter12 and Nightmare Arena Dream Shard/team mechanics. No expired recruitment event presented as current."
+        },
+        {
+          "url": "https://www.suncyan.com/thespike/notice/jp/cross_00",
+          "notes": "Developer Cross transition explanation: credit/EXP progression, duplicate Breakthrough design; current developer mission list corroborates stats and grit fragments."
+        }
+      ],
+      "sha256": "a1a904c56aab8e005468bc32d400c2cf7063edbddd4c3dc7482932e3629c91e7"
+    },
+    {
+      "key": "triplea",
+      "words": 995,
+      "sources": [
+        {
+          "url": "https://triplea-game.org/",
+          "notes": "Official project identity, map breadth, current featured scenarios, free/community-run status and multiplayer/AI overview."
+        },
+        {
+          "url": "https://triplea-game.org/user-guide/rule-book",
+          "notes": "Official Big World1942 phase structure, aircraft landing, battle calculator, LowLuck and engine-versus-scenario distinction. Specific rules explicitly scoped to relevant variants."
+        },
+        {
+          "url": "https://triplea-game.org/user-guide/tactical-handbook",
+          "notes": "Official tactical handbook on production/attrition/area control/diversion and combined forces; editorial consequences paraphrased rather than instructional reproduction."
+        },
+        {
+          "url": "https://triplea-game.org/map/napoleonic-empires/",
+          "notes": "Map author credits LSSAH, Veqryn, Redrum and preindustrial European setting."
+        },
+        {
+          "url": "https://triplea-game.org/map/feudaljapan2/",
+          "notes": "Creator-provided Sengoku18clan map description and Shogun/SamuraiSwords inspiration."
+        },
+        {
+          "url": "https://triplea-game.org/user-guide/",
+          "notes": "Official supported live/asynchronous play documentation; omitted baseline unverified PlayBound installation/server promises."
+        }
+      ],
+      "sha256": "fc4b0a5d617f076bd7f24f7527a1f008f5953bb1053e08abd958cc07b440fcf2"
+    },
+    {
+      "key": "idle-slayer",
+      "words": 941,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1353300/Idle_Slayer/",
+          "notes": "Official game description: Souls, dimensions/materials, Armory, Divinities, Village, named minigames; single-player, free and IAP. Baseline already supplies core ascension/crafting/active+offline structure."
+        },
+        {
+          "url": "https://idleslayer.com/press-kit",
+          "notes": "Developer presskit: Pablo Leban code/music/design, pixel presentation, offline earnings, bosses/cutscenes/hidden mechanics, historical collaborations."
+        },
+        {
+          "url": "https://apps.apple.com/us/app/idle-slayer-addictive-clicker/id1526599527",
+          "notes": "Official developer app listing: progression, skill tree, ascension, bosses and optional purchases; no volatile achievement/download counts repeated."
+        },
+        {
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=Idle+Slayer&appids=1353300&enddate=1775026800&feed=steam_community_announcements",
+          "notes": "Developer release announcements: shipped Loadout Armory System; historical Shovel Knight limited window and AoT collaboration; avoid treating event content as always available."
+        },
+        {
+          "url": "https://steamcommunity.com/app/1353300/allnews/?l=english",
+          "notes": "Current official updates checked to separate released material from7.0 announcement/roadmap. No roadmap features imported."
+        }
+      ],
+      "sha256": "5730a3e4064733d1bd1b58cc87ab8bf90a5aa8c5b0e63be05a5d8153953d048b"
+    },
+    {
+      "key": "once-human",
+      "words": 1026,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/2139460/Once_Human/",
+          "notes": "Official developer/publisher, free-to-play status, survival identity and released Isles of Abyss listing."
+        },
+        {
+          "url": "https://www.oncehuman.game/",
+          "notes": "Official Stardust setting and use of anomalies for shelter/combat."
+        },
+        {
+          "url": "https://www.oncehuman.game/m/news/update/20260325/40780_1292938.html",
+          "notes": "Released March25 update: Morphic Tree encounter and direct Starchrom blueprint activation/upgrades. Avoids superseded Wish Machine blueprint acquisition."
+        },
+        {
+          "url": "https://once-human.fandom.com/wiki/The_Digby_Boy",
+          "notes": "Supplementary named territory Deviation and ore-gathering role, corroborated by developer patch notes mentioning its facility interactions."
+        },
+        {
+          "url": "https://www.oncehuman.game/news/update/20240814/40780_1174319.html",
+          "notes": "Primary Digby Boy and Logging Beaver facility interactions; no old balance numbers reused."
+        },
+        {
+          "url": "https://www.oncehuman.game/news/update/20260408/40780_1295195.html",
+          "notes": "Released Tech overhaul: four branches, reverse engineering, invention, Tech Points. Superseded Memetic specializations not presented as current."
+        },
+        {
+          "url": "https://www.oncehuman.game/devBlog/20241017/37623_1187687.html",
+          "notes": "Way of Winter temperatures, Thermal Tower, Chaosium and defensive purification. Old Memetic unlock instructions omitted."
+        },
+        {
+          "url": "https://blog.playstation.com/2026/10/21/once-humans-isles-of-abyss-expansion-launches-on-ps5-tomorrow",
+          "notes": "Primary lead-designer account of Sea Fortress, land/sea progression and underwater exploration; subsequent live Steam listing corroborates release."
+        },
+        {
+          "url": "https://www.oncehuman.game/news/update/20260820/40780_1311772.html",
+          "notes": "Official scenario structure, permanent-server choice, Eternaland and inheritance; avoids blanket wipe/crossplay promises."
+        },
+        {
+          "url": "https://www.oncehuman.game/news/devBlog/20260914/40781_1313806.html",
+          "notes": "Updated permanent-server merge rules confirm long-term scenario support; no promise of unchanged tasks or specific server identity."
+        }
+      ],
+      "sha256": "8b4f8e31ecb67933cefe9bd7f7fe2c6684272fad5be9894a5b482fc70abfb8bd"
+    },
+    {
+      "key": "palia",
+      "words": 1019,
+      "sources": [
+        {
+          "notes": "Jina/Hekla, Daiya family, optional romance and Shepp tradition.",
+          "url": "https://palia.com/news/Meet-the-Villagers"
+        },
+        {
+          "notes": "Interconnected practical skills, use-based progression, resources, tools and recipes.",
+          "url": "https://palia.com/news/the-skills-of-palia"
+        },
+        {
+          "notes": "Developer descriptions of hunting trajectory, insect catching, garden boosts and exploration; launch-specific defects omitted.",
+          "url": "https://palia.com/news/0165-patch-notes"
+        },
+        {
+          "notes": "Housing progression, grid/free placement, cooperative cooking/gathering and decorating permissions.",
+          "url": "https://palia.com/news/gpfl-highlights"
+        },
+        {
+          "notes": "Released Elderwood content: infected resources, artifacts, relic acquisition and named relic effects.",
+          "url": "https://palia.com/news/patch-191"
+        },
+        {
+          "notes": "Released Royal Highlands, horse acquisition/breeding/gaits/stamina and optional paid riding licenses for specified variants. Avoided outdated cosmetics-only monetization assertion.",
+          "url": "https://palia.com/news/patch-202"
+        },
+        {
+          "notes": "Community simulation identity, NPC schedules and skill-centered progression.",
+          "url": "https://support.palia.com/hc/en-us/articles/7475603096980-Gameplay"
+        },
+        {
+          "notes": "Optional outfit monetization, cross-checked against newer expansion-specific riding-license terms.",
+          "url": "https://support.palia.com/hc/en-us/articles/7474299217812-Monetization"
+        }
+      ],
+      "sha256": "a96a10cd7dafe73dc12aee5f36d9c702cf99dfcfea109cba5f491ec730e8a789"
+    },
+    {
+      "key": "unknown-horizons",
+      "words": 1054,
+      "sources": [
+        {
+          "url": "https://unknown-horizons.org/about/",
+          "notes": "Official founding/archipelago, urban economy and exploration premise; not treating broad diplomatic/military aspirations as fully released features."
+        },
+        {
+          "url": "https://unknown-horizons.org/",
+          "notes": "Official site separates playable FIFE city builder from ongoing Godot port; free open-source project identity."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/unknown-horizons/unknown-horizons/master/content/scenarios/tutorial_en.yaml",
+          "notes": "Actual shipped tutorial text verifies market/service trail access, sailor-to-pioneer progression, tax/upgrade-material choices and warehouse trade."
+        },
+        {
+          "url": "https://unknown-horizons.readthedocs.io/en/latest/buildings.html",
+          "notes": "Official building data verifies fisher/hunter/lumberjack, farm-pasture-weaver, clay-bricks, hops-beer and sugar-liquor production."
+        },
+        {
+          "url": "https://github.com/unknown-horizons/unknown-horizons/wiki/FAQ",
+          "notes": "Developer FAQ acknowledges capped tier progression and incomplete graphics. Avoid exact tier number because documentation indexing conventions can differ; no broad multiplayer claim."
+        },
+        {
+          "url": "https://github.com/unknown-horizons/unknown-horizons/wiki/Free-traders",
+          "notes": "Developer wiki early role of FreeTrader supplying tools corroborates actual tutorial; later proposal sections deliberately not used. Unrelated contemporary similarly named games/forks excluded."
+        }
+      ],
+      "sha256": "c12af479ef956c6a434b475ca1190112698507608ad53bfa4fae0ee79cf301bf"
+    },
+    {
+      "key": "the-ur-quan-masters",
+      "words": 1029,
+      "sources": [
+        {
+          "url": "https://sc2.sourceforge.net/",
+          "notes": "Official UQM project history, source release and preservation scope."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2645580/Free_Stars_The_UrQuan_Masters/",
+          "notes": "Creator-backed contemporary release: Earth shield, conversation, exploration, distinct ships and automated combat; no bundled PlayBound pack promises."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Resource",
+          "notes": "Official-project linked wiki documents Starbase RU economy and full-value module return."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Planet_landing_risk-reward_formula",
+          "notes": "Lander hazards and gravity/fuel tradeoffs."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Biological_data_unit",
+          "notes": "Melnorme biological data economy."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Orz",
+          "notes": "Orz appearance and translation difficulties; deliberately avoids underlying lore spoilers."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Fighting_Hints",
+          "notes": "Combat movement, gravity and asymmetric matchups."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/List_of_weapons",
+          "notes": "Specific Dreadnought, Avenger and Penetrator abilities."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Walkthrough",
+          "notes": "Nonlinear quest structure, flagship improvement and timed campaign."
+        },
+        {
+          "url": "https://wiki.uqm.stack.nl/Netplay_howto",
+          "notes": "Network Super Melee rather than cooperative campaign."
+        }
+      ],
+      "sha256": "3de780f2e2b22e46f7da95237327e214e1054075577423158782621e0571724c"
+    },
+    {
+      "key": "openarena",
+      "words": 1020,
+      "sources": [
+        {
+          "url": "https://openarena.ws/about.html",
+          "notes": "Primary standalone original media/GPL project identity and id Tech3/ioquake3 roots; obsolete system requirements omitted."
+        },
+        {
+          "url": "https://openarena.ws/newsiteproto/?do=about",
+          "notes": "Primary descriptions of Tournament, FFA, team, CTF, One Flag, Double Domination, Overload, Elimination and Instantgib. Old version/roadmap claims omitted."
+        },
+        {
+          "url": "https://openarena.fandom.com/wiki/Manual/Weapons",
+          "notes": "Project-linked manual: railgun firing cadence, projectile/splash versus hitscan weapon roles."
+        },
+        {
+          "url": "https://openarena.fandom.com/wiki/Manual/Techniques",
+          "notes": "Project-linked manual: strafe/rocket movement and self-damage mode distinctions."
+        },
+        {
+          "url": "https://openarena.fandom.com/wiki/Manual/Items",
+          "notes": "Project-linked manual: health, armor and temporary powerups. Quad multiplier deliberately not stated."
+        },
+        {
+          "url": "https://openarena.fandom.com/wiki/Single_Player_Deathmatch",
+          "notes": "Project-linked manual: bot-match progression and independent skirmishes, not story campaign."
+        },
+        {
+          "url": "https://openarena.fandom.com/wiki/Manual/Glossary",
+          "notes": "Projectile/hitscan terminology and range implications. Editorial tactical interpretation is original; separate OmegA features not folded into base game."
+        }
+      ],
+      "sha256": "36dac38e4d68a72f372a5fa44fc2410ab922e8cb9b75c5da57e3724f999d7703"
+    },
+    {
+      "key": "supertux",
+      "words": 1021,
+      "sources": [
+        {
+          "notes": "Official premise, Tux/Penny/Nolok and general platforming identity.",
+          "url": "https://www.supertux.org/discover.html"
+        },
+        {
+          "notes": "Released 0.7 movement/content rework, enemy/boss revisions, local multiplayer, pocket and Tux Dolls. Overrides outdated wiki proposed/status descriptions.",
+          "url": "https://www.supertux.org/"
+        },
+        {
+          "notes": "Current stable 0.7.0.1; confirms 0.7 features are released rather than roadmap.",
+          "url": "https://github.com/SuperTux/supertux/releases"
+        },
+        {
+          "notes": "World maps, variable jump height, damage/power loss and checkpoints; unfinished story caveat retained without obsolete version counts.",
+          "url": "https://github.com/SuperTux/supertux/wiki/User-Manual"
+        },
+        {
+          "notes": "Egg, fire/ice/air/earth and core movement. Avoided stale Tux Doll coin behavior and stone immobility; current release takes precedence.",
+          "url": "https://github.com/SuperTux/supertux/wiki/Actions"
+        },
+        {
+          "notes": "Crates, switches, portable trampolines, lanterns and colored-light magic blocks.",
+          "url": "https://github.com/SuperTux/supertux/wiki/Objects"
+        },
+        {
+          "notes": "Community worlds, custom tilesets and downloadable content.",
+          "url": "https://github.com/SuperTux/supertux/wiki/Add-ons"
+        },
+        {
+          "notes": "Integrated creation of levels/worldmaps and sharing.",
+          "url": "https://github.com/SuperTux/supertux/wiki/Level-Editor"
+        }
+      ],
+      "sha256": "00a9ee69598b51ee6792f4000ea1bac3107fc33df746da3e1b3d0d984395e2dd"
+    },
+    {
+      "key": "theme-hospital",
+      "words": 1034,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/theme_hospital",
+          "notes": "Commercial original identity and credits; omitted volatile price."
+        },
+        {
+          "url": "https://corsixth.com/",
+          "notes": "Engine reimplementation and purchased game/demo data requirement."
+        },
+        {
+          "url": "https://github.com/CorsixTH/CorsixTH",
+          "notes": "Current implemented original events, modern features and explicit missing multiplayer/AI hospitals."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/CorsixTH/CorsixTH/master/CorsixTH/Lua/rooms/gp.lua",
+          "notes": "Primary implementation confirms initial GP diagnostic room and staff/equipment structure."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/CorsixTH/CorsixTH/master/CorsixTH/Lua/rooms/training.lua",
+          "notes": "Consultant teaching, student seats, teaching equipment, staff opportunity cost."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/CorsixTH/CorsixTH/master/CorsixTH/Lua/research_department.lua",
+          "notes": "Research categories, drug and equipment development."
+        },
+        {
+          "url": "https://corsixth.com/CorsixTH/corsixth_lua/_0_1_player_hospital.html",
+          "notes": "Patient needs, benches, heating, drinks, facilities and cleanliness."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/CorsixTH/CorsixTH/master/CorsixTH/Lua/rooms/slack_tongue.lua",
+          "notes": "Slicer clinic staff/machinery requirements."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/CorsixTH/CorsixTH/master/CorsixTH/Lua/rooms/inflation.lua",
+          "notes": "Inflation clinic room and machinery."
+        }
+      ],
+      "sha256": "a9e12608181f319314981657acd6f3ca531ed2fbac5eae9ce51003ece32097b4"
+    },
+    {
+      "key": "unturned",
+      "words": 978,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/304930/Unturned/",
+          "notes": "Official free-PC survival, vehicle travel, base raids, NPCs, Workshop and optional paid offerings; no PlayBound network guarantees."
+        },
+        {
+          "url": "https://unturned.wiki.gg/wiki/Inventory",
+          "notes": "Official developer-endorsed wiki indexed text on player survival meters and immunity; no fabricated thresholds."
+        },
+        {
+          "url": "https://unturned.wiki.gg/wiki/Quality",
+          "notes": "Official wiki food quality effects; avoids incorrectly claiming food naturally spoils over time."
+        },
+        {
+          "url": "https://unturned.wiki.gg/wiki/Canteen",
+          "notes": "Official wiki clean/dirty/salty water, purification and rain barrels."
+        },
+        {
+          "url": "https://unturned.wiki.gg/wiki/Gasmask",
+          "notes": "Official wiki deadzone protection and filter depletion."
+        },
+        {
+          "url": "https://unturned.wiki.gg/wiki/Skills",
+          "notes": "Official wiki Survival/Healing/Immunity skill categories."
+        },
+        {
+          "url": "https://blog.smartlydressedgames.com/posts/2016-09-30-3.17.0.0-update-notes/",
+          "notes": "Developer primary release notes: Liberator, NPC/vendor/dialogue and quests."
+        },
+        {
+          "url": "https://blog.smartlydressedgames.com/posts/2026-04-30-california-2/",
+          "notes": "Developer release announcement confirms California2 released scope, collaborative origin, NPCsafezones and deeper endgame."
+        },
+        {
+          "url": "https://docs.smartlydressedgames.com/en/stable/mapping/curated-maps.html",
+          "notes": "Official distinction between community-created curated maps and base assets."
+        },
+        {
+          "url": "https://docs.smartlydressedgames.com/en/stable/servers/server-hosting.html",
+          "notes": "Official configurable server rules and Workshop map support."
+        },
+        {
+          "url": "https://blog.smartlydressedgames.com/posts/2026-07-07-unturned-source-code-released/",
+          "notes": "Developer source/project release; deliberately not labelled OSI open-source."
+        }
+      ],
+      "sha256": "d0f3a15bf63243c2ac1fd5c5c617f9280e027752a733ad5a412a98fb69fa0e9e"
+    }
+  ]
+}
