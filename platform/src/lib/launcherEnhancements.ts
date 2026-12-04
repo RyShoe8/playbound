@@ -371,6 +371,39 @@ export function deriveGameEnhancements(input: {
   return out;
 }
 
+/** Features of one selected edition, using the launcher's catalog override rules. */
+export function deriveEditionEnhancements(input: {
+  game: EnhancementGameInput;
+  edition: EnhancementEditionInput;
+  controlProfiles?: ControlProfileCoverage | null;
+}): GameEnhancement[] {
+  const { game, edition, controlProfiles } = input;
+  if (edition.status === "archived" || edition.status === "deprecated") return [];
+  if (!edition.virtual && edition.installMethod !== "playbound_installer") return [];
+  const base = game.launcherInstall as Recipe | undefined;
+  const selected = edition.virtual ? base : playboundRecipe(edition);
+  const fixes = { ...base?.fixes, ...selected?.fixes };
+  // Match the launcher's rule-level edition filters as well as its key-level merge.
+  for (const key of ["configs", "args", "env", "preferExe"]) {
+    if (Array.isArray(fixes[key])) fixes[key] = fixes[key].filter((value: unknown) => {
+      const rule = record(value);
+      return (!Array.isArray(rule?.editions) || !rule.editions.length || rule.editions.includes(edition.slug))
+        && (!Array.isArray(rule?.excludeEditions) || !rule.excludeEditions.includes(edition.slug));
+    });
+  }
+  const list = deriveGameEnhancements({
+    game: { ...game, title: edition.name, launcherInstall: { ...selected, enabled: edition.virtual ? base?.enabled : Boolean(selected), fixes } as LauncherInstall },
+    controlProfiles: controlProfiles ? { base: controlProfiles.base || controlProfiles.editionSlugs.includes(edition.slug), editionSlugs: [] } : null,
+  });
+  // Parent connect adapters do not prove support for a particular edition.
+  return list.filter(e => e.key !== "multiplayer_connect").flatMap(e => {
+    if (!e.platforms?.length || !edition.platforms?.length) return [e];
+    const supported = new Set(edition.platforms.map(p => p.toLowerCase().replace("macos", "mac").replace("os x", "mac")));
+    const platforms = e.platforms.filter(p => supported.has(p.toLowerCase().replace("macos", "mac")));
+    return platforms.length ? [{ ...e, platforms }] : [];
+  });
+}
+
 /** Counts per enhancement across a set of games, for the marketing pages. */
 export function countEnhancements(perGame: GameEnhancement[][]): Record<EnhancementKey, number> {
   const counts = Object.fromEntries(ENHANCEMENT_KEYS.map((k) => [k, 0])) as Record<EnhancementKey, number>;

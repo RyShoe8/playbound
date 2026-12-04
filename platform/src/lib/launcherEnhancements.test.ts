@@ -4,11 +4,38 @@ import { collectLauncherFeatureIndex, launchFixModuleNames } from "../../scripts
 import {
   countEnhancements,
   deriveGameEnhancements,
+  deriveEditionEnhancements,
   launcherFeatureIndex,
   type EnhancementEditionInput,
 } from "./launcherEnhancements";
 
 const keys = (list: { key: string }[]) => list.map((e) => e.key);
+
+describe("edition enhancement scope", () => {
+  const game = { slug: "edition-scope-fixture", title: "Parent", launcherInstall: { enabled: true, kind: "direct-zip", fixes: {
+    saves: { win32: { path: "{installDir}/save", verified: "Fixture verified save location" } },
+    configs: [{ writer: "hardware-defaults", editions: ["tuned"], path: "{installDir}/config.json", params: {} }],
+  } } } as Parameters<typeof deriveEditionEnhancements>[0]["game"];
+  it("inherits saves but respects edition opt-outs and config filters", () => {
+    expect(keys(deriveEditionEnhancements({ game, edition: edition({ slug: "plain" }) }))).toEqual(["cloud_saves"]);
+    const selected = edition({ slug: "tuned", installConfig: { playbound_installer: { fixes: { saves: false } } } });
+    const result = deriveEditionEnhancements({ game, edition: selected });
+    expect(keys(result)).not.toContain("cloud_saves");
+    expect(keys(result)).toContain("hardware_defaults");
+    expect(result.every(e => !e.editions)).toBe(true);
+  });
+  it("uses only the selected edition's runtime and controller coverage", () => {
+    const selected = edition({ slug: "classic", installConfig: { playbound_installer: { needsDosBox: true } } });
+    const result = deriveEditionEnhancements({ game, edition: selected, controlProfiles: { base: false, editionSlugs: ["different"] } });
+    expect(keys(result)).toContain("runtime_setup");
+    expect(keys(result)).not.toContain("controller_profile");
+    expect(keys(deriveEditionEnhancements({ game, edition: selected, controlProfiles: { base: false, editionSlugs: ["classic"] } }))).toContain("controller_profile");
+  });
+  it("does not advertise unavailable platforms or inactive editions", () => {
+    expect(deriveEditionEnhancements({ game, edition: edition({ slug: "plain", platforms: ["Linux"] }) })).toEqual([]);
+    expect(deriveEditionEnhancements({ game, edition: edition({ slug: "plain", status: "archived" }) })).toEqual([]);
+  });
+});
 
 function edition(partial: Partial<EnhancementEditionInput> & { slug: string }): EnhancementEditionInput {
   return {
