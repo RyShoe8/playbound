@@ -1,0 +1,312 @@
+{
+  "waveId": "editorial-depth-20261204-32",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "ironwolf",
+      "words": 1003,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/2530670/",
+          "notes": "Exact freeNonVRedition: IonizedStudios, releasedSep14,2023, standard/randommissions, noopenworld/upgrades/leaderboards, convoy/destroyer/aircraft gameplay and soloassists. Factual derivationunder200words."
+        },
+        {
+          "url": "https://store.steampowered.com/app/552080/IronWolf_VR/",
+          "notes": "Sharedoriginalgame tactile instruments/controlstation design. Onlymechanicsalsoinstandardmissionsused; noVRhapticsoropenworldtransferred. Paragraph3 factualportion~45words."
+        },
+        {
+          "url": "https://steamcommunity.com/app/552080/discussions/0/3808407060881399262/",
+          "notes": "Aaron developer replyJuly20,2023 independentlyexplainsdesktop pointandgrabcontrols; nocurrentbugclaim."
+        },
+        {
+          "url": "https://steamcommunity.com/games/552080/announcements/detail/1819924063980993031",
+          "notes": "Developer March17,2019 shipped EngineRoomandImprovedTargeting announcement; readSteamDBfaithfulmirror3653992 whenSteamrenderempty. TDCvulnerablezones/depth andpowerallocation/fuses/manualgear. Paragraphs4/5totalunder190words. Samearticleandmirrorcountasone."
+        },
+        {
+          "url": "https://store.steampowered.com/oldnews/?appgroupname=IronWolf+VR&appids=552080&enddate=1514793600&feed=steam_community_announcements",
+          "notes": "Developer Dec18,2017 EngineRoom resource/air/snorkel release and Nov20,2017 inventory/oxygen main-game release. Supports paragraphs6/8 (~180words total). Released systems not roadmap."
+        },
+        {
+          "url": "https://steamcommunity.com/app/552080/announcements/",
+          "notes": "Developer July27,2023 freeeditioncrossplay/contentboundary and Sep14,2023 release/controllerconfirmation. Also Sep18 nonVRleakrepairfix independentlyconfirms desktopwelder. Under150wordsderived; nofuturecontentpromised."
+        }
+      ],
+      "sha256": "640de75eb8ba476ef66786e47805f62582d8bc1bea3bd002ca80454294d77bb0"
+    },
+    {
+      "key": "pokemon-blaze-online/official",
+      "words": 1070,
+      "sources": [
+        {
+          "url": "https://www.pokemonblazeonline.com/",
+          "notes": "Currentofficialhomepage explicitly labelsco-op/hordesavailable; freeentryoptionalpaidpass/cosmetics/boosts."
+        },
+        {
+          "url": "https://www.pokemonblazeonline.com/about",
+          "notes": "Fourregions,gen1–9notallcatchable,crewterritory,unaffiliatedfancredit."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/start/things-to-know/",
+          "notes": "Regionallevel/tradecaps,RegionChangers,Kantolevel1. Currentguide checkedagainstgame, notlauncherupdate."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/activities/co-op-and-hordes/",
+          "notes": "GameguidecheckedOct1 2026:Duo2trainers,Dawnunlock,samemap,assignedcatch/rewards,gymconditions,naturalhordes. Under200derivedwords."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/training/stats-ivs-evs-and-natures/",
+          "notes": "Manual/autostat-specificEVallocation and IVitems; under200derivedwords."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/training/experience/",
+          "notes": "Level100resets forSkillPoints, slowercurve and retainedattributes."
+        },
+        {
+          "url": "https://www.pokemonblazeonline.com/play",
+          "notes": "Browser/desktopsharedserveraccountprogress; nativeeditiondistinction."
+        }
+      ],
+      "sha256": "944954e4eab66a11b6f93079676a174ae1d1793a44b61e81801d77bb71719d7c"
+    },
+    {
+      "key": "starcraft/official",
+      "words": 1005,
+      "sources": [
+        {
+          "url": "https://news.blizzard.com/en-us/article/20674424/starcraft-brood-war-patch-1-18-patch-notes",
+          "notes": "Official free original/Brood War release and interface/replay improvements; approximately 160 words derived."
+        },
+        {
+          "url": "https://news.blizzard.com/en-us/article/20844309/feature-preview-leaderboard",
+          "notes": "Remastered-specific modern matchmaking and ladder distinction."
+        },
+        {
+          "url": "https://news.blizzard.com/en-us/article/20890398/starcraft-remastered-arrives-august-14prepurchase-now",
+          "notes": "Paid Remastered audiovisual upgrade, separate from free classic."
+        },
+        {
+          "url": "https://news.blizzard.com/en-us/article/23331587/starcraft-story-primer",
+          "notes": "Original and Brood War faction arcs and characters; story discussion kept below 200 words."
+        },
+        {
+          "url": "https://classic.battle.net/scc/protoss/units/probe.shtml",
+          "notes": "Resources, contrasting construction methods, Probe warp-and-leave, shields."
+        },
+        {
+          "url": "https://classic.battle.net/scc/terran/basic.shtml",
+          "notes": "SCV construction/repair, supply and lifting buildings."
+        },
+        {
+          "url": "https://classic.battle.net/scc/Terran/ut.shtml",
+          "notes": "Tank modes, minimum range, support and friendly splash."
+        },
+        {
+          "url": "https://classic.battle.net/scc/zerg/units/larva.shtml",
+          "notes": "Larva production and shared unit-production choices."
+        },
+        {
+          "url": "https://classic.battle.net/scc/protoss/bstrat.shtml",
+          "notes": "Pylon power dependence and shields."
+        },
+        {
+          "url": "https://classic.battle.net/scc/terran/umedic.shtml",
+          "notes": "Medic biological healing and Stim support."
+        },
+        {
+          "url": "https://classic.battle.net/scc/zerg/units/lurker.shtml",
+          "notes": "Burrowing, line attacks and detection/air weaknesses."
+        },
+        {
+          "url": "https://classic.battle.net/scc/protoss/units/darktemplar.shtml",
+          "notes": "Permanent cloak and detection counterplay."
+        }
+      ],
+      "sha256": "17399bda7fcc330c25bd325a99f25b8ab12fe4f628cb4c9c9ae8f2185ae2aecc"
+    },
+    {
+      "key": "last-resort",
+      "words": 1002,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/last_resort",
+          "notes": "ExactWindowsrelease/CodeMystics/SNK/controller/co-op identity, original1992release and weaponfamily. NoACAexclusivefeatures imported; notclaimedfree."
+        },
+        {
+          "url": "https://game.snk-corp.co.jp/event/virtual-console/lastresort/index_lastresort_j.html",
+          "notes": "SNKprimaryJapanese VirtualConsoleguide. Story, chargedunitpower and detailedL/H/Gweapons/upgrading. Paragraphs2/5/7 factualderivationbelow200words; relatedimplications are originaleditorial."
+        },
+        {
+          "url": "https://db.hfsplay.fr/files/2018/10/06/4e114e9c-79b3-43cf-bf46-9d786aa18a5e.pdf",
+          "notes": "SNKoriginalJapanese manual scan, indexedpages9/11. Independently verifies movement/orbit/lock plusblueReturn/redGroundbehavior. Paragraphs3/6totalabout180words. Allpagefragmentsone200wordbudget."
+        },
+        {
+          "url": "https://www.snk-corp.co.jp/us/games/acaneogeo/lastresort/",
+          "notes": "Publisherprimarybulletnullification/unitattackmechanic, supportingparagraph4. ACAplatform/date/price deliberatelynotattributedtoGOG. Sharedstoreboilerplatecountedtogetherconservatively."
+        },
+        {
+          "url": "https://www.nintendolife.com/reviews/switch-eshop/last_resort_neogeo",
+          "notes": "Supplementalreviewfor checkpoint/co-oprecovery/speedlimitations and industrial/RTypepresentation. Paragraphs9/10totalunder200words. No reviewerplayexperienceadoptedandnoSwitchwrapperfeaturesimported."
+        },
+        {
+          "url": "https://toucharcade.com/2022/03/21/last-resort-aca-neogeo-review/",
+          "notes": "Supplemental arcadecontentcheck: fivestages/twoloops. Paragraph8~90words. ExIremcredit describedasuncertain byreview so omittedbaselineassertion; mobilecontrol/wrapperfeaturesnotimported."
+        }
+      ],
+      "sha256": "2b04f9468d605a2b166158cac2a5f9202c708263b70b3b3e101a34aefb2270a9"
+    },
+    {
+      "key": "syndicate-wars/syndwarsfx",
+      "words": 1003,
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/master/README.md",
+          "notes": "Project lineage, original PC data requirement, partial original-code implementation, additional assets and unavailable network multiplayer. Authoritative editorial baseline has no longDescription property; expectedLongDescription represented as empty string."
+        },
+        {
+          "url": "https://www.gog.com/en/game/syndicate_wars",
+          "notes": "Bullfrog/EA credits, 1996 release, playable factions, squad tactics, research and persuasion."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/master/lang/alltext_syndct_eng.pot",
+          "notes": "Actual EuroCorp campaign briefing text: UTOPIA chip failures and Yamaguchi assignment; original paraphrase."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/master/lang/alltext_comm_eng.pot",
+          "notes": "Actual mission objectives establish persuasion, escort, bullion vehicle theft and technology recovery."
+        },
+        {
+          "url": "https://www.gamesdatabase.org/Media/SYSTEM/Microsoft_DOS/manual/Formated/Syndicate_Wars_-_Electronic_Arts.pdf",
+          "notes": "Publisher manual indexed weapon descriptions: persuaded followers, Church Indoctrinator nomenclature. Search-returned manual excerpt used; direct PDF fetch unavailable."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/master/conf/weapons.ini",
+          "notes": "Direct project data for Uzi/Minigun comparison, nuclear grenade and distinct range/weight/energy/cost attributes; no assumption all cut weapons are available."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/master/conf/cybmods.ini",
+          "notes": "Leg, arm, chest, brain grades and skin categories with escalating purchase costs."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/master/conf/rules.ini",
+          "notes": "Configurable camera and scanner coverage/marker scaling."
+        },
+        {
+          "url": "https://github.com/swfans/syndwarsfx/releases",
+          "notes": "Current listed 0.3.8.4358 prerelease: scanner/render work and explicitly acknowledged exploding-3D-object visual bug; no unsupported multiplayer promise."
+        }
+      ],
+      "sha256": "16718fe1f59f72e23d3b26f9a60139c2a03074ae3c751fe4941ef37cab702c41"
+    },
+    {
+      "key": "richard-burns-rally-rally-sim-fans",
+      "words": 957,
+      "sources": [
+        {
+          "notes": "Official guide, indexed extracts: contributor credits, modes, car management and Windows torrent/installer/account flow. Under 200 derived words across paragraphs 2 and final setup sentences.",
+          "url": "https://rallysimfans.hu/rbr/downloads/dokumentum/RBR_instructions_2024.pdf"
+        },
+        {
+          "notes": "Indexed reproduction of WorkerBee ReadMe.PhysicsNG.txt; used only documented established physics changes, not a claim that this older README is the latest version.",
+          "url": "https://rbrstuff.fandom.com/wiki/PhysicsNG"
+        },
+        {
+          "notes": "NGP author-linked distribution page, car roster and individually credited models/physics/sounds.",
+          "url": "https://gvrc.de/NGP.html"
+        },
+        {
+          "notes": "Primary PaceNote documentation: live/replay editing, call location, sound replacement, camera and damage tools.",
+          "url": "https://gvrc.de/pacenote.html"
+        },
+        {
+          "notes": "Official indexed service-park release: mechanics/time settings, separate tire changes and persistent post-finish damage.",
+          "url": "https://rallysimfans.hu/rbr/downloads/dokumentum/SERVICE_PARK_PLUGIN_UPDATE.pdf"
+        },
+        {
+          "notes": "Event organizers explain their own endurance format, legs and SuperRally. Not generalized into identical rules for every RSF event.",
+          "url": "https://simrallymasters.blogspot.com/p/faq.html"
+        },
+        {
+          "notes": "Stage creator confirms Comb released August 15 2026, with period preview and supporter spectators.",
+          "url": "https://www.eddhartley.com/"
+        },
+        {
+          "notes": "Reproduces RSF developer update verbatim; season-theme names and creator credits only, under 70 derived words.",
+          "url": "https://www.drivingitalia.net/home-page/modding/rallysimfans-aggiorna-nuovamente-richard-burns-rally-e-non-solo-con-nuove-tappe-r29490/"
+        },
+        {
+          "notes": "Primary project README: OpenXR/OpenVR, RSF installer, working PaceNote UI and varying performance.",
+          "url": "https://github.com/Detegr/openRBRVR"
+        }
+      ],
+      "sha256": "4a39578e93f349fe00347609f397fb5b4ffc5517269c77e5c916b7a1fcf11529"
+    },
+    {
+      "key": "battle-drones",
+      "words": 941,
+      "sources": [
+        {
+          "url": "https://simonwillison.net/2026/Oct/20/battledrones/",
+          "notes": "Creator, C&C inspiration, modes, AI-assisted creation and audio comfort history; under200 derived words."
+        },
+        {
+          "url": "https://github.com/simonw/battledrones/blob/main/DESIGN.md",
+          "notes": "Shipped terrain and Archipelago crewed-relay economy; corrects baseline generalization about garrisons."
+        },
+        {
+          "url": "https://github.com/simonw/battledrones/blob/main/INFANTRY.md",
+          "notes": "Implemented status and infantry/Condor roles; numerical draft values not copied."
+        },
+        {
+          "url": "https://github.com/simonw/battledrones/blob/main/Battle%20Drones%20The%20Fun%20Update%20%E2%80%94%20Release%20Notes.md",
+          "notes": "Ordinary uplinks and supply drops."
+        },
+        {
+          "url": "https://github.com/simonw/battledrones/blob/main/GOLIATH.md",
+          "notes": "Implemented Goliath damage systems, anchoring and lift."
+        },
+        {
+          "url": "https://github.com/simonw/battledrones/blob/main/FFA.md",
+          "notes": "Implemented Compass Rose FFA, seats, AI fillers, elimination."
+        },
+        {
+          "url": "https://github.com/simonw/battledrones/blob/main/MULTIPLAYER.md",
+          "notes": "Shipped relay status distinguished from preserved proposal."
+        }
+      ],
+      "sha256": "d9a7b27550b5219642d5956782170ef5d55347f9bd616ea0f46102f467ac042d"
+    },
+    {
+      "key": "privateer-gemini-gold/gemini-gold-unix",
+      "words": 1004,
+      "sources": [
+        {
+          "url": "https://privateer.sourceforge.net/",
+          "notes": "Grayson Burrows, inherited scout, 1993 heritage and civilian roles."
+        },
+        {
+          "url": "https://privateer.sourceforge.net/downloads/privateer-1.03-manual.pdf",
+          "notes": "Project credits and concise ship/economy details; less than 200 words derived from manual."
+        },
+        {
+          "url": "https://privateer.sourceforge.net/faq.shtml.html",
+          "notes": "Standalone free Vega Strike game, both campaigns and New Detroit entry, released single-player scope. Stale 2008 missing-speech statement superseded by 2009 news."
+        },
+        {
+          "url": "https://privateer.sourceforge.net/news.shtml.html",
+          "notes": "Purist origin and December 21 2009 1.03 release: Righteous Fire speech and animated interiors; historical development not roadmap promises."
+        },
+        {
+          "url": "https://privateer.sourceforge.net/faq-compare.shtml.html",
+          "notes": "Remake distinction, original-style displays, removed capital-ship purchases, system malfunctions and 800x600 interiors."
+        },
+        {
+          "url": "https://sourceforge.net/projects/privateer/files/Wing%20Commander%20Privateer/Privateer%20Gemini%20Gold%201.03/",
+          "notes": "December 2009 Macintosh dmg and Linux bz2.bin. Native edition is historical; modern OS/Apple Silicon compatibility not claimed."
+        }
+      ],
+      "sha256": "2ecb57654cf9b38bbb6f54372ca52e6f2b6a8ce3ec1883c5ea72c2430d4f4440"
+    }
+  ]
+}

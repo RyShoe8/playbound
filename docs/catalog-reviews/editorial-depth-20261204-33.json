@@ -1,0 +1,289 @@
+{
+  "waveId": "editorial-depth-20261204-33",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "baseball-9",
+      "words": 926,
+      "sources": [
+        {
+          "url": "https://play.google.com/store/apps/details?id=us.kr.baseballnine",
+          "notes": "Developer description: manual/selective auto, progression, customization, offline and monetization; shared text with Apple treated as one source."
+        },
+        {
+          "url": "https://apps.apple.com/us/app/baseball-9/id1340866223",
+          "notes": "Distinct release notes: Challenge Missions, Title Holder, slow curve; purchase and Apple-silicon compatibility."
+        },
+        {
+          "url": "https://apps.apple.com/us/iphone/story/id1840475491",
+          "notes": "Apple editorial: contact/power count choices, squeeze bunts, errors and fielding/throwing development."
+        },
+        {
+          "url": "https://play.google.com/pc-store/games/details?id=us.kr.baseballnine",
+          "notes": "Windows Google Play Games route."
+        },
+        {
+          "url": "https://play-lh.googleusercontent.com/Zxs7rlw4peD8dXmgOFfgVCdPlT-rHtZVnV1WE8quiIyIAnA_hwF0Lx1tU0zkA_eP6ZMtzHUTrCMgL2qIHr6G=w1052-h592",
+          "notes": "Developer screenshot inspected: batting interface, statistics, bunt options and visual presentation."
+        },
+        {
+          "url": "https://play-lh.googleusercontent.com/ZcCMpDZ8s79F1fkUP2TPR-F_sZ_P3DZ8PyUTzgk6yqSKHmxgKO0V2MAZ4mNYdPvTr4mLkk-o4A2GoRJjGJOLCFI=w1052-h592",
+          "notes": "Developer screenshot inspected: example five-pitch repertoire, aiming, IBB and first-base controls."
+        },
+        {
+          "url": "https://play-lh.googleusercontent.com/7F3hHIYzj2j1VpjXsnioAZRhO12u8GHpjr8R0og1ALiQLb_WCLX_vet_B5hwZFiKlSpc1B9x2JiZYF_vyH1LNeY=w1052-h592",
+          "notes": "Developer screenshot inspected: stadium and batting presentation."
+        }
+      ],
+      "sha256": "97c168b962fcb6fa1e0e5a93b201857ae14e312677fda61ebfe0a199f9b38a4c"
+    },
+    {
+      "key": "librecorsa",
+      "words": 969,
+      "sources": [
+        {
+          "url": "https://librecorsa.org/",
+          "notes": "Official live game: free/open-source browser simulator, 500 Hz, current entry points; opening and closing framing."
+        },
+        {
+          "url": "https://librecorsa.org/cars",
+          "notes": "Official car catalogue; LC26/LC25/2007 distinction, AMG and M6, M4 shared physics; car paragraph under 200 words."
+        },
+        {
+          "url": "https://librecorsa.org/circuits",
+          "notes": "Official circuit catalogue and individual creator credits/layouts; circuit paragraph under 200 words."
+        },
+        {
+          "url": "https://docs.librecorsa.org/playing/driving/",
+          "notes": "Separate primary driving document: weather/rubber/realism/fixed fuel and current Road/Historic career ladders; combined driving/career paragraph under 200 words."
+        },
+        {
+          "url": "https://docs.librecorsa.org/how-it-works/race-ai/",
+          "notes": "Separate primary race AI document: overtaking/defence/contact reactions/damage/stewarding; AI paragraph under 200 words."
+        },
+        {
+          "url": "https://docs.librecorsa.org/playing/online/",
+          "notes": "Separate primary online document: rooms, open races, trials, input icons and physics-versioned boards; online paragraph under 200 words."
+        },
+        {
+          "url": "https://docs.librecorsa.org/playing/controls/",
+          "notes": "Separate primary controls document: smoothing, half pedals, mouse/touch/tilt, calibrated wheels and brake curves; controls paragraph under 200 words."
+        },
+        {
+          "url": "https://docs.librecorsa.org/modding/",
+          "notes": "Separate primary modding document: desktop-only packages, no website imports, leaderboard exclusions and matching private track packages; modding paragraph under 200 words. Read December 4, 2026."
+        }
+      ],
+      "sha256": "d8c58841a80407ecc7e63c66e3b15b3cfc42125de6842bd5d10c907b8c828bde"
+    },
+    {
+      "key": "sephiria",
+      "words": 1036,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/2436940/Sephiria/",
+          "notes": "Developer store: premise, team, full-release date, six chapters/weapons, Talents, trade/revive co-op and demo versus purchase. Under 200 words of direct store-derived specifics; remaining opening/conclusion are original editorial analysis."
+        },
+        {
+          "url": "https://store.steampowered.com/news/app/2436940/view/694276363007295839",
+          "notes": "Developer 1.1.0 notes: Growth/Reverberation, Salvage Station and Magic Fountain. These combined explanations remain under 200 words. Stable promotion corroborated by 1.1.3."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1821288646578852",
+          "notes": "Developer 0.10.6 announcement read through official Steam News API: combo design, Curse/Negotiation, Bond Artifacts and Chalcedony Key. Avoids old numerical balancing values."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849192144187088",
+          "notes": "Developer 1.1.3: public release of Workshop beta; Keen-Eyed Rapier and Radiant Dial mechanisms. Under 200 derived words."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1839676055887303",
+          "notes": "Developer 1.0 launch and 1.0.19 notes: complete scope and named Hard Mode effects. Under 200 derived words."
+        },
+        {
+          "url": "https://steamcommunity.com/app/2436940/announcements/",
+          "notes": "Developer 0.11.0 announcement also read using Steam News API: Staff unlocked through Destiny Inscription; related Artifacts. Only this distinct historical announcement supports paragraph 7 persistent-unlock details."
+        },
+        {
+          "url": "https://github.com/team-horay/sephiria_modding",
+          "notes": "Official modding documentation: supported mod categories and matching multiplayer mods, with personal UI exceptions. No roadmap-only promises."
+        }
+      ],
+      "sha256": "c3e1b4c59ea48ab828ffda88639ef731ee49775751456e99c10492fe3b066cf6"
+    },
+    {
+      "key": "team-fortress-2/official",
+      "words": 1039,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/440/Team_Fortress_2/",
+          "notes": "Valve credits, 2007 release, nine classes, training, mode breadth and Steam distribution."
+        },
+        {
+          "url": "https://www.teamfortress.com/freetoplay/faq.php",
+          "notes": "Free roster/core play versus Premium inventory, crafting, trading and drop distinctions; no all-cosmetics-free promise."
+        },
+        {
+          "url": "https://www.teamfortress.com/pyro/",
+          "notes": "Stock airblast reflection and displacement; obsolete unlock-specific launch statistics deliberately not used."
+        },
+        {
+          "url": "https://store.steampowered.com/manual/440",
+          "notes": "Valve Sentry manual: construction/upgrades, Dispenser supply, Teleporter, Sapper vulnerability."
+        },
+        {
+          "url": "https://www.teamfortress.com/goldrush/",
+          "notes": "Payload progression and Medic charge context; source-derived coverage below 200 words."
+        },
+        {
+          "url": "https://www.teamfortress.com/?p=24&tab=updates",
+          "notes": "Official class/equipment notes supporting Spy cloak/disguise, building relocation and class interactions."
+        },
+        {
+          "url": "https://www.teamfortress.com/mvm/",
+          "notes": "Six-player robot defense and between-wave upgrades."
+        },
+        {
+          "url": "https://www.teamfortress.com/mvm/machines/",
+          "notes": "Giant robots, Sentry Busters and bomb-carrier escalation."
+        },
+        {
+          "url": "https://www.teamfortress.com/mvm/faq/",
+          "notes": "Free MvM versus ticketed Mann Up reward structure."
+        },
+        {
+          "url": "https://www.teamfortress.com/meetyourmatch/faq/",
+          "notes": "Competitive access restrictions; not presented as automatically included for every fresh free account."
+        },
+        {
+          "url": "https://www.teamfortress.com/index.php",
+          "notes": "Official community/SDK context; July 2026 post still describes MvM update as in development, so no roadmap content claimed as released."
+        }
+      ],
+      "sha256": "9d4350a04a07ef304bfe910a9d4e90835888fe37cfb7e443ac1f2498df4dd0c3"
+    },
+    {
+      "key": "bigboard",
+      "words": 969,
+      "sources": [
+        {
+          "url": "https://bigboard.games/about",
+          "notes": "Creator, mixed devices, table joins, relay and remote board."
+        },
+        {
+          "url": "https://bigboard.games/",
+          "notes": "Released collection, remote/shared/TV arrangements and coming-soon separation."
+        },
+        {
+          "url": "https://bigboard.games/games/air-hockey",
+          "notes": "Puck continuity, controls and five modes; player/device counts distinguished."
+        },
+        {
+          "url": "https://bigboard.games/games/hot-potato",
+          "notes": "Per-player fuse, escalation and power-up triggers."
+        },
+        {
+          "url": "https://bigboard.games/games/snake",
+          "notes": "Collision, head-on length, shrinking board and powerups."
+        },
+        {
+          "url": "https://bigboard.games/games/tower-defense",
+          "notes": "Separate gold/territory, shared rewards, towers, Hero and bezel tunnel rules; under200 words derived."
+        },
+        {
+          "url": "https://bigboard.games/games/tilt-run",
+          "notes": "Marble handoff, checkpoints, Lantern, local arrangement and drag fallback."
+        },
+        {
+          "url": "https://bigboard.games/games/pool",
+          "notes": "Spin/aim/power, table modes and multiplayer variants."
+        }
+      ],
+      "sha256": "9b8109bef7c187b0b22757a57dd16519315c709850dcdb2afc213631fb871717"
+    },
+    {
+      "key": "shock-troopers",
+      "words": 1011,
+      "sources": [
+        {
+          "url": "https://neogeomuseum.snk-corp.co.jp/english/catalogue/index.php",
+          "notes": "SNK primary catalogue: Saurus credit and original/sequel release dates."
+        },
+        {
+          "url": "https://www.snk-corp.co.jp/official/akeaka/titles/shock_troopers/",
+          "notes": "SNK official overview establishes rescue premise and branching replay structure; platform-specific ACA features are not applied to GOG."
+        },
+        {
+          "url": "https://game.snk-corp.co.jp/official/ac_vol1/game/shock.html",
+          "notes": "SNK character-specific movement, normal-shot strength and special weapon range/power. Paragraph 5 develops implications without inventing statistics."
+        },
+        {
+          "url": "https://game.snk-corp.co.jp/event/virtual-console/shocktroopers/index_shocktroopers_j.html",
+          "notes": "SNK original-game guide: character weapons and Maru biography plus weapon/diamond pickups. Combined derived character/item text under 200 words; avoids edition-specific health-bar differences."
+        },
+        {
+          "url": "https://store.steampowered.com/app/366270/SHOCK_TROOPERS/",
+          "notes": "Publisher PC overview corroborates Lonely Wolf/three-character Team Battle and Dotemu port credit; no Steam networking features imported to GOG."
+        },
+        {
+          "url": "https://www.neo-geo.com/wiki/index.php?title=Guide_and_Walkthrough_by_Dan_GC",
+          "notes": "Historical 1999 gameplay guide used for locked aim, evasion, melee and three named routes/route change; these mechanics paragraphs together under 200 words. Avoids inconsistent life-bar quantities and baseline seven-stage claim."
+        },
+        {
+          "url": "https://www.gog.com/en/game/shock_troopers",
+          "notes": "Target paid release: DRM-free, controller, achievements/leaderboards, Galaxy GOG-only online multiplayer and unsupported Mac/Linux bonus builds. No price comparison or broad hardware guarantee."
+        }
+      ],
+      "sha256": "2d7f92728abb58ace26a0d450dbd734361f2e2c2888b84311ca0822b6adf9b87"
+    },
+    {
+      "key": "quake-champions/qc-steam",
+      "words": 1027,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/611500/Quake_Champions/",
+          "notes": "Official Steam identity and credits: id Software with Saber Interactive, Bethesda publisher; Windows and Bethesda.net requirement. Live Steam API is_free=false."
+        },
+        {
+          "url": "https://slayersclub.bethesda.net/en-US/news/quake-champions-1-31-point-release",
+          "notes": "September 23 2026 paid Steam transition and all-champion access. CONFLICT: catalog title says Steam Free-to-Play and baseline outdated; title needs parent correction. Exact baseline retained."
+        },
+        {
+          "url": "https://store.steampowered.com/news/app/611500/view/692020757910258707",
+          "notes": "1.31 developer notes: removed monetization, most cosmetics with exceptions, level progression, queue information, no further content planned; under 200 words derived."
+        },
+        {
+          "url": "https://bethesda.net/en-US/news/hit-the-ground-fragging-with-quake-champions-in-early-access",
+          "notes": "Weapon roles and deathmatch/team formats only; superseded early-access pricing and old round-based Duel not used."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=d-TaJO_58ZE",
+          "notes": "Bethesda Ranger introduction: Dire Orb teleportation and ledges."
+        },
+        {
+          "url": "https://bethesda.net/pt-BR/news/quake-champions-nyx-champion-trailer",
+          "notes": "Developer description of Ghostwalk and wall jump; avoids obsolete quantitative balance claims."
+        },
+        {
+          "url": "https://bethesda.net/en-US/news/april-patch-update-26-04-18",
+          "notes": "Anarki air control and Slash crouchslide; no historical speed caps claimed as current."
+        },
+        {
+          "url": "https://bethesda.net/zh-TW/news/map-guide-ruins-of-sarnath",
+          "notes": "Named map spaces and risk around connected central resource room; no dated timings repeated."
+        },
+        {
+          "url": "https://bethesda.net/fr-FR/news/quake-fall-update-now-available",
+          "notes": "Time-limit Duel structure, one champion; no old round-based roster description."
+        },
+        {
+          "url": "https://bethesda.net/tr-TR/news/quake-champions-2020-spring-update",
+          "notes": "Clan Arena equipment, disabled actives and bots; avoids superseded round-count specifics."
+        }
+      ],
+      "sha256": "277391e382f3dacc7eb9cbac9aaf209ba0acd756c4064238847d8630e65d0405"
+    }
+  ]
+}
