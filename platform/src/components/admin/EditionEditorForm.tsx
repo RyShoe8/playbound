@@ -34,6 +34,7 @@ import { mergeUniqueMediaUrls } from "@/lib/mediaDedupe";
 import { HlsVideo } from "@/components/HlsVideo";
 import { HardwareRequirementsEditor } from "@/components/admin/HardwareRequirementsEditor";
 import {
+  SoundtrackEditor,
   EvidencePanel,
   ProseField,
   SourceMaterialPanel,
@@ -1204,6 +1205,7 @@ export function EditionEditorForm({
       </AdminCollapsibleSection>
 
       <AdminCollapsibleSection title="FAQ & patch notes">
+        <SoundtrackEditor value={form.soundtrack} onChange={(value) => patch("soundtrack", value)} />
         <FaqEditor faq={form.faq} onChange={(faq) => patch("faq", faq)} />
         <PatchNotesEditor
           notes={form.patchNotes}

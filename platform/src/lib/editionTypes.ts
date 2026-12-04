@@ -16,7 +16,7 @@
 
 import type { LaunchFixes } from "@/lib/launchFixes";
 import type { HardwareRequirementsBlock } from "@/lib/hardware/types";
-import type { InstallStep } from "@/lib/data/types";
+import type { GameSoundtrack, InstallStep } from "@/lib/data/types";
 
 /** What kind of experience this edition is. */
 export const EDITION_TYPES = [
@@ -341,6 +341,8 @@ export interface Edition {
   gameSlug: string;
   slug: string;
   name: string;
+  /** Only edition-specific music; omitted when it shares the base soundtrack. */
+  soundtrack?: GameSoundtrack | null;
   shortDescription: string;
   description: string;
 

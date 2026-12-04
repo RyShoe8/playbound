@@ -7,7 +7,7 @@ import type {
   InstallMethod,
 } from "@/lib/editionTypes";
 import type { HardwareRequirementsBlock } from "@/lib/hardware/types";
-import type { InstallStep } from "@/lib/data/types";
+import type { GameSoundtrack, InstallStep } from "@/lib/data/types";
 
 /**
  * Draft shapes for the admin edition form.
@@ -24,6 +24,7 @@ export interface EditionDraft {
   gameSlug: string;
   slug: string;
   name: string;
+  soundtrack?: GameSoundtrack | null;
   shortDescription: string;
   description: string;
   type: string;
@@ -74,6 +75,7 @@ export function emptyEditionDraft(gameSlug: string): EditionDraft {
     gameSlug,
     slug: "",
     name: "",
+    soundtrack: null,
     shortDescription: "",
     description: "",
     type: "community",
@@ -123,6 +125,7 @@ export function editionToDraft(edition: Edition): EditionDraft {
     gameSlug: edition.gameSlug,
     slug: edition.slug,
     name: edition.name,
+    soundtrack: edition.soundtrack ?? null,
     shortDescription: edition.shortDescription,
     description: edition.description,
     type: edition.type,

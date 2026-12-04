@@ -1,3 +1,4 @@
+import { SoundtrackSchema } from "@/lib/models/soundtrackSchema";
 import { Schema, model, models } from "mongoose";
 import {
   EDITION_STATUSES,
@@ -102,6 +103,7 @@ const EditionSchema = new Schema(
 
     slug: { type: String, required: true },
     name: { type: String, required: true },
+    soundtrack: { type: SoundtrackSchema, default: null },
     shortDescription: { type: String, default: "" },
     description: { type: String, default: "" },
 
