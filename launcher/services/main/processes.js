@@ -29,6 +29,7 @@ function saveContextFor(slug, editionSlug = null) {
   const game = ensureGameInstallRecord(state[slug]);
   const edition =
     game?.editions ? game.editions[editionSlug || game.editionSlug] : null;
+  const executable = edition ? edition.exe : game?.exe;
   const installDir =
     (edition && edition.dir) ||
     game?.dir ||
@@ -39,6 +40,7 @@ function saveContextFor(slug, editionSlug = null) {
     // Honor relocated/OneDrive Documents folders instead of guessing under home.
     documents: app.getPath("documents"),
     editionFixes: edition?.editionFixes,
+    exeDir: executable ? path.dirname(executable) : null,
     installDir: installDir && fs.existsSync(installDir) ? installDir : installDir,
   };
 }

@@ -12,6 +12,12 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("validates bounded executable ancestor selectors", () => {
+    const selector = { ancestor: "{exeDir}", marker: "fsgame.ltx", child: "appdata/savedgames", maxParents: 2 };
+    const parse = (value: unknown) => launchFixesSchema.safeParse({ saves: { path: { directory: value, files: ["**/*"] }, verified: "Fixture save location" } }).success;
+    expect(parse(selector)).toBe(true);
+    for (const change of [{ ancestor: "{installDir}" }, { marker: "../fsgame.ltx" }, { marker: "*" }, { child: "../outside" }, { maxParents: 5 }, { maxParents: 1.5 }]) expect(parse({ ...selector, ...change })).toBe(false);
+  });
   it("validates filtered paths and XML redaction rules", () => {
     const saves = { path: { directory: "{installDir}", files: ["profiles/*/*.level"], xml: [{ file: "players.xml", element: "player", attributes: [{ name: "saved-token", value: "" }] }] }, verified: "Source-confirmed community rollout" };
     expect(launchFixesSchema.safeParse({ saves }).success).toBe(true);

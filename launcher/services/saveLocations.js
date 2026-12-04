@@ -306,6 +306,37 @@ function savePathCandidates(value, ctx) {
     require("./filteredSaves").validateFilter(value);
     return savePathCandidates(value.directory, ctx);
   }
+  if (value.ancestor !== undefined) {
+    // Start from the actual executable, never a guessed extraction directory.
+    if (value.ancestor !== "{exeDir}" || !ctx.actualExeDir) return [];
+    const { marker, child, maxParents = 2 } = value;
+    if (typeof marker !== "string" || !marker || marker.length > 250 || /[\\/:*?\0]/.test(marker) || marker === "." || marker === ".."
+      || typeof child !== "string" || !child || child.length > 250 || /[:*?\0]/.test(child)
+      || child.split(/[\\/]/).some(p => !p || p === "." || p === "..")
+      || !Number.isInteger(maxParents) || maxParents < 0 || maxParents > 4) return [];
+    const stat = filename => {
+      try { return fs.lstatSync(filename); } catch (error) { if (error.code === "ENOENT") return null; throw error; }
+    };
+    let parent = path.resolve(ctx.actualExeDir);
+    for (let depth = 0; depth <= maxParents; depth++) {
+      const directory = stat(parent);
+      if (!directory?.isDirectory() || directory.isSymbolicLink()) return [];
+      const found = stat(path.join(parent, marker));
+      if (found?.isFile() && !found.isSymbolicLink()) {
+        let target = parent;
+        for (const part of child.split(/[\\/]/)) {
+          target = path.join(target, part);
+          const entry = stat(target);
+          if (entry && (!entry.isDirectory() || entry.isSymbolicLink())) return [];
+        }
+        return [target];
+      }
+      const next = path.dirname(parent);
+      if (next === parent) break;
+      parent = next;
+    }
+    return [];
+  }
   if (typeof value.parents !== "string" && !Array.isArray(value.parents)) return [];
   const child = value.child;
   if (typeof child !== "string" || !child || /[:\0]/.test(child)
@@ -333,6 +364,7 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
     const c = { ...defaultContext(), ...ctx };
     const pathContext = {
       platform: c.platform || process.platform, installDir: c.installDir, exeDir: c.exeDir || c.installDir,
+      actualExeDir: c.exeDir,
       roots: { USERPROFILE: c.home, HOME: c.home, APPDATA: c.appData, LOCALAPPDATA: c.localAppData, DOCUMENTS: c.documents, USERDATA: c.userData || null },
     };
     if (JSON.stringify(rule.path).includes("%SAVEDGAMES%")) {
@@ -341,6 +373,8 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
     const paths = savePathCandidates(rule.path, pathContext);
     const existing = paths.find(isDirectory);
     if (existing) return existing;
+    // A marker identifies the destination even before a game's first save.
+    if (rule.path?.ancestor || rule.path?.directory?.ancestor) return paths[0] || null;
     // A malformed selector must not silently redirect a restore to its fallback.
     if (!paths.length && rule.path && typeof rule.path === "object" && !Array.isArray(rule.path)) return null;
     const fallback = savePathCandidates(rule.fallbackPath, pathContext);

@@ -41,8 +41,14 @@ function perPlatform<T extends z.ZodTypeAny>(inner: T) {
 
 const pathOrPaths = z.union([shortText, z.array(shortText).min(1).max(10)]);
 const filteredRelative = z.string().min(1).max(250).refine(v => !/[\\:\0]/.test(v) && v.split("/").every(p => p && p !== "." && p !== ".."), "Use relative save paths without traversal");
+const ancestorSavePath = z.object({
+  ancestor: z.literal("{exeDir}"),
+  marker: z.string().min(1).max(250).refine(v => !/[\\/:*?\0]/.test(v) && v !== "." && v !== "..", "Use an exact marker filename"),
+  child: filteredRelative.refine(v => !/[*?]/.test(v), "Use an exact child directory"),
+  maxParents: z.number().int().min(0).max(4).optional(),
+}).strict();
 const filteredSavePath = z.object({
-  directory: pathOrPaths,
+  directory: z.union([pathOrPaths, ancestorSavePath]),
   notice: z.string().trim().max(300).optional(),
   files: z.array(filteredRelative).min(1).max(50),
   xml: z.array(z.object({
@@ -55,7 +61,7 @@ const savePath = z.union([pathOrPaths, z.object({
   parents: pathOrPaths,
   child: shortText.refine(v => !/[:\0]/.test(v) && v.split(/[\\/]/).every(part => part && part !== "." && part !== ".."), "Use a relative child directory without traversal"),
   newestChildMatching: regexText.refine(v => v.length > 0, "A directory pattern is required").optional(),
-}).strict(), filteredSavePath]);
+}).strict(), ancestorSavePath, filteredSavePath]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [

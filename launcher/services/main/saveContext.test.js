@@ -14,7 +14,7 @@ try {
     if (parent?.filename?.endsWith("processes.js")) {
       if (request === "electron") return { app: { getPath: name => name === "documents" ? documents : path.resolve("user-data") } };
       if (request === "./core") return {
-        loadState: () => ({ example: { editionSlug: "custom", editions: { custom: { dir: path.resolve("game"), editionFixes: fixes } } } }),
+        loadState: () => ({ example: { exe: path.resolve("different-edition/game.exe"), editionSlug: "custom", editions: { custom: { dir: path.resolve("game"), exe: path.resolve("game/bins/game.exe"), editionFixes: fixes }, missing: { dir: path.resolve("missing") } } } }),
         ensureGameInstallRecord: value => value,
       };
     }
@@ -30,5 +30,7 @@ test("save operations resolve catalog paths under the OS Documents folder", () =
   const context = saveContextFor("example", "custom");
   assert.equal(context.documents, documents);
   assert.equal(context.editionFixes, fixes);
+  assert.equal(context.exeDir, path.resolve("game/bins"));
+  assert.equal(saveContextFor("example", "missing").exeDir, null);
   assert.equal(saveLocations.saveDirFor("example", { ...context, platform: "win32" }), path.join(documents, "My Games", "Example", "saves"));
 });

@@ -211,6 +211,18 @@ a relative directory without traversal. With no `newestChildMatching`, the
 selector uses the first existing parent, otherwise the first expanded parent.
 `parents` accepts one path or an ordered array of paths.
 
+For installer packages whose recorded directory may be `bin` or `bins`, use
+`{ "ancestor": "{exeDir}", "marker": "fsgame.ltx", "child": "appdata/savedgames", "maxParents": 2 }`.
+This starts at the selected edition's actual executable directory and checks
+that directory plus at most four parents (default two) for an exact marker file.
+It returns the child directory beneath the nearest match, including before the
+first save exists. Missing markers, unavailable executables, invalid paths and
+symlinked candidates fail closed; `fallbackPath` is intentionally ignored for
+this selector. It may also be the `directory` in a filtered save rule. Older
+launchers ignore this new selector, so release the capability before activating
+recipes that need it. This does not parse custom paths inside the marker file;
+such installations need a separately verified recipe.
+
 `fallbackPath` accepts the same forms as `path` and is used when none of the
 primary save directories exists. `%USERDATA%` identifies the launcher's managed
 data directory; an unavailable token resolves to no candidate. These operations
