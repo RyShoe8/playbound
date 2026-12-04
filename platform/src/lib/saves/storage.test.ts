@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { Readable } from "node:stream";
 import { S3Client } from "@aws-sdk/client-s3";
 import { migrateSave } from "./migration";
-import { headSave, presignUpload, presignDownload, listRemoteSnapshots, assertSaveKey, saveStore, type Store } from "./storage";
+import { headSave, presignUpload, presignRoglyUpload, presignDownload, listRemoteSnapshots, assertSaveKey, saveStore, type Store } from "./storage";
 import * as legacy from "./r2";
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -12,7 +12,7 @@ function configure() {
 }
 it("signs new saves for private, path-style Rogly uploads", async () => {
   configure();
-  const url = new URL(await presignUpload(key, 12));
+  const url = new URL(await presignRoglyUpload(key, 12));
   expect(url.origin).toBe("https://s3.rogly.net");
   expect(url.pathname).toBe(`/playbound/${key}`);
   expect(url.searchParams.get("X-Amz-SignedHeaders")).toContain("content-length");
@@ -27,7 +27,10 @@ it("hides pending migration copies and reads the original R2 save", async () => 
   vi.spyOn(legacy, "presignDownload").mockResolvedValue("https://legacy.example/signed");
   vi.spyOn(S3Client.prototype, "send").mockImplementation(async (command: unknown) => {
     const name = (command as { constructor: { name: string } }).constructor.name;
-    if (name === "ListObjectsV2Command") return { Contents: [{ Key: key, Size: 8 }] };
+    if (name === "ListObjectsV2Command") {
+      const prefix = (command as { input: { Prefix: string } }).input.Prefix;
+      return { Contents: [{ Key: prefix.startsWith("cloud-save-control/") ? prefix : key, Size: 8 }] };
+    }
     return { ContentLength: 8, Metadata: { "migration-pending": "true" } };
   });
   expect(await listRemoteSnapshots({ userId: "user", gameSlug: "game", editionSlug: "default" })).toEqual(old);
@@ -39,8 +42,8 @@ it("rejects non-save keys and does not turn storage outages into missing saves",
   configure();
   const store = saveStore();
   const send = vi.spyOn(store.client, "send").mockRejectedValue({ $metadata: { httpStatusCode: 403 } });
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 403 })));
-  await expect(headSave(store, key)).rejects.toMatchObject({ $metadata: { httpStatusCode: 403 } });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<Error><Code>AccessDenied</Code></Error>", { status: 403 })));
+  await expect(headSave(store, key)).rejects.toMatchObject({ name: "AccessDenied", $metadata: { httpStatusCode: 403 } });
   send.mockRejectedValue({ $metadata: { httpStatusCode: 404 } });
   await expect(headSave(store, key)).resolves.toBeNull();
   store.client.destroy();
@@ -93,4 +96,12 @@ it("does not publish a corrupt transfer or overwrite a different existing snapsh
   const different = fakeStore("other");
   await expect(migrateSave(source.store, different.store, key)).rejects.toThrow(/left untouched/);
   expect(different.send.mock.calls.some(([c]) => c.constructor.name === "PutObjectCommand")).toBe(false);
+});
+
+it("keeps new uploads on R2 until the private probe records readiness", async () => {
+  configure();
+  vi.spyOn(S3Client.prototype, "send").mockResolvedValue({ Contents: [] } as never);
+  const old = vi.spyOn(legacy, "presignUpload").mockResolvedValue("https://legacy.example/upload");
+  expect(await presignUpload(key, 12)).toBe("https://legacy.example/upload");
+  expect(old).toHaveBeenCalledWith(key, 12);
 });

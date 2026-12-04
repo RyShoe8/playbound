@@ -15,6 +15,14 @@ export function saveStore(): Store {
 export function legacyStore(): Store | null {
   return legacy.r2Configured() ? { client: legacy.legacySaveClient(), bucket: legacy.legacySaveBucket() } : null;
 }
+export const READY_KEY = "cloud-save-control/rogly-ready.json";
+export async function roglyReady() {
+  const store = saveStore();
+  try {
+    const page = await store.client.send(new ListObjectsV2Command({ Bucket: store.bucket, Prefix: READY_KEY, MaxKeys: 1 }));
+    return page.Contents?.some(o => o.Key === READY_KEY) ?? false;
+  } finally { store.client.destroy(); }
+}
 export function assertSaveKey(key: string) {
   if (!/^saves\/[a-z0-9_.-]+\/[a-z0-9_.-]+\/[a-z0-9_.-]+\/[a-z0-9_.-]+\.zip$/i.test(key) || key.split("/").some(s => s === "." || s === "..")) throw Error("Invalid save key");
 }
@@ -30,9 +38,12 @@ export async function headSave(store: Store, key: string) {
     if (status === 403) {
       const url = await getSignedUrl(store.client, new GetObjectCommand({ Bucket: store.bucket, Key: key, Range: "bytes=0-0" }), { expiresIn: 60 });
       const response = await fetch(url, { headers: { Range: "bytes=0-0" }, signal: AbortSignal.timeout(15000) });
-      await response.body?.cancel();
       if (response.status === 404) return null;
-      if (!response.ok) throw Object.assign(Error("Save metadata read failed"), { $metadata: { httpStatusCode: response.status } });
+      if (!response.ok) {
+        const code = (await response.text()).match(/<Code>([A-Za-z0-9_]{1,80})<\/Code>/)?.[1] || "StorageReadDenied";
+        throw Object.assign(Error("Save metadata read failed"), { name: code, $metadata: { httpStatusCode: response.status } });
+      }
+      await response.body?.cancel();
       const range = response.headers.get("content-range");
       const size = response.status === 206 ? Number(range?.match(/\/(\d+)$/)?.[1]) : Number(response.headers.get("content-length"));
       const modified = response.headers.get("last-modified");
@@ -55,6 +66,7 @@ async function objects(store: Store, prefix: string) {
   return result;
 }
 export async function listRemoteSnapshots(scope: Scope): Promise<legacy.RemoteSnapshot[]> {
+  if (!(await roglyReady())) return legacy.listRemoteSnapshots(scope);
   const store = saveStore();
   try {
     const prefix = legacy.saveKey({ ...scope, snapshotId: "placeholder" }).replace(/placeholder\.zip$/, "");
@@ -73,6 +85,7 @@ export async function listRemoteSnapshots(scope: Scope): Promise<legacy.RemoteSn
   } finally { store.client.destroy(); }
 }
 export async function usedBytesForUser(userId: string): Promise<number> {
+  if (!(await roglyReady())) return legacy.usedBytesForUser(userId);
   const store = saveStore();
   try {
     const prefix = `saves/${userId.replace(/[^a-z0-9_.-]/gi, "_")}/`;
@@ -81,11 +94,21 @@ export async function usedBytesForUser(userId: string): Promise<number> {
 }
 export async function presignUpload(key: string, contentLength: number) {
   assertSaveKey(key);
+  if (!(await roglyReady())) return legacy.presignUpload(key, contentLength);
+  return presignRoglyUpload(key, contentLength);
+}
+export async function presignRoglyUpload(key: string, contentLength: number) {
+  assertSaveKey(key);
   const store = saveStore();
   try { return await getSignedUrl(store.client, new PutObjectCommand({ Bucket: store.bucket, Key: key, ContentType: "application/zip", ContentLength: contentLength, ACL: "private" }), { expiresIn: 900, signableHeaders: new Set(["content-length", "content-type"]) }); }
   finally { store.client.destroy(); }
 }
 export async function presignDownload(key: string) {
+  assertSaveKey(key);
+  if (!(await roglyReady())) return legacy.presignDownload(key);
+  return presignRoglyDownload(key);
+}
+export async function presignRoglyDownload(key: string) {
   const store = saveStore();
   try {
     const head = await headSave(store, key);
@@ -95,6 +118,11 @@ export async function presignDownload(key: string) {
   } finally { store.client.destroy(); }
 }
 export async function statSnapshot(key: string): Promise<{ bytes: number } | null> {
+  if (!(await roglyReady())) {
+    const old = legacyStore();
+    const head = old ? await headSave(old, key) : null;
+    return head ? { bytes: Number(head.ContentLength ?? 0) } : null;
+  }
   const store = saveStore();
   try {
     const head = await headSave(store, key);
@@ -105,6 +133,11 @@ export async function statSnapshot(key: string): Promise<{ bytes: number } | nul
   } finally { store.client.destroy(); }
 }
 export async function deleteSnapshot(key: string) {
+  assertSaveKey(key);
+  if (!(await roglyReady())) return legacy.deleteSnapshot(key);
+  return deleteRoglySnapshot(key);
+}
+export async function deleteRoglySnapshot(key: string) {
   assertSaveKey(key);
   const store = saveStore();
   try { await store.client.send(new DeleteObjectCommand({ Bucket: store.bucket, Key: key })); }

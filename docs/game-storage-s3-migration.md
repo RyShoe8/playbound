@@ -165,3 +165,9 @@ return failures rather than being treated as an empty save folder. New uploads
 always target Rogly; games without a readable Rogly backup can still read R2.
 The current completed backup is retained while a replacement uploads, so up to
 two snapshots can exist until the next upload prunes the older one.
+
+Production cutover is gated by a successful private upload/download/privacy
+probe. Until it writes the readiness marker, cloud-save reads, uploads, quotas
+and retention continue using R2. The admin status identifies the active backend.
+Rogly metadata HEAD failures use a private signed range fallback; denied reads
+remain failures and never activate the destination.
