@@ -8505,6 +8505,19 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     resourceRoots: [process.resourcesPath, path.join(__dirname, "resources")].filter(Boolean),
     cacheDir: path.join(app.getPath("userData"), "runtimes"),
   });
+  // Tweaks the player switched on from the game page (widescreen, higher FPS cap).
+  try {
+    const nextSettings = await require("./services/launchOptions").applyOptions({
+      fixes: launchCatalogFixes,
+      slug,
+      editionSlug: edSlug,
+      settings: loadSettings(),
+      ctx: { info, platform: process.platform },
+    });
+    if (nextSettings) saveSettings({ ...loadSettings(), launchOptionsApplied: nextSettings.launchOptionsApplied });
+  } catch (err) {
+    console.warn(`[launch-options] ${slug} skipped:`, err?.message || err);
+  }
   const fixEnv = await launchFixes.prepareLaunch(slug, {
     fixes: launchCatalogFixes,
     editionSlug: edSlug,
@@ -12903,6 +12916,20 @@ ipcMain.handle("get-hardware-defaults", async (_event, slug, editionSlug) => {
   return { profiles: rules.map(rule => require("./services/hardwareDefaults").selectProfile(rule.params?.profiles, hardware)?.label).filter(Boolean) };
 });
 ipcMain.handle("get-graphics-enhancement", (_event, slug, editionSlug) => graphicsEnhancementState(slug, editionSlug));
+ipcMain.handle("get-launch-options", async (_event, slug, editionSlug) => {
+  const { fixes } = await graphicsEnhancementState(slug, editionSlug);
+  return require("./services/launchOptions").describe(fixes, loadSettings(), slug, editionSlug || null);
+});
+ipcMain.handle("set-launch-option", async (_event, slug, editionSlug, id, on) => {
+  const { fixes } = await graphicsEnhancementState(slug, editionSlug);
+  const launchOptions = require("./services/launchOptions");
+  if (typeof on !== "boolean" || !launchOptions.optionsFor(fixes, { editionSlug: editionSlug || null }).some((option) => option.id === id)) {
+    throw new Error("This game has no such option");
+  }
+  const settings = launchOptions.choose(loadSettings(), slug, editionSlug || null, id, on);
+  saveSettings(settings);
+  return launchOptions.describe(fixes, settings, slug, editionSlug || null);
+});
 ipcMain.handle("set-graphics-enhancement", async (_event, slug, editionSlug, enabled) => {
   const current = await graphicsEnhancementState(slug, editionSlug);
   if (typeof enabled !== "boolean" || (enabled && !current.recipe)) throw new Error("No supported graphics preset for this game");

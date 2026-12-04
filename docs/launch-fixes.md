@@ -55,6 +55,40 @@ Recipe environment variables survive Wine/Proton launch; the launcher still
 owns the isolated prefix path. Removing the preset restores default selection.
 Do not advertise a game as Mac-tested until it has been played on a Mac.
 
+## Optional tweaks (widescreen, higher frame rate)
+
+`fixes.options` lists up to six switches the player can turn on from the game
+or edition page. Each has an `id` (key-rule name), a `label`, a one-line
+`description`, an optional `kind` (`widescreen`, `framerate`, `display`,
+`other`), the config rules to run while it is on (`whenOn`) and, where the game
+keeps the setting, the rules that put it back (`whenOff`, run once on the next
+launch after the player switches it off). Platform and edition filters work as
+on any rule. Set `onlineSafe: false` when the tweak can upset online play, such
+as a frame rate the netcode is tied to; the page then says to turn it off for
+online games.
+
+```json
+"options": [{
+  "id": "widescreen",
+  "label": "Widescreen",
+  "description": "Uses your screen's shape instead of stretching 4:3.",
+  "kind": "widescreen",
+  "whenOn":  [{ "writer": "ini-set", "path": "{installDir}/game.ini", "params": { "section": "Display", "set": { "Widescreen": 1 } } }],
+  "whenOff": [{ "writer": "ini-set", "path": "{installDir}/game.ini", "params": { "section": "Display", "set": { "Widescreen": 0 } } }]
+}]
+```
+
+Tweaks may only use the `ini-set` and `json-merge` writers: they change
+settings the game itself reads. Nothing is downloaded and no executable or DLL
+is touched, so a tweak cannot trip anti-cheat or redistribute someone else's
+patch. Community widescreen/FPS fixes that ship DLLs or ASI plugins are out of
+scope until each one's licence and anti-cheat exposure has been checked.
+Every tweak is off by default; only add one after playing the game with it on.
+
+`ini-set` params: `{ section?, set: { Key: value }, createIfMissing? }`. Other
+lines are kept, keys match case-insensitively, a missing key is added at the
+end of its section, and a missing file is left alone unless `createIfMissing`.
+
 ## Optional graphics enhancements
 
 `fixes.graphics` names a tested wrapper, API and executable architecture. For

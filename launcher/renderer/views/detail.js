@@ -1,5 +1,5 @@
 import { brandedConfirm } from "../installPrompt.js";
-import { mountGraphicsEnhancement, mountHardwareDefaults } from "../graphicsEnhancement.js";
+import { mountGraphicsEnhancement, mountHardwareDefaults, mountLaunchOptions } from "../graphicsEnhancement.js";
 import { bindGamePartyButton } from "../gamePartyAction.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountHeroMedia } from "../heroMedia.js";
@@ -1001,6 +1001,7 @@ async function renderGameDetailView(slug, opts = {}) {
 
             <section class="detail-section detail-about-card" id="detail-graphics" hidden></section>
             <section class="detail-section detail-about-card" id="detail-tuning" hidden></section>
+            <section class="detail-section detail-about-card" id="detail-launch-options" hidden></section>
             <section class="detail-section detail-about-card" id="detail-hw-compat">
               <div class="detail-section-heading"><div><h2 class="detail-section-title">Will this run on your PC?</h2><p>A quick comparison with the gaming PC saved in your settings.</p></div></div>
               <div class="hardware-compat-panel" id="detail-hw-compat-body"><span class="hardware-compat-loading" aria-hidden="true"></span>Checking compatibility with your hardware…</div>
@@ -1779,6 +1780,7 @@ async function renderGameDetailView(slug, opts = {}) {
   void api.fillGameHardwareCompat(slug);
   void mountGraphicsEnhancement(document.getElementById("detail-graphics"), slug);
   void mountHardwareDefaults(document.getElementById("detail-tuning"), slug);
+  void mountLaunchOptions(document.getElementById("detail-launch-options"), slug);
   container.querySelectorAll("a.shot-thumb").forEach((a) => {
     a.addEventListener("click", (e) => {
       e.preventDefault();
@@ -3103,6 +3105,11 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   tuningPanel.hidden = true;
   graphicsPanel.after(tuningPanel);
   void mountHardwareDefaults(tuningPanel, gameSlug, editionSlug);
+  const optionsPanel = document.createElement("section");
+  optionsPanel.className = "detail-section detail-about-card";
+  optionsPanel.hidden = true;
+  tuningPanel.after(optionsPanel);
+  void mountLaunchOptions(optionsPanel, gameSlug, editionSlug);
 
   // ── Sibling Edition Navigation ────────────────────────────────────────────
   container.querySelectorAll("[data-sibling-slug]").forEach((el) => {

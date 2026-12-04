@@ -39,3 +39,35 @@ export async function mountHardwareDefaults(target, slug, editionSlug = null) {
     target.hidden = false;
   } catch { /* Detection is optional and must not block the detail page. */ }
 }
+
+/** Optional tweaks from the catalog (widescreen, higher frame-rate cap), each a switch. */
+export async function mountLaunchOptions(target, slug, editionSlug = null) {
+  if (!target || !window.playbound.getLaunchOptions) return;
+  try {
+    const options = await window.playbound.getLaunchOptions(slug, editionSlug);
+    if (!target.isConnected || !options?.length) return;
+    target.innerHTML = `<h2 class="detail-section-title">Optional tweaks</h2>
+      <p class="view-sub">Settings changes the game itself supports. Off by default, and switching one off puts the setting back.</p>
+      ${options.map((option) => `<label class="launch-option">
+        <input type="checkbox" data-option="${escapeHtml(option.id)}"${option.on ? " checked" : ""}>
+        <span><strong>${escapeHtml(option.label)}</strong><br><span class="view-sub">${escapeHtml(option.description)}${
+          option.onlineSafe ? "" : " Turn this off for online play."
+        }</span></span>
+      </label>`).join("")}
+      <p class="view-sub" role="status">Changes take effect the next time you play.</p>`;
+    target.hidden = false;
+    target.querySelectorAll("input[data-option]").forEach((input) => {
+      input.addEventListener("change", async () => {
+        input.disabled = true;
+        const status = target.querySelector('[role="status"]');
+        try {
+          await window.playbound.setLaunchOption(slug, editionSlug, input.dataset.option, input.checked);
+          status.textContent = "Saved. Changes take effect the next time you play.";
+        } catch (error) {
+          input.checked = !input.checked;
+          status.textContent = error.message || "Could not save that option.";
+        } finally { input.disabled = false; }
+      });
+    });
+  } catch { /* An unavailable catalog must not block the game page. */ }
+}

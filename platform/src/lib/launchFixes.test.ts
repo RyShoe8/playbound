@@ -41,6 +41,21 @@ describe("launch fixes", () => {
     expect(launchFixesSchema.safeParse({ graphics: { wrapper: "dgvoodoo", api: "d3d11", arch: "x64" } }).success).toBe(false);
     expect(launchFixesSchema.safeParse({ graphics: { wrapper: "dxvk", api: "directdraw", arch: "x86" } }).success).toBe(false);
   });
+  it("accepts optional tweaks that only edit settings files", () => {
+    const widescreen = {
+      id: "widescreen",
+      label: "Widescreen",
+      description: "Uses your screen's shape instead of 4:3.",
+      kind: "widescreen",
+      whenOn: [{ writer: "ini-set", path: "{installDir}/game.ini", params: { section: "Display", set: { Widescreen: 1 } } }],
+      whenOff: [{ writer: "ini-set", path: "{installDir}/game.ini", params: { section: "Display", set: { Widescreen: 0 } } }],
+    };
+    expect(launchFixesSchema.safeParse({ options: [widescreen] }).success).toBe(true);
+    expect(launchFixesSchema.safeParse({ options: [widescreen, widescreen] }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ options: [{ ...widescreen, whenOn: [] }] }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ options: [{ ...widescreen, whenOn: [{ writer: "seed-file", params: { resource: "x" } }] }] }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ options: [{ ...widescreen, id: "wide-screen" }] }).success).toBe(false);
+  });
   it("accepts platform presets and rejects unknown compatibility runtimes", () => {
     expect(launchFixesSchema.safeParse({ compatibility: { darwin: { preferredRunners: ["crossover", "wine"] } } }).success).toBe(true);
     expect(launchFixesSchema.safeParse({ compatibility: { preferredRunners: ["arbitrary-command"] } }).success).toBe(false);

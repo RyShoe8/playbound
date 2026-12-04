@@ -283,6 +283,8 @@ contextBridge.exposeInMainWorld("playbound", {
   getGraphicsEnhancement: (slug, editionSlug) => ipcRenderer.invoke("get-graphics-enhancement", slug, editionSlug),
   getHardwareDefaults: (slug, editionSlug) => ipcRenderer.invoke("get-hardware-defaults", slug, editionSlug),
   setGraphicsEnhancement: (slug, editionSlug, enabled) => ipcRenderer.invoke("set-graphics-enhancement", slug, editionSlug, enabled),
+  getLaunchOptions: (slug, editionSlug) => ipcRenderer.invoke("get-launch-options", slug, editionSlug),
+  setLaunchOption: (slug, editionSlug, id, on) => ipcRenderer.invoke("set-launch-option", slug, editionSlug, id, on),
   saveSettings: (patch) => ipcRenderer.invoke("save-settings", patch),
   getRecentlyPlayed: () => ipcRenderer.invoke("get-recently-played"),
   getGameDetail: (slug) => ipcRenderer.invoke("get-game-detail", slug),
