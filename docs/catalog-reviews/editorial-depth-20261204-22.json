@@ -1,0 +1,289 @@
+{
+  "waveId": "editorial-depth-20261204-22",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "alien-swarm/alien-swarm-reactive-drop",
+      "words": 1032,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/563560/Alien_Swarm_Reactive_Drop/",
+          "notes": "Standalone free release, eight players, bots, Workshop and PvP modes."
+        },
+        {
+          "url": "https://github.com/ReactiveDrop/reactivedrop_public_src",
+          "notes": "Project identity and Valve/source lineage."
+        },
+        {
+          "url": "https://wiki.reactivedrop.com/characters",
+          "notes": "Classes and Faith/Bastille, Crash/Vegas distinctions."
+        },
+        {
+          "url": "https://wiki.reactivedrop.com/weapons",
+          "notes": "Combat Rifle shotgun attachment, Medical SMG and heavy shotgun identity; numerical outdated spread values omitted."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1809235871699598",
+          "notes": "September 1 2025 shipped Traitors mode and Devastator lock mode. Combined derived prose below 200 words."
+        },
+        {
+          "url": "https://perfect.hypnovir.us/secret/annotated-swarmopedia",
+          "notes": "Commissioned in-game writer primary source for Shieldbug, Ranger and Parasite behaviors."
+        },
+        {
+          "url": "https://wiki.reactivedrop.com/campaigns",
+          "notes": "Included official campaign roster and original Jacob’s Rest distinction."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appids=563560&enddate=1653503131&feed=steam_community_announcements",
+          "notes": "Official April 20 2022 release: Nam Humanum scope and premise."
+        },
+        {
+          "url": "https://wiki.reactivedrop.com/experience-points",
+          "notes": "Performance XP and equipment unlocks."
+        },
+        {
+          "url": "https://steamdb.info/patchnotes/11046390/",
+          "notes": "Mirror of official April20 2023 announcement: Swarmopedia entries and weapon fact sheets."
+        }
+      ],
+      "sha256": "765d4d75ff0513e50744b527d6fcd33d062b4098edd72bb1d1a94250294026e6"
+    },
+    {
+      "key": "re-volt-rvgl/rvgl-online",
+      "words": 998,
+      "sources": [
+        {
+          "url": "https://rvgl.org/",
+          "notes": "Project identity, modern cross-platform port and Huki/RVGL credits; not described as fully open source merely because dependencies are."
+        },
+        {
+          "url": "https://re-volt.gitlab.io/rvgl-launcher/installing.html",
+          "notes": "Original/Online preset distinction, community soundtrack and package management."
+        },
+        {
+          "url": "https://re-volt.io/downloads/packs",
+          "notes": "Main versus bonus collections; special BattleTag/LMS/Stunt/circuit packs are available, not all claimed included."
+        },
+        {
+          "url": "https://files.re-volt.io/manuals/manual_pc_eng.pdf",
+          "notes": "Original handling, vehicle differences and pickups; underlying mechanics interpreted for human competition."
+        },
+        {
+          "url": "https://re-volt.gitlab.io/rvgl-docs/general.html",
+          "notes": "16-player multiplayer, spectators, lobby switching, replays and content search."
+        },
+        {
+          "url": "https://re-volt.io/online/events",
+          "notes": "Event fields: time, category, mode, class, host and address. No fixed event frequency promised."
+        },
+        {
+          "url": "https://re-volt.io/online",
+          "notes": "Matching packs, event requirements and etiquette."
+        },
+        {
+          "url": "https://re-volt.io/blog/rvgl-coordinator-released",
+          "notes": "April24 2026 community hosting tool, track queues, private/public lobbies, results and noCPU limitation; not PlayBound integration."
+        }
+      ],
+      "sha256": "cfa8bb7993723d438601b7738cc68c1b56bd54522034e1ea6bc3146203dfc0ee"
+    },
+    {
+      "key": "tes-arena/opentesarena",
+      "words": 977,
+      "sources": [
+        {
+          "url": "https://github.com/afritz1/OpenTESArena",
+          "notes": "Official current state, controls, no bundled assets, engine purpose and missing saves/quests/spells."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/releases/tag/opentesarena-0.18.0",
+          "notes": "Released combat/social/thieving systems and explicit item armor/enhancement limitation; no PlayBound packaging or cloud-save assertion."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/releases/tag/opentesarena-0.17.0",
+          "notes": "Vulkan/lighting and recovered heavy fog; not a chronological patch-note inventory."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/releases/tag/opentesarena-0.16.0",
+          "notes": "Starting dungeon key, looting, movement/chasm interaction and bashing."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/wiki",
+          "notes": "Released history versus roadmap milestones saving/character generation then spells/quests."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/wiki/City-Generation",
+          "notes": "Developer research of templates and block-based city generation; qualitative interpretation without reproducing algorithms."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/afritz1/OpenTESArena/main/options/options-default.txt",
+          "notes": "Resolution/FOV/scaling, interface and pixel-aspect options."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/afritz1/OpenTESArena/main/AUTHORS.md",
+          "notes": "Aaron Fritz started2016; collaborative programmer/research/platform credits."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1812290/The_Elder_Scrolls_Arena/",
+          "notes": "Bethesda base-game credit, free availability and original plot; explicitly not claimed complete in OpenTESArena."
+        }
+      ],
+      "sha256": "9d8cf261ffd9c5871b697ce8085dbef6a12adee30f80e1aa1b1c055cb6cd02a4"
+    },
+    {
+      "key": "morrowind/tamriel-rebuilt",
+      "words": 996,
+      "sources": [
+        {
+          "url": "https://www.tamriel-rebuilt.org/content/tamriel-rebuilt-2505-release",
+          "notes": "Official released GraspingFortune premise: Hlaalu wealth/injustice, Temple and Ja-Natta; identity/scope."
+        },
+        {
+          "url": "https://www.tamriel-rebuilt.org/content/grasping-fortune-release-date-and-changelog",
+          "notes": "Released content confirmed by25.05 announcement: Narsis faction lines and arena; count also supplied baseline."
+        },
+        {
+          "url": "https://www.tamriel-rebuilt.org/content/september-2024-progress-update",
+          "notes": "Retrospective description of already released Andaram: Lake/HlanOek and rebuilt AlmasThirr. No roadmap features claimed."
+        },
+        {
+          "url": "https://www.tamriel-rebuilt.org/content/poison-song-released",
+          "notes": "August2026 actual release, joinableIndoril/Ordinators, SunderedScar and1000+quests; relevant two paragraphs under200words."
+        },
+        {
+          "url": "https://www.tamriel-rebuilt.org/content/how-install-tamriel-rebuilt",
+          "notes": "Required English GOTY data, asset/master split and limited TR_Factions integration; under200words derived."
+        },
+        {
+          "url": "https://www.tamriel-rebuilt.org/downloads/main-release",
+          "notes": "26.08 requires Tamriel_Data26.08+, GOTY, OpenMW orMCP."
+        },
+        {
+          "url": "https://www.tamriel-rebuilt.org/content/2608-august-23-2026",
+          "notes": "Major release save incompatibility warning."
+        },
+        {
+          "url": "https://www.tamriel-rebuilt.org/about/frequently-asked-questions",
+          "notes": "Rebirth overlap and ongoing scope. Avoids outdated absolute no-donations claim."
+        }
+      ],
+      "sha256": "c24e5348596960e61f381c0d8b3908f5166469424425d70d4ca04ed52d3080b2"
+    },
+    {
+      "key": "triplea/triplea-portable",
+      "words": 962,
+      "sources": [
+        {
+          "url": "https://github.com/triplea-game/triplea/releases/expanded_assets/2026-11.16.15918",
+          "notes": "Official November 2026 release distinguishes headed client archive, headless archive, source and platform installers."
+        },
+        {
+          "url": "https://github.com/triplea-game/triplea",
+          "notes": "Project origin in 2002, contributors, GPL3, AI and historical/fantasy scenarios."
+        },
+        {
+          "url": "https://triplea-game.org/release_notes/",
+          "notes": "June 2026 migration to Java25; map files, history, calculator, settings and save behavior. Baseline Java11 and zero-footprint promises omitted."
+        },
+        {
+          "url": "https://triplea-game.org/user-guide/rule-book",
+          "notes": "Big World1942 sequence, infantry/artillery, armor, carriers; Pact of Steel comparison. Specific rules not universalized."
+        },
+        {
+          "url": "https://triplea-game.org/user-guide/tactical-handbook",
+          "notes": "Different purposes of attacks, valuable units, casualty composition and retreat decisions."
+        },
+        {
+          "url": "https://triplea-game.org/user-guide/",
+          "notes": "Official live lobby and asynchronous email/forum workflows."
+        }
+      ],
+      "sha256": "9200ec0dc59f848dc816d4c312af6af5bb519dbf39bf9681087c28ef4e9dde32"
+    },
+    {
+      "key": "alien-swarm/lambda-wars",
+      "words": 1041,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/270370/Lambda_Wars/",
+          "notes": "Vortal Storm credits, RTS interface, eight player maps, AI/tutorial and modest single-player scope."
+        },
+        {
+          "url": "https://www.moddb.com/mods/lambda-wars",
+          "notes": "Developer-maintained primary source: standalone ownership requirements; Riot Metro Police, teleporter visibility/rift and headcrab canisters."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4059402835317998852",
+          "notes": "February20 2021 full release, 2007 origin, control-point income, Crab/Mortar Synths and research."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4057152305723851255",
+          "notes": "Shipped 1.1: Engineer repair for Dog and supporting faction systems, not balance-number inventory."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/3309530667972703849",
+          "notes": "hlw_ruins six capture points and scrap locations."
+        },
+        {
+          "url": "https://lambda-wars.fandom.com/wiki/Scrap",
+          "notes": "Supplemental faction collection distinction: Rebel Engineers/Junkyard versus Combine generator."
+        },
+        {
+          "url": "https://lambda-wars.fandom.com/wiki/Power",
+          "notes": "Supplemental Combine power generation."
+        },
+        {
+          "url": "https://www.moddb.com/mods/lambda-wars/news/multiplayer-beta-101-patch-release1",
+          "notes": "Primary historical implementation of Overrun incoming enemy waves; old install prerequisites superseded by standalone release."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567566689",
+          "notes": "December2 2026 team statement: Lambda Wars Uprising unrelated."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1815580768362699",
+          "notes": "November9 2025 warning that historical lambdawars.com host shut down; not used as live deployment authority."
+        }
+      ],
+      "sha256": "0bd4d94ac1b38f740b26158de38ca53f9eed0d8dc0c6faf96d29d9559ea3fc1e"
+    },
+    {
+      "key": "re-volt-rvgl/rvgl-original",
+      "words": 1010,
+      "sources": [
+        {
+          "url": "https://rvgl.org/",
+          "notes": "Port identity, modern components and separately available Dreamcast pack with Rooftops and14cars."
+        },
+        {
+          "url": "https://re-volt.io/downloads/game",
+          "notes": "Classic package explicitly originalcontent and originalsoundtrack; Dreamcast inclusion not guaranteed by this page."
+        },
+        {
+          "url": "https://re-volt.gitlab.io/rvgl-launcher/installing.html",
+          "notes": "Original versus Online preset scope and ability to add packs later."
+        },
+        {
+          "url": "https://files.re-volt.io/manuals/manual_pc_eng.pdf",
+          "notes": "Acclaim manual: ToyVolt premise, handling/vehicles, modes, stars/StuntArena and editor; brief paraphrase plus original editorial interpretation."
+        },
+        {
+          "url": "https://re-volt.io/online/tracks/classic",
+          "notes": "Named classic tracks and contrasting SuperMarket1/2 difficulties."
+        },
+        {
+          "url": "https://re-volt.gitlab.io/rvgl-docs/general.html",
+          "notes": "Modern display/input, split-screen/network capability and optional Dreamcast layouts."
+        },
+        {
+          "url": "https://re-volt.io/blog/behind-the-scenes-rooftops",
+          "notes": "Community archive documenting early Rooftops concept and absence from initialPC release. Optionalpack phrasing avoids assuming baseline's bundledDCclaim."
+        }
+      ],
+      "sha256": "aefc3f75a0fd0d2bbf41c71480853a7724d1bd075e5aa6e37cab386ca3a05b86"
+    }
+  ]
+}
