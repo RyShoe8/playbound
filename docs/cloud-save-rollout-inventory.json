@@ -177,7 +177,7 @@
       "editions": [
         {
           "slug": "devilutionx",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-filtered-rollout"
         }
       ]
     },
@@ -1092,7 +1092,7 @@
     },
     {
       "gameSlug": "morrowind",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "openmw",
@@ -1100,7 +1100,7 @@
         },
         {
           "slug": "tes3mp",
-          "status": "prepared-explicit-opt-out"
+          "status": "explicit-opt-out"
         },
         {
           "slug": "rebirth",

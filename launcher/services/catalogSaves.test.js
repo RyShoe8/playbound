@@ -13,6 +13,7 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["diablo-hellfire", ["single_0.sv", "single_1.hsv", "multi_2.sv", "stash.sv", "stash.hsv", "spawn_0.sv", "share_0.sv", "stash_spawn.sv"], ["diablo.ini", "DIABDAT.MPQ", "demo_1_reference_single_0.sv", "debug.log"], "devilutionx"],
     ["heroes-of-might-and-magic-3-complete", ["campaign.gm1", "autosave.gm1"], ["../Heroes3.ini", "../Maps/map.h3m"]],
     ["morrowind", ["Character/quicksave.omwsave", "Character/autosave.omwsave"], ["../settings.cfg", "Character/debug.log"]],
     ["morrowind", ["Character/slot.omwsave"], ["../openmw.cfg", "Character/slot.ess"], "openmw"],
