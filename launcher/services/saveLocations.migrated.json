@@ -1,0 +1,121 @@
+{
+  "0ad": {
+    "win32": {
+      "path": "%DOCUMENTS%\\My Games\\0ad\\saves",
+      "verified": "same user-data root the launcher writes 0 A.D. mods into"
+    },
+    "darwin": {
+      "path": "%APPDATA%\\0ad\\saves",
+      "verified": "same user-data root the launcher writes 0 A.D. mods into"
+    },
+    "linux": {
+      "path": "%DOCUMENTS%\\My Games\\0ad\\saves",
+      "verified": "same user-data root the launcher writes 0 A.D. mods into"
+    }
+  },
+  "mindustry": {
+    "path": "%APPDATA%\\Mindustry\\saves",
+    "verified": "same user-data root the launcher writes Mindustry mods into"
+  },
+  "openttd": {
+    "path": "%APPDATA%\\OpenTTD\\save",
+    "verified": "same user-data root the launcher writes OpenTTD content into"
+  },
+  "endless-sky": {
+    "path": "%APPDATA%\\endless-sky\\saves",
+    "verified": "same user-data root the launcher writes Endless Sky plugins into"
+  },
+  "naev": {
+    "path": "%APPDATA%\\naev\\saves",
+    "verified": "same user-data root the launcher writes Naev plugins into"
+  },
+  "openra": {
+    "path": "%DOCUMENTS%\\OpenRA\\Saves",
+    "verified": "documented — OpenRA support directory"
+  },
+  "freeciv": {
+    "path": "%APPDATA%\\freeciv\\saves",
+    "verified": "documented — Freeciv save directory"
+  },
+  "hedgewars": {
+    "path": "%DOCUMENTS%\\Hedgewars\\Saves",
+    "verified": "documented — Hedgewars user data directory"
+  },
+  "supertux": {
+    "path": "%APPDATA%\\SuperTux2",
+    "verified": "documented — SuperTux profile directory"
+  },
+  "shattered-pixel-dungeon": {
+    "path": "%USERPROFILE%\\.shatteredpixel\\shattered-pixel-dungeon",
+    "verified": "documented — libGDX user directory used by the desktop build"
+  },
+  "streets-of-rage-remake": {
+    "path": [
+      "{installDir}\\StreetOfRageRemakev5\\SORRv5\\savegame",
+      "{installDir}\\SORRv5\\savegame",
+      "{installDir}\\savegame"
+    ],
+    "verified": "located on a real install 2026-10-04 — savegame.sor holds settings and progress"
+  },
+  "tmnt-rescue-palooza": {
+    "path": [
+      "{installDir}\\TMNT Rescue-Palooza 1.15\\Saves",
+      "{installDir}\\Saves"
+    ],
+    "verified": "located on a real install 2026-10-04 — OpenBOR Saves/*.cfg (display, pad bindings) and progress"
+  },
+  "x-men-arcade-remake": {
+    "path": [
+      "{installDir}\\XMArcade\\Saves",
+      "{installDir}\\Saves"
+    ],
+    "verified": "located on a real install 2026-10-04 — OpenBOR Saves/*.cfg and *.hi"
+  },
+  "holocure": {
+    "path": "%LOCALAPPDATA%\\HoloCure",
+    "verified": "documented — GameMaker local app data directory"
+  },
+  "marathon-2": {
+    "win32": {
+      "path": "%LOCALAPPDATA%\\AlephOne\\Saved Games",
+      "verified": "documented — Aleph One user saved games directory"
+    },
+    "darwin": {
+      "path": "%APPDATA%\\AlephOne\\Saved Games",
+      "verified": "documented — Aleph One user saved games directory"
+    },
+    "linux": {
+      "path": "%LOCALAPPDATA%\\AlephOne\\Saved Games",
+      "verified": "documented — Aleph One user saved games directory"
+    }
+  },
+  "opentyrian-2000": {
+    "path": "{installDir}",
+    "verified": "OpenTyrian 2000 save and config location",
+    "include": [
+      "tyrian.sav",
+      "opentyrian.cfg",
+      "tyrian.cfg"
+    ]
+  },
+  "tes-arena": {
+    "path": "{installDir}\\SAVE",
+    "verified": "documented — Arena save games directory"
+  },
+  "starcraft": {
+    "path": "%DOCUMENTS%\\StarCraft\\Save",
+    "verified": "documented — StarCraft user saves directory in Documents"
+  },
+  "daggerfall": {
+    "path": "%APPDATA%\\Daggerfall Unity\\Saves",
+    "verified": "documented — Daggerfall Unity saves directory in AppData"
+  },
+  "freedoom": {
+    "path": "%DOCUMENTS%\\My Games\\Doom\\saves",
+    "verified": "documented — Doom source port saves directory"
+  },
+  "dune-legacy": {
+    "path": "%APPDATA%\\dunelegacy\\save",
+    "verified": "documented — Dune Legacy saves in appData"
+  }
+}

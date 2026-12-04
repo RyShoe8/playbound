@@ -27,20 +27,6 @@ function catalogSaveRule(slug, ctx = {}) {
   return forPlatform(fixes.saves, ctx.platform || process.platform) || false;
 }
 
-/** The first of `rels` under `root` that exists, else the first one (it will be created on first save). */
-function firstExistingDir(root, rels) {
-  if (!root) return null;
-  for (const rel of rels) {
-    const dir = path.join(root, rel);
-    try {
-      if (fs.statSync(dir).isDirectory()) return dir;
-    } catch {
-      /* try the next layout */
-    }
-  }
-  return path.join(root, rels[0]);
-}
-
 /**
  * @typedef {object} SaveLocation
  * @property {(ctx: SaveContext) => string | null} resolve  Absolute save dir, or null when unsupported here.
@@ -85,30 +71,7 @@ const CLOUD_POLICY = {
 };
 
 /** Games whose saves sit under a per-user data directory the launcher already uses. */
-const LOCATIONS = {
-  "0ad": {
-    verified: "same user-data root the launcher writes 0 A.D. mods into",
-    resolve: (c) =>
-      process.platform === "darwin"
-        ? path.join(c.appData, "0ad", "saves")
-        : path.join(c.documents, "My Games", "0ad", "saves"),
-  },
-  mindustry: {
-    verified: "same user-data root the launcher writes Mindustry mods into",
-    resolve: (c) => path.join(c.appData, "Mindustry", "saves"),
-  },
-  openttd: {
-    verified: "same user-data root the launcher writes OpenTTD content into",
-    resolve: (c) => path.join(c.appData, "OpenTTD", "save"),
-  },
-  "endless-sky": {
-    verified: "same user-data root the launcher writes Endless Sky plugins into",
-    resolve: (c) => path.join(c.appData, "endless-sky", "saves"),
-  },
-  naev: {
-    verified: "same user-data root the launcher writes Naev plugins into",
-    resolve: (c) => path.join(c.appData, "naev", "saves"),
-  },
+const LOCATIONS ={
   luanti: {
     verified: "same user-data root the launcher writes Luanti mods into",
     // Luanti keeps each world in its own directory; the whole tree is the save.
@@ -123,14 +86,6 @@ const LOCATIONS = {
     verified: "documented — OpenLara native saves directory",
     resolve: (c) => path.join(c.appData, "OpenLara", "saves"),
   },
-
-  /* ── Documented from upstream, not yet exercised on a real install ──────
-   * The entries above are proven: they are the same user-data roots the
-   * launcher already writes mods into. The ones below come from upstream
-   * documentation instead, so they are marked as such — a wrong path here
-   * mostly yields "no-saves", and SaveData refuses anything resolving to a
-   * home or system root, but they are worth confirming as each game is played.
-   */
   "battle-for-wesnoth": {
     verified: "documented — Wesnoth user data directory",
     // Version-stamped: Wesnoth1.18, Wesnoth1.20…
@@ -148,55 +103,7 @@ const LOCATIONS = {
       return versioned ? path.join(versioned, "savegames") : null;
     },
   },
-  openra: {
-    verified: "documented — OpenRA support directory",
-    resolve: (c) => path.join(c.documents, "OpenRA", "Saves"),
-  },
-  freeciv: {
-    verified: "documented — Freeciv save directory",
-    resolve: (c) => path.join(c.appData, "freeciv", "saves"),
-  },
-  hedgewars: {
-    verified: "documented — Hedgewars user data directory",
-    resolve: (c) => path.join(c.documents, "Hedgewars", "Saves"),
-  },
-  supertux: {
-    verified: "documented — SuperTux profile directory",
-    resolve: (c) => path.join(c.appData, "SuperTux2"),
-  },
-  "shattered-pixel-dungeon": {
-    verified: "documented — libGDX user directory used by the desktop build",
-    resolve: (c) => path.join(c.home, ".shatteredpixel", "shattered-pixel-dungeon"),
-  },
-  /*
-   * Games that keep settings (window mode, pad bindings) inside their own
-   * install folder, so a reinstall wiped them. Folders located on real
-   * installs on 2026-10-04; nested under the archive's own top folder.
-   */
-  "streets-of-rage-remake": {
-    verified: "located on a real install 2026-10-04 — savegame.sor holds settings and progress",
-    resolve: (c) => firstExistingDir(c.installDir, ["StreetOfRageRemakev5/SORRv5/savegame", "SORRv5/savegame", "savegame"]),
-  },
-  "tmnt-rescue-palooza": {
-    verified: "located on a real install 2026-10-04 — OpenBOR Saves/*.cfg (display, pad bindings) and progress",
-    resolve: (c) => firstExistingDir(c.installDir, ["TMNT Rescue-Palooza 1.15/Saves", "Saves"]),
-  },
-  "x-men-arcade-remake": {
-    verified: "located on a real install 2026-10-04 — OpenBOR Saves/*.cfg and *.hi",
-    resolve: (c) => firstExistingDir(c.installDir, ["XMArcade/Saves", "Saves"]),
-  },
-  holocure: {
-    verified: "documented — GameMaker local app data directory",
-    resolve: (c) => path.join(c.localAppData || c.appData, "HoloCure"),
-  },
   alephone: {
-    verified: "documented — Aleph One user saved games directory",
-    resolve: (c) =>
-      process.platform === "darwin"
-        ? path.join(c.appData, "AlephOne", "Saved Games")
-        : path.join(c.localAppData || c.appData, "AlephOne", "Saved Games"),
-  },
-  "marathon-2": {
     verified: "documented — Aleph One user saved games directory",
     resolve: (c) =>
       process.platform === "darwin"
@@ -224,32 +131,6 @@ const LOCATIONS = {
     resolve: (c) => c.installDir || null,
     include: ["tyrian.sav", "opentyrian.cfg", "tyrian.cfg"],
     note: "Save and settings live beside the executable.",
-  },
-  "opentyrian-2000": {
-    verified: "OpenTyrian 2000 save and config location",
-    resolve: (c) => c.installDir || null,
-    include: ["tyrian.sav", "opentyrian.cfg", "tyrian.cfg"],
-    note: "Save and settings live beside the executable.",
-  },
-  "tes-arena": {
-    verified: "documented — Arena save games directory",
-    resolve: (c) => (c.installDir ? path.join(c.installDir, "SAVE") : null),
-  },
-  starcraft: {
-    verified: "documented — StarCraft user saves directory in Documents",
-    resolve: (c) => path.join(c.documents, "StarCraft", "Save"),
-  },
-  daggerfall: {
-    verified: "documented — Daggerfall Unity saves directory in AppData",
-    resolve: (c) => path.join(c.appData, "Daggerfall Unity", "Saves"),
-  },
-  freedoom: {
-    verified: "documented — Doom source port saves directory",
-    resolve: (c) => path.join(c.documents, "My Games", "Doom", "saves"),
-  },
-  "dune-legacy": {
-    verified: "documented — Dune Legacy saves in appData",
-    resolve: (c) => path.join(c.appData, "dunelegacy", "save"),
   },
   openmohaa: {
     verified: "documented — OpenMOHAA save directory in Documents",
@@ -292,11 +173,6 @@ const LOCATIONS = {
     verified: "documented — portable save / config in install folder",
     resolve: (c) => (c.installDir ? path.join(c.installDir, "save") : null),
   },
-  /*
-   * Neo Geo create-a-team progress is battery NVRAM written by FBNeo under
-   * RetroArch's savefiles directory. The managed runtime is shared, so only
-   * this set's files are included — never the whole fbneo folder.
-   */
   "baseball-stars-2": {
     verified:
       "documented — FBNeo stores Neo Geo NVRAM in SAVEFILES_DIRECTORY/fbneo as " +
@@ -304,7 +180,7 @@ const LOCATIONS = {
     resolve: (c) => resolveManagedFbneoSaveDir(c),
     include: ["bstars2.fs", "bstars2.nv"],
     note: "Create-a-team / battery progress. Exit the game cleanly so FBNeo flushes NVRAM.",
-  },
+  }
 };
 
 /**
