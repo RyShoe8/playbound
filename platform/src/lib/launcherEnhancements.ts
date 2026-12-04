@@ -42,6 +42,7 @@ export const ENHANCEMENT_KEYS = [
   "graphics_options",
   "hardware_defaults",
   "compatibility_preset",
+  "game_options",
 ] as const;
 export type EnhancementKey = (typeof ENHANCEMENT_KEYS)[number];
 
@@ -60,6 +61,7 @@ export type GameEnhancement = {
 
 /** Copy for the marketing pages, one line per enhancement type. */
 export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: string }> = {
+  game_options: { title: "Optional game tweaks", pitch: "Choose game-specific settings from the launcher, with descriptions of what each option changes." },
   graphics_options: { title: "Optional graphics enhancements", pitch: "Enable a game-specific graphics wrapper from its launcher page, with a simple way to turn it off." },
   hardware_defaults: { title: "Settings for your PC", pitch: "Catalog presets choose starting settings for your hardware while preserving settings you already have." },
   compatibility_preset: { title: "Compatibility presets", pitch: "Per-game presets choose an installed Wine-compatible runtime and the launch settings it needs." },
@@ -163,6 +165,26 @@ function hasSaveRecipe(recipe: Recipe | null | undefined, slug: string): boolean
   return CLOUD_SAVES.has(slug);
 }
 
+function gameOptions(recipe: Recipe | null | undefined, editionSlug: string, supportedPlatforms?: string[]) {
+  const options = recipe?.fixes?.options;
+  if (!Array.isArray(options)) return [];
+  const applies = (rule: Record<string, unknown>, platform: string) =>
+    (!Array.isArray(rule.platforms) || !rule.platforms.length || rule.platforms.includes(platform))
+    && (!Array.isArray(rule.editions) || !rule.editions.length || rule.editions.includes(editionSlug))
+    && (!Array.isArray(rule.excludeEditions) || !rule.excludeEditions.includes(editionSlug));
+  return options.flatMap(value => {
+    const option = record(value);
+    if (!option || !/^[A-Za-z][A-Za-z0-9_]*$/.test(String(option.id || "")) || typeof option.label !== "string" || !option.label.trim() || !Array.isArray(option.whenOn)) return [];
+    const platforms = Object.entries({ win32: "Windows", linux: "Linux", darwin: "macOS" }).filter(([p]) =>
+      applies(option, p) && (option.whenOn as unknown[]).some(value => {
+        const rule = record(value);
+        return rule && ["json-merge", "ini-set"].includes(String(rule.writer)) && applies(rule, p);
+      })).map(([, label]) => label).filter(label => !supportedPlatforms?.length || supportedPlatforms.some(p =>
+        p.toLowerCase().replace("macos", "mac").replace("os x", "mac") === label.toLowerCase().replace("macos", "mac")));
+    return platforms.length ? [{ label: option.label, platforms, onlineSafe: option.onlineSafe !== false }] : [];
+  });
+}
+
 export type EnhancementGameInput = Pick<Game, "slug" | "title"> &
   Partial<Pick<Game, "features" | "tags" | "launchMethods" | "launcherInstall" | "platforms">> & {
     multiplayer?: boolean;
@@ -232,12 +254,27 @@ export function deriveGameEnhancements(input: {
   game: EnhancementGameInput;
   editions?: EnhancementEditionInput[];
   controlProfiles?: ControlProfileCoverage | null;
+  editionSlug?: string;
 }): GameEnhancement[] {
   const { game } = input;
   const editions = input.editions ?? [];
   const gameRecipe = (game.launcherInstall as Recipe | undefined) ?? null;
   const installable = Boolean(gameRecipe?.enabled) || editions.some((e) => e.installMethod === "playbound_installer");
   const out: GameEnhancement[] = [];
+
+  const baseOptions = gameOptions(gameRecipe, input.editionSlug ?? "official", game.platforms);
+  const editionOptions = editions.filter(e => e.status !== "archived" && e.status !== "deprecated").map(e => ({
+    edition: e,
+    options: gameOptions({ fixes: { ...gameRecipe?.fixes, ...playboundRecipe(e)?.fixes } }, e.slug, e.platforms?.length ? e.platforms : game.platforms),
+  })).filter(e => e.options.length);
+  const defaultOptions = editionOptions.find(e => e.edition.isDefault || e.edition.virtual);
+  const options = baseOptions.length ? baseOptions : defaultOptions?.options ?? editionOptions.flatMap(e => e.options);
+  if (options.length) {
+    const labels = [...new Set(options.map(o => o.label))];
+    push(out, "game_options", { base: Boolean(baseOptions.length || defaultOptions), editions: editionOptions.map(e => e.edition.name) },
+      `Choose ${labels.slice(0, 3).join(", ")}${labels.length > 3 ? " and more" : ""} from the launcher's game page. These tweaks are optional.${options.some(o => !o.onlineSafe) ? " Some are marked unsuitable for online play." : ""}`,
+      { platforms: [...new Set(options.flatMap(o => o.platforms))] });
+  }
 
   const slugOrEdition = (set: Set<string>) =>
     collect(game, editions, () => set.has(game.slug), (e) => set.has(e.slug));
@@ -397,7 +434,8 @@ export function deriveEditionEnhancements(input: {
     });
   }
   const list = deriveGameEnhancements({
-    game: { ...game, title: edition.name, launcherInstall: { ...selected, enabled: edition.virtual ? base?.enabled : Boolean(selected), fixes } as LauncherInstall },
+    editionSlug: edition.slug,
+    game: { ...game, title: edition.name, platforms: edition.platforms?.length ? edition.platforms : game.platforms, launcherInstall: { ...selected, enabled: edition.virtual ? base?.enabled : Boolean(selected), fixes } as LauncherInstall },
     controlProfiles: controlProfiles ? { base: controlProfiles.base || controlProfiles.editionSlugs.includes(edition.slug), editionSlugs: [] } : null,
   });
   // Parent connect adapters do not prove support for a particular edition.

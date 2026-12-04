@@ -19,6 +19,7 @@ export const ENHANCEMENT_ICONS: Record<EnhancementKey, LucideIcon> = {
   graphics_options: MonitorCheck,
   hardware_defaults: Cpu,
   compatibility_preset: Laptop,
+  game_options: Wrench,
 };
 
 /** Short chip labels for the hero, where the full titles are too long. */
@@ -35,6 +36,7 @@ const CHIP_LABELS: Record<EnhancementKey, string> = {
   graphics_options: "Graphics options",
   hardware_defaults: "Hardware defaults",
   compatibility_preset: "Compatibility preset",
+  game_options: "Optional tweaks",
 };
 
 export async function loadGameEnhancements(game: Game, editions: Edition[], edition?: Edition): Promise<GameEnhancement[]> {
