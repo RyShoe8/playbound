@@ -8,6 +8,40 @@ const { createCloudSaves } = require("./CloudSaves");
 const { createSaveData } = require("./SaveData");
 const pending = require("./saveLocations.pending.json");
 
+test("XDG save roots honor custom locations before creation and default only when unset", t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-xdg-save-root-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const defaultRoot = path.join(home, ".local", "share", "love", "fixture");
+  fs.mkdirSync(defaultRoot, { recursive: true });
+  const custom = path.join(home, "custom-data");
+  const resolve = xdgDataHome => locations.saveDirFor("fixture", {
+    home, xdgDataHome, platform: "linux",
+    fixes: { saves: { linux: { path: "%XDG_DATA_HOME%/love/fixture", verified: "Fixture" } } },
+  });
+  assert.equal(resolve(""), defaultRoot);
+  assert.equal(resolve(custom), path.join(custom, "love", "fixture"));
+  assert.equal(fs.existsSync(custom), false);
+  assert.equal(resolve("relative-data"), null);
+  const previous = process.env.XDG_DATA_HOME;
+  t.after(() => {
+    if (previous === undefined) delete process.env.XDG_DATA_HOME;
+    else process.env.XDG_DATA_HOME = previous;
+  });
+  process.env.XDG_DATA_HOME = custom;
+  assert.equal(resolve(undefined), path.join(custom, "love", "fixture"));
+  delete process.env.XDG_DATA_HOME;
+  assert.equal(resolve(undefined), defaultRoot);
+});
+
+test("prepared openSEEK Linux recipe uses the unfused LÖVE root", () => {
+  const candidate = require("../../docs/cloud-save-candidates.json").candidates.find(c => c.gameSlug === "openseek" && c.platform === "linux");
+  const home = path.resolve(os.tmpdir(), "pb-openseek-linux-fixture");
+  const ctx = { home, xdgDataHome: "", platform: "linux", fixes: { saves: candidate.recipe } };
+  assert.equal(locations.saveDirFor("openseek", ctx), path.join(home, ".local", "share", "love", "openseek"));
+  assert.equal(locations.supportsCloudSaves("openseek", { ...ctx, platform: "win32" }), false);
+  assert.deepEqual(locations.policyFor("openseek", ctx).filter.files, ["autosave.json", "saves/*.json", "data/highscores.json"]);
+});
+
 test("preferred roots select the game user folder before saves exist", async t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-preferred-save-root-"));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));

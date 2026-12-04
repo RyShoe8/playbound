@@ -1,6 +1,6 @@
 {
   "reviewedOn": "2026-12-04",
-  "note": "Coverage audit, not a deployment manifest. Catalog-configured does not establish gameplay restore testing. Provider-managed-progress records canonical account progression handled by the game service; local settings, caches and replays are outside this campaign-save rollout. No-local-save-rule records the existing exclusion and still needs review when game identity changes.",
+  "note": "Coverage audit, not a deployment manifest. Catalog-configured does not establish gameplay restore testing. Provider-managed-progress records canonical account progression handled by the game service; local settings, caches and replays are outside this campaign-save rollout. No-local-save-rule records the existing exclusion and still needs review when game identity changes. Outside-launcher-sync identifies currently browser-only or mobile-only catalog launch routes; those games are not claimed to have PlayBound cloud backups.",
   "games": [
     {
       "gameSlug": "0ad",
@@ -132,8 +132,13 @@
     },
     {
       "gameSlug": "call-of-duty-mobile",
-      "status": "needs-research",
-      "editions": []
+      "status": "outside-launcher-sync",
+      "editions": [],
+      "reviewNote": "Live catalog entry offers Android/iOS only. Desktop launcher file sync cannot back up the mobile application sandbox. This is a launcher scope exclusion, not a claim that progress is absent or provider-backed. Re-review if a desktop install is added.",
+      "reviewSources": [
+        "https://playbound.club/api/launcher/catalog",
+        "https://playbound.club/games/call-of-duty-mobile"
+      ]
     },
     {
       "gameSlug": "castlevania-revamped",
@@ -538,8 +543,13 @@
     },
     {
       "gameSlug": "idle-slayer",
-      "status": "needs-research",
-      "editions": []
+      "status": "outside-launcher-sync",
+      "editions": [],
+      "reviewNote": "Live catalog entry offers Android/iOS only. Desktop launcher file sync cannot back up the mobile application sandbox. This is a launcher scope exclusion, not a claim that progress is absent or provider-backed. Re-review if a desktop install is added.",
+      "reviewSources": [
+        "https://playbound.club/api/launcher/catalog",
+        "https://playbound.club/games/idle-slayer"
+      ]
     },
     {
       "gameSlug": "league-of-legends",
@@ -552,12 +562,17 @@
     },
     {
       "gameSlug": "wild-rift",
-      "status": "needs-research",
+      "status": "outside-launcher-sync",
       "editions": [],
       "sources": [
         "https://support.riotgames.com/en-us/riot/account/riot-games-guest-accounts-guide"
       ],
-      "researchNote": "Riot documents device-bound guest progress as well as full-account progression. Keep in research rather than classify all players as provider-managed. Guest recovery requires Riot account upgrade/recovery; do not back up authentication tokens as campaign saves."
+      "researchNote": "Riot documents device-bound guest progress as well as full-account progression. Keep in research rather than classify all players as provider-managed. Guest recovery requires Riot account upgrade/recovery; do not back up authentication tokens as campaign saves.",
+      "reviewNote": "Live catalog entry offers Android/iOS only. Desktop launcher file sync cannot back up the mobile application sandbox. This is a launcher scope exclusion, not a claim that progress is absent or provider-backed. Re-review if a desktop install is added.",
+      "reviewSources": [
+        "https://playbound.club/api/launcher/catalog",
+        "https://playbound.club/games/wild-rift"
+      ]
     },
     {
       "gameSlug": "luanti",
@@ -666,8 +681,13 @@
     },
     {
       "gameSlug": "next-gen-chess",
-      "status": "needs-research",
-      "editions": []
+      "status": "outside-launcher-sync",
+      "editions": [],
+      "reviewNote": "Live catalog entry launches in the browser only, including entries that list desktop operating systems. Desktop launcher file sync does not integrate with this game’s browser storage. This is a scope exclusion, not a claim that progress is absent or provider-backed. Re-review if a native install or browser-save API is added.",
+      "reviewSources": [
+        "https://playbound.club/api/launcher/catalog",
+        "https://playbound.club/games/next-gen-chess"
+      ]
     },
     {
       "gameSlug": "old-school-runescape",
@@ -791,8 +811,13 @@
     },
     {
       "gameSlug": "panzer-marshal",
-      "status": "needs-research",
-      "editions": []
+      "status": "outside-launcher-sync",
+      "editions": [],
+      "reviewNote": "Live catalog entry launches in the browser only, including entries that list desktop operating systems. Desktop launcher file sync does not integrate with this game’s browser storage. This is a scope exclusion, not a claim that progress is absent or provider-backed. Re-review if a native install or browser-save API is added.",
+      "reviewSources": [
+        "https://playbound.club/api/launcher/catalog",
+        "https://playbound.club/games/panzer-marshal"
+      ]
     },
     {
       "gameSlug": "path-of-exile",
@@ -841,8 +866,13 @@
     },
     {
       "gameSlug": "poolsim",
-      "status": "needs-research",
-      "editions": []
+      "status": "outside-launcher-sync",
+      "editions": [],
+      "reviewNote": "Live catalog entry launches in the browser only, including entries that list desktop operating systems. Desktop launcher file sync does not integrate with this game’s browser storage. This is a scope exclusion, not a claim that progress is absent or provider-backed. Re-review if a native install or browser-save API is added.",
+      "reviewSources": [
+        "https://playbound.club/api/launcher/catalog",
+        "https://playbound.club/games/poolsim"
+      ]
     },
     {
       "gameSlug": "privateer-gemini-gold",
@@ -1008,12 +1038,17 @@
     },
     {
       "gameSlug": "sky-children-of-the-light",
-      "status": "needs-research",
+      "status": "outside-launcher-sync",
       "editions": [],
       "sources": [
         "https://thatgamecompany.helpshift.com/hc/pt/17-sky-children-of-the-light/faq/703-how-do-i-save-my-progress/?contact=1som"
       ],
-      "researchNote": "Official support distinguishes linked-account progression from unlinked local device progress. Steam automatically links the Steam account, but unlinked mobile profiles can be lost on uninstall. Keep the all-platform entry in research; do not treat credentials or device identifiers as campaign saves."
+      "researchNote": "Official support distinguishes linked-account progression from unlinked local device progress. Steam automatically links the Steam account, but unlinked mobile profiles can be lost on uninstall. Keep the all-platform entry in research; do not treat credentials or device identifiers as campaign saves.",
+      "reviewNote": "Live catalog entry offers Android/iOS only. Desktop launcher file sync cannot back up the mobile application sandbox. This is a launcher scope exclusion, not a claim that progress is absent or provider-backed. Re-review if a desktop install is added.",
+      "reviewSources": [
+        "https://playbound.club/api/launcher/catalog",
+        "https://playbound.club/games/sky-children-of-the-light"
+      ]
     },
     {
       "gameSlug": "slapshot-rebound",
@@ -1371,8 +1406,13 @@
     },
     {
       "gameSlug": "tinywind",
-      "status": "needs-research",
-      "editions": []
+      "status": "outside-launcher-sync",
+      "editions": [],
+      "reviewNote": "Live catalog entry launches in the browser only, including entries that list desktop operating systems. Desktop launcher file sync does not integrate with this game’s browser storage. This is a scope exclusion, not a claim that progress is absent or provider-backed. Re-review if a native install or browser-save API is added.",
+      "reviewSources": [
+        "https://playbound.club/api/launcher/catalog",
+        "https://playbound.club/games/tinywind"
+      ]
     },
     {
       "gameSlug": "rainbow-six-siege",
@@ -1455,8 +1495,13 @@
     },
     {
       "gameSlug": "vector-pinball",
-      "status": "needs-research",
-      "editions": []
+      "status": "outside-launcher-sync",
+      "editions": [],
+      "reviewNote": "Live catalog entry offers Android/iOS only. Desktop launcher file sync cannot back up the mobile application sandbox. This is a launcher scope exclusion, not a claim that progress is absent or provider-backed. Re-review if a desktop install is added.",
+      "reviewSources": [
+        "https://playbound.club/api/launcher/catalog",
+        "https://playbound.club/games/vector-pinball"
+      ]
     },
     {
       "gameSlug": "veloren",
@@ -1587,8 +1632,13 @@
     },
     {
       "gameSlug": "ye-guild-clerk",
-      "status": "needs-research",
-      "editions": []
+      "status": "no-local-save-rule",
+      "editions": [],
+      "reviewNote": "Developer-authored Steam listing for catalog app 3715020 explicitly says progress cannot currently be saved and recommends a single sitting. No campaign file recipe or cloud-save claim; re-review if the developer adds saving.",
+      "reviewSources": [
+        "https://store.steampowered.com/app/3715020/Ye_Guild_Clerk/"
+      ],
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "zero-k",

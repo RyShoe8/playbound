@@ -395,6 +395,13 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
       actualExeDir: c.exeDir,
       roots: { USERPROFILE: c.home, HOME: c.home, APPDATA: c.appData, LOCALAPPDATA: c.localAppData, DOCUMENTS: c.documents, USERDATA: c.userData || null },
     };
+    if (JSON.stringify(rule.path).includes("%XDG_DATA_HOME%")) {
+      const configured = c.xdgDataHome ?? process.env.XDG_DATA_HOME;
+      const dataHome = configured || path.join(c.home, ".local", "share");
+      // Never restore relative to the launcher's working directory. A custom
+      // root wins even before it exists; old default saves must not override it.
+      pathContext.roots.XDG_DATA_HOME = path.isAbsolute(dataHome) ? dataHome : null;
+    }
     if (JSON.stringify(rule.path).includes("%SAVEDGAMES%")) {
       pathContext.roots.SAVEDGAMES = c.savedGames || require("./windowsSavedGames").windowsSavedGames();
     }

@@ -162,6 +162,13 @@ and reporting remain required. SuperTuxKart restores reset saved game sign-ins,
 as explained by the catalog's player-facing notice. A signed desktop build is
 the publication step; unsigned development builds must not enter the updater.
 
+Linux save recipes can use `%XDG_DATA_HOME%` with the XDG-default capable
+launcher. It honors the configured absolute directory even before it exists,
+and otherwise uses `$HOME/.local/share`. Relative values fail closed. Do not
+activate recipes relying on that default until compatible clients are available.
+The prepared openSEEK Linux rule uses the unfused LÖVE `love/openseek` subfolder;
+its Windows and macOS fused bundles use different roots.
+
 The complete catalog audit is in `cloud-save-rollout-inventory.json`. It includes
 external games, edition inheritance and existing legacy exclusions. Pending
 entries require their own source/path analysis; never infer a save path from a
