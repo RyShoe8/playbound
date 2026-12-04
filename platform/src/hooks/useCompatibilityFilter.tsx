@@ -165,12 +165,13 @@ export function CompatibilityProvider({
    * Mirror the mode onto <html> for the pre-hydration CSS.
    *
    * Phones default to all games, so first paint shows everything; globals.css
-   * hides desktop-only games under 768px only once a viewer has chosen
+   * hides desktop-only games on mobile devices under 768px once a viewer has chosen
    * "This Device", which CSS cannot read from localStorage.
    */
   useEffect(() => {
     document.documentElement.classList.toggle("compat-only", mode === "compatible");
-  }, [mode]);
+    document.documentElement.classList.toggle("mobile-device", device.isMobile || device.isTablet);
+  }, [mode, device.isMobile, device.isTablet]);
 
   const setMode = useCallback(
     (next: CompatibilityFilterMode) => {
