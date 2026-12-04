@@ -1,0 +1,391 @@
+{
+  "waveId": "editorial-depth-20261204-29",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "quake-ii-enhanced/quake-ii-rtx",
+      "words": 995,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1089130/Quake_II_RTX/",
+          "notes": "Lightspeed/NVIDIA credits, Q2VKPT/KIT/Q2PRO lineage, three-level free scope and ownership, published requirements."
+        },
+        {
+          "url": "https://nvidianews.nvidia.com/news/quake-ii-rtx-nvidias-reimagining-of-pc-gaming-classic-with-ray-traced-graphics-available-now",
+          "notes": "June6 2019 release and unified path-tracing interpretation."
+        },
+        {
+          "url": "https://github.com/NVIDIA/Q2RTX",
+          "notes": "Material properties, reflections and photo mode; official repository no longer maintained."
+        },
+        {
+          "url": "https://www.nvidia.com/en-us/geforce/news/quake-ii-rtx-june-6-release-date/",
+          "notes": "Texture provenance, revised weapons/effects and full-game avatar reflection."
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/geforce/news/quake-ii-rtx-june-6-release-date/Quake-II-RTX-Advanced-Users-Guide.pdf",
+          "notes": "Environment options and fixed/default versus animated sunlight."
+        },
+        {
+          "url": "https://files.replacementdocs.com/Quake_II_-_Manual_-_PC.pdf",
+          "notes": "Underlying campaign objectives and resource-based combat."
+        },
+        {
+          "url": "https://www.nvidia.com/content/dam/en-zz/Solutions/GeForce/campaigns/quake/QuakeII-RTX-GettingStarted.pdf",
+          "notes": "Flare ammunition and original-client multiplayer compatibility limitations."
+        },
+        {
+          "url": "https://github.com/NVIDIA/Q2RTX/blob/master/doc/client.md",
+          "notes": "Dynamic resolution and rendering settings."
+        },
+        {
+          "url": "https://github.com/NVIDIA/Q2RTX/blob/master/changelog.md",
+          "notes": "Standard Vulkan RT and FSR support supersede launch-only hardware assumptions."
+        },
+        {
+          "url": "https://github.com/NVIDIA/Q2RTX/releases/tag/v1.8.1",
+          "notes": "Dec11 2025 final official release; no promised future NVIDIA roadmap."
+        }
+      ],
+      "sha256": "9f7be94d6ee1e95d5e9052095976477754b2a95ab306265740ec79eaed8394c7"
+    },
+    {
+      "key": "stalker-anomaly/gamma",
+      "words": 1011,
+      "sources": [
+        {
+          "url": "https://github.com/Grokitach/Stalker_GAMMA",
+          "notes": "README attribution: paragraph3 economy and paragraph5 northern gates/stash rules (189 words total counting both whole paragraphs). Intro identity also corroborated by GOG; repair, healing and artefacts now independently supported by dedicated documents below. No source supplies over200 derived words."
+        },
+        {
+          "url": "https://github.com/Grokitach/Stalker_GAMMA/blob/main/Patchnotes.md",
+          "notes": "0.9.5 deployment/version confirmation. Primary attribution: paragraph7 armour and upgrade categories plus barrel-directed fire/pistol swap clauses in paragraph6 and allied-trader clause in paragraph9; under180 words. Other paragraph6/9 content independently supported by scopes/addon and hideout/audio documents below. No roadmap content claimed."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stalker-anomaly/",
+          "notes": "Anomaly team foundational sandbox, interconnected Zone and story structure. Distinguishes underlying game from GAMMA."
+        },
+        {
+          "url": "https://github.com/Grokitach/Stalker_GAMMA/wiki/Installing-GAMMA",
+          "notes": "Separate clean Anomaly and GAMMA folders, MO2 workflow, minimum150GB installation workspace. No antivirus-disable directions repeated."
+        },
+        {
+          "url": "https://www.gog.com/en/game/stalker_gamma",
+          "notes": "Grok fan project, single player, GOG packaged distribution and eligible-game ownership prerequisite; not generalized to direct route."
+        },
+        {
+          "url": "https://www.moddb.com/addons/weapon-parts-overhaul",
+          "notes": "Original artifax addon documentation independently supports paragraph4 repair/parts/jamming distinction and opening/closing repaired-rifle interpretation. Current GAMMA README crosschecks green-barrel damage. Combined derived discussion below200words; old repair-tool thresholds not imported."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stalker-anomaly/addons/100-groks-body-health-system-redux-for-151",
+          "notes": "Grok original addon documentation: limb damage and temporary healing followed by post-healing. Supports firsthalf paragraph8 (~50words); no obsolete bandage postheal rule imported."
+        },
+        {
+          "url": "https://github.com/Grokitach/Stalker_GAMMA/blob/main/G.A.M.M.A/modpack_addons/G.A.M.M.A.%20Tutorials/gamedata/configs/text/eng/npe_gamma_tutorial_heal.xml",
+          "notes": "Current separate in-game healing tutorial independently verifies paragraph8 immediate/post-healing distinction and damaged limbs. Read raw deployed repository XML."
+        },
+        {
+          "url": "https://github.com/Grokitach/Stalker_GAMMA/blob/main/G.A.M.M.A/modpack_addons/G.A.M.M.A.%20Tutorials/gamedata/configs/text/eng/npe_gamma_tutorial_artefact.xml",
+          "notes": "Separate in-game artefact tutorial supports remaining paragraph8: low-efficiency defensive artefacts, combination/empowering and Ecologist Artefact Melter. ~50words derived."
+        },
+        {
+          "url": "https://www.moddb.com/downloads/3d-shader-scopes-for-gamma",
+          "notes": "Andtheherois addon page updatedSep6,2026: direct credits, GAMMA integration and February2026 3D-ballistics compatibility. Independently supports weapon/scopes contribution clauses in paragraph6 (~32words)."
+        },
+        {
+          "url": "https://github.com/Grokitach/Stalker_GAMMA/blob/main/G.A.M.M.A/modpack_addons/470-%20Gadgets%20for%20Hideout%20Furniture%20-%20DoktorDauerfeuer/gamedata/configs/text/eng/st_gadgets_gamma.xml",
+          "notes": "Distinct addon in-game item documentation: placeable Trading Computer and Artifact Harvester generating resources while consumingcondition. Supports hideout portion paragraph9 (~70words); allied-faction restriction remains attributed topatchnotes."
+        },
+        {
+          "url": "https://www.moddb.com/addons/spatial-audio-rework",
+          "notes": "Kutee authored addon description confirms environment-dependent dynamic reverb. Supports room-sensitive audio sentence inparagraph9 (~30words); GAMMA inclusion crosschecked in0.9.5notes."
+        }
+      ],
+      "sha256": "2558380f2a645b49e1ebe231a9667f098e19063de536747f3f45d968b657e4f8"
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/m4-78-enhancement-project",
+      "words": 985,
+      "sources": [
+        {
+          "notes": "Release scope, required English base and TSLRCM, power-core/Recent History tasks and named lead credits; combined derived prose kept below200words.",
+          "url": "https://deadlystream.com/files/file/277-m4-78-enhancement-project/"
+        },
+        {
+          "notes": "Zbyl2 explains substantial newly created quests/dialogue versus limited Obsidian remnants; confirms Adam Brennecke contributed new voice acting.",
+          "url": "https://deadlystream.com/topic/1915-m4-78-released/?comment=19863&do=findComment"
+        },
+        {
+          "notes": "Project forum walkthrough:Korriban datapad, Vash/Kaah hologram, T3 recovers coordinates.",
+          "url": "https://deadlystream.com/topic/6393-how-to-get-to-the-droid-world-in-m4-78ep/"
+        },
+        {
+          "notes": "Lead developer retrospective: populated repair/research colony, radiation, skill-sensitive investigation and reactivity. Used under200words; no abandoned concepts described as released.",
+          "url": "https://deadlystream.com/topic/2312-m4-78-retrospective-review-by-zbyl-the-lead-himself/?comment=23206&do=findComment"
+        },
+        {
+          "notes": "1.5 released traversal/order/intro/ending/voice revisions, droid segment; historical1.3 production-dependent Telos military aid. Combined derived prose under200words.",
+          "url": "https://deadlystream.com/topic/6720-m4-78ep-15-released/"
+        },
+        {
+          "notes": "Archived original developer discussion:Telos fuel integration, large industrial spaces and voice-splicing limitations. No obsolete ending details used.",
+          "url": "https://www.lucasforumsarchive.com/thread/211675-m4-78-enhancement-project"
+        }
+      ],
+      "sha256": "0d47e84ebd270f68cd6535e450e20cb544c3f4928316dc474a1b58b13764e46f"
+    },
+    {
+      "key": "dune-legacy/modern-engine",
+      "words": 964,
+      "sources": [
+        {
+          "url": "https://github.com/henricj/dunelegacy",
+          "notes": "Catalog-linked modernization branch identity; distinct from current SourceForge website's dunelegacy.com successor. No new Dune City/mobile/browser/co-op claims transferred to linked branch."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/henricj/dunelegacy/modernize/AUTHORS",
+          "notes": "Anthony Cole origin, Schaller/van der Wel contributions; separate original asset copyright."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/henricj/dunelegacy/modernize/README",
+          "notes": "PAK prerequisites, zoom/control groups/repair/return-harvester controls and networking. Combined paraphrase below 200 words."
+        },
+        {
+          "url": "https://manuals.plus/westwood/dune-ii-video-game-manual",
+          "notes": "Official Westwood manual mirror: terrain, concrete/windtraps, house specialist units and campaign foundation. Kept factual synopsis below 200 words."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/henricj/dunelegacy/modernize/src/structures/Refinery.cpp",
+          "notes": "Developer implementation cross-checks harvester unloading and refinery economy."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/henricj/dunelegacy/modernize/src/structures/StarPort.cpp",
+          "notes": "Developer implementation verifies CHOAM availability, credits, ordering and delivery rather than instant production."
+        },
+        {
+          "url": "https://dunelegacy.sourceforge.net/website/maps.html",
+          "notes": "Official community map credits and editor; historical included maps."
+        },
+        {
+          "url": "https://dunelegacy.sourceforge.net/website/faq.html",
+          "notes": "Dune II scope rather than Dune 2000, native desktop lineage and editor."
+        },
+        {
+          "url": "https://dunelegacy.com/",
+          "notes": "Identity conflict: SourceForge root redirects to newer distribution with Dune City and mobile/browser additions; excluded branch-specific features from catalog-linked henricj description. Exact packaged build remains parent review item."
+        }
+      ],
+      "sha256": "eee34ecd366cdd3642d3405d80ff335335becf820d451722296804fbcc920145"
+    },
+    {
+      "key": "mrboom/standalone",
+      "words": 1002,
+      "sources": [
+        {
+          "url": "https://mrboom.mumblecore.org/",
+          "notes": "Current standaloneWindows5.2, freegame, SDLedition and RetroArch-specificnetplay; powerups and8players."
+        },
+        {
+          "url": "https://github.com/Javanaise/mrboom-libretro",
+          "notes": "Port ownership, SDL2 desktopplatforms and team options."
+        },
+        {
+          "url": "https://mrboom.mumblecore.org/doc-mrboom.html",
+          "notes": "OriginalDOSmanual, tri-bomb bonus,8arenas, multiplayer focus; historicalhardware not currentrequirements."
+        },
+        {
+          "url": "https://github.com/frranck/asm2c",
+          "notes": "Primaryconversiontoolhistory."
+        },
+        {
+          "url": "https://github.com/Javanaise/mrboom-libretro/blob/master/sdl2/sdl2.cpp",
+          "notes": "Standaloneimplementation: namedlevels, mapping/deadzone, audiooptions and Skynethumans-v-machines."
+        },
+        {
+          "url": "https://github.com/Javanaise/mrboom-libretro/blob/master/ai/BotTree.cpp",
+          "notes": "Botbonus/bomb/safecellbehaviour, dangergrids; no inventedplaytest."
+        },
+        {
+          "url": "https://docs.libretro.com/library/mr_boom/",
+          "notes": "OriginalRemdySoftware credit and sharedgame identity; frontendfeatures not transferred."
+        }
+      ],
+      "sha256": "ca88f9e8a1211eedd6bd9b594ebd04fdd66c8b4c81c075d82b020b4b8d34cc09"
+    },
+    {
+      "key": "everquest/official",
+      "words": 977,
+      "sources": [
+        {
+          "url": "https://www.everquest.com/news/eq-what-is-a-progression-server",
+          "notes": "Official distinction between standard Live and progression rules; modern convenience systems."
+        },
+        {
+          "url": "https://www.everquest.com/news/imported-eq-enus-51200",
+          "notes": "Official class guide: enchanter control and cleric healing/resurrection; obsolete group-availability promises excluded."
+        },
+        {
+          "url": "https://www.everquest.com/news/imported-eq-enus-51046",
+          "notes": "Official glossary supplies pulling, crowd control and group-role terminology."
+        },
+        {
+          "url": "https://www.everquest.com/news/imported-eq-enus-51126",
+          "notes": "Official Berserker guide's Gloomingdeep opening and tutorial structure; no outdated stat prescriptions."
+        },
+        {
+          "url": "https://www.everquest.com/news/imported-eq-enus-524220",
+          "notes": "Official introduction to Hero's Journey, Find and zone guide."
+        },
+        {
+          "url": "https://www.everquest.com/update-notes/eq-update-notes-9-16-26",
+          "notes": "Released 2026 Hero's Journey group improvements confirm active current system rather than relying on July roadmap."
+        },
+        {
+          "url": "https://www.everquest.com/news/imported-eq-enus-51873",
+          "notes": "Official mercenary design and tank/healer group roles; launch-only two-class total and old tier restrictions not repeated."
+        },
+        {
+          "url": "https://www.everquest.com/news/eq-ls-launch",
+          "notes": "Alternate Personas shared name/inventory/bank/tradeskills; historical expansion level cap not presented as current."
+        },
+        {
+          "url": "https://www.everquest.com/news/eq-fof-is-live",
+          "notes": "December 1 2026 actual release, six zones, Scorn/luck premise, Dark Elf Bard and Collection Depot. Not based solely on beta announcement."
+        },
+        {
+          "url": "https://www.everquest.com/news/eq-producers-letter-july-2026",
+          "notes": "Laurion's Song permanently free on Live/Test in 2026."
+        },
+        {
+          "url": "https://www.everquest.com/membership",
+          "notes": "Current EQ1 membership benefits distinguished from EQ2 tab; no exact population claims."
+        },
+        {
+          "url": "https://help.daybreakgames.com/hc/en-us/articles/218049497-All-Access-Membership-FAQ",
+          "notes": "Free base games, paid membership and separately purchasable expansions."
+        }
+      ],
+      "sha256": "dd0109b77b10d5c93deef36efb6b44d1cf6b20e4b1534f921dc49452130e2538"
+    },
+    {
+      "key": "arma-cold-war-assault-remastered",
+      "words": 1022,
+      "sources": [
+        {
+          "url": "https://www.bohemia.net/en/blog/arma-cold-war-assault-remastered-out-now",
+          "notes": "Preservation scope, official released remaster, experimental JIP, incompatible classic saves/network."
+        },
+        {
+          "url": "https://store.steampowered.com/app/65790/Arma_Cold_War_Assault_Remastered/",
+          "notes": "Bohemia and Josef Šimánek credits; remaster input/display/mod manager and campaign scope. API read alongside page."
+        },
+        {
+          "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/594550/manuals/ArmaCWA_manUK.pdf?t=1625245507",
+          "notes": "Official manual: Resistance story, scavenging/carryover and casualties."
+        },
+        {
+          "url": "https://community.bistudio.com/wiki/Operation_Flashpoint%3A_Hints_%26_Tips",
+          "notes": "Developer-hosted mechanics guide: posture, concealment, terrain, vehicle crew roles and map markers."
+        },
+        {
+          "url": "https://community.bistudio.com/wiki?mobileaction=toggle_view_mobile&title=Operation_Flashpoint%3A_Commander_Guide",
+          "notes": "Developer-hosted original command guide: selection, formations, teams, watch and engagement orders."
+        },
+        {
+          "url": "https://community.bohemia.net/wiki/Operation_Flashpoint%3A_FAQ%3A_General?useskin=darkvector",
+          "notes": "Editor units, waypoints, vehicles and triggered events."
+        },
+        {
+          "url": "https://github.com/BohemiaInteractive/CWR",
+          "notes": "Original 2001 identity, source/asset license separation and free demo versus retail data. Removed all baseline internal Draft/testing/VPS language."
+        }
+      ],
+      "sha256": "36d7e187d0ec4697cfcd2651ece645ffd5ca07866e44c4820f6f7d20846cddbe"
+    },
+    {
+      "key": "disciples-2-gold",
+      "words": 1001,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/disciples_2_gold",
+          "notes": "Strategy First attribution, paid Gold collection, originalfourfactions, darkfantasy presentation, artwork/manual/soundtrackextras. Paragraphs2/10 primarily, below200words."
+        },
+        {
+          "url": "https://manuals.plus/m/ac61986f73b2b5016fec8ab1d17d7874a84463082bbb10d7dd6c1c3d3a0557a9.pdf",
+          "notes": "Publisher-authored Dark Prophecy manual, mirrored copy. Mapterritory, movement, combat rows, XP/capital upgrade link. Factual paraphrase acrossparagraphs3–5 under200words; surrounding consequence/attachment discussion originaleditorial. All HTML/PDF mirrors treated asonesource."
+        },
+        {
+          "url": "https://device.report/m/e52da98b6e15d035a49f9483bf6dab70b9d21cde4060bcfde2c27c86f2cb63a4",
+          "notes": "Distinct publisher-authored RiseoftheElvesmanual. LockUnitType, namedElvenleaders, GroveMana, leaderexport. Approximately130derivedwords, no oldsystemrequirementsreused."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1640/",
+          "notes": "Publisher description of GalleansReturn composition and Guardians/Servants campaignstories; paragraphs7/8 combined178words, plus brief expansionnamecrosscheck."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1630/",
+          "notes": "Publisher RiseoftheElvesdescription verifies fifthfaction, Noble/Wildtree, campaign/skirmish/editor and LAN/internet/hotseat. Under150words derived."
+        }
+      ],
+      "sha256": "b21219c5218398a0673da1c14d50db020851172adf5a1292a450a22fb0662e22"
+    },
+    {
+      "key": "zeldamon",
+      "words": 961,
+      "sources": [
+        {
+          "url": "https://zeldamon.pages.dev/",
+          "notes": "Live official fan-project site, accessed 2026-12-04. Unofficial/free status, browser presentation and one-week save-expiry warning. No new gameplay or multiplayer test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/wild_story.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/pokemon.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/battle.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/league.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/traversal.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/guardians.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/cooking.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/survival.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/net.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/input.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        },
+        {
+          "url": "https://zeldamon.pages.dev/src/save_transfer.js",
+          "notes": "Developer JavaScript served by the live game, accessed 2026-12-04; implementation evidence for the named subsystem, not a roadmap. Current input includes gamepad support and save_transfer provides export/import, superseding narrower baseline statements. No two-device test performed."
+        }
+      ],
+      "sha256": "e1f1d4828863cf3342db323961bfebabd99a4c2eb124c7957b0667ef09f6db1c"
+    }
+  ]
+}
