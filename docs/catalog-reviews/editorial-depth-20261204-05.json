@@ -1,0 +1,759 @@
+{
+  "waveId": "editorial-depth-20261204-05",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "panzer-marshal",
+      "words": 1028,
+      "sources": [
+        {
+          "url": "https://panzermarshal.com/",
+          "notes": "Official browser game and Nicu Pavel credit."
+        },
+        {
+          "url": "https://openpanzer.itch.io/panzermarshal",
+          "notes": "Developer listing: battalion scale, campaign coverage, equipment chronology, leaders, core army and desktop versions."
+        },
+        {
+          "url": "https://nicupavel.github.io/openpanzer-manual/",
+          "notes": "Developer manual: core/auxiliary, prestige, zones of control, combat forecasts and objective grades. Concise facts combined with original analysis."
+        },
+        {
+          "url": "https://github.com/nicupavel/openpanzer",
+          "notes": "Primary open-source project and Panzer General II lineage."
+        },
+        {
+          "url": "https://openpanzer.itch.io/panzermarshal/devlog/169336/panzer-marshal-329-release",
+          "notes": "Developer description of Japanese and Soviet campaign paths, including fictional extensions."
+        },
+        {
+          "url": "https://openpanzer.itch.io/panzermarshal/devlog/189865/panzer-marshal-3210-release",
+          "notes": "Developer equipment/scenario maintenance and chronology context."
+        },
+        {
+          "url": "https://openpanzer.itch.io/panzermarshal/devlog/137708/panzer-marshal-328-release",
+          "notes": "Additional developer release context. Baseline online-service multiplayer claim omitted; listing instead identifies local multiplayer."
+        }
+      ],
+      "sha256": "4a6487201d61db0d67fb686a4e2caaa1abf8ec96bf7cfabccfb599d71ecc0bb5"
+    },
+    {
+      "key": "quake-champions",
+      "words": 991,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/611500/QUAKE_Champions/",
+          "notes": "Current official listing: paid product, developers, classic arsenal, roster and current named modes."
+        },
+        {
+          "url": "https://slayersclub.bethesda.net/en-US/news/quake-champions-1-31-point-release",
+          "notes": "Critical baseline correction: Sept 23 2026 paid Steam transition, all champions/cosmetics accessible, currencies removed, existing-player eligibility. No expired automatic-linking deadline promised."
+        },
+        {
+          "url": "https://bethesda.net/en-US/news/hit-the-ground-fragging-with-quake-champions-in-early-access",
+          "notes": "Historical official overview supports named abilities and Sacrifice; obsolete pricing/round format not carried forward."
+        },
+        {
+          "url": "https://bethesda.net/en-US/news/quake-champions-visor-champion-trailer",
+          "notes": "Official Visor abilities and strafe-jump identity; omitted old numerical tuning."
+        },
+        {
+          "url": "https://quake.bethesda.net/en/news/5vCamIq1AAogu08uK2MSQI",
+          "notes": "Official Athena/Slipgate introduction: hook, objective, full weapons and no respawns."
+        },
+        {
+          "url": "https://bethesda.net/de-DE/news/quake-champions-early-access",
+          "notes": "Official Doom Slayer Berserk/Double Jump and named maps; corrects unsupported baseline ground-slam description."
+        }
+      ],
+      "sha256": "908edc3723e1364beeb2ef0555e6203a20bf2f199fd7eeb8c546daf0d6b1e2b4"
+    },
+    {
+      "key": "quake-ii-enhanced",
+      "words": 971,
+      "sources": [
+        {
+          "url": "https://bethesda.net/en-US/news/quake-ii-release-notes-and-faq",
+          "notes": "Official rerelease: hub objectives/compass, campaign contents, restored AI and modern features."
+        },
+        {
+          "url": "https://bethesda.net/en-US/news/quake-ii-enhanced-release",
+          "notes": "Official launch: Nightdive partnership, Sonic Mayhem soundtrack, MachineGames 28-level expansion and Quake II 64."
+        },
+        {
+          "url": "https://bethesda.net/en-US/news/enhancing-quake-ii",
+          "notes": "Developer technical article: original animation recovery, skeletal models, lighting and audio work; concise paraphrase."
+        },
+        {
+          "url": "https://bethesda.net/game/quakeii",
+          "notes": "Official game overview supports enhanced presentation and expansion identity."
+        },
+        {
+          "url": "https://help.bethesda.net/app/answers/detail/a_id/61238/~/what-new-features-does-quake-ii-include",
+          "notes": "Official multiplayer modes, bots, split-screen and cross-play. Avoided blanket platform-specific player counts."
+        },
+        {
+          "url": "https://help.bethesda.net/app/answers/detail/a_id/61243/~/if-i-already-own-quake-ii-on-steam%2C-gog-or-the-microsoft-store-will-my-saves",
+          "notes": "Official original/enhanced save incompatibility and access to original version. Baseline classic/RTX distinction retained."
+        }
+      ],
+      "sha256": "7034e424f2ede96c1d166ef9ff709ad027c85f1c92c44e00eeb21f7ac6c1a134"
+    },
+    {
+      "key": "league-of-legends",
+      "words": 1032,
+      "sources": [
+        {
+          "url": "https://www.leagueoflegends.com/en-us/how-to-play/",
+          "notes": "Riot fundamentals: teams, Nexus, structures, map, gold/experience and purchases; core description kept selective."
+        },
+        {
+          "url": "https://www.leagueoflegends.com/en-us/champions/ashe/",
+          "notes": "Riot champion reference: Frost Shot and Enchanted Crystal Arrow."
+        },
+        {
+          "url": "https://www.leagueoflegends.com/en-us/champions/annie/",
+          "notes": "Riot champion reference: Pyromania and Tibbers."
+        },
+        {
+          "url": "https://www.leagueoflegends.com/en-us/champions/thresh/",
+          "notes": "Riot champion reference: souls, role and Flay displacement."
+        },
+        {
+          "url": "https://www.leagueoflegends.com/en-gb/news/game-updates/patch-12-22-notes/",
+          "notes": "Riot patch documentation: jungle companions/Smite and communication/vision systems; no obsolete balance numbers used."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/league-of-legends/gameplay/aram-game-mode",
+          "notes": "Riot support: ARAM structure and random selection."
+        },
+        {
+          "url": "https://wiki.leagueoflegends.com/en-us/Position",
+          "notes": "Supplemental community reference: role responsibilities."
+        },
+        {
+          "url": "https://wiki.leagueoflegends.com/en-us/Fog_of_War",
+          "notes": "Supplemental community reference: sight and wards."
+        }
+      ],
+      "sha256": "4dcd07f79596790ff51f76a62f0cbe5a6292bfd0cdacfdada2c2cb422384033f"
+    },
+    {
+      "key": "path-of-exile",
+      "words": 1026,
+      "sources": [
+        {
+          "url": "https://www.pathofexile.com/game",
+          "notes": "Official overview: original game gem links, world, map items and leagues; avoids obsolete no-gold statement and fixed league cadence."
+        },
+        {
+          "url": "https://www.pathofexile.com/passive-skill-tree",
+          "notes": "Official shared passive tree and class starting regions."
+        },
+        {
+          "url": "https://www.pathofexile.com/ascendancy/classes",
+          "notes": "Official Ascendancy system and specialisation."
+        },
+        {
+          "url": "https://www.pathofexile.com/item-data",
+          "notes": "Developer item data supports equipment, modifiers and currency distinctions."
+        },
+        {
+          "url": "https://www.pathofexile.com/atlas-skill-tree",
+          "notes": "Official Atlas passive tree; distinguishes endgame planning from character tree."
+        },
+        {
+          "url": "https://www.pathofexile.com/item-filter/ladder/follower",
+          "notes": "Official item-filter support and community filter sharing."
+        },
+        {
+          "url": "https://www.pathofexile.com/game",
+          "notes": "Free online original PoE identity; no PoE2 mechanics or PlayBound networking promises included. Purchase categories also established in supplied baseline."
+        }
+      ],
+      "sha256": "47895074fb3efac2b5c1cea99c9325da6399557696cc77b7d207edcae0f6d88d"
+    },
+    {
+      "key": "lord-of-the-rings-online",
+      "words": 1059,
+      "sources": [
+        {
+          "url": "https://www.lotro.com/about",
+          "notes": "Official overview: geography, class customization, skirmishes, legendary items and crafting."
+        },
+        {
+          "url": "https://www.lotro.com/guides/lotro-legendary-items-explained-november-2021-en",
+          "notes": "Official Legendary Item guide: Traceries, Ancient Script, Archive and reforging; no obsolete numerical caps."
+        },
+        {
+          "url": "https://www.lotro.com/news/lotro-dev-diary-warden-en",
+          "notes": "Developer diary: Warden gambits, proactive tanking and damage roles."
+        },
+        {
+          "url": "https://www.lotro.com/update-notes/lotro-update-24-release-notes-en",
+          "notes": "Official virtue-system notes: player-selected Virtue XP from deeds."
+        },
+        {
+          "url": "https://www.lotro.com/update-notes/lotro-update-38-release-notes-en",
+          "notes": "Official crafting changes: individual profession selection replaces fixed bundles."
+        },
+        {
+          "url": "https://help.standingstonegames.com/hc/en-us/articles/115002037127-LOTRO-Housing-FAQs",
+          "notes": "Developer housing support: neighborhoods, personal/kinship homes and decoration hooks."
+        },
+        {
+          "url": "https://www.lotro.com/update-notes/lotro-book-11-release-notes-en",
+          "notes": "Official music-system documentation: synchronized ABC playback."
+        },
+        {
+          "url": "https://www.lotro.com/news/lotro-legendary-worlds-en",
+          "notes": "Official Legendary World overview and landscape difficulty context."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/The_Lord_of_the_Rings_Online",
+          "notes": "Supplemental historical attribution and Epic-story context; developer sources primary for features."
+        }
+      ],
+      "sha256": "eaebf6227f3702aa5eb61e9c9725d5267f7f2285aaae4a56120f7aa908fdfebf"
+    },
+    {
+      "key": "openhv",
+      "words": 968,
+      "sources": [
+        {
+          "notes": "Developer overview: 1993 Hard Vacuum origins, OpenRA engine, Tim Beek music, standalone open assets and modes.",
+          "url": "https://openhv.itch.io/openhv"
+        },
+        {
+          "notes": "Project-published description: two factions Yuruki/Synapol, generators, miners deploying drills, tankers and pods. Corrects three-faction baseline.",
+          "url": "https://snapcraft.io/openhv"
+        },
+        {
+          "notes": "Developer release notes: forest/pod behavior, railgun timing, named campaign missions, resource towers and map work; no exact balance numbers used.",
+          "url": "https://github.com/OpenHV/OpenHV/releases"
+        },
+        {
+          "notes": "Developer README: standalone scope, skirmish AI, multiplayer and integrated map editor.",
+          "url": "https://github.com/OpenHV/OpenHV/blob/main/README.md"
+        },
+        {
+          "notes": "Project confirms entire game free/open source.",
+          "url": "https://www.openhv.net/"
+        },
+        {
+          "notes": "Project replay documentation; analysis of learning from matches is original editorial reasoning.",
+          "url": "https://github.com/OpenHV/OpenHV/wiki/Replays"
+        }
+      ],
+      "sha256": "9fc86123a53e03a3470dc962d71767486356413f3ffde352492c6c188ff7b2b0"
+    },
+    {
+      "key": "pinball-fx",
+      "words": 1025,
+      "sources": [
+        {
+          "url": "https://zenstudios.com/games/pinball-fx/",
+          "notes": "Developer current platform, paid library, simulation and playroom features."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2328760/Pinball_FX/",
+          "notes": "Developer listing confirms three permanently free-play tables versus initial temporary pass."
+        },
+        {
+          "url": "https://zenstudios.com/wp-content/uploads/2021/02/WP-Fish-Tales-Pinball-Guide-by-ShoryukenToTheChin.pdf",
+          "notes": "Developer-hosted table guide: Williams history, ramps, Stretch the Truth and reel multiball; under 200 derived words."
+        },
+        {
+          "url": "https://zenstudios.com/wp-content/uploads/2021/02/Sorcerers-Lair-Pinball-Guide-By-ShoryukenToTheChin.pdf",
+          "notes": "Developer-hosted original-table guide: supernatural setting and table structure."
+        },
+        {
+          "url": "https://zenstudios.com/wp-content/uploads/2021/02/Wild-West-Rampage-Pinball-Guide-By-ShoryukenToTheChin.pdf",
+          "notes": "Developer-hosted guide: Cindy, Rackton Point, Sheriff Evans and Six-Shooter Multiball. No version-specific scores or controls copied."
+        },
+        {
+          "url": "https://zenstudios.com/pinball-table-guides/",
+          "notes": "Official guide collection supports table-specific learning. Exact physical-machine equivalence and unverified PlayBound claims removed."
+        }
+      ],
+      "sha256": "9ea4a02ce381808ef76ccf77bae29d14ba28cf1f40b54c088b68d82768b8ae6f"
+    },
+    {
+      "key": "rainbow-six-siege",
+      "words": 981,
+      "sources": [
+        {
+          "url": "https://www.ubisoft.com/en-us/game/rainbow-six/siege/game-info/operators/thermite",
+          "notes": "Official hard-breach role, Exothermic Charge, defensive counters and supporting teamwork."
+        },
+        {
+          "url": "https://www.ubisoft.com/en-us/game/rainbow-six/siege/game-info/operators/mute",
+          "notes": "Current official Signal Disruptor identity; no precise unverified radius or timings."
+        },
+        {
+          "url": "https://www.ubisoft.com/en-us/game/rainbow-six/siege/game-info/operators/valkyrie",
+          "notes": "Official Black Eye surface cameras and shared information."
+        },
+        {
+          "url": "https://www.ubisoft.com/en-us/game/rainbow-six/siege/game-info/operators/thatcher",
+          "notes": "Current reworked E.G.S. Disruptor, detection through obstructions and EMP disable; avoided obsolete grenade-only description."
+        },
+        {
+          "url": "https://news.ubisoft.com/en-gb/article/55e9bGaVCdO52trbclOhpf/rainbow-six-siege-x-showcase--everything-you-need-to-know",
+          "notes": "Official Siege X movement/audio/destruction improvements and Dual Front."
+        },
+        {
+          "url": "https://www.ubisoft.com/en-au/game/rainbow-six/siege/news-updates/seasons/daybreak",
+          "notes": "Official Dual Front sectors, mixed-side operators and assignments."
+        },
+        {
+          "url": "https://www.ubisoft.com/en-gb/game/rainbow-six/siege/free-access",
+          "notes": "Current free/paid access distinction and PC storefronts, corrects baseline 'not Steam'; no potentially outdated ranked-level number."
+        }
+      ],
+      "sha256": "a30a02b7b1f2083f65f92e6d190f7cfb5245da3359c426d437a6c4943d383891"
+    },
+    {
+      "key": "hawken-hawkening",
+      "words": 940,
+      "sources": [
+        {
+          "url": "https://hawakening.com/",
+          "notes": "Official revival identity and spelling Hawakening; reverse-engineered CL142579 multiplayer, community/self-hosted infrastructure, no monetization or official endorsement, live mode/server listings. Preserve existing catalog key."
+        },
+        {
+          "url": "https://www.playhawken.com/game-guide/progression/beginners",
+          "notes": "Original official guide: weapon heat, thruster fuel and side-dashes. No legacy currency or progression promises imported into revival."
+        },
+        {
+          "url": "https://www.playhawken.com/game-guide/weapons/secondary/tow-rocket",
+          "notes": "Original official weapon description: impact/splash/manual detonation; CR-T and Scout loadouts and abilities."
+        },
+        {
+          "url": "https://www.playhawken.com/game-guide/mechs/medium-mechs",
+          "notes": "Original official medium roles and Sharpshooter/Raider equipment."
+        },
+        {
+          "url": "https://www.playhawken.com/game-guide/mechs/light-mechs/technician",
+          "notes": "Helix Repair Torch, Redox-02 vulnerability, Amplification; strategic interpretation kept distinct from numerical balance claims."
+        },
+        {
+          "url": "https://www.playhawken.com/game-guide/maps/prosk",
+          "notes": "Eugen setting, virus evacuation, raised highway, rooftops, streets and sewage trench."
+        },
+        {
+          "url": "https://www.playhawken.com/game-guide/maps/last-eco",
+          "notes": "Overgrowth, pyramid and closely positioned energy stations."
+        },
+        {
+          "url": "https://www.playhawken.com/game-guide/maps/wreckage",
+          "notes": "Crashed ship passages, swamp and anti-air position."
+        },
+        {
+          "url": "https://roadtovr.com/adhesive-games-khang-le-talks-hawken-oculus-rift-and-robot-jox/",
+          "notes": "Primary developer interview with Khang Le explaining original multiplayer focus, Siege resource/battleship loop and Missile Assault capture/hold."
+        }
+      ],
+      "sha256": "d4cb4c2ce9e1d950292e95f3883ceda49e741385d7f15ec8f30a8f27032c8d57"
+    },
+    {
+      "key": "mindustry",
+      "words": 990,
+      "sources": [
+        {
+          "url": "https://anuke.itch.io/mindustry",
+          "notes": "Developer distribution, attribution, free desktop versus paid Steam conveniences and multiplayer/editor context."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1127400/Mindustry/",
+          "notes": "Official campaign sectors, research, factory defense, offensive units, coolant, shields and game modes; limited factual paraphrase."
+        },
+        {
+          "url": "https://mindustrygame.github.io/wiki/content/blocks/crafting/181-graphite-press/",
+          "notes": "Project reference for coal-to-graphite production; design implications are original analysis."
+        },
+        {
+          "url": "https://mindustrygame.github.io/wiki/content/blocks/crafting/186-plastanium-compressor/",
+          "notes": "Project reference confirms titanium, oil and power requirements."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Anuken/Mindustry/master/core/assets/bundles/bundle.properties",
+          "notes": "Developer in-game text: routing, schematics and Erekir opening/heat mechanics; fewer than 200 words of factual paraphrase attributed to this source."
+        },
+        {
+          "url": "https://github.com/Anuken/Mindustry/releases/tag/v140",
+          "notes": "Primary history confirms completed Erekir campaign and RTS behavior; no obsolete balance values reproduced."
+        }
+      ],
+      "sha256": "5040bf5d8d33ee33d2e3fe4b42a565510a157afbbbef6fc0f2daf927ec8a9fb6"
+    },
+    {
+      "key": "openra",
+      "words": 947,
+      "sources": [
+        {
+          "url": "https://www.openra.net/about/",
+          "notes": "Official project: three mods, modernization, multiple queues, units/control systems and evolving balance."
+        },
+        {
+          "url": "https://www.openra.net/",
+          "notes": "Official overview and development updates: adapted campaigns, stable/playtest distinctions and standalone Tiberian Dawn HD status."
+        },
+        {
+          "url": "https://www.openra.net/download/",
+          "notes": "Official free engine, content setup and release vs playtest guidance; no blanket assertion that all original assets are freeware."
+        },
+        {
+          "url": "https://www.openra.net/games/",
+          "notes": "Official multiplayer scope and community-mod distinction."
+        },
+        {
+          "url": "https://github.com/OpenRA/OpenRA/wiki/FAQ",
+          "notes": "Project FAQ consulted for remake vs original distinctions and content requirements."
+        }
+      ],
+      "sha256": "0ee515d986ceabc539551cd7081e41c5055b89994242e082080001f341a98757"
+    },
+    {
+      "key": "pixreveal",
+      "words": 1023,
+      "sources": [
+        {
+          "url": "https://www.pixreveal.com/",
+          "notes": "Official indexed manual: four-choice answers, current modes, daily set, party rules and power-ups. Avoids unsupported baseline freeze/hint examples and PlayBound streaming claims."
+        },
+        {
+          "url": "https://www.reddit.com/r/indiegames/comments/1sbk14s/a_pixel_art_guessing_game_to_play_in_your_browsee/",
+          "notes": "Developer Triggerscore explains Classic/Gravity/Inspect/Survival and timing-based scores. Mode analysis is original."
+        },
+        {
+          "url": "https://www.reddit.com/r/NoDownloadGames/comments/1tsrd9e/jackbox_style_party_quiz_game/",
+          "notes": "First-person developer announcement: phone controllers, shared screen, private online rooms and no app/login requirement."
+        },
+        {
+          "url": "https://www.reddit.com/r/playmygame/comments/1tglhjx/pixel_art_guessing_game_with_jackbox_style/",
+          "notes": "Developer announcement: user content, party emotes/titles and free browser access."
+        },
+        {
+          "url": "https://showgame.lol/games/pixreveal",
+          "notes": "Creator-submitted project listing: editor, category filters and mode distinctions. Omitted Blur because current official summary differs."
+        }
+      ],
+      "sha256": "50e4c539fe8fd53000273fdcf61534324c5b8778d33dadad7575195ca254816b"
+    },
+    {
+      "key": "hearthstone",
+      "words": 944,
+      "sources": [
+        {
+          "url": "https://hearthstone.blizzard.com/en-us",
+          "notes": "Official free-to-play status, optional card purchases, Warcraft setting, premade decks, Battlegrounds without a deck, PC/mobile Battle.net progression."
+        },
+        {
+          "url": "https://hearthstone.blizzard.com/en-us/cards?set=wild&viewMode=table",
+          "notes": "Official card library and keyword examples. Basic duel/deck structure also grounded in supplied baseline; strategic scenarios are original explanatory analysis."
+        },
+        {
+          "url": "https://hearthstone.blizzard.com/en-gb/cards/55454-chromatic-egg/",
+          "notes": "Concrete official example combining Battlecry, Discover and Deathrattle; used for conceptual explanation, not a claim of Standard legality."
+        },
+        {
+          "url": "https://news.blizzard.com/en-us/article/19995505/a-new-way-to-play",
+          "notes": "Official Standard/Wild format distinction; avoid outdated shop availability and hero count."
+        },
+        {
+          "url": "https://news.blizzard.com/en-us/article/24243444/welcome-to-the-year-of-the-scarab",
+          "notes": "Current annual Core set described as free foundation. No fixed card count or rotating list included."
+        },
+        {
+          "url": "https://hearthstone.blizzard.com/en-us/news/10245930/cr%C3%A9ez-et-transformez-vos-cartes-20-06-2013",
+          "notes": "Official Arcane Dust crafting/disenchanting explanation, without numerical costs or universal craftability claim."
+        },
+        {
+          "url": "https://hearthstone.blizzard.com/en-us/news/23156373/hearthstone-battlegrounds",
+          "notes": "Official eight-player auto-battler loop, recruitment, positioning and tavern upgrades; omit launch-era hero counts and monetization."
+        },
+        {
+          "url": "https://hearthstone.blizzard.com/en-us/news/24208800",
+          "notes": "Arena/Underground revamp, Legendary Groups and redrafting on loss. Avoid transient entry prices/rewards."
+        },
+        {
+          "url": "https://hearthstone.blizzard.com/en-us/news/19508176",
+          "notes": "Official rotating Tavern Brawl rules and provided/custom decks, without outdated menu navigation."
+        }
+      ],
+      "sha256": "bf811ca24340466f8ed2bb89b97a7391fddc8f6cf816eaf73f989eba7fee6739"
+    },
+    {
+      "key": "luanti",
+      "words": 1065,
+      "sources": [
+        {
+          "url": "https://docs.luanti.org/about/luanti/",
+          "notes": "Official engine identity and history: free software, 2010 origin, renamed in 2024."
+        },
+        {
+          "url": "https://blog.luanti.org/2024/10/13/Introducing-Our-New-Name/",
+          "notes": "Official naming explanation and shift toward community games."
+        },
+        {
+          "url": "https://www.luanti.org/en/",
+          "notes": "Official world dimensions, multiplayer and creator features; corrected literal infinite-world claim."
+        },
+        {
+          "url": "https://github.com/VoxeLibre/VoxeLibre",
+          "notes": "Developer repository: survival mechanics and MineClone2 lineage."
+        },
+        {
+          "url": "https://github.com/mineclonia-mirror/mineclonia/blob/main/README.md",
+          "notes": "Project mirror: Mineclonia fork and stability/performance priorities."
+        },
+        {
+          "url": "https://content.luanti.org/packages/Warr1024/nodecore/",
+          "notes": "Creator package: in-world crafting, discovery, optical logic and machinery."
+        },
+        {
+          "url": "https://github.com/jeremyshannon/Exile",
+          "notes": "Former project repository points to Mantar/Exile and documents environmental survival and team credits."
+        },
+        {
+          "url": "https://content.luanti.org/packages/EmptyStar/asuna/",
+          "notes": "Creator package: biomes, plants, animals, crops and aggregation credits."
+        },
+        {
+          "url": "https://docs.luanti.org/about/contentdb/",
+          "notes": "Official package catalogue distinctions."
+        },
+        {
+          "url": "https://docs.luanti.org/for-players/mods/",
+          "notes": "Official compatibility and mod documentation."
+        },
+        {
+          "url": "https://docs.luanti.org/for-players/servers/",
+          "notes": "Official multiplayer/server documentation; omitted PlayBound hosting/backup claims."
+        }
+      ],
+      "sha256": "d61fc894542c2bf93ba89515e09db720fd0d5a9590dcc4bc2acd8031e877ae77"
+    },
+    {
+      "key": "morrowind",
+      "words": 1016,
+      "sources": [
+        {
+          "url": "https://assets.ctfassets.net/rporu91m20dc/5kXbSMYLMkgYKWaUyIQm2E/e0e3f6c29d3109d39756f0c26abca727/manual_mwgoty_pc_en-int.pdf",
+          "notes": "Official manual: fatigue, proficiency, class/leveling, spellmaking and travel spells. Concise factual explanation; surrounding interpretation original."
+        },
+        {
+          "url": "https://bethesda.net/en-US/news/making-morrowind-20th-anniversary",
+          "notes": "Developer retrospective: 2002 origins, unusual landscape, player freedom and Construction Set legacy."
+        },
+        {
+          "url": "https://store.steampowered.com/app/22320/The_Elder_Scrolls_III_Morrowind_Game_of_the_Year_Edition/",
+          "notes": "Publisher description confirms paid single-player game and Tribunal/Bloodmoon content distinctions."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/The_Elder_Scrolls_III%3A_Morrowind",
+          "notes": "Supplementary main-quest context: Caius, Blades, Sixth House and Nerevarine."
+        },
+        {
+          "url": "https://www.gamebanshee.com/morrowind/locations/sqfactions.php",
+          "notes": "Supplementary faction roster and three joinable Great Houses."
+        },
+        {
+          "url": "https://openmw.readthedocs.io/en/latest/manuals/installation/install-game-files.html",
+          "notes": "Project documentation: replacement engine requires original data files."
+        },
+        {
+          "url": "https://www.tamriel-rebuilt.org/about/about-project",
+          "notes": "Project identity and mainland expansion objective; no total quest count or launcher support inferred."
+        }
+      ],
+      "sha256": "f09b1c2ef9f4975dc1b9a5b8ca5593d7b081ffa8598781d2cf250187a03aef78"
+    },
+    {
+      "key": "planetside-2",
+      "words": 1015,
+      "sources": [
+        {
+          "url": "https://www.planetside2.com/what-is-ps2",
+          "notes": "Official game overview: three empires, classes, progression and player-created spawn logistics."
+        },
+        {
+          "url": "https://www.planetside2.com/news/planetside2-glossary-2012",
+          "notes": "Official terminology and class/vehicle definitions; avoids outdated balance values."
+        },
+        {
+          "url": "https://www.planetside2.com/home/tutorials",
+          "notes": "Official basic training index for classes and base play."
+        },
+        {
+          "url": "https://www.planetside2.com/patch-notes/july-9-patch-notes-2024",
+          "notes": "Live Sunderer rework: repair, ammunition and radar support; no current numerical values asserted."
+        },
+        {
+          "url": "https://www.planetside2.com/news/dev-letter-dec-2023",
+          "notes": "Developer explanation of Sunderer support and deployment design."
+        },
+        {
+          "url": "https://www.planetside2.com/news/critical-mass-update-live-patch-notes-september-2017",
+          "notes": "Official history establishes alerts and continent locking; removes baseline claim of no timers, avoiding obsolete timing specifics."
+        },
+        {
+          "url": "https://www.planetside2.com/news/update-under-construction",
+          "notes": "Developer discussion of lattice and construction geography."
+        },
+        {
+          "url": "https://www.planetside2.com/home",
+          "notes": "Current official service; avoids unsupported current studio attribution and PlayBound infrastructure claims."
+        }
+      ],
+      "sha256": "c6e2aa68070620232ad77c92f0010e856715798b77db9490a5cbdc46558e379d"
+    },
+    {
+      "key": "re-volt-rvgl",
+      "words": 999,
+      "sources": [
+        {
+          "url": "https://rvgl.org/",
+          "notes": "Maintainer: port identity, platforms, split-screen, creator support, patch/data distinction and optional Dreamcast pack."
+        },
+        {
+          "url": "https://files.re-volt.io/manuals/manual_pc_eng.pdf",
+          "notes": "Original Acclaim manual: modes, vehicle classes, drivetrain ratings, progression, environments and track editor."
+        },
+        {
+          "url": "https://re-volt.io/support/playing-the-game/pickups",
+          "notes": "Community-maintained game documentation: pickup effects and terrain interactions; no numerical balance promises."
+        },
+        {
+          "url": "https://re-volt.io/downloads/game",
+          "notes": "Distribution team's current Classic/Online package distinction; online community music and additional cars/tracks, bonus content separate."
+        },
+        {
+          "url": "https://re-volt.gitlab.io/rvgl-docs/",
+          "notes": "RV Team documentation confirms community port identity and separate custom car/track/cup systems. Original studio-specific credit omitted because baseline London conflicts with other historical descriptions."
+        }
+      ],
+      "sha256": "de85b23b755c91be5930bb1a2e9ed2397649e667215836d96574f150d6170985"
+    },
+    {
+      "key": "hedgewars",
+      "words": 972,
+      "sources": [
+        {
+          "url": "https://www.hedgewars.org/about.html",
+          "notes": "Project, free GPL software, local/network eight-player multiplayer, AI, campaigns, maps/editor, team customization; avoids fixed content counts."
+        },
+        {
+          "url": "https://www.hedgewars.org/guide",
+          "notes": "Core turns, destructible terrain, water, wind, basic weapons and engineering utilities. Description derivation from this page kept under 200 words, alongside user baseline."
+        },
+        {
+          "url": "https://www.hedgewars.org/node/1444",
+          "notes": "Cake follows surfaces, limited travel, player-triggered explosion and no retreat."
+        },
+        {
+          "url": "https://www.hedgewars.org/node/5316",
+          "notes": "Rope controls, air reattachment, secondary weapon drop and dedicated training."
+        },
+        {
+          "url": "https://www.hedgewars.org/node/6723",
+          "notes": "Piano sacrifices attacker, repeated impacts, unavailable in caves."
+        },
+        {
+          "url": "https://www.hedgewars.org/node/3413",
+          "notes": "Highlander starting loadouts, per-hog ammunition, weapon inheritance, unlimited attacks and Loyal option; avoid contradictory older strategy subsection crate claims."
+        },
+        {
+          "url": "https://hedgewars.org/node/6766",
+          "notes": "King Mode crowned first hog, advantages and team elimination on king death."
+        },
+        {
+          "url": "https://www.hedgewars.org/node/6765",
+          "notes": "Game and weapon schemes customize health, ammunition and rules."
+        },
+        {
+          "url": "https://www.hedgewars.org/node/2947",
+          "notes": "Campaign titles, named single missions, training/challenges/scenarios."
+        },
+        {
+          "url": "https://www.hedgewars.org/node/5434",
+          "notes": "A Space Adventure official campaign author description: PAotH pilot, Hogera meteorite and anti-gravity device."
+        }
+      ],
+      "sha256": "ff2c5b6db03040723deefd2d4c2594666567454b6e55e32b2a018b20bc02eb7b"
+    },
+    {
+      "key": "openseek",
+      "words": 978,
+      "sources": [
+        {
+          "url": "https://rcwnd.itch.io/openseek",
+          "notes": "Developer identity, LÖVE engine, configurable controls, data conversion and exact shareware/full mission split. Labels editor/network work in development."
+        },
+        {
+          "url": "https://github.com/rincewindcz/openseek",
+          "notes": "Developer README corroborates original assets, platform scope and development status; corrects baseline claim of no original art."
+        },
+        {
+          "url": "https://github.com/rincewindcz/openseek/blob/main/OVERVIEW.md",
+          "notes": "Current developer architecture/mechanics document: tank weapon names, local co-op campaign, split view and return-to-base. Development state explicitly qualified."
+        },
+        {
+          "url": "https://www.freegameempire.com/games/Seek-and-Destroy/manual",
+          "notes": "Archived original Safari/Vision manual: five multi-phase missions, briefings, shop, medals, equipment and objectives."
+        },
+        {
+          "url": "https://www.mobygames.com/game/1360/seek-and-destroy/",
+          "notes": "Supplementary historical reference: vehicle switching and desert/jungle/sea/snow settings; conflicting phase total not repeated."
+        }
+      ],
+      "sha256": "76a51a42a16502aeb39789a9f552030b15e1403019092d7fc9e9aaac593b387a"
+    },
+    {
+      "key": "pokemon-blaze-online",
+      "words": 1023,
+      "sources": [
+        {
+          "url": "https://www.pokemonblazeonline.com/faq",
+          "notes": "Current operator FAQ corrects baseline regions and generations; free content, optional purchases, unofficial status and format-specific mechanics."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/start/things-to-know/",
+          "notes": "Official regional story order and region ownership rules."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/start/faq/",
+          "notes": "Official progression/levelling restrictions and broad activities."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/activities/co-op-and-hordes/",
+          "notes": "Duo is exactly two players; shared wild/NPC requirements; hordes are separate solo mechanic. No baseline 64-player or generic co-op-horde claim."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/training/iv-items-and-pity/",
+          "notes": "Official IV improvement mechanics; no exact odds or promised outcomes."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/economy/trade-house/",
+          "notes": "Official player economy feature."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/battles/crews-and-crew-wars/",
+          "notes": "Official crew and competitive activity context."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/battles/dynamax-invasions/",
+          "notes": "Dynamax is a distinct activity, not regular battle capability."
+        },
+        {
+          "url": "https://guides.pokemonblazeonline.com/walkthroughs/jvaloh/",
+          "notes": "Original region has its own story and locations; no fabricated plot summary or PlayBound promises."
+        }
+      ],
+      "sha256": "5172d373996143b4954b47a8af6300aff99f9a9d3428d948f0ca482ec31ac150"
+    }
+  ]
+}
