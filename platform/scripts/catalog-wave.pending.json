@@ -1,30 +1,4 @@
 {
-  "id": "cloud-saves-ysoccer-20261204",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "ysoccer",
-      "expected": {
-        "launcherInstall.fixes": null
-      },
-      "set": {
-        "launcherInstall.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "{exeDir}/data/saves/competitions",
-                "files": [
-                  "savegame.json",
-                  "DIY/*.json",
-                  "PRESET/*.json"
-                ],
-                "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
-              },
-              "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
-            }
-          }
-        }
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
