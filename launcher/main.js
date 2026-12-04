@@ -59,7 +59,7 @@ const { steamAppState, steamRuntimeForLaunch, steamAppIdFromLibraryPath } = requ
 const steamEditions = require("./services/steamEditions");
 const { createSaveData } = require("./services/SaveData");
 const saveLocations = require("./services/saveLocations");
-const { hasManifest, hasRollbackRoom, mergeModFiles, modUpdateAction, normalizedVersion, shouldUpdateEdition } = require("./services/autoUpdate");
+const { hasManifest, hasRollbackRoom, mergeModFiles, modUpdateAction, normalizedVersion, restoreModFiles, shouldUpdateEdition, snapshotModFiles } = require("./services/autoUpdate");
 const controllerProfiles = require("./services/controllerProfiles");
 const launchFixes = require("./services/launchFixes");
 const catalogFixes = require("./services/launchFixes/catalogFixes");
@@ -1986,6 +1986,72 @@ function watchFirstLaunchAfterUpdate(slug, editionSlug, child) {
       else discardRollback(slug, edition);
     } catch (err) {
       console.warn(`[game-update] rollback step failed for ${slug}:`, err?.message || err);
+    }
+  };
+  child?.once?.("error", () => settle(true));
+  child?.once?.("exit", (code) => settle(Boolean(code) && Date.now() - startedAt < UPDATE_CRASH_WINDOW_MS));
+  setTimeout(() => settle(false), UPDATE_KEEP_AFTER_MS);
+}
+
+/**
+ * Mods get the same safety net as editions. Before an automatic mod update is
+ * merged, the files it will replace or remove are copied aside; if the game
+ * then fails to start on its first launch, the mod goes back to the old files.
+ */
+function modRollbackRoot() {
+  return path.join(app.getPath("userData"), "mod-rollbacks");
+}
+
+function takeModRollback(slug, unpackedDir, targetDir, previousRecord, toVersion) {
+  const dir = path.join(modRollbackRoot(), slug.replace(/[^A-Za-z0-9._-]/g, "_"));
+  try {
+    fs.rmSync(dir, { recursive: true, force: true });
+    const { saved, added } = snapshotModFiles(unpackedDir, targetDir, previousRecord.fileStamps, dir);
+    return { dir, targetDir, saved, added, fromVersion: previousRecord.version || null, toVersion: toVersion || null, fileStamps: previousRecord.fileStamps };
+  } catch (err) {
+    console.warn(`[mod-update] ${slug}: no rollback copy:`, err?.message || err);
+    fs.rmSync(dir, { recursive: true, force: true });
+    return null;
+  }
+}
+
+function settleModRollback(modSlug, restore) {
+  const state = loadState();
+  const record = state.__mods__?.[modSlug];
+  const rollback = record?.rollback;
+  if (!rollback) return;
+  if (restore && rollback.targetDir && fs.existsSync(rollback.dir)) {
+    restoreModFiles(rollback, rollback.targetDir);
+    record.version = rollback.fromVersion;
+    record.fileStamps = rollback.fileStamps;
+    // autoUpdateTriedTo stays on the failed release, so it is not fetched again.
+    record.latestSeen = rollback.toVersion || record.latestSeen;
+    notifyUpdated(`${record.title || modSlug} ${rollback.toVersion || "update"} stopped ${entryTitleFor(record.baseGameSlug)} from starting, so the mod is back on ${rollback.fromVersion || "its previous version"}.`);
+  }
+  fs.rm(rollback.dir, { recursive: true, force: true }, () => {});
+  delete record.rollback;
+  saveState(state);
+}
+
+/** The first launch after a mod update decides whether its old files are still needed. */
+function watchFirstLaunchAfterModUpdate(slug, child) {
+  const mods = loadState().__mods__;
+  if (!mods || typeof mods !== "object") return;
+  const pending = Object.entries(mods)
+    .filter(([modSlug, record]) => record?.rollback && (record.baseGameSlug === slug || modSlug === slug))
+    .map(([modSlug]) => modSlug);
+  if (pending.length === 0) return;
+  const startedAt = Date.now();
+  let settled = false;
+  const settle = (restore) => {
+    if (settled) return;
+    settled = true;
+    for (const modSlug of pending) {
+      try {
+        settleModRollback(modSlug, restore);
+      } catch (err) {
+        console.warn(`[mod-update] rollback step failed for ${modSlug}:`, err?.message || err);
+      }
     }
   };
   child?.once?.("error", () => settle(true));
@@ -7392,6 +7458,7 @@ async function placeModFiles(slug, install, baseDirOverride) {
   const backups = [];
   const written = [];
   let modFileStamps = null;
+  let modRollback = null;
 
   /**
    * Decided by the file itself, not by downloadKind.
@@ -7410,8 +7477,19 @@ async function placeModFiles(slug, install, baseDirOverride) {
       const unpacked = await fsp.mkdtemp(path.join(app.getPath("temp"), "playbound-mod-"));
       try {
         await extractArchive(downloadPath, unpacked);
-        const previous = backgroundInstallActive ? loadState().__mods__?.[slug]?.fileStamps : null;
-        modFileStamps = mergeModFiles(unpacked, targetDir, previous || null);
+        const previousRecord = backgroundInstallActive ? loadState().__mods__?.[slug] : null;
+        const previous = previousRecord?.fileStamps;
+        // An automatic update keeps what it replaces, so a broken release can be undone.
+        if (previous) modRollback = takeModRollback(slug, unpacked, targetDir, previousRecord, dl.version);
+        try {
+          modFileStamps = mergeModFiles(unpacked, targetDir, previous || null);
+        } catch (err) {
+          if (modRollback) {
+            restoreModFiles(modRollback, targetDir);
+            fs.rmSync(modRollback.dir, { recursive: true, force: true });
+          }
+          throw err;
+        }
       } finally {
         await fsp.rm(unpacked, { recursive: true, force: true }).catch(() => {});
       }
@@ -7451,6 +7529,8 @@ async function placeModFiles(slug, install, baseDirOverride) {
 
   const state = loadState();
   if (!state.__mods__ || typeof state.__mods__ !== "object") state.__mods__ = {};
+  const staleRollback = state.__mods__[slug]?.rollback?.dir;
+  if (staleRollback && staleRollback !== modRollback?.dir) fs.rm(staleRollback, { recursive: true, force: true }, () => {});
   state.__mods__[slug] = {
     title: install.title || slug,
     version: dl.version,
@@ -7464,6 +7544,7 @@ async function placeModFiles(slug, install, baseDirOverride) {
     ...(backups.length > 0 ? { backups } : {}),
     ...(written.length > 0 ? { written } : {}),
     ...(modFileStamps ? { fileStamps: modFileStamps } : {}),
+    ...(modRollback ? { rollback: modRollback } : {}),
   };
   saveState(state);
   void reportModInstallTelemetry(slug);
@@ -9450,6 +9531,7 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
     settleTimer: null,
   });
   watchFirstLaunchAfterUpdate(slug, opts.editionSlug, child);
+  watchFirstLaunchAfterModUpdate(slug, child);
 
   /*
    * Window fixes from the catalog: maximize a window that opens small, or
@@ -10576,6 +10658,7 @@ async function uninstallMod(slug) {
     warning = await tryRemovePlayBoundInstallDir(slug, portableDir);
   }
 
+  if (state.__mods__[slug]?.rollback?.dir) fs.rm(state.__mods__[slug].rollback.dir, { recursive: true, force: true }, () => {});
   delete state.__mods__[slug];
   saveState(state);
   if (baseGameSlug) {
