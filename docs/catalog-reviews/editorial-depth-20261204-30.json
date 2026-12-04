@@ -1,0 +1,293 @@
+{
+  "waveId": "editorial-depth-20261204-30",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "genshin-impact/genshin-pc-hoyoplay",
+      "words": 972,
+      "sources": [
+        {
+          "url": "https://genshin.hoyoverse.com/en/news/detail/124130",
+          "notes": "Official June 2024 PC launcher migration to HoYoPlay; indexed French/Italian versions confirm June 17. No exclusive PC content asserted."
+        },
+        {
+          "url": "https://www.hoyolab.com/article/34311662",
+          "notes": "Official HoYoPlay FAQ published under Honkai Impact 3rd; used ONLY for launcher multi-game function, not Genshin server/gameplay features."
+        },
+        {
+          "url": "https://genshin.hoyoverse.com/m/en/game",
+          "notes": "Official Traveler story, exploration, elements and cross-platform co-op overview; obsolete character count omitted."
+        },
+        {
+          "url": "https://support.hoyoverse.com/hc/en-us/articles/50333944370969-What-controllers-are-officially-supported",
+          "notes": "Official supported PC controllers; no universal device or 4K/60 performance promise."
+        },
+        {
+          "url": "https://blog.playstation.com/2023/08/04/genshin-impact-version-4-0-launches-august-16-first-details/",
+          "notes": "HoYoverse technical director primary developer article: Fontaine underwater mechanics apply to shared game, not imported PS5 visual exclusives."
+        },
+        {
+          "url": "https://blog.playstation.com/2023/09/15/genshin-impact-version-4-1-to-the-stars-shining-in-the-depths-out-september-27/",
+          "notes": "Developer-authored account of floating water/research ruins."
+        },
+        {
+          "url": "https://blog.playstation.com/2025/08/29/genshin-impact-version-luna-i-song-of-the-welkin-moon-segue-launches-september-10/",
+          "notes": "Developer article: released Lauma Lunar-Bloom/Verdant Dew and cervitaur travel; not described as current/latest patch."
+        },
+        {
+          "url": "https://genshin.hoyoverse.com/en/news/detail/12376",
+          "notes": "Official released Domains/artifact rewards and Resin mechanics; avoids obsolete caps or exact current costs."
+        },
+        {
+          "url": "https://blog.playstation.com/2021/04/16/genshin-impact-launches-on-ps5-april-28-brings-4k-support-enhanced-textures-and-more/",
+          "notes": "Developer article's cross-platform Serenitea Pot crafting/Trust/Realm Currency only. PS5 4K claim deliberately not used as PC evidence."
+        },
+        {
+          "url": "https://support.hoyoverse.com/hc/en-us/articles/49686152994457-How-to-synchronize-game-data-across-platforms",
+          "notes": "Official account-based cross-save."
+        },
+        {
+          "url": "https://genshin.hoyoverse.com/m/en/news/detail/126848",
+          "notes": "Official newer account-linking FAQ explicitly requires same server; supersedes obsolete launch-era console restrictions."
+        },
+        {
+          "url": "https://genshin.hoyoverse.com/en/news/detail/103702",
+          "notes": "Co-op requires progression/quests and same server; no full shared-story claim."
+        },
+        {
+          "url": "https://support.hoyoverse.com/hc/en-us/articles/50333940684953-How-does-the-Wish-guarantee-system-work",
+          "notes": "Official Wish guarantee explanation; exact probabilities omitted to avoid oversimplifying changing banner rules."
+        }
+      ],
+      "sha256": "a318e9ff9c24b15b405909773f34ccea629f7b7ce02678e8f87027817d634ada"
+    },
+    {
+      "key": "ysoccer/ysoccer-tournament",
+      "words": 974,
+      "sources": [
+        {
+          "url": "https://sourceforge.net/projects/ysoccer/",
+          "notes": "Officialproject: competitions, editors, controls, weather, replay/highlights and GPL. Gameplay overlaps also supplied by baseline."
+        },
+        {
+          "url": "https://ysoccer.sourceforge.io/",
+          "notes": "Released19 tournament/search/favourites; released16 save/load and SWOS96/97 dataformat."
+        },
+        {
+          "url": "https://ysoccer.sourceforge.io/news_eng.htm",
+          "notes": "Developerhistory: substitutions, positions, tactics switching/editor and controlmodes; creditsMassimo/Daniele."
+        },
+        {
+          "url": "https://ysoccer.sourceforge.io/ysf/viewtopic.php?p=5223",
+          "notes": "Massimo32Dec102023primaryanswer: precisegroups/matches via developmentmode. Avoids claimingnormalDIYcanforcegroups."
+        }
+      ],
+      "sha256": "7d40e27f076a0fae7db3bb7d74ff3e4268c749939519b173524aaa5f13a340ed"
+    },
+    {
+      "key": "ballisticng",
+      "words": 988,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/473770",
+          "notes": "Neognosis credits, 2018 release, speed classes, assists, modes and split-screen/direct-IP/Steam networking."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=700708563",
+          "notes": "Official pilot guide: airbrake sliding and pitch; only enduring core handling used, not obsolete precise boost rules."
+        },
+        {
+          "url": "https://neognosis.games/2025/05/01/ballisticng-1-4-is-now-released/",
+          "notes": "Released AGL2280 campaign/practice; configurable shield recovery, weapon pools and damage."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1090110/BallisticNG_Neon_Nights/",
+          "notes": "Free five-track city expansion, reverse tracks/campaign and base ownership."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1596120/BallisticNG_Maceno_Island/",
+          "notes": "Paid six-track island expansion and online ownership requirement."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1165070/BallisticNG_Outer_Reaches/",
+          "notes": "Paid expansion named circuits and gravity distinctions."
+        },
+        {
+          "url": "https://neognosis.games/tools/",
+          "notes": "Developer production tools for custom environments."
+        },
+        {
+          "url": "https://ballisticng-documentation.readthedocs.io/en/latest/unity_tools/custom_ships/index.html",
+          "notes": "Official authoring scope for mesh, physics, effects and liveries. Neurodrome announced for Dec17 2026 is not described as released."
+        }
+      ],
+      "sha256": "5f0be1167b100677a9d61dbeabc416c68a7865a955aedf35f5546c10c55163b8"
+    },
+    {
+      "key": "hyperdisc-arena",
+      "words": 1012,
+      "sources": [
+        {
+          "url": "https://ryshoe8.github.io/hyperdisc-arena/",
+          "notes": "Live testbuildpage identifies c0d480f Nov20,2026 and browser/Windows/macOS/Linuxpackages. PublicHTML fetched directly; no unsupported mainbranchfuturefeatures."
+        },
+        {
+          "url": "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f/README.md",
+          "notes": "Identity/Windjammersinspiration, controller/rebinding and local/doubles modes. Usedunder200words. Oldsixcharacter/barriercourts/quartercircle details overriddenby deployeddata/tutorial, not repeated."
+        },
+        {
+          "url": "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f/data/balance.json",
+          "notes": "Actual tencharacter roster/speeds/specials and current court/scoringconfiguration; paragraphs2/6 totalabout185words. Allcourtbarrierlistsempty."
+        },
+        {
+          "url": "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f/scripts/game/tutorial_session.gd",
+          "notes": "Actual playerfacing tutorial rules: automaticcatch, immobilizedholding, lobtiming, quickreturn/slap/popup/drop, charge vs meter. Factual derived clauses acrossparagraphs3–5 below200words; strategy implicationsoriginaleditorial."
+        },
+        {
+          "url": "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f/scripts/game/tutorial.gd",
+          "notes": "Distinct tutorialfrontend supports paragraph9 lessonverification/resume and instructions. Demonstrationavailability corroboratedREADME."
+        },
+        {
+          "url": "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f/scripts/game/main.gd",
+          "notes": "Actual STORY_IDS, STORY_COURTS, STORY_TIPS and UNLOCK_WINS establish playable sixchallengerladder/rewards. Storydesign document contains unreleased aspirations, notusedasdeployedproof. Paragraph8 under100words."
+        },
+        {
+          "url": "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f/docs/LIVING_COURTS.md",
+          "notes": "Distinct currentvenuedoc supports paragraph7 namedvenues, reactivecrowds, cosmetic-onlyresponses and no barriers. Under100words."
+        },
+        {
+          "url": "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f/docs/ONLINE.md",
+          "notes": "Desktop Windows online documentation, connection/buildmatching. README current doublesboundary/browserrestriction corroborated; no end-to-end PlayBound integrationguarantee."
+        },
+        {
+          "url": "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f/docs/MIXTAPE.md",
+          "notes": "MusicUI/cassettedeck and remotelysuppliedcatalogue; initiallyempty/incompletecataloguenotmarketedas100releasedtracks. No rankedmatchmaking claim; doc explicitly saysnotpresent."
+        }
+      ],
+      "sha256": "2c4db307434386c48e834448d2a68baa5ad09b5ba04ce9572a4c26eefc09109f"
+    },
+    {
+      "key": "arma-cold-war-assault-remastered/csla-ii",
+      "words": 944,
+      "sources": [
+        {
+          "url": "https://csla-studio.blogspot.com/p/download.html",
+          "notes": "Official studio download page distinguishes OFP/Resistance v2.20 from Arma/Arma 2/Arma 3 products and prerequisites."
+        },
+        {
+          "url": "https://www.moddb.com/mods/csla-mod-for-operation-flashpoint/downloads/sla-ii-for-operation-flashpoint-v22",
+          "notes": "Studio release uploaded by EMSI: full 2.2 core plus updates and PAS ACR addon; project origins and founder identities."
+        },
+        {
+          "url": "https://community.bistudio.com/wiki/Czechoslovak_Peoples_Army",
+          "notes": "Community project documentation on Bohemia site: faction variants and scope. Stale development-tense text is superseded by dated 2.20 release; not treated as current roadmap."
+        },
+        {
+          "url": "https://forums.bohemia.net/forums/topic/42193-csla-2-update1/",
+          "notes": "Primary announcement by project lead MAA: replacement vehicles, sound/effects contributions and credits. Older mission totals not used as final 2.2 totals."
+        },
+        {
+          "url": "https://www.gamefront.com/games/operation-flashpoint-resistance/file/csla-2",
+          "notes": "Original CSLA Studio/Python Art Studio v2.20 README preserved with release: campaign/mission totals, cinematic duration, campaign assistance menu, fast rope, movement and MapFact requirement."
+        },
+        {
+          "url": "https://www.moddb.com/mods/csla-ii",
+          "notes": "Archived original 2004 project page: Czech/Russian speech with English subtitles and campaign presentation; earlier unit/mission counts not substituted for final release."
+        },
+        {
+          "url": "https://community.bistudio.com/wiki/Python_Art_Studio",
+          "notes": "Contributor team page identifies PAS authors and ACR work."
+        },
+        {
+          "url": "https://github.com/RyShoe8/playbound/blob/8a3a09c6c46fbfca1f5099488591977d84d0f9d2/docs/arma-remastered-content.md",
+          "notes": "Tracked file existence verified with git cat-file; package is CSLA II 2.2, nonstandalone Remastered edition, separate protocol/configuration constraints. Documentation explicitly does not certify a human client match; no live testing performed for this editorial."
+        }
+      ],
+      "sha256": "c1af195ef66c663e1a2baeaca5525a79449aee86188111f5c110de953f71be02"
+    },
+    {
+      "key": "heroes-of-might-and-magic-3-complete/vcmi",
+      "words": 1007,
+      "sources": [
+        {
+          "url": "https://vcmi.eu/faq/",
+          "notes": "Independent volunteer engine rewrite, near-original rather than perfect mechanics, HD Mod incompatibility, partial HotA/WoG ports. Corresponding paraphrase kept under 200 words."
+        },
+        {
+          "url": "https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition",
+          "notes": "Original New World Computing credit and Complete identity."
+        },
+        {
+          "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/297000/manuals/BONUS_Heroes_of_Might_and_Magic_III_HDEdition_OldManual1999_EN.pdf",
+          "notes": "Publisher-hosted original 1999 manual: adventure economy, creature stacks, spellbook/town systems. Used for original core, not HD Edition prerequisite."
+        },
+        {
+          "url": "https://vcmi.eu/players/Game_Mechanics/",
+          "notes": "Stack queue, ranges, multihex highlight, pathfinder, quest log, army/recruit shortcuts and simultaneous turns. Combined direct paraphrase kept below 200 words; prose adds editorial implications."
+        },
+        {
+          "url": "https://vcmi.eu/",
+          "notes": "Engine's high-resolution/scaling/mod repository/global lobby feature overview."
+        },
+        {
+          "url": "https://vcmi.eu/Mod%20Repository/Town/Grove%20town%20(Trith%20edition)/",
+          "notes": "Exact optional Grove roster and creator/porting credits."
+        },
+        {
+          "url": "https://vcmi.eu/Mod%20Repository/Expansion/Horn%20of%20the%20Abyss/",
+          "notes": "HotA assets credited to HotA Crew, VCMI port contributors separately credited; no complete equivalence asserted."
+        },
+        {
+          "url": "https://vcmi.eu/download/",
+          "notes": "Complete required; HD Edition may serve as optional extension but cannot replace Complete/SoD. Avoids outdated absolute claim that HD assets can never be imported."
+        },
+        {
+          "url": "https://vcmi.eu/players/Installation_Android/",
+          "notes": "Actual mobile release and owned-data requirement."
+        },
+        {
+          "url": "https://vcmi.eu/players/Installation_iOS/",
+          "notes": "Actual iOS TestFlight/sideload distribution; future App Store not presented as shipped."
+        },
+        {
+          "url": "https://github.com/vcmi/vcmi/releases",
+          "notes": "Stable 1.7.5 checked; 1.8 in-development features such as enemy-turn replay/mobile editor not claimed. VCMI 1.6-to-1.7 save support is not original Heroes save support."
+        }
+      ],
+      "sha256": "3bf3efe0e463695788f2c76d64778b0b702ad2eec3efb5bdb41435cc06d1eacb"
+    },
+    {
+      "key": "openra/official",
+      "words": 1003,
+      "sources": [
+        {
+          "url": "https://www.openra.net/about/",
+          "notes": "Coretrio, modernizationcontrols/fog/veterancy, differentmodgoals and communityidentity; baseline additionallysupports."
+        },
+        {
+          "url": "https://www.openra.net/download/",
+          "notes": "Stable20250330vsplaytest20261026, platform builds, separateassetlicense and EAendorsement."
+        },
+        {
+          "url": "https://www.openra.net/news/release-20250330/",
+          "notes": "ReleasedEVA, Dune16bitassets,mapeditor and separateTDHDownedremasterrequirement; under200derivedwords."
+        },
+        {
+          "url": "https://www.openra.net/",
+          "notes": "Multiplayer/replays/communitystreams, ModSDK and enginepurpose; no2026playtestfeature claimedstable."
+        },
+        {
+          "url": "https://github.com/OpenRA/OpenRA/blob/release-20250330/mods/ra/rules/vehicles.yaml",
+          "notes": "Stablerelease lighttank mobility/V2lightarmour roles; no bleed-onlyfeatures."
+        },
+        {
+          "url": "https://github.com/OpenRA/OpenRA/blob/release-20250330/mods/cnc/rules/vehicles.yaml",
+          "notes": "StableMCVdeployment and Tiberiumharvestereconomy."
+        }
+      ],
+      "sha256": "f7ea64ffbb4dd81833eee96f8ad61df7eb0b8d6dcc8d989bb0c3f64e508242a7"
+    }
+  ]
+}
