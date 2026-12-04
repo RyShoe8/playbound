@@ -143,6 +143,14 @@ only dynamic lookups and unpublished records retain the legacy registry.
 
 ## Catalog save locations
 
+Research for additional games is tracked in
+[`cloud-save-candidates.json`](cloud-save-candidates.json). This file is not
+loaded by the launcher or deployment workflow. Its entries deliberately omit
+`verified`: documented paths and existing directories are not proof of a
+working restore. Complete each entry's scope and gameplay checks before
+preparing a separate reviewed catalog wave. Do not advertise these candidates
+as supported games.
+
 `fixes.saves` declares a verified save location once or per platform, e.g.
 `{ "win32": { "path": "{installDir}/saves", "verified": "Played, saved and restored on a fresh Windows install" } }`.
 Use `false` to disable saves for a platform or the whole game. Edition overrides

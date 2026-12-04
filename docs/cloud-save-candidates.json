@@ -1,0 +1,79 @@
+{
+  "status": "research-only",
+  "reviewedOn": "2026-12-03",
+  "activation": "Not imported by the launcher, catalog API or catalog-wave workflow. These are investigation records, not verified save recipes.",
+  "candidates": [
+    {
+      "gameSlug": "re-volt-rvgl",
+      "editionSlug": "rvgl-original",
+      "platform": "win32",
+      "versionObserved": "2023.10.30 (parent catalog label)",
+      "status": "needs-scope-and-restore-test",
+      "observedLayout": "Existing rvgl-original install contains profiles, times and replays beside rvgl.exe. No game files downloaded or save contents read.",
+      "pathToInvestigate": "{installDir}",
+      "entriesToInvestigate": ["profiles", "times"],
+      "sources": ["https://re-volt.gitlab.io/rvgl-docs/general.html"],
+      "findings": [
+        "Profiles hold progression and per-player settings; times holds lap records. Replays are separate and are not needed for progression.",
+        "The -prefpath argument can relocate saves. The current Original Soundtrack edition recipe has no launch arguments, but effective launch arguments and working directory still need validation.",
+        "The profiles directory can also contain race CSVs and event/chat logs. Do not blindly synchronize the whole folder. Current include rules select only top-level entries and cannot exclude files nested inside a selected profile directory."
+      ],
+      "requiredChecks": [
+        "Create an isolated test profile with the installed game; identify the exact progression files and any credentials or logs without copying the player's existing profile.",
+        "Determine whether a safe top-level allowlist suffices; otherwise implement a generic tested filtering capability before proposing a recipe.",
+        "Win an unlock and record a lap; upload and restore into a clean profile, then confirm both in the game.",
+        "Confirm restore preserves unrelated settings and files, and test catalog removal, offline cache refresh and edition isolation.",
+        "Activate only rvgl-original on Windows after validation; evaluate rvgl-online and other platforms separately."
+      ]
+    },
+    {
+      "gameSlug": "wolfenstein",
+      "platform": "win32",
+      "versionObserved": "1.4.2",
+      "status": "needs-path-resolution-and-restore-test",
+      "pathToInvestigate": "%USERPROFILE%/Saved Games/ECWolf",
+      "sources": [
+        "https://github.com/ECWolfEngine/ECWolf/blob/1.4.2/src/filesys.cpp",
+        "https://github.com/ECWolfEngine/ECWolf/blob/1.4.2/src/wl_main.cpp",
+        "https://maniacsvault.net/entry93",
+        "https://github.com/ECWolfEngine/ECWolf/issues/330"
+      ],
+      "findings": [
+        "The live catalog is Wolfenstein 3D via ECWolf, not Wolfenstein: Enemy Territory. The no-local-saves classification was incorrect.",
+        "ECWolf resolves the Windows Saved Games known folder, which may be redirected. A literal USERPROFILE/Saved Games path is only a default-location hypothesis, not a reliable recipe.",
+        "ECWolf can fall back to its configuration directory and supports --savedir. Resolve the effective location before selecting an allowlist; do not back up the entire fallback config directory.",
+        "ECWolf 1.4.2 fixed Windows save portability involving absolute game-data paths. Test different install roots and matching game data; do not assume older saves are portable."
+      ],
+      "requiredChecks": [
+        "Use the already-installed ECWolf with isolated --savedir and --config paths to create a genuine save without changing the player's files.",
+        "Verify redirected Saved Games handling and fallback behavior through a reusable path capability, or a validated catalog-controlled save directory that preserves existing saves.",
+        "Restore a genuine save on a second install root using matching shareware/retail data and confirm it loads without bypassing validity checks.",
+        "Test recipe removal and offline behavior before adding a verified Windows-only catalog save entry."
+      ]
+    },
+    {
+      "gameSlug": "supertuxkart",
+      "platform": "win32",
+      "versionObserved": "1.5",
+      "status": "blocked-by-mixed-progress-and-login-data",
+      "pathToInvestigate": "%APPDATA%/supertuxkart/config-0.10",
+      "entriesToInvestigate": ["players.xml"],
+      "sources": [
+        "https://supertuxkart.net/FAQ",
+        "https://github.com/supertuxkart/stk-code/blob/1.5/src/config/player_manager.cpp",
+        "https://github.com/supertuxkart/stk-code/blob/1.5/src/config/player_profile.cpp"
+      ],
+      "findings": [
+        "The 1.5 source writes player progress, achievements and story state into players.xml.",
+        "The same file persists saved-token, saved-user and saved-session fields. A file allowlist alone cannot separate progress from authentication data.",
+        "No active cloud-save recipe should copy this file unchanged. Config-directory documentation is not proof that it is safe to synchronize."
+      ],
+      "requiredChecks": [
+        "Design a generic structured save transform that removes authentication data from upload copies and preserves destination-local authentication on restore without modifying source files.",
+        "Test multiple player profiles, offline players, XML escaping, malformed input and restore conflict handling using synthetic data.",
+        "Then validate actual story progress and achievements through an isolated game save/restore test, including a logged-in destination profile.",
+        "Keep support unadvertised until those checks pass; evaluate later game versions separately."
+      ]
+    }
+  ]
+}
