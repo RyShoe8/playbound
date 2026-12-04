@@ -4,6 +4,54 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "mega-man-unlimited",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": [
+              "{installDir}/MegaMan Unlimited",
+              "{installDir}"
+            ],
+            "files": [
+              "savedgame.mmu"
+            ],
+            "notice": "Backs up Mega Man Unlimited campaign save slots. Restore with the same game version: the creator warns that saves from older versions may be incompatible. Controls, graphics options and game assets are excluded."
+          },
+          "verified": "Official MegaManUnlimitedV131.zip README identifies savedgame.mmu; ZIP directory verifies the nested MegaMan Unlimited/MMU.exe layout. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://megaphilx.com/Game/MegaManUnlimitedV131.zip"
+      ],
+      "validationNote": "Read only the ZIP central directory and compressed README using bounded HTTP ranges. Official README identifies savedgame.mmu and warns about old-version save incompatibility. Archive has MegaMan Unlimited/MMU.exe; directory alternatives cover packaged and flattened installs. No game executable was downloaded or run."
+    },
+    {
+      "gameSlug": "cry-of-fear",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}",
+            "files": [
+              "SAVE/**/*",
+              "cryoffear/SAVE/**/*",
+              "cryoffear/scriptsettings.dat"
+            ],
+            "notice": "Backs up campaign saves and unlock progress in the standard Cry of Fear package. Restore with the same game version and content; older saves may be incompatible after game updates. Graphics, controls and custom content are excluded."
+          },
+          "verified": "Community save-manifest-confirmed layout plus unlock-data guidance in the Steam developer-message discussion. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml",
+        "https://steamcommunity.com/app/223710/discussions/0/2995417914184639446/"
+      ],
+      "validationNote": "Catalog package launches CryOfFear.exe at the install root with cof.exe -game cryoffear. Capture both SAVE locations and scriptsettings.dat; preserve config.cfg, autoexec.cfg, maps and executable assets. No full package download or gameplay restore was performed."
+    },
+    {
       "gameSlug": "triplea",
       "platform": "win32,darwin",
       "status": "prepared-needs-launcher",
