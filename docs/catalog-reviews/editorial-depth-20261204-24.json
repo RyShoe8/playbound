@@ -1,0 +1,254 @@
+{
+  "waveId": "editorial-depth-20261204-24",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "freedoom/ashes-2063",
+      "words": 1057,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/ashes-2063",
+          "notes": "Primary setting, arsenal, enemy examples and design identity. Later addons not represented as included."
+        },
+        {
+          "url": "https://www.moddb.com/downloads/ashes-stand-alone-version-101",
+          "notes": "Exact 1.51 bundle, platform, release-order recommendation, Hard Reset 1.05 crossbow change and Vostyok comment on lantern/pistol and pipebomb workbenches. Derived prose below 200 words."
+        },
+        {
+          "url": "https://www.gog.com/en/game/ashes_2063",
+          "notes": "Developer storefront description: first-episode radio premise, mechanics and NPC interaction. GOG contents not conflated with the broader ModDB standalone."
+        },
+        {
+          "url": "https://gamesdb.launchbox-app.com/games/details/403151-ashes-afterglow",
+          "notes": "Secondary corroboration for Afterglow's twenty maps, two hubs, upgrade system and endings."
+        },
+        {
+          "url": "https://www.moddb.com/mods/ashes-2063/news/announcing-ashes-hard-reset",
+          "notes": "Primary Walker prequel premise and developer Afterglow postmortem on dialogue, navigation and bike handling. Planned numeric weapon/map counts excluded; release corroborated separately."
+        },
+        {
+          "url": "https://www.moddb.com/news/ashes-hard-reset-released",
+          "notes": "June 2024 expansion release, Vostyok/ReformedJoe team context and John S. Weekley/PRIMEVAL soundtrack credit."
+        },
+        {
+          "url": "https://www.moddb.com/mods/ashes-2063/news/ashes-blackwater",
+          "notes": "2026 primary announcement: Ykarion's Blackwater released separately; Undertow and Death Zone still in development. No roadmap content represented as included in 1.51."
+        },
+        {
+          "url": "https://www.moddb.com/downloads/ashes-episode-2-ashes-afterglowpk3-only-v108",
+          "notes": "Separate PK3 prerequisites: GZDoom and Doom2/Freedoom2. Distinguished from the standalone package."
+        }
+      ],
+      "sha256": "6c49edf91f83ec5068b551c450584f93a8b306182f7e0011e9b55070638fa0de"
+    },
+    {
+      "key": "mrboom/retroarch",
+      "words": 1012,
+      "sources": [
+        {
+          "url": "https://docs.libretro.com/library/mr_boom/",
+          "notes": "Official core documentation: Remdy credit, no external content, controller actions, monster/autofire options, state/rewind. Specific derived content kept under 200 words; core gameplay also supplied in baseline."
+        },
+        {
+          "url": "https://github.com/Javanaise/mrboom-libretro",
+          "notes": "Upstream identity, eight players, power-ups, team modes and SDL alternative."
+        },
+        {
+          "url": "https://github.com/Javanaise/mrboom-libretro/tree/master/ai",
+          "notes": "Upstream README documents C++98 behaviour-tree implementation."
+        },
+        {
+          "url": "https://docs.libretro.com/guides/netplay-faq/",
+          "notes": "Netplay model, version matching, multiple controllers, networking and relay constraints."
+        },
+        {
+          "url": "https://docs.libretro.com/guides/overrides/",
+          "notes": "Core-specific frontend settings are distinct from core options."
+        },
+        {
+          "url": "https://github.com/frranck/asm2c",
+          "notes": "Primary conversion tool created for Mr. Boom."
+        },
+        {
+          "url": "https://mrboom.mumblecore.org/",
+          "notes": "Official site currently offers standalone Windows 5.2, contradicting the baseline's claim that the download is gone. That claim is omitted."
+        }
+      ],
+      "sha256": "e53f1e60b65ed15f31228f146e93ee7426e6273a662f649c625ba3f82ef091e1"
+    },
+    {
+      "key": "rollercoaster-tycoon/openrct2",
+      "words": 984,
+      "sources": [
+        {
+          "url": "https://github.com/OpenRCT2/OpenRCT2",
+          "notes": "Open-source reimplementation identity and contributor credit."
+        },
+        {
+          "url": "https://docs.openrct2.io/en/latest/faq/installing.html",
+          "notes": "Requires ownedRCT2 orRCTClassic assets; optionalRCT1LoopyLandscapes/Deluxe linking and expansionassets. Corrects baseline impression engineworksfromRCT1alone."
+        },
+        {
+          "url": "https://docs.openrct2.io/en/latest/playing/getting_started/",
+          "notes": "Scenario constraints/objectives and cheat-enabled sandbox approach."
+        },
+        {
+          "url": "https://docs.openrct2.io/en/latest/playing/finances/index.html",
+          "notes": "Entrance/perride fees, recurring costs, research and marketing."
+        },
+        {
+          "url": "https://docs.openrct2.io/en/latest/playing/footpath/index.html",
+          "notes": "Paths versusqueues, bridges/slopes and circulation."
+        },
+        {
+          "url": "https://docs.openrct2.io/en/latest/playing/staff/index.html",
+          "notes": "Fourstaff roles and patrolareas."
+        },
+        {
+          "url": "https://docs.openrct2.io/en/latest/playing/multiplayer/",
+          "notes": "Sharedpark co-op, serverbrowser/passwords/networkversions/hosting, no PlayBoundautomaticserverclaim."
+        },
+        {
+          "url": "https://docs.openrct2.io/en/latest/setup/options.html",
+          "notes": "Display and UIscaling; no unsupportedcontroller integration."
+        },
+        {
+          "url": "https://github.com/OpenRCT2/OpenRCT2/releases",
+          "notes": "Released2026 trackpiece extensions and terrainrecoloring; no developmentbranchfuturefeatures assumed."
+        },
+        {
+          "url": "https://github.com/OpenRCT2/OpenRCT2/blob/develop/distribution/scripting/scripting.md",
+          "notes": "Established optionalplugin support frominformationwindowstomultiplayermodes, notbundledplugins."
+        }
+      ],
+      "sha256": "be2def31c4c83c0410337033e23edf2a8e8cc669d1c312ffd4734eadfa210621"
+    },
+    {
+      "key": "wolfenstein-enemy-territory/et-legacy",
+      "words": 941,
+      "sources": [
+        {
+          "url": "https://www.etlegacy.com/about",
+          "notes": "Engine versus Legacy mod, modernization, founder/contributors and raw input; under200 derivedwords."
+        },
+        {
+          "url": "https://github.com/etlegacy/etlegacy/wiki/FAQ",
+          "notes": "Originalassets separate license and free requirement; compatibility32/64,ETPro/PunkBuster limitations."
+        },
+        {
+          "url": "https://www.etlegacy.com/download/release/2860",
+          "notes": "Modern platform distributions and architecture selection."
+        },
+        {
+          "url": "https://www.splashdamage.com/news/the-wolfenfiles-researching-enemy-territorys-maps-weapons-and-vehicles/",
+          "notes": "Original developer retrospective FuelDumpChurchillAVRE and GoldRushJagdpanther rationale; indexed primaryexcerpt."
+        },
+        {
+          "url": "https://forums.splashdamage.com/t/what-features-make-the-5-classes-what-they-are-based-on-how-the-mercs-are-classified-currently/218059",
+          "notes": "Quoted original WolfET manual role text (engineer,medic,soldier), used as authored manual excerpt not forum opinion."
+        },
+        {
+          "url": "https://www.etlegacy.com/blog/et-legacy-284-clear-the-mines",
+          "notes": "Released HUD editor,fireteam display,scope/zoom and demo playback improvements; omit misleading demo-to-video assertion."
+        },
+        {
+          "url": "https://www.etlegacy.com/index.php/blog/et-legacy-286-taking-fire",
+          "notes": "September2026 rebuilt configurable XP saving; no oldg_xpSaver conflation."
+        },
+        {
+          "url": "https://www.etlegacy.com/blog?category=Release",
+          "notes": "October2026 stablehotfixes confirm active released maintenance; no Vulkan roadmap promise."
+        }
+      ],
+      "sha256": "ddcb9bff97c69a94ca3ab0af9bb35600e32d5dc62ca1268edfe20e0333adf079"
+    },
+    {
+      "key": "openra/crystallized-nexus",
+      "words": 975,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/cc-tiberian-sun-project-nemesis/news/a-new-name-the-same-vision-a-bigger-universe",
+          "notes": "Creator Astor March 12 2026 explains restart and non-1:1 relationship to Crystallized Doom."
+        },
+        {
+          "url": "https://github.com/DoGyAUT/crystallized-nexus/releases/tag/playtest-20260820",
+          "notes": "Available playtest; Juggernaut ramp deployment, artillery presentation and formation changes."
+        },
+        {
+          "url": "https://github.com/DoGyAUT/crystallized-nexus/blob/playtest-20260820/.modsdk/mods/cn/rules/features/unittypes.yaml",
+          "notes": "Height range/sight, forest concealment and protection, Tiberium vulnerability; under 200 words derived."
+        },
+        {
+          "url": "https://github.com/DoGyAUT/crystallized-nexus/blob/playtest-20260820/.modsdk/mods/cn/rules/cliffs.yaml",
+          "notes": "Only designated destroyable cliff types become ramps; avoids claiming every cliff destructible."
+        },
+        {
+          "url": "https://github.com/DoGyAUT/crystallized-nexus/blob/playtest-20260820/.modsdk/mods/cn/rules/features/traits.yaml",
+          "notes": "Aggregated mob health, shared experience and controlled members."
+        },
+        {
+          "url": "https://github.com/DoGyAUT/crystallized-nexus/releases/tag/playtest-20260727",
+          "notes": "Bunker capacity, range and volleys; Warden role."
+        },
+        {
+          "url": "https://github.com/DoGyAUT/crystallized-nexus/releases/tag/playtest-20260808",
+          "notes": "Released infantry garrison eligibility, sonic beam and coordinated AI behavior."
+        },
+        {
+          "url": "https://github.com/DoGyAUT/crystallized-nexus/blob/playtest-20260820/.modsdk/mods/cn/rules/world.yaml",
+          "notes": "Released ion storm damage and atmospheric systems; under 200 words derived."
+        },
+        {
+          "url": "https://github.com/DoGyAUT/crystallized-nexus/blob/playtest-20260820/.modsdk/mods/cn/rules/ai/bots.yaml",
+          "notes": "Defined bot personalities. Baseline soundtrack promises omitted because available configuration contains unfinished stems; no launcher update treated as game feature."
+        }
+      ],
+      "sha256": "f2790228ec9dedbf2efeaa74fe139211ce3cce13df00b53b6bf1bbe727748449"
+    },
+    {
+      "key": "syndicate-wars",
+      "words": 1031,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/syndicate_wars",
+          "notes": "Licensed commercial store:1996Bullfrog credit, two campaigns, destructible environment, paidDOSBoxpackage and manual/reference."
+        },
+        {
+          "url": "https://www.gamesdatabase.org/Media/SYSTEM/Microsoft_DOS/manual/Formated/Syndicate_Wars_-_Electronic_Arts.pdf",
+          "notes": "Original EA manual indexed text: corporation/Church fiction, squad control and research structure."
+        },
+        {
+          "url": "https://syndicate.lubiki.pl/swars/html/swars_weapons_early.php",
+          "notes": "Preserved in-game faction equipment descriptions: Persuadertron/Indoctrinator and miniguns."
+        },
+        {
+          "url": "https://syndicate.lubiki.pl/swars/html/swars_weapons_late.php",
+          "notes": "Preserved in-game descriptions: PlasmaLance,StasisField,SatelliteRain behavior/cost, concise paraphrase."
+        },
+        {
+          "url": "https://syndicate.lubiki.pl/swars/html/swars_cryomods_v1.php",
+          "notes": "Preserved original augmentation descriptions; no questionable exact stat claims."
+        },
+        {
+          "url": "https://syndicate.lubiki.pl/swars/html/swars_cryomods_epid.php",
+          "notes": "Preserved original Hard/Flame/EnergySkin categories."
+        },
+        {
+          "url": "https://syndicate.lubiki.pl/swars/html/swars_opponents.php",
+          "notes": "Supplementary archive notes scientists retained after surviving, police/civilian distinction."
+        },
+        {
+          "url": "https://syndicate.lubiki.pl/swars/html/swars_controls.php",
+          "notes": "PC command reference: individual/group control,camera rotation/tilt and building-hide."
+        },
+        {
+          "url": "https://syndicate.lubiki.pl/swars/html/swars_vehicles.php",
+          "notes": "Supplementary transport distinctions, including IMLtrains; no mod-only vehicles/changes asserted."
+        }
+      ],
+      "sha256": "fc920439cb7386cdce2381ffc9d895fc54932a1215b3fb64da9f2a43883200c5"
+    }
+  ]
+}
