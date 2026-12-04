@@ -1,3 +1,11 @@
+import { componentCardHtml, openOfficialSite } from "../installPrompt.js";
+
+/** Third-party programs the party requirement banners explain and link to. */
+const PARTY_COMPONENTS = {
+  vigem: { icon: "controller", name: "ViGEmBus", role: "Controller support", maker: "Nefarius Software Solutions", license: "Open source", url: "https://github.com/nefarius/ViGEmBus", urlLabel: "ViGEmBus on GitHub" },
+  netbird: { icon: "network", name: "NetBird", role: "Virtual LAN", maker: "NetBird GmbH", license: "Open source", url: "https://netbird.io", urlLabel: "netbird.io" },
+};
+const isMac = window.playbound?.platform?.getOS?.() === "macos";
 import { partyStore } from "../partyStore.js";
 import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { CADENCE } from "../cadence.js";
@@ -1691,7 +1699,8 @@ function buildRequirementsBannerHtml(party, isLeader = false) {
         <div class="party-req-icon">${ICON.alert}</div>
         <div class="party-req-body">
           <p class="party-req-title">Install controller support (ViGEmBus)</p>
-          <p class="party-req-desc">Hosting ${escapeHtml(party.gameTitle || "this game")} online needs ViGEmBus, an established open-source virtual-controller driver bundled from its official release. PlayBound Setup normally installs it; if it is missing, PlayBound can repair it here so remote friends can join as Player 2, 3, or 4.</p>
+          <p class="party-req-desc">Hosting ${escapeHtml(party.gameTitle || "this game")} online needs ViGEmBus, a free, open-source virtual-controller driver included with PlayBound from its official release. It lets remote friends join as Player 2, 3 or 4 with their own controller, and shows them to the game as standard Xbox pads. Windows asks for administrator approval once.</p>
+          ${componentCardHtml(PARTY_COMPONENTS.vigem, { compact: true })}
         </div>
         <button type="button" id="btn-party-install-vigem" class="party-btn btn-primary party-req-btn">
           ${ICON.download} Install Controller Driver
@@ -1705,12 +1714,17 @@ function buildRequirementsBannerHtml(party, isLeader = false) {
       <div class="party-req-banner party-req-warning">
         <div class="party-req-icon">${ICON.alert}</div>
         <div class="party-req-body">
-          <p class="party-req-title">Virtual LAN (NetBird) Required</p>
-          <p class="party-req-desc">PlayBound uses NetBird, an established open-source network client bundled from its official release, to create a private Virtual LAN between party PCs. PlayBound Setup normally installs it; if it is missing, PlayBound can repair it here and show each step.</p>
+          <p class="party-req-title">Virtual LAN (NetBird) required</p>
+          <p class="party-req-desc">${escapeHtml(party.gameTitle || "This game")} finds other players over a local network. NetBird, a free, open-source network client, connects party PCs over a private, encrypted Virtual LAN so it works over the internet without port forwarding. PlayBound connects it when the party starts and disconnects it when you leave.</p>
+          ${componentCardHtml(PARTY_COMPONENTS.netbird, { compact: true })}
         </div>
-        <button type="button" id="btn-party-install-netbird" class="party-btn btn-primary party-req-btn">
+        ${isMac
+          ? `<button type="button" class="party-btn btn-primary party-req-btn" data-pb-link="https://docs.netbird.io/get-started/install/macos">
+          ${ICON.download} Get NetBird for Mac
+        </button>`
+          : `<button type="button" id="btn-party-install-netbird" class="party-btn btn-primary party-req-btn">
           ${ICON.download} Install NetBird
-        </button>
+        </button>`}
       </div>
     `;
   }
@@ -4044,6 +4058,14 @@ async function wireRequirementsCheck(slot, party) {
   if (container.innerHTML.trim() !== bannerHtml.trim()) {
     container.innerHTML = bannerHtml;
   }
+  // Official-site links on the requirement banners open in the browser.
+  if (!container.dataset.pbLinks) {
+    container.dataset.pbLinks = "1";
+    container.addEventListener("click", (event) => {
+      const link = event.target.closest?.("[data-pb-link]");
+      if (link) openOfficialSite(link.dataset.pbLink);
+    });
+  }
 
   const vigemBtn = container.querySelector("#btn-party-install-vigem");
   if (vigemBtn) {
@@ -4051,7 +4073,7 @@ async function wireRequirementsCheck(slot, party) {
       vigemBtn.disabled = true;
       vigemBtn.innerHTML = `${ICON.loader} Installing controller driver so your controllers work — approve Windows…`;
       try {
-        const res = await window.playbound.installVigem?.();
+        const res = await window.playbound.installVigem?.({ confirmed: true });
         if (res && res.ok) {
           cachedVigemStatus = { installed: true };
           container.innerHTML = `

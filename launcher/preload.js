@@ -135,7 +135,16 @@ contextBridge.exposeInMainWorld("playbound", {
   getNetBirdStatus: () => ipcRenderer.invoke("get-netbird-status"),
   installNetBird: () => ipcRenderer.invoke("install-netbird"),
   getVigemStatus: () => ipcRenderer.invoke("get-vigem-status"),
-  installVigem: () => ipcRenderer.invoke("install-vigem"),
+  installVigem: (opts) => ipcRenderer.invoke("install-vigem", opts && opts.confirmed ? { confirmed: true } : null),
+  /** First-run setup screen: optional programs explained, with official links. */
+  getFirstRunSetup: (opts) => ipcRenderer.invoke("get-first-run-setup", { force: Boolean(opts && opts.force) }),
+  completeFirstRunSetup: (outcome) => ipcRenderer.invoke("complete-first-run-setup", String(outcome || "")),
+  /** PlayBound-styled install/setup prompts asked by the main process. */
+  onBrandedPrompt: (cb) => ipcRenderer.on("branded-prompt", (_event, spec) => cb(spec)),
+  replyBrandedPrompt: (requestId, result) => ipcRenderer.invoke("branded-prompt-reply", requestId, {
+    response: Number(result && result.response),
+    checkboxChecked: Boolean(result && result.checkboxChecked),
+  }),
   removeFriend: (friendId) => ipcRenderer.invoke("remove-friend", friendId),
   presenceHeartbeat: (payload) => ipcRenderer.invoke("presence-heartbeat", payload || {}),
   getPlayingGame: () => ipcRenderer.invoke("get-playing-game"),

@@ -98,11 +98,23 @@ function tryQuietInstall(setupPath) {
 }
 
 /**
+ * How to ask before installing the driver. main.js points this at the
+ * PlayBound-styled in-launcher prompt; without it (tests, early startup) the
+ * native dialog asks instead.
+ */
+let driverPrompt = null;
+function setDriverPrompt(fn) {
+  driverPrompt = typeof fn === "function" ? fn : null;
+}
+
+/**
  * Ensure the virtual controller stack works.
+ * Pass `{ confirmed: true }` when the player already chose to install it on a
+ * PlayBound screen (first-run setup), so they are not asked twice.
  * @param {(msg: string) => void} [onStatus]
  * @returns {Promise<{ ok: boolean, reason?: string, installed?: boolean }>}
  */
-async function ensureVigem(onStatus) {
+async function ensureVigem(onStatus, opts = {}) {
   const status = typeof onStatus === "function" ? onStatus : () => {};
 
   status("Checking whether the controller driver is installed…");
@@ -120,14 +132,29 @@ async function ensureVigem(onStatus) {
     };
   }
 
-  const { dialog } = require("electron");
-  if (dialog?.showMessageBox) {
-    const answer = await dialog.showMessageBox({
-      type: "info", title: "Install PlayBound controller support", message: "Install ViGEmBus so your controller can work with PlayBound games",
-      detail: "ViGEmBus is an established, open-source virtual-controller driver bundled with PlayBound. It lets a phone or remote controller appear as an Xbox-compatible controller. PlayBound will show setup progress; Windows may ask for administrator approval.",
+  if (!opts.confirmed) {
+    const question = {
+      type: "info",
+      title: "Install PlayBound controller support",
+      eyebrow: "Controller support",
+      message: "Install ViGEmBus so your controller can work with PlayBound games",
+      detail:
+        "ViGEmBus is an established, open-source virtual-controller driver bundled with PlayBound from its official release. " +
+        "It lets a phone or remote controller appear as an Xbox-compatible controller. PlayBound will show setup progress; Windows may ask for administrator approval.",
+      points: [
+        "Phone controllers and Couch Mode work in games that only understand Xbox pads.",
+        "Remote friends can join your game as Player 2, 3 or 4.",
+      ],
       buttons: ["Install Controller Driver", "Cancel"], defaultId: 0, cancelId: 1, noLink: true,
-    });
-    if (answer.response !== 0) return { ok: false, reason: "Controller driver installation cancelled. Try again and choose Install Controller Driver to enable controller support." };
+    };
+    let answer = null;
+    if (typeof driverPrompt === "function") {
+      answer = await driverPrompt(question);
+    } else {
+      const { dialog } = require("electron");
+      if (dialog?.showMessageBox) answer = await dialog.showMessageBox(question);
+    }
+    if (answer && answer.response !== 0) return { ok: false, reason: "Controller driver installation cancelled. Try again and choose Install Controller Driver to enable controller support." };
   }
   status("PlayBound is installing ViGEmBus controller support. Approve the Windows administrator prompt if it appears…");
   // Prefer elevated silent install (UAC once). Fallback to direct /quiet if already elevated.
@@ -167,6 +194,7 @@ async function ensureVigem(onStatus) {
 
 module.exports = {
   ensureVigem,
+  setDriverPrompt,
   resolveSetupPath,
   probeProvider,
 };

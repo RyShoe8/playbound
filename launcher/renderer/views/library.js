@@ -1,3 +1,4 @@
+import { brandedConfirm } from "../installPrompt.js";
 import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
 import {
@@ -687,7 +688,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
     });
     actions.querySelector(".btn-lib-dismiss")?.addEventListener("click", async (e) => {
       e.stopPropagation();
-      if (!confirm(`Remove ${game.title} from Library? (Does not delete game files.)`)) return;
+      if (!(await brandedConfirm({ title: `Remove ${game.title} from Library?`, body: "PlayBound stops tracking this game. The game's files stay where they are on this PC.", confirmLabel: "Remove from Library", icon: "disk" }))) return;
       await window.playbound.dismissPendingInstall?.(game.slug);
       api.renderLibraryView();
     });
@@ -1282,10 +1283,11 @@ async function renderCloudRow(panel, game, editionSlug, refresh) {
   row.querySelector(".btn-cloud-down")?.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (
-      !confirm(
-        `Replace this PC's ${game.title} saves with the cloud copy?\n\n` +
-          `Your current saves will be backed up first, so you can undo this.`
-      )
+      !(await brandedConfirm({
+        title: `Replace this PC's ${game.title} saves with the cloud copy?`,
+        body: "Your current saves will be backed up first, so you can undo this.",
+        confirmLabel: "Use cloud saves", eyebrow: "Cloud saves", icon: "download",
+      }))
     ) {
       return;
     }
@@ -1423,10 +1425,11 @@ async function toggleSavesPanel(block, game, editionSlug) {
         const id = btn.dataset.id;
         const when = snapshots.find((s) => s.id === id)?.createdAt;
         if (
-          !confirm(
-            `Restore ${game.title} saves from ${formatSaveWhen(when)}?\n\n` +
-              `Your current saves will be backed up first, so you can undo this.`
-          )
+          !(await brandedConfirm({
+            title: `Restore ${game.title} saves from ${formatSaveWhen(when)}?`,
+            body: "Your current saves will be backed up first, so you can undo this.",
+            confirmLabel: "Restore saves", eyebrow: "Cloud saves", icon: "download",
+          }))
         ) {
           return;
         }
@@ -1889,7 +1892,7 @@ function buildModsDisclosure(gameMods, modTitles) {
           label: "Remove",
           danger: true,
           onClick: async () => {
-            if (!confirm(`Uninstall ${title}? This removes the mod from this PC.`)) return;
+            if (!(await brandedConfirm({ title: `Uninstall ${title}?`, body: "This removes the mod's files from this PC. The base game stays installed.", confirmLabel: "Uninstall mod", tone: "danger", eyebrow: "Uninstall" }))) return;
             await window.playbound.uninstallMod(mod.slug);
             api.renderLibraryView();
           },

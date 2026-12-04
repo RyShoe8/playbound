@@ -130,6 +130,11 @@ test('real launcher boots, navigates, and installs/removes a mock game', async (
       expect(record()).toBeTruthy();
       // The real uninstall: the folder and the library record must both be gone.
       await page.locator('#act-uninstall').click();
+      // Uninstall asks in PlayBound's own prompt, not a native dialog.
+      const prompt = page.locator('.pb-prompt-overlay');
+      await expect(prompt.getByRole('heading', { name: /^Uninstall / })).toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath('uninstall-prompt.png') });
+      await prompt.getByRole('button', { name: 'Uninstall', exact: true }).click();
       await expect(page.locator('#act-install')).toBeVisible();
       await expect.poll(() => fs.existsSync(gameDir), { timeout: 15000 }).toBe(false);
       expect(record()).toBeUndefined();

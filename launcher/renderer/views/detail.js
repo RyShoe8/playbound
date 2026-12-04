@@ -1,3 +1,4 @@
+import { brandedConfirm } from "../installPrompt.js";
 import { bindGamePartyButton } from "../gamePartyAction.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountHeroMedia } from "../heroMedia.js";
@@ -1881,7 +1882,7 @@ async function renderGameDetailView(slug, opts = {}) {
       }
     });
     document.getElementById("act-dismiss-pending").addEventListener("click", async () => {
-      if (!confirm(`Remove ${detail.title} from Library? (Does not delete game files.)`)) return;
+      if (!(await brandedConfirm({ title: `Remove ${detail.title} from Library?`, body: "PlayBound stops tracking this game. The game's files stay where they are on this PC.", confirmLabel: "Remove from Library", icon: "disk" }))) return;
       cacheInvalidate(`game:${slug}`);
       cacheInvalidate(`editions:${slug}`);
       await window.playbound.dismissPendingInstall?.(slug);
@@ -2138,7 +2139,7 @@ async function renderGameDetailView(slug, opts = {}) {
         window.playbound.openFolder(mod.installedPath);
       });
       card.querySelector(".btn-mod-uninstall")?.addEventListener("click", async () => {
-        if (!confirm(`Uninstall ${mod.title}? This removes the mod from this PC.`)) return;
+        if (!(await brandedConfirm({ title: `Uninstall ${mod.title}?`, body: "This removes the mod's files from this PC. The base game stays installed.", confirmLabel: "Uninstall mod", tone: "danger", eyebrow: "Uninstall" }))) return;
         try {
           setStatus(`Removing ${mod.title}…`);
           await window.playbound.uninstallMod(mod.slug);
@@ -2557,7 +2558,7 @@ async function renderModDetailView(slug) {
       if (detail.installedPath) window.playbound.openFolder(detail.installedPath);
     });
     document.getElementById("mod-act-uninstall")?.addEventListener("click", async () => {
-      if (!confirm(`Uninstall ${detail.title}? This removes the mod from this PC.`)) return;
+      if (!(await brandedConfirm({ title: `Uninstall ${detail.title}?`, body: "This removes the mod's files from this PC. The base game stays installed.", confirmLabel: "Uninstall mod", tone: "danger", eyebrow: "Uninstall" }))) return;
       try {
         setStatus(`Removing ${detail.title}…`);
         await window.playbound.uninstallMod(slug);

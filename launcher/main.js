@@ -126,7 +126,9 @@ const {
   defaultGameProtocol,
 } = require("./services/connectArgs");
 const { createHostService } = require("./services/couch/hostService");
-const { ensureVigem, probeProvider } = require("./services/couch/ensureVigem");
+const { ensureVigem, probeProvider, setDriverPrompt } = require("./services/couch/ensureVigem");
+const { createBrandedPrompt } = require("./services/brandedPrompt");
+const { componentForRuntimeName, promptComponent, firstRunComponents } = require("./services/setupComponents");
 const openMwConfig = require("./services/openMwConfig");
 const daggerfallData = require("./services/daggerfallData");
 const daggerfallBaseFirst = require("./services/daggerfallBaseFirst");
@@ -636,6 +638,14 @@ function isAllowedExecutablePath(exePath) {
 }
 
 let win = null;
+/**
+ * Install, setup and launch questions render inside the launcher window in
+ * PlayBound's style (renderer/installPrompt.js). Same options as
+ * dialog.showMessageBox, plus `component`, `points`, `eyebrow` and `tone`.
+ */
+const brandedPrompt = createBrandedPrompt({ ipcMain, dialog, getWindow: () => win });
+const askBranded = (options) => brandedPrompt.ask(options);
+setDriverPrompt((question) => askBranded({ ...question, component: promptComponent("vigem") }));
 /** @type {import("electron").Tray | null} */
 let tray = null;
 /** The single action this launch is for: { action: 'install'|'play'|'uninstall', slug } | null */
@@ -2487,16 +2497,17 @@ GameLauncher.managedJavaResolver = () => managedJava.findManagedJavaBinary();
 
 /** Ask before PlayBound downloads a portable third-party game runtime. */
 async function confirmManagedRuntime({ name, purpose, source }) {
-  const parent = win && !win.isDestroyed() ? win : undefined;
-  const answer = await dialog.showMessageBox(parent, {
+  const answer = await askBranded({
     type: "info",
     title: `PlayBound setup: ${name}`,
+    eyebrow: "Game setup",
+    icon: "runtime",
     message: `${name} is needed to ${purpose}`,
     detail: `PlayBound will download ${name} from ${source} and keep a private copy in its data folder. It will not change your system PATH. PlayBound will show progress while it downloads and prepares the runtime.`,
+    component: (() => { const c = componentForRuntimeName(name); return c ? promptComponent(c.id) : null; })(),
     buttons: [`Install ${name}`, "Cancel"],
     defaultId: 0,
     cancelId: 1,
-    noLink: true,
   });
   return answer.response === 0;
 }
@@ -2568,17 +2579,18 @@ async function offerManagedJavaInstall(opts = {}) {
   const existing = managedJava.findManagedJavaBinary();
   if (existing) return { installed: true, alreadyPresent: true };
 
-  const parent = win && !win.isDestroyed() ? win : null;
-  const result = await dialog.showMessageBox(parent || undefined, {
+  const result = await askBranded({
     type: "info",
     title: "Java required",
+    eyebrow: "Game setup",
+    icon: "runtime",
     message: `${opts.gameTitle || "This game"} needs Java 17+`,
     detail:
       "PlayBound can download and install a private copy of Temurin JDK 17 for you (about 150–200 MB). It won’t change your system Java or PATH.",
+    component: promptComponent("java"),
     buttons: ["Install Java", "Cancel"],
     defaultId: 0,
     cancelId: 1,
-    noLink: true,
   });
 
   if (result.response !== 0) {
@@ -4121,8 +4133,10 @@ let lastKnownGamepads = [];
  * being held by Defender, and guessing would prompt the wrong people.
  */
 async function offerElevatedRetry(slug, title, exeName) {
-  const { response, checkboxChecked } = await dialog.showMessageBox(win || undefined, {
-    type: "question",
+  const { response, checkboxChecked } = await askBranded({
+    type: "warning",
+    eyebrow: "Launching",
+    icon: "shield",
     buttons: ["Run as administrator", "Cancel"],
     defaultId: 0,
     cancelId: 1,
@@ -4195,8 +4209,10 @@ async function shouldConfigureController(slug, profile, opts = {}) {
 
   const entry = catalogEntry(slug);
   const title = entry?.title || slug;
-  const { response, checkboxChecked } = await dialog.showMessageBox(win || undefined, {
+  const { response, checkboxChecked } = await askBranded({
     type: "question",
+    eyebrow: "Controller setup",
+    icon: "controller",
     buttons: ["Set it up", "No thanks"],
     defaultId: 0,
     cancelId: 1,
@@ -4842,8 +4858,10 @@ function reportInstallFailed(slug, editionSlug, err, phase = "install") {
 }
 
 async function offerInstallFolderAfterDiskFull(error) {
-  const { response } = await dialog.showMessageBox(win && !win.isDestroyed() ? win : undefined, {
+  const { response } = await askBranded({
     type: "warning",
+    eyebrow: "Install",
+    icon: "disk",
     title: "Not enough disk space",
     message: "Choose where to install your games",
     detail: error.message,
@@ -9710,9 +9728,13 @@ async function confirmAndUninstallGame(slug, editionSlug = null) {
   if (!info) throw new Error("Game is not installed");
   const entry = catalogEntry(slug);
   const title = entry?.title || slug;
-  const { response } = await dialog.showMessageBox(win || undefined, {
+  const { response } = await askBranded({
     type: "warning",
+    tone: "danger",
+    eyebrow: "Uninstall",
+    icon: "trash",
     buttons: ["Uninstall", "Cancel"],
+    buttonStyles: ["danger", "ghost"],
     defaultId: 1,
     cancelId: 1,
     title: "Uninstall game",
@@ -9737,19 +9759,19 @@ async function confirmAndUninstallGame(slug, editionSlug = null) {
  */
 async function confirmDestructiveDeepLink(title, detail) {
   showMainWindow();
-  const parent = win && !win.isDestroyed() ? win : null;
-  const opts = {
+  const { response } = await askBranded({
     type: "warning",
+    tone: "danger",
+    eyebrow: "Request from a link",
+    icon: "trash",
     buttons: ["Cancel", "Remove"],
+    buttonStyles: ["ghost", "danger"],
     defaultId: 0,
     cancelId: 0,
     title: "PlayBound",
     message: title,
     detail,
-  };
-  const { response } = parent
-    ? await dialog.showMessageBox(parent, opts)
-    : await dialog.showMessageBox(opts);
+  });
   return response === 1;
 }
 
@@ -12370,6 +12392,39 @@ ipcMain.handle("get-java-status", async () => {
     return { error: err.message, managed: { installed: false }, systemAvailable: false, usable: false };
   }
 });
+/**
+ * First-run setup (renderer/firstRunSetup.js): explains NetBird and ViGEmBus
+ * once, after PlayBound is installed, instead of a message box inside Setup.
+ * Shown until the player continues past it, and only while something on the
+ * list is missing. `force` reopens it from Settings.
+ */
+ipcMain.handle("get-first-run-setup", async (_event, opts) => {
+  const os = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "macos" : "linux";
+  const settings = loadSettings();
+  const force = Boolean(opts && opts.force);
+  if (!force && settings.firstRunSetupDone) return { show: false };
+  const components = firstRunComponents(os);
+  if (!components.length) return { show: false };
+  for (const c of components) {
+    try {
+      if (c.id === "netbird") c.installed = Boolean(virtualLan.findCli());
+      else if (c.id === "vigem") c.installed = Boolean((await probeProvider())?.ok);
+    } catch {
+      c.installed = false;
+    }
+  }
+  const missing = components.some((c) => !c.installed);
+  if (!missing && !force) {
+    saveSettings({ ...loadSettings(), firstRunSetupDone: true });
+    return { show: false };
+  }
+  return { show: true, os, components };
+});
+ipcMain.handle("complete-first-run-setup", (_event, outcome) => {
+  saveSettings({ ...loadSettings(), firstRunSetupDone: true });
+  void telemetry.track("first_run_setup_completed", { outcome: String(outcome || "").slice(0, 20) });
+  return true;
+});
 ipcMain.handle("get-netbird-status", async () => {
   try {
     const cli = virtualLan.findCli();
@@ -12410,15 +12465,18 @@ ipcMain.handle("get-vigem-status", async () => {
     return { supported: true, installed: false, error: err.message };
   }
 });
-ipcMain.handle("install-vigem", async () => {
+ipcMain.handle("install-vigem", async (_event, opts) => {
   try {
     if (process.platform !== "win32") {
       return { ok: false, error: "ViGEm is Windows only." };
     }
     void telemetry.track("vigem_install_started", {});
+    // First-run setup already showed the full explanation and the player chose
+    // it there; do not ask the same question again.
+    const confirmed = Boolean(opts && opts.confirmed);
     const outcome = await ensureVigem((msg) => {
       if (win && !win.isDestroyed()) win.webContents.send("progress", { phase: "vigem", message: msg });
-    });
+    }, { confirmed });
     if (outcome && outcome.ok) {
       void telemetry.track("vigem_install_succeeded", {});
       if (win && !win.isDestroyed()) win.webContents.send("progress", { phase: "prerequisite-done", message: "ViGEmBus controller support is ready." });

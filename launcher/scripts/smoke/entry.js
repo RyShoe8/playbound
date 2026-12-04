@@ -97,6 +97,16 @@ const handlers = {
   },
   // No 'uninstall' entry: the real handler in main.js runs.
 };
+// First-run setup as Windows or macOS would show it (Linux has nothing to offer).
+if (process.env.PLAYBOUND_SMOKE_SETUP_OS) {
+  const { firstRunComponents } = require('../../services/setupComponents');
+  const os = process.env.PLAYBOUND_SMOKE_SETUP_OS;
+  handlers['get-first-run-setup'] = () => ({ show: true, os, components: firstRunComponents(os).map(c => ({ ...c, installed: false })) });
+  handlers['complete-first-run-setup'] = () => true;
+  const slowOk = () => new Promise(resolve => setTimeout(() => resolve({ ok: true }), 900));
+  handlers['install-vigem'] = slowOk;
+  handlers['install-netbird'] = slowOk;
+}
 if (process.env.PLAYBOUND_SMOKE_HOSTING) handlers['workspace-request'] = require('./hosting-fixture').createHostingFixture(root);
 if (process.env.PLAYBOUND_SMOKE_ARMA) {
   const arma = require('./arma-fixture');
