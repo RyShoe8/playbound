@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 import { LAUNCH_FIX_WRITERS, launchFixesSchema } from "@/lib/launchFixes";
 import { launcherInstallSchema, toPayloadLauncherInstall } from "@/lib/gamePayload";
 import { toLauncherCatalogEntry, type LauncherInstall } from "@/lib/launcherInstall";
-import migrated from "../../../launcher/services/launchFixes/catalogFixes.migrated.json";
+
+// This cross-project fixture is needed only when tests run from the full repo.
+// Vercel type-checks platform in isolation, without the launcher directory.
+const migrated: Record<string, unknown> = JSON.parse(
+  readFileSync(resolve(__dirname, "../../../launcher/services/launchFixes/catalogFixes.migrated.json"), "utf8"),
+);
 
 describe("launch fixes", () => {
   it("accepts platform presets and rejects unknown compatibility runtimes", () => {

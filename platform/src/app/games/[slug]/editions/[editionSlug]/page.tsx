@@ -906,8 +906,8 @@ function OverviewTab({
             )}
             {edition.version && (
               <div className="flex justify-between gap-2 border-b border-border/50 pb-2">
-                <dt className="text-muted-foreground">Version</dt>
-                <dd className="font-semibold text-right">{edition.version}</dd>
+                <dt className="shrink-0 text-muted-foreground">Version</dt>
+                <dd className="min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{edition.version}</dd>
               </div>
             )}
           </dl>
@@ -1132,7 +1132,7 @@ function NewsTab({ edition }: { edition: Edition }) {
                   <Newspaper className="size-3" /> Patch
                 </Badge>
                 {note.date && <span>{note.date}</span>}
-                <span className="font-semibold">v{note.version}</span>
+                <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">v{note.version}</span>
               </div>
               <h3 className="mt-2 font-bold">{note.title || `Version ${note.version}`}</h3>
               {note.body && (

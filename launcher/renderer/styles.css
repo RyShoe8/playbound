@@ -2716,6 +2716,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
 }
 
 .detail-sidebar-card {
@@ -2754,12 +2755,15 @@ body {
 .detail-sidebar-label {
   color: var(--text-muted);
   font-weight: 500;
+  flex-shrink: 0;
 }
 
 .detail-sidebar-val {
   color: var(--text-main);
   font-weight: 600;
   text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .detail-sidebar-links {

@@ -215,12 +215,12 @@ body.is-popout .shell-main {
    the mobile HTML entirely, costing their internal links under mobile-first
    indexing. Hiding keeps the links and the prerender.
 
-   The breakpoint matches the mobile check in useDevice. Phones default to all
-   games, so nothing is hidden until the client adds compat-only for a viewer
-   who chose "This Device".
+   Phones default to all games, so nothing is hidden until the client adds
+   compat-only for a viewer who chose "This Device". Require mobile-device
+   as well: a narrow desktop window can still install desktop games.
    ───────────────────────────────────────────────────────────────────────── */
 @media (max-width: 767px) {
-  html.compat-only [data-mobile-compat="false"] {
+  html.compat-only.mobile-device [data-mobile-compat="false"] {
     display: none;
   }
 }
