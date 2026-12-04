@@ -1,7 +1,7 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Eleven game recipes plus OpenMW and KeeperFX edition recipes are live; library wave 47288995238 succeeded. OpenMoHAA edition recipe is prepared. Gameplay validation remains outstanding. Unknown Horizons Windows recipe is also prepared.",
+  "activation": "Previous waves through OpenMoHAA and Unknown Horizons are live. C-Dogs SDL and The Ur-Quan Masters Windows recipes are prepared. Gameplay restoration remains unvalidated.",
   "candidates": [
     {
       "gameSlug": "re-volt-rvgl",
@@ -373,7 +373,7 @@
       "gameSlug": "medal-of-honor-allied-assault",
       "editionSlug": "openmohaa",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/openmoh/openmohaa/blob/v0.82.1/code/qcommon/common.c",
         "https://github.com/openmoh/openmohaa/blob/v0.82.1/code/server/sv_ccmds.c",
@@ -416,7 +416,7 @@
     {
       "gameSlug": "unknown-horizons",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/unknown-horizons/unknown-horizons/wiki/FAQ",
         "https://github.com/unknown-horizons/unknown-horizons/blob/2019.1/horizons/util/platform.py",
@@ -442,6 +442,49 @@
       "followUpValidation": [
         "Load restored campaign and autosave in the game with compatible maps/content."
       ]
+    },
+    {
+      "gameSlug": "c-dogs-sdl",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/cxong/cdogs-sdl/blob/2.5.0/CMakeLists.txt",
+        "https://github.com/cxong/cdogs-sdl/blob/2.5.0/src/cdogs/sys_specifics.h",
+        "https://github.com/cxong/cdogs-sdl/blob/2.5.0/src/cdogs/files.c",
+        "https://github.com/cxong/cdogs-sdl/blob/2.5.0/src/autosave.h"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/C-Dogs SDL",
+            "files": [
+              "autosave.json"
+            ],
+            "notice": "Backs up campaign progress in the standard Windows folder. Custom CDOGS_CONFIG_DIR or XDG_CONFIG_HOME paths and custom campaign files are separate. Restore with matching game content."
+          },
+          "verified": "Source-confirmed community rollout: C-Dogs SDL 2.5.0. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      }
+    },
+    {
+      "gameSlug": "the-ur-quan-masters",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://wiki.starcontrol.com/index.php/The_Ur-Quan_Masters_Technical_FAQ"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/uqm/save",
+            "files": [
+              "*"
+            ],
+            "notice": "Backs up saved games in the standard Windows UQM save folder. Custom save directories and modified game versions are separate; restore with compatible game content."
+          },
+          "verified": "Save location confirmed by the UQM technical FAQ. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      }
     }
   ]
 }

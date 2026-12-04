@@ -94,7 +94,7 @@
     },
     {
       "gameSlug": "c-dogs-sdl",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -1129,7 +1129,7 @@
     },
     {
       "gameSlug": "the-ur-quan-masters",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "uqm-playbound-edition",
