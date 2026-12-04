@@ -7,6 +7,23 @@ const { createSaveData } = require("./SaveData");
 const { validateFilter, sanitizeXml, selectedFiles, restoreFiltered } = require("./filteredSaves");
 const locations = require("./saveLocations");
 
+test("sync timestamps ignore unrelated game files and logs", async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "pb-sync-filter-"));
+  t.after(async () => {
+    assert.equal(path.dirname(path.resolve(root)), path.resolve(os.tmpdir()));
+    await fs.rm(root, { recursive: true, force: true });
+  });
+  await fs.mkdir(path.join(root, "profiles"));
+  await fs.writeFile(path.join(root, "profiles", "progress.sav"), "progress");
+  await fs.utimes(path.join(root, "profiles", "progress.sav"), 1000, 1000);
+  await fs.writeFile(path.join(root, "recent.log"), "not progress");
+  const { newestMtime } = require("./CloudSaves");
+  const filter = { files: ["profiles/*.sav"] };
+  assert.equal(await newestMtime(fs, path, root, { filter }), new Date(1000000).toISOString());
+  await fs.rm(path.join(root, "profiles", "progress.sav"));
+  assert.equal(await newestMtime(fs, path, root, { filter }), null);
+});
+
 const xml = { file: "players.xml", element: "player", attributes: [{ name: "saved-token", value: "" }, { name: "saved-session", value: "false" }] };
 test("XML sanitizing preserves progress and escaped names, clears every player's session", () => {
   const result = sanitizeXml('<players><player name="A &amp; B" saved-token="secret" saved-session="true"><story score="123"/></player><player saved-token="other"/></players>', xml);
