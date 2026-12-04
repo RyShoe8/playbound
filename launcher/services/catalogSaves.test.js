@@ -8,19 +8,20 @@ const { createCloudSaves } = require("./CloudSaves");
 const { createSaveData } = require("./SaveData");
 const pending = require("./saveLocations.pending.json");
 
-test("C-Dogs and UQM catalog profiles restore progress without touching adjacent settings", async t => {
+test("C-Dogs, OpenClonk and UQM catalog profiles restore progress without touching adjacent settings", async t => {
   const candidates = require("../../docs/cloud-save-candidates.json").candidates;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-new-save-profiles-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  for (const [slug, filename] of [["c-dogs-sdl", "autosave.json"], ["the-ur-quan-masters", "uqmsave.00"]]) {
+  for (const [slug, filename] of [["c-dogs-sdl", "autosave.json"], ["the-ur-quan-masters", "uqmsave.00"], ["openclonk", "Player.ocp"], ["openclonk", "Savegames.ocf/test.ocs"]]) {
     const recipe = candidates.find(c => c.gameSlug === slug).recipe;
-    const ctx = { appData: path.join(root, slug), platform: "win32", fixes: { saves: recipe } };
+    const ctx = { appData: path.join(root, slug, filename.replace(/[^a-z0-9]/gi, "_")), platform: "win32", fixes: { saves: recipe } };
     const dir = locations.saveDirFor(slug, ctx);
     const policy = locations.policyFor(slug, ctx);
     assert.ok(dir.startsWith(ctx.appData));
     fs.mkdirSync(dir, { recursive: true });
-    const settings = path.join(slug === "c-dogs-sdl" ? dir : path.dirname(dir), "settings.cfg");
+    const settings = path.join(slug === "the-ur-quan-masters" ? path.dirname(dir) : dir, "settings.cfg");
     fs.writeFileSync(settings, "keep player settings");
+    fs.mkdirSync(path.dirname(path.join(dir, filename)), { recursive: true });
     fs.writeFileSync(path.join(dir, filename), "original progress");
     const saves = createSaveData({ snapshotRoot: path.join(root, "snapshots") });
     const snap = await saves.snapshot(slug, "default", dir, { only: policy.only, filter: policy.filter });

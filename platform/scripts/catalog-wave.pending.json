@@ -46,6 +46,31 @@
           }
         }
       }
+    },
+    {
+      "kind": "game",
+      "key": "openclonk",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/OpenClonk",
+                "files": [
+                  "*.ocp",
+                  "*.ocp/**/*",
+                  "Savegames.ocf/**/*"
+                ],
+                "notice": "Backs up local player profiles and saved games in the standard Windows folder. Custom user paths, downloaded scenarios and game content are separate; restore with matching content."
+              },
+              "verified": "Source-confirmed community rollout: OpenClonk v8.1 user path, player groups and savegame folder. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
     }
   ]
 }

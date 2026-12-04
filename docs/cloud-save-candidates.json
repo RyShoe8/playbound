@@ -1,7 +1,7 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Previous waves through OpenMoHAA and Unknown Horizons are live. C-Dogs SDL and The Ur-Quan Masters Windows recipes are prepared. Gameplay restoration remains unvalidated.",
+  "activation": "Previous waves through OpenMoHAA and Unknown Horizons are live. C-Dogs SDL, OpenClonk and The Ur-Quan Masters Windows recipes are prepared. Gameplay restoration remains unvalidated.",
   "candidates": [
     {
       "gameSlug": "re-volt-rvgl",
@@ -483,6 +483,32 @@
             "notice": "Backs up saved games in the standard Windows UQM save folder. Custom save directories and modified game versions are separate; restore with compatible game content."
           },
           "verified": "Save location confirmed by the UQM technical FAQ. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      }
+    },
+    {
+      "gameSlug": "openclonk",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/openclonk/openclonk/blob/v8.1/src/config/C4Config.cpp",
+        "https://github.com/openclonk/openclonk/blob/v8.1/src/c4group/C4Components.h",
+        "https://github.com/openclonk/openclonk/blob/v8.1/src/game/C4Game.cpp",
+        "https://github.com/openclonk/openclonk/blob/v8.1/src/gui/C4StartupPlrSelDlg.cpp",
+        "https://github.com/openclonk/openclonk/blob/v8.1/src/object/C4InfoCore.cpp"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/OpenClonk",
+            "files": [
+              "*.ocp",
+              "*.ocp/**/*",
+              "Savegames.ocf/**/*"
+            ],
+            "notice": "Backs up local player profiles and saved games in the standard Windows folder. Custom user paths, downloaded scenarios and game content are separate; restore with matching content."
+          },
+          "verified": "Source-confirmed community rollout: OpenClonk v8.1 user path, player groups and savegame folder. Gameplay restore not independently validated. Requires filtered-save launcher."
         }
       }
     }
