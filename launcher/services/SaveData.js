@@ -107,8 +107,9 @@ async function pathExists(p) {
   try {
     await fsp.access(p);
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
   }
 }
 

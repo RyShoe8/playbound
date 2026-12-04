@@ -21,6 +21,10 @@ export type AutoBugInput = {
   userAgent?: string | null;
   userId?: string | null;
   phase?: string | null;
+  operationId?: string | null;
+  recipeHash?: string | null;
+  recipeSource?: string | null;
+  stage?: string | null;
   exitCode?: number | null;
   signal?: string | null;
   stderrTail?: string | null;
@@ -87,6 +91,9 @@ export function buildAutoBugDescription(input: AutoBugInput, message: string): s
     `Auto-reported from telemetry \`${input.event}\`.`,
     `Code: ${code}`,
     input.phase ? `Phase: ${input.phase}` : null,
+    input.operationId ? `Save operation reference: ${input.operationId}` : null,
+    input.recipeHash ? `Save recipe: ${input.recipeHash} (${input.recipeSource || "unknown"})` : null,
+    input.stage ? `Save stage: ${input.stage}` : null,
     input.serverName ? `Server: ${input.serverName}` : null,
     input.profileKey ? `Profile key: ${input.profileKey}` : null,
     input.installationUpdateJobId ? `Update job: ${input.installationUpdateJobId}` : null,
@@ -323,6 +330,10 @@ export async function maybeUpsertAutoBugFromTelemetry(opts: {
     repo: propString(props, "repo"),
     assetPattern: propString(props, "assetPattern"),
     httpStatus: propNumber(props, "httpStatus"),
+    operationId: propString(props, "operationId"),
+    recipeHash: propString(props, "recipeHash"),
+    recipeSource: propString(props, "recipeSource"),
+    stage: propString(props, "stage"),
     morrowindDataFound: propBool(props, "morrowindDataFound"),
     openmwCfgWritten: propBool(props, "openmwCfgWritten"),
     couchSessionId: propString(props, "couchSessionId"),

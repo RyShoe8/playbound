@@ -6,6 +6,17 @@ import {
   autoBugFingerprint,
 } from "./autoBugReport";
 
+describe("save failure diagnostics", () => {
+  it("shows the recipe and support reference while grouping repeated failures", () => {
+    const input = { event: "error", source: "launcher" as const, code: "SAVE_UPLOAD_ENOSPC", message: "Save upload: ENOSPC", gameSlug: "game", editionSlug: "edition", phase: "saves_upload", stage: "archive", recipeHash: "1234567890abcdef", recipeSource: "catalog", operationId: "first" };
+    const description = buildAutoBugDescription(input, input.message);
+    expect(description).toContain("Save operation reference: first");
+    expect(description).toContain("Save recipe: 1234567890abcdef (catalog)");
+    expect(description).toContain("Save stage: archive");
+    expect(autoBugFingerprint(input)).toBe(autoBugFingerprint({ ...input, operationId: "second" }));
+  });
+});
+
 describe("client network failures are not catalog bugs", () => {
   it("recognises the launcher's own wording for a dead connection", () => {
     // Verbatim from a filed report: the launcher appends the game's website to
