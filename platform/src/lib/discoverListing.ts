@@ -18,7 +18,7 @@ export type DiscoverListingGame = Pick<Game,
   | "steamDeck" | "platforms" | "hardwareRequirements" | "access"
   | "status" | "website"
   | "hasControllerSupport"
-> & { multiplayer?: boolean; isMultiplayer?: boolean };
+> & { parentGameSlug?: string; editionSlug?: string; multiplayer?: boolean; isMultiplayer?: boolean };
 
 export function toDiscoverListingGame(game: Game): DiscoverListingGame {
   const multiplayer = game as Game & { multiplayer?: boolean; isMultiplayer?: boolean };

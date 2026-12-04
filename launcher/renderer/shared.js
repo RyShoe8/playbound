@@ -535,7 +535,7 @@ export async function loadCompatibilitySetting() {
 
 function repaintFilteredViews({ includeLibrary = false } = {}) {
   if (state.currentView === "home") api.paintHomeGrids?.(state.catalogCache, state.recentCache);
-  else if (state.currentView === "games") api.paintGamesGrid?.(state.catalogCache);
+  else if (["games", "editions"].includes(state.currentView)) api.paintGamesGrid?.();
   else if (state.currentView === "mods") api.paintModsGrid?.();
   else if (state.currentView === "search") api.paintSearchResults?.(state.catalogCache);
   else if (state.currentView === "events") {
@@ -834,19 +834,7 @@ export function editionsContextSlug() {
 
 export function updateGamesFamilyNav() {
   const editionsBtn = document.getElementById("nav-editions");
-  /*
-   * Only offer Editions when the game in context actually has a choice to
-   * make. It used to appear on every game page, so most of the catalog — the
-   * games with a single official build — showed a nav entry that led to a list
-   * of one. Matches the game page itself, which shows its Editions section on
-   * the same "more than one" rule.
-   */
-  const showEditions =
-    Boolean(editionsContextSlug()) &&
-    state.currentDetailEditionCount > 1 &&
-    (state.currentView === "gameDetail" ||
-      state.currentView === "editionDetail" ||
-      state.currentView === "editions");
+  const showEditions = GAMES_FAMILY_VIEWS.has(state.currentView);
   if (editionsBtn) {
     editionsBtn.hidden = !showEditions;
     editionsBtn.setAttribute("aria-hidden", showEditions ? "false" : "true");

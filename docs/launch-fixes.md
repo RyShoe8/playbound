@@ -103,8 +103,9 @@ Dune Legacy PAK download, MrBoom on RetroArch, TES3MP's local server,
 FlightGear add-ons, Arma CWR, GoldenEye Source's Steam handoff, Wolfenstein ET
 repair, GMDX, Visual Pinball tables, YSoccer's online build, Tes Arena's DOS
 binary, Freedoom's IWAD choice, Unvanquished's updater arguments and the
-Solarus quest path. Controller bindings, multiplayer connect handling and save
-locations have their own registries and are not part of this.
+Solarus quest path. Controller bindings and multiplayer connect handling still
+have their own registries. Save locations now support catalog recipes below;
+only dynamic lookups and unpublished records retain the legacy registry.
 
 ## Catalog save locations
 
@@ -120,6 +121,28 @@ catalog stops their use. Packaging refuses a catalog missing their save field;
 set `saves: false` for an explicit rollback. Dynamic version-directory lookup
 and older entries not present in the public launcher catalog remain in the
 legacy registry until their catalog records can be verified.
+
+For versioned save directories, `path` may be a selector:
+`{ "parents": "%DOCUMENTS%/My Games", "newestChildMatching": "^Wesnoth[\\d.]+$", "child": "saves" }`.
+The case-insensitive expression matches immediate directory names only. The
+most recently modified matching directory wins (name descending breaks ties),
+matching the legacy resolver; no match returns no save directory. `child` is
+a relative directory without traversal. With no `newestChildMatching`, the
+selector uses the first existing parent, otherwise the first expanded parent.
+`parents` accepts one path or an ordered array of paths.
+
+`fallbackPath` accepts the same forms as `path` and is used when none of the
+primary save directories exists. `%USERDATA%` identifies the launcher's managed
+data directory; an unavailable token resolves to no candidate. These operations
+only choose a path: they never create folders or change player files.
+
+The four dynamic conversions in `launcher/services/saveLocations.pending.json`
+are parity-test fixtures, **not active catalog entries or runtime fallbacks**.
+Ship these selector capabilities in a signed launcher before activating those
+recipes through the reviewed catalog wave. Then remove their legacy entries,
+move the fixtures to `saveLocations.migrated.json`, and refresh the bundled
+catalog. Older clients must retain their legacy handling until they update;
+do not activate object-valued paths on clients that only accept string paths.
 
 `include` optionally lists **top-level** file/folder names when saves live
 beside game assets. Snapshot size checks, cloud uploads and restores all honor

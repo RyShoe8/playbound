@@ -15,7 +15,6 @@ import {
   cachePut,
   DISCORD_INVITE,
   FEEDBACK_URL,
-  editionsContextSlug,
   endGameSession,
   fmtBytes,
   fmtElapsed,
@@ -178,7 +177,7 @@ function routeKeyFor(viewName, params = {}) {
   if (viewName === "editionDetail") return `editionDetail:${params.gameSlug}:${params.editionSlug}`;
   if (viewName === "eventDetail") return `eventDetail:${params.eventId}`;
   if (viewName === "multiplayer") return `multiplayer:${params.tab || "overview"}`;
-  if (viewName === "editions") return `editions:${params.gameSlug || editionsContextSlug() || ""}`;
+  if (viewName === "editions") return "editions";
   return viewName;
 }
 
@@ -217,9 +216,7 @@ export async function navigateTo(viewName, params = {}) {
   if (viewName === "servers") {
     return navigateTo("multiplayer", { tab: "servers", ...params });
   }
-  if (viewName === "editions" && !editionsContextSlug() && !params.gameSlug) {
-    return navigateTo("games");
-  }
+
 
   closeNotificationsPanel();
 
@@ -256,7 +253,7 @@ export async function navigateTo(viewName, params = {}) {
     }
     return api.renderSearchView?.();
   }
-  if (viewName === "editions") return api.renderEditionsView?.(params.gameSlug);
+  if (viewName === "editions") return api.renderEditionsView?.();
   if (viewName === "mods") return api.renderModsView?.();
   if (viewName === "multiplayer") return api.renderMultiplayerView?.(params);
   if (viewName === "servers") return api.renderServersView?.();
@@ -348,15 +345,7 @@ function wireShell() {
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (!btn.dataset.view) return;
-      if (btn.dataset.view === "editions") {
-        const slug = editionsContextSlug();
-        if (!slug) {
-          void navigateTo("games");
-          return;
-        }
-        void navigateTo("editions", { gameSlug: slug });
-        return;
-      }
+
       void navigateTo(btn.dataset.view);
     });
   });
@@ -886,6 +875,7 @@ function wireMainEvents() {
     setCatalogCache(list);
     if (state.currentView === "home") api.paintHomeGrids?.(state.catalogCache, state.recentCache);
     else if (state.currentView === "games") api.paintGamesGrid?.(state.catalogCache);
+    else if (state.currentView === "editions") api.renderEditionsView?.();
     else if (state.currentView === "search") api.paintSearchResults?.(state.catalogCache);
     else if (state.currentView === "library") api.renderLibraryView?.();
   });

@@ -13,7 +13,7 @@
  *
  * Adding a game: install it, play far enough to produce a save, find the
  * directory that changed, confirm a fresh install picks the save back up after
- * restoring it, then add it here with `verified` set.
+ * restoring it, then add it to the game's catalog fixes.saves with `verified` set.
  */
 const path = require("path");
 const fs = require("fs");
@@ -294,6 +294,30 @@ function defaultContext() {
   return { home, appData, documents, localAppData };
 }
 
+function isDirectory(dir) {
+  try { return fs.statSync(dir).isDirectory(); } catch { return false; }
+}
+
+/** Catalog path selectors never scan recursively or create directories. */
+function savePathCandidates(value, ctx) {
+  if (typeof value === "string") return expandPath(value, ctx);
+  if (Array.isArray(value)) return value.flatMap(v => typeof v === "string" ? expandPath(v, ctx) : []);
+  if (!value || typeof value !== "object") return [];
+  if (typeof value.parents !== "string" && !Array.isArray(value.parents)) return [];
+  const child = value.child;
+  if (typeof child !== "string" || !child || /[:\0]/.test(child)
+    || child.split(/[\\/]/).some(part => !part || part === "." || part === "..")) return [];
+  const parents = savePathCandidates(value.parents, ctx);
+  let parent = parents.find(isDirectory) || parents[0];
+  if (!parent) return [];
+  if (value.newestChildMatching !== undefined) {
+    if (typeof value.newestChildMatching !== "string" || !value.newestChildMatching || value.newestChildMatching.length > 200) return [];
+    try { parent = newestMatchingDir(parent, new RegExp(value.newestChildMatching, "i")); } catch { return []; }
+    if (!parent) return [];
+  }
+  return [path.join(parent, child)];
+}
+
 /**
  * Absolute save directory for a game, or null when we do not know one.
  * Callers should pass `userData` (Electron) and `installDir` when available —
@@ -304,11 +328,17 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
   if (rule !== undefined) {
     if (!rule || !rule.verified) return null;
     const c = { ...defaultContext(), ...ctx };
-    const paths = (Array.isArray(rule.path) ? rule.path : [rule.path]).flatMap(raw => expandPath(raw, {
+    const pathContext = {
       platform: c.platform || process.platform, installDir: c.installDir, exeDir: c.exeDir || c.installDir,
-      roots: { USERPROFILE: c.home, HOME: c.home, APPDATA: c.appData, LOCALAPPDATA: c.localAppData, DOCUMENTS: c.documents },
-    }));
-    return paths.find(p => { try { return fs.statSync(p).isDirectory(); } catch { return false; } }) || paths[0] || null;
+      roots: { USERPROFILE: c.home, HOME: c.home, APPDATA: c.appData, LOCALAPPDATA: c.localAppData, DOCUMENTS: c.documents, USERDATA: c.userData || null },
+    };
+    const paths = savePathCandidates(rule.path, pathContext);
+    const existing = paths.find(isDirectory);
+    if (existing) return existing;
+    // A malformed selector must not silently redirect a restore to its fallback.
+    if (!paths.length && rule.path && typeof rule.path === "object" && !Array.isArray(rule.path)) return null;
+    const fallback = savePathCandidates(rule.fallbackPath, pathContext);
+    return fallback.find(isDirectory) || fallback[0] || paths[0] || null;
   }
   const entry = LOCATIONS[gameSlug];
   if (!entry) return null;

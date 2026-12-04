@@ -1,0 +1,22 @@
+const { test, expect, _electron } = require('@playwright/test');
+const fs = require('node:fs'); const os = require('node:os'); const path = require('node:path');
+test('Games reveals Editions and the shared browse page keeps edition identity', async () => {
+ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-editions-'));
+ const env = {...process.env, PLAYBOUND_SMOKE_ROOT:root, PLAYBOUND_SMOKE_EDITIONS:'1'}; delete env.ELECTRON_RUN_AS_NODE;
+ let app;
+ try {
+  const args=[path.join(__dirname,'entry.js')]; if(process.platform==='linux' && process.env.CI) args.push('--no-sandbox');
+  app=await _electron.launch({args,env}); const page=await app.firstWindow();
+  await page.locator('#sidebar [data-view="games"]').click();
+  await expect(page.locator('#nav-editions')).toBeVisible();
+  await page.locator('#nav-editions').click();
+  await expect(page.locator('#view-editions .view-title')).toHaveText('Editions');
+  await expect(page.locator('#view-editions .card-title-text')).toHaveText(['Community Fixture']);
+  await expect(page.locator('#games-count')).toHaveText('1 edition');
+  await page.locator('#view-editions .card-title-text').click();
+  await expect(page.locator('#view-edition-detail')).toHaveClass(/active/);
+  await page.locator('#sidebar [data-view="games"]').click();
+  await expect(page.locator('#view-games .view-title')).toHaveText('Games');
+  await expect(page.locator('#view-games .card-title-text')).toHaveText(['Smoke Fixture Game']);
+ } finally {if(app)await app.close(); fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
+});

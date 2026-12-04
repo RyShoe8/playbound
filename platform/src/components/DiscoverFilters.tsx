@@ -13,7 +13,7 @@ import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { getMyHardwareProfile } from "@/lib/hardware/clientProfile";
 import { useDiscoveryMode } from "@/hooks/useDiscoveryMode";
 import { useAccessTiers } from "@/components/AccessTiersProvider";
-import { filterGamesByMode } from "@/lib/access/discoveryMode";
+import { filterBySlugAccess } from "@/lib/access/discoveryMode";
 import { filterGamesForPreference } from "@/lib/compatibility/compatibility";
 import { CompatibleGamesFade } from "@/components/compatibility/useFilteredGames";
 import { GenreGameRow } from "@/components/GenreGameRow";
@@ -51,8 +51,10 @@ type HwFilter = "" | "great" | "playable";
 
 export function DiscoverFilters({
   games,
+  noun = "game",
 }: {
   games: DiscoverListingGame[];
+  noun?: "game" | "edition";
 }) {
   const [playingNowBySlug, setPlayingNowBySlug] = useState<Record<string, number>>({});
   const { track } = useTelemetry();
@@ -234,7 +236,7 @@ export function DiscoverFilters({
     }
 
     if (discoveryMode === "FREE") {
-      list = filterGamesByMode(list, "FREE", tiers);
+      list = filterBySlugAccess(list, "FREE", tiers, g => g.parentGameSlug || g.slug);
     }
 
     list = filterGamesForPreference(list, mode, device.type);
@@ -691,7 +693,7 @@ export function DiscoverFilters({
 
           {/* Total Games Count */}
           <div className="ml-auto pr-1 text-sm font-bold text-muted-foreground tabular-nums md:text-xs">
-            {totalDisplayCount} game{totalDisplayCount === 1 ? "" : "s"}
+            {totalDisplayCount} {noun}{totalDisplayCount === 1 ? "" : "s"}
           </div>
         </div>
 
@@ -728,7 +730,7 @@ export function DiscoverFilters({
       {/* ── 3. Genre Game Rows ─────────────────────────────────── */}
       {genreSections.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border/80 p-12 text-center">
-          <p className="text-base font-semibold text-foreground">No games match your filters</p>
+          <p className="text-base font-semibold text-foreground">No {noun}s match your filters</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Try adjusting your sorting, hardware preference, or category filters.
           </p>

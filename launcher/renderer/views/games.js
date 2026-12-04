@@ -20,16 +20,25 @@ const PRICE_OPTIONS = [
   { label: "Under $15", value: "under15" },
 ];
 
+let browseMode = "games";
+let browseCatalog = [];
+
 const CHECK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 
 function ensureGamesShell() {
-  const container = views.games;
+  const container = views[browseMode];
+  const existing = document.getElementById("games-grid");
+  if (existing && !container.contains(existing)) {
+    const previous = existing.closest(".view");
+    previous.innerHTML = "";
+    previous.dataset.ready = "";
+  }
   if (document.getElementById("games-grid")) return false;
   container.innerHTML = `
     <div class="section-header" style="margin-top: 0">
       <div>
-        <h1 class="view-title" style="margin: 0">Games</h1>
-        <p class="view-sub" style="margin: 5px 0 0">Free to play, or worth every cent — deep discounts and deep mod support. Tested by PlayBound, with one memorable reason to play.</p>
+        <h1 class="view-title" style="margin: 0">${browseMode === "editions" ? "Editions" : "Games"}</h1>
+        <p class="view-sub" style="margin: 5px 0 0">${browseMode === "editions" ? "Browse alternate builds, remasters, and community editions from across the catalog." : "Free to play, or worth every cent — deep discounts and deep mod support. Tested by PlayBound, with one memorable reason to play."}</p>
       </div>
       <button class="btn-secondary btn-sm" id="btn-open-web">Open playbound.club</button>
     </div>
@@ -76,10 +85,10 @@ function ensureGamesShell() {
   `;
 
   document.getElementById("btn-open-web").addEventListener("click", () => {
-    window.playbound.openExternal("https://playbound.club/discover");
+    window.playbound.openExternal(`https://playbound.club/${browseMode === "editions" ? "editions" : "discover"}`);
   });
 
-  const apply = () => paintGamesGrid(state.catalogCache);
+  const apply = () => paintGamesGrid(browseCatalog);
   document.getElementById("games-sort").addEventListener("change", (e) => {
     state.gamesFilters.sort = e.target.value;
     apply();
@@ -260,7 +269,7 @@ function syncPriceChips() {
   host.querySelectorAll("[data-price]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.gamesFilters.price = parsePriceFilter(btn.dataset.price);
-      paintGamesGrid(state.catalogCache);
+      paintGamesGrid(browseCatalog);
     });
   });
 }
@@ -273,7 +282,8 @@ function parseSizeMB(label) {
   return /gb/i.test(m[2]) ? n * 1000 : n;
 }
 
-export function paintGamesGrid(catalog = state.catalogCache) {
+export function paintGamesGrid(catalog = browseCatalog) {
+  browseCatalog = catalog;
   syncGenreOptions(catalog);
   syncTagOptions(catalog);
   syncPriceChips();
@@ -340,12 +350,12 @@ export function paintGamesGrid(catalog = state.catalogCache) {
   }
 
   const count = document.getElementById("games-count");
-  if (count) count.textContent = `${list.length} game${list.length === 1 ? "" : "s"}`;
+  if (count) count.textContent = `${list.length} ${browseMode === "editions" ? "edition" : "game"}${list.length === 1 ? "" : "s"}`;
 
   const grid = document.getElementById("games-grid");
   if (!grid) return;
   if (!list.length) {
-    grid.innerHTML = `<p class="view-sub" style="grid-column:1/-1">No games match your filters.</p>`;
+    grid.innerHTML = `<p class="view-sub" style="grid-column:1/-1">No ${browseMode === "editions" ? "editions" : "games"} match your filters.</p>`;
     return;
   }
   grid.replaceChildren(...list.map((game) => createGameCard(game, gamesPlayingNow.get(game.slug))));
@@ -354,28 +364,31 @@ export function paintGamesGrid(catalog = state.catalogCache) {
 /** One shared snapshot for the whole grid, not a request per card. */
 let gamesPlayingNow = new Map();
 
-async function renderGamesView() {
+export async function renderGamesView(mode = "games", entries = null) {
+  browseMode = mode;
   const created = ensureGamesShell();
   const catalog =
     state.catalogCache.length > 0 ? state.catalogCache : await window.playbound.getCatalog();
+  if (state.currentView !== mode) return;
   if (!state.catalogCache.length && Array.isArray(catalog)) state.catalogCache = catalog;
-  syncGenreOptions(catalog);
-  syncTagOptions(catalog);
+  browseCatalog = entries || catalog;
+  syncGenreOptions(browseCatalog);
+  syncTagOptions(browseCatalog);
   if (created) {
     // The genre select is a pill row now; sort is the only dropdown left.
     const sortSelect = document.getElementById("games-sort");
     enhanceSelect(sortSelect);
     sortSelect?._syncCustomSelect?.();
   }
-  paintGamesGrid(catalog);
-  markViewReady(views.games);
+  paintGamesGrid(browseCatalog);
+  markViewReady(views[browseMode]);
 
   // Painted without counts first so the grid is not held up by the network,
   // then repainted once the 15-minute snapshot resolves (usually from cache).
   const counts = await loadPlayingNowBySlug();
   if (counts.size > 0) {
     gamesPlayingNow = counts;
-    if (state.currentView === "games") paintGamesGrid(catalog);
+    if (state.currentView === mode) paintGamesGrid(browseCatalog);
   }
 }
 

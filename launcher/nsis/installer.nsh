@@ -1,6 +1,14 @@
 ; PlayBound NSIS hooks: refresh branded shortcuts. Optional network/controller
 ; components are explained and installed from the launcher's first-run setup.
 
+; Match the launcher's dark surface and sky-blue accent during the native
+; copy/install step, before the branded first-run experience can open.
+; These definitions must precede electron-builder's MUI page declarations.
+!define MUI_BGCOLOR "0C0A12"
+!define MUI_TEXTCOLOR "F1EFF6"
+!define MUI_INSTFILESPAGE_COLORS "38BDF8 0C0A12"
+!define MUI_INSTFILESPAGE_PROGRESSBAR "colored"
+
 !macro customInstall
   ; Refresh existing shortcuts even when electron-builder keeps them on update.
   ; A versioned icon path prevents Explorer from reusing the previous brand mark.

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getGame, listGames } from "@/lib/catalog";
-import { listEditionsForGame } from "@/lib/editions";
+import { listEditionsForGames } from "@/lib/editions";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { absoluteMediaUrl } from "@/lib/launcherInstall";
@@ -59,9 +59,10 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Game not found" }, { status: 404 });
     }
 
+    const byGame = await listEditionsForGames(games);
     const entries = [];
     for (const game of games) {
-      const editions = await listEditionsForGame(game);
+      const editions = byGame.get(game.slug) || [];
       for (const edition of editions) {
         if (edition.visibility !== "public") continue;
         if (!isLauncherInstallable(edition, handsOffToStores)) continue;
