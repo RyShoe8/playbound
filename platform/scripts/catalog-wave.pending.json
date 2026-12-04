@@ -1,4 +1,28 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cloud-saves-meteorite-20261204",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "meteorite",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Meteorite",
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up Meteorite's saved player progress in its standard Windows user folder. Restore with the same game version. Custom XDG data-folder overrides are not covered; settings and game assets are excluded."
+              },
+              "verified": "Meteorite v1.0.1 source identifies user://savegame.save and project name Meteorite; Godot 3.0 source confirms the default Windows user-data folder. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    }
+  ]
 }
