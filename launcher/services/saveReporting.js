@@ -2,6 +2,7 @@ const crypto = require("crypto");
 
 const CODES = new Set(["ENOSPC", "EACCES", "EPERM", "ENOENT", "EIO", "EBUSY", "ETIMEDOUT", "ECONNRESET", "ENOTFOUND", "INVALID_RESPONSE", "SAVE_PATH_UNKNOWN"]);
 const FAILURES = new Set(["unsafe-path", "too-large"]);
+const BLOCKED = new Set(["SAVE_GAME_RUNNING", "SAVE_OPERATION_BUSY"]);
 
 // Never send an exception message: filesystem and network errors can contain
 // personal paths, signed URLs or credentials. Keep a correlation id for support.
@@ -46,6 +47,13 @@ function createSaveReporter({ report, context = () => ({}), log = () => {} }) {
         }
         return result;
       } catch (error) {
+        if (BLOCKED.has(error?.code)) {
+          emit("blocked", error.code);
+          const hint = error.code === "SAVE_GAME_RUNNING"
+            ? "Close the game before backing up or restoring saves."
+            : "Wait for this game's other save operation to finish, then retry.";
+          throw new Error(`${hint} Reference: ${operationId}`);
+        }
         const code = CODES.has(error?.code) ? error.code : Number.isInteger(error?.httpStatus) ? `HTTP_${error.httpStatus}` : "FAILED";
         emit("failed", code, error);
         const hint = code === "ENOSPC" ? "There is not enough disk space. Free some space and retry." :
