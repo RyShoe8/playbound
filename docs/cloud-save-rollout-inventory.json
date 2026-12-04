@@ -729,15 +729,15 @@
     },
     {
       "gameSlug": "quake-ii-enhanced",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "quake-ii-rtx",
-          "status": "prepared-filtered-rollout"
+          "status": "catalog-configured"
         },
         {
           "slug": "original",
-          "status": "prepared-filtered-rollout"
+          "status": "catalog-configured"
         }
       ]
     },
