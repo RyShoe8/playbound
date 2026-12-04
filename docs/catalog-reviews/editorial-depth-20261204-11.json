@@ -1,0 +1,410 @@
+{
+  "waveId": "editorial-depth-20261204-11",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "shattered-pixel-dungeon",
+      "words": 1029,
+      "sources": [
+        {
+          "url": "https://shattered-pixel.itch.io/shattered-pixel-dungeon",
+          "notes": "Creator storefront:2014fork of Watabou PixelDungeon, six heroes, procedural regions, free/paid versions and cosmetic extras. No promised future release cadence."
+        },
+        {
+          "url": "https://github.com/00-Evan/shattered-pixel-dungeon/releases",
+          "notes": "Official released v4.0.3 confirms4.0 new quest is shipped, not roadmap; free builds."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/00-Evan/shattered-pixel-dungeon/v4.0.3/core/src/main/assets/messages/actors/actors.properties",
+          "notes": "Released game text: six signature hero mechanics, Berserker/Gladiator, impVaultquest setup. Approximately190words of concrete summary; no copied prose."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/00-Evan/shattered-pixel-dungeon/v4.0.3/core/src/main/assets/messages/items/items.properties",
+          "notes": "Released item text: strengthrequirements, curses, Brimstone/Camouflage/Flow effects. Limited paraphrase."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/00-Evan/shattered-pixel-dungeon/v4.0.3/core/src/main/assets/messages/windows/windows.properties",
+          "notes": "Released blacksmith service text:reforge,harden,smith and favour. Parent baseline supplies broad item/permadeath/region premise; unsupported PlayBound backup promises omitted."
+        }
+      ],
+      "sha256": "cba28d9d05a19f9f1c2320b8e68901021944c637fbd3719d72b90b7bbcf9eb77"
+    },
+    {
+      "key": "sport-animals",
+      "words": 909,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/3950190/Sport_Animals/",
+          "notes": "Developer, release, physics, match sizes and duration, customization, spectating, lobbies and no-microtransaction commitment."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110427381",
+          "notes": "Sport Animals Update 1.4.0 — developer update read through official Steam news API; implemented settings and interface changes."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1813674388982730",
+          "notes": "Sport Animals Update 1.3.1 — developer update read through official Steam news API; implemented settings and interface changes."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1813041031192158",
+          "notes": "Sport Animals Update 1.3.0 — developer update read through official Steam news API; implemented settings and interface changes."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1811772772588598",
+          "notes": "Sport Animals Update 1.2.12 — developer update read through official Steam news API; implemented settings and interface changes."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1811772772525631",
+          "notes": "Sport Animals Update 1.2.11 — developer update read through official Steam news API; implemented settings and interface changes."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1811772772390269",
+          "notes": "Sport Animals Update 1.2.10 — developer update read through official Steam news API; implemented settings and interface changes."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1811138915383782",
+          "notes": "Sport Animals Update 1.2.9 — developer update read through official Steam news API; implemented settings and interface changes."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1810503566568629",
+          "notes": "Sport Animals Update 1.2.8 — developer update read through official Steam news API; implemented settings and interface changes."
+        }
+      ],
+      "sha256": "367ba96baaa175645c27cecf266eaa00406a4d6b8eee9af97adab39a847c4156"
+    },
+    {
+      "key": "teeworlds",
+      "words": 999,
+      "sources": [
+        {
+          "notes": "Official free game overview, 16-player scope and current release; visual presentation.",
+          "url": "https://www.teeworlds.com/"
+        },
+        {
+          "notes": "Ground/air movement, player hooking, gravity and weapon tuning; interpretation of movement interactions.",
+          "url": "https://www.teeworlds.com/?page=docs&wiki=server_tuning"
+        },
+        {
+          "notes": "Released source: hammer knockback, shotgun spread, projectile weapons, timed Ninja dash and forced weapon selection.",
+          "url": "https://raw.githubusercontent.com/teeworlds/teeworlds/0.7.5/src/game/server/entities/character.cpp"
+        },
+        {
+          "notes": "Flag capture versus personal scoring.",
+          "url": "https://www.teeworlds.com/?page=docs&wiki=CTFScoring"
+        },
+        {
+          "notes": "Released Last Man Standing equipment, respawn restrictions and survivor win condition.",
+          "url": "https://raw.githubusercontent.com/teeworlds/teeworlds/0.7.5/src/game/server/gamemodes/lms.cpp"
+        },
+        {
+          "notes": "Released team survival equipment and win conditions.",
+          "url": "https://raw.githubusercontent.com/teeworlds/teeworlds/0.7.5/src/game/server/gamemodes/lts.cpp"
+        },
+        {
+          "notes": "Client controls, chat, favorites, friends, ignores, spectators and demos.",
+          "url": "https://www.teeworlds.com/?page=docs&wiki=client_commands"
+        },
+        {
+          "notes": "Built-in tile brushes, layers and quad editing.",
+          "url": "https://www.teeworlds.com/?page=docs&wiki=MapEditorReference"
+        },
+        {
+          "notes": "Separate cooperative DDRace-derived project and ranking ecosystem.",
+          "url": "https://ddnet.org/"
+        }
+      ],
+      "sha256": "8e001325d4338f5d189006598c9b84a3964387c6457c3412871a90fa8119dd3e"
+    },
+    {
+      "key": "veloren",
+      "words": 947,
+      "sources": [
+        {
+          "url": "https://veloren.net/",
+          "notes": "Official scope, geography, caves, mounts, multiplayer and open-source project."
+        },
+        {
+          "url": "https://veloren.net/blog/devblog-121/",
+          "notes": "Gliding assistance, physics and crafting-based equipment development."
+        },
+        {
+          "url": "https://veloren.net/blog/devblog-173/",
+          "notes": "Modular weapon components, materials and stat effects."
+        },
+        {
+          "url": "https://veloren.net/blog/release-0-17/",
+          "notes": "Released recipe system, hammer rework, named dungeons and glider courses."
+        },
+        {
+          "url": "https://github.com/veloren/veloren/blob/master/CHANGELOG.md",
+          "notes": "0.18 released NPC conversations, hired NPCs, airship travel and simple quests; Unreleased section deliberately excluded."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=xmaiQCEFEis",
+          "notes": "Former developer's 2026 guide corroborates classless progression and equipment/combat structure."
+        }
+      ],
+      "sha256": "9116b93b1cc493fb83471670676c0511b612bd0c0fbfc99347fc0a26ac39989b"
+    },
+    {
+      "key": "sky-children-of-the-light",
+      "words": 1037,
+      "sources": [
+        {
+          "url": "https://thatgamecompany.helpshift.com/hc/en/17-sky-children-of-the-light/faq/509-how-does-winged-light-work/",
+          "notes": "Official cape progression, WingedLight loss/recovery and assistance mechanics. Avoids endgame plot spoilers."
+        },
+        {
+          "url": "https://thatgamecompany.helpshift.com/hc/en/17-sky-children-of-the-light/faq/1452-friendship-system---player-to-player-information/",
+          "notes": "Current official tier-based friendship system and social actions contributing progress; avoids outdated universal friendship-tree language."
+        },
+        {
+          "url": "https://thatgamecompany.helpshift.com/hc/en/17-sky-children-of-the-light/faq/764-how-do-i-obtain-candles-and-hearts-how-do-i-send-a-heart-or-gift-of-light-to-my-friend/",
+          "notes": "Official indexed candle/light/gift economy."
+        },
+        {
+          "url": "https://thatgamecompany.helpshift.com/hc/en/17-sky-children-of-the-light/faq/521-what-are-message-shrines-message-candles-message-boats-shared-spaces-and-shared-memories/",
+          "notes": "Official player-created messages, prop spaces and avatar recordings."
+        },
+        {
+          "url": "https://thatgamecompany.helpshift.com/hc/en/17-sky-children-of-the-light/faq/1345-how-do-i-use-music-sheets-in-sky/",
+          "notes": "Official MusicSheets instrument guidance."
+        },
+        {
+          "url": "https://www.thatskygame.com/ost/",
+          "notes": "Official soundtrack credits: VincentDiamante original/earlier seasonal scoring, AdamGubman laterseason/event volumes; avoids attributing all current music to Diamante."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=feOR2GZxs2s",
+          "notes": "Developer official Steam launch trailer supports PC/mobile/console cross-play, not any PlayBound launcher promise."
+        },
+        {
+          "url": "https://thatgamecompany.helpshift.com/hc/en/17-sky-children-of-the-light/faq/1096-patch-notes---january-10-2023---0-20-0-209628-android-huawei-ios-209693-playstation-209642-switch/",
+          "notes": "Official released seasonal model: free story play and optional pass cosmetic rewards. No expired season advertised as currently running."
+        }
+      ],
+      "sha256": "1ac22062d7d0ab8d623ed9f39a0c0aabab36b2ee7de5a15496023c9117cd9574"
+    },
+    {
+      "key": "stalker-anomaly",
+      "words": 954,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/stalker-anomaly/news/stalker-anomaly-version-153-release",
+          "notes": "Anomaly Developers, Monolith engine, standalone distribution, modes and named storylines."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stalker-anomaly/forum/thread/faq-for-stalker-anomaly-150",
+          "notes": "Developer FAQ: story eligibility by faction, faction leadership and separate economy/gameplay difficulty."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stalker-anomaly/news/stalker-anomaly-150-beta-30-is-here",
+          "notes": "Developer feature history: moving/trading NPCs, paid escorts, bribery/disguise, Warfare simulation."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stalker-anomaly/news/stalker-anomaly-version-151-release",
+          "notes": "3D PDA, companion wheel and inventory management, environmental presentation."
+        },
+        {
+          "url": "https://www.gog.com/en/game/stalker_anomaly",
+          "notes": "Cross-trilogy maps, survival/degradation/crafting, single-player, current GOG ownership prerequisite distinct from standalone ModDB download."
+        },
+        {
+          "url": "https://github.com/Grokitach/Stalker_GAMMA",
+          "notes": "Grok curated modpack is a separate overhaul; its rules are not attributed to base Anomaly."
+        }
+      ],
+      "sha256": "3b7f92c7ce38b31ca70be71ea41a416ee7038ad6e22492ed0c9c171ac1de3e58"
+    },
+    {
+      "key": "stardew-valley",
+      "words": 988,
+      "sources": [
+        {
+          "url": "https://www.stardewvalley.net/press/",
+          "notes": "ConcernedApe original solo development, later collaborators, premise and commercial release."
+        },
+        {
+          "url": "https://stardewvalleywiki.com/Seasons",
+          "notes": "28day seasons, crops, weather context and unlimited years."
+        },
+        {
+          "url": "https://stardewvalleywiki.com/Artisan_Goods",
+          "notes": "Specific processing outputs and farm production."
+        },
+        {
+          "url": "https://stardewvalleywiki.com/Community_Center",
+          "notes": "Bundles and restoration; Joja alternative."
+        },
+        {
+          "url": "https://stardewvalleywiki.com/Friendship",
+          "notes": "Conversation, gifts, birthdays and heart events."
+        },
+        {
+          "url": "https://stardewvalleywiki.com/Fishing",
+          "notes": "Catch-bar mechanics, conditions, skill and equipment."
+        },
+        {
+          "url": "https://stardewvalleywiki.com/The_Mines",
+          "notes": "Floors, ladders, elevators, monsters and ore."
+        },
+        {
+          "url": "https://stardewvalleywiki.com/Skills",
+          "notes": "Five skills, recipe progression and professions."
+        },
+        {
+          "url": "https://www.stardewvalley.net/stardew-valley-1-5-update-full-changelog/",
+          "notes": "Released island farm, walnuts, volcano and forge."
+        },
+        {
+          "url": "https://www.stardewvalley.net/stardew-valley-1-6-update-full-changelog/",
+          "notes": "Released Mastery, bookseller, Desert Festival, Meadowlands and PC eight-player limit. No roadmap1.7 claims."
+        },
+        {
+          "url": "https://stardewvalleywiki.com/Multiplayer",
+          "notes": "Platform distinctions and shared-farm mechanics."
+        }
+      ],
+      "sha256": "40ad3ca02256cdbde40a0fd0a63e7129dea5f27ef371947f20458a3737196dbc"
+    },
+    {
+      "key": "terraria",
+      "words": 1042,
+      "sources": [
+        {
+          "notes": "Developer/publisher Re-Logic, paid sandbox, generated worlds, single-player and online co-op.",
+          "url": "https://store.steampowered.com/app/105600/Terraria/"
+        },
+        {
+          "notes": "Double-jump accessory and underground chest discovery.",
+          "url": "https://terraria.wiki.gg/wiki/Cloud_in_a_Bottle"
+        },
+        {
+          "notes": "Workbench, platforms, gel/wood torches and crafting stations.",
+          "url": "https://terraria.wiki.gg/wiki/Guide:Getting_started"
+        },
+        {
+          "notes": "NPC recipe and crafting station assistance.",
+          "url": "https://terraria.wiki.gg/wiki/Guide"
+        },
+        {
+          "notes": "No formal permanent classes; equipment-based archetypes and weapon variety.",
+          "url": "https://terraria.wiki.gg/wiki/Class_setups"
+        },
+        {
+          "notes": "Progression stages, boss names and wider sandbox activities.",
+          "url": "https://terraria.wiki.gg/wiki/Guide:Game_progression"
+        },
+        {
+          "notes": "Hardmode transition, new content and diagonal evil/Hallow biome generation.",
+          "url": "https://terraria.wiki.gg/wiki/Wall_of_Flesh"
+        },
+        {
+          "notes": "Cultist, Celestial Towers, Moon Lord sequence.",
+          "url": "https://terraria.wiki.gg/wiki/Guide:Lunatic_Cultist_strategies"
+        },
+        {
+          "notes": "Housing, services and price effects of neighbor/biome preferences.",
+          "url": "https://terraria.wiki.gg/wiki/NPC_happiness"
+        },
+        {
+          "notes": "Transport network; 1.4.5 removed happiness purchase threshold, which prose does not repeat.",
+          "url": "https://terraria.wiki.gg/wiki/Pylons"
+        },
+        {
+          "notes": "Mechanic tools, triggers and independent colored circuits.",
+          "url": "https://terraria.wiki.gg/wiki/Wire"
+        },
+        {
+          "notes": "Rescue condition and machinery tools.",
+          "url": "https://terraria.wiki.gg/wiki/Mechanic"
+        },
+        {
+          "notes": "Shimmer transformations, decrafting, NPC appearance and phasing; Life Crystal to Vital Crystal.",
+          "url": "https://terraria.wiki.gg/wiki/De-craft"
+        },
+        {
+          "notes": "Research requirements and item duplication.",
+          "url": "https://terraria.wiki.gg/wiki/Journey_Mode"
+        },
+        {
+          "notes": "Re-Logic January 2026 released 1.4.5 context; no future feature promises.",
+          "url": "https://forums.terraria.org/index.php?threads/terraria-1-4-5-bigger-boulder-available-now.145773/"
+        }
+      ],
+      "sha256": "f999df1e4ce01acb70045e45a6ef235be21247739b9cb64315df9bc185627af5"
+    },
+    {
+      "key": "tomb-raider-123",
+      "words": 975,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/tomb_raider_123",
+          "notes": "Original commercial three-game collection; original release identity distinct from remaster."
+        },
+        {
+          "url": "https://www.tombraider.com/news/community/tomb-raider-what-is-the-classic-era",
+          "notes": "Official Core Design era history and original adventures."
+        },
+        {
+          "url": "https://www.tombraiders.net/stella/walks/controls/TR1controls.html",
+          "notes": "Original control reference: walking, directional movement, jump/grab, weapons and inventory."
+        },
+        {
+          "url": "https://www.tombraider.com/news/video-games/tomb-raider-i-iii-remastered-real-life-tomb-raider-travel-destinations",
+          "notes": "Official location history including original Vilcabamba."
+        },
+        {
+          "url": "https://www.tombraider.com/news/video-games/tomb-raider-remastered-lore-the-dagger-of-xian",
+          "notes": "Original sequel artifact and Bartoli plot, shared with remaster."
+        },
+        {
+          "url": "https://www.tombraider.com/news/video-games/tomb-raider-i-iii-remastered-lore-fiamma-nera",
+          "notes": "Seraph, Maria Doria and Barkhang narrative connections."
+        },
+        {
+          "url": "https://www.tombraider.com/news/video-games/tomb-raider-iii-top-5-levels",
+          "notes": "Third game location mechanics, alternative routes, section ordering and atmosphere."
+        },
+        {
+          "url": "https://github.com/XProger/OpenLara",
+          "notes": "Separate community engine attribution; baseline all-trilogy technical promises omitted."
+        }
+      ],
+      "sha256": "356767ef98b8fb4bf2f0190779a86dbec03a298b4d1fb987c32346721361fb74"
+    },
+    {
+      "key": "villagers-and-heroes",
+      "words": 1005,
+      "sources": [
+        {
+          "url": "https://play.google.com/store/apps/details?hl=en-US&id=com.madotter.vhmmo",
+          "notes": "Developer listing: classes, specializations, trading, crafting and cross-platform shared world."
+        },
+        {
+          "url": "https://villagersandheroes.com/earthandsea/",
+          "notes": "Shaman, talent additions, Wardrobe and separation of appearance from gnogmenting."
+        },
+        {
+          "url": "https://villagersandheroes.fandom.com/wiki/Gnogmenting",
+          "notes": "Official wiki: compatibility, permanent selections and sockets; avoids outdated appearance instructions."
+        },
+        {
+          "url": "https://villagersandheroes.com/homestead/",
+          "notes": "House Designer and initial furnishings; future larger rooms/exterior plans not represented as released."
+        },
+        {
+          "url": "https://villagersandheroes.com/forums/threads/the-path-to-immortality-a-guide-to-rebirth.54/",
+          "notes": "Official-hosted community guide to rebirth and retained villager progress."
+        },
+        {
+          "url": "https://villagersandheroes.com/ardent-ledger/issue-27/",
+          "notes": "Developer explanation of paid Ardent Society benefits; no dated claim on chest-claim NPCs."
+        }
+      ],
+      "sha256": "dd5e2f40aa3e869f9a5dbbee7ea9df320c48d8794bee551e27a3741c5f26d959"
+    }
+  ]
+}
