@@ -295,9 +295,10 @@ export function GameCard({
 }) {
   const count = playingNow ?? 0;
   const isBaseGameReq = isBaseGameRequirement(game.access);
-  const tier = useGameTier(game.slug);
+  const tier = useGameTier(game.parentGameSlug || game.slug);
   const price = isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents);
-  const displayEditions = useEditionChips(game.slug);
+  const editionChips = useEditionChips(game.parentGameSlug || game.slug);
+  const displayEditions = game.editionSlug ? [] : editionChips;
 
   return (
     <div
@@ -369,7 +370,7 @@ export function GameCard({
         ) : null}
       </div>
       </Link>
-      {supportsOnlineMultiplayer(game) && (
+      {!game.editionSlug && supportsOnlineMultiplayer(game) && (
         <Link
           href={`/friends?game=${encodeURIComponent(game.slug)}`}
           className="m-2.5 mt-0 rounded-lg bg-primary px-3 py-2 text-center text-sm font-bold text-primary-foreground transition hover:opacity-90 md:text-xs"

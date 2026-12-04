@@ -19,6 +19,7 @@ export function MobileNav() {
   const pathname = usePathname().replace(/^\/new(?=\/|$)/, "") || "/";
   const { data: session } = useSession();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
   const isAdmin = canViewAdmin(session?.user?.role);
 
   /*
@@ -56,6 +57,7 @@ export function MobileNav() {
       )}
     >
       {navItems.map(({ href, label, icon: Icon }) => (
+        <div key={href} className="min-w-0">
         <Link
           key={href}
           href={href}
@@ -68,6 +70,8 @@ export function MobileNav() {
           {/* Ellipsis rather than overflow if a label still outgrows its column. */}
           <span className="max-w-full truncate">{label}</span>
         </Link>
+        {href === "/discover" && gamesOpen && <Link href="/editions" aria-current={pathname === "/editions" ? "page" : undefined} className="block pb-2 text-center text-xs font-semibold text-primary">Editions</Link>}
+        </div>
       ))}
     </nav>
   );

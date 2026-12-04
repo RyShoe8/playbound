@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Home, Gamepad2, Puzzle, Swords, CalendarDays, Users, LibraryBig, BadgePercent, MessageSquare, Server, Code, Shield, Search, Menu } from "lucide-react";
+import { Layers, Home, Gamepad2, Puzzle, Swords, CalendarDays, Users, LibraryBig, BadgePercent, MessageSquare, Server, Code, Shield, Search, Menu } from "lucide-react";
 import { canViewAdmin } from "@/lib/adminAccess";
 import { NotificationBell } from "@/components/shell/NotificationBell";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -17,11 +17,12 @@ export function NewSiteShell() {
  const {data:session}=useSession();
  const name=session?.user?.username || session?.user?.name || "Your account";
  const initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();
+ const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
  const nav=(href:string,label:string,Icon:typeof Home)=><Link key={href} href={href} aria-current={(href==="/"?pathname==="/":pathname.startsWith(href))?"page":undefined}><Icon size={17}/><span>{label}</span></Link>;
  return <div className="new-site-shell">
  <aside className="new-sidebar">
  <NewWordmark />
- <nav aria-label="Main navigation">{links.map(([href,label,Icon])=>nav(href,label,Icon))}</nav>
+ <nav aria-label="Main navigation">{links.map(([href,label,Icon])=>href === "/discover" ? <div key={href}>{nav(href,label,Icon)}{gamesOpen && <div className="pl-6">{nav("/editions","Editions",Layers)}</div>}</div> : nav(href,label,Icon))}</nav>
  <p className="new-nav-label">Your workspace</p><nav aria-label="Workspace">{nav("/hosting/servers","My servers",Server)}{nav("/developer","Developer tools",Code)}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration",Shield)}</nav>
  <details className="new-sidebar-preferences"><summary>Discovery & compatibility</summary><DiscoveryModeToggle variant="sidebar"/><GameCompatibilityToggle variant="sidebar"/></details>
  <button className="new-discord" onClick={()=>openDiscordInvite(SITE_DISCORD_INVITE)}>Join Discord ↗</button>
@@ -32,7 +33,7 @@ export function NewSiteShell() {
  <summary aria-label="Open navigation menu"><Menu size={22}/></summary>
  <div className="new-mobile-menu-panel">
  <NewWordmark />
- <nav aria-label="Mobile navigation">{links.map(([href,label,Icon])=>nav(href,label,Icon))}{nav("/hosting/servers","My servers",Server)}{nav("/developer","Developer tools",Code)}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration",Shield)}</nav>
+ <nav aria-label="Mobile navigation">{links.map(([href,label,Icon])=>href === "/discover" ? <div key={href}>{nav(href,label,Icon)}{gamesOpen && <div className="pl-6">{nav("/editions","Editions",Layers)}</div>}</div> : nav(href,label,Icon))}{nav("/hosting/servers","My servers",Server)}{nav("/developer","Developer tools",Code)}{canViewAdmin(session?.user?.role)&&nav("/admin","Administration",Shield)}</nav>
  {session?.user?<><Link href="/profile">Account settings</Link><SignOutButton/></>:<><Link href="/login?callbackUrl=/">Sign in</Link><Link href="/signup">Create a free account</Link></>}
  </div>
  </details>

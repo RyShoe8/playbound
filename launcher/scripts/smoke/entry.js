@@ -72,7 +72,10 @@ const handlers = {
   'get-catalog': () => [detail()],
   'get-home-feed': () => process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' && homeRequests++ === 0 ? null : ({released:['smoke-fixture'],popular:['smoke-fixture'],editions:[{gameSlug:'smoke-fixture',edition:{slug:'fixture-edition',name:'Fixture Edition'}}],mods:[{slug:'fixture-mod',title:'Fixture Mod',baseGameSlug:'smoke-fixture'}]}),
   'get-game-detail': () => detail(),
-  'get-editions': () => ({ editions: [] }),
+  'get-editions': () => ({ editions: process.env.PLAYBOUND_SMOKE_EDITIONS ? [
+    {gameSlug:fixture.slug,editionSlug:'community',editionName:'Community Fixture',editionId:'fixture-edition',platforms:['Windows','macOS','Linux'],genres:['Action'],features:[],tags:[],installMethod:'official_download'},
+    {gameSlug:fixture.slug,editionSlug:'official',editionName:'Virtual Official',virtual:true,editionId:'virtual:fixture'}
+  ] : [] }),
   'get-account': () => account,
   'get-friends': () => ({ friends: [] }),
   'get-friend-requests': () => ({ incoming: [], outgoing: [] }),

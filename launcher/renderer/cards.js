@@ -190,7 +190,7 @@ export function createGameCard(game, playingNow) {
   `;
   card.appendChild(footer);
 
-  if (catalogGameSupportsOnlineParty(game)) {
+  if (!game.editionSlug && catalogGameSupportsOnlineParty(game)) {
     const partyButton = document.createElement("button");
     partyButton.type = "button";
     partyButton.className = "catalog-party-button";
@@ -214,7 +214,7 @@ export function createGameCard(game, playingNow) {
     "pointerenter",
     () => {
       api.prefetchView?.("gameDetail");
-      prefetchGameDetail(game.slug);
+      if (!game.editionSlug) prefetchGameDetail(game.slug);
     },
     { once: true }
   );
@@ -225,7 +225,9 @@ export function createGameCard(game, playingNow) {
     });
   });
 
-  card.addEventListener("click", () => api.openGameDetail?.(game.slug, state.currentView));
+  card.addEventListener("click", () => game.editionSlug
+    ? api.openEditionDetail?.(game.parentGameSlug, game.editionSlug)
+    : api.openGameDetail?.(game.slug, state.currentView));
   return card;
 }
 
