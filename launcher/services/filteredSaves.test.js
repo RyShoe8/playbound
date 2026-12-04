@@ -62,4 +62,14 @@ test("nested selection skips links and refuses empty restores", async t => {
   assert.deepEqual(await selectedFiles(path.join(root, "missing"), filter), []);
   await assert.rejects(restoreFiltered(root, dest, filter), /no matching/);
   assert.equal(await fs.readFile(path.join(dest, "progress.sav"), "utf8"), "keep");
+  const outside = path.join(root, "outside");
+  const incoming = path.join(root, "incoming");
+  await fs.mkdir(outside);
+  await fs.mkdir(path.join(incoming, "linked"), { recursive: true });
+  await fs.writeFile(path.join(outside, "progress.sav"), "private");
+  await fs.writeFile(path.join(incoming, "linked", "progress.sav"), "replacement");
+  await fs.symlink(outside, path.join(dest, "linked"), process.platform === "win32" ? "junction" : "dir");
+  assert.deepEqual(await selectedFiles(dest, { files: ["linked/*.sav"] }), []);
+  await assert.rejects(restoreFiltered(incoming, dest, { files: ["linked/*.sav"] }), /Symlink/);
+  assert.equal(await fs.readFile(path.join(outside, "progress.sav"), "utf8"), "private");
 });
