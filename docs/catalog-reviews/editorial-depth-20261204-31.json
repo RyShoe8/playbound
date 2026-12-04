@@ -1,0 +1,226 @@
+{
+  "waveId": "editorial-depth-20261204-31",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "star-wars-knights-of-the-old-republic/brotherhood-of-shadow",
+      "words": 961,
+      "sources": [
+        {
+          "notes": "Creator Silveredge9 release announcement2009, expansion scope and original BoS included.",
+          "url": "https://www.moddb.com/mods/brotherhood-of-shadow-solomons-revenge"
+        },
+        {
+          "notes": "Archived creator readme: Drix/Orion opening, Shadow and Darius, Korriban Wastes and historical battles; selective synopsis under200 derived words.",
+          "url": "https://www.lucasforumsarchive.com/thread/197864-brotherhood-of-shadow-solomons-revenge"
+        },
+        {
+          "notes": "Secondary independent play account corroborates Orion segment, Shadow background and recycled alien voice; no personal experience claimed.",
+          "url": "https://modreviewsproject.blogspot.com/2015/12/brotherhood-of-shadow.html"
+        },
+        {
+          "notes": "Original release host and beta tester account: post-Leviathan entry, temporary party recruitment, Quanon custom areas, Kobayashi voice.",
+          "url": "https://www.gamefront.com/games/knights-of-the-old-republic/file/brotherhood-of-shadow-solomon-s-revenge"
+        },
+        {
+          "notes": "Current host Fair Strides, LiliArch fixes in1.5bundle, earlier1.1transitions/balance. Reprinted Filefront review treated as same source as GameFront, not independently expanded.",
+          "url": "https://deadlystream.com/files/file/761-brotherhood-of-shadow-solomons-revenge/"
+        },
+        {
+          "notes": "Paid first KOTOR prerequisite, BioWare/LucasArts, single-player RPG systems.",
+          "url": "https://store.steampowered.com/app/32370/"
+        }
+      ],
+      "sha256": "3b9595154ffeda91a5720bae0899ffc58e13854b04d817740a9952099020c267"
+    },
+    {
+      "key": "initial-unity",
+      "words": 998,
+      "sources": [
+        {
+          "url": "https://initialunityreborn.com/",
+          "notes": "Official arcade/InitialDinspiration, distinctcars, timeattackghosts, roundbasedandfinishrace battles. Factual derivation under200words acrossparagraphs1/5/6/8; implications are originaleditorial, no exactphysicsinvented."
+        },
+        {
+          "url": "https://initialunityreborn.com/credits",
+          "notes": "Correctoriginal/Reborndevelopers, mapporters, acknowledgedAssettoCorsaassetcreators and separateTougeShakaiproject. Paragraph2~95words."
+        },
+        {
+          "url": "https://initialunityreborn.com/leaderboard",
+          "notes": "Actual route/chassis selectors, uphill/downhill, percarfilters and recordsectorview. Paragraphs3/4/7 together~265words, about170 factualwords; remainingdiscussion of routelearning/comparison is editorial. No livepopulationorrecordclaims fromemptySSR."
+        },
+        {
+          "url": "https://initialunityreborn.com/download",
+          "notes": "V313 Windowsx64 Apr2026 roughly2.1GB ZIP, free/noaccountdownload, donations and communitymentoring/events. Paragraph10~90words and partofparagraph9."
+        },
+        {
+          "url": "https://initialunityreborn.com/community",
+          "notes": "OfficiallinktoTeamBattles and community positioning. No invented playercount."
+        },
+        {
+          "url": "https://teambattle.initialunityreborn.com/",
+          "notes": "Separate live competitionwebsite: position/CRP, winslosses andstreaks. Paragraph9 distinguishes this from deployedclient/rankedmatchmaking claims."
+        },
+        {
+          "url": "https://auratigital.wixsite.com/portfolio/single-post/touge-shakai-racing-game-on-steam-tbd",
+          "notes": "Originaldeveloper Gabriel Wong primaryportfolio independently confirms originalInitialUnity/TougeShakailineage; doesnotestablishReborncurrentphysics, which are kept broad."
+        }
+      ],
+      "sha256": "d0482c36c133594ed06297dc98ff6f09b99975026d5c570611b8ad78a33cf017"
+    },
+    {
+      "key": "openra/opene2140",
+      "words": 1001,
+      "sources": [
+        {
+          "url": "https://opene2140.net/",
+          "notes": "Currentprojectidentity and platform/UI/multiplayer scope."
+        },
+        {
+          "url": "https://opene2140.net/faq/",
+          "notes": "Reimagining notsourceport; modernproduction/harvesting, RealityPumpcredit. StaleFAQ no-AI line superseded by datedreleases."
+        },
+        {
+          "url": "https://opene2140.net/news/2026/08/30/skirmish-alpha-release.html",
+          "notes": "ReleasedAIdifficulties, mixedhuman/botmatches, ORCA/DETECTOR credits and maps; under200derivedwords."
+        },
+        {
+          "url": "https://opene2140.net/news/2026/11/22/november-2026-release.html",
+          "notes": "ReleasedMCUorder, WaterBaseAI, SDInukeinterception, Bantharesourcecrates; under200derivedwords."
+        },
+        {
+          "url": "https://opene2140.net/how-to-install/",
+          "notes": "Ownedcommercialassets inclMissionPack2,digitalsupport, optionalmusic."
+        },
+        {
+          "url": "https://opene2140.net/roadmap/",
+          "notes": "Nov22 2026: AIcompleted; campaign/mapimport/classicenhancedfuture."
+        },
+        {
+          "url": "https://store.steampowered.com/app/253860/Earth_2140/",
+          "notes": "Originalpublisher's UCS/EDsetting and originaldevelopercredit; originalcampaign notattributedtoremake."
+        }
+      ],
+      "sha256": "20030acddb6c7dd4f92ec9de65c6d28c7904dddc7d6bccaf5c3b8336d0fdf95b"
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic/k1-community-patch",
+      "words": 978,
+      "sources": [
+        {
+          "url": "https://deadlystream.com/files/file/1258-kotor-1-community-patch/",
+          "notes": "Released1.10.1 scope, contributor credits,HoloPatcher and K1R incompatibility; no unreleased1.11features."
+        },
+        {
+          "url": "https://github.com/KOTORCommunityPatches/K1_Community_Patch",
+          "notes": "Founder A Future Pilot/current maintainer DarthParametric; incorporated individual mods and uniform/model repairs. Master1.11TBA not treated as release."
+        },
+        {
+          "url": "https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/439",
+          "notes": "Promised Land completion orphaning Infected Outcasts; released implementation crosschecked historical changelog."
+        },
+        {
+          "url": "https://deadlystream.com/files/file/557-proper-manaan-quest-endings/",
+          "notes": "Kexikus original included fix, unavailable quests closed after dark-side outcome."
+        },
+        {
+          "url": "https://deadlystream.com/files/file/1086-bastila-romance-scriptfix/",
+          "notes": "Markus Ramikin original included relationship-state fixes; no optional new romance route claimed."
+        },
+        {
+          "url": "https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/88",
+          "notes": "Ajuur conversation freezing/listener assignments."
+        },
+        {
+          "url": "https://github.com/KOTORCommunityPatches/K1_Community_Patch/issues/120",
+          "notes": "Kashyyyk forcefield gap and incorporated existing fix."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/KOTORCommunityPatches/K1_Community_Patch/master/CHANGELOG.md",
+          "notes": "Only sections1.10.0 and earlier:Force effects, Canderous gear, plot objects, hologram,Gizka,Dwindling Supplies and romance progression. Combined derived prose under200words."
+        },
+        {
+          "url": "https://store.steampowered.com/app/32370/",
+          "notes": "BioWare/LucasArts paid original RPG prerequisite."
+        }
+      ],
+      "sha256": "d3bb91ef2c2734bbf3ee077201e32f3c15c498c14aef6c6d35fd431ea99aa60b"
+    },
+    {
+      "key": "bang-average-football",
+      "words": 1022,
+      "sources": [
+        {
+          "url": "https://www.ruairidx.com/bangaveragefootball/presskit",
+          "notes": "Ruairi Dorrity, Failpositive and Secret Mode credits; towns, train travel, seasons and Remote Play Together."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2393770/",
+          "notes": "Tactics, reputation, story activities and paid scope."
+        },
+        {
+          "url": "https://steamcommunity.com/app/2393770/discussions/0/552359350148069045/",
+          "notes": "Developer confirms team control rather than one-player career lock."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1803527891491019",
+          "notes": "Developer released 1.1 announcement: Kings Cup, five-trophy ending, tournaments, old 1.0-save boundary. Read through official Steam news API."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1809869180000693",
+          "notes": "Official publisher announcement: golden goal and custom match lengths released."
+        },
+        {
+          "url": "https://www.ruairidx.com/bangaveragefootball/custom-content/databases",
+          "notes": "Team/player editor, attributes, formations and standalone mode scope."
+        },
+        {
+          "url": "https://www.ruairidx.com/bangaveragefootball/custom-content",
+          "notes": "Custom appearance scope and local/Workshop distribution."
+        },
+        {
+          "url": "https://www.ruairidx.com/bangaveragefootball",
+          "notes": "Official supported platforms. Removed internal Draft/platform testing text."
+        }
+      ],
+      "sha256": "367dd6e64d4eaa18c6c1ab5bb14df194026094a9c14624dcbe1ae1dba9ddc150"
+    },
+    {
+      "key": "opensc2k",
+      "words": 948,
+      "sources": [
+        {
+          "url": "https://opensc2k.net/",
+          "notes": "Official project overview; ownership, map sizes, layers, formats and authorship links."
+        },
+        {
+          "url": "https://github.com/OpenSC2K/OpenSC2K/releases/tag/v0.4.0",
+          "notes": "Released package scope and exact asset prerequisite. Broader current homepage importer support not substituted for release instructions."
+        },
+        {
+          "url": "https://github.com/OpenSC2K/OpenSC2K/blob/v0.4.0/docs/native-simulation.md",
+          "notes": "Release-pinned developer documentation. Supports implementation and player-facing systems, not an independent gameplay test or a promise of perfect original fidelity."
+        },
+        {
+          "url": "https://github.com/OpenSC2K/OpenSC2K/blob/v0.4.0/docs/scripting.md",
+          "notes": "Release-pinned developer documentation. Supports implementation and player-facing systems, not an independent gameplay test or a promise of perfect original fidelity."
+        },
+        {
+          "url": "https://github.com/OpenSC2K/OpenSC2K/blob/v0.4.0/docs/disasters.md",
+          "notes": "Release-pinned developer documentation. Supports implementation and player-facing systems, not an independent gameplay test or a promise of perfect original fidelity."
+        },
+        {
+          "url": "https://github.com/OpenSC2K/OpenSC2K/blob/v0.4.0/docs/mods.md",
+          "notes": "Release-pinned developer documentation. Supports implementation and player-facing systems, not an independent gameplay test or a promise of perfect original fidelity."
+        },
+        {
+          "url": "https://github.com/OpenSC2K/OpenSC2K/blob/v0.4.0/docs/install.md",
+          "notes": "Release-pinned developer documentation. Supports implementation and player-facing systems, not an independent gameplay test or a promise of perfect original fidelity."
+        }
+      ],
+      "sha256": "6ac19ecc4b441f66044a60f6e0d1fb7eefc71ec76b99ee20fe42511fa1269046"
+    }
+  ]
+}
