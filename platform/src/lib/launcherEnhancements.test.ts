@@ -5,11 +5,41 @@ import {
   countEnhancements,
   deriveGameEnhancements,
   deriveEditionEnhancements,
+  summarizeCatalogEnhancements,
   launcherFeatureIndex,
   type EnhancementEditionInput,
 } from "./launcherEnhancements";
 
 const keys = (list: { key: string }[]) => list.map((e) => e.key);
+
+describe("optional game tweak promotion", () => {
+  const option = { id: "wide", label: "Widescreen", platforms: ["win32"], onlineSafe: false,
+    whenOn: [{ writer: "ini-set", path: "{installDir}/settings.ini", params: {} }] };
+  const game = { slug: "tweak-fixture", title: "Fixture", launcherInstall: { enabled: true, kind: "direct-zip", fixes: { options: [option] } } } as Parameters<typeof deriveGameEnhancements>[0]["game"];
+  it("names actual options, platforms and online limitations", () => {
+    const feature = deriveGameEnhancements({ game }).find(e => e.key === "game_options");
+    expect(feature?.detail).toContain("Widescreen");
+    expect(feature?.detail).toContain("unsuitable for online play");
+    expect(feature?.platforms).toEqual(["Windows"]);
+    expect(summarizeCatalogEnhancements([game], new Map()).find(e => e.key === "game_options")?.count).toBe(1);
+  });
+  it("respects edition-only options, overrides, and recipe removal", () => {
+    const scoped = { ...game, launcherInstall: { ...game.launcherInstall, fixes: { options: [{ ...option, editions: ["wide-edition"] }] } } } as typeof game;
+    const selected = edition({ slug: "wide-edition", name: "Wide Edition" });
+    expect(deriveGameEnhancements({ game: scoped, editions: [selected] }).find(e => e.key === "game_options")?.editions).toEqual(["Wide Edition"]);
+    expect(keys(deriveEditionEnhancements({ game: scoped, edition: selected }))).toContain("game_options");
+    expect(keys(deriveEditionEnhancements({ game: scoped, edition: edition({ slug: "plain" }) }))).not.toContain("game_options");
+    expect(keys(deriveEditionEnhancements({ game, edition: edition({ slug: "off", installConfig: { playbound_installer: { fixes: { options: [] } } } }) }))).not.toContain("game_options");
+    expect(summarizeCatalogEnhancements([{ ...game, launcherInstall: { ...game.launcherInstall, fixes: {} } } as typeof game], new Map()).some(e => e.key === "game_options")).toBe(false);
+  });
+  it("requires an action that can actually run on the option's platform", () => {
+    const invalid = { ...option, whenOn: [{ ...option.whenOn[0], platforms: ["linux"] }] };
+    const restricted = { ...game, launcherInstall: { ...game.launcherInstall, fixes: { options: [invalid] } } } as typeof game;
+    expect(keys(deriveGameEnhancements({ game: restricted }))).not.toContain("game_options");
+    expect(keys(deriveGameEnhancements({ game: { ...game, platforms: ["Linux"] } }))).not.toContain("game_options");
+    expect(keys(deriveEditionEnhancements({ game: { ...game, platforms: ["Linux"] }, edition: edition({ slug: "windows", platforms: ["Windows"] }) }))).toContain("game_options");
+  });
+});
 
 describe("edition enhancement scope", () => {
   const game = { slug: "edition-scope-fixture", title: "Parent", launcherInstall: { enabled: true, kind: "direct-zip", fixes: {
