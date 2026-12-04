@@ -1,0 +1,442 @@
+{
+  "waveId": "editorial-depth-20261204-15",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "star-wars-galaxies",
+      "words": 989,
+      "sources": [
+        {
+          "url": "https://www.gamedeveloper.com/business/sony-online-to-shut-down-em-star-wars-galaxies-em-",
+          "notes": "History, credits and official shutdown announcement."
+        },
+        {
+          "url": "https://www.swginfinity.com/new-player-guide",
+          "notes": "Project guide: pre-CU structure and 250-point skill budget."
+        },
+        {
+          "url": "https://swglegends.com/support/help/gameplay-help/choosing-a-profession",
+          "notes": "Project support: nine starting professions."
+        },
+        {
+          "url": "https://swgr.org/wiki/new_player_guide/",
+          "notes": "Restoration explicitly combines CU mechanics with later NGE content; corrects baseline pre-CU claim."
+        },
+        {
+          "url": "https://swgr.org/wiki/crafting/",
+          "notes": "Crafting resource selection, experimentation and specialization."
+        },
+        {
+          "url": "https://swglegends.com/wiki/index.php?title=Experimentation",
+          "notes": "Experimentation and city bonuses."
+        },
+        {
+          "url": "https://swglegends.com/wiki/index.php?title=Player_City",
+          "notes": "Player settlements, services and organization."
+        },
+        {
+          "url": "https://swgr.org/wiki/entertainer/",
+          "notes": "Performing and inspiration buffs."
+        },
+        {
+          "url": "https://swglegends.com/wiki/index.php?title=Pilot",
+          "notes": "Piloting paths and progression."
+        },
+        {
+          "url": "https://swgr.org/wiki/pilot",
+          "notes": "Restoration piloting."
+        },
+        {
+          "url": "https://swglegends.com/wiki/index.php?title=Multi-Player_Ship_Operation_Guide",
+          "notes": "Crewed ships and duties."
+        }
+      ],
+      "sha256": "7ff68a7931fc33970a049ee27b16aa6c797f0f4c9637e90688168a1ffe835052"
+    },
+    {
+      "key": "war-thunder",
+      "words": 969,
+      "sources": [
+        {
+          "url": "https://warthunder.com/en/game/about",
+          "notes": "Official scope, example vehicles, combined battles, free access and mandatory internet. Under 200 words of sourced paraphrase; broader premise also supplied in baseline."
+        },
+        {
+          "url": "https://warthunder.com/en/news/4338-wiki-article-damage-mechanics-en?page=1",
+          "notes": "Developer explanation of individual modules, crew and armour damage; associated discussion under 200 words."
+        },
+        {
+          "url": "https://warthunder.com/upload/files/Historical%20corner/EN/MarchEN.pdf",
+          "notes": "Official historical publication describing F8F energy retention and boom-and-zoom versus low-speed dogfighting; no historical BR numbers carried forward."
+        },
+        {
+          "url": "https://wiki.warthunder.com/gamemode",
+          "notes": "Official wiki overview of Arcade, Realistic, Simulator and cooperative Assault. Under 200 words; no outdated EC schedule or beta infantry release claim."
+        },
+        {
+          "url": "https://wiki.warthunder.com/mechanics/basic_economy",
+          "notes": "Official economy documentation for RP, SL, modifications, crew costs, Golden Eagles and premium benefits; associated paraphrase under 200 words."
+        },
+        {
+          "url": "https://wiki.warthunder.com/mechanics/matchmaking",
+          "notes": "Official matchmaking documentation: BR reflects performance, varies by mode, highest-lineup rule common but not universal. Under 200 words."
+        }
+      ],
+      "sha256": "d3b25a6d141c5d839206469f09e622da060d32570483da1610f2a87ab234bad5"
+    },
+    {
+      "key": "brawlhalla/brawlhalla-competitive",
+      "words": 1010,
+      "sources": [
+        {
+          "url": "https://www.brawlhalla.com/news/brawlhalla-esports-year-11",
+          "notes": "Official circuit, publicly open online tournaments, singles/doubles structure."
+        },
+        {
+          "url": "https://www.brawlhalla.com/news/bp13-patch-10-04",
+          "notes": "2026 released ranked changes:2v2solo,3v3placements and in-season Glory; overrides stale wiki."
+        },
+        {
+          "url": "https://www.brawlhalla.com/news/bcx26satreveals",
+          "notes": "2027 multiplayer training explicitly future, not current feature."
+        },
+        {
+          "url": "https://www.brawlhalla.com/news/patch-notes-9-03",
+          "notes": "Official changes and training try-it; ongoing balance rather than fixed build."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Training",
+          "notes": "Training displays, frame stepping and bot dodge settings; search indexed."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Movement",
+          "notes": "Chase Dodge and Gravity Cancel mechanics."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Custom_Online",
+          "notes": "Tournament2v2 team damage and custom variations."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Settings",
+          "notes": "Tournament rules and stage striking."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Ranked",
+          "notes": "Stock/rating context only; newer official2026 updates supersede old queue/reward restrictions."
+        },
+        {
+          "url": "https://store.steampowered.com/app/291550/Brawlhalla/",
+          "notes": "Official app identity. Local editions.ts matches competitive and standard to Steam291550; no evidence of automatic deadzone/background/performance preset, so promises omitted. Profile is editorial competitive focus, not separate build."
+        }
+      ],
+      "sha256": "21d430a78d36011b6ce3ec18de75b1628c51383ecd7d8b3312f78d964839c503"
+    },
+    {
+      "key": "gamebuddies-io/browser",
+      "words": 996,
+      "sources": [
+        {
+          "url": "https://gamebuddies.io/about",
+          "notes": "Sebastian Krol developer credit; guest rooms and switching activities."
+        },
+        {
+          "url": "https://gamebuddies.io/",
+          "notes": "Mobile tags and guest access; avoids inconsistent fixed catalog total and room-code lengths."
+        },
+        {
+          "url": "https://gamebuddies.io/blog/big-tv-mode-qr-code-joining",
+          "notes": "Public board/private phone split, QR joining and first-phone host; limited to supported games."
+        },
+        {
+          "url": "https://gamebuddies.io/games/soundbite",
+          "notes": "Four-player minimum, audio/text chains and microphone requirement."
+        },
+        {
+          "url": "https://gamebuddies.io/games/lastbrainstanding",
+          "notes": "Quiz master, verbal answers, lives, voting and typed final."
+        },
+        {
+          "url": "https://gamebuddies.io/games/canvas-chaos",
+          "notes": "Host-controlled pacing, touch drawing and FreezeFrame camera use."
+        },
+        {
+          "url": "https://gamebuddies.io/streamers",
+          "notes": "Specific audience roles, private invitations and broadcast view; not an assurance of PlayBound networking."
+        },
+        {
+          "url": "https://gamebuddies.io/premium",
+          "notes": "Authoritative detailed premium feature page corrects baseline no-subscription claim; About page cosmetic-only wording is less complete."
+        }
+      ],
+      "sha256": "651438873b77629c3e41ed44736ba1f1bf43e5f52db57a87825eddf192fe5e14"
+    },
+    {
+      "key": "luanti/mineclonia",
+      "words": 1022,
+      "sources": [
+        {
+          "url": "https://codeberg.org/mineclonia/mineclonia/raw/branch/main/README.md",
+          "notes": "Current developer README read via HTTP: ryvnf/project, available systems, special additions and beta status; current structure replacements conditional on older engine, not universal."
+        },
+        {
+          "url": "https://mineclonia.codeberg.page/wiki/intros/voxelibre-guide.html",
+          "notes": "Project wiki: development priorities, depth, custom mapgen and redstone implementation; avoids unsupported universal performance comparisons."
+        },
+        {
+          "url": "https://mineclonia.codeberg.page/wiki/intros/minecraft-guide.html",
+          "notes": "Project wiki: independent assets, Luanti separation, vertical/horizontal scale, modes and multiplayer."
+        },
+        {
+          "url": "https://mineclonia.codeberg.page/wiki/exclusives/ingame-help.html",
+          "notes": "Discovery-driven help entries, categories and Lookup Tool solid/liquid modes."
+        },
+        {
+          "url": "https://mineclonia.codeberg.page/wiki/exclusives/screwdriver.html",
+          "notes": "Block rotation and WIP status."
+        },
+        {
+          "url": "https://mineclonia.codeberg.page/wiki/exclusives/river-water.html",
+          "notes": "Valleys-only natural river water, short flow and nonrenewability."
+        }
+      ],
+      "sha256": "09ca3c808e672614ce0b4b4fdc75a2ce26a906d6f5462219964c7d9fa54bbd68"
+    },
+    {
+      "key": "star-wars-jedi-knight-ii",
+      "words": 969,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/6030/",
+          "notes": "Official credits, arsenal, campaign and PC multiplayer modes."
+        },
+        {
+          "url": "https://cdn.akamai.steamstatic.com/steam/apps/6030/manuals/Jedi_Outcast_Manual.pdf?t=1586465683",
+          "notes": "Official manual: Kyle background, campaign Force progression, powers and basic resource systems."
+        },
+        {
+          "url": "https://www.theforce.net/videogames/jo/gen_info.asp",
+          "notes": "Weapons, alternate fire, saber throwing and styles reference."
+        },
+        {
+          "url": "https://www.theforce.net/videogames/tips/pc/jo.asp",
+          "notes": "Saber movement, stance and positioning interactions."
+        },
+        {
+          "url": "https://draketungsten.org/arcade/pcmanuals/jedi_outcast/saber.shtml",
+          "notes": "Detailed stance mechanics and tactical differences."
+        },
+        {
+          "url": "https://draketungsten.org/arcade/pcmanuals/jedi_outcast/holocron.shtml",
+          "notes": "Holocron power pickups and multiplayer distinctions."
+        },
+        {
+          "url": "https://www.gamespot.com/articles/jedi-knight-ii-jedi-outcast-updated-preview/1100-2842216/",
+          "notes": "Producer commentary on story and returning characters."
+        },
+        {
+          "url": "https://starwars.fandom.com/wiki/Star_Wars%3A_Jedi_Knight_II%3A_Jedi_Outcast",
+          "notes": "Story and location cross-check; no major story reveal."
+        },
+        {
+          "url": "https://jk2mv.org/features/",
+          "notes": "Developer project: multiplayer modernization and three protocol versions."
+        },
+        {
+          "url": "https://www.aspyr.com/games/3d75acce-ddca-4d9b-b046-68cecc156dd5",
+          "notes": "Publisher description of Kyle and Force-centered adventure."
+        }
+      ],
+      "sha256": "74905848a9f7f41b4a35f7d95e8702c64ff76c68d01ae3e57a2053a169a7986c"
+    },
+    {
+      "key": "warframe",
+      "words": 994,
+      "sources": [
+        {
+          "url": "https://www.warframe.com/en/game/quickstart",
+          "notes": "Official parkour and matchmaking documentation; only movement paragraph and brief Solo detail drawn here, under 200 words."
+        },
+        {
+          "url": "https://www.warframe.com/en/game/warframes/rhino",
+          "notes": "Current official Rhino abilities, including Overguard, Roar and Stomp; under 200 words."
+        },
+        {
+          "url": "https://www.warframe.com/en/game/warframes/mag",
+          "notes": "Current official Mag abilities, including hold/tap Magnetize and Polarize; under 200 words."
+        },
+        {
+          "url": "https://support.warframe.com/hc/en-us/articles/200500194-Mod-Guide-Use-Fusion-Transmutation-Sale",
+          "notes": "Official Mod capacity, polarity, Endo/Credit Fusion and drain; under 200 words."
+        },
+        {
+          "url": "https://www.warframe.com/en/news/guide-des-mods",
+          "notes": "Official guide: Narrow Minded tradeoff, Stances, Auras, Forma; under 200 words."
+        },
+        {
+          "url": "https://support.warframe.com/hc/en-us/articles/38385820873741-Foundry-and-Crafting-FAQ",
+          "notes": "Blueprint components, Credit cost, crafting timers and Platinum rush; under 200 words."
+        },
+        {
+          "url": "https://support.warframe.com/hc/en-us/articles/38820115630093-Railjack",
+          "notes": "Official Railjack roles, Intrinsics and hired crew. Under 200 words. Broad quest and landscape descriptions preserved from supplied baseline without spoilers."
+        },
+        {
+          "url": "https://forums.warframe.com/announcement/44-trading-guide-faq-tips-guidelines/",
+          "notes": "DE trading guide confirms eligible item trading and tradable Platinum; avoids old slot counts."
+        }
+      ],
+      "sha256": "a8ed28d413c5711dbc1744be1a184fb68bfc20bc03bad9bc0bc7639ce162b80b"
+    },
+    {
+      "key": "the-legend-of-zelda-book-of-mudora",
+      "words": 962,
+      "sources": [
+        {
+          "notes": "Matt Wright; release dates, two continents, eight temples, post-Twilight Princess setting.",
+          "url": "https://www.solarus-games.org/games/the-legend-of-zelda-book-of-mudora/"
+        },
+        {
+          "notes": "Developer story explanation, development history, intentional exploration and light guidance.",
+          "url": "https://wrightmatta.wixsite.com/zeldabom/about"
+        },
+        {
+          "notes": "Developer guide: thirteen books, sixteen plants, four bottles and named collection errands.",
+          "url": "https://wrightmatta.wixsite.com/zeldabom/post/other-collectibles"
+        },
+        {
+          "notes": "Developer thirteen-step trading guide and examples.",
+          "url": "https://wrightmatta.wixsite.com/zeldabom/post/trading-sequence"
+        },
+        {
+          "notes": "Thirty-two heart pieces, eight containers, named enemy and collection rewards.",
+          "url": "https://wrightmatta.wixsite.com/zeldabom/post/guides-heart-piece-locations"
+        },
+        {
+          "notes": "Primary game code: dungeon floors, maps, compasses, key structure.",
+          "url": "https://raw.githubusercontent.com/wrightmat/zbom/master/data/scripts/dungeons.lua"
+        },
+        {
+          "notes": "Dungeon and item names.",
+          "url": "https://raw.githubusercontent.com/wrightmat/zbom/master/data/languages/en/text/strings.dat"
+        },
+        {
+          "notes": "Forward jump ability.",
+          "url": "https://raw.githubusercontent.com/wrightmat/zbom/master/data/items/feather.lua"
+        },
+        {
+          "notes": "Magic-consuming ice-block creation.",
+          "url": "https://raw.githubusercontent.com/wrightmat/zbom/master/data/items/cane.lua"
+        },
+        {
+          "notes": "Stamina consumption, exhaustion, confusion, poison, freezing behavior.",
+          "url": "https://raw.githubusercontent.com/wrightmat/zbom/master/data/scripts/hero_condition.lua"
+        },
+        {
+          "notes": "Food, rest, potion and item descriptions.",
+          "url": "https://raw.githubusercontent.com/wrightmat/zbom/master/data/languages/en/text/dialogs.dat"
+        }
+      ],
+      "sha256": "eb60628330a101e20f0f7ed79a4be1b77609e0fff058ea87c1a6970045e91085"
+    },
+    {
+      "key": "ground-control-2-operation-exodus/playbound-essentials",
+      "words": 970,
+      "sources": [
+        {
+          "url": "https://gc2.mkla.dev/",
+          "notes": "Exact supported version, release scope/date and three separate contributor credits."
+        },
+        {
+          "url": "https://github.com/Vegasq/Ground-Control-2-wireless-fix",
+          "notes": "Primary input crash explanation, 32-bit Windows scope and configurable inertial zoom."
+        },
+        {
+          "url": "https://www.moddb.com/games/ground-control-ii/addons/ground-control-2-16x9-widescreen-mod",
+          "notes": "Renigen primary 16:9 UI correction; no all-aspect remaster claim."
+        },
+        {
+          "url": "https://openspy.org/faq",
+          "notes": "Service purpose and actual networking limitations."
+        },
+        {
+          "url": "https://www.moddb.com/games/ground-control-ii/tutorials/gcii-multiplayer-via-openspy",
+          "notes": "Community GCII OpenSpy restoration route and account/session context."
+        },
+        {
+          "url": "https://store.steampowered.com/app/254840/Ground_Control_II_Operation_Exodus/",
+          "notes": "Commercial base, 24-mission campaign, three-player co-op and eight-player competition; original service closed."
+        },
+        {
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/254840/manuals/Ground_Control_II_Manual.pdf?t=1579791420",
+          "notes": "Original interface, unit orders, melding and cooperative lobby rules; combined manual-derived prose kept limited."
+        },
+        {
+          "url": "https://www.massive.se/project/ground-control-2/",
+          "notes": "Original developer identity, 2004 release and faster tactical design."
+        }
+      ],
+      "sha256": "881933dfffae5abae22c5ab48e13379aaa76b4c81e81d1ace65ca5e428d1927f"
+    },
+    {
+      "key": "luanti/nodecore",
+      "words": 1067,
+      "sources": [
+        {
+          "url": "https://content.minetest.org/package.php%3Fauthor%3DWarr1024%26name%3Dnodecore%26back%3Dtag%3Dtechnology.html",
+          "notes": "Read-only mirror of creator's ContentDB description: stable vs Alpha, complete game, optical/rotary/hinged automation; primary listing was bot-protected."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Crafting",
+          "notes": "Project-linked wiki read through HTTP: spatial crafting."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Pummel",
+          "notes": "Action conditions, pacing and particle feedback."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Inventory",
+          "notes": "Eight carried slots and in-world storage."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Tote_Handle",
+          "notes": "Physical case attachments for transport."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Smelting",
+          "notes": "Heat arrangements rather than furnace inventory."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Lode",
+          "notes": "Metal forms and annealed/tempered distinction."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Concrete",
+          "notes": "Wet/pliant/set states and stylus patterns."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Lens",
+          "notes": "Focused/scattered light behaviour."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Prism",
+          "notes": "Beam redirection and splitting."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Scaling",
+          "notes": "Temporary climbing points."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Injury",
+          "notes": "Hazards affect inventory slots."
+        },
+        {
+          "url": "https://nodecore.mine.nu/w/Hints",
+          "notes": "Contextual discovery hints; no walkthrough spoilers in prose."
+        }
+      ],
+      "sha256": "51aab1dca8019e4609854b311a6aed986af7c3de91457b762ba4b7e87adef289"
+    }
+  ]
+}
