@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LAUNCH_FIX_WRITERS, launchFixesSchema } from "@/lib/launchFixes";
 import { launcherInstallSchema, toPayloadLauncherInstall } from "@/lib/gamePayload";
-import type { LauncherInstall } from "@/lib/launcherInstall";
+import { toLauncherCatalogEntry, type LauncherInstall } from "@/lib/launcherInstall";
 import migrated from "../../../launcher/services/launchFixes/catalogFixes.migrated.json";
 
 describe("launch fixes", () => {
@@ -23,6 +23,8 @@ describe("launch fixes", () => {
   it("rejects keys the catalog wave cannot store and unknown writers", () => {
     expect(launchFixesSchema.safeParse({ env: { __COMPAT_LAYER: "x" } }).success).toBe(false);
     expect(launchFixesSchema.safeParse({ configs: [{ writer: "rm-rf" }] }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ args: [{ removeMatching: "[" }] }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ preferExe: [{ names: ["game.exe"], whenLaunchMatches: "(" }] }).success).toBe(false);
   });
 
   it("saving a game in the admin panel keeps its fixes", () => {
@@ -31,5 +33,15 @@ describe("launch fixes", () => {
     expect(payload?.fixes).toEqual(migrated["holocure"]);
     expect(launcherInstallSchema.parse(payload).fixes).toEqual(migrated["holocure"]);
     expect(launcherInstallSchema.parse({ ...payload, fixes: null }).fixes).toBeUndefined();
+    expect(launcherInstallSchema.parse({ ...payload, fixes: {} }).fixes).toEqual({});
+    expect(toPayloadLauncherInstall({ ...stored, fixes: {} })?.fixes).toEqual({});
+  });
+
+  it("catalog responses explicitly clear cached recipes", () => {
+    for (const fixes of [undefined, null, {}]) {
+      const entry = toLauncherCatalogEntry({ slug: "game", title: "Game", tagline: "", sizeMB: 1, art: { from: "#000", to: "#fff" }, launcherInstall: { kind: "direct-zip", fixes } });
+      expect(Object.hasOwn(entry, "fixes")).toBe(true);
+      expect(entry.fixes).toEqual(fixes ?? null);
+    }
   });
 });

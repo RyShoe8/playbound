@@ -815,7 +815,7 @@ export function toPayloadLauncherInstall(
     needsDirectDrawWrapper: li.needsDirectDrawWrapper || undefined,
     needsDotNetMajor: li.needsDotNetMajor || undefined,
     // Round-tripped so saving a game in the admin panel never drops its fixes.
-    fixes: li.fixes && Object.keys(li.fixes).length ? li.fixes : undefined,
+    fixes: li.fixes ?? undefined,
   };
 }
 

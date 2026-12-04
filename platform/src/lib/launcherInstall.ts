@@ -433,7 +433,8 @@ export function toLauncherCatalogEntry(input: {
   if (li.requiresBaseDir) entry.requiresBaseDir = true;
   if (li.baseExeHint) entry.baseExeHint = li.baseExeHint;
   if (li.windowSize) entry.windowSize = li.windowSize;
-  if (li.fixes && Object.keys(li.fixes).length) entry.fixes = li.fixes;
+  // Explicit null clears a revoked recipe in clients that merge cached fields.
+  entry.fixes = li.fixes ?? null;
   return entry;
 }
 

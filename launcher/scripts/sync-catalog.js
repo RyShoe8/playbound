@@ -52,11 +52,7 @@ async function main() {
      * (launcherInstall.fixes). A build made before the catalog carries them
      * would ship a launcher with those fixes missing, so refuse it.
      */
-    if (!games.some((g) => g && g.fixes && typeof g.fixes === "object" && Object.keys(g.fixes).length)) {
-      throw new Error(
-        "API returned no game with launch fixes (launcherInstall.fixes). Apply the catalog wave that adds them before building the launcher."
-      );
-    }
+    require("./check-catalog-fixes").checkCatalogFixes(games);
 
     const catalogPath = path.join(__dirname, "..", "catalog.js");
     const previousCount = (() => {

@@ -75,9 +75,13 @@ async function jsonMerge(rule, ctx) {
   if (existed) {
     try {
       const parsed = JSON.parse(await fsp.readFile(file, "utf8"));
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) data = parsed;
-    } catch {
-      data = {};
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Existing settings are not a JSON object");
+      }
+      data = parsed;
+    } catch (error) {
+      // Never replace unreadable or malformed player settings with defaults.
+      throw new Error(`Cannot merge existing settings: ${error.message}`);
     }
   }
   const next = { ...data, ...(p.set || {}) };

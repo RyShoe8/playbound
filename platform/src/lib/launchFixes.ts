@@ -25,6 +25,9 @@ export type LaunchFixPlatform = (typeof PLATFORMS)[number];
 const platformList = z.array(z.enum(PLATFORMS)).max(3).optional();
 const editionList = z.array(z.string().trim().min(1).max(100)).max(20).optional();
 const shortText = z.string().trim().min(1).max(400);
+const regexText = z.string().trim().max(200).refine((value) => {
+  try { new RegExp(value); return true; } catch { return false; }
+}, "Must be a valid regular expression");
 
 /** A value given once, or per platform with an optional default. */
 function perPlatform<T extends z.ZodTypeAny>(inner: T) {
@@ -71,8 +74,8 @@ export const launchFixesSchema = z
         z
           .object({
             names: z.array(z.string().trim().min(1).max(200)).min(1).max(20),
-            pattern: z.string().trim().max(200).optional(),
-            whenLaunchMatches: z.string().trim().max(200).optional(),
+            pattern: regexText.optional(),
+            whenLaunchMatches: regexText.optional(),
             ensureExecutable: z.boolean().optional(),
             platforms: platformList,
             editions: editionList,
@@ -89,7 +92,7 @@ export const launchFixesSchema = z
             add: z.array(z.string().max(400)).max(20).optional(),
             position: z.enum(["start", "end"]).optional(),
             unlessPresent: z.string().max(200).optional(),
-            removeMatching: z.string().max(200).optional(),
+            removeMatching: regexText.optional(),
             platforms: platformList,
             editions: editionList,
             excludeEditions: editionList,
@@ -149,8 +152,8 @@ export const launchFixesSchema = z
 
 export type LaunchFixes = z.infer<typeof launchFixesSchema>;
 
-/** Accepts null/absent and an empty object as "no fixes", normalising both to undefined. */
+/** An empty object is an explicit rollback; null/absent means not configured. */
 export const optionalLaunchFixes = z
   .union([launchFixesSchema, z.null()])
   .optional()
-  .transform((v): LaunchFixes | undefined => (v && Object.keys(v).length ? v : undefined));
+  .transform((v): LaunchFixes | undefined => v ?? undefined);

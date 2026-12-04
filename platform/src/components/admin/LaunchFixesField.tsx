@@ -29,7 +29,7 @@ export function LaunchFixesField({
     setText(raw);
     if (!raw.trim()) {
       setError(null);
-      onChange(null);
+      onChange({});
       return;
     }
     let parsed: unknown;
@@ -46,7 +46,7 @@ export function LaunchFixesField({
       return;
     }
     setError(null);
-    onChange(Object.keys(result.data).length ? result.data : null);
+    onChange(result.data);
   }
 
   return (

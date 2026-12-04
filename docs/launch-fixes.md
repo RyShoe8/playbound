@@ -60,3 +60,15 @@ The first 30 games moved out of launcher code are in
 which the tests use. The catalog wave that writes them applies when the pull
 request merges. `npm run dist:*` refuses to build while the bundled catalog is
 missing any of them, so a launcher without them cannot ship.
+
+The guard runs for Windows as well as Mac and Linux. Clearing the Launch fixes
+field saves `{}` as an explicit rollback. Null or an absent field on a migrated
+game blocks packaging until the migration is applied. The catalog API always
+returns the fixes field so a removed fix cannot survive in an older cache.
+
+Play refreshes the game and edition recipe. Successful edition updates are
+saved with the install for offline use, including removal of an override.
+Removing a recipe stops future application; it does not undo files already
+changed by that recipe. Use a corrective recipe when a file change must be
+reversed. JSON merges refuse malformed existing settings instead of replacing
+the player's settings with defaults.

@@ -143,6 +143,7 @@ ConvertTo-Json -InputObject @($certs | Select-Object -Property Thumbprint, Subje
   // 4. Refresh the bundled offline catalog. This mirrors the `predist` hook,
   //    which npm does not run for dist:dev / dist:prod.
   run("Syncing game catalog", path.join(__dirname, "sync-catalog.js"), [], env);
+  run("Checking catalog launch fixes", path.join(__dirname, "check-catalog-fixes.js"), [], env);
 
   // 4b. Regenerate services/cadence.js from the website's canonical
   //     cadence.json, so both clients poll at the same intervals. Soft-fails

@@ -7871,10 +7871,24 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
 
   // Prefer connectArgs stored on the edition install; fall back to catalog entry.
   let connectArgs = Array.isArray(info.connectArgs) ? info.connectArgs : null;
-  const entry = catalogEntry(slug);
+  const entry = await ensureCatalogEntry(slug, true);
   if (!connectArgs && Array.isArray(entry?.connectArgs)) connectArgs = entry.connectArgs;
-  // The catalog's fixes for this launch: the game's, with the installed edition's over them.
-  const launchCatalogFixes = catalogFixes.mergeFixes(entry?.fixes, info.editionFixes);
+  const refreshedFixes = await require("./services/launchFixes/refresh").refreshEditionFixes({
+    gameFixes: entry?.fixes,
+    cachedEditionFixes: info.editionFixes,
+    editionSlug: info.editionSlug || edSlug,
+    loadEdition: (key) => resolveEditionForInstall(slug, key),
+  });
+  const launchCatalogFixes = refreshedFixes.fixes;
+  if (refreshedFixes.refreshed) {
+    const latestState = loadState();
+    const installed = latestState[slug]?.editions?.[info.editionSlug || edSlug];
+    if (installed && JSON.stringify(installed.editionFixes) !== JSON.stringify(refreshedFixes.editionFixes)) {
+      installed.editionFixes = refreshedFixes.editionFixes;
+      saveState(latestState);
+    }
+    info = { ...info, editionFixes: refreshedFixes.editionFixes };
+  }
 
   /*
    * Games we host dedicated servers for take their connect syntax from
@@ -9405,7 +9419,8 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
    * resize one to a set size. `entry.windowSize` / `entry.autoMaximize` are
    * the older recipe fields, still honoured.
    */
-  const windowFix = catalogFixes.windowFixes(fixesForEntry(entry));
+  const installedFixes = loadState()[slug]?.editions?.[opts.editionSlug]?.editionFixes;
+  const windowFix = catalogFixes.windowFixes(catalogFixes.mergeFixes(entry?.fixes, installedFixes));
   const maximizeTitles =
     windowFix?.maximize?.titles?.length ? windowFix.maximize.titles : entry?.autoMaximize ? ["Pokemon Online", "PDoDLauncher"] : null;
   if (process.platform === "win32" && maximizeTitles) {

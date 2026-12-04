@@ -127,6 +127,17 @@ test("json-merge writer: HoloCure fullscreen, buttons only on a new file", async
   assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { fullscreen: true, volume: 3 });
 });
 
+test("json-merge preserves malformed or non-object player settings", async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "catalog-settings-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "settings.json");
+  for (const body of ['{"volume":', '[]', 'null']) {
+    fs.writeFileSync(file, body);
+    await assert.rejects(writers.get("json-merge")({ path: file, params: { set: { fullscreen: true } } }, { info: {} }), /Cannot merge existing settings/);
+    assert.equal(fs.readFileSync(file, "utf8"), body);
+  }
+});
+
 test("openbor-pak-replace writer: TMNT boot scene replaced once", async () => {
   const pak = require("../openborPak");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tmntpak-"));
