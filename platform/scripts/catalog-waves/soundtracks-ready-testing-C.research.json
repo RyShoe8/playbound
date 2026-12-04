@@ -9,10 +9,12 @@
       "links": []
     },
     "sources": [
-      "https://store.steampowered.com/app/2530670/"
+      "https://store.steampowered.com/app/2530670/",
+      "https://www.ionized.tech/",
+      "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=2530670&count=100&maxlength=0"
     ],
     "confidence": "low",
-    "notes": "Identity confirmed as Ionized Studios' IronWolf: Free Non-VR Edition, not an unrelated Ironwolf artist or album. No verified composer, standalone album, download entitlement or music-style description found in the official listing or targeted soundtrack searches. Leave the public soundtrack block empty pending in-game credits or developer confirmation. Third-party video intro/outro music is not game credit."
+    "notes": "Identity confirmed as Ionized Studios' IronWolf: Free Non-VR Edition, not an unrelated Ironwolf artist or album. No verified composer, standalone album, download entitlement or music-style description found in the official listing or targeted soundtrack searches. Leave the public soundtrack block empty pending in-game credits or developer confirmation. Third-party video intro/outro music is not game credit. Second pass: checked the official Ionized Studios site (contact/privacy only), exact non-VR Steam announcement feed, and targeted credits searches. No public soundtrack readme/source repository or composer credit was located. No game package was installed; neither silence nor the absence of a soundtrack is asserted."
   },
   {
     "key": "resident-evil",
@@ -54,10 +56,12 @@
     },
     "sources": [
       "https://cityrt.com/en/",
-      "https://cityrt.com/en/rules"
+      "https://cityrt.com/en/rules",
+      "https://cityrt.com/play/",
+      "https://cityrt.com/assets/main-BwPtgjEu.js"
     ],
     "confidence": "low",
-    "notes": "Official browser-game identity confirmed. No verified album, composer or musical characteristics found. The rules' generic reference to music ownership is not a music credit or proof of a downloadable album. City-building videos crediting Master Planned Music/Epidemic Sound are creator-added video music, not evidence of CityRT's soundtrack. Leave public block empty."
+    "notes": "Official browser-game identity confirmed. No verified album, composer or musical characteristics found. The rules' generic reference to music ownership is not a music credit or proof of a downloadable album. City-building videos crediting Master Planned Music/Epidemic Sound are creator-added video music, not evidence of CityRT's soundtrack. Leave public block empty. Second pass: inspected the live landing-page entry and main JavaScript bundle for music/track/credit references. The actual /play/ route redirects to /en/login?next=play, so authenticated gameplay assets/credits were not inspected. Public landing code and generic licensing text do not support a soundtrack description. No sign-in or account action taken."
   },
   {
     "key": "baseball-9",
@@ -70,10 +74,11 @@
     },
     "sources": [
       "https://play.google.com/store/apps/details?id=us.kr.baseballnine",
-      "https://apps.apple.com/us/app/baseball-9/id1340866223"
+      "https://apps.apple.com/us/app/baseball-9/id1340866223",
+      "https://www.playussoft.com/"
     ],
     "confidence": "low",
-    "notes": "Confirmed playus soft's BASEBALL 9. Official mobile listings do not identify a music composer or standalone soundtrack. No verified album credit or authorized soundtrack release found; do not attribute music from gameplay creators' descriptions to the game. Empty fields deliberately avoid unsupported musical adjectives or an assertion that the game has no music."
+    "notes": "Confirmed playus soft's BASEBALL 9. Official mobile listings do not identify a music composer or standalone soundtrack. No verified album credit or authorized soundtrack release found; do not attribute music from gameplay creators' descriptions to the game. Empty fields deliberately avoid unsupported musical adjectives or an assertion that the game has no music. Second pass: checked official app-store version history, publisher replies and the publisher website. The website exposed an anti-bot/script landing rather than usable game credits. No official readme, source release or standalone audio download was located. Third-party APK mirrors and unattributed menu recordings were not used as credit evidence; no app was installed."
   },
   {
     "key": "battle-drones",
@@ -94,20 +99,22 @@
   {
     "key": "bang-average-football",
     "soundtrack": {
-      "composers": [],
-      "summary": "",
+      "composers": [
+        "Failpositive (Ethan Duys)"
+      ],
+      "summary": "Failpositive (Ethan Duys) supplies the music for Bang Average Football, accompanying its journey from a struggling local club to national competition.",
       "includedWithGame": null,
-      "includedNote": "",
+      "includedNote": "A standalone soundtrack release or included soundtrack files have not been verified.",
       "links": []
     },
     "sources": [
-      "https://www.ruairidx.com/bangaveragefootball",
       "https://www.ruairidx.com/bangaveragefootball/presskit",
-      "https://www.ruairidx.com/music",
+      "https://failpositive.com/",
+      "https://failpositive.bandcamp.com/",
       "https://store.steampowered.com/app/2393770/"
     ],
-    "confidence": "low",
-    "notes": "Official developer page, press kit and personal discography checked. ruairi dx also releases music, but that alone does not establish the game's composition credit. No specifically identified game album or music credit verified. Petruality's 8 Bit Chiptune Arcade Game Logo appears in a review video's production credits, not the game's credits; excluded. No source-supported genre description retained."
+    "confidence": "high",
+    "notes": "Second pass corrected a missed primary credit: the official press kit Info section explicitly says Music: Failpositive and links to failpositive.com. Verified in the live HTML, not merely a search snippet. The composer site identifies Ethan Duys as Failpositive. Its Bandcamp discography did not establish a Bang Average Football album; no generic artist homepage is offered as a soundtrack listening link. Summary makes no unsupported musical-style claims. Confidence is high for the named credit; separate album/files entitlement remains unknown. Steam announcements were also checked."
   },
   {
     "key": "bombanana",
@@ -120,10 +127,11 @@
     },
     "sources": [
       "https://bombanana.leftostudio.com/",
-      "https://store.steampowered.com/app/4656000/BOMBANANA/"
+      "https://store.steampowered.com/app/4656000/BOMBANANA/",
+      "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=4656000&count=100&maxlength=0"
     ],
     "confidence": "low",
-    "notes": "Confirmed Lefto Studio/TARK game. Official site/store do not provide a verified composer or album credit. Fan menu/BGM uploads and third-party wiki soundtrack pages are not an authorized release. Karl Casey/White Bat Audio credited in a gameplay video and an unrelated BOMBANANA music single are not established game credits. Leave public block empty."
+    "notes": "Confirmed Lefto Studio/TARK game. Official site/store do not provide a verified composer or album credit. Fan menu/BGM uploads and third-party wiki soundtrack pages are not an authorized release. Karl Casey/White Bat Audio credited in a gameplay video and an unrelated BOMBANANA music single are not established game credits. Leave public block empty. Second pass: checked the official Steam announcement feed for music, soundtrack, composer and credit references, alongside the developer site. No primary composer, album or radio tracklist was found. A third-party FAQ discussing the radio was treated only as a lead, not evidence for a public music description. No separate public readme/source credits located."
   },
   {
     "key": "property-rush",
@@ -135,10 +143,11 @@
       "links": []
     },
     "sources": [
-      "https://playboardit.com/play/highroad"
+      "https://playboardit.com/play/highroad",
+      "https://playboardit.com/_next/static/chunks/1956sd9sgw5kt.js"
     ],
     "confidence": "low",
-    "notes": "Confirmed Boardit's Property Rush at /play/highroad, not a similarly named mobile property game. Official page does not identify soundtrack credits or a separate release; targeted searches found no verified album. No music-style, inclusion or composer claim warranted. Empty public block pending direct developer/in-game credits."
+    "notes": "Confirmed Boardit's Property Rush at /play/highroad, not a similarly named mobile property game. Official page does not identify soundtrack credits or a separate release; targeted searches found no verified album. No music-style, inclusion or composer claim warranted. Empty public block pending direct developer/in-game credits. Second pass: inspected JavaScript chunks explicitly loaded by the official game landing page. The audio module contains synthesized effects and assets named die, coin, card, win, tap, turn, flip, join, rush-shake, rush-throw and rush-note. These establish sound effects, not a credited musical score or album; deliberately not relabeled as a soundtrack. No verified composer or separate soundtrack files found."
   },
   {
     "key": "tung",
@@ -223,10 +232,12 @@
     },
     "sources": [
       "https://initialunityreborn.com/",
-      "https://initialunityreborn.com/credits"
+      "https://initialunityreborn.com/credits",
+      "https://initialunityreborn.com/download",
+      "https://downloads.initialunityreborn.com/Initial-Unity-Reborn-latest.zip"
     ],
     "confidence": "low",
-    "notes": "Catalog identity is Initial Unity: Reborn. Official credits list original and Reborn developers, porters and asset creators but no music composer or album. No verified soundtrack release found. Do not infer licensed Initial D/Eurobeat tracks from anime inspiration, or import Touge Shakai's soundtrack credits from the predecessor developers' separate commercial project. Leave public block empty."
+    "notes": "Catalog identity is Initial Unity: Reborn. Official credits list original and Reborn developers, porters and asset creators but no music composer or album. No verified soundtrack release found. Do not infer licensed Initial D/Eurobeat tracks from anime inspiration, or import Touge Shakai's soundtrack credits from the predecessor developers' separate commercial project. Leave public block empty. Second pass: read the official V313 download page and inspected all 139 central-directory entries in the official 2,432,418,657-byte ZIP using HTTP byte ranges in memory. No filename matched readme, credit, music, bgm, .txt, .ogg or .mp3. This does not prove absence of music inside Unity assets. No full archive download, installation or asset extraction performed; no available textual soundtrack credit was established. User-added BGM advice for the older Initial Unity is not evidence of shipped Reborn music or album entitlement."
   },
   {
     "key": "blastlane-racers",
@@ -240,9 +251,11 @@
     "sources": [
       "https://store.steampowered.com/app/4398020/Blastlane_Racers/",
       "https://www.highmountaingames.de/",
-      "https://www.youtube.com/watch?v=qU9rYO7quCU"
+      "https://www.youtube.com/watch?v=qU9rYO7quCU",
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1845383656380285",
+      "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=4398020&count=100&maxlength=0"
     ],
     "confidence": "low",
-    "notes": "High Mountain Games' official reveal trailer explicitly credits Synergy (Cinematic Rock) by Infraction, licensed via InAudio. This verifies trailer music ONLY, not in-game composition, album credits or soundtrack availability; deliberately not placed in composers or public soundtrack links. Steam description/news search yielded no verified album credit. Third-party rock/techno descriptions were not used as primary evidence. Leave public block empty until game credits are available."
+    "notes": "High Mountain Games' official reveal trailer explicitly credits Synergy (Cinematic Rock) by Infraction, licensed via InAudio. This verifies trailer music ONLY, not in-game composition, album credits or soundtrack availability; deliberately not placed in composers or public soundtrack links. Steam description/news search yielded no verified album credit. Third-party rock/techno descriptions were not used as primary evidence. Leave public block empty until game credits are available. Second pass: fetched official developer website and Steam announcement feed. The New Modes, Progression & Gameplay Improvements! announcement confirms an in-game credits screen was added but does not reproduce its music credits. No publicly readable soundtrack readme/source credits were located. The official reveal-trailer Infraction attribution remains trailer-only; no game installation was performed to inspect the credits screen."
   }
 ]

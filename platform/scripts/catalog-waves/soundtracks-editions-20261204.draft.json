@@ -1,5 +1,5 @@
 {
-  "id": "soundtracks-custom-editions-20261204",
+  "id": "soundtracks-custom-editions-20261204-reviewed",
   "operations": [
     {
       "kind": "edition",
@@ -736,22 +736,6 @@
     },
     {
       "kind": "edition",
-      "key": "freelancer/crossfire",
-      "expected": {
-        "soundtrack": null
-      },
-      "set": {
-        "soundtrack": {
-          "composers": [],
-          "summary": "Crossfire changes Freelancer's musical presentation, including selectable main-menu music and additional atmospheric tracks.",
-          "includedWithGame": null,
-          "includedNote": null,
-          "links": []
-        }
-      }
-    },
-    {
-      "kind": "edition",
       "key": "shattered-pixel-dungeon/rat-king-adventure",
       "expected": {
         "soundtrack": null
@@ -832,6 +816,24 @@
               "price": null
             }
           ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bang-average-football",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Failpositive (Ethan Duys)"
+          ],
+          "summary": "Failpositive (Ethan Duys) supplies the music for Bang Average Football, accompanying its journey from a struggling local club to national competition.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
         }
       }
     }
