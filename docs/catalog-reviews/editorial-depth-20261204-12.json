@@ -1,0 +1,628 @@
+{
+  "waveId": "editorial-depth-20261204-12",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "streets-of-rage-remake",
+      "words": 1005,
+      "sources": [
+        {
+          "url": "https://sorr.forumotion.net/t86-sorr-project-history",
+          "notes": "Preserved creator project statement: BoMbErLiNk, collaborators, independent code, unofficial freeware and SoRMaker scope."
+        },
+        {
+          "url": "https://www.g4g.it/2011/04/07/streets-of-rage-remake-v5-0-final-version/",
+          "notes": "Catalog's actual5.0 mirror and eight-year release history; no modern5.1/5.2 features assumed."
+        },
+        {
+          "url": "https://bennugd-wii.blogspot.com/2011/04/streets-of-rage-remake-v5-final.html",
+          "notes": "Contemporaneous engine developer release post, stage/character scope."
+        },
+        {
+          "url": "https://tonyx35.wordpress.com/2011/04/20/thoughts-on-streets-of-rage-remake-v5/",
+          "notes": "Contemporaneous5.0 screenshots/menu observations: six starters, local/CPU co-op, weapon types, completion-earned shop, cheats and extras."
+        },
+        {
+          "url": "https://sorr.forumotion.net/t201-sorr-5-1-options-recommendations",
+          "notes": "Community mechanics/settings discussion explicitly updated for5.1; used for shared core mechanics only, no later balance values."
+        },
+        {
+          "url": "https://sorr.forumotion.net/t321-streets-of-rage-remake-v5-1",
+          "notes": "Version boundary: gameover shop points were added in5.1 and excluded from5.0 draft."
+        },
+        {
+          "url": "https://www.neoseeker.com/news/16146-fan-made-streets-of-rage-remake-released/",
+          "notes": "April2011 launch description, rebuilt trilogy assets and103stage scope."
+        },
+        {
+          "url": "https://www.destructoid.com/streets-of-rage-fan-remake-released-after-8-years/",
+          "notes": "Contemporaneous art, revised enemies and additional stage details."
+        },
+        {
+          "url": "https://www.zigg.com.br/downloads/streets-of-rage-remake/",
+          "notes": "Version5.0 description of Battle, Survival, Boss Rush and Events; secondary corroboration where original site unavailable."
+        }
+      ],
+      "sha256": "839be04ca97e871a8efa69512b8d1f3b0ca34ca4805b64c88784e9ddf8f7ad13"
+    },
+    {
+      "key": "vintage-story",
+      "words": 1005,
+      "sources": [
+        {
+          "url": "https://www.vintagestory.at/",
+          "notes": "Official paid early-access scope, Anego project, ages, original world, modding and multiplayer."
+        },
+        {
+          "url": "https://wiki.vintagestory.at/Survival_Guide_-_Your_first_day",
+          "notes": "Starting resources, stone knapping and survival needs."
+        },
+        {
+          "url": "https://wiki.vintagestory.at/Clay_forming",
+          "notes": "Layer-based forming, vessels, moulds and firing."
+        },
+        {
+          "url": "https://wiki.vintagestory.at/Smithing",
+          "notes": "Metal progression and physical anvil work; no version-sensitive quenching promises."
+        },
+        {
+          "url": "https://wiki.vintagestory.at/Food_preservation",
+          "notes": "Spoilage, containers, cellars, curing and pickling."
+        },
+        {
+          "url": "https://wiki.vintagestory.at/Farming",
+          "notes": "Moisture, crop climate, nutrients and flax."
+        },
+        {
+          "url": "https://wiki.vintagestory.at/Mechanical_power",
+          "notes": "Wind-powered axle systems, quern, helve hammer and pulverizer."
+        },
+        {
+          "url": "https://wiki.vintagestory.at/Temporal_stability",
+          "notes": "Area stability and Rust World effects."
+        },
+        {
+          "url": "https://wiki.vintagestory.at/Exploration",
+          "notes": "Reduced survival and temporal effects in Exploration preset."
+        }
+      ],
+      "sha256": "917341850247c011f37eb3bf82b79f75bde81530ed42c4c3bf27af9149f97dd2"
+    },
+    {
+      "key": "slapshot-rebound",
+      "words": 985,
+      "sources": [
+        {
+          "url": "https://slapshot.gg/",
+          "notes": "Developer premise: physical stick/puck control, no shooting button or puck glue. Broad mechanical analyses also based on supplied baseline."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1173370/Slapshot_Rebound/",
+          "notes": "Developer storefront: solo/duo/trio,custom12,free/cosmetics,rankings,training scores,Pond airhockey/sumo; under200words derived summary."
+        },
+        {
+          "url": "https://steamcommunity.com/games/1173370/announcements/detail/525354595604499295",
+          "notes": "Developer Season3 shipped changelog read via SteamDB mirror https://steamdb.info/patchnotes/20081006/: Contracts renaming, custom rulesets3v3/4v4, BumpStrength, namedarena refresh. Expired Showdown event not advertised."
+        },
+        {
+          "url": "https://steamcommunity.com/games/1173370/announcements/detail/533228283922220485",
+          "notes": "Developer v1.8.2 changelog read via SteamDB mirror https://steamdb.info/patchnotes/19063242/: playerbump tuning separateenvironment, golfclub/wrenchstick cosmetics."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?enddate=1714991780&feed=steam_community_announcements",
+          "notes": "Official Slapshot1.1.1hotfix indexed excerpt: goalie savepractice hardmode."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?enddate=1647509324&feed=steam_community_announcements",
+          "notes": "Official developer news indexed excerpt: goalkeeperbot and configurableteambot practice."
+        },
+        {
+          "url": "https://slapshot.gg/help",
+          "notes": "Official support documents online latency concerns; no guaranteed performance or population claims."
+        }
+      ],
+      "sha256": "bf44897ae2c0f799f5ce0109a2e42d67057ed6db786c7b604a4824749410ccac"
+    },
+    {
+      "key": "stalker-lost-alpha",
+      "words": 970,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/lost-alpha/features/lost-alpha-interview-200810",
+          "notes": "Developer account of reconstruction inspiration and original ideas, missing/rebuilt areas, vehicle systems. Historical intent distinguished from finished game."
+        },
+        {
+          "url": "https://kwagmyers.github.io/Walkthroughs/LostAlpha.html",
+          "notes": "Secondary walkthrough explicitly for default DC1.4007 build7246: campaign route, named contacts, bandit disguise/password and underground/overland contrasts."
+        },
+        {
+          "url": "https://lost-alpha.fandom.com/wiki/Vehicles",
+          "notes": "Secondary vehicle reference: Moskvich/UAZ handling, durability/fuel tradeoffs and transport/maintenance."
+        },
+        {
+          "url": "https://www.scribd.com/document/912771615/1-4007-changelog-EN",
+          "notes": "Republished developer changelog; official dezowave changelog endpoint is challenge-blocked. Skills, detectors/upgrades, trunk limits, repair kits and delayed medication in released DC branch."
+        },
+        {
+          "url": "https://www.moddb.com/mods/lost-alpha/news/stalker-lost-alpha-dc-14007-release",
+          "notes": "Developer release announcement: Extended Weather, shaders, Level12 concept map and original development line ending."
+        },
+        {
+          "url": "https://www.moddb.com/mods/lost-alpha/news/lost-alpha-clarification",
+          "notes": "Developer clarification on removed Illuminati material and X16 dream sequence; Sin remains."
+        },
+        {
+          "url": "https://www.moddb.com/mods/lost-alpha/news/la-dc-versions",
+          "notes": "Developer distinguishes DC, LiquidBronze Revisited and Michael Rast/Russian-team DCE with checkpoint saves."
+        },
+        {
+          "url": "https://www.moddb.com/mods/lost-alpha/news/stalker-lost-alpha-dc-14005-release",
+          "notes": "Full standalone repack; Developer’s Cut name corrects baseline Director’s Cut wording."
+        }
+      ],
+      "sha256": "ec42eeec0e08619065c12ac1a18990de735182fed5c0f69e75047498dc35c838"
+    },
+    {
+      "key": "strikers-club",
+      "words": 1000,
+      "sources": [
+        {
+          "url": "https://oddshot.gg/",
+          "notes": "Developer identity and Slapshot Rebound lineage."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1952920/Strikers_Club/",
+          "notes": "July2026 Early Access, free play/practice, customization and roadmap versus current features."
+        },
+        {
+          "url": "https://www.gamespress.com/nl/Skill-Based-Football-Sim-Strikers-Club-is-Out-Today-and-100-Free-To-Pl",
+          "notes": "Developer launch release: camera aiming, full football rules,1v1–11v11, Community Centre; publication derived content kept limited."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846018067929437",
+          "notes": "Official v0.87.0 position preferences, weather with no gameplay effect, queued kicks, moves and commitment changes."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846018067944175",
+          "notes": "Official v0.87.1 named La Croqueta, fake-shot/flick interactions and gameplay fixes."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114032394",
+          "notes": "Official v0.88.0 keeper eight-second timer, tackles during windup, header/backpass details and cosmetic shop."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262694971",
+          "notes": "Official v0.86.0 Career stats, levels/Fame, paid Pro Insights, shareable match stats and goalkeeper backpass restriction."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302248479",
+          "notes": "Official v0.89.0 released RankedSeason1 replaces Quickplay, RP versus MMR, ranks, and player-hosted custom servers alongside dedicated regions. Retrieved via public Steam news API."
+        }
+      ],
+      "sha256": "728220cf7c3c173a03802634066166743f4f3d1ef89947c8230a5009924b99df"
+    },
+    {
+      "key": "tes-arena",
+      "words": 1040,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1812290/The_Elder_Scrolls_Arena/",
+          "notes": "Bethesda official listing; free original game and Jagar Tharn/Uriel Septim/Staff premise."
+        },
+        {
+          "url": "https://www.bestoldgames.net/download/games/elder-scrolls-arena/elder-scrolls-arena-manual.pdf",
+          "notes": "Bethesda original manual, spellmaker and continental-map travel; prose kept under 200 words attributable to manual."
+        },
+        {
+          "url": "https://en.uesp.net/wiki/Arena:Main_Quest",
+          "notes": "Read via HTTPS: Ria, eight Staff pieces and named main-quest destinations."
+        },
+        {
+          "url": "https://en.uesp.net/wiki/Arena:Classes",
+          "notes": "Read via HTTPS: eighteen fixed classes, gear restrictions and experience progression."
+        },
+        {
+          "url": "https://en.uesp.net/wiki/Arena:Combat",
+          "notes": "Read via HTTPS: mouse attack gestures, bows without arrows, durability and inability to attack while swimming."
+        },
+        {
+          "url": "https://en.uesp.net/wiki/Arena:Magic",
+          "notes": "Read via HTTPS: spells, spellmaker, use of magical items by noncasters."
+        },
+        {
+          "url": "https://en.uesp.net/wiki/Arena:Magical_Effects",
+          "notes": "Read via HTTPS: levitation, open/destroy effects, shielding and reflection."
+        },
+        {
+          "url": "https://en.uesp.net/wiki/Arena:Services",
+          "notes": "Read via HTTPS: inns, repairs and timing costs, priests and item identification."
+        },
+        {
+          "url": "https://en.uesp.net/wiki/Arena:General_Hints",
+          "notes": "Read via HTTPS: dungeon-centered structure, automap notes, camping danger, fatal disease and no event autosaves."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena/releases",
+          "notes": "Developer release scope establishes incomplete engine recreation; no claim full campaign is playable."
+        },
+        {
+          "url": "https://github.com/afritz1/OpenTESArena",
+          "notes": "Aaron Fritz engine project identity and original-data relationship."
+        }
+      ],
+      "sha256": "9862cc3c9bbde68cc2a51ede01ce70e3f6b42269b9c010c729782bc7696716cb"
+    },
+    {
+      "key": "trigger-rally",
+      "words": 974,
+      "sources": [
+        {
+          "url": "https://trigger-rally.sourceforge.io/index.htm",
+          "notes": "Official desktop single-player project, platform scope and separate WebGL derivative."
+        },
+        {
+          "url": "https://sourceforge.net/projects/trigger-rally/",
+          "notes": "Official summary: race count, event progression, terrain, co-driver and damage overlay."
+        },
+        {
+          "url": "https://sourceforge.net/p/trigger-rally/code/HEAD/tree/doc/README.txt",
+          "notes": "Credits, controls, vehicle tuning and released 0.6.7 ghost/damage additions; distinguishes current release from older builds."
+        },
+        {
+          "url": "https://trigger-rally.sourceforge.io/reference.htm",
+          "notes": "Race deadlines, surfaces, lap counts, road penalties, weather and checkpoint authoring."
+        },
+        {
+          "url": "https://trigger-rally.sourceforge.io/tutorial.htm",
+          "notes": "Official authoring workflow using image heightmaps, foliage layers and coordinates."
+        }
+      ],
+      "sha256": "d99dc7625f949b2e29050cf49ed115e6641ab382cc516d12f3475a41a49422cb"
+    },
+    {
+      "key": "visual-pinball-x",
+      "words": 1011,
+      "sources": [
+        {
+          "url": "https://github.com/vpinball/vpinball",
+          "notes": "Official history, editor, community authors, scripting, simulation and platform scope; avoids treating all master-branch additions as stable."
+        },
+        {
+          "url": "https://github.com/vpinball/pinmame",
+          "notes": "Electronic hardware emulation versus separate playfield/ball simulation and ROM prerequisites."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/vpinball/vpinball/master/docs/Script%20API%20Reference.md",
+          "notes": "Table elements, script events, ball/flipper physics and controls."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/vpinball/vpinball/master/docs/Upgrading%20Table%2010.8.md",
+          "notes": "Released 10.8 shadows, reflections, transparency and incandescent lighting."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/vpinball/vpinball/master/docs/View%20Setup.md",
+          "notes": "Desktop perspective versus cabinet window projection introduced in 10.8; later beta additions not asserted."
+        },
+        {
+          "url": "https://github.com/vpinball/b2s-backglass",
+          "notes": "Separate optional backglass ecosystem."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/vpinball/vpinball/master/docs/Build%20Differences.md",
+          "notes": "Windows full editor versus standalone players; OpenGL/10.8 history supports Mac/Linux and VR without advertising beta-specific capabilities."
+        },
+        {
+          "url": "https://github.com/vpinball/vpinball/releases",
+          "notes": "Stable 10.8 versus prerelease builds distinguished."
+        }
+      ],
+      "sha256": "e8e0bbf8138d1919941738872d642e2ebd3338bac27162d3748f52147f7c2321"
+    },
+    {
+      "key": "soccer-brawl",
+      "words": 976,
+      "sources": [
+        {
+          "url": "https://www.snk-corp.co.jp/us/games/acaneogeo/soccerbrawl/",
+          "notes": "Official SNK confirms1992, eightnationalteams and sevenplayers, correcting supplied baseline fiveaside. Hamster ACA release separate from GOG."
+        },
+        {
+          "url": "https://evercadia.co.uk/manuals/superpocket/neogeo/socbrawl.pdf",
+          "notes": "Original SNK manual preserved scan, indexed pages3/5/6/7/8/13/16: roles, nooffside, reboundwalls, arenas, buttons, energyrecharge, HeadMaster limitation, GuardianShot Brazil/Spain. Concrete paraphrase limited to approximately190words; surrounding discussion original analysis."
+        },
+        {
+          "url": "https://www.gog.com/en/game/soccer_brawl",
+          "notes": "Current commercial PC listing credits CodeMystics; no fixedprice or unsupported PlayBound netplay claims."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=CZp-4XZ3gQs",
+          "notes": "Hamster official ACA trailer reinforces licensedrelease identity and arcade premise. ACA-specific extras not attributed to GOG."
+        }
+      ],
+      "sha256": "9af1813b19d96f2833856daa4d4e6b1da6ce8ac1fc7730d7fd0d91e5a926f024"
+    },
+    {
+      "key": "soldier-of-fortune-platinum-edition",
+      "words": 1016,
+      "sources": [
+        {
+          "url": "https://www.gog.com/en/game/soldier_of_fortune_platinum_edition",
+          "notes": "Official commercial listing: Raven/Activision2001, fourwarheads, tenmissions26levels, standalone paidproduct."
+        },
+        {
+          "url": "https://www.gamespot.com/articles/soldier-of-fortune-platinum-edition-ships/1100-2811285/",
+          "notes": "Contemporary report of Activision announcement: original+Goldfeatures+5multiplayermaps. Original retail guide/trailer not promised as current GOG bonuses; article CMS date inconsistent, year corroborated by product."
+        },
+        {
+          "url": "https://www.twine.net/user957643",
+          "notes": "Developer KevinPochron self-portfolio indexed workhistory explicitly credits five Platinum multiplayer maps. No broader unsupported credit inference."
+        },
+        {
+          "url": "https://www.gamesurge.com/pc/interviews/brianraffel.shtml",
+          "notes": "Raven head firsthand interview on GHOUL variedmodels/reactions/hitlocations and disarming, plus core gameplay direction. No unreleased sequel intentions used."
+        },
+        {
+          "url": "https://www.gamedeveloper.com/programming/postmortem-raven-software-s-i-soldier-of-fortune-i-",
+          "notes": "Projectcoordinator EricBiessman's postmortem: original2000release, licence origins, mercenarymoney focus abandoned for actionmovie, Mullinsconsultation."
+        },
+        {
+          "url": "https://www.gamesradar.com/the-making-of-soldier-of-fortune/",
+          "notes": "Firsthand Raven interviews: subway/train earlylevels, loadouts,leaning, diving/rolling enemies, actionmovieintention. Under200words derived text."
+        },
+        {
+          "url": "https://www.scribd.com/document/173686007/Soldier-of-Fortune-Manual-PC",
+          "notes": "Original Activision/Raven PChelp/manual preserved: fictionalMullins distinction; Arsenal/Assassination/Realistic rules and injuryhealing. Modern launcher/openMERC baseline promises omitted."
+        }
+      ],
+      "sha256": "4ee94a540c23b6bfd21c820b77ca2a58f71f02c509feedd849c9a92ea88de05a"
+    },
+    {
+      "key": "star-trek-online",
+      "words": 1032,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/9900/Star_Trek_Online/",
+          "notes": "Cryptic Studios, current publisher Arc Games, 2010 release, free-to-play space/ground MMO; corrects baseline Gearbox Publishing credit."
+        },
+        {
+          "url": "https://sto.fandom.com/wiki/Space_combat",
+          "notes": "Community mechanics reference: arcs, shield facings, subsystem power and named officer abilities."
+        },
+        {
+          "url": "https://sto.fandom.com/wiki/Bridge_officer",
+          "notes": "Community mechanics reference: bridge station ranks, training manuals, crew and away team."
+        },
+        {
+          "url": "https://sto.fandom.com/wiki/Career_path",
+          "notes": "Career choices affect personal tools, not exclusive ship categories."
+        },
+        {
+          "url": "https://support.playstartrekonline.com/hc/en-us/articles/4403838347035-Reputation-System-FAQ",
+          "notes": "Official support: reputation contributions, marks, tiers and equipment rewards."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1824644522848283",
+          "notes": "Star Trek Online: Corruption is now live! — developer Steam announcement, read in full through public news API. Released examples distinguished from seasonal event availability."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1844115010501903",
+          "notes": "Rediscovered Event — developer Steam announcement, read in full through public news API. Released examples distinguished from seasonal event availability."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1833968530897439",
+          "notes": "Summer Event — developer Steam announcement, read in full through public news API. Released examples distinguished from seasonal event availability."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/2413284533093599553",
+          "notes": "Temporal Warship Bundle, and 20% Ship Sale! — developer Steam announcement, read in full through public news API. Released examples distinguished from seasonal event availability."
+        }
+      ],
+      "sha256": "a24fa56af50585525cba78929826fffb78a227d9a9529dcd54dd44dde9a39df0"
+    },
+    {
+      "key": "stronghold-crusader-hd",
+      "words": 1017,
+      "sources": [
+        {
+          "url": "https://fireflyworlds.com/games/strongholdcrusader/",
+          "notes": "Official HD package, campaigns, Warchest, Extreme10000 cap and powers, HD battlefield view. Combined derivative content kept below200words."
+        },
+        {
+          "url": "https://steamcdn-a.akamaihd.net/steam/apps/40970/manuals/Stronghold_Crusader_HD_Manual_-_English.pdf",
+          "notes": "Primary manual for popularity, Fear Factor, recruitment and siege; short factual use across systems."
+        },
+        {
+          "url": "https://www.gamewatcher.com/2008-29-05-stronghold-crusader-extreme-developer-diary-for-economy-and-resources",
+          "notes": "Firefly-authored economy/resource diary reproduced by outlet; bread chain, granary/rations and visible economy."
+        },
+        {
+          "url": "https://gamefaqs.gamespot.com/pc/561237-stronghold-crusader/faqs/51799",
+          "notes": "Detailed original-game reference corroborating construction, food, siege and AI mechanics."
+        },
+        {
+          "url": "https://stronghold.fandom.com/wiki/Mercenary_Post",
+          "notes": "Search-indexed unit reference: gold recruitment, wall-climbing Assassins and moving Horse Archers."
+        },
+        {
+          "url": "https://stronghold.fandom.com/wiki/Food",
+          "notes": "Food production and economy reference; excludes sequel-specific mechanics."
+        },
+        {
+          "url": "https://www.mobygames.com/game/7560/firefly-studios-stronghold-crusader/",
+          "notes": "2002 original credits and original eight AI lords."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=6uXUvF3oe-8",
+          "notes": "Official HD launch trailer description,2012 uplift and expanded screen view."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Stronghold%3A_Crusader",
+          "notes": "Release chronology, initial fifty-mission trail and HD versus later editions."
+        }
+      ],
+      "sha256": "0357e8e7d1f652d0e6d80fbc3716b883a5d8167db7cb65919ff22efff407137c"
+    },
+    {
+      "key": "the-dark-mod",
+      "words": 1071,
+      "sources": [
+        {
+          "notes": "Official history, Thief inspiration but distinct setting, standalone 2013 and no original game purchase prerequisite.",
+          "url": "https://www.thedarkmod.com/faq/"
+        },
+        {
+          "notes": "Surface noise, movement, visibility, verbal alerts, pickpocketing and stealth-over-combat design.",
+          "url": "https://wiki.thedarkmod.com/index.php?title=Basics_of_Stealth_Gaming"
+        },
+        {
+          "notes": "Flame extinguishing, blood cleaning and moss expansion.",
+          "url": "https://wiki.thedarkmod.com/index.php?title=Water_Arrows"
+        },
+        {
+          "notes": "Quiet floor patches.",
+          "url": "https://wiki.thedarkmod.com/index.php?title=Moss_Arrows"
+        },
+        {
+          "notes": "Wood anchoring, deployment and guards investigating ropes.",
+          "url": "https://wiki.thedarkmod.com/index.php?title=Rope_Arrows"
+        },
+        {
+          "notes": "Noisemakers and tool role of specialized arrows.",
+          "url": "https://wiki.thedarkmod.com/index.php?title=Arrows"
+        },
+        {
+          "notes": "Door control/listening, two lockpicks and timing, physical objects/bodies, mapper-selected missing loot; limited to these paragraphs rather than broad manual expansion.",
+          "url": "https://wiki.thedarkmod.com/index.php?title=The_Dark_Mod_Gameplay"
+        },
+        {
+          "notes": "Fractured Glass Company credit, Andreas/Lily/Lord Marlow premise.",
+          "url": "https://www.thedarkmod.com/missiondetails/?internalName=painterswife"
+        },
+        {
+          "notes": "Moonbo credit, Bolen and monastery premise; no irrelevant novella promotion.",
+          "url": "https://www.thedarkmod.com/missiondetails/?internalName=ahouseoflockedsecrets"
+        },
+        {
+          "notes": "Current mission library, Thomas Porter credits/titles and included training.",
+          "url": "https://www.thedarkmod.com/missions/"
+        },
+        {
+          "notes": "Developer editor features and authoring tools.",
+          "url": "https://www.darkradiant.net/"
+        }
+      ],
+      "sha256": "f0894cd44bd0a41fc6b468969724fe7afc5aa5232e11a0328d4d2be76847065d"
+    },
+    {
+      "key": "freedoom/ashes-2063-standalone",
+      "words": 980,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/ashes-2063/downloads/ashes-stand-alone-version-101",
+          "notes": "Official 1.51 package, four campaigns, release order, bundled dependencies, 64-bit Windows and save update limitations."
+        },
+        {
+          "url": "https://www.moddb.com/mods/ashes-2063/news/ashes-hard-reset-released",
+          "notes": "Released Hard Reset and John S. Weekley/PRIMEVAL music credit; collaborative development."
+        },
+        {
+          "url": "https://www.moddb.com/news/announcing-ashes-hard-reset",
+          "notes": "Walker prequel premise and developer retrospective on Afterglow dialogue; planned counts omitted."
+        },
+        {
+          "url": "https://www.moddb.com/downloads/ashes-episode-2-prequel-ashes-hard-resetpk3-only-v10",
+          "notes": "Released XBOW and boltcaster upgrade details."
+        },
+        {
+          "url": "https://www.moddb.com/downloads/ashes-episode-2-ashes-afterglowsterile-v10",
+          "notes": "Maps-only edition strips story/vehicles and changes structure; distinguished from full standalone."
+        },
+        {
+          "url": "https://www.mobygames.com/game/181219/ashes-2063/",
+          "notes": "Supplementary Enriched campaign mechanics and equipment description."
+        },
+        {
+          "url": "https://www.skulltag.com/doom/mods/ashes-2063/",
+          "notes": "Supplementary DMW attribution, four-map content and rifle; Afterglow hubs."
+        },
+        {
+          "url": "https://www.mobygames.com/game/181219/ashes-2063/screenshots/",
+          "notes": "Supplementary in-game evidence of workbench, scrap and district environments."
+        }
+      ],
+      "sha256": "340f0e8ea3a01a9ff4958d6ee8e33a8f3aadb2a63176614ecaf1e6d0d847c880"
+    },
+    {
+      "key": "freedoom/dsda-doom",
+      "words": 970,
+      "sources": [
+        {
+          "url": "https://github.com/dsda-org/dsda-doom",
+          "notes": "Port identity, features and updated maintainers; kraflab credited 2020–2024, not sole current maintainer."
+        },
+        {
+          "url": "https://freedoom.github.io/about.html",
+          "notes": "Free original content versus engine and proprietary Doom assets."
+        },
+        {
+          "url": "https://dsdarchive.com/intro",
+          "notes": "Input-demo format, compatibility levels and category distinctions."
+        },
+        {
+          "url": "https://github.com/dsda-org/dsda-doom/blob/master/patch_notes/v0.29.md",
+          "notes": "Strict default, saving restrictions and clickable demo timeline."
+        },
+        {
+          "url": "https://github.com/dsda-org/dsda-doom/blob/master/docs/guides/build_mode.md",
+          "notes": "Alpha frame editor, trackers and tool-assisted workflow."
+        },
+        {
+          "url": "https://github.com/dsda-org/dsda-doom/blob/master/docs/guides/console.md",
+          "notes": "Console manipulation and script capabilities."
+        },
+        {
+          "url": "https://github.com/dsda-org/dsda-doom/blob/master/docs/udmf.md",
+          "notes": "Supported namespaces and explicit cross-port physics caveat."
+        },
+        {
+          "url": "https://github.com/dsda-org/dsda-doom/blob/master/patch_notes/v0.30.md",
+          "notes": "Current renderer, menu and automap refinements."
+        }
+      ],
+      "sha256": "dfc14c61d5b530056ea843c9ac001f2e9867412e57e96d5cfbe704789c63b3a9"
+    },
+    {
+      "key": "heroes-of-might-and-magic-3-complete/wog",
+      "words": 1012,
+      "sources": [
+        {
+          "url": "https://github.com/ERA-Projects/era-project-eng/blob/main/README.md",
+          "notes": "Developer platform documentation: modular loading, ERM2, C++ plugins and SoD/Complete prerequisites."
+        },
+        {
+          "url": "https://h3maparchives.celestialheavens.com/wog/wogfeatures.html",
+          "notes": "Archived WoG team feature documentation: creature ranks and eighth-level monster recruitment; paraphrase limited."
+        },
+        {
+          "url": "https://heroes3wog.net/battlefield-commanders-wake-of-gods-era-3/",
+          "notes": "Commander progression, artifacts and battlefield role; community project portal."
+        },
+        {
+          "url": "https://h3maparchives.celestialheavens.com/tools/wog/erm_help/receivers/receiver_un_left.htm",
+          "notes": "Original ERM manual: configurable rules, WoGification and changes to artifacts/map behaviour."
+        },
+        {
+          "url": "https://heroes3wog.net/era-3-was-released/",
+          "notes": "Developer release text distinguishes ERA core from separately maintained WoG scripts and optional content."
+        },
+        {
+          "url": "https://github.com/ethernidee/era",
+          "notes": "ERA project source and creator attribution; no claim that all third-party towns ship by default."
+        }
+      ],
+      "sha256": "7f92304725eb476a644dce6131d71dd852e7a20ef3c98e101f34ccd4eca77a05"
+    }
+  ]
+}
