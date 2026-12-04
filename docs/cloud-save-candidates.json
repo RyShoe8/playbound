@@ -1,8 +1,65 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Previous waves through OpenMoHAA and Unknown Horizons are live. C-Dogs SDL, OpenClonk and The Ur-Quan Masters Windows recipes are prepared. Gameplay restoration remains unvalidated.",
+  "activation": "Previous waves through C-Dogs SDL, OpenClonk and The Ur-Quan Masters are live. Barotrauma, Deus Ex GOTY and Thief II Windows recipes are prepared. Gameplay restoration remains unvalidated.",
   "candidates": [
+    {
+      "gameSlug": "barotrauma",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/FakeFishGames/Barotrauma/blob/f2e2ea89722f4a53345fa8354bdb3d28ffe3689b/Barotrauma/BarotraumaShared/SharedSource/Utils/SaveUtil.cs",
+        "https://steamcommunity.com/app/602960/discussions/0/2992043384043567154/"
+      ],
+      "findings": ["Developer source confirms the LocalApplicationData save directory and Multiplayer child. Multiplayer character data must accompany campaign saves."],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%LOCALAPPDATA%/Daedalic Entertainment GmbH/Barotrauma",
+            "files": ["*.save", "Multiplayer/*.save", "Multiplayer/*_CharacterData.xml"],
+            "notice": "Backs up single-player and locally hosted multiplayer campaigns, including multiplayer character data. Remote server saves, custom save folders, mods and downloaded submarines are separate."
+          },
+          "verified": "Developer-source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": ["Confirm single-player and hosted multiplayer campaign progression and character inventories after restoring with matching content."]
+    },
+    {
+      "gameSlug": "deus-ex-goty-edition",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": ["https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"],
+      "findings": ["Community save manifest identifies the Save directory. System INI settings are excluded. Launcher resolves the game root above System.", "GMDX and HX have explicit saves:false edition overrides pending independent save-location research; they must not inherit this original-campaign recipe."],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/Save",
+            "files": ["**/*"],
+            "notice": "Backs up original campaign saves. Total conversions and custom save folders are separate. Restore with compatible game content."
+          },
+          "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": ["Confirm campaign progression after restoring into a clean installation with matching content."]
+    },
+    {
+      "gameSlug": "thief-2-the-metal-age",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": ["https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"],
+      "findings": ["Community save manifest identifies SAVES/game*.sav. cfg*.bnd bindings and root configuration files are excluded.", "T2X has an explicit saves:false edition override pending independent save-location research; it must not inherit this base-campaign recipe."],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/SAVES",
+            "files": ["game*.sav"],
+            "notice": "Backs up campaign save slots. Key bindings, configuration files and custom save folders are separate. Restore with compatible game content."
+          },
+          "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": ["Confirm campaign progression after restoring into a clean installation with matching content."]
+    },
     {
       "gameSlug": "re-volt-rvgl",
       "editionSlug": "rvgl-original",
@@ -446,7 +503,7 @@
     {
       "gameSlug": "c-dogs-sdl",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/cxong/cdogs-sdl/blob/2.5.0/CMakeLists.txt",
         "https://github.com/cxong/cdogs-sdl/blob/2.5.0/src/cdogs/sys_specifics.h",
@@ -469,7 +526,7 @@
     {
       "gameSlug": "the-ur-quan-masters",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://wiki.starcontrol.com/index.php/The_Ur-Quan_Masters_Technical_FAQ"
       ],
@@ -489,7 +546,7 @@
     {
       "gameSlug": "openclonk",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/openclonk/openclonk/blob/v8.1/src/config/C4Config.cpp",
         "https://github.com/openclonk/openclonk/blob/v8.1/src/c4group/C4Components.h",

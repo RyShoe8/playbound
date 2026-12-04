@@ -59,7 +59,7 @@
     },
     {
       "gameSlug": "barotrauma",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
@@ -94,7 +94,7 @@
     },
     {
       "gameSlug": "c-dogs-sdl",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -149,7 +149,7 @@
     },
     {
       "gameSlug": "deus-ex-goty-edition",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "gmdx",
@@ -602,7 +602,7 @@
     },
     {
       "gameSlug": "openclonk",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -1129,7 +1129,7 @@
     },
     {
       "gameSlug": "the-ur-quan-masters",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "uqm-playbound-edition",
@@ -1157,7 +1157,7 @@
     },
     {
       "gameSlug": "thief-2-the-metal-age",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "t2x-shadows-of-the-metal-age",
@@ -1207,7 +1207,7 @@
     },
     {
       "gameSlug": "unknown-horizons",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
