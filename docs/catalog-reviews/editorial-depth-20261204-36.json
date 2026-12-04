@@ -1,0 +1,482 @@
+{
+  "waveId": "editorial-depth-20261204-36",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "stalker-anomaly/official",
+      "words": 985,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/stalker-anomaly/news/stalker-anomaly-version-153-release",
+          "notes": "Developer release: Anomaly team/fan identity, Monolith64 engine, four named storylines and standalone1.5.3. Coverage allocated to paragraphs1+3 and developer-package sentence, under200 words. Shared feature text with1.5.1 is not counted twice."
+        },
+        {
+          "url": "https://www.moddb.com/mods/stalker-anomaly/news/stalker-anomaly-version-151-release",
+          "notes": "Developer description of A-Life travel/trading/mechanics, hired escorts, bribery and disguise; 3D/2D PDA and environmental effects. Coverage paragraphs5+10,184 words total. These are retained systems repeated in current1.5.3 material, not roadmap."
+        },
+        {
+          "url": "https://www.gog.com/en/game/stalker_anomaly",
+          "notes": "Current official distribution page: map network, survival needs, Story/Sandbox/Warfare distinctions. Also explicitly lists ownership of Call of Pripyat OR Enhanced Edition for GOG package. Coverage paragraphs2+4 and short storefront prerequisite clause; independent developer package not subject to this storefront restriction."
+        },
+        {
+          "url": "https://github.com/Tosox/STALKER-Anomaly-gamedata/blob/6187cf7131134ca196feb3e1ecde7cded17ffb0b/gamedata/configs/text/eng/ui_st_encyclopedia_features.xml",
+          "notes": "Primary in-game encyclopedia text independently inspected in community-hosted unpacked1.5.2 data, pinned commit6187cf7131134ca196feb3e1ecde7cded17ffb0b. Workshop repair/parts/tools, upgrades and recipe crafting; paragraph6,99words. Used for established system details, not unreleased features or exact current balance values."
+        },
+        {
+          "url": "https://github.com/Tosox/STALKER-Anomaly-gamedata/blob/6187cf7131134ca196feb3e1ecde7cded17ffb0b/gamedata/configs/text/eng/st_items_cooking.xml",
+          "notes": "Distinct primary item definitions inspected: Hexagon charcoal stove versus multi-fuel stove, meat tier and fuel/carrying tradeoffs. Paragraph7,95words. Same pinned released-data snapshot; not an additional mirror of encyclopedia."
+        },
+        {
+          "url": "https://github.com/Tosox/STALKER-Anomaly-gamedata/blob/6187cf7131134ca196feb3e1ecde7cded17ffb0b/gamedata/configs/text/eng/st_items_container_llmc.xml",
+          "notes": "Distinct primary artifact/container descriptions inspected: Itcher heat benefit/chemical disadvantage and LLMC single-artifact full isolation. Paragraph8,85words; no imported G.A.M.M.A. artifact behavior."
+        },
+        {
+          "url": "https://github.com/Tosox/STALKER-Anomaly-gamedata/blob/6187cf7131134ca196feb3e1ecde7cded17ffb0b/gamedata/configs/text/eng/ui_st_encyclopedia_features_options.xml",
+          "notes": "Distinct primary option documentation inspected: optional degradation, delayed repairs, campfire saves, separate population factors, full-map A-Life cost. Paragraph9,93words. Explicitly avoids treating disabled optional hardships as mandatory defaults."
+        },
+        {
+          "url": "https://github.com/Grokitach/Stalker_GAMMA",
+          "notes": "Modpack creator repository establishes G.A.M.M.A. as separate project for Anomaly. Supports final edition distinction; no claim that its special economy or parts mechanics belong wholesale to default Anomaly."
+        }
+      ],
+      "sha256": "41a302fac448ef47832d4fff75dd218afd4f2ee36f86472ed6ca60a5f47b8297"
+    },
+    {
+      "key": "triplea/triplea-official",
+      "words": 971,
+      "sources": [
+        {
+          "url": "https://github.com/triplea-game/triplea",
+          "notes": "Project identity, 2002 origins, contributors, AI/live lobby and GPLv3; opening and closing plus local-mode context. Under 200 derived words."
+        },
+        {
+          "url": "https://triplea-game.org/download/",
+          "notes": "Official Windows installer and Start-menu launch; other desktop platforms. Installation paragraph."
+        },
+        {
+          "url": "https://triplea-game.org/user-guide/rule-book",
+          "notes": "Turn phases, history, battle calculator, Low Luck and scenario-specific rules. Third paragraph; under 200 derived words."
+        },
+        {
+          "url": "https://triplea-game.org/user-guide/tactical-handbook",
+          "notes": "Pulicat's primary examples: infantry casualties, artillery support, amphibious threats, aircraft landing denial. Fourth paragraph, scoped to its WWII examples."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/triplea-maps/total_world_war/master/description.html",
+          "notes": "Primary map description and credits, December 1941, d12, terrain/research, construction, minors, Lend & Lease and politics. Fifth paragraph."
+        },
+        {
+          "url": "https://triplea-game.org/map/feudaljapan2/",
+          "notes": "Sengoku-era eighteen clans and Shogun/Samurai Swords inspiration. Sixth paragraph."
+        },
+        {
+          "url": "https://triplea-game.org/map/270bc/",
+          "notes": "Doctor Che/Redrum credits, ancient Mediterranean roster and approximate historical naming. Seventh paragraph."
+        },
+        {
+          "url": "https://triplea-game.org/user-guide/",
+          "notes": "Official documentation links explicitly support live, asynchronous, email and forum play. Eighth paragraph."
+        }
+      ],
+      "sha256": "d1048bad9f4bc7eacf70c8e7c6662d701900483f9d286d893b5eead1d528eef0"
+    },
+    {
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "words": 984,
+      "sources": [
+        {
+          "url": "https://wingcommanderrtx.com/",
+          "notes": "Official project overview, Windows/DX12 requirements, owned data prerequisite, ship credits, renderer, Sega CD voices and supported expansions; accessed December 4, 2026."
+        },
+        {
+          "url": "https://github.com/neuromancer/wc1-re",
+          "notes": "Underlying GPLv3 code reconstruction; distinguishes fan renderer/reconstruction from an official EA remaster."
+        },
+        {
+          "url": "https://wingcommanderrtx.com/manual/",
+          "notes": "Carrier/mission structure, campaign branching, radio, co-op host progression/replays, OpenXR beta and conventional controls."
+        },
+        {
+          "url": "https://forum.wingcommanderrtx.com/topic/35/version-2026-11-29-a-live-3d-cockpit",
+          "notes": "Live modeled cockpit replacement, Fernando credit, illumination/instruments and retained photograph option."
+        },
+        {
+          "url": "https://forum.wingcommanderrtx.com/topic/42/version-2026-12-02e-capital-ships-at-capital-ship-size/1",
+          "notes": "Released enlarged capital ships, consistent scale, distant visibility and hull weapon positions."
+        },
+        {
+          "url": "https://forum.wingcommanderrtx.com/topic/43/version-2026-12-03-solid-capital-ships-hold-to-fire-and-head-tracking",
+          "notes": "Released mesh-shaped collision, held joystick/gamepad fire and opentrack support. Read via official forum JSON API."
+        },
+        {
+          "url": "https://forum.wingcommanderrtx.com/topic/34/version-2026-11-27-the-nav-map-at-full-resolution",
+          "notes": "Rebuilt navigation display, markers, obstacles and highlighted objective."
+        },
+        {
+          "url": "https://forum.wingcommanderrtx.com/topic/32/version-2026-11-26-photographic-planets",
+          "notes": "Planet surfaces, clouds, night lights and sun-dependent illumination."
+        },
+        {
+          "url": "https://forum.wingcommanderrtx.com/topic/17/the-reviews-are-in-and-yes-the-films-have-an-off-switch",
+          "notes": "Developer confirms original cutscene option independent of renderer/co-op/VR; new film presentation is optional. Read via official forum API."
+        },
+        {
+          "url": "https://forum.wingcommanderrtx.com/topic/30/version-2026-11-25-controller-rumble",
+          "notes": "Differentiated weapon/impact/afterburner/explosion feedback, own-ship behavior in co-op."
+        }
+      ],
+      "sha256": "b3be8e367a8e2d91705d1e0e27940d6e67885b47ed60f114fb524d228665e33d"
+    },
+    {
+      "key": "star-wars-empire-at-war-gold-pack/thrawns-revenge",
+      "words": 1006,
+      "sources": [
+        {
+          "url": "https://thrawnsrevenge.com/",
+          "notes": "Team primary overview: post-Endor Legends premise, new land/space factions and long campaign scope. Used for opening historical framing only; stale five-era/four-faction counts not reproduced."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1125571106",
+          "notes": "Current team Workshop listing: named playable factions, era-based availability, Chief of State choices, planetary loyalty benefits and costs, Forces of Corruption prerequisite, Steam installation and3.5.1 title. Primary prose allocation is faction/political paragraphs2+7,175words, plus limited era/version facts; no count asserted because community wiki now lists more factions than Workshop description."
+        },
+        {
+          "url": "https://thrawnsrevenge.com/features/galactic-conquests",
+          "notes": "Team campaign documentation independently fetched successfully: Thrawn-focused scenario versus broad progressive conquests and From the Ground Up premise. Paragraph3,99words. Legacy exact planet counts, era-kill triggers, multiplayer scope and faction lists deliberately omitted."
+        },
+        {
+          "url": "https://thrawnsrevenge.com/factions/new-republic",
+          "notes": "Team roster documentation: Mon Calamari cruisers, Endurance, Nebula, Bothan Assault Cruiser and role distinctions. Paragraph4,95words; no old numeric balance values or unlock dates carried over."
+        },
+        {
+          "url": "https://thrawnsrevenge.com/factions/empire-of-the-hand",
+          "notes": "Team lore/roster source fetched directly: Chiss/Imperial origins and Ascendancy/Phalanx/maser vocabulary. Paragraph5,91words; no assumption that old hero assignments or five-era rosters remain exact."
+        },
+        {
+          "url": "https://thrawnsrevenge.com/features/weapons",
+          "notes": "Team weapon-system explanation: lasers versus turbolasers, ion shield role, representative hardpoint arrangement. Paragraph6,90words. No dated damage numbers reused; fleet-composition interpretation is original."
+        },
+        {
+          "url": "https://thrawnsrevenge.fandom.com/wiki/Legitimacy",
+          "notes": "Secondary corroboration from indexed current wiki text: Imperial legitimacy and recruitment of minor warlord hero groups. Supports legitimacy part of paragraph8 only, well under200words. No unsupported developer-authorship claim, precise thresholds or future factions imported."
+        },
+        {
+          "url": "https://thrawnsrevenge.com/features/other-changes",
+          "notes": "Primary team documentation fetched directly: generally persistent hero death, orbital support distinction and Katana Fleet scenario mission. Remaining paragraph8 plus paragraph9 below200words. Exceptions acknowledged through generally; old mission triggers/prices and multiplayer claims omitted."
+        },
+        {
+          "url": "https://www.moddb.com/mods/thrawns-revenge/downloads",
+          "notes": "Team archive explicitly distinguishes current Steam Workshop branch from older backup Steam builds and GOG/disk2.3.3 Light. Corrects baseline implication that GOG downloads supply the current edition. Covers paragraph10 distribution comparison."
+        },
+        {
+          "url": "https://steamcommunity.com/sharedfiles/filedetails/changelog/1125571106?p=2",
+          "notes": "Primary release notes include3.5.1 and save warnings; supports narrow statement that major updates can interrupt compatibility, not a claim every patch breaks saves. Later hotfix dates exist, so February6 is not called latest update date."
+        },
+        {
+          "url": "https://www.moddb.com/news/new-republic-trailer-10-years-of-thrawns-revenge",
+          "notes": "Corey primary retrospective credits2006 founding with Videoteck and Zer and original goal of adding Thrawn as hero. Supports final paragraph93words, with original editorial assessment; upcoming2016 features not presented as current."
+        },
+        {
+          "url": "https://www.moddb.com/mods/thrawns-revenge/downloads/gog-disk-imperial-civil-war-233-light",
+          "notes": "Direct team legacy package page confirms GOG/disk offering identity2.3.3 Light; read separately to verify archive distinction, not counted as extra paraphrase budget for the same distribution claim."
+        }
+      ],
+      "sha256": "42f4c8f2e4f4ee910a2df72c022ceccb068811304502478df3fe2e82a49404a3"
+    },
+    {
+      "key": "shattered-pixel-dungeon/official",
+      "words": 993,
+      "sources": [
+        {
+          "url": "https://shattered-pixel.itch.io/shattered-pixel-dungeon",
+          "notes": "Official creator page: authorship, origins, six heroes, regions, free and paid distributions and supporter cosmetics."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/00-Evan/shattered-pixel-dungeon/v4.0.3/core/src/main/assets/messages/journal/journal.properties",
+          "notes": "Released 4.0.3 in-game guide: surprise attacks, corridors, strength, identification and alchemy."
+        },
+        {
+          "url": "https://shatteredpixel.com/blog/shattered-pixel-dungeon-v300.html",
+          "notes": "Developer release article, read through its full Steam news API mirror: released Cleric talents, subclasses and armor abilities."
+        },
+        {
+          "url": "https://shatteredpixel.com/blog/shattered-pixel-dungeon-v320.html",
+          "notes": "Developer release article via full Steam news API: thrown weapon sets, repairs and Battlemage effects."
+        },
+        {
+          "url": "https://shatteredpixel.com/blog/shattered-pixel-dungeon-v400.html",
+          "notes": "Developer September 2026 release article via full Steam news API confirms shipped vault and artist credits; distinct paragraph under 200 words."
+        },
+        {
+          "url": "https://shatteredpixel.com/blog/coming-soon-to-shattered-the-vault-quest.html",
+          "notes": "Developer vault design explanation via Steam news API: hazards, tokens, mirror and stealth; release confirmed separately by v4.0.0."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/00-Evan/shattered-pixel-dungeon/v4.0.3/core/src/main/assets/messages/misc/misc.properties",
+          "notes": "Released challenge and achievement descriptions: diet, armor, darkness, swarm, bosses, Amulet and ascent."
+        },
+        {
+          "url": "https://github.com/00-Evan/shattered-pixel-dungeon/releases/tag/v4.0.3",
+          "notes": "Current released version and independent downloadable desktop/Android builds."
+        }
+      ],
+      "sha256": "f641f4270ee29e8448587af88b812420774dd7f28ad06f34e2a205cca7907c45"
+    },
+    {
+      "key": "space-station-14/official",
+      "words": 1055,
+      "sources": [
+        {
+          "url": "https://spacestation14.com/about/about/",
+          "notes": "Official project identity, Space Station 13 inspiration, round-based station premise and forks; original standalone project."
+        },
+        {
+          "url": "https://wiki.spacestation14.com/wiki/Wizard%27s_Den_servers",
+          "notes": "Official hosted wiki identifies Wizard’s Den as upstream and distinguishes regular, test and roleplay servers; avoided exact populations/schedules."
+        },
+        {
+          "url": "https://github.com/space-wizards/space-station-14/blob/b74ff7d8d85f2024857f384aef1e22393f9f5572/Resources/ServerInfo/Guidebook/NewPlayer/Controls/Controls.xml",
+          "notes": "Stable branch read Dec 4 2026, pinned commit: active hands, storage, pulling, walking and space momentum."
+        },
+        {
+          "url": "https://github.com/space-wizards/space-station-14/blob/b74ff7d8d85f2024857f384aef1e22393f9f5572/Resources/ServerInfo/Guidebook/Service/Botany.xml",
+          "notes": "Stable in-game guide: trays, crop lifecycle, departmental supply, mutagen, seed preservation and cross-pollination."
+        },
+        {
+          "url": "https://wiki.spacestation14.com/wiki/Cooking",
+          "notes": "Official hosted guide: microwave recipes, grinder, preparation, portioning and grill power use."
+        },
+        {
+          "url": "https://github.com/space-wizards/space-station-14/blob/b74ff7d8d85f2024857f384aef1e22393f9f5572/Resources/ServerInfo/Guidebook/Cargo/Salvage.xml",
+          "notes": "Stable guide: magnet retrieval, EVA, scrap and ore, movement tools, PKA and pickaxe. Did not use older wiki expedition mechanics."
+        },
+        {
+          "url": "https://github.com/space-wizards/space-station-14/blob/b74ff7d8d85f2024857f384aef1e22393f9f5572/Resources/ServerInfo/Guidebook/Science/Xenoarchaeology.xml",
+          "notes": "Stable guide: node/trigger/effect progression, analyzer, handheld scanner and safe containers."
+        },
+        {
+          "url": "https://github.com/space-wizards/space-station-14/blob/b74ff7d8d85f2024857f384aef1e22393f9f5572/Resources/ServerInfo/Guidebook/Security/Forensics.xml",
+          "notes": "Stable guide: forensic evidence, records and LogProbe identification-card limitation."
+        },
+        {
+          "url": "https://wiki.spacestation14.com/wiki/Getting_Started",
+          "notes": "Official hosted guide: server rules, account/launcher and administrative help."
+        },
+        {
+          "url": "https://spacestation14.com/about/download/",
+          "notes": "Official standalone Windows/Linux/macOS availability; Steam and non-Steam currently equivalent."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1255460/Space_Station_14/",
+          "notes": "Space Wizards Federation developer/publisher, free status and active Steam playtest while main release remains coming soon."
+        }
+      ],
+      "sha256": "d8bee8f350164dd01a6b84c5c410a3f77283ed711179998679150640453eb163"
+    },
+    {
+      "key": "valorant/official",
+      "words": 1022,
+      "sources": [
+        {
+          "url": "https://playvalorant.com/en-gb/platform-selection/",
+          "notes": "Official free-to-play PC platform and Riot Account requirement; edition identity."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/news/announcements/beginners-guide/",
+          "notes": "Spike objectives, side swap, buy phase, movement/accuracy; opening and second paragraph, fewer than 200 derived words. Old roster/map counts omitted."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/arsenal/",
+          "notes": "Named weapon categories and handling descriptions; third paragraph."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/agents/sova/",
+          "notes": "Primary Recon Bolt/Shock Bolt mechanics, destroyable recon, line of sight and bounce/range controls."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/agents/omen/",
+          "notes": "Primary Dark Cover and Paranoia descriptions; fourth paragraph shared with Sova source."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/maps/",
+          "notes": "Bind/Haven/Split/Icebox geography; no claim all are simultaneously in ranked rotation."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/news/game-updates/valorant-team-deathmatch-101/",
+          "notes": "Four stages, rapid respawns, recharging abilities, orbs and victory rules; sixth paragraph. No obsolete launch map count."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/valorant/store/kingdom-credits-faq",
+          "notes": "Earned currency, cap, purchases and 28-day recruitment period."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/valorant/store/guide-to-the-valorant-store",
+          "notes": "Weapon cosmetics purchased with VP; no additional firepower. Corrects baseline character-skins claim."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/valorant/gameplay/valorant-competitive-mode-faq",
+          "notes": "Current new-account level-20 competitive entry requirement; avoids treating account level as skill."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/riot/support-tools/riot-games-console-access-guide",
+          "notes": "Shared inventory/progression versus separate rank/MMR and no PC-console matchmaking."
+        },
+        {
+          "url": "https://support.riotgames.com/en-us/riot/performance/what-is-vanguard",
+          "notes": "Current official support documents kernel driver, typical on-boot behavior and conditional Pre-Check on-demand support. Replaces outdated blanket always-active baseline claim."
+        }
+      ],
+      "sha256": "2e4419d57c147d2dbb526d32aa0fc43b5953b95cabe0ee3cbbcc21b4554312bb"
+    },
+    {
+      "key": "world-of-sea-battle/official",
+      "words": 1002,
+      "sources": [
+        {
+          "url": "https://www.worldofseabattle.com/",
+          "notes": "Official standalone Windows download, Thera Interactive identity, Archipelago setting, guild roles and island/ship scope. No unsupported launcher-exclusive textures or fleet synchronization promises."
+        },
+        {
+          "url": "https://store.steampowered.com/app/2948190/World_of_Sea_Battle/",
+          "notes": "Developer/publisher listing and live game description: ammunition, ship classes, trading/production, fishing, island facilities, Arena, free-to-play model; Steam listing used for game scope, not standalone-exclusive entitlements."
+        },
+        {
+          "url": "https://www.worldofseabattle.com/es/steam-news/q-a-part-2-433880",
+          "notes": "Developer Q&A: boarding importance; hull profiles, gun positions and firing behavior influence combat beyond shared rank/class stats."
+        },
+        {
+          "url": "https://store.steampowered.com/news/app/2948190/view/526497504443761130",
+          "notes": "Released B19: wind strength and sail upgrades, region-based faction war scoring, points of interest and Logbook. Full official text read via Steam GetNewsForApp API."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1828894815559710",
+          "notes": "Released B19 hotfix 3 confirms distinct optimal wind angles for standard/unique wind roses. Official developer post retrieved through Steam news API."
+        },
+        {
+          "url": "https://store.steampowered.com/news/app/2948190/view/676260695908548923",
+          "notes": "Released October 15 B21: faction shipyard branches and traits, per-ship Elite progression, premium Elite status and coin upgrades. Derived detail kept below 200 words; full official text read via Steam API."
+        },
+        {
+          "url": "https://store.steampowered.com/news/app/2948190/view/707775747757972019",
+          "notes": "Released B20: guild privileges, tension attack window/dedicated layer, smuggling missions, collection rewards. Full official developer text read via Steam API."
+        },
+        {
+          "url": "https://www.worldofseabattle.com/news/68603f40-fb7c-4712-bddd-f16840632177",
+          "notes": "B16 released personal island decorations/buildings with bonuses, population/manpower and warehouse capacity."
+        },
+        {
+          "url": "https://store.steampowered.com/news/app/2948190/view/702157028173286047",
+          "notes": "October 22, 2026 developer explanation delays major Endless Sea expansion until no earlier than spring 2027. Separates roadmap from released Archipelago; full text read via Steam API."
+        }
+      ],
+      "sha256": "14b89d0d979809a9e370414f98e1d4235d1f7cbabf3f22e68471c9cc22419a7c"
+    },
+    {
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-reloaded",
+      "words": 973,
+      "sources": [
+        {
+          "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded",
+          "notes": "Current project/credits/Windows/free noncommercial original-data prerequisite and campaign-maker features. Opening paragraph, first two editor sentences and ownership sentence total under 200 derived words. Page currently lists 0.71, Vega beta/SM1 alpha; avoid claiming 0.70 is latest."
+        },
+        {
+          "url": "https://www.vintageisthenewold.com/interview-we-chat-to-howie-day-about-wing-leader-an-ambitious-wing-commander-remake",
+          "notes": "Primary interview with Howard Day, July 19 2019: historical Wing Leader art pipeline, Arne inspiration, original palette and additional prerendered angles. Explicitly treated as predecessor history, not proof its planned features shipped in Reloaded."
+        },
+        {
+          "url": "https://www.reddit.com/r/dosgaming/comments/1wqffbe/wing_commander_1_reloaded_mod_alpha/",
+          "notes": "Developer mayazest/Cryptomax announcement: forty Vega missions/cinematics and rebuilt mission, AI, navigation, communications and damage systems. Uses developer post only, not player comments; third paragraph."
+        },
+        {
+          "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded/devlog/1762204/wing-com-reloaded-alpha-67-quality-of-life",
+          "notes": "Released recharge/final-volley changes, Drayman speed and restored side/rear views; fourth paragraph."
+        },
+        {
+          "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded/devlog/1776772/wing-com-reloaded-vega-beta-68-rapier-boost",
+          "notes": "Rapier shields/armor; distinguishes reconstruction balancing from original code fidelity."
+        },
+        {
+          "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded/devlog/1708912/wing-com-reloaded-alpha-62-bugs-fixes-and-qol",
+          "notes": "Mouse deadzone/extent, conditional wingman collision protection, directional asteroid changes and disable option, pursuing mines."
+        },
+        {
+          "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded/devlog/1719190/wing-com-reloaded-alpha-64-mines-nerf-qol",
+          "notes": "Minefield repeated-death softening prompt; fifth paragraph with .62."
+        },
+        {
+          "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded/devlog/1705493/wing-com-reloaded-alpha-60-many-fixes",
+          "notes": "Released Sega CD medal dialogue, subtitle packs, returning damage visibility and black-space option; sixth paragraph."
+        },
+        {
+          "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded/devlog/1823982/wing-com-reloaded-beta-70-graphic-update",
+          "notes": "December 1 2026: Raptor/Rapier blueprint-inspired exteriors, capital-ship materials/explosions, Hornet recharge, switchable controller configurations, password-gated multiplayer alpha. Seventh paragraph plus multiplayer scope sentence under 200 derived words."
+        },
+        {
+          "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded/devlog/1807661/wing-com-reloaded-beta-69-secret-mission-1",
+          "notes": "November 26 2026: SM1 alpha/audio pack Jeanette Devereaux credit, experimental in-mission conversation events and alpha campaign builder. Editor and released-scope paragraphs, under 200 derived words."
+        },
+        {
+          "url": "https://itch.io/t/7378563/compatibility-with-wing-commander-35th-anniversary-edition-steam",
+          "notes": "Developer response confirms Steam folder selection compatibility; reported intro issue retained as such. No inferred Android support."
+        },
+        {
+          "url": "https://itch.io/t/7334348/savegame-transfer-to-gog-35-anniversary-version",
+          "notes": "Developer states Unity saves cannot currently transfer to official edition. Later .69 supersedes old SM1 development status; no SM2 release promise."
+        }
+      ],
+      "sha256": "1b07cce978c9e91bcd25b6da89e8dd22f42ef3f85280c7290f522b018f9f5e07"
+    },
+    {
+      "key": "ysoccer/ysoccer-portable",
+      "words": 1005,
+      "sources": [
+        {
+          "url": "https://sourceforge.net/projects/ysoccer/files/YSoccer19/",
+          "notes": "Official November 5, 2019 distribution lists ysoccer19_windows64.zip separately from 32-bit Windows, Linux, macOS and source packages. Portable interpreted as Windows ZIP distribution; no claim all preferences/saves remain in one folder."
+        },
+        {
+          "url": "https://sourceforge.net/projects/ysoccer/",
+          "notes": "Developer-maintained project description: SWOS inspiration, automatic/fixed player control, training, weather, worldwide database, team customization and import/export."
+        },
+        {
+          "url": "https://ysoccer.sourceforge.io/",
+          "notes": "Developer announcement identifies version 19 features and 2016 competition save/load and SWOS 96/97 import/export. Android announcement not treated as Windows update."
+        },
+        {
+          "url": "https://ysoccer.sourceforge.io/news_eng.htm",
+          "notes": "Official development history: headers, tackles, substitutions, tactics and origins; used for project history rather than claims of a recent desktop release."
+        },
+        {
+          "url": "https://github.com/ray77/ysoccer-web/blob/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/java/android/assets/docs/readme.htm",
+          "notes": "Original YSoccer developers' 2019 documentation preserved at pre-browser-port commit: full credits, GPL v2-or-later, desktop keyboard/joystick controls, replays, highlights, zoom, radar and custom artwork. Shared desktop assets live under java/android in this historical tree; not an Android-specific feature claim. Raw contents read through GitHub."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ray77/ysoccer-web/main/java/assets/docs/manual_eng.htm",
+          "notes": "Original developer team editor manual retained by fork: copying/creating/transferring players, roles, appearance, nationality and seven skills; cross-checked with 2019 readme. Browser-specific changes not used."
+        },
+        {
+          "url": "https://github.com/ray77/ysoccer-web/blob/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/java/core/src/com/ygames/ysoccer/match/PlayerStateKick.java",
+          "notes": "Release-era original gameplay implementation: short-release passing, held-action kicking/shooting, direction-dependent height and spin. Read raw source; paraphrased at player-facing level."
+        },
+        {
+          "url": "https://github.com/ray77/ysoccer-web/blob/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/java/core/src/com/ygames/ysoccer/match/Pitch.java",
+          "notes": "Release-era pitch definitions include frozen, muddy, wet, normal, dry and snowed surfaces with distinct physical parameters."
+        },
+        {
+          "url": "https://github.com/ray77/ysoccer-web/blob/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/java/core/src/com/ygames/ysoccer/screens/EditTactics.java",
+          "notes": "Original 2019 tactics editor: ball-zone-dependent player targets, copy, mirror/flip and pairing. Historical preset file tree confirms named formations."
+        },
+        {
+          "url": "https://github.com/ray77/ysoccer-web/blob/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/java/core/src/com/ygames/ysoccer/screens/DesignDiyLeague.java",
+          "notes": "Original release-era DIY league controls: number of teams, repeat meetings, points per win, bench size, substitutions."
+        },
+        {
+          "url": "https://github.com/ray77/ysoccer-web/blob/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/java/core/src/com/ygames/ysoccer/screens/DesignDiyCup.java",
+          "notes": "Original release-era cup controls: rounds, legs, extra time, penalties and away-goals option."
+        }
+      ],
+      "sha256": "8fa7380ed770834784fdd2c8113e599362a78c5298dce27e8c2848ba22309290"
+    }
+  ]
+}
