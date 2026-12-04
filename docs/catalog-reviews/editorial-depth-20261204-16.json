@@ -1,0 +1,394 @@
+{
+  "waveId": "editorial-depth-20261204-16",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "star-wars-knights-of-the-old-republic",
+      "words": 1028,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/32370/",
+          "notes": "Official original game listing, BioWare credits, era, crew and locations."
+        },
+        {
+          "url": "https://aspyr.com/games/star-wars-knights-of-the-old-republic",
+          "notes": "Publisher description of story, Force choices and RPG scope."
+        },
+        {
+          "url": "https://cdn.steamstatic.com/steam/apps/32370/manuals/KOTORI_Manual.pdf",
+          "notes": "Official manual: skills and feats, party control, alignment and Force costs."
+        },
+        {
+          "url": "https://strategywiki.org/wiki/Star_Wars%3A_Knights_of_the_Old_Republic/Classes",
+          "notes": "Starting and Jedi class distinctions."
+        },
+        {
+          "url": "https://strategywiki.org/wiki/Star_Wars%3A_Knights_of_the_Old_Republic/Combat",
+          "notes": "Round-based combat, queued actions and rolls."
+        },
+        {
+          "url": "https://strategywiki.org/wiki/Star_Wars%3A_Knights_of_the_Old_Republic/Force_powers",
+          "notes": "Support and offensive powers."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/List_of_Star_Wars%3A_Knights_of_the_Old_Republic_characters",
+          "notes": "Companion identity and personality cross-check."
+        },
+        {
+          "url": "https://starwars.fandom.com/wiki/Star_Wars%3A_Knights_of_the_Old_Republic",
+          "notes": "Planet order and spoiler-free setting distinctions."
+        },
+        {
+          "url": "https://strategywiki.org/wiki/Star_Wars%3A_Knights_of_the_Old_Republic/Pazaak",
+          "notes": "Pazaak target and side deck."
+        },
+        {
+          "url": "https://deadlystream.com/files/file/1258-kotor-1-community-patch/",
+          "notes": "Maintainer scope: fixes distinct from base game."
+        },
+        {
+          "url": "https://deadlystream.com/files/file/761-brotherhood-of-shadow-solomons-revenge/",
+          "notes": "Creator credits and separate fan story."
+        }
+      ],
+      "sha256": "4619546e9c8acafaf7c4a51f6d3c52d0e0f8949deaf7fb0e0861744ea95dc63d"
+    },
+    {
+      "key": "warframe-mobile",
+      "words": 951,
+      "sources": [
+        {
+          "url": "https://mb.cision.com/Main/15752/3931436/2613733.pdf",
+          "notes": "Primary Nitro/Digital Extremes iOS launch release credits development partnership. Only credited history drawn here."
+        },
+        {
+          "url": "https://forums.warframe.com/topic/1384321-warframe-mobile-touch-control-guide/",
+          "notes": "DE guide accessed through indexed full text after direct open failed. Touch sides, automatic attacks, Sensor Ring and Unified Movement; total closely sourced paraphrase approximately 190 words excluding independent interpretation."
+        },
+        {
+          "url": "https://www.warframe.com/en/patch-notes/ios/41-0-0",
+          "notes": "Shipped MoveAssist expansion, solo supported mission types. Under 200 words; no claim available throughout game."
+        },
+        {
+          "url": "https://www.warframe.com/en/patch-notes/android/43-0-0",
+          "notes": "Android shipped support and fixes for MoveAssist, excluding quest misuse; reinforces restricted scope."
+        },
+        {
+          "url": "https://support.warframe.com/hc/en-us/articles/38306679913229-Warframe-Mobile-Android-FAQ",
+          "notes": "Full content, controller options/no keyboard mouse, Android requirements and staged download. Under 200 words of paraphrase; avoided exact changing install size."
+        },
+        {
+          "url": "https://www.warframe.com/en/crossprogression",
+          "notes": "Primary-account linking permanence, cross-play versus cross-save and TennoGen licensing. Under 200 words. Android support confirmed by newer FAQ despite stale future-release line on this page."
+        },
+        {
+          "url": "https://www.warframe.com/en/news/warframe-on-android-available-now",
+          "notes": "Confirms actual Android release February 18 2026; no expired launch rewards included."
+        },
+        {
+          "url": "https://www.warframe.com/en/news/warframe-on-ios",
+          "notes": "iOS availability and full game's portable scope. Broad named quest/open-world/social features retained from supplied baseline, with no unverified performance praise."
+        }
+      ],
+      "sha256": "6516827eba0080f51e7098bbc5d75f9c523a1cd4ef83b288b2d7e3ffe8b617ae"
+    },
+    {
+      "key": "brawlhalla/brawlhalla-steam",
+      "words": 1034,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/291550/Brawlhalla/",
+          "notes": "Official Steam identity, developer/publisher, release, free access, crossplay and local/online scope."
+        },
+        {
+          "url": "https://www.brawlhalla.com/news/patch-notes-9-03",
+          "notes": "Priya Sword/Chakram, down-light fused/split switching, distinct light attacks; example of released update."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Legends",
+          "notes": "Official wiki roster, rotation, Gold and All Legends Pack; weapon pairs and signatures."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Kung_Foot",
+          "notes": "Football mode attacks drive ball into goals."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Patch_2.10",
+          "notes": "Strikeout uses three Legends changing with stocks."
+        },
+        {
+          "url": "https://www.brawlhalla.com/battle-pass-faq",
+          "notes": "Current free/paid tracks, missions and Battle Gems; avoids fixed prices and reward counts."
+        },
+        {
+          "url": "https://cms.brawlhalla.com/news/cross-progression/",
+          "notes": "Optional Ubisoft account linking, active account progression, combined inventories not permanent transfers; replaces unsupported baseline Steam-cloud promise."
+        }
+      ],
+      "sha256": "74f450bceb3bba19b099b112753dbfa7359cb90f64b6db7c860d6449a1961571"
+    },
+    {
+      "key": "dragons-dogma-online/legacyddon",
+      "words": 1008,
+      "sources": [
+        {
+          "notes": "Server identity, free access, modernization goals and progression changes.",
+          "url": "https://legacyddon.com/"
+        },
+        {
+          "notes": "Warrior tank redesign, elemental job items, Hunter arrows and High Scepter changes; describes role tradeoffs rather than retail behavior.",
+          "url": "https://legacyddon.com/news/fury-unleashed"
+        },
+        {
+          "notes": "Eleven vocation roster, recursive training, job access, fixed-cost emblems and normalized jewelry.",
+          "url": "https://legacyddon.com/vocations"
+        },
+        {
+          "notes": "Level twenty access, Hancock, rewards and currency upgrades.",
+          "url": "https://legacyddon.com/combat/arena"
+        },
+        {
+          "notes": "Treasure Expeditions, Doors, Incursions and Bitterblack activity distinctions.",
+          "url": "https://legacyddon.com/combat"
+        },
+        {
+          "notes": "Scaling elites, tailored dungeon loot, expanded inn services.",
+          "url": "https://legacyddon.com/world"
+        },
+        {
+          "notes": "Released November 15 2026 Feryana, restored missions, Epitaph Road; not a claim of full retail restoration.",
+          "url": "https://legacyddon.com/news/season3-1"
+        },
+        {
+          "notes": "Released pawn expeditions and timed clan dungeons with Finnegan rewards.",
+          "url": "https://legacyddon.com/news/treasure-lots-pawns-and-clan-dungeons"
+        },
+        {
+          "notes": "Autoloot, inventory management, player trading and reward systems.",
+          "url": "https://legacyddon.com/systems"
+        }
+      ],
+      "sha256": "8b8ebf692443a93ba907253df280c498aae2a5fd8aa455928e5ec3fb78cb02f5"
+    },
+    {
+      "key": "warzone-2100",
+      "words": 999,
+      "sources": [
+        {
+          "url": "https://wz2100.net/",
+          "notes": "Official history, free/open scope, campaign premise, research breadth, lobby, AI and current ten-player limit. Under 200 words directly attributed; baseline independently supplies history and broad mechanics."
+        },
+        {
+          "url": "https://github.com/Warzone2100/warzone2100/blob/master/doc/quickstartguide.asciidoc",
+          "notes": "Project primary manual: four derricks per generator, power uses, commanders/factory assignment, ten-unit campaign transports and continuing base operations. Closely sourced account under 200 words; no unsupported campaign persistence claims."
+        },
+        {
+          "url": "https://betaguide.wz2100.net/propulsion.html",
+          "notes": "Officially linked project guide: hover/track/halftrack tradeoffs and component weight effect; original discussion under 200 words."
+        },
+        {
+          "url": "https://betaguide.wz2100.net/body.html",
+          "notes": "Project guide: kinetic/thermal protection and factory modules for body sizes; under 200 words."
+        },
+        {
+          "url": "https://betaguide.wz2100.net/sensorguide.html",
+          "notes": "Project guide: artillery sensor assignment, towers and counter-battery roles. Two associated paragraphs total under 200 words. Named weapons confirmed here."
+        },
+        {
+          "url": "https://betaguide.wz2100.net/",
+          "notes": "Project guide confirms emphasis on artillery/radar, research and designer. Broader design examples/three regions come from provided baseline; unsupported PlayBound automation omitted."
+        }
+      ],
+      "sha256": "86aeb72f445e576fd79cf3a23439cf6b62b9af88df0147eaae84cce4b749788d"
+    },
+    {
+      "key": "world-of-sea-battle",
+      "words": 1051,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/2948190/World_of_Sea_Battle/",
+          "notes": "Developer/publisher, Early Access/free-to-play, economy, guilds and basic naval scope."
+        },
+        {
+          "url": "https://www.worldofseabattle.com/news/3b7e1f5b-0bee-4715-8b1a-ebe58aea3c57",
+          "notes": "Released B19: wind strength, sails and flag restrictions."
+        },
+        {
+          "url": "https://www.worldofseabattle.com/steam-news/update-b21-is-out-now-548923",
+          "notes": "Released B21 shipyard faction branches and Elite Status."
+        },
+        {
+          "url": "https://www.worldofseabattle.com/ja/steam-news/q-a-part-2-433880",
+          "notes": "Developer explanation of hull geometry, balance and boarding importance."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846018067935648",
+          "notes": "Developer wind-rose mechanics; B21 release corroborates implementation."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1844115010504153",
+          "notes": "Individual-ship progression, economic rather than direct damage bonuses, experience/gold and coins."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849192144179128",
+          "notes": "Released paid packs; monetization is not cosmetic-only."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114032018",
+          "notes": "October22 2026 announcement explicitly delays expansion until no earlier than spring2027; lore and future content distinction."
+        },
+        {
+          "url": "https://world-of-sea-battle.fandom.com/wiki/Boarding",
+          "notes": "Ammunition and boarding mechanics cross-check."
+        }
+      ],
+      "sha256": "9a16c7c2f943fc93bb9780c4bfaef029b7cdae95da8a42d39cee48904ff92686"
+    },
+    {
+      "key": "counter-strike-2/official",
+      "words": 1033,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/730/CounterStrike_2/",
+          "notes": "Valve official client, Source2 free release and core tactical identity; Steam app's inherited 2012 date is not CS2 launch date."
+        },
+        {
+          "url": "https://help.steampowered.com/faqs/view/4D81-BB44-4F5C-9B6B",
+          "notes": "Prime required Premier; XP ranks rating weekly packages limited Prime."
+        },
+        {
+          "url": "https://www.counter-strike.net/cs2",
+          "notes": "Responsive smoke, sub-tick, differing map rebuild scopes. Architectural claim not zero-latency promise."
+        },
+        {
+          "url": "https://www.counter-strike.net/newsentry/711161056325533826",
+          "notes": "September22,2026 Rush three-player tower/castle progression; Premier two map picks each then random selection replaces baseline veto. Combined derivation below200words."
+        },
+        {
+          "url": "https://www.counter-strike.net/newsentry/532126482488623360",
+          "notes": "March18,2026 magazine discard reloading, limited map guides, OpenParty Practice/Workshop joining."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1836506165581825",
+          "notes": "Valve Season5 announcement accessed Steam official news API: shockwave bomb, health preview, Cache replaces Overpass."
+        },
+        {
+          "url": "https://www.counter-strike.net/workshop/workshop",
+          "notes": "Community maps/art contribution and official selection; unsupported PlayBound hosted-server promises omitted."
+        }
+      ],
+      "sha256": "33973347a33cc05907904b9c0dc37dd61985ff60552c4c1886bea6c006f10656"
+    },
+    {
+      "key": "dune-legacy/dunecity",
+      "words": 1009,
+      "sources": [
+        {
+          "notes": "Credits, free current project versus classic 0.99.5, formations, planning and random skirmish.",
+          "url": "https://dunelegacy.com/"
+        },
+        {
+          "notes": "City economy, global power without power lines, zones, roads, pollution, jobs, police and taxes. Corrects baseline power-line claim.",
+          "url": "https://dunelegacy.com/dune-city-guide.html"
+        },
+        {
+          "notes": "Spice/refinery dependency, windtraps, factories and shared strategic resources.",
+          "url": "https://dunelegacy.com/how-to-play.html"
+        },
+        {
+          "notes": "Formation behavior, planned construction and customizable seeded scenarios.",
+          "url": "https://dunelegacy.com/dune-city.html"
+        },
+        {
+          "notes": "Shared-house cooperation, treasury, AI Support versus full QuantBot and Defend; matching content.",
+          "url": "https://dunelegacy.com/coop.html"
+        },
+        {
+          "notes": "Separate selectable Tornie content and creator credit; not conflated with city rules.",
+          "url": "https://dunelegacy.com/tornie.html"
+        },
+        {
+          "notes": "Residential growth, road upkeep, pollution overlay and ongoing city refinements.",
+          "url": "https://dunelegacy.sourceforge.net/website/downloads.html"
+        },
+        {
+          "notes": "Current release; hospital infantry healing corroborated by homepage release summary.",
+          "url": "https://github.com/dunecity-project/dunecity/releases/tag/v1.0.881"
+        },
+        {
+          "notes": "Project lineage and Micropolis integration.",
+          "url": "https://github.com/dunecity-project/dunecity"
+        }
+      ],
+      "sha256": "5a0b6d54e4a157bb47f665c3ce384508bf13d41ba1ce64ca4ed83c374f91cef7"
+    },
+    {
+      "key": "ground-control-anthology/playbound-connect",
+      "words": 927,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/254820/Ground_Control_Anthology/",
+          "notes": "Publisher listing: campaign counts, ownership, LAN multiplayer up to eight and co-op/competitive distinction."
+        },
+        {
+          "url": "https://www.gog.com/en/game/ground_control_expansion",
+          "notes": "GOG ownership, discontinued WON and explicit current Windows compatibility warning."
+        },
+        {
+          "url": "https://www.massive.se/article/20-years-of-ground-control/",
+          "notes": "Developer retrospective: battle-focused design, 3D camera and moving aircraft; original Sierra credit."
+        },
+        {
+          "url": "https://www.massive.se/project/ground-control/",
+          "notes": "Developer overview of factions and ancient artifacts."
+        },
+        {
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/254820/manuals/Ground_Control_Anthology_Manual.pdf",
+          "notes": "Expansion credits, Phoenix requirement and named multiplayer scenarios; brief treatment under source word budget."
+        },
+        {
+          "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/254820/manuals/Ground_Control_Anthology_Readme.pdf?t=1579791410",
+          "notes": "Publisher readme documents LAN, firewall and display problems."
+        },
+        {
+          "url": "https://github.com/RyShoe8/playbound/blob/8a3a09c6c46fbfca1f5099488591977d84d0f9d2/docs/playbound-connect.md",
+          "notes": "Read-only product documentation: virtual LAN design, but live two-machine validation explicitly unfinished. Automatic joining/no-port guarantees omitted; unresolved integration limitation for parent review."
+        }
+      ],
+      "sha256": "6d9636b178031be33f47b2fce219d2d412deceee09c72c509a884b5d6df6366d"
+    },
+    {
+      "key": "luanti/voxelibre",
+      "words": 980,
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/master/README.md",
+          "notes": "Primary project history, credits, beta status and distinctive tools, hamburger, portals, cart physics; core overview also in supplied baseline."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/master/GETTING_STARTED.md",
+          "notes": "Developer guide: crafting progression, in-game help, farming, furnaces, smokers and blast furnaces."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/master/settingtypes.txt",
+          "notes": "Primary configuration: progressive recipes, creative mode, death inventory, fire and explosions; options rather than service promises."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/master/mods/ITEMS/mcl_farming/potatoes.lua",
+          "notes": "Implemented potato planting, mature harvest, cooking and feeding pigs; avoided inconsistent exact poisoning percentage."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/master/mods/ITEMS/mcl_farming/sweet_berry.lua",
+          "notes": "Implemented repeat berry harvesting, regrowth and thorn movement damage."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/VoxeLibre/VoxeLibre/master/mods/ITEMS/mcl_farming/init.lua",
+          "notes": "Named included crops."
+        }
+      ],
+      "sha256": "07910ce7bcdb958f066758e3853c584c15bf6be61eec0cafa94bf35b4966ba72"
+    }
+  ]
+}
