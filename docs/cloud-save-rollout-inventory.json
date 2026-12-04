@@ -1,0 +1,1363 @@
+{
+  "reviewedOn": "2026-12-04",
+  "note": "Coverage audit, not a deployment manifest. Catalog-configured does not establish gameplay restore testing. External/store games may already have provider cloud saves. No-local-save-rule records the existing exclusion and still needs review when game identity changes.",
+  "games": [
+    {
+      "gameSlug": "0ad",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "2045-drone-aces",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "8bit-killer",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "aneurism-iv",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "albion-online",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "alien-swarm",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "alien-swarm-reactive-drop",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "among-us",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "apex-legends",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "asphalt-legends",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "assaultcube",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "barotrauma",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "baseball-stars-2",
+      "status": "legacy-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "battlefield-1942-anthology",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "beyond-all-reason",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "boll-deluxe",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "bombsquad",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "brawlhalla",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "c-dogs-sdl",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "call-of-duty-mobile",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "castlevania-revamped",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "citadel-remonstered",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "city-of-heroes-homecoming",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "core-keeper",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "counter-strike-2",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "counter-strike-source",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "cry-of-fear",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "dc-universe-online",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "deadeus",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "deus-ex-goty-edition",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "gmdx",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "playbound-hx-coop",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "diablo-hellfire",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "devilutionx",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "dont-starve-together",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "dota-2",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "dota-2-workshop",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "double-dragon-trilogy",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "dragons-dogma-online",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "legacyddon",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "drift-legends-2",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "dune-legacy",
+      "status": "catalog-configured",
+      "editions": [
+        {
+          "slug": "playbound-edition",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "dunecity",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "dungeon-keeper-gold",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "keeperfx",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "classic-dos",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "eve-online",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "endless-sky",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "enlisted",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "everquest",
+      "status": "no-local-save-rule",
+      "editions": [
+        {
+          "slug": "project-quarm",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "project-99",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "f-e-a-r-platinum",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "fear-evo-combat-evolved",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "fountains",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "factorio",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "final-fantasy-xi",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "horizon",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "fishing-planet",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "flightgear",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "freeciv",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "freedoom",
+      "status": "catalog-configured",
+      "editions": [
+        {
+          "slug": "gzdoom",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "ashes-2063-standalone",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "zandronum",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "dsda-doom",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "ashes-2063",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "pirate-doom",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "gamebuddies-io",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "genshin-impact",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "goldeneye-source",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "goose-goose-duck",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "ground-control-2-operation-exodus",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "playbound-essentials",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "ground-control-anthology",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "guild-wars-2",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "hawken-hawkening",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "hearthstone",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "hedgewars",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "heroes-of-might-and-magic-3-complete",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "playbound-hd-multiplayer",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "hota",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "wog",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "holocure",
+      "status": "catalog-configured",
+      "editions": [
+        {
+          "slug": "playbound",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "hurrican",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "hurry-curry",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "hydorah",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "hypersomnia",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "idle-slayer",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "league-of-legends",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "wild-rift",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "luanti",
+      "status": "legacy-configured",
+      "editions": [
+        {
+          "slug": "voxelibre",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "mineclonia",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "nodecore",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "exile",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "asuna",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "marvel-snap",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "marathon-2",
+      "status": "catalog-configured",
+      "editions": [
+        {
+          "slug": "marathon-1",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "marathon-infinity",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "medal-of-honor-retro-remake",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "medal-of-honor-allied-assault",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "openmohaa",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "mega-man-unlimited",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "metal-slug-awakening",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "meteorite",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "mindustry",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "mrboom",
+      "status": "no-local-save-rule",
+      "editions": [
+        {
+          "slug": "retroarch",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "naev",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "necesse",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "next-gen-chess",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "old-school-runescape",
+      "status": "no-local-save-rule",
+      "editions": [
+        {
+          "slug": "runelite",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "omega-strikers",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "once-human",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "openarena",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "omega",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "openciv3",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "openclonk",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "openhv",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "openra",
+      "status": "catalog-configured",
+      "editions": [
+        {
+          "slug": "combined-arms",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "crystallized-nexus",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "tiberian-dawn-hd",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "ra2",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "opents",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "openttd",
+      "status": "catalog-configured",
+      "editions": [
+        {
+          "slug": "jgrpp",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "opentyrian-2000",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "outrun",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "palia",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "panzer-marshal",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "path-of-exile",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "pinball-fx",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "pixreveal",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "planetside-2",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "pokemon-dawn-of-darkness",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "pokemon-blaze-online",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "windows-32",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "poolsim",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "privateer-gemini-gold",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "openprivateer",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "project-celeste",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "quake-champions",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "quake-ii-enhanced",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "quake-ii-rtx",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "original",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "re-volt-rvgl",
+      "status": "prepared-filtered-rollout",
+      "editions": [
+        {
+          "slug": "rvgl-original",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "rvgl-online",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "red-eclipse",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "regular-human-basketball",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "relic-hunters-zero-remix",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "renegade-x",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "rimworld",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "rimworld-together",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "risk-of-rain-2",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "rollercoaster-tycoon",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "openrct2",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "ryzom",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "stalker-anomaly",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "gamma",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "stalker-lost-alpha",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "star-wars-knights-of-the-old-republic",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "seven-kingdoms-ancient-adversaries",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "shadow-warrior-classic-complete",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "shattered-pixel-dungeon",
+      "status": "catalog-configured",
+      "editions": [
+        {
+          "slug": "rat-king-adventure",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "rkpd2",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "sky-children-of-the-light",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "slapshot-rebound",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "soccer-brawl",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "soldier-of-fortune-platinum-edition",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "openmerc",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "sonic-robo-blast-2-kart",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "space-station-14",
+      "status": "no-local-save-rule",
+      "editions": [
+        {
+          "slug": "frontier-station",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "sport-animals",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "star-trek-online",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "star-wars-galaxies",
+      "status": "no-local-save-rule",
+      "editions": [
+        {
+          "slug": "infinity",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "legends",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "restoration",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "star-wars-fate-of-the-galaxy",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "star-wars-galactic-battlegrounds-saga",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "expanding-fronts",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "star-wars-the-old-republic",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "star-wars-jedi-knight-ii",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "jk2mv",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "starcraft",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "starbound",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "stardew-valley",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "streets-of-rage-remake",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "strikers-club",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "stronghold-crusader-hd",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "ucp3-playbound",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "sudden-strike-2-gold",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "super-sidekicks",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "supertux",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "supertuxkart",
+      "status": "prepared-filtered-rollout",
+      "editions": []
+    },
+    {
+      "gameSlug": "the-finals",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "team-fortress-2",
+      "status": "no-local-save-rule",
+      "editions": [
+        {
+          "slug": "tf2-classified",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "open-fortress",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "tmnt-rescue-palooza",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "teeworlds",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "ddnet",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "terraria",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "battle-for-wesnoth",
+      "status": "legacy-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "the-dark-mod",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "daggerfall",
+      "status": "catalog-configured",
+      "editions": [
+        {
+          "slug": "daggerfall-online",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "daggerfall-unity",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "morrowind",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "openmw",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "tes3mp",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "rebirth",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "classic-goty",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "tes-arena",
+      "status": "catalog-configured",
+      "editions": [
+        {
+          "slug": "opentesarena",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "the-king-of-fighters-97-global-match",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "the-legend-of-zelda-xd2-mercuris-chess",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "the-legend-of-zelda-book-of-mudora",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "lord-of-the-rings-online",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "the-spike-cross",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "the-ur-quan-masters",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "uqm-playbound-edition",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "uqm-hd",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "uqm-classic",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "theme-hospital",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "corsixth",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "thief-2-the-metal-age",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "t2x-shadows-of-the-metal-age",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "thief-gold",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "tinywind",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "rainbow-six-siege",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "tomb-raider-123",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "desktop-native",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "trigger-rally",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "triplea",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "triplea-portable",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "unknown-horizons",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "unturned",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "unvanquished",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "valorant",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "vector-pinball",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "veloren",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "villagers-and-heroes",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "vintage-story",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "visual-pinball-x",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "war-thunder",
+      "status": "no-local-save-rule",
+      "editions": [
+        {
+          "slug": "gaijin-client",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "warframe",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "warframe-mobile",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "warzone-2100",
+      "status": "legacy-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "where-winds-meet",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "widelands",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "wings-of-dawn",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "wolfenstein",
+      "status": "prepared-filtered-rollout",
+      "editions": []
+    },
+    {
+      "gameSlug": "wolfenstein-enemy-territory",
+      "status": "no-local-save-rule",
+      "editions": [
+        {
+          "slug": "et-legacy",
+          "status": "inherits-parent-or-needs-research"
+        },
+        {
+          "slug": "truecombat-elite",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "world-of-sea-battle",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "wreckage",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "x-men-arcade-remake",
+      "status": "catalog-configured",
+      "editions": []
+    },
+    {
+      "gameSlug": "xonotic",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "ysoccer",
+      "status": "needs-research",
+      "editions": [
+        {
+          "slug": "ysoccer-tournament",
+          "status": "inherits-parent-or-needs-research"
+        }
+      ]
+    },
+    {
+      "gameSlug": "yarntown",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "ye-guild-clerk",
+      "status": "needs-research",
+      "editions": []
+    },
+    {
+      "gameSlug": "zero-k",
+      "status": "no-local-save-rule",
+      "editions": []
+    },
+    {
+      "gameSlug": "openseek",
+      "status": "needs-research",
+      "editions": []
+    }
+  ]
+}

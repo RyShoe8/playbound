@@ -23,6 +23,7 @@ const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
 const crypto = require("crypto");
+const { measureFiltered, copyFiltered, restoreFiltered } = require("./filteredSaves");
 
 /** Keep this many snapshots per game before pruning the oldest. */
 const DEFAULT_KEEP = 10;
@@ -259,7 +260,7 @@ function createSaveData({ snapshotRoot }) {
     gameSlug,
     editionSlug,
     saveDir,
-    { reason = "manual", now = new Date(), maxSnapshotMb = null, only = null } = {}
+    { reason = "manual", now = new Date(), maxSnapshotMb = null, only = null, filter = null } = {}
   ) {
     const source = normalize(saveDir);
     const onlySet = normalizeOnly(only);
@@ -276,7 +277,7 @@ function createSaveData({ snapshotRoot }) {
 
     if (maxSnapshotMb != null && Number.isFinite(maxSnapshotMb)) {
       const limitBytes = maxSnapshotMb * 1024 * 1024;
-      const size = await measureTree(source, { limitBytes, only: onlySet });
+      const size = filter ? await measureFiltered(source, filter, limitBytes) : await measureTree(source, { limitBytes, only: onlySet });
       if (size > limitBytes) {
         // Reported rather than thrown: an oversized save is a normal outcome
         // for sandbox games, not an error the player did something to cause.
@@ -294,7 +295,10 @@ function createSaveData({ snapshotRoot }) {
     // Never let a crafted slug escape the snapshot root.
     if (!isInside(dest, root)) throw new Error("Refusing to write a snapshot outside the save root");
 
-    const { files, bytes } = await copyTree(source, dest, { only: onlySet });
+    let captured;
+    try { captured = filter ? await copyFiltered(source, dest, filter) : await copyTree(source, dest, { only: onlySet }); }
+    catch (error) { await fsp.rm(dest, { recursive: true, force: true }).catch(() => {}); throw error; }
+    const { files, bytes } = captured;
     if (files === 0) {
       // An empty snapshot is noise in the history and would happily overwrite
       // real saves if restored, so it is removed rather than recorded.
@@ -305,7 +309,7 @@ function createSaveData({ snapshotRoot }) {
     await fsp.writeFile(
       path.join(dest, ".playbound-snapshot.json"),
       JSON.stringify(
-        { id, gameSlug, editionSlug: editionSlug || "official", reason, files, bytes, createdAt: now.toISOString(), source, only: onlySet ? [...onlySet] : null },
+        { id, gameSlug, editionSlug: editionSlug || "official", reason, files, bytes, createdAt: now.toISOString(), filter, only: onlySet ? [...onlySet] : null },
         null,
         2
       ),
@@ -344,7 +348,7 @@ function createSaveData({ snapshotRoot }) {
    * Takes a safety snapshot of whatever is currently there first, so this is
    * always reversible — the single most important behaviour in this file.
    */
-  async function restore(gameSlug, editionSlug, saveDir, snapshotId, { now = new Date(), only = null } = {}) {
+  async function restore(gameSlug, editionSlug, saveDir, snapshotId, { now = new Date(), only = null, filter = null } = {}) {
     const target = normalize(saveDir);
     if (isDangerousRoot(target)) {
       throw new Error("Refusing to restore into a system or home directory");
@@ -359,14 +363,23 @@ function createSaveData({ snapshotRoot }) {
       try { only = JSON.parse(await fsp.readFile(path.join(from, ".playbound-snapshot.json"), "utf8")).only || null; }
       catch { /* Legacy snapshots have no metadata allowlist. */ }
     }
+    if (!filter) {
+      try { filter = JSON.parse(await fsp.readFile(path.join(from, ".playbound-snapshot.json"), "utf8")).filter || null; }
+      catch { /* Legacy snapshots have no filter. */ }
+    }
     const onlySet = normalizeOnly(only);
 
     const safety = await snapshot(gameSlug, editionSlug, target, {
       reason: `pre-restore:${snapshotId}`,
       now,
       only,
+      filter,
     });
 
+    if (filter) {
+      const files = await restoreFiltered(from, target, filter);
+      return { status: "restored", restored: snapshotId, files, safetySnapshot: safety.status === "captured" ? safety.id : null };
+    }
     if (onlySet) {
       const files = await restoreSelected(from, target, onlySet);
       return { status: "restored", restored: snapshotId, files, safetySnapshot: safety.status === "captured" ? safety.id : null };

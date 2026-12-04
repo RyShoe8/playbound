@@ -302,6 +302,10 @@ function savePathCandidates(value, ctx) {
   if (typeof value === "string") return expandPath(value, ctx);
   if (Array.isArray(value)) return value.flatMap(v => typeof v === "string" ? expandPath(v, ctx) : []);
   if (!value || typeof value !== "object") return [];
+  if (value.directory !== undefined) {
+    require("./filteredSaves").validateFilter(value);
+    return savePathCandidates(value.directory, ctx);
+  }
   if (typeof value.parents !== "string" && !Array.isArray(value.parents)) return [];
   const child = value.child;
   if (typeof child !== "string" || !child || /[:\0]/.test(child)
@@ -331,6 +335,9 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
       platform: c.platform || process.platform, installDir: c.installDir, exeDir: c.exeDir || c.installDir,
       roots: { USERPROFILE: c.home, HOME: c.home, APPDATA: c.appData, LOCALAPPDATA: c.localAppData, DOCUMENTS: c.documents, USERDATA: c.userData || null },
     };
+    if (JSON.stringify(rule.path).includes("%SAVEDGAMES%")) {
+      pathContext.roots.SAVEDGAMES = c.savedGames || require("./windowsSavedGames").windowsSavedGames();
+    }
     const paths = savePathCandidates(rule.path, pathContext);
     const existing = paths.find(isDirectory);
     if (existing) return existing;
@@ -370,6 +377,7 @@ function policyFor(gameSlug, ctx = {}) {
      * which is right everywhere the save has a folder of its own.
      */
     only: entry?.include ?? null,
+    filter: entry?.path?.directory ? entry.path : null,
   };
 }
 

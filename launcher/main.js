@@ -10947,6 +10947,7 @@ handleSaveOperation("list", async (_event, slug, editionSlug) => {
     supported: true,
     saveDir,
     saveDirExists: Boolean(saveDir && fs.existsSync(saveDir)),
+    restoreNotice: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter?.notice || null,
     snapshots: snapshots.map((s) => ({
       id: s.id,
       createdAt: s.createdAt || null,
@@ -10967,6 +10968,7 @@ handleSaveOperation("snapshot", async (_event, slug, editionSlug) => {
     reason: "manual",
     maxSnapshotMb: policy.maxSnapshotMb,
     only: policy.only,
+    filter: policy.filter,
   });
   if (result.status === "captured") await saveData.prune(slug, editionSlug || DEFAULT_EDITION_SLUG, policy.keep);
   return result;
@@ -10984,6 +10986,7 @@ handleSaveOperation("restore", async (_event, slug, editionSlug, snapshotId) => 
   if (!saveDir) throw Object.assign(new Error("No save folder is known for this game."), { code: "SAVE_PATH_UNKNOWN" });
   return saveData.restore(slug, editionSlug || DEFAULT_EDITION_SLUG, saveDir, snapshotId, {
     only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
+    filter: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter,
   });
 });
 
@@ -11041,6 +11044,7 @@ handleSaveOperation("upload", async (_event, slug, editionSlug) => {
   const result = await cloudSaves.upload(slug, ed, saveDir, {
     maxSnapshotMb: saveLocations.cloudPolicyFor().maxSnapshotMb,
     only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
+    filter: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter,
   });
   if (result.status === "uploaded") markSynced(slug, ed);
   return result;
@@ -11052,6 +11056,7 @@ handleSaveOperation("download", async (_event, slug, editionSlug, snapshotId) =>
   if (!saveDir) throw Object.assign(new Error("No save folder is known for this game."), { code: "SAVE_PATH_UNKNOWN" });
   const result = await cloudSaves.download(slug, ed, saveDir, snapshotId || null, {
     only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
+    filter: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter,
   });
   if (result.status === "restored") markSynced(slug, ed);
   return result;
