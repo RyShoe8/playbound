@@ -1,3 +1,4 @@
+import { GameSoundtrack } from "@/components/GameSoundtrack";
 import Link from "next/link";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SITE_URL } from "@/lib/site";
@@ -673,6 +674,8 @@ function OverviewTab({
             </div>
           </section>
         )}
+
+        <GameSoundtrack title={edition.name} soundtrack={edition.soundtrack} />
 
         {edition.whyWePickedIt && (
           <section>

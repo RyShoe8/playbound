@@ -8,7 +8,7 @@ import {
   VERIFICATION_LEVELS,
 } from "@/lib/editionTypes";
 import { hardwareRequirementsBlockSchema } from "@/lib/hardware/schema";
-import { normalizeTags } from "@/lib/gamePayload";
+import { normalizeTags, soundtrackSchema } from "@/lib/gamePayload";
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -259,6 +259,7 @@ export const editionPayloadSchema = z
       .default([]),
     license: z.string().trim().max(160).optional(),
     releaseYear: z.number().int().min(1970).max(2100).nullish(),
+    soundtrack: soundtrackSchema.optional(),
     longDescription: z.string().trim().max(20000).optional(),
     whyWePickedIt: z.string().trim().max(4000).optional(),
     bestFor: z.array(z.string().trim().min(1).max(300)).max(12).default([]),

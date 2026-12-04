@@ -1,3 +1,4 @@
+import { mapSoundtrack } from "@/lib/soundtrack";
 import { currentEditionSlug } from "@/lib/editionRedirects";
 import { cache } from "react";
 import { instanceMemo } from "@/lib/instanceMemo";
@@ -332,6 +333,7 @@ export function toEdition(doc: LeanEdition): Edition {
         : seedMatch?.credits ?? [],
     license: (doc.license as string) || seedMatch?.license || undefined,
     releaseYear: doc.releaseYear == null ? seedMatch?.releaseYear ?? undefined : Number(doc.releaseYear),
+    soundtrack: mapSoundtrack(doc.soundtrack),
     longDescription: (doc.longDescription as string) || seedMatch?.longDescription || undefined,
     whyWePickedIt: (doc.whyWePickedIt as string) || seedMatch?.whyWePickedIt || undefined,
     bestFor: Array.isArray(doc.bestFor) && doc.bestFor.length > 0 ? (doc.bestFor as string[]) : seedMatch?.bestFor ?? [],
