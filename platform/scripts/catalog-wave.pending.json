@@ -1,39 +1,4 @@
 {
-  "id": "cloud-saves-devilutionx-windows-20261204",
-  "operations": [
-    {
-      "kind": "edition",
-      "key": "diablo-hellfire/devilutionx",
-      "expected": {
-        "installConfig.playbound_installer.fixes": null
-      },
-      "set": {
-        "installConfig.playbound_installer.fixes": {
-          "saves": {
-            "win32": {
-              "path": {
-                "directory": "%APPDATA%/diasurgical/devilution",
-                "files": [
-                  "single_*.sv",
-                  "single_*.hsv",
-                  "multi_*.sv",
-                  "multi_*.hsv",
-                  "spawn_*.sv",
-                  "spawn_*.hsv",
-                  "share_*.sv",
-                  "share_*.hsv",
-                  "stash.sv",
-                  "stash.hsv",
-                  "stash_spawn.sv",
-                  "stash_spawn.hsv"
-                ],
-                "notice": "Backs up DevilutionX characters and shared stashes in its standard Windows user folder. Restore with a compatible DevilutionX version and matching Diablo or Hellfire data. Portable diablo.ini, custom --save-dir and unpacked-save builds are outside this profile."
-              },
-              "verified": "Source-confirmed standard Windows profile from DevilutionX 1.5.5 pfile.cpp, utils/paths.cpp and Windows README. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
-            }
-          }
-        }
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
