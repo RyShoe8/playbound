@@ -4,7 +4,7 @@ import type { Edition } from "./editionTypes";
 import { toEditionListing } from "./editionListing";
 describe("edition browse listing", () => {
  const game = games[0];
- const edition = {slug:"community",name:"Community Build",status:"active",visibility:"public",virtual:false,branding:{heroImage:"/edition.jpg"},platforms:["Linux"],features:["Co-op"],tags:[],installMethod:"official_download",installConfig:{official_download:{sizeMB:123}}} as Edition;
+ const edition: Edition = {id:"fixture",gameSlug:game.slug,shortDescription:"",description:"",type:"community",sortOrder:1,isDefault:false,links:{},aliases:[],languages:[],patchNotes:[],faq:[],verified:false,verificationLevel:"untested",slug:"community",name:"Community Build",status:"active",visibility:"public",virtual:false,branding:{heroImage:"/edition.jpg",screenshots:[],videos:[]},platforms:["Linux"],features:["Co-op"],tags:[],installMethod:"official_download",installConfig:{official_download:{sizeMB:123}}};
  it("preserves the edition URL, artwork and compatibility", () => {
   const [row]=toEditionListing(game,[edition]);
   expect(row.slug).toBe(game.slug+"/editions/community");
@@ -15,6 +15,6 @@ describe("edition browse listing", () => {
   expect(row.sizeMB).toBe(123);
  });
  it("does not present hidden, archived or synthesized base games as editions", () => {
-  expect(toEditionListing(game,[{...edition,virtual:true},{...edition,visibility:"private"},{...edition,status:"archived"}] as Edition[])).toEqual([]);
+  expect(toEditionListing(game,[{...edition,virtual:true},{...edition,visibility:"hidden"},{...edition,status:"archived"}])).toEqual([]);
  });
 });
