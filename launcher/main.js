@@ -11007,7 +11007,9 @@ handleSaveOperation("sync-status", async (_event, slug, editionSlug) => {
   const remote = await cloudSaves.listRemote(slug, ed);
 
   const localUpdatedAt =
-    (saveDir && (await cloudSaves.newestMtime(fsp, path, saveDir))) || local?.createdAt || null;
+    (saveDir && (await cloudSaves.newestMtime(fsp, path, saveDir, {
+      filter: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter,
+    }))) || local?.createdAt || null;
   const settings = loadSettings();
   const syncKey = `${slug}::${ed}`;
   const lastSyncedAt = settings.saveSyncedAt?.[syncKey] || null;

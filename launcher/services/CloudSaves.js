@@ -112,8 +112,17 @@ function decideSync(state) {
  * Directory mtimes are unreliable across platforms — a change to a file deep in
  * the tree does not always bubble up — so this walks the files themselves.
  */
-async function newestMtime(fsp, path, dir, { skip } = {}) {
+async function newestMtime(fsp, path, dir, { skip, filter } = {}) {
   let newest = null;
+  if (filter) {
+    // A filtered root may be the entire game installation. Logs and game
+    // updates must not look like newer progress or cause false conflicts.
+    for (const relative of await require("./filteredSaves").selectedFiles(dir, filter)) {
+      const stat = await fsp.stat(path.join(dir, relative));
+      if (newest === null || stat.mtimeMs > newest) newest = stat.mtimeMs;
+    }
+    return newest === null ? null : new Date(newest).toISOString();
+  }
   async function walk(current) {
     let entries;
     try {
