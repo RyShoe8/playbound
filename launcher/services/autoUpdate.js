@@ -189,5 +189,54 @@ function mergeModFiles(unpackedDir, targetDir, previousStamps) {
   return stamps;
 }
 
+/** A relative path from saved state that stays inside its folder. */
+function safeRel(rel) {
+  const norm = path.normalize(String(rel || ""));
+  return norm && norm !== "." && !path.isAbsolute(norm) && !norm.startsWith("..") ? norm : null;
+}
+
+/**
+ * Before a mod update is merged, copies every file in the target folder that
+ * the merge may overwrite or remove into rollbackDir. Returns what was saved
+ * and which incoming files are new, so restoreModFiles can undo the merge.
+ */
+function snapshotModFiles(unpackedDir, targetDir, previousStamps, rollbackDir) {
+  const incoming = listFiles(unpackedDir);
+  const incomingSet = new Set(incoming);
+  const saved = [];
+  const added = [];
+  for (const rel of new Set([...incoming, ...Object.keys(previousStamps || {})])) {
+    const safe = safeRel(rel);
+    if (!safe) continue;
+    const source = path.join(targetDir, safe);
+    if (fs.existsSync(source) && fs.statSync(source).isFile()) {
+      const dest = path.join(rollbackDir, safe);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(source, dest);
+      saved.push(safe);
+    } else if (incomingSet.has(rel)) {
+      added.push(safe);
+    }
+  }
+  return { saved, added };
+}
+
+/** Puts a mod's folder back as snapshotModFiles found it. */
+function restoreModFiles({ dir: rollbackDir, saved = [], added = [] }, targetDir) {
+  for (const rel of added) {
+    const safe = safeRel(rel);
+    if (safe) fs.rmSync(path.join(targetDir, safe), { force: true });
+  }
+  for (const rel of saved) {
+    const safe = safeRel(rel);
+    if (!safe) continue;
+    const source = path.join(rollbackDir, safe);
+    if (!fs.existsSync(source)) continue;
+    const dest = path.join(targetDir, safe);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(source, dest);
+  }
+}
+
 module.exports = {
-  compareVersions, hasManifest, hasRollbackRoom, carryPlayerFiles, mergeModFiles, writeManifest, isComparableVersion, modUpdateAction, normalizedVersion, shouldUpdateEdition };
+  compareVersions, hasManifest, hasRollbackRoom, carryPlayerFiles, mergeModFiles, restoreModFiles, snapshotModFiles, writeManifest, isComparableVersion, modUpdateAction, normalizedVersion, shouldUpdateEdition };

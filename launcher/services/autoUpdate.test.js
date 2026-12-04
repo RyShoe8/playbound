@@ -4,7 +4,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { hasManifest, carryPlayerFiles, mergeModFiles, modUpdateAction, shouldUpdateEdition, writeManifest } = require("./autoUpdate");
+const { hasManifest, carryPlayerFiles, mergeModFiles, modUpdateAction, restoreModFiles, snapshotModFiles, shouldUpdateEdition, writeManifest } = require("./autoUpdate");
 
 test("editions update once per new, comparable release", () => {
   assert.equal(shouldUpdateEdition({ fromVersion: "v0.5.5", toVersion: "0.5.7" }), true);
@@ -115,6 +115,37 @@ test("a mod update keeps edits and removes what the release dropped", () => {
   assert.equal(read("target/mod/main.dat"), "v2");
   assert.equal(has("target/mod/old.dat"), false);
   assert.equal(read("target/game-file.dat"), "not the mod's");
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("a mod update can be undone exactly", () => {
+  const { root, write, read, has } = fixture();
+  const target = path.join(root, "target");
+  write("target/game-file.dat", "base game's");
+  write("v1/mod/main.dat", "v1");
+  write("v1/mod/old.dat", "v1");
+  write("v1/game-file.dat", "v1 replaces it");
+  const stamps = mergeModFiles(path.join(root, "v1"), target, null);
+  write("v2/mod/main.dat", "v2");
+  write("v2/mod/new.dat", "v2");
+  const rollback = { dir: path.join(root, "rollback") };
+  Object.assign(rollback, snapshotModFiles(path.join(root, "v2"), target, stamps, rollback.dir));
+  mergeModFiles(path.join(root, "v2"), target, stamps);
+  assert.equal(has("target/mod/old.dat"), false);
+  restoreModFiles(rollback, target);
+  assert.equal(read("target/mod/main.dat"), "v1");
+  assert.equal(read("target/mod/old.dat"), "v1");
+  assert.equal(read("target/game-file.dat"), "v1 replaces it");
+  assert.equal(has("target/mod/new.dat"), false);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("mod rollback ignores paths that leave the folder", () => {
+  const { root, write, read } = fixture();
+  write("outside.dat", "keep");
+  write("target/x.dat", "x");
+  restoreModFiles({ dir: path.join(root, "rb"), saved: [], added: ["../outside.dat", "/etc/passwd"] }, path.join(root, "target"));
+  assert.equal(read("outside.dat"), "keep");
   fs.rmSync(root, { recursive: true, force: true });
 });
 
