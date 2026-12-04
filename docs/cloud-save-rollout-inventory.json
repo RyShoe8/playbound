@@ -1,6 +1,6 @@
 {
   "reviewedOn": "2026-12-04",
-  "note": "Coverage audit, not a deployment manifest. Catalog-configured does not establish gameplay restore testing. External/store games may already have provider cloud saves. No-local-save-rule records the existing exclusion and still needs review when game identity changes.",
+  "note": "Coverage audit, not a deployment manifest. Catalog-configured does not establish gameplay restore testing. Provider-managed-progress records canonical account progression handled by the game service; local settings, caches and replays are outside this campaign-save rollout. No-local-save-rule records the existing exclusion and still needs review when game identity changes.",
   "games": [
     {
       "gameSlug": "0ad",
@@ -44,8 +44,13 @@
     },
     {
       "gameSlug": "apex-legends",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://help.ea.com/en/articles/apex-legends/cross-progression/"
+      ],
+      "reviewNote": "EA states progress is stored with and permanently tied to the EA account. Account recovery/linking is handled by EA; local settings are outside the campaign-save rollout.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "asphalt-legends",
@@ -89,8 +94,13 @@
     },
     {
       "gameSlug": "brawlhalla",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://cms.brawlhalla.com/news/cross-progression/"
+      ],
+      "reviewNote": "The developer's account-linking service manages account/legend XP, ranked Elo, currencies and Battle Pass progress. This is provider-managed progression, not a PlayBound campaign-file backup; local settings/replays are outside scope.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "c-dogs-sdl",
@@ -236,8 +246,13 @@
     },
     {
       "gameSlug": "eve-online",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://support.eveonline.com/hc/en-us/articles/23799250590108-Steam-Cloud-Save-Data-in-EVE-Online-What-s-Stored"
+      ],
+      "reviewNote": "CCP documents EVE as a server-based MMO: character progression belongs to the service; local settings are separate. No PlayBound campaign-file recipe is appropriate.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "endless-sky",
@@ -345,8 +360,13 @@
     },
     {
       "gameSlug": "genshin-impact",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://support.hoyoverse.com/hc/en-us/articles/49686220120217-I-ve-recently-changed-my-device-and-I-ve-lost-my-game-progress-what-should-I-do"
+      ],
+      "reviewNote": "HoYoverse documents progress tied to the game account and login method. Device changes require the correct account; PlayBound file restore cannot recover or move that progress.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "goldeneye-source",
@@ -395,15 +415,15 @@
     },
     {
       "gameSlug": "heroes-of-might-and-magic-3-complete",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": [
         {
           "slug": "playbound-hd-multiplayer",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-explicit-opt-out"
         },
         {
           "slug": "hota",
-          "status": "inherits-parent-or-needs-research"
+          "status": "prepared-explicit-opt-out"
         },
         {
           "slug": "wog",
@@ -1272,8 +1292,13 @@
     },
     {
       "gameSlug": "warframe-mobile",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://www.warframe.com/en/news/cross-save"
+      ],
+      "reviewNote": "Digital Extremes documents quest progression, ranks, unlocks and items as part of the linked Warframe account, including mobile platforms. PlayBound cannot restore that account progression from local campaign files; account linking remains a provider operation.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "warzone-2100",

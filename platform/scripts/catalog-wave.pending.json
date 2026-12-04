@@ -1,4 +1,52 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cloud-saves-heroes3-original-20261204",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "heroes-of-might-and-magic-3-complete",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/Games",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up original Heroes III Complete saves in the standard install folder. Restore with matching game content. HD multiplayer, HotA, WoG and custom or Windows-virtualized save locations are separate."
+              },
+              "verified": "Community save-manifest-confirmed Windows rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/playbound-hd-multiplayer",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/hota",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    }
+  ]
 }
