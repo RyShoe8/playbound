@@ -1,0 +1,335 @@
+{
+  "waveId": "editorial-depth-20261204-09",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "rollercoaster-tycoon",
+      "words": 989,
+      "sources": [
+        {
+          "url": "https://cdn.akamai.steamstatic.com/steam/apps/285310/manuals/rollercoaster_tycoon.pdf",
+          "notes": "Original publisher manual: credits; ride ratings, saved designs, research categories and scenario limits, staffing. Limited paraphrase; broader gameplay commentary draws on supplied baseline."
+        },
+        {
+          "url": "https://www.chrissawyergames.com/feature1.htm",
+          "notes": "Creator's development history: Transport Tycoon sequel origins in 1996, White Knuckle working title, naming, prerendered frame counts."
+        },
+        {
+          "url": "https://rctv2.rctspace.com/downloads/RCT_CorkscrewFollies.pdf",
+          "notes": "Original expansion manual hosted by preservation site: alternate track paint schemes and banner/no-entry signs."
+        },
+        {
+          "url": "https://www.gog.com/en/game/rollercoaster_tycoon_deluxe",
+          "notes": "Commercial Deluxe contents: original, Corkscrew Follies, Loopy Landscapes. No fixed price stated."
+        },
+        {
+          "url": "https://docs.openrct2.io/en/latest/installing/installing-on-windows.html",
+          "notes": "Official community documentation: RCT2 or Classic assets required, RCT1 optional. Corrects baseline's unsupported default installation implication."
+        }
+      ],
+      "sha256": "ee17c30945140a44d805c037fd07c706d2eee3a7350bf1a42e2d6dcedc84df7e"
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
+      "words": 1023,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/208580/STAR_WARS_Knights_of_the_Old_Republic_II__The_Sith_Lords/",
+          "notes": "Official paid single-player RPG and sequel premise; original LucasArts attribution retained."
+        },
+        {
+          "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/208580/manuals/KOTORII_Manual.pdf?t=1699053053",
+          "notes": "Official manual: paused party commands, rounds and skill-gated workbench/lab crafting. Concise factual paraphrase; narrative interpretation original."
+        },
+        {
+          "url": "https://strategywiki.org/wiki/Star_Wars_Knights_of_the_Old_Republic_II%3A_The_Sith_Lords/Prestige_classes",
+          "notes": "Supplementary prestige-class progression and names."
+        },
+        {
+          "url": "https://strategywiki.org/wiki/Star_Wars_Knights_of_the_Old_Republic_II%3A_The_Sith_Lords/Forms",
+          "notes": "Lightsaber/Force forms and class distinctions, no quantitative optimization claim."
+        },
+        {
+          "url": "https://strategywiki.org/wiki/Star_Wars_Knights_of_the_Old_Republic_II%3A_The_Sith_Lords/Nar_Shaddaa",
+          "notes": "Game-dialogue transcript supporting refugee setting and postwar consequences; no dialogue copied."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/List_of_Star_Wars%3A_Knights_of_the_Old_Republic_characters",
+          "notes": "Supplementary companion context; major character revelations avoided."
+        },
+        {
+          "url": "https://deadlystream.com/files/file/578-tsl-restored-content-mod/",
+          "notes": "Mod authors' own description, team credits, cut-content/bug-fix scope and separate unofficial status."
+        },
+        {
+          "url": "https://deadlystream.com/topic/1563-read-me-first-welcome-to-the-tslrcm-section/",
+          "notes": "Project distinguishes TSLRCM and M4-78 releases; no claim that either is automatically installed or original base content."
+        }
+      ],
+      "sha256": "563b6cfb52d7b584762924e88eb6fe682ff1003a19ef3e3cb12b90c694a053d4"
+    },
+    {
+      "key": "supertuxkart",
+      "words": 1008,
+      "sources": [
+        {
+          "notes": "Current 1.5 track count, classes and racing modes; local multiplayer and story structure.",
+          "url": "https://supertuxkart.net/Discover"
+        },
+        {
+          "notes": "Mascot origins and story characters; Gnu flying carpet.",
+          "url": "https://supertuxkart.net/Characters"
+        },
+        {
+          "notes": "Released item mechanics and drift/nitro interactions. No unreleased Electro-Shield claims.",
+          "url": "https://supertuxkart.net/Powerups"
+        },
+        {
+          "notes": "Released new egg hunts and soccer fields; separates donor preview tracks from base tracks.",
+          "url": "https://blog.supertuxkart.net/2025/10/supertuxkart-15-release.html?m=1"
+        },
+        {
+          "notes": "TuxKart origin, Hiker/Coz 2006 revival and subsequent development.",
+          "url": "https://supertuxkart.net/History_of_SuperTuxKart"
+        },
+        {
+          "notes": "Free base game, no active ads/microtransactions, supported local modes and different Evolution scope.",
+          "url": "https://supertuxkart.net/FAQ"
+        },
+        {
+          "notes": "Online-service disruption; developer comment confirms play for existing accounts and approved add-on downloads.",
+          "url": "https://blog.supertuxkart.net/2026/10/supertuxkart-online-has-gone-dark.html"
+        },
+        {
+          "notes": "More recent official timeline: registration restored Nov7; avoids outdated claim new accounts remain impossible.",
+          "url": "https://fund.supertuxkart.net/"
+        },
+        {
+          "notes": "Evolution remains upcoming; current 1.5 versus preview track scope.",
+          "url": "https://supertuxkart.net/Main_Page"
+        }
+      ],
+      "sha256": "ff6d4f8485c7032c31915c830c35c0b16064de6326b62a0846e91c1e47c1c92a"
+    },
+    {
+      "key": "thief-2-the-metal-age",
+      "words": 1031,
+      "sources": [
+        {
+          "url": "https://images.wikia.com/thief/images/0/08/Thief_2_PC_manual.pdf",
+          "notes": "Original publisher manual: movement, visibility/sound, difficulty/objectives, between-mission purchases; compact paraphrase."
+        },
+        {
+          "url": "https://www.gog.com/en/game/thief_2_the_metal_age",
+          "notes": "Publisher-supplied product premise and Mechanist/Truart setting; no price claim."
+        },
+        {
+          "url": "https://www.gog.com/forum/general/a_look_back_at_thief_ii_as_the_iconic_stealth_game_celebrates_its_20th_anniversary_727eb/post38",
+          "notes": "GOG anniversary article: environmental arrows, eye and scouting orb."
+        },
+        {
+          "url": "https://thief.fandom.com/wiki/Shipping..._and_Receiving",
+          "notes": "Supplementary mission facts and higher-difficulty shipment objective."
+        },
+        {
+          "url": "https://thief.fandom.com/wiki/Framed",
+          "notes": "Supplementary Shoalsgate/Hagen/evidence-vault mission premise."
+        },
+        {
+          "url": "https://www.ttlg.com/forums/showthread.php?t=41604",
+          "notes": "Indexed original designer Emil Pagliarulo discussion of Life of the Party; main page inaccessible, corroborated mission/credit via indexed wiki."
+        },
+        {
+          "url": "https://thief.fandom.com/wiki/Life_of_the_Party",
+          "notes": "Supplementary rooftop/Angelwatch and designer attribution."
+        },
+        {
+          "url": "https://www.ttlg.com/forums/showthread.php?t=68413",
+          "notes": "Casing/Masks repeated-space distinctions. T2X only identified as separate community work; no erroneous Zaya creator credit from baseline."
+        }
+      ],
+      "sha256": "6fb545bee5f51da4721e422d0d690694c255eaf4f95bf1877cadb49bcfb62097"
+    },
+    {
+      "key": "meteorite",
+      "words": 951,
+      "sources": [
+        {
+          "url": "https://bauxite.itch.io/meteorite",
+          "notes": "Developer description, 64x64 rendering explanation, LOWREZJAM origin, Metroid Prime influence, platform/control details and credits."
+        },
+        {
+          "url": "https://github.com/Bauxitedev/meteorite",
+          "notes": "Official public project and licensing."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Bauxitedev/meteorite/master/scripts/enums.gd",
+          "notes": "Developer source: implemented upgrades, firing patterns, projectile behavior, boost, checkpoint recovery, boss telegraph or late escape as applicable; no roadmap features."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Bauxitedev/meteorite/master/scripts/guns/states/unholstered.gd",
+          "notes": "Developer source: implemented upgrades, firing patterns, projectile behavior, boost, checkpoint recovery, boss telegraph or late escape as applicable; no roadmap features."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Bauxitedev/meteorite/master/scripts/guns/bullet.gd",
+          "notes": "Developer source: implemented upgrades, firing patterns, projectile behavior, boost, checkpoint recovery, boss telegraph or late escape as applicable; no roadmap features."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Bauxitedev/meteorite/master/scripts/player/states/boost.gd",
+          "notes": "Developer source: implemented upgrades, firing patterns, projectile behavior, boost, checkpoint recovery, boss telegraph or late escape as applicable; no roadmap features."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Bauxitedev/meteorite/master/scripts/save_station.gd",
+          "notes": "Developer source: implemented upgrades, firing patterns, projectile behavior, boost, checkpoint recovery, boss telegraph or late escape as applicable; no roadmap features."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Bauxitedev/meteorite/master/scripts/boss/states/laser.gd",
+          "notes": "Developer source: implemented upgrades, firing patterns, projectile behavior, boost, checkpoint recovery, boss telegraph or late escape as applicable; no roadmap features."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Bauxitedev/meteorite/master/scripts/player.gd",
+          "notes": "Developer source: implemented upgrades, firing patterns, projectile behavior, boost, checkpoint recovery, boss telegraph or late escape as applicable; no roadmap features."
+        }
+      ],
+      "sha256": "a0523faf473cebd7f9cad0ce3c3888d22dbee9b280178ae8f38fb4288557b654"
+    },
+    {
+      "key": "unvanquished",
+      "words": 1039,
+      "sources": [
+        {
+          "url": "https://unvanquished.net/about/",
+          "notes": "Official project identity, Tremulous/Daemon lineage,2011/2012 history and base-elimination objective."
+        },
+        {
+          "url": "https://wiki.unvanquished.net/wiki/Humans",
+          "notes": "Official wiki human arsenal and Telenode/Armory/Medistation/Reactor roles; no obsolete numeric balance values."
+        },
+        {
+          "url": "https://wiki.unvanquished.net/wiki/Aliens",
+          "notes": "Official wiki Dretch vs Granger correction, form movement, regeneration/ammunition distinction and alien buildables."
+        },
+        {
+          "url": "https://wiki.unvanquished.net/wiki/Building_gameplay",
+          "notes": "Official shared momentum and drill/leech construction-economy principles. Exact BP recovery rules avoided because older official pages differ."
+        },
+        {
+          "url": "https://wiki.unvanquished.net/wiki/Gameplay",
+          "notes": "Official map-control/resource-placement and faction-mobility principles."
+        },
+        {
+          "url": "https://wiki.unvanquished.net/wiki/Get_Started_Easy",
+          "notes": "Official distinction between personal credits/evos and team momentum, plus bot/local practice support. Quiet community limitation retained from baseline without live player counts."
+        }
+      ],
+      "sha256": "c114eaad66a15d2c87ec3c8981daecc2698326b580a239c1877ca4bd86c8d6c6"
+    },
+    {
+      "key": "metal-slug-awakening",
+      "words": 1005,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/2963870/Metal_Slug_Awakening/",
+          "notes": "Global PC: Tencent developer credit, HAOPLAY publisher, free entry, online co-op/PvP and World Adventure. Replaced regional Shadow/Titan/Endless Trial claims with global announcements."
+        },
+        {
+          "url": "https://www.gematsu.com/games/metal-slug-awakening",
+          "notes": "TiMi Studio Group development credit; HAOPLAY global publishing separately established by Steam."
+        },
+        {
+          "url": "https://msawk.haoplay.com/",
+          "notes": "Global official presentation, returning characters and vehicles: tank, camel, Mecha Armor and TIAF 660."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5969041959978731955",
+          "notes": "Metal Slug: Awakening Walkthrough — global PC official announcement retrieved in full through Steam public news API. Released seasonal mechanics explicitly dated by season, not universal permanent-mode promises."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/6211118320237239591",
+          "notes": "Metal Slug: Awakening Abyss Rift New Season — global PC official announcement retrieved in full through Steam public news API. Released seasonal mechanics explicitly dated by season, not universal permanent-mode promises."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1801617199517715",
+          "notes": "Announcement of Version 1.9 Update for Metal Slug: Awakening — global PC official announcement retrieved in full through Steam public news API. Released seasonal mechanics explicitly dated by season, not universal permanent-mode promises."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1813041031203030",
+          "notes": "Season 5 Update Announcement — global PC official announcement retrieved in full through Steam public news API. Released seasonal mechanics explicitly dated by season, not universal permanent-mode promises."
+        },
+        {
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1844751498217868",
+          "notes": "New Version Coming Soon! — global PC official announcement retrieved in full through Steam public news API. Released seasonal mechanics explicitly dated by season, not universal permanent-mode promises."
+        }
+      ],
+      "sha256": "c2d9d65c4d8305d3411d715a209e8ba82e8ec806c7a558cc8ddd3c56925dd8cd"
+    },
+    {
+      "key": "ryzom",
+      "words": 986,
+      "sources": [
+        {
+          "url": "https://www.ryzom.com/universe",
+          "notes": "Official setting and ecosystem: four civilizations/capitals, Goo, Prime Roots, Kitins, Kami/Karavan/Rangers. Setting paraphrase kept below 200 words; supplied baseline also covers ecology."
+        },
+        {
+          "url": "https://ryzom.com/play",
+          "notes": "Official indexed play page specifies free cap125, subscriber250, double XP, additional storage. Direct fetch failed but indexed text was accessible."
+        },
+        {
+          "url": "https://en.wiki.ryzom.com/wiki/Harvesting",
+          "notes": "Project-hosted EncyclopAtys harvesting guide accessed via indexed printable version: prospecting, focus, source life/stability, careplanning, gas/explosions, harmful/gentle stanzas."
+        },
+        {
+          "url": "https://en.wiki.ryzom.com/wiki/Crafting",
+          "notes": "Project-hosted crafting guide indexed text: category stanzas vs individual plans, material-driven item properties."
+        },
+        {
+          "url": "https://cdn.akamai.steamstatic.com/steam/apps/373720/manuals/Ryzom_Gameplay_Manual.pdf?t=1462113501",
+          "notes": "Publisher-distributed user manual indexed excerpts: equipment attributes, crafting preview values, no equipment repair."
+        }
+      ],
+      "sha256": "0eb2394aef841a010189b2a7749f9d690f998b0b52f5df4d31395edfef6304cb"
+    },
+    {
+      "key": "valorant",
+      "words": 986,
+      "sources": [
+        {
+          "url": "https://playvalorant.com/en-us/news/announcements/beginners-guide/",
+          "notes": "Riot primary guide: economy, side switch, roles, agent unlocks and modes. Avoid dated roster count."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/arsenal/",
+          "notes": "Riot weapon classes and named arsenal; no transient numeric balance claims."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/agents/jett/",
+          "notes": "Riot Duelist identity and evasive/aggressive movement."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/agents/sova/",
+          "notes": "Riot ReconBolt line of sight, destructibility and bounce controls."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/agents/omen/",
+          "notes": "Riot DarkCover and Paranoia visibility effects."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/agents/killjoy/",
+          "notes": "Riot Alarmbot triggers and Vulnerable effect."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/maps/",
+          "notes": "Riot map identities Haven/Bind/Ascent/Lotus; no claims about current ranked rotation."
+        },
+        {
+          "url": "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-811/",
+          "notes": "Riot mode names and scope corroboration. Vanguard requirement and free5v5 identity also in supplied baseline; no PlayBound technical promises."
+        }
+      ],
+      "sha256": "5bfb1f17e37c786caa6a2032aeb2277fe30620c70b26e327691ea7c732a5a189"
+    }
+  ]
+}
