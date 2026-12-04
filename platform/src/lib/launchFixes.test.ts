@@ -39,7 +39,7 @@ describe("launch fixes", () => {
 
   it("catalog responses explicitly clear cached recipes", () => {
     for (const fixes of [undefined, null, {}]) {
-      const entry = toLauncherCatalogEntry({ slug: "game", title: "Game", tagline: "", sizeMB: 1, art: { from: "#000", to: "#fff" }, launcherInstall: { kind: "direct-zip", fixes } });
+      const entry = toLauncherCatalogEntry({ slug: "game", title: "Game", tagline: "", sizeMB: 1, art: { from: "#000", to: "#fff" }, launcherInstall: { enabled: true, kind: "direct-zip", fixes } });
       expect(Object.hasOwn(entry, "fixes")).toBe(true);
       expect(entry.fixes).toEqual(fixes ?? null);
     }
