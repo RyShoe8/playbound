@@ -190,11 +190,21 @@ not retroactively gain these diagnostics.
 
 Research for additional games is tracked in
 [`cloud-save-candidates.json`](cloud-save-candidates.json). This file is not
-loaded by the launcher or deployment workflow. Its entries deliberately omit
-`verified`: documented paths and existing directories are not proof of a
-working restore. Complete each entry's scope and gameplay checks before
-preparing a separate reviewed catalog wave. Do not advertise these candidates
-as supported games.
+loaded by the launcher or deployment workflow. Check each entry's `status`:
+the file contains both prepared recipes and completed catalog rollouts, with
+source references and validation limitations. A `verified` string describing
+source review and synthetic tests is not proof of gameplay restoration. Under
+the authorized community rollout, a scoped recipe can ship after source review,
+synthetic backup/restore checks and error reporting; its notice must disclose
+material exclusions. Keep unverified roots and mixed settings/progress files
+out of active recipes. Do not advertise prepared entries as supported games.
+
+`catalog-configured` means the production recipe was applied and its public
+endpoint checked. It does not mean every installed launcher understands that
+recipe, or that the game was played and restored. Record client release gates
+separately, and never replace legacy working rules with unsupported selectors
+before compatible clients are available. The rollout inventory counts games;
+edition opt-outs and platform restrictions still apply to each game.
 
 `fixes.saves` declares a verified save location once or per platform, e.g.
 `{ "win32": { "path": "{installDir}/saves", "verified": "Played, saved and restored on a fresh Windows install" } }`.
