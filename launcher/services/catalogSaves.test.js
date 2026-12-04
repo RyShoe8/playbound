@@ -8,6 +8,41 @@ const { createCloudSaves } = require("./CloudSaves");
 const { createSaveData } = require("./SaveData");
 const pending = require("./saveLocations.pending.json");
 
+test("campaign recipes restore complete saves and preserve excluded files", async t => {
+  const candidates = require("../../docs/cloud-save-candidates.json").candidates;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const cases = [
+    ["barotrauma", ["solo.save", "Multiplayer/crew.save", "Multiplayer/crew_CharacterData.xml"], ["config.xml", "Multiplayer/server.log", "old.save.bk"]],
+    ["deus-ex-goty-edition", ["Save0001/SaveInfo.dxs", "Save0001/01_NYC_UNATCOIsland.dxs"], ["../System/DeusEx.ini"]],
+    ["thief-2-the-metal-age", ["game0000.sav", "game0001.sav"], ["cfg0000.bnd", "../cam.cfg"]],
+  ];
+  for (const [slug, included, excluded] of cases) {
+    const recipe = candidates.find(c => c.gameSlug === slug).recipe;
+    const base = path.join(root, slug);
+    const ctx = { installDir: base, localAppData: base, platform: "win32", fixes: { saves: recipe } };
+    const dir = locations.saveDirFor(slug, ctx);
+    const policy = locations.policyFor(slug, ctx);
+    assert.ok(dir.startsWith(base));
+    for (const name of [...included, ...excluded]) {
+      fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+      fs.writeFileSync(path.join(dir, name), "original " + name);
+    }
+    const saves = createSaveData({ snapshotRoot: path.join(root, "snapshots") });
+    const snap = await saves.snapshot(slug, "official", dir, { only: policy.only, filter: policy.filter });
+    assert.equal(snap.status, "captured");
+    assert.equal(snap.files, included.length);
+    for (const name of [...included, ...excluded]) fs.writeFileSync(path.join(dir, name), "changed " + name);
+    await saves.restore(slug, "official", dir, snap.id, { only: policy.only, filter: policy.filter });
+    for (const name of included) assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), "original " + name);
+    for (const name of excluded) assert.equal(fs.readFileSync(path.join(dir, name), "utf8"), "changed " + name);
+    assert.equal(locations.supportsCloudSaves(slug, { ...ctx, platform: "darwin" }), false);
+    assert.equal(locations.supportsCloudSaves(slug, { ...ctx, fixes: {} }), false);
+    const { mergeFixes } = require("./launchFixes/catalogFixes");
+    assert.equal(locations.supportsCloudSaves(slug, { ...ctx, fixes: mergeFixes(ctx.fixes, { saves: false }) }), false);
+  }
+});
+
 test("C-Dogs, OpenClonk and UQM catalog profiles restore progress without touching adjacent settings", async t => {
   const candidates = require("../../docs/cloud-save-candidates.json").candidates;
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-new-save-profiles-"));
