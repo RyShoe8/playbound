@@ -88,7 +88,7 @@ export function EditionCard({
           <EditionStatusBadge edition={edition} />
           <EditionPopulationBadge edition={edition} population={playingNow} />
           {edition.version && (
-            <span className="text-xs text-muted-foreground">v{edition.version}</span>
+            <span className="min-w-0 max-w-full text-xs text-muted-foreground [overflow-wrap:anywhere]">v{edition.version}</span>
           )}
         </div>
 
