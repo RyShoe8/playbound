@@ -36,13 +36,14 @@
  * @property {{ width: number, height: number }} [workArea]  Primary display work area.
  */
 
-const FIXES = [
-  require("./streetsOfRageRemake"),
-  require("./xmenArcadeRemake"),
-  require("./tmntRescuePalooza"),
-  ...require("./displayPrep"),
-];
+/*
+ * Code fixes left here are the ones that cannot be described as data. Most
+ * games' fixes now come from the catalog (launcherInstall.fixes, see
+ * catalogFixes.js); new fixes go there, not here.
+ */
+const FIXES = [];
 const RESOLVERS = [...require("./exeResolution")];
+const catalogFixes = require("./catalogFixes");
 
 const bySlug = new Map();
 for (const fix of FIXES) {
@@ -61,27 +62,46 @@ for (const fix of RESOLVERS) {
 }
 
 /**
- * Run the slug's launch-path resolver, if any. Returns the state with
- * launchPath, args and info (unchanged when there is no resolver). Errors
- * propagate to the launch, as they did inline.
+ * Resolve the launch path and arguments: first the catalog's fixes (preferred
+ * binary, added arguments), then the slug's code resolver, if any. Returns
+ * the state with launchPath, args and info. Resolver errors propagate to the
+ * launch, as they did inline.
  */
 function resolveLaunch(slug, state, helpers) {
+  const h = { platform: process.platform, ...helpers };
+  const fixes = helpers?.fixes || null;
+  let next = { ...state, slug };
+  if (catalogFixes.hasFixes(fixes)) {
+    next = catalogFixes.resolvePreferredExe(fixes, next, h);
+    next = { ...next, args: catalogFixes.applyArgs(fixes, next.args, { platform: h.platform, editionSlug: next.edSlug }) };
+  }
   const fix = resolverBySlug.get(slug);
-  if (!fix) return state;
-  return fix.resolve({ ...state, slug }, { platform: process.platform, ...helpers }) || state;
+  if (!fix) return catalogFixes.hasFixes(fixes) ? next : state;
+  return fix.resolve(next, h) || next;
 }
 
-/** Run the slug's fix, if any. Returns env vars to merge, or null. */
+/**
+ * Run the catalog's config writers, then the slug's code fix, if any.
+ * Returns env vars to merge, or null.
+ */
 async function prepareLaunch(slug, ctx) {
-  const fix = bySlug.get(slug);
-  if (!fix) return null;
-  try {
-    const result = await fix.prepare({ ...ctx, slug });
-    return result?.env && Object.keys(result.env).length ? result.env : null;
-  } catch (err) {
-    console.warn(`[launch-fix] ${slug} skipped:`, err?.message || err);
-    return null;
+  const fixes = ctx?.fixes || null;
+  let env = null;
+  if (catalogFixes.hasFixes(fixes)) {
+    const platform = ctx.platform || process.platform;
+    await catalogFixes.runConfigs(fixes, { ...ctx, slug, platform });
+    env = catalogFixes.envFor(fixes, { platform, editionSlug: ctx.editionSlug || null });
   }
+  const fix = bySlug.get(slug);
+  if (fix) {
+    try {
+      const result = await fix.prepare({ ...ctx, slug });
+      if (result?.env && Object.keys(result.env).length) env = { ...(env || {}), ...result.env };
+    } catch (err) {
+      console.warn(`[launch-fix] ${slug} skipped:`, err?.message || err);
+    }
+  }
+  return env && Object.keys(env).length ? env : null;
 }
 
 module.exports = {

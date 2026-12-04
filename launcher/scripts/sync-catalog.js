@@ -47,6 +47,17 @@ async function main() {
       throw new Error("API returned 0 games — refusing to overwrite catalog.js with an empty list");
     }
 
+    /*
+     * Per-game launch fixes moved from launcher code into the catalog
+     * (launcherInstall.fixes). A build made before the catalog carries them
+     * would ship a launcher with those fixes missing, so refuse it.
+     */
+    if (!games.some((g) => g && g.fixes && typeof g.fixes === "object" && Object.keys(g.fixes).length)) {
+      throw new Error(
+        "API returned no game with launch fixes (launcherInstall.fixes). Apply the catalog wave that adds them before building the launcher."
+      );
+    }
+
     const catalogPath = path.join(__dirname, "..", "catalog.js");
     const previousCount = (() => {
       try {

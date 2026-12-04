@@ -1,0 +1,160 @@
+{
+  "shattered-pixel-dungeon": {
+    "exeHint": { "win32": "Shattered Pixel Dungeon.exe" },
+    "preferExe": [{ "names": ["Shattered Pixel Dungeon.exe"], "platforms": ["win32"], "editions": ["official"] }]
+  },
+  "the-dark-mod": {
+    "exeHint": "TheDarkModx64|TheDarkMod|DarkMod"
+  },
+  "stalker-anomaly": {
+    "exeHint": "AnomalyLauncher|AnomalyDX11|AnomalyDX10|AnomalyDX9|AnomalyDX8|AnomalyDX11AVX|AnomalyDX10AVX|AnomalyDX9AVX|AnomalyDX8AVX|AnomalyDX11EXE|AnomalyDX9EXE",
+    "extraExePaths": [
+      "AnomalyLauncher.exe",
+      "bin\\AnomalyDX11.exe",
+      "bin\\AnomalyDX11AVX.exe",
+      "bin\\AnomalyDX10.exe",
+      "bin\\AnomalyDX10AVX.exe",
+      "bin\\AnomalyDX9.exe",
+      "bin\\AnomalyDX8.exe",
+      "bin\\AnomalyDX11EXE.exe",
+      "bin\\AnomalyDX9EXE.exe"
+    ]
+  },
+  "seven-kingdoms-ancient-adversaries": {
+    "extraExePaths": { "win32": ["%ProgramFiles(x86)%\\7kaa\\7kaa.exe", "%ProgramFiles%\\7kaa\\7kaa.exe"] },
+    "uninstallSettleMs": 4000
+  },
+  "unknown-horizons": {
+    "extraExePaths": {
+      "win32": ["C:\\Unknown-Horizons\\unknown-horizons\\run_uh.bat", "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.py"]
+    },
+    "configs": [{ "writer": "unknown-horizons-display" }]
+  },
+  "goldeneye-source": {
+    "extraExePaths": [
+      "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gameinfo.txt",
+      "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gesource_run.exe",
+      "{steamLibrary}\\steamapps\\common\\Source SDK Base 2007\\hl2.exe"
+    ]
+  },
+  "f-e-a-r-platinum": {
+    "storeFolderNames": ["fearplatinumcollection"]
+  },
+  "unvanquished": {
+    "preferExe": [{ "names": ["daemon.exe", "daemon64.exe", "unvanquished.exe", "daemon"], "pattern": "daemon" }]
+  },
+  "xonotic": {
+    "preferExe": [
+      {
+        "names": [
+          "xonotic-x86_64-sdl.exe",
+          "xonotic-x86_64-gl.exe",
+          "xonotic-x86-sdl.exe",
+          "xonotic-x86-gl.exe",
+          "xonotic-x86_64.exe",
+          "xonotic-x64-sdl.exe",
+          "xonotic-x64-gl.exe",
+          "xonotic-linux64-sdl",
+          "xonotic-linux64-glx",
+          "xonotic-linux64-gl"
+        ],
+        "pattern": "xonotic.*sdl|xonotic.*gl|xonotic-x86",
+        "ensureExecutable": true
+      }
+    ]
+  },
+  "freedoom": {
+    "preferExe": [{ "names": ["zandronum.exe", "zandronum"], "pattern": "zandronum" }]
+  },
+  "the-legend-of-zelda-book-of-mudora": {
+    "args": [{ "removeMatching": "^-suspend-unfocused=", "add": ["-suspend-unfocused=no"], "position": "start" }]
+  },
+  "the-legend-of-zelda-xd2-mercuris-chess": {
+    "args": [{ "removeMatching": "^-suspend-unfocused=", "add": ["-suspend-unfocused=no"], "position": "start" }]
+  },
+  "streets-of-rage-remake": {
+    "configs": [
+      {
+        "writer": "seed-file",
+        "path": "{exeDir}/savegame/savegame.sor",
+        "params": { "resource": "game-defaults/streets-of-rage-remake/savegame.sor" }
+      }
+    ]
+  },
+  "x-men-arcade-remake": {
+    "configs": [
+      {
+        "writer": "openbor-cfg",
+        "path": "{exeDir}/Saves/XMEN_Arcade.cfg",
+        "params": {
+          "bindUnboundP1": [618, 619, 616, 617, 602, 604, 603, 606, 601, 605, 610, 614],
+          "fullscreen": true,
+          "firstRunInt32": [[260, 1], [284, 5], [288, 7]],
+          "requireLength": 352
+        }
+      }
+    ]
+  },
+  "tmnt-rescue-palooza": {
+    "configs": [
+      {
+        "writer": "openbor-pak-replace",
+        "path": ["{installDir}/Paks/TMNT_RP_1_1_5.pak", "{installDir}/TMNT Rescue-Palooza 1.15/Paks/TMNT_RP_1_1_5.pak"],
+        "params": {
+          "file": "data/scenes/logo.txt",
+          "content": "# PlayBound: skip cross-promo / long boot logos\r\nanimation\tdata/bgs/openbor_warning.gif 0 0 1 0\r\n"
+        }
+      },
+      {
+        "writer": "openbor-cfg",
+        "platforms": ["win32"],
+        "path": ["{installDir}/Saves/TMNT_RP_1_1_5.cfg", "{installDir}/TMNT Rescue-Palooza 1.15/Saves/TMNT_RP_1_1_5.cfg"],
+        "params": { "fullscreen": true }
+      }
+    ],
+    "env": [{ "name": "__COMPAT_LAYER", "value": "HighDpiAware", "platforms": ["win32"] }]
+  },
+  "openciv3": {
+    "configs": [{ "writer": "openciv3-display" }]
+  },
+  "outrun": {
+    "configs": [{ "writer": "outrun-window-size" }]
+  },
+  "holocure": {
+    "configs": [
+      {
+        "writer": "json-merge",
+        "path": "%LOCALAPPDATA%/HoloCure/settings.json",
+        "params": {
+          "set": { "fullscreen": true },
+          "setWhenCreating": {
+            "controllerButtons": ["gp_face1", "gp_shoulderlb", "gp_face2", "gp_shoulderrb", "gp_start", "gp_select", "gp_face3"]
+          },
+          "trailingNewline": true
+        }
+      }
+    ]
+  },
+  "renegade-x": {
+    "configs": [{ "writer": "renegade-x-prepare" }]
+  },
+  "pokemon-dawn-of-darkness": {
+    "window": { "maximize": { "titles": ["Pokemon Online", "PDoDLauncher"] } }
+  },
+  "castlevania-revamped": {
+    "window": { "resize": { "processName": "Castlevania ReVamped", "width": 1280, "height": 720 } }
+  },
+  "mindustry": { "modsDir": "%APPDATA%/Mindustry" },
+  "0ad": { "modsDir": { "darwin": "%APPDATA%/0ad/mods", "default": "%DOCUMENTS%/My Games/0ad" } },
+  "openttd": { "modsDir": "%APPDATA%/OpenTTD" },
+  "endless-sky": { "modsDir": "%APPDATA%/endless-sky" },
+  "luanti": { "modsDir": { "paths": ["%APPDATA%/Luanti"], "fallback": "%APPDATA%/Minetest" } },
+  "naev": { "modsDir": "%APPDATA%/naev" },
+  "supertuxkart": { "modsDir": "%APPDATA%/supertuxkart/addons" },
+  "battle-for-wesnoth": {
+    "modsDir": { "paths": ["%DOCUMENTS%/My Games/Wesnoth1.18/data/add-ons"], "fallback": "%APPDATA%/Wesnoth1.18/data/add-ons" }
+  },
+  "zero-k": {
+    "modsDir": { "paths": ["%APPDATA%/Zero-K", "%APPDATA%/spring", "{installDir}"], "fallback": "%APPDATA%/Zero-K" }
+  }
+}

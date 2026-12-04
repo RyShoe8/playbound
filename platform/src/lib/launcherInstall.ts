@@ -1,3 +1,4 @@
+import type { LaunchFixes } from "@/lib/launchFixes";
 /** Install recipe kinds supported by the PlayBound Launcher. */
 export const LAUNCHER_INSTALL_KINDS = [
   "github-zip",
@@ -137,6 +138,8 @@ export type LauncherInstall = {
    * Space Station 14's SS14.Launcher is the first — net10.0.
    */
   needsDotNetMajor?: number;
+  /** Per-game launch fixes the launcher applies; see launchFixes.ts. */
+  fixes?: LaunchFixes | null;
   /**
    * Prompt for an existing install before doing anything else.
    *
@@ -212,6 +215,8 @@ export type LauncherCatalogEntry = {
   needsDirectDrawWrapper?: boolean;
   /** Windows: portable .NET Desktop Runtime major to ensure before Play. */
   needsDotNetMajor?: number;
+  /** Per-game launch fixes the launcher applies; see launchFixes.ts. */
+  fixes?: LaunchFixes | null;
   /** Ask the player to locate a copy they own before installing anything. */
   requiresBaseDir?: boolean;
   /** Exe hint for the base game (not the edition) when checking an existing install. */
@@ -428,6 +433,7 @@ export function toLauncherCatalogEntry(input: {
   if (li.requiresBaseDir) entry.requiresBaseDir = true;
   if (li.baseExeHint) entry.baseExeHint = li.baseExeHint;
   if (li.windowSize) entry.windowSize = li.windowSize;
+  if (li.fixes && Object.keys(li.fixes).length) entry.fixes = li.fixes;
   return entry;
 }
 

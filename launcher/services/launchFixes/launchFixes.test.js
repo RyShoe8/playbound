@@ -5,18 +5,26 @@ const assert = require("node:assert/strict");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { prepareLaunch, hasLaunchFix } = require("./index");
+const index = require("./index");
+const MIGRATED = require("./catalogFixes.migrated.json");
+const writers = require("./writers");
+
+// Launches pass the catalog's fixes; these tests use the migrated catalog data.
+const prepareLaunch = (slug, ctx = {}) => index.prepareLaunch(slug, { fixes: MIGRATED[slug] || null, ...ctx });
 
 function settingsStore(initial = {}) {
   let settings = initial;
   return { loadSettings: () => settings, saveSettings: (next) => (settings = next), get: () => settings };
 }
 
-test("registry covers the moved games and nothing else claims them twice", () => {
-  for (const slug of ["streets-of-rage-remake", "x-men-arcade-remake", "tmnt-rescue-palooza"]) {
-    assert.ok(hasLaunchFix(slug), slug);
+test("migrated games carry catalog fixes, and every writer they name exists", () => {
+  for (const slug of ["streets-of-rage-remake", "x-men-arcade-remake", "tmnt-rescue-palooza", "outrun", "holocure", "renegade-x", "openciv3", "unknown-horizons"]) {
+    assert.ok(MIGRATED[slug]?.configs?.length, slug);
   }
-  assert.equal(hasLaunchFix("not-a-game"), false);
+  for (const [slug, fixes] of Object.entries(MIGRATED)) {
+    for (const rule of fixes.configs || []) assert.ok(writers.get(rule.writer), `${slug}: ${rule.writer}`);
+  }
+  assert.equal(index.hasLaunchFix("streets-of-rage-remake"), false, "no code fix left for a migrated game");
 });
 
 test("a game without a fix gets no env", async () => {
@@ -65,13 +73,8 @@ test("X-Men: first launch binds P1, applies fullscreen once, and is marked done"
   assert.equal(store.get().openborFullscreenApplied["x-men-arcade-remake"], true);
 });
 
-test("display-prep games are registered", () => {
-  for (const slug of ["outrun", "holocure", "renegade-x", "openciv3", "unknown-horizons"]) {
-    assert.ok(hasLaunchFix(slug), slug);
-  }
-});
-
-const { resolveLaunch, hasLaunchResolver } = require("./index");
+const { hasLaunchResolver } = index;
+const resolveLaunch = (slug, state, h = {}) => index.resolveLaunch(slug, state, { fixes: MIGRATED[slug] || null, ...h });
 
 function helpers(found = {}) {
   const persisted = [];
@@ -138,14 +141,13 @@ test("YSoccer: joining uses the online jar", () => {
 });
 
 test("Shattered Pixel Dungeon: native launcher on Windows only", () => {
-  const h = { ...helpers(), findExecutable: () => "C:/s/Shattered Pixel Dungeon.exe" };
+  const h = helpers({ "Shattered Pixel Dungeon.exe": "C:/s/Shattered Pixel Dungeon.exe" });
   const state = { launchPath: "C:/s/game.jar", args: [], info: { dir: "C:/s" }, edSlug: "official", join: null };
   assert.equal(resolveLaunch("shattered-pixel-dungeon", state, { ...h, platform: "win32" }).launchPath, "C:/s/Shattered Pixel Dungeon.exe");
   assert.equal(resolveLaunch("shattered-pixel-dungeon", state, { ...h, platform: "linux" }).launchPath, "C:/s/game.jar");
 });
 
 test("Solarus Zelda games keep running when their window loses focus", () => {
-  const { resolveLaunch } = require("./index");
   for (const slug of ["the-legend-of-zelda-book-of-mudora", "the-legend-of-zelda-xd2-mercuris-chess"]) {
     const out = resolveLaunch(slug, { launchPath: "solarus-run.exe", args: ["-suspend-unfocused=yes"], info: {} }, {});
     assert.deepStrictEqual(out.args, ["-suspend-unfocused=no"]);

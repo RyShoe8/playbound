@@ -1,0 +1,149 @@
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const cf = require("./catalogFixes");
+const writers = require("./writers");
+const MIGRATED = require("./catalogFixes.migrated.json");
+
+const roots = {
+  APPDATA: "/u/AppData/Roaming",
+  LOCALAPPDATA: "/u/AppData/Local",
+  DOCUMENTS: "/u/Documents",
+  USERPROFILE: "/u",
+  HOME: "/u",
+  ProgramFiles: "/pf",
+  "ProgramFiles(x86)": "/pf86",
+};
+const P = (...parts) => path.normalize(path.join(...parts));
+
+test("catalog keys pass the catalog wave's key rule", () => {
+  const bad = [];
+  (function walk(v, at) {
+    if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${at}[${i}]`));
+    if (v && typeof v === "object") {
+      for (const [k, x] of Object.entries(v)) {
+        if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(k)) bad.push(`${at}.${k}`);
+        walk(x, `${at}.${k}`);
+      }
+    }
+  })(Object.fromEntries(Object.entries(MIGRATED).map(([k, v]) => [k.replace(/[^a-z0-9]/g, "_").replace(/^\d/, "g"), v])), "");
+  assert.deepEqual(bad, []);
+});
+
+test("tokens expand, and a path with an unknown token is dropped", () => {
+  assert.deepEqual(cf.expandPath("%APPDATA%/OpenTTD", { roots }), [P("/u/AppData/Roaming/OpenTTD")]);
+  assert.deepEqual(cf.expandPath("%ProgramFiles(x86)%\\7kaa\\7kaa.exe", { roots }), [P("/pf86/7kaa/7kaa.exe")]);
+  assert.deepEqual(cf.expandPath("{installDir}/x", { roots }), []);
+  assert.deepEqual(
+    cf.expandPath("{steamLibrary}/steamapps/common/a.exe", { roots, steamLibraryRoots: () => ["/s1", "/s2"] }),
+    [P("/s1/steamapps/common/a.exe"), P("/s2/steamapps/common/a.exe")]
+  );
+});
+
+test("exe hints: per platform, falling back to the recipe's own hint", () => {
+  const spd = MIGRATED["shattered-pixel-dungeon"];
+  assert.equal(cf.exeHint(spd, "win32"), "Shattered Pixel Dungeon.exe");
+  assert.equal(cf.exeHint(spd, "linux"), undefined);
+  assert.equal(cf.exeHint(MIGRATED["the-dark-mod"], "darwin"), "TheDarkModx64|TheDarkMod|DarkMod");
+});
+
+test("extra exe paths match the old hard-coded lists", () => {
+  const sk = cf.extraExePaths(MIGRATED["seven-kingdoms-ancient-adversaries"], { platform: "win32", roots });
+  assert.deepEqual(sk, [P("/pf86/7kaa/7kaa.exe"), P("/pf/7kaa/7kaa.exe")]);
+  assert.deepEqual(cf.extraExePaths(MIGRATED["seven-kingdoms-ancient-adversaries"], { platform: "linux", roots }), []);
+  assert.equal(cf.extraExePaths(MIGRATED["stalker-anomaly"], { platform: "win32", roots }).length, 9);
+  const ge = cf.extraExePaths(MIGRATED["goldeneye-source"], { platform: "win32", roots, steamLibraryRoots: () => ["/steam"] });
+  assert.ok(ge.includes(P("/steam/steamapps/sourcemods/gesource/gesource_run.exe")));
+});
+
+test("mod folders resolve as the old per-game code did", () => {
+  const none = () => false;
+  const md = (slug, platform, exists = none, installDir = null) =>
+    cf.modsDir(MIGRATED[slug], { platform, roots, installDir }, exists);
+  assert.equal(md("mindustry", "win32"), P("/u/AppData/Roaming/Mindustry"));
+  assert.equal(md("0ad", "win32"), P("/u/Documents/My Games/0ad"));
+  assert.equal(md("0ad", "darwin"), P("/u/AppData/Roaming/0ad/mods"));
+  assert.equal(md("luanti", "win32"), P("/u/AppData/Roaming/Minetest"), "neither exists: Minetest, as before");
+  assert.equal(md("luanti", "win32", (p) => p.endsWith("Luanti")), P("/u/AppData/Roaming/Luanti"));
+  assert.equal(md("battle-for-wesnoth", "win32"), P("/u/AppData/Roaming/Wesnoth1.18/data/add-ons"));
+  assert.equal(
+    md("battle-for-wesnoth", "win32", (p) => p.includes("Documents")),
+    P("/u/Documents/My Games/Wesnoth1.18/data/add-ons")
+  );
+  assert.equal(md("zero-k", "win32"), P("/u/AppData/Roaming/Zero-K"));
+  assert.equal(md("zero-k", "win32", (p) => p.endsWith("spring")), P("/u/AppData/Roaming/spring"));
+  assert.equal(md("zero-k", "win32", (p) => p === P("/games/zk"), "/games/zk"), P("/games/zk"));
+  assert.equal(cf.modsDir({}, { platform: "win32", roots }), null);
+});
+
+test("args: Solarus suspend flag replaced and put first", () => {
+  const out = cf.applyArgs(MIGRATED["the-legend-of-zelda-book-of-mudora"], ["a", "-suspend-unfocused=yes"], { platform: "win32" });
+  assert.deepEqual(out, ["-suspend-unfocused=no", "a"]);
+});
+
+test("env and window fixes respect platform filters", () => {
+  assert.deepEqual(cf.envFor(MIGRATED["tmnt-rescue-palooza"], { platform: "win32" }), { __COMPAT_LAYER: "HighDpiAware" });
+  assert.equal(cf.envFor(MIGRATED["tmnt-rescue-palooza"], { platform: "linux" }), null);
+  assert.deepEqual(cf.windowFixes(MIGRATED["castlevania-revamped"]).resize, { processName: "Castlevania ReVamped", width: 1280, height: 720 });
+  assert.deepEqual(cf.windowFixes(MIGRATED["pokemon-dawn-of-darkness"]).maximize.titles, ["Pokemon Online", "PDoDLauncher"]);
+  assert.equal(cf.uninstallSettleMs(MIGRATED["seven-kingdoms-ancient-adversaries"]), 4000);
+  assert.equal(cf.uninstallSettleMs(null), 1500);
+});
+
+test("preferExe honours edition and platform filters", () => {
+  const h = (platform) => ({
+    platform,
+    findNamedPortableExe: (_d, n) => (n === "Shattered Pixel Dungeon.exe" ? "/s/Shattered Pixel Dungeon.exe" : null),
+    findExecutable: () => null,
+    persistEditionExe: () => {},
+  });
+  const state = { slug: "shattered-pixel-dungeon", launchPath: "/s/game.jar", args: [], info: { dir: "/s" }, edSlug: "official" };
+  const spd = MIGRATED["shattered-pixel-dungeon"];
+  assert.equal(cf.resolvePreferredExe(spd, state, h("win32")).launchPath, "/s/Shattered Pixel Dungeon.exe");
+  assert.equal(cf.resolvePreferredExe(spd, state, h("linux")).launchPath, "/s/game.jar");
+  assert.equal(cf.resolvePreferredExe(spd, { ...state, edSlug: "other" }, h("win32")).launchPath, "/s/game.jar");
+});
+
+test("edition fixes override the game's key by key", () => {
+  assert.deepEqual(cf.mergeFixes({ exeHint: "a", env: [1] }, { exeHint: "b" }), { exeHint: "b", env: [1] });
+  assert.equal(cf.mergeFixes(null, undefined), null);
+});
+
+test("json-merge writer: HoloCure fullscreen, buttons only on a new file", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "holo-"));
+  const rule = MIGRATED.holocure.configs[0];
+  const ctx = { slug: "holocure", platform: "win32", info: {}, roots: { ...roots, LOCALAPPDATA: dir } };
+  await writers.get("json-merge")(rule, ctx);
+  const file = path.join(dir, "HoloCure", "settings.json");
+  const first = JSON.parse(fs.readFileSync(file, "utf8"));
+  assert.equal(first.fullscreen, true);
+  assert.equal(first.controllerButtons.length, 7);
+  fs.writeFileSync(file, JSON.stringify({ fullscreen: false, volume: 3 }));
+  await writers.get("json-merge")(rule, ctx);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), { fullscreen: true, volume: 3 });
+});
+
+test("openbor-pak-replace writer: TMNT boot scene replaced once", async () => {
+  const pak = require("../openborPak");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tmntpak-"));
+  fs.mkdirSync(path.join(dir, "Paks"));
+  const calls = [];
+  const orig = pak.replacePackFile;
+  pak.replacePackFile = (buf, file, content) => {
+    calls.push([file, content.toString("latin1")]);
+    return { changed: calls.length === 1 };
+  };
+  try {
+    fs.writeFileSync(path.join(dir, "Paks", "TMNT_RP_1_1_5.pak"), "pak");
+    const rule = MIGRATED["tmnt-rescue-palooza"].configs[0];
+    await writers.get("openbor-pak-replace")(rule, { slug: "tmnt", platform: "win32", info: { dir } });
+    assert.equal(calls[0][0], "data/scenes/logo.txt");
+    assert.match(calls[0][1], /openbor_warning\.gif/);
+  } finally {
+    pak.replacePackFile = orig;
+  }
+});

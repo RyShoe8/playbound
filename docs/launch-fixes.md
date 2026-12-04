@@ -1,0 +1,62 @@
+# Per-game launch fixes live in the catalog
+
+A game's launch fixes are catalog data, not launcher code. The launcher reads
+`launcherInstall.fixes` (and an edition's `installConfig.playbound_installer.fixes`,
+layered over the game's) and applies it with a fixed set of actions in
+[`launcher/services/launchFixes/catalogFixes.js`](../launcher/services/launchFixes/catalogFixes.js).
+Changing a fix is a catalog edit; it needs no launcher release or code signing.
+
+**New per-game fixes go in the game's catalog entry.** Add them in the admin
+panel (game editor → Launch fixes, or the edition's recipe JSON), or through a
+reviewed catalog wave. Add launcher code only for a new *kind* of fix, as a
+generic action or writer that any game can name.
+
+## Shape
+
+The schema is [`platform/src/lib/launchFixes.ts`](../platform/src/lib/launchFixes.ts).
+Every key is optional.
+
+| Key | What it does | Example |
+| --- | --- | --- |
+| `exeHint` | Which binary to pick at install, once or per platform | `{ "win32": "Game.exe" }` |
+| `extraExePaths` | Extra places to find an existing install | `["%ProgramFiles(x86)%\\7kaa\\7kaa.exe"]` |
+| `storeFolderNames` | Extra store folder names to search (GOG "Collection" folders) | `["fearplatinumcollection"]` |
+| `preferExe` | Switch to a better binary in the install folder | `[{ "names": ["daemon.exe"], "pattern": "daemon" }]` |
+| `args` | Add or strip launch arguments | `[{ "add": ["-x"], "unlessPresent": "-x" }]` |
+| `env` | Environment variables for the game process | `[{ "name": "__COMPAT_LAYER", "value": "HighDpiAware", "platforms": ["win32"] }]` |
+| `window` | Maximize or resize the game window after start (Windows) | `{ "resize": { "processName": "Game", "width": 1280, "height": 720 } }` |
+| `configs` | Run a config writer before launch | `[{ "writer": "json-merge", "path": "%LOCALAPPDATA%/Game/settings.json", "params": { "set": { "fullscreen": true } } }]` |
+| `modsDir` | Where the game's mods go | `"%APPDATA%/OpenTTD"` |
+| `uninstallSettleMs` | Wait after the vendor uninstaller before cleaning up | `4000` |
+
+Rules in `preferExe`, `args`, `env` and `configs` take `platforms`
+(`win32`, `darwin`, `linux`) and `editions` filters.
+
+Path tokens: `%APPDATA%`, `%LOCALAPPDATA%`, `%DOCUMENTS%`, `%USERPROFILE%`,
+`%ProgramFiles%`, `%ProgramFiles(x86)%`, `{exeDir}`, `{installDir}`, `{steamLibrary}`.
+
+Writers (`configs[].writer`): `seed-file`, `json-merge`, `openbor-cfg`,
+`openbor-pak-replace`, and four named writers for logic that reads the game's
+own state (`openciv3-display`, `unknown-horizons-display`, `outrun-window-size`,
+`renegade-x-prepare`).
+
+Catalog keys must match `^[A-Za-z][A-Za-z0-9_]*$` (the catalog wave refuses
+others), which is why `env` is a list rather than a map.
+
+## What stays in launcher code
+
+Fixes that are whole workflows rather than settings: Daggerfall data setup,
+Dune Legacy PAK download, MrBoom on RetroArch, TES3MP's local server,
+FlightGear add-ons, Arma CWR, GoldenEye Source's Steam handoff, Wolfenstein ET
+repair, GMDX, Visual Pinball tables, YSoccer's online build, Tes Arena's DOS
+binary, Freedoom's IWAD choice, Unvanquished's updater arguments and the
+Solarus quest path. Controller bindings, multiplayer connect handling and save
+locations have their own registries and are not part of this.
+
+## Rollout of the first migration
+
+The first 30 games moved out of launcher code are in
+[`catalogFixes.migrated.json`](../launcher/services/launchFixes/catalogFixes.migrated.json),
+which the tests use. The catalog wave that writes them applies when the pull
+request merges. `npm run dist:*` refuses to build while the bundled catalog is
+missing any of them, so a launcher without them cannot ship.

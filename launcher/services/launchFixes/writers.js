@@ -1,0 +1,182 @@
+"use strict";
+
+/**
+ * The config writers a catalog fix can name in `configs[].writer`.
+ *
+ * Each writer is generic: what it writes, and where, comes from the catalog
+ * rule. A handful of named writers wrap logic that cannot be expressed as
+ * data (reading a game's XML and picking a resolution from the screen, say);
+ * the catalog still decides which game uses them.
+ *
+ * Every writer gets (rule, ctx):
+ *   rule.path    a path or list of candidate paths (tokens as in catalogFixes.expandPath)
+ *   rule.params  writer-specific settings
+ *   ctx          { slug, editionSlug, info, platform, loadSettings, saveSettings,
+ *                  resourceRoots, workArea }
+ */
+
+const fs = require("fs");
+const fsp = require("fs/promises");
+const path = require("path");
+const { expandPath } = require("./catalogFixes");
+const { isFirstRun, markFirstRunDone } = require("./firstRun");
+
+function pathCtx(ctx) {
+  const exeDir = ctx.info?.exe ? path.dirname(ctx.info.exe) : null;
+  return {
+    platform: ctx.platform,
+    exeDir,
+    installDir: ctx.info?.dir || exeDir,
+    roots: ctx.roots,
+  };
+}
+
+/** First candidate that exists, or null. */
+function existingTarget(rule, ctx) {
+  const all = (Array.isArray(rule.path) ? rule.path : [rule.path]).flatMap((p) => expandPath(p, pathCtx(ctx)));
+  return all.find((p) => fs.existsSync(p)) || null;
+}
+
+/** First candidate, existing or not. */
+function firstTarget(rule, ctx) {
+  const all = (Array.isArray(rule.path) ? rule.path : [rule.path]).flatMap((p) => expandPath(p, pathCtx(ctx)));
+  return all.find((p) => fs.existsSync(p)) || all[0] || null;
+}
+
+/**
+ * Copy a play-tested default file shipped in the launcher's resources when the
+ * game has none yet. An existing file is never touched.
+ * params: { resource: "game-defaults/<slug>/savegame.sor" }
+ */
+async function seedFile(rule, ctx) {
+  const target = firstTarget(rule, ctx);
+  const rel = String(rule.params?.resource || "");
+  if (!target || !rel || fs.existsSync(target)) return;
+  const template = (ctx.resourceRoots || []).map((root) => path.join(root, rel)).find((p) => fs.existsSync(p));
+  if (!template) return;
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(template, target);
+  console.log(`[catalog-fix] ${ctx.slug}: seeded ${path.basename(target)}`);
+}
+
+/**
+ * Merge keys into a JSON settings file, creating it when missing.
+ * params: { set: {...}, setWhenCreating?: {...}, indent?: "\t" | number,
+ *           onlyIfMissing?: boolean, trailingNewline?: boolean }
+ * Keys already equal are left alone, so an unchanged file is not rewritten.
+ */
+async function jsonMerge(rule, ctx) {
+  const file = firstTarget(rule, ctx);
+  if (!file) return;
+  const p = rule.params || {};
+  let data = {};
+  const existed = fs.existsSync(file);
+  if (existed && p.onlyIfMissing) return;
+  if (existed) {
+    try {
+      const parsed = JSON.parse(await fsp.readFile(file, "utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) data = parsed;
+    } catch {
+      data = {};
+    }
+  }
+  const next = { ...data, ...(p.set || {}) };
+  if (!existed && p.setWhenCreating) {
+    for (const [k, v] of Object.entries(p.setWhenCreating)) if (!(k in next)) next[k] = v;
+  }
+  if (existed && JSON.stringify(next) === JSON.stringify(data)) return;
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  const indent = p.indent === "\t" ? "\t" : Number(p.indent) || undefined;
+  const body = JSON.stringify(next, null, indent) + (p.trailingNewline ? "\n" : "");
+  const tmp = `${file}.${process.pid}.tmp`;
+  await fsp.writeFile(tmp, body, "utf8");
+  await fsp.rename(tmp, file);
+}
+
+/**
+ * OpenBOR binary save config (Saves/*.cfg).
+ * params: {
+ *   bindUnboundP1?: number[12]   keys for P1 when the pack ships P1 fully unbound
+ *   fullscreen?: boolean         first run turns fullscreen on; later runs only fix stretch
+ *   firstRunInt32?: [[offset, value], …]  first run only, for a cfg of `requireLength` bytes
+ *   requireLength?: number
+ * }
+ * First-run state is shared with the earlier per-game code, so a player who
+ * already launched keeps their settings.
+ */
+async function openborCfg(rule, ctx) {
+  const cfg = require("../openborCfg");
+  const file = existingTarget(rule, ctx);
+  if (!file) return;
+  const p = rule.params || {};
+  const firstRun = isFirstRun(ctx);
+  const original = fs.readFileSync(file);
+  let buf = original;
+  if (Array.isArray(p.bindUnboundP1)) buf = cfg.bindUnboundP1(buf, p.bindUnboundP1) || buf;
+  if (p.fullscreen) buf = cfg.applyOpenBorFullscreen(buf, { firstRun }) || buf;
+  if (firstRun && Array.isArray(p.firstRunInt32) && (!p.requireLength || buf.length === p.requireLength)) {
+    const next = Buffer.from(buf);
+    for (const [offset, value] of p.firstRunInt32) {
+      if (Number.isInteger(offset) && offset >= 0 && offset + 4 <= next.length) next.writeInt32LE(value | 0, offset);
+    }
+    buf = next;
+  }
+  if (!buf.equals(original)) fs.writeFileSync(file, buf);
+  if (firstRun) markFirstRunDone(ctx);
+}
+
+/**
+ * Replace one file inside an OpenBOR .pak, e.g. a boot scene that plays a
+ * long ad reel. Idempotent.
+ * params: { file: "data/scenes/logo.txt", content: "…" }
+ */
+async function openborPakReplace(rule, ctx) {
+  const pak = require("../openborPak");
+  const pakPath = existingTarget(rule, ctx);
+  const p = rule.params || {};
+  if (!pakPath || !p.file || typeof p.content !== "string") return;
+  const buf = Buffer.from(await fsp.readFile(pakPath));
+  const result = pak.replacePackFile(buf, p.file, Buffer.from(p.content, "latin1"));
+  if (!result.changed) return;
+  await fsp.writeFile(pakPath, buf);
+  console.log(`[catalog-fix] ${ctx.slug}: replaced ${p.file} in ${path.basename(pakPath)}`);
+}
+
+/* Named writers: logic that reads the game's own state, chosen by the catalog. */
+
+async function openciv3Display(_rule, ctx) {
+  await require("../../openciv3Display").ensureDefaultDisplaySettings(ctx.info.exe || ctx.info.dir);
+}
+
+async function unknownHorizonsDisplay() {
+  await require("../unknownHorizonsSettings").ensureUnknownHorizonsSafeDisplay();
+}
+
+async function outrunWindowSize(_rule, ctx) {
+  const result = await require("../../outrunDisplay").ensureOutrunWindowSize({
+    dirs: [ctx.info.dir, ctx.info.exe ? path.dirname(ctx.info.exe) : null],
+    workArea: ctx.workArea,
+  });
+  if (result?.changed) console.log(`[catalog-fix] ${ctx.slug}: window size set to index ${result.index}`);
+}
+
+async function renegadeXPrepare(_rule, ctx) {
+  // Loaded lazily: gameFixes needs Electron, the registry must not.
+  await require("../main/gameFixes").maybePrepareRenegadeX(ctx.info);
+}
+
+const WRITERS = new Map([
+  ["seed-file", seedFile],
+  ["json-merge", jsonMerge],
+  ["openbor-cfg", openborCfg],
+  ["openbor-pak-replace", openborPakReplace],
+  ["openciv3-display", openciv3Display],
+  ["unknown-horizons-display", unknownHorizonsDisplay],
+  ["outrun-window-size", outrunWindowSize],
+  ["renegade-x-prepare", renegadeXPrepare],
+]);
+
+module.exports = {
+  get: (name) => WRITERS.get(String(name || "")) || null,
+  names: () => [...WRITERS.keys()],
+};

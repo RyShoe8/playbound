@@ -1,3 +1,4 @@
+import { optionalLaunchFixes } from "@/lib/launchFixes";
 import { z } from "zod";
 import type { Genre, QualityBar } from "@/lib/data/types";
 import {
@@ -226,6 +227,8 @@ export const launcherInstallSchema = z
     needsAdmin: optionalFlag,
     needsDirectDrawWrapper: optionalFlag,
     needsDotNetMajor: optionalPositiveInt,
+    /** Per-game launch fixes, applied by the launcher. See launchFixes.ts. */
+    fixes: optionalLaunchFixes,
   })
   .superRefine((val, ctx) => {
     if (!val.enabled) return;
@@ -811,6 +814,8 @@ export function toPayloadLauncherInstall(
     needsAdmin: li.needsAdmin || undefined,
     needsDirectDrawWrapper: li.needsDirectDrawWrapper || undefined,
     needsDotNetMajor: li.needsDotNetMajor || undefined,
+    // Round-tripped so saving a game in the admin panel never drops its fixes.
+    fixes: li.fixes && Object.keys(li.fixes).length ? li.fixes : undefined,
   };
 }
 

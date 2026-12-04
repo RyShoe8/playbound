@@ -62,6 +62,7 @@ const saveLocations = require("./services/saveLocations");
 const { hasManifest, hasRollbackRoom, mergeModFiles, modUpdateAction, normalizedVersion, shouldUpdateEdition } = require("./services/autoUpdate");
 const controllerProfiles = require("./services/controllerProfiles");
 const launchFixes = require("./services/launchFixes");
+const catalogFixes = require("./services/launchFixes/catalogFixes");
 const gameControllerConfig = require("./services/gameControllerConfig");
 const deviceControllerStorage = require("./services/deviceControllerStorage");
 const { createCloudSaves } = require("./services/CloudSaves");
@@ -169,6 +170,16 @@ let catalogIndex = null;
 function setCatalog(next) {
   catalog = next;
   catalogIndex = null;
+}
+
+/**
+ * The catalog's per-game fixes for an entry: the game's launcherInstall.fixes
+ * with an edition's own fixes over them. See services/launchFixes/catalogFixes.js.
+ */
+function fixesForEntry(entry) {
+  if (!entry?.slug) return null;
+  const game = catalogEntry(entry.slug);
+  return catalogFixes.mergeFixes(game?.fixes, entry !== game ? entry.fixes : null);
 }
 
 /** The catalog entry for a slug, or null. */
@@ -2948,19 +2959,11 @@ async function unpackLoneInnerArchive(archivePath, destDir) {
  * Basenames are enough: findExecutable matches the hint against file names.
  */
 function exeHintFor(entry) {
+  // A per-platform or corrected hint from the catalog's fixes wins.
+  const fixedHint = catalogFixes.exeHint(fixesForEntry(entry), process.platform);
+  if (fixedHint) return fixedHint;
+  // Arma: Cold War Assault Remastered installs through its own code path (armaCwrInstall).
   if (entry?.slug === "arma-cold-war-assault-remastered") return process.platform === "win32" ? "PoseidonGame.exe" : "PoseidonGame";
-  // Older cached catalog rows used "ShatteredPD|Shattered", which also
-  // matches app/shatteredNews-*.jar in the official Windows ZIP. That JAR is a
-  // dependency without Main-Class; the bundled native launcher is at root.
-  if (process.platform === "win32" && entry?.slug === "shattered-pixel-dungeon") {
-    return "Shattered Pixel Dungeon.exe";
-  }
-  if (entry?.slug === "the-dark-mod") {
-    return "TheDarkModx64|TheDarkMod|DarkMod";
-  }
-  if (entry?.slug === "stalker-anomaly") {
-    return "AnomalyLauncher|AnomalyDX11|AnomalyDX10|AnomalyDX9|AnomalyDX8|AnomalyDX11AVX|AnomalyDX10AVX|AnomalyDX9AVX|AnomalyDX8AVX|AnomalyDX11EXE|AnomalyDX9EXE";
-  }
   if (entry?.exeHint && !isUninstallerExe(entry.exeHint)) return entry.exeHint;
   const bases = knownExecutablePathsFor(entry)
     .map((raw) => {
@@ -2983,43 +2986,15 @@ function acceptsKnownExecutable(_entry, _candidate) {
   return true;
 }
 
-/** Recipe paths plus narrowly-known vendor defaults missing from older rows. */
+/** Recipe paths plus the catalog fixes' extra paths (vendor defaults, Steam library paths). */
 function knownExecutablePathsFor(entry) {
   const paths = [...(entry?.knownExePaths || [])];
-  if (process.platform === "win32" && entry?.slug === "seven-kingdoms-ancient-adversaries") {
-    for (const root of [process.env["ProgramFiles(x86)"], process.env.ProgramFiles]) {
-      if (root) paths.push(path.join(root, "7kaa", "7kaa.exe"));
-    }
-  }
-  if (entry?.slug === "stalker-anomaly") {
-    paths.push(
-      "AnomalyLauncher.exe",
-      "bin\\AnomalyDX11.exe",
-      "bin\\AnomalyDX11AVX.exe",
-      "bin\\AnomalyDX10.exe",
-      "bin\\AnomalyDX10AVX.exe",
-      "bin\\AnomalyDX9.exe",
-      "bin\\AnomalyDX8.exe",
-      "bin\\AnomalyDX11EXE.exe",
-      "bin\\AnomalyDX9EXE.exe"
-    );
-  }
-  if (process.platform === "win32" && isUnknownHorizonsSlug(entry?.slug)) {
-    paths.push(
-      "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.bat",
-      "C:\\Unknown-Horizons\\unknown-horizons\\run_uh.py"
-    );
-  }
-  if (entry?.slug === "goldeneye-source") {
-    const roots = typeof steamLibraryRoots === "function" ? steamLibraryRoots() : [];
-    for (const root of roots) {
-      paths.push(
-        path.join(root, "steamapps", "sourcemods", "gesource", "gameinfo.txt"),
-        path.join(root, "steamapps", "sourcemods", "gesource", "gesource_run.exe"),
-        path.join(root, "steamapps", "common", "Source SDK Base 2007", "hl2.exe")
-      );
-    }
-  }
+  paths.push(
+    ...catalogFixes.extraExePaths(fixesForEntry(entry), {
+      platform: process.platform,
+      steamLibraryRoots: () => (typeof steamLibraryRoots === "function" ? steamLibraryRoots() : []),
+    })
+  );
   return paths;
 }
 
@@ -3473,7 +3448,7 @@ function findExeInStoreTitleDirs(entry) {
   if (process.platform !== "win32" || !entry?.title) return null;
   const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const titles = [entry.title, ...(entry.registryTitles || [])].map(normalize).filter((s) => s.length >= 6);
-  if (entry.slug === "f-e-a-r-platinum") titles.push("fearplatinumcollection");
+  titles.push(...catalogFixes.storeFolderNames(fixesForEntry(entry)).map(normalize));
   const bases = expectedExeBasenames(entry);
   if (!titles.length || !bases.length) return null;
   const drives = listFixedDriveRoots();
@@ -3988,7 +3963,7 @@ async function listLibraryScanCandidates() {
     // GOG's default folder adds "Collection" to the catalog title. Find it
     // before the broader uninstall-registry pass below.
     const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
-      (entry.slug === "f-e-a-r-platinum" ? findExeInStoreTitleDirs(entry) : null);
+      (catalogFixes.storeFolderNames(fixesForEntry(entry)).length ? findExeInStoreTitleDirs(entry) : null);
     if (known) {
       found.push({
         slug: entry.slug,
@@ -4050,7 +4025,7 @@ async function scanKnownInstalls() {
     const existing = state[entry.slug];
     if (exeOnDisk(existing)) continue;
     const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
-      (entry.slug === "f-e-a-r-platinum" ? findKnownExecutable(entry) : null);
+      (catalogFixes.storeFolderNames(fixesForEntry(entry)).length ? findKnownExecutable(entry) : null);
     if (known) {
       markInstalled(entry.slug, {
         version: existing?.version || "detected",
@@ -4077,7 +4052,7 @@ async function maybeResumePendingMod(justInstalledBaseSlug) {
     if (justInstalledBaseSlug && install.baseGameSlug !== justInstalledBaseSlug) return;
     if (
       !isBaseGameReady(install.baseGameSlug) &&
-      !modUsesUserDataFolder(install.baseGameSlug, install.installRelativePath)
+      !modUsesUserDataFolder(install.baseGameSlug, install.installRelativePath, fixesForEntry(catalogEntry(install.baseGameSlug)))
     ) {
       return;
     }
@@ -5612,6 +5587,8 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
     editionType: entry.editionType || editionMeta?.editionType || "official",
     connectArgs: Array.isArray(entry.connectArgs) ? entry.connectArgs : undefined,
     launchArgs: Array.isArray(entry.launchArgs) ? entry.launchArgs : undefined,
+    // An edition's own catalog fixes, kept with the install so launches use them.
+    editionFixes: entry.editionSlug && catalogFixes.hasFixes(entry.fixes) ? entry.fixes : undefined,
     features:
       (Array.isArray(entry.features) && entry.features.length && entry.features) ||
       (Array.isArray(editionMeta?.features) && editionMeta.features.length && editionMeta.features) ||
@@ -7316,7 +7293,8 @@ async function placeModFiles(slug, install, baseDirOverride) {
     install.baseGameSlug,
     install.installRelativePath,
     baseDirOverride,
-    slug
+    slug,
+    fixesForEntry(catalogEntry(install.baseGameSlug))
   );
   // Full portable clients (OpenRA-style) install beside other PlayBound games.
   const portable = /winportable/i.test(dl.name || "");
@@ -7521,12 +7499,13 @@ async function installModInner(slug, baseDirOverride) {
     return placeModFiles(slug, install, null);
   }
 
-  const userDataMod = modUsesUserDataFolder(install.baseGameSlug, install.installRelativePath);
+  const userDataMod = modUsesUserDataFolder(install.baseGameSlug, install.installRelativePath, fixesForEntry(catalogEntry(install.baseGameSlug)));
   let targetDir = resolveModTargetDir(
     install.baseGameSlug,
     install.installRelativePath,
     baseDirOverride,
-    slug
+    slug,
+    fixesForEntry(catalogEntry(install.baseGameSlug))
   );
   const baseReady = isBaseGameReady(install.baseGameSlug) || Boolean(baseDirOverride && fs.existsSync(baseDirOverride));
 
@@ -7894,6 +7873,8 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   let connectArgs = Array.isArray(info.connectArgs) ? info.connectArgs : null;
   const entry = catalogEntry(slug);
   if (!connectArgs && Array.isArray(entry?.connectArgs)) connectArgs = entry.connectArgs;
+  // The catalog's fixes for this launch: the game's, with the installed edition's over them.
+  const launchCatalogFixes = catalogFixes.mergeFixes(entry?.fixes, info.editionFixes);
 
   /*
    * Games we host dedicated servers for take their connect syntax from
@@ -8059,6 +8040,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     slug,
     { launchPath, args, info, edSlug, join },
     {
+      fixes: launchCatalogFixes,
       findNamedPortableExe,
       findExecutable,
       persistEditionExe,
@@ -8403,6 +8385,8 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
 
   // Per-game fixes that live in services/launchFixes/ — one module per game.
   const fixEnv = await launchFixes.prepareLaunch(slug, {
+    fixes: launchCatalogFixes,
+    editionSlug: edSlug,
     info,
     platform: process.platform,
     loadSettings,
@@ -9416,7 +9400,15 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   });
   watchFirstLaunchAfterUpdate(slug, opts.editionSlug, child);
 
-  if (process.platform === "win32" && (slug === "pokemon-dawn-of-darkness" || entry?.autoMaximize)) {
+  /*
+   * Window fixes from the catalog: maximize a window that opens small, or
+   * resize one to a set size. `entry.windowSize` / `entry.autoMaximize` are
+   * the older recipe fields, still honoured.
+   */
+  const windowFix = catalogFixes.windowFixes(fixesForEntry(entry));
+  const maximizeTitles =
+    windowFix?.maximize?.titles?.length ? windowFix.maximize.titles : entry?.autoMaximize ? ["Pokemon Online", "PDoDLauncher"] : null;
+  if (process.platform === "win32" && maximizeTitles) {
     try {
       const candidates = [
         path.join(process.resourcesPath || "", "scripts", "maximize-window.ps1"),
@@ -9424,7 +9416,7 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
       ];
       const script = candidates.find((p) => p && fs.existsSync(p));
       if (script) {
-        const bg = spawn("powershell.exe", ["-ExecutionPolicy", "Bypass", "-File", script, "Pokemon Online", "PDoDLauncher"], {
+        const bg = spawn("powershell.exe", ["-ExecutionPolicy", "Bypass", "-File", script, ...maximizeTitles], {
           windowsHide: true,
           stdio: "ignore",
         });
@@ -9435,7 +9427,12 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
     }
   }
 
-  if (process.platform === "win32" && (slug === "castlevania-revamped" || entry?.windowSize)) {
+  const resizeFix =
+    windowFix?.resize ||
+    (entry?.windowSize?.processName
+      ? { processName: entry.windowSize.processName, width: entry.windowSize.width || 1280, height: entry.windowSize.height || 720 }
+      : null);
+  if (process.platform === "win32" && resizeFix) {
     try {
       const candidates = [
         path.join(process.resourcesPath || "", "scripts", "resize-window.ps1"),
@@ -9443,9 +9440,6 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
       ];
       const script = candidates.find((p) => p && fs.existsSync(p));
       if (script) {
-        const targetW = entry?.windowSize?.width || 1280;
-        const targetH = entry?.windowSize?.height || 720;
-        const targetName = entry?.windowSize?.processName || "Castlevania ReVamped";
         const bg = spawn(
           "powershell.exe",
           [
@@ -9454,9 +9448,9 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
             "Bypass",
             "-File",
             script,
-            targetName,
-            String(targetW),
-            String(targetH),
+            resizeFix.processName,
+            String(resizeFix.width),
+            String(resizeFix.height),
           ],
           {
             windowsHide: true,
@@ -10061,8 +10055,7 @@ async function tryRemovePlayBoundInstallDir(
   }
 
   // Small delay to let uninstaller finish releasing locks / deleting files
-  const waitMs =
-    entry?.slug === "seven-kingdoms-ancient-adversaries" ? 4000 : 1500;
+  const waitMs = catalogFixes.uninstallSettleMs(fixesForEntry(entry), 1500);
   await new Promise((r) => setTimeout(r, waitMs));
 
   if (!fs.existsSync(dir)) {

@@ -1,3 +1,4 @@
+import { optionalLaunchFixes } from "@/lib/launchFixes";
 import { z } from "zod";
 import {
   EDITION_STATUSES,
@@ -122,6 +123,8 @@ const installConfigSchema = z
         needsDotNetMajor: z.number().int().positive().nullish(),
         gameJoltBuildId: z.string().trim().max(100).nullish(),
         modLoader: z.record(z.string(), z.unknown()).optional(),
+        /** Per-edition launch fixes, layered over the game's. See launchFixes.ts. */
+        fixes: optionalLaunchFixes,
         fileName: z.string().trim().max(200).nullish(),
         versionLabel: z.string().trim().max(100).nullish(),
         knownExePaths: z.array(z.string().trim().max(300)).max(20).optional(),

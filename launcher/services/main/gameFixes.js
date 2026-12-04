@@ -11,6 +11,7 @@ const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
 const daggerfallData = require("../daggerfallData");
+const catalogFixes = require("../launchFixes/catalogFixes");
 const { ensureGameInstallRecord, exeOnDisk, findExecutable, loadSettings, loadState, normalizeFsPath, pathUnderRoot, saveSettings, saveState, sevenZipBinary, syncGameInstallSummary } = require("./core");
 
 function listUninstallRegistryDump() {
@@ -108,17 +109,12 @@ function flightGearAddonLaunchArgs(state) {
   return args;
 }
 
-function resolveModTargetDir(baseGameSlug, installRelativePath, baseDirOverride, modSlug) {
-  const home = app.getPath("home");
-  const appData =
-    process.env.APPDATA ||
-    (process.platform === "darwin"
-      ? path.join(home, "Library", "Application Support")
-      : path.join(home, ".config"));
-  const documents =
-    process.platform === "darwin"
-      ? path.join(home, "Documents")
-      : path.join(process.env.USERPROFILE || home, "Documents");
+/**
+ * Where a mod for `baseGameSlug` is installed. Games whose mods live in a user
+ * data folder name it in the catalog (fixes.modsDir); everything else goes
+ * under the base game's install folder.
+ */
+function resolveModTargetDir(baseGameSlug, installRelativePath, baseDirOverride, modSlug, fixes = null) {
   const rel = String(installRelativePath || "mods").replace(/^[/\\]+|[/\\]+$/g, "") || "mods";
   const under = (root) => path.join(root, ...rel.split(/[/\\]+/));
 
@@ -133,85 +129,25 @@ function resolveModTargetDir(baseGameSlug, installRelativePath, baseDirOverride,
     return path.join(flightGearHomeAddons(), folder);
   }
 
-  if (baseGameSlug === "mindustry") {
-    return under(path.join(appData, "Mindustry"));
-  }
-  if (baseGameSlug === "0ad") {
-    if (process.platform === "darwin") {
-      return under(path.join(appData, "0ad", "mods"));
-    }
-    return under(path.join(documents, "My Games", "0ad"));
-  }
-  if (baseGameSlug === "openttd") {
-    return under(path.join(appData, "OpenTTD"));
-  }
-  if (baseGameSlug === "endless-sky") {
-    return under(path.join(appData, "endless-sky"));
-  }
-  if (baseGameSlug === "luanti" || baseGameSlug === "minetest") {
-    const luantiRoot = path.join(appData, "Luanti");
-    const minetestRoot = path.join(appData, "Minetest");
-    const root = fs.existsSync(luantiRoot) ? luantiRoot : minetestRoot;
-    return under(root);
-  }
-  if (baseGameSlug === "naev") {
-    return under(path.join(appData, "naev"));
-  }
-  if (baseGameSlug === "supertuxkart") {
-    return under(path.join(appData, "supertuxkart", "addons"));
-  }
-  if (baseGameSlug === "battle-for-wesnoth") {
-    const wesnothDoc = path.join(documents, "My Games", "Wesnoth1.18");
-    if (fs.existsSync(wesnothDoc)) {
-      return under(path.join(wesnothDoc, "data", "add-ons"));
-    }
-    return under(path.join(appData, "Wesnoth1.18", "data", "add-ons"));
-  }
-  if (baseGameSlug === "zero-k") {
-    const zkData = path.join(appData, "Zero-K");
-    if (fs.existsSync(zkData)) {
-      return under(zkData);
-    }
-    const springData = path.join(appData, "spring");
-    if (fs.existsSync(springData)) {
-      return under(springData);
-    }
-    let baseDir = baseDirOverride || null;
-    if (!baseDir) {
-      const state = loadState();
-      const info = state[baseGameSlug];
-      if (info?.dir && fs.existsSync(info.dir)) baseDir = info.dir;
-    }
-    if (baseDir) return under(baseDir);
-    return under(zkData);
+  const installedBaseDir = () => {
+    if (baseDirOverride) return baseDirOverride;
+    const info = loadState()[baseGameSlug];
+    return info?.dir && fs.existsSync(info.dir) ? info.dir : null;
+  };
+
+  if (catalogFixes.forPlatform(fixes?.modsDir) != null) {
+    const root = catalogFixes.modsDir(fixes, { platform: process.platform, installDir: installedBaseDir() });
+    if (root) return under(root);
   }
 
-  let baseDir = baseDirOverride || null;
-  if (!baseDir) {
-    const state = loadState();
-    const info = state[baseGameSlug];
-    if (info?.dir && fs.existsSync(info.dir)) baseDir = info.dir;
-  }
+  const baseDir = installedBaseDir();
   if (!baseDir) return null;
   return under(baseDir);
 }
 
-function modUsesUserDataFolder(baseGameSlug, installRelativePath) {
-  if (baseGameSlug === "flightgear") {
-    return true;
-  }
-  return [
-    "mindustry",
-    "0ad",
-    "openttd",
-    "endless-sky",
-    "luanti",
-    "minetest",
-    "naev",
-    "supertuxkart",
-    "battle-for-wesnoth",
-    "zero-k",
-  ].includes(baseGameSlug);
+function modUsesUserDataFolder(baseGameSlug, installRelativePath, fixes = null) {
+  if (baseGameSlug === "flightgear") return true;
+  return catalogFixes.forPlatform(fixes?.modsDir) != null;
 }
 
 function isBaseGameReady(baseGameSlug) {
