@@ -63,6 +63,20 @@ describe("launcher feature index", () => {
 });
 
 describe("deriveGameEnhancements", () => {
+  it("does not mistake an old game slug for an edition's save support", () => {
+    const legacySlug = launcherFeatureIndex.cloudSaves[0];
+    const game = { slug: "parent-with-no-saves", title: "Parent" };
+    const selected = edition({ slug: legacySlug });
+    expect(keys(deriveGameEnhancements({ game, editions: [selected] }))).not.toContain("cloud_saves");
+    selected.installConfig = { playbound_installer: { fixes: { saves: { win32: { path: "{installDir}/save", verified: "Fixture verified save location" } } } } };
+    const enabled = deriveGameEnhancements({ game, editions: [selected] }).find(e => e.key === "cloud_saves");
+    expect(enabled?.editions).toEqual([legacySlug]);
+    expect(enabled?.platforms).toEqual(["Windows"]);
+  });
+  it("keeps a parent's save opt-out disabled when an edition has no override", () => {
+    const game = { slug: launcherFeatureIndex.cloudSaves[0], title: "Parent", launcherInstall: { fixes: { saves: false } } as never };
+    expect(keys(deriveGameEnhancements({ game, editions: [edition({ slug: launcherFeatureIndex.cloudSaves[1], isDefault: true })] }))).not.toContain("cloud_saves");
+  });
   it("promotes catalog enhancements with platform scope and respects save opt-outs", () => {
     const game = { slug: "catalog-feature-test", title: "Catalog", launcherInstall: { enabled: true, kind: "direct-zip", fixes: {
       saves: { win32: { path: "{installDir}/saves", verified: "Restore verified on Windows" } },
