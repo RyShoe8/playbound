@@ -22,7 +22,25 @@ export async function headSave(store: Store, key: string) {
   assertSaveKey(key);
   try { return await store.client.send(new HeadObjectCommand({ Bucket: store.bucket, Key: key })); }
   catch (error) {
-    if ((error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404) return null;
+    const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+    if (status === 404) return null;
+    // The Rogly gateway rejects some header-authenticated object HEADs even
+    // though signed object transfers work. Read only one byte using the same
+    // private signed GET path used by launchers. Never interpret 403 as absent.
+    if (status === 403) {
+      const url = await getSignedUrl(store.client, new GetObjectCommand({ Bucket: store.bucket, Key: key, Range: "bytes=0-0" }), { expiresIn: 60 });
+      const response = await fetch(url, { headers: { Range: "bytes=0-0" }, signal: AbortSignal.timeout(15000) });
+      await response.body?.cancel();
+      if (response.status === 404) return null;
+      if (!response.ok) throw Object.assign(Error("Save metadata read failed"), { $metadata: { httpStatusCode: response.status } });
+      const range = response.headers.get("content-range");
+      const size = response.status === 206 ? Number(range?.match(/\/(\d+)$/)?.[1]) : Number(response.headers.get("content-length"));
+      const modified = response.headers.get("last-modified");
+      const Metadata: Record<string, string> = {};
+      response.headers.forEach((value, name) => { if (name.startsWith("x-amz-meta-")) Metadata[name.slice(11)] = value; });
+      if (!Number.isFinite(size) || size <= 0 || !modified || !Number.isFinite(Date.parse(modified))) throw Error("Invalid save metadata response");
+      return { ContentLength: size, ETag: response.headers.get("etag") ?? undefined, LastModified: new Date(modified), Metadata };
+    }
     throw error;
   }
 }
