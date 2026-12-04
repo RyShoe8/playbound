@@ -39,7 +39,8 @@ describe("the stylesheet", () => {
     // Phones default to all games, so first paint hides nothing; CSS cannot
     // read the preference, so the client mirrors it onto <html>.
     expect(CSS).toMatch(/@media \(max-width: 767px\)/);
-    expect(CSS).toMatch(/html\.compat-only \[data-mobile-compat="false"\]\s*\{\s*display:\s*none;/);
+    expect(CSS).toMatch(/html\.compat-only\.mobile-device \[data-mobile-compat="false"\]\s*\{\s*display:\s*none;/);
+    expect(FILTER).toContain('classList.toggle("mobile-device", device.isMobile || device.isTablet)');
     expect(FILTER).toMatch(/classList\.toggle\("compat-only", mode === "compatible"\)/);
   });
 

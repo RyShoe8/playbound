@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { DeviceType } from "@/lib/compatibility/compatibility";
+import { clientDeviceType } from "@/lib/compatibility/clientDevice";
 
 export type DeviceInfo = {
   type: DeviceType;
@@ -8,18 +9,7 @@ export type DeviceInfo = {
   isDesktop: boolean;
 };
 
-const BREAKPOINTS = { mobile: 768, tablet: 1024 } as const;
 const CHANGE_EVENT = "pb-device-change";
-
-function typeFromClientState(width: number, ua: string): DeviceType {
-  const isMac = /Mac OS X|Macintosh/i.test(ua);
-  const isLinux = /Linux/i.test(ua) && !/Android/i.test(ua);
-  if (width < BREAKPOINTS.mobile) return "mobile";
-  if (width < BREAKPOINTS.tablet) return "tablet";
-  if (isMac) return "macos";
-  if (isLinux) return "linux";
-  return "desktop";
-}
 
 function subscribe(onChange: () => void): () => void {
   if (typeof window === "undefined") return () => undefined;
@@ -38,7 +28,7 @@ function subscribe(onChange: () => void): () => void {
 }
 
 function readClientType(): DeviceType {
-  return typeFromClientState(window.innerWidth, navigator.userAgent);
+  return clientDeviceType(navigator.userAgent, navigator.maxTouchPoints);
 }
 
 function toInfo(type: DeviceType): DeviceInfo {
@@ -51,7 +41,7 @@ function toInfo(type: DeviceType): DeviceInfo {
 }
 
 /**
- * Current device class. Viewport breakpoints win on the client;
+ * Current OS/device class, independent of responsive layout breakpoints;
  * optional `ssrSeed` avoids a wrong first guess before hydrate.
  */
 export function useDevice(ssrSeed: DeviceType = "desktop"): DeviceInfo {
