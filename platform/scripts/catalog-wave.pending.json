@@ -1,5 +1,5 @@
 {
-  "id": "cloud-saves-jedi-outcast-20261204",
+  "id": "cloud-saves-jedi-outcast-dark-mod-20261204",
   "operations": [
     {
       "kind": "game",
@@ -38,6 +38,35 @@
       "set": {
         "installConfig.playbound_installer.fixes": {
           "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-dark-mod",
+      "expected": {
+        "launcherInstall.fixes": {
+          "exeHint": "TheDarkModx64|TheDarkMod|DarkMod"
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "exeHint": "TheDarkModx64|TheDarkMod|DarkMod",
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/fms",
+                "files": [
+                  "*/savegames/*.save",
+                  "*/savegames/*.txt",
+                  "*/savegames/*.jpg",
+                  "*/savegames/*.tga"
+                ],
+                "notice": "Backs up fan-mission save slots and their descriptions/previews. Install and select the same mission before loading. Game or mission updates can invalidate saves; restore with matching versions. Mission downloads, completion history, settings and custom save-path overrides are not included."
+              },
+              "verified": "Official installation/mission documentation and pinned save writer reviewed. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
         }
       }
     }
