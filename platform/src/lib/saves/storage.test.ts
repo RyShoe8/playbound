@@ -2,18 +2,36 @@ import { afterEach, expect, it, vi } from "vitest";
 import { Readable } from "node:stream";
 import { S3Client } from "@aws-sdk/client-s3";
 import { migrateSave } from "./migration";
-import { headSave, presignUpload, assertSaveKey, type Store } from "./storage";
+import { headSave, presignUpload, presignDownload, listRemoteSnapshots, assertSaveKey, type Store } from "./storage";
+import * as legacy from "./r2";
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 const key = "saves/user/game/default/snapshot.zip";
-it("signs new saves for private, path-style Rogly uploads", async () => {
+function configure() {
   for (const [k, v] of Object.entries({ S3_ARCHIVE_ENDPOINT: "https://s3.rogly.net", S3_ARCHIVE_BUCKET: "playbound", S3_ARCHIVE_REGION: "us-east-1", S3_ARCHIVE_ACCESS_KEY_ID: "test-id", S3_ARCHIVE_SECRET_ACCESS_KEY: "test-secret" })) vi.stubEnv(k, v);
+}
+it("signs new saves for private, path-style Rogly uploads", async () => {
+  configure();
   const url = new URL(await presignUpload(key, 12));
   expect(url.origin).toBe("https://s3.rogly.net");
   expect(url.pathname).toBe(`/playbound/${key}`);
   expect(url.searchParams.get("X-Amz-SignedHeaders")).toContain("content-length");
   expect(url.searchParams.get("X-Amz-Expires")).toBe("900");
   expect(url.searchParams.get("x-amz-acl")).toBe("private");
+});
+it("hides pending migration copies and reads the original R2 save", async () => {
+  configure();
+  vi.spyOn(legacy, "r2Configured").mockReturnValue(true);
+  const old = [{ key, snapshotId: "snapshot", bytes: 8, uploadedAt: "2026-01-01T00:00:00.000Z" }];
+  vi.spyOn(legacy, "listRemoteSnapshots").mockResolvedValue(old);
+  vi.spyOn(legacy, "presignDownload").mockResolvedValue("https://legacy.example/signed");
+  vi.spyOn(S3Client.prototype, "send").mockImplementation(async (command: unknown) => {
+    const name = (command as { constructor: { name: string } }).constructor.name;
+    if (name === "ListObjectsV2Command") return { Contents: [{ Key: key, Size: 8 }] };
+    return { ContentLength: 8, Metadata: { "migration-pending": "true" } };
+  });
+  expect(await listRemoteSnapshots({ userId: "user", gameSlug: "game", editionSlug: "default" })).toEqual(old);
+  expect(await presignDownload(key)).toBe("https://legacy.example/signed");
 });
 it("rejects non-save keys and does not turn storage outages into missing saves", async () => {
   expect(() => assertSaveKey("games/user.zip")).toThrow();
