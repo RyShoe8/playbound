@@ -1,4 +1,99 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cloud-saves-quake-editions-20261204",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "quake-ii-enhanced",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%SAVEDGAMES%/Nightdive Studios/Quake II/baseq2/save",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up the Enhanced base campaign. Original/RTX saves, expansion or mod-specific folders and custom save paths are separate. Restore with the same edition and compatible game version."
+              },
+              "verified": "Source-confirmed Windows campaign rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "quake-ii-enhanced/original",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/baseq2/save",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up this edition's base campaign saves. Restore with the same engine version and content. Expansion/mod folders and custom home or save directories are separate; do not exchange saves between Original, Enhanced and RTX."
+              },
+              "verified": "Source-confirmed Windows campaign rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "quake-ii-enhanced/quake-ii-rtx",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/baseq2/save",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up this edition's base campaign saves. Restore with the same engine version and content. Expansion/mod folders and custom home or save directories are separate; do not exchange saves between Original, Enhanced and RTX."
+              },
+              "verified": "Source-confirmed Windows campaign rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stalker-lost-alpha",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/appdata/savedgames",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up campaign saves in the standard PlayBound installation. Restore with matching Lost Alpha version and game content. Settings and custom save folders are separate."
+              },
+              "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    }
+  ]
 }

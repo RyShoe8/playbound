@@ -1,12 +1,95 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Previous catalog waves are retained. Windows local-save recipes for KOTOR I, KOTOR II and SRB2Kart are prepared. Gameplay restoration remains unvalidated.",
+  "activation": "Previous catalog waves are retained. Quake II edition recipes are prepared. Lost Alpha is withdrawn pending installer-root resolution. Gameplay restoration remains unvalidated.",
   "candidates": [
+    {
+      "gameSlug": "quake-ii-enhanced",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "findings": [
+        "Community manifest identifies the Enhanced base campaign under Windows Saved Games/Nightdive Studios/Quake II/baseq2/save. Original and RTX editions use separate install-relative recipes."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%SAVEDGAMES%/Nightdive Studios/Quake II/baseq2/save",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up the Enhanced base campaign. Original/RTX saves, expansion or mod-specific folders and custom save paths are separate. Restore with the same edition and compatible game version."
+          },
+          "verified": "Source-confirmed Windows campaign rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm Enhanced campaign restoration; independently verify expansion save directories."
+      ]
+    },
+    {
+      "gameSlug": "quake-ii-enhanced",
+      "editionSlug": "original",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/id-Software/Quake-2/blob/372afde46e7defc9dd2d719a1732b8ace1fa096e/server/sv_ccmds.c",
+        "https://github.com/id-Software/Quake-2/blob/372afde46e7defc9dd2d719a1732b8ace1fa096e/qcommon/files.c"
+      ],
+      "findings": [
+        "Original Quake II stores server, game and level state below the active game directory/save. The base campaign uses baseq2."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/baseq2/save",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up this edition's base campaign saves. Restore with the same engine version and content. Expansion/mod folders and custom home or save directories are separate; do not exchange saves between Original, Enhanced and RTX."
+          },
+          "verified": "Source-confirmed Windows campaign rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm base campaign restoration using the same engine release; independently verify expansion/mod save paths."
+      ]
+    },
+    {
+      "gameSlug": "quake-ii-enhanced",
+      "editionSlug": "quake-ii-rtx",
+      "platform": "win32",
+      "status": "prepared-filtered-rollout",
+      "sources": [
+        "https://github.com/NVIDIA/Q2RTX/blob/v1.8.1/src/server/save.c",
+        "https://github.com/NVIDIA/Q2RTX/blob/v1.8.1/src/common/files.c",
+        "https://github.com/NVIDIA/Q2RTX/blob/v1.8.1/src/windows/system.c"
+      ],
+      "findings": [
+        "Q2RTX v1.8.1 defaults Windows basedir to the executable working directory and homedir to empty. Base game data lives in baseq2, with sv_savedir defaulting to save. Its save format differs from the original engine."
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/baseq2/save",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up this edition's base campaign saves. Restore with the same engine version and content. Expansion/mod folders and custom home or save directories are separate; do not exchange saves between Original, Enhanced and RTX."
+          },
+          "verified": "Source-confirmed Windows campaign rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "followUpValidation": [
+        "Confirm base campaign restoration using the same engine release; independently verify expansion/mod save paths."
+      ]
+    },
     {
       "gameSlug": "star-wars-knights-of-the-old-republic",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
@@ -32,7 +115,7 @@
     {
       "gameSlug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
@@ -58,7 +141,7 @@
     {
       "gameSlug": "sonic-robo-blast-2-kart",
       "platform": "win32",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml",
         "https://github.com/STJr/Kart-Public/blob/v1.6/src/g_game.c",
@@ -114,12 +197,13 @@
     {
       "gameSlug": "stalker-lost-alpha",
       "platform": "win32",
-      "status": "catalog-configured",
+      "status": "withdrawn-root-resolution",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
       ],
       "findings": [
-        "Community manifest identifies appdata/savedgames relative to the game root. The PlayBound direct-zip installer records its extraction root as installDir; adjacent appdata/user.ltx configuration is excluded."
+        "Archive-prefix inspection found an installer bundle (IsMd5.md5 and setup-1a.bin), not unpacked game files. Installer detection can record bins as installDir, so the previous appdata-relative recipe is withdrawn pending reliable root resolution.",
+        "Community manifest still identifies appdata/savedgames relative to the actual game root. A root marker such as fsgame.ltx must be resolved before this recipe is re-enabled."
       ],
       "recipe": {
         "win32": {
