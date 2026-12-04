@@ -694,7 +694,7 @@
     },
     {
       "gameSlug": "opents",
-      "status": "prepared-filtered-rollout",
+      "status": "catalog-configured",
       "editions": []
     },
     {
@@ -1197,12 +1197,12 @@
     },
     {
       "gameSlug": "the-legend-of-zelda-xd2-mercuris-chess",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {
       "gameSlug": "the-legend-of-zelda-book-of-mudora",
-      "status": "needs-research",
+      "status": "prepared-filtered-rollout",
       "editions": []
     },
     {

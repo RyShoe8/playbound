@@ -36,6 +36,8 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["the-legend-of-zelda-book-of-mudora", ["save1.dat", "save2.dat", "save3.dat"], ["settings.dat", "error.txt", "save1.dat.bak"]],
+    ["the-legend-of-zelda-xd2-mercuris-chess", ["save1.dat", "save2.dat", "save3.dat"], ["settings.dat", "error.txt", "data.solarus"]],
     ["meteorite", ["savegame.save"], ["settings.cfg", "logs/godot.log", "Meteorite.exe", "savegame.save.bak"]],
     ["opents", ["SAVE0001.SAV", "SAVEABCD.SAV"], ["SUN.INI", "Game.exe", "E01SCD01.MIX", "other.SAV", "SAVE0001.SAV.bak"]],
     ["mega-man-unlimited", ["savedgame.mmu"], ["options.xopts", "Assets/levels.mmu", "MMU.exe"]],
