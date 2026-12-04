@@ -40,6 +40,11 @@ function perPlatform<T extends z.ZodTypeAny>(inner: T) {
 }
 
 const pathOrPaths = z.union([shortText, z.array(shortText).min(1).max(10)]);
+const savePath = z.union([pathOrPaths, z.object({
+  parents: pathOrPaths,
+  child: shortText.refine(v => !/[:\0]/.test(v) && v.split(/[\\/]/).every(part => part && part !== "." && part !== ".."), "Use a relative child directory without traversal"),
+  newestChildMatching: regexText.refine(v => v.length > 0, "A directory pattern is required").optional(),
+}).strict()]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [
@@ -79,7 +84,8 @@ const hardwareDefaultsParams = z.object({
 export const launchFixesSchema = z
   .object({
     saves: perPlatform(z.union([z.literal(false), z.object({
-      path: pathOrPaths,
+      path: savePath,
+      fallbackPath: savePath.optional(),
       verified: z.string().trim().min(10).max(1000),
       include: z.array(z.string().min(1).max(200).refine(v => v !== "." && v !== ".." && !/[\\/:\0]/.test(v), "Use top-level save file or folder names")).min(1).max(50).optional(),
     }).strict()])).optional(),

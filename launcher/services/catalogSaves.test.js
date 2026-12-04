@@ -6,6 +6,42 @@ const os = require("os");
 const locations = require("./saveLocations");
 const { createCloudSaves } = require("./CloudSaves");
 const { createSaveData } = require("./SaveData");
+const pending = require("./saveLocations.pending.json");
+
+test("pending catalog rules preserve dynamic legacy locations before and after saves exist", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-save-selectors-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const ctx = { appData: root, documents: root, userData: root };
+  function check() {
+    for (const [slug, rule] of Object.entries(pending)) {
+      assert.equal(locations.saveDirFor(slug, { ...ctx, fixes: { saves: rule } }), locations.saveDirFor(slug, { ...ctx, fixes: {} }), slug);
+      assert.deepEqual(locations.policyFor(slug, { fixes: { saves: rule } }).only, locations.policyFor(slug, { fixes: {} }).only);
+    }
+  }
+  check();
+  for (const dir of ["Minetest/worlds", "My Games/Wesnoth1.18/saves", "Warzone 2100 Project/Warzone 2100 4.7/savegames", "runtimes/retroarch/current"]) fs.mkdirSync(path.join(root, dir), { recursive: true });
+  check();
+  for (const dir of ["Luanti/worlds", "My Games/Wesnoth1.20/saves", "Warzone 2100 Project/Warzone 2100 4.8/savegames", "runtimes/retroarch/current/RetroArch-Win64/saves/FBNeo"]) fs.mkdirSync(path.join(root, dir), { recursive: true });
+  check();
+  assert.equal(locations.saveDirFor("baseball-stars-2", { fixes: { saves: pending["baseball-stars-2"] }, userData: null }), null);
+});
+
+test("version selectors follow modification time, ignore files and fail closed", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-save-versions-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const name of ["Version1", "Version2", "Other"]) fs.mkdirSync(path.join(root, name));
+  fs.utimesSync(path.join(root, "Version1"), 200, 200);
+  fs.utimesSync(path.join(root, "Version2"), 100, 100);
+  fs.writeFileSync(path.join(root, "Version3"), "not a folder");
+  const selector = { parents: "{installDir}", newestChildMatching: "^version[0-9]+$", child: "saves" };
+  const resolve = (p, extra = {}) => locations.saveDirFor("new-game", { installDir: root, fixes: { saves: { path: p, verified: "Fixture save location", ...extra } } });
+  assert.equal(resolve(selector), path.join(root, "Version1", "saves"));
+  for (const change of [{ newestChildMatching: "[" }, { newestChildMatching: "^Missing$" }, { child: "../other" }, { child: "/absolute" }, { child: "C:\\other" }, { child: "" }]) {
+    assert.equal(resolve({ ...selector, ...change }, { fallbackPath: "{installDir}" }), null);
+  }
+  assert.equal(locations.saveDirFor("new-game", { fixes: { saves: false } }), null);
+  assert.equal(locations.saveDirFor("new-game", { fixes: {} }), null);
+});
 
 test("catalog saves cover new games, editions, platform opt-outs, and rollback", t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-catalog-saves-"));

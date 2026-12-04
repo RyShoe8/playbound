@@ -12,6 +12,14 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("accepts pending dynamic save recipes and rejects unsafe selectors", () => {
+    const pending = JSON.parse(readFileSync(resolve(__dirname, "../../../launcher/services/saveLocations.pending.json"), "utf8")) as Record<string, unknown>;
+    for (const [slug, saves] of Object.entries(pending)) expect(launchFixesSchema.safeParse({ saves }).success, slug).toBe(true);
+    for (const child of ["../other", "/absolute", "C:\\other", "", "foo/../bar"]) {
+      expect(launchFixesSchema.safeParse({ saves: { path: { parents: "{installDir}", child }, verified: "Fixture save location" } }).success).toBe(false);
+    }
+    expect(launchFixesSchema.safeParse({ saves: { path: { parents: "{installDir}", child: "saves", newestChildMatching: "[" }, verified: "Fixture save location" } }).success).toBe(false);
+  });
   it("requires save verification and top-level allowlist names", () => {
     const saves = { path: "{installDir}", verified: "Verified save and restore", include: ["progress.sav"] };
     expect(launchFixesSchema.safeParse({ saves: { win32: saves, linux: false } }).success).toBe(true);
