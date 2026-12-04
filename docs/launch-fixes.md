@@ -103,8 +103,9 @@ Dune Legacy PAK download, MrBoom on RetroArch, TES3MP's local server,
 FlightGear add-ons, Arma CWR, GoldenEye Source's Steam handoff, Wolfenstein ET
 repair, GMDX, Visual Pinball tables, YSoccer's online build, Tes Arena's DOS
 binary, Freedoom's IWAD choice, Unvanquished's updater arguments and the
-Solarus quest path. Controller bindings, multiplayer connect handling and save
-locations have their own registries and are not part of this.
+Solarus quest path. Controller bindings and multiplayer connect handling still
+have their own registries. Save locations now support catalog recipes below;
+only dynamic lookups and unpublished records retain the legacy registry.
 
 ## Catalog save locations
 
