@@ -1,0 +1,863 @@
+{
+  "waveId": "editorial-depth-20261204-04",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "aneurism-iv",
+      "words": 1052,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/2773280/ANEURISM_IV/",
+          "notes": "Vellocet primary listing: paid game, Spirit/Fates, Cortex/Scumbags/Zealots, Rot, credits, work, needs and city collapse/reset. Source-dependent premise summary kept concise; social interpretation builds on supplied baseline."
+        },
+        {
+          "url": "https://steamcommunity.com/app/2773280/allnews/",
+          "notes": "Developer announcements inspected through Version 20d: rat racing, Barrel Grill named recipes, item stands, banking, infrastructure and progression/performance fixes. Approximately 180 words of new concrete update-derived description, no transient schedule promise or claimed cross-server persistence."
+        },
+        {
+          "url": "https://developer.vellocetsoftware.com/wiki/ANEURISM_IV/Gameplay_settings",
+          "notes": "Current official documentation confirms configurable gameplay/fates. Technical configuration syntax omitted from catalog copy."
+        },
+        {
+          "url": "https://developer.vellocetsoftware.com/wiki/ANEURISM_IV",
+          "notes": "Official developer hub: in-game/dedicated hosting and SDK/maps/Workshop. Baseline LAN-only framing replaced; no PlayBound networking promises."
+        }
+      ],
+      "sha256": "56487a2b0152926d2a8d80487592b4d5ca535e804a9c69790deb6d01f6eede30"
+    },
+    {
+      "key": "boll-deluxe",
+      "words": 980,
+      "sources": [
+        {
+          "url": "https://boll-team.itch.io/boll-deluxe",
+          "notes": "Developer page: free Windows fangame, roster, 32 stages, special stages, local 1–4 players, battle mode and beta status."
+        },
+        {
+          "url": "https://boll-team.itch.io/boll-deluxe/devlog/588752/boll-deluxe-21-old-engine",
+          "notes": "Developer 2.1 notes: Peelout, springs, rings, cracked ground, Mini Mushroom, Tails bombs, Knuckles uppercut and editor objects."
+        },
+        {
+          "url": "https://boll-team.itch.io/boll-deluxe/devlog/994730/boll-deluxe-215-old-engine",
+          "notes": "Developer 2.1.5 notes: Luigi wall jump, editor testing spawn, bonus-room collectible, no-death route and level changes."
+        },
+        {
+          "url": "https://boll-team.itch.io/boll-deluxe/devlog/1003744/boll-deluxe-2152-old-engine",
+          "notes": "Developer 2.1.5.2 notes: replays, skin packs, form/shield interactions and corrections."
+        },
+        {
+          "url": "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE",
+          "notes": "Developer repository: GameMaker Old Engine identity and project context."
+        }
+      ],
+      "sha256": "a9580470dac584cbb28c3712aedb6d6b5ecce4ef86b431199dca134ea25980a5"
+    },
+    {
+      "key": "dragons-dogma-online",
+      "words": 941,
+      "sources": [
+        {
+          "url": "https://blog.ja.playstation.com/?p=7184",
+          "notes": "Platform-holder official launch guide: original vocation roles, Priest cores, Shield Sage and job switching."
+        },
+        {
+          "url": "https://blog.ja.playstation.com/?p=7140",
+          "notes": "Official launch guide: rage, monster stamina, shaking, secret cores, knockdown and regional progression."
+        },
+        {
+          "url": "https://legacyddon.com/",
+          "notes": "Server developer overview and release state; no claim of four completed seasons."
+        },
+        {
+          "url": "https://legacyddon.com/vocations",
+          "notes": "Eleven vocations; Legacy-specific Warrior, Hunter, High Scepter and training changes."
+        },
+        {
+          "url": "https://legacyddon.com/combat",
+          "notes": "Legacy custom Arena, expeditions, Doors, incursions and Bitterblack activities."
+        },
+        {
+          "url": "https://legacyddon.com/systems",
+          "notes": "Legacy autoloot and inventory changes."
+        },
+        {
+          "url": "https://play.dogmarising.org/",
+          "notes": "Rising progression, experience ring, Bitterblack Maze and ongoing chapter roadmap. Baseline shutdown day and four-season completeness not repeated."
+        }
+      ],
+      "sha256": "289f0301232206f2ae3b33380863545d4eab38a9427394f457f96fe7efb47072"
+    },
+    {
+      "key": "factorio",
+      "words": 1009,
+      "sources": [
+        {
+          "url": "https://www.factorio.com/game/content",
+          "notes": "Developer overview of production, power, oil, robots, circuits, defence, rocket and game modes; editorial implications are original."
+        },
+        {
+          "url": "https://wiki.factorio.com/Belt_transport_system",
+          "notes": "Official project wiki: two-lane belts and routing/throughput systems."
+        },
+        {
+          "url": "https://wiki.factorio.com/Science_pack",
+          "notes": "Research consumes manufactured science packs."
+        },
+        {
+          "url": "https://wiki.factorio.com/Railway",
+          "notes": "Rail infrastructure, schedules and signals."
+        },
+        {
+          "url": "https://www.factorio.com/space-age/content",
+          "notes": "Developer expansion distinctions: platforms, four named planets, quality and elevated rails."
+        },
+        {
+          "url": "https://www.factorio.com/blog/post/factorio-space-age-release",
+          "notes": "Expansion separately sold; no assumed inclusion in base purchase."
+        },
+        {
+          "url": "https://www.factorio.com/space-age/overview",
+          "notes": "Official expansion overview; avoids unverified PlayBound hosting, price and save promises."
+        }
+      ],
+      "sha256": "4e10d6bc24c29116cba612c5a1b9998d72c819e9563417a3d56513cdddba8075"
+    },
+    {
+      "key": "goose-goose-duck",
+      "words": 968,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1568590/Goose_Goose_Duck/",
+          "notes": "Developer storefront: teams, tasks, sabotage, proximity voice, up to 16 players, cross-platform computer/mobile support and cosmetics."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?enddate=1776276106&feed=steam_community_announcements",
+          "notes": "Gaggle v4.08 announcement: Lost Duckling, Carrier/Parasite, Cuckoo, Witch Doctor and Lucid Dreamer. Condensed role descriptions under 200 words."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?enddate=1635442616&feed=steam_community_announcements",
+          "notes": "Developer Goosechapel release: jail, keys, Locksmith/Politician/Snitch and fire/smog sabotage; framed as map introduction rather than exhaustive current rules."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?enddate=1737573006&feed=steam_community_announcements",
+          "notes": "Developer January 2025 announcement: Flight Pass, claw machine, host block list and moderation tools."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?enddate=1779298428&feed=steam_community_announcements",
+          "notes": "Developer May 2026 map/task update identifies named environments."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=mlhe3ruJzu4",
+          "notes": "Official Gaggle developer update includes Pelican section. Dodo/Pelican core descriptions also retained from supplied baseline; no unsupported precise cooldowns."
+        }
+      ],
+      "sha256": "28859951237479e7693441c1f2b98968af54817091a05dcb4024197a7e2648ed"
+    },
+    {
+      "key": "drift-legends-2",
+      "words": 969,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/3664010/Drift_Legends_2/",
+          "notes": "Developer PC listing: arcade physics, 50+ cars, career, visual-only customization, modes and controller support. Corrects baseline performance tuning."
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=MZInFohbAA8",
+          "notes": "Black Fox official trailer: car behavior, track layouts, career unlocks and individual mechanical sounds; older car count not used."
+        },
+        {
+          "url": "https://steamcommunity.com/app/3664010/allnews/?l=english",
+          "notes": "Developer announcements: November RAVEN CHAMPION Spec D special event, framed as example not guaranteed current reward."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?enddate=1785754722&feed=steam_community_announcements",
+          "notes": "Black Fox August announcement describes planned expansion progression and exclusive races; text does not assume every announced feature is live."
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?id=com.BlackFoxEntertainment.DriftLegends2",
+          "notes": "Developer mobile listing: free access with ads/in-app purchases; no mobile setup promises."
+        },
+        {
+          "url": "https://apps.apple.com/us/app/drift-legends-2-car-racing/id1475466375",
+          "notes": "Apple developer listing confirms mobile identity and optional purchases."
+        }
+      ],
+      "sha256": "f0352e084f310cc1707402b9a76511d9210884ff2cf9f8928ebffc42db2e5357"
+    },
+    {
+      "key": "bombsquad",
+      "words": 1034,
+      "sources": [
+        {
+          "url": "https://www.froemling.net/apps/bombsquad",
+          "notes": "Developer overview: eight-player local game, core controls, supported controllers and named competitive modes."
+        },
+        {
+          "url": "https://docs.ballistica.net/api9/bascenev1lib/actor/bomb.html",
+          "notes": "Developer documentation/source: normal, sticky, impact, ice and mine behaviors; used for distinctions."
+        },
+        {
+          "url": "https://docs.ballistica.net/api9/bascenev1lib/game/hockey.html",
+          "notes": "Developer mode implementation: puck, goals and team scoring."
+        },
+        {
+          "url": "https://docs.ballistica.net/api9/bascenev1lib/game/onslaught.html",
+          "notes": "Developer mode implementation: cooperative waves, challenge presets and endless mode."
+        },
+        {
+          "url": "https://apps.apple.com/us/app/bombsquad/id416482767?mt=12",
+          "notes": "Developer store listing: physics, freeze/punch interaction, controller play and in-app purchases including Pro."
+        },
+        {
+          "url": "https://www.froemling.net/docs/hosting-bombsquad-games",
+          "notes": "Developer documentation establishes network/dedicated hosting; no PlayBound automation claims retained."
+        },
+        {
+          "url": "https://ballistica.net/",
+          "notes": "Official project portal: engine, infrastructure and modding context."
+        }
+      ],
+      "sha256": "571cebbe17d1b09663e4f8897267dec48d13452e21f3271f13a490713552b587"
+    },
+    {
+      "key": "counter-strike-source",
+      "words": 1007,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/240/?l=english",
+          "notes": "Valve official store: paid standalone release, 2004 credits, Source physics, multiplayer and SDK. No fixed price or compatibility promises."
+        },
+        {
+          "url": "https://store.steampowered.com/oldnews/389",
+          "notes": "Valve January 2005 update confirms bots, map identities and existing hostage logic; used for bots/history, not current server capacity."
+        },
+        {
+          "url": "https://www.valvearchive.com/Games/Half-Life%202/Documents/Half-Life%202%20Prima%20Official%20eGuide.pdf",
+          "notes": "Archived official licensed guide, indexed Counter-Strike: Source sections; supplemental objective/weapon context. Office classified as hostage rescue, correcting baseline."
+        },
+        {
+          "url": "https://avalanche.gungame.org/about.php",
+          "notes": "GunGame developer's history/mechanics account: cagemonkey's original Source mode and weapon-ladder progression."
+        },
+        {
+          "url": "https://github.com/robtomlinson/GunGame",
+          "notes": "Original Source GunGame project repository corroborates mod identity, distinguished from bundled base content."
+        },
+        {
+          "url": "https://github.com/rhelgeby/sm-zombiereloaded-3",
+          "notes": "Zombie:Reloaded developer repository establishes community plugin ecosystem. No claim every community server includes all modes."
+        },
+        {
+          "url": "https://store.steampowered.com/oldnews/3992",
+          "notes": "Valve update acknowledges community maps and dedicated server implementation. Original tactical interpretation and social framing; no PlayBound networking promises."
+        }
+      ],
+      "sha256": "3b93437324877688a5938b1c219b6710fbae692e773bdf1761520d141735054b"
+    },
+    {
+      "key": "apex-legends",
+      "words": 1028,
+      "sources": [
+        {
+          "url": "https://help.ea.com/en/articles/apex-legends/how-to-play/",
+          "notes": "Official onboarding, pings, matching ammo, recovery items and movement. Avoided stale jumpmaster instructions and current starter-roster specifics."
+        },
+        {
+          "url": "https://help.ea.com/en/articles/apex-legends/abilities/",
+          "notes": "Official passive/tactical/ultimate framework, five classes and current Bloodhound/Crypto/Catalyst examples; no obsolete Bloodhound ultimate or numerical cooldowns."
+        },
+        {
+          "url": "https://www.ea.com/games/apex-legends/apex-legends/news/weapon-mastery-explained",
+          "notes": "EA guide supports named weapon contrasts and mastery. Small summary only, no copied recommendations or current damage values."
+        },
+        {
+          "url": "https://www.ea.com/games/apex-legends/apex-legends/news/how-squads-win-games",
+          "notes": "EA squad guide supports shared loot, healing resets and communication; editorial explanation rather than repeated checklist."
+        },
+        {
+          "url": "https://help.ea.com/en/articles/apex-legends/game-modes/",
+          "notes": "Current official Core/Freestyle, Wildcard, Mixtape, Bot Royale Evolved and training distinctions. No claim all modes have sixty players or identical Legend rules."
+        },
+        {
+          "url": "https://help.ea.com/en/articles/apex-legends/ranked/",
+          "notes": "Official placement/elimination/bonus scoring principle; exact rank roster and seasonal thresholds omitted."
+        }
+      ],
+      "sha256": "e4266723f6bce258c9566a12d1bb556123271502bb31f36614d22663aa8fa8c8"
+    },
+    {
+      "key": "final-fantasy-xi",
+      "words": 1025,
+      "sources": [
+        {
+          "url": "https://www.playonline.com/ff11us/guide/system/index.html?pageID=system",
+          "notes": "Square Enix system overview: character and support jobs."
+        },
+        {
+          "url": "https://www.playonline.com/ff11us/intro/about/job01.html?pageid=about",
+          "notes": "Official job identities and changing jobs."
+        },
+        {
+          "url": "https://www.playonline.com/ff11us/guide/development/vt/extra/02-3.html",
+          "notes": "Official skillchain/magic-burst explanation; avoids reproducing dated numerical details."
+        },
+        {
+          "url": "https://support.na.square-enix.com/document/manual/20/FFXI_manual_vc09_AE5.pdf",
+          "notes": "Publisher manual: jobs, nations and battle commands."
+        },
+        {
+          "url": "https://horizonxi.com/server-info",
+          "notes": "Operator primary source: December 2022 launch, Era+ 75 ceiling and future content plans, not a guarantee all expansions are present."
+        },
+        {
+          "url": "https://horizonxi.com/",
+          "notes": "Operator confirms private-server identity."
+        },
+        {
+          "url": "https://horizonffxi.wiki/Main_Page",
+          "notes": "Officially designated but community-maintained wiki corroborates Chains of Promathia foundation and custom balancing."
+        },
+        {
+          "url": "https://forum.square-enix.com/ffxi/threads/63889-March-Version-Update",
+          "notes": "Developer update supports ongoing retail Trust development; unsupported full-story/client licensing and PlayBound promises removed."
+        }
+      ],
+      "sha256": "3f2a2b7480850fd4cbb4b71707081e0eda1f7a516c738e8c6a1ffc2e9b43e9df"
+    },
+    {
+      "key": "brawlhalla",
+      "words": 1047,
+      "sources": [
+        {
+          "url": "https://www.brawlhalla.com/",
+          "notes": "Official overview: free platform fighter, eight-player local/online and cross-play."
+        },
+        {
+          "url": "https://www.brawlhalla.com/legends",
+          "notes": "Official roster and weapon families; no fixed current roster total used."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Weapons",
+          "notes": "Official wiki search-indexed reference: two weapons, shared light attacks, distinct signatures and throws."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Training",
+          "notes": "Official wiki indexed reference: training displays and dodge windows."
+        },
+        {
+          "url": "https://www.brawlhalla.com/news/patch-notes-9-03",
+          "notes": "Developer notes: Priya/Chakram fused-split mechanic, challenge exercises and Try It function."
+        },
+        {
+          "url": "https://store.steampowered.com/app/291550/Brawlhalla/",
+          "notes": "Publisher store: developer/publisher credits, modes, All Legends Pack and free base game."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Store",
+          "notes": "Official wiki indexed storefront reference: earned/premium unlocks and cosmetics."
+        },
+        {
+          "url": "https://brawlhalla.wiki.gg/wiki/Hints",
+          "notes": "Indexed in-game hints reference: movement, recovery and gravity-cancel context."
+        }
+      ],
+      "sha256": "2b22f430ce8c86390a91fa71c9cee311df6d71bf6aa40350473bc953a3b99bb3"
+    },
+    {
+      "key": "cry-of-fear",
+      "words": 1036,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/223710/Cry_of_Fear/?l=english&topic=1200.0",
+          "notes": "Developer Steam listing: free standalone 2013 release, Fäversholm, endings, unlockables, separate four-player co-op and custom campaigns. No completion-time guarantee."
+        },
+        {
+          "url": "https://www.cry-of-fear.com/about.html",
+          "notes": "Original developer site for alley/phone/isolation premise and total-conversion history; obsolete Half-Life ownership requirement not repeated."
+        },
+        {
+          "url": "https://www.moddb.com/games/cry-of-fear/images/inventory-slots",
+          "notes": "Developer inventory media corroborates limited slots and item-management design; avoids spoilery bag-loss detail."
+        },
+        {
+          "url": "https://cry-of-fear.fandom.com/wiki/Mobile_Phone",
+          "notes": "Supplemental specific mechanics: phone illumination, calls/messages; plot events and exact model omitted."
+        },
+        {
+          "url": "https://cry-of-fear.fandom.com/wiki/Cry_of_Fear",
+          "notes": "Supplemental mechanics for dual wield, magazine-discard reloads and stamina. Named exceptions not generalized; factual derivation below 200 words."
+        },
+        {
+          "url": "https://cry-of-fear.fandom.com/wiki/Tape_Recorder",
+          "notes": "Supplemental tape-recorder saving and Nightmare save restrictions."
+        },
+        {
+          "url": "https://music.apple.com/us/album/cry-of-fear-official-soundtrack/511832920",
+          "notes": "Official distributed soundtrack credits; atmosphere/music interpretation original."
+        },
+        {
+          "url": "https://www.cry-of-fear.com/forum/index_topic-3680_0.html",
+          "notes": "Developer support history establishes engine/network roughness; no obsolete fixes or PlayBound connectivity guarantees included."
+        }
+      ],
+      "sha256": "c485532a2320fd875c961f4b9721378a2a9d467bdf3994541ef4ff1c3259f559"
+    },
+    {
+      "key": "dune-legacy",
+      "words": 972,
+      "sources": [
+        {
+          "url": "https://dunelegacy.sourceforge.net/website/manual.html",
+          "notes": "Classic project manual: original Dune II PAK requirement, groups, editor, zoom and classic networking. Corrects baseline claim no original copy needed."
+        },
+        {
+          "url": "https://dunelegacy.com/how-to-play.html",
+          "notes": "Current developer guide: harvesting chain, foundations, power, missions and Mentat. Modern variant-specific controls not universally attributed to classic."
+        },
+        {
+          "url": "https://dunelegacy.com/",
+          "notes": "Developer site: classic vs Dune City distribution, houses and modern additions including sonic-tank formation considerations."
+        },
+        {
+          "url": "https://dunelegacy.sourceforge.net/website/downloads.html",
+          "notes": "Project downloads: classic archives and Dune City economic/settlement distinction."
+        }
+      ],
+      "sha256": "4cb7fdeacd5a735fba751267727512d80578e205b88d24f7c3f11e1ec3fc92a4"
+    },
+    {
+      "key": "fishing-planet",
+      "words": 1018,
+      "sources": [
+        {
+          "url": "https://fishingplanet.com/",
+          "notes": "Developer site: online fishing simulation and free access."
+        },
+        {
+          "url": "https://store.steampowered.com/app/380600/Fishing_Planet/",
+          "notes": "Developer-authored storefront confirms account-based online play, optional paid packs and broad simulation features."
+        },
+        {
+          "url": "https://wiki.fishingplanet.com/Main_page",
+          "notes": "Official wiki: tackle physics, environmental fish behaviour, techniques, boats and saltwater scope; source-derived summary kept concise within original editorial discussion."
+        },
+        {
+          "url": "https://wiki.fishingplanet.com/wiki/Lone_Star_Lake_-_Texas",
+          "notes": "Official wiki destination page for opening Texas lake."
+        },
+        {
+          "url": "https://wiki.fishingplanet.com/wiki/Everglades_-_Florida",
+          "notes": "Official wiki Florida destination."
+        },
+        {
+          "url": "https://wiki.fishingplanet.com/Tiber_River_-_Italy/en",
+          "notes": "Indexed official page documents species, licence distinctions and competition rules. Direct open redirects to index; specific search extract used, without stale prices."
+        },
+        {
+          "url": "https://wiki.fishingplanet.com/Maku-Maku_Lake_-_Peru",
+          "notes": "Indexed official destination and competition descriptions; direct open redirects. No precise live species counts or unsupported launcher promises used."
+        },
+        {
+          "url": "https://wiki.fishingplanet.com/Tutorial/en",
+          "notes": "Indexed tutorial supports keepnet and trip economy; direct page now redirects. No claim that optional premium is a required licence."
+        }
+      ],
+      "sha256": "4846d4e377aa7abf0579e563bcd3eb347da2d57c0949b2778989fc6b07bfaf25"
+    },
+    {
+      "key": "ground-control-2-operation-exodus",
+      "words": 978,
+      "sources": [
+        {
+          "url": "https://www.massive.se/project/ground-control-2/",
+          "notes": "Developer history: June 2004, later timeline, Alliance/Empire conflict, faster mechanics and engine improvements."
+        },
+        {
+          "url": "https://store.steampowered.com/app/254840/Ground_Control_II_Operation_Exodus/",
+          "notes": "Publisher listing: 2741 premise, Viron melding, 24 missions, 3-player campaign co-op, eight-player LAN and discontinued Massgate."
+        },
+        {
+          "url": "https://www.gog.com/en/game/ground_control_2_operation_exodus",
+          "notes": "Special Edition extras explicitly listed: manuals, artwork, making-of video, XEd editor. No invented extra campaign."
+        },
+        {
+          "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/254840/manuals/Ground_Control_II_Manual.pdf?t=1579791420",
+          "notes": "Original manual: AP/landing-zone distinction, maintenance, support, transport fuel, named unit secondary modes and reversible melding. Tactical elaboration is original; baseline already supplies core AP/terrain/modes."
+        }
+      ],
+      "sha256": "a430fae1a056ade8feffb16155fdef854de6fb4b4882cca573967629e9f45301"
+    },
+    {
+      "key": "ground-control-anthology",
+      "words": 981,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/254820/Ground_Control_Anthology/",
+          "notes": "Publisher content list: original plus Dark Conspiracy, 30+15 missions, new faction, LAN co-op/competitive up to eight, current publisher."
+        },
+        {
+          "url": "https://www.massive.se/project/ground-control/",
+          "notes": "Developer overview: two factions, alien artifacts, troop selection, fully controllable 3D camera and original development."
+        },
+        {
+          "url": "https://www.gog.com/en/game/ground_control_expansion",
+          "notes": "Official distribution page: setting and discontinued WON.net; compatibility warning informed concise modern-system limitation."
+        },
+        {
+          "url": "https://store.steampowered.com/manual/254820",
+          "notes": "Original and expansion manuals: formation/fire modes, Jaegers, campaign experience versus multiplayer, Phoenix/Grenadiers/power armor, High Voltage and Massive credits. Named new specifics kept compact; much broader tactical core already supplied in baseline."
+        },
+        {
+          "url": "https://www.gamespot.com/articles/ground-control-dark-conspiracy-announced/1100-2622680/",
+          "notes": "Contemporary announcement corroborates expansion developers and additional units for original factions; primary manual is controlling source."
+        }
+      ],
+      "sha256": "7e3a32ffebbbaf6201b69cb52d8c765aa78b66becfbe5e9bf6c4d6eda623c6b0"
+    },
+    {
+      "key": "asphalt-legends",
+      "words": 1034,
+      "sources": [
+        {
+          "url": "https://asphaltlegends.com/",
+          "notes": "Official arcade identity, licensed cars, control options, clubs/private lobbies, cross-platform support and paid random items disclosure."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/section/193-gameplay-1607072985/",
+          "notes": "Official Perfect Nitro timing; corrects baseline's unsupported hold/tap explanation."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/606-how-do-i-perform-a-nitro-shockwave/",
+          "notes": "Full bar and double activation for Shockwave."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/605-what-are-barrel-rolls-and-360s/",
+          "notes": "Curved ramps, double drift, nitro rewards and knockdowns."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/611-how-can-i-unlock-cars/",
+          "notes": "Blueprint unlocks versus special keys."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/612-how-do-i-upgrade-a-car/",
+          "notes": "Credits, Import Parts, star levels and four upgrade statistics."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/613-what-is-a-car-rank-and-what-is-its-purpose/",
+          "notes": "Rank combines statistics; not described as a guarantee of victory."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/577-how-do-i-progress-in-career-mode/",
+          "notes": "Flags unlock Career races."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/586-why-should-i-join-a-club/",
+          "notes": "Clubs, shared rewards and Clash."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/3957-what-is-team-pursuit-1721300223/",
+          "notes": "Security/Syndicate objectives, no assumed permanent event availability."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/3961-do-private-lobbies-use-tickets-or-fuel-1721301296/",
+          "notes": "Private lobbies exempt from fuel/tickets."
+        },
+        {
+          "url": "https://gameloft.helpshift.com/hc/en/15-asphalt-legends/faq/621-do-i-need-to-be-connected-to-the-internet-to-play/",
+          "notes": "Official internet requirement."
+        }
+      ],
+      "sha256": "f569dcebc458c3fe5048c8f6f0a8f2a52a73dee147ca1989d85b9bb19dc3b47d"
+    },
+    {
+      "key": "assaultcube",
+      "words": 1037,
+      "sources": [
+        {
+          "url": "https://assault.cubers.net/",
+          "notes": "Official project identity, free/source availability, small footprint, bots, demos, editor and cooperative editing. Avoided universal hardware guarantee and exact outdated size."
+        },
+        {
+          "url": "https://assault.cubers.net/docs/introduction.html",
+          "notes": "Official primary weapon names/behaviors, faction names and pickup facts, condensed; development documentation label means numerical weapon balance omitted."
+        },
+        {
+          "url": "https://assault.cubers.net/docs/basics.html",
+          "notes": "Official loadout selection/respawn behavior, bot setup, server browser and direct connection."
+        },
+        {
+          "url": "https://wiki.cubers.net/action/view/Gamemodes",
+          "notes": "Project-hosted mode reference: named variants. Exact aggregate counts omitted because pages disagree."
+        },
+        {
+          "url": "https://assault.cubers.net/docs/mapediting1.html",
+          "notes": "Official cube geometry, entities, spawns, pickups, lights and flags; editorial map-design examples are hypothetical."
+        },
+        {
+          "url": "https://assault.cubers.net/docs/server.html",
+          "notes": "Official dedicated/LAN hosting and population-sensitive rotations. Baseline 32-player claim omitted: official master-server guidance caps registration at 16. No PlayBound hosting claims."
+        }
+      ],
+      "sha256": "7aa201a4c8cce1c9d2437980488acf318dbc77e89da98585bd59f5fa3ff57854"
+    },
+    {
+      "key": "c-dogs-sdl",
+      "words": 1049,
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/cxong/cdogs-sdl/master/README.md",
+          "notes": "Developer README: four-player co-op/deathmatch, 100+ campaigns, Wester history and SDL port credits."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/cxong/cdogs-sdl/master/doc/original_readme.txt",
+          "notes": "Original author manual: briefing/loadout, sliding, campaign missions and extraction; old two-player and ammunition rules not applied to current version."
+        },
+        {
+          "url": "https://github.com/cxong/cdogs-sdl/wiki/Custom-Weapons",
+          "notes": "Project documentation: spread, recoil, timing, sounds and projectile configuration."
+        },
+        {
+          "url": "https://cxong.github.io/cdogs-sdl/page2/",
+          "notes": "Developer release posts: 2.3 high-score fields and campaign context."
+        },
+        {
+          "url": "https://github.com/cxong/cdogs-sdl/releases/tag/2.5.0",
+          "notes": "Developer release: pixel aspect ratio, status particles, hat loss, sliding dust, briefing improvements."
+        },
+        {
+          "url": "https://congusbongus.itch.io/cdogs-sdl",
+          "notes": "Developer distribution page: free open-source release, local 1–4 players and configurable controls."
+        },
+        {
+          "url": "https://cxong.github.io/cdogs-sdl/",
+          "notes": "Developer project site: ongoing maintenance and current presentation changes."
+        }
+      ],
+      "sha256": "1047b5664a675c53755c5a5960ef41c6c010e8f2775e7b76cc4943ecd3dcd82f"
+    },
+    {
+      "key": "call-of-duty-mobile",
+      "words": 1072,
+      "sources": [
+        {
+          "url": "https://www.callofduty.com/mobile",
+          "notes": "Official game overview: mobile identity, classic maps, modes and free-to-play framing."
+        },
+        {
+          "url": "https://support.activision.com/cod-mobile/articles/call-of-duty-mobile-multiplayer",
+          "notes": "Official multiplayer guide: mode objectives and loadouts."
+        },
+        {
+          "url": "https://blog.activision.com/call-of-duty/2020-08/Call-of-Duty-Mobile-Gunsmith",
+          "notes": "Publisher Gunsmith guide: five attachments, categories, unlocks and tradeoffs."
+        },
+        {
+          "url": "https://support.activision.com/cod-mobile/articles/call-of-duty-mobile",
+          "notes": "Official support: experience/Credits and equipment progression."
+        },
+        {
+          "url": "https://activision.helpshift.com/hc/en/3-cod-mobile/faq/85-how-do-i-use-a-controller-to-play-call-of-duty-mobile/",
+          "notes": "Official controller limits: match support versus touch-operated menus."
+        },
+        {
+          "url": "https://support.activision.com/content/atvi/support/web/en/cod-mobile/articles/battle-royale-in-call-of-duty-mobile.html",
+          "notes": "Official BR overview: landing, equipment, classes and survival."
+        },
+        {
+          "url": "https://www.callofduty.com/guides/mobile/dmz-recon-101-how-to-play",
+          "notes": "Official DMZ guide: three-player squads, Serpent Island/Building 21, PvPvE, contracts, radiation and extraction; under 200 words of mode-derived description."
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?id=com.activision.callofduty.shooter",
+          "notes": "Publisher app listing: modes, touch configuration, downloads, monetization and TiMi/Activision identity."
+        }
+      ],
+      "sha256": "a0c7d477472432e01b74d699e3d5335d2f00cc75b6d0608fa849cfaf336291c3"
+    },
+    {
+      "key": "daggerfall",
+      "words": 1047,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/1812390",
+          "notes": "Bethesda release, free single-player distribution, imperial commission, Lysandus/Numidium premise; no PlayBound install or save-backup claims."
+        },
+        {
+          "url": "https://www.dfworkshop.net/daggerfall-unity-august-2018/",
+          "notes": "Recreation developer documents classic custom class creator and advantages/disadvantages; historical incomplete implementation caveats not represented as current."
+        },
+        {
+          "url": "https://www.dfworkshop.net/the-fighters-update/",
+          "notes": "Developer combat implementation: skill/weapon/armor checks, classic quest migration and guild context."
+        },
+        {
+          "url": "https://www.dfworkshop.net/projects/daggerfall-unity/roadmap/",
+          "notes": "Developer completed recreation systems include guild advancement, reputation, banking, letters of credit, gold weight, transport, housing and ships. Factual paraphrase kept below 200 words."
+        },
+        {
+          "url": "https://www.dfworkshop.net/projects/daggerfall-unity/roadmap/effect-system-status/",
+          "notes": "Developer effect catalogue corroborates levitation, water breathing, teleport and character effects."
+        },
+        {
+          "url": "https://www.dfworkshop.net/magic-effects-back-end/",
+          "notes": "Developer explains classic spell-maker combining effects. No historical implementation status carried into present claims."
+        },
+        {
+          "url": "https://www.dfworkshop.net/january-builds-vampirism-spell-icons-more-magic-stuff-new-quest-actions-and-more/",
+          "notes": "Developer discussion of classic large dungeon layouts, Privateer's Hold and recreation options."
+        },
+        {
+          "url": "https://www.dfworkshop.net/daggerfall-unity-1-0-release/",
+          "notes": "Official 1.0 announcement dated Dec 31, 2023: separate open-source recreation, fixes, quality-of-life and mods."
+        },
+        {
+          "url": "https://origin.ludo.guide/guide/the-elder-scrolls-ii-daggerfall/v-2-quests-and-reputation-032",
+          "notes": "Supplemental deadline/travel/rest mechanics reference; no unverified multiplayer claims from baseline retained."
+        }
+      ],
+      "sha256": "08064c07b0e3002e902786816b2e8e60105db131286510ecdbd64863c2d69b7c"
+    },
+    {
+      "key": "dc-universe-online",
+      "words": 1076,
+      "sources": [
+        {
+          "url": "https://www.dcuniverseonline.com/gameguide/",
+          "notes": "Official overview: mentors, exobytes, movement, power-role examples, weapons, bases and League Halls. Avoids outdated exhaustive power list and blanket cross-play claim."
+        },
+        {
+          "url": "https://www-cdn.dcuniverseonline.com/guides/guides-combat-basics-action-combos-mechanics-dcuo",
+          "notes": "Official action-combat guide: tap/hold weapon sequences, counters and six-ability tray. Concrete mechanics paraphrase below 200 words; evaluation original."
+        },
+        {
+          "url": "https://www-cdn.dcuniverseonline.com/guides/guide-character-basics-choose-style-unlocks-dcuo",
+          "notes": "Official style guide: gear-independent appearance, palettes and holding styles."
+        },
+        {
+          "url": "https://www.dcuniverseonline.com/guides/guide-on-duty-menu-dcuo",
+          "notes": "Official Combat Rating eligibility, Omnibus Quick Play and Custom Play organization."
+        },
+        {
+          "url": "https://www.dcuniverseonline.com/news/dcuo-shock-to-the-system-now-available-april-2023",
+          "notes": "Official episode detail: Dakota City, Static/Rocket, open world, Duo/Alert/Raid. Limited-time event access not generalized."
+        },
+        {
+          "url": "https://www.dcuniverseonline.com/storylines",
+          "notes": "Official story catalogue and House of Legends context."
+        },
+        {
+          "url": "https://www.dcuniverseonline.com/news/wotw-aftershock",
+          "notes": "Current official named Artifact example, Obelus protection/retaliation and Tank role distinction. No fleeting promotional bonus claims."
+        },
+        {
+          "url": "https://www.dcuniverseonline.com/home",
+          "notes": "Official free-to-play service, membership/Marketplace and ongoing Chapters; no unsupported PlayBound or universal cross-platform connectivity promises."
+        }
+      ],
+      "sha256": "adbc0bc845e7e23df8ec9fe99afbd031db38d0ae888d3a9abe738e0d604bdcbc"
+    },
+    {
+      "key": "flightgear",
+      "words": 1015,
+      "sources": [
+        {
+          "url": "https://www.flightgear.org/about/",
+          "notes": "Project identity and open-source simulator context."
+        },
+        {
+          "url": "https://wiki.flightgear.org/New_to_FlightGear",
+          "notes": "Official project onboarding wiki: navigation, autopilot, scenery and aircraft choice."
+        },
+        {
+          "url": "https://wiki.flightgear.org/Cessna_172P",
+          "notes": "Aircraft project documentation: controls, startup, takeoff/cruise/landing and modelled systems."
+        },
+        {
+          "url": "https://wiki.flightgear.org/Howto:Fly_a_circuit_pattern",
+          "notes": "Project practical circuit tutorial supports connected takeoff/approach/landing discussion."
+        },
+        {
+          "url": "https://flightgear.sourceforge.net/manual/2020.3/en/getstart-ench4.html",
+          "notes": "Official manual: launcher selection, TerraSync, live weather and initial aircraft; no current default airport assumed."
+        },
+        {
+          "url": "https://wiki.flightgear.org/Howto:Multiplayer",
+          "notes": "Project multiplayer documentation; no PlayBound server provisioning or one-click joining claim."
+        },
+        {
+          "url": "https://flightgear.gitlab.io/getstart/release-2024.1/en/getstart-en.pdf",
+          "notes": "Official getting-started manual supports flight controls, trim, cockpit learning and procedural emphasis. No professional-training certification implied."
+        }
+      ],
+      "sha256": "50f152bd92e37db34a6e67add9833af62ecbbc627fb4914f451b55c1b1dfac92"
+    },
+    {
+      "key": "guild-wars-2",
+      "words": 989,
+      "sources": [
+        {
+          "url": "https://www.guildwars2.com/en/the-game/dynamic-events/",
+          "notes": "ArenaNet: individual rewards, spontaneous cooperation and branching event outcomes."
+        },
+        {
+          "url": "https://www.guildwars2.com/en/new-player-guide/",
+          "notes": "Official progression/personal story, weapons determining skill bar and reviving systems."
+        },
+        {
+          "url": "https://www.guildwars2.com/en/the-game/professions/",
+          "notes": "Official core profession identities; eight-profession page interpreted as core roster rather than complete-game total."
+        },
+        {
+          "url": "https://www.guildwars2.com/en/the-game/combat/",
+          "notes": "Official dodge, support and combo-field example; paraphrased."
+        },
+        {
+          "url": "https://wiki.guildwars2.com/wiki/Mastery",
+          "notes": "Official-hosted wiki: level-80 account-wide Masteries, expansion access, experience and points."
+        },
+        {
+          "url": "https://www.guildwars2.com/en/news/introduction-to-mounts-in-guild-wars-2/",
+          "notes": "Official mount mechanics and distinct traversal."
+        },
+        {
+          "url": "https://www.guildwars2.com/en/news/play-for-free-today/",
+          "notes": "ArenaNet original free-core announcement corrects baseline's 2022 date to 2015; no historical purchase-bundle offer treated as current."
+        },
+        {
+          "url": "https://help.guildwars2.com/hc/en-us/articles/230165307-Guild-Wars-2-Account-Types-Free-Core-Expansions",
+          "notes": "Current official account comparison: free original eight professions versus revenant access, slots and restrictions. No blanket expansion inclusion claims."
+        }
+      ],
+      "sha256": "015035fa3c9eeb1920ba3fe7bef75a549c95e9a31945745991064c909bfeb5fb"
+    },
+    {
+      "key": "openclonk",
+      "words": 973,
+      "sources": [
+        {
+          "url": "https://www.openclonk.org/",
+          "notes": "Project overview: free multiplayer mining, settling and melee action."
+        },
+        {
+          "url": "https://wiki.openclonk.org/w/About",
+          "notes": "Developer wiki: Clonk heritage, direct-control ant-farm landscape, economy and C4Script extensibility."
+        },
+        {
+          "url": "https://blog.openclonk.org/2018/02/openclonk-8-released/",
+          "notes": "Released scenarios: Rapid Refining, Horrid Highway, I am rich!, Melting Castle, King of the Hill, Aerobatics and Hot Ice. Unreleased cable-car preview excluded."
+        },
+        {
+          "url": "https://blog.openclonk.org/2016/06/openclonk-editor/",
+          "notes": "Developer editor design: landscape painting, object placement, switches/doors, rules and starting conditions; shipped status corroborated by download page."
+        },
+        {
+          "url": "https://www.openclonk.org/download/",
+          "notes": "Current official distribution confirms bundled collaborative in-game editor."
+        }
+      ],
+      "sha256": "729c471b7a0e032e9d63d60fac541fb9e51e7d6e2df7e57f324df9ea17c86b7a"
+    }
+  ]
+}
