@@ -39,6 +39,9 @@ export const ENHANCEMENT_KEYS = [
   "runtime_setup",
   "mod_loader",
   "mac_install",
+  "graphics_options",
+  "hardware_defaults",
+  "compatibility_preset",
 ] as const;
 export type EnhancementKey = (typeof ENHANCEMENT_KEYS)[number];
 
@@ -57,6 +60,9 @@ export type GameEnhancement = {
 
 /** Copy for the marketing pages, one line per enhancement type. */
 export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: string }> = {
+  graphics_options: { title: "Optional graphics enhancements", pitch: "Enable a game-specific graphics wrapper from its launcher page, with a simple way to turn it off." },
+  hardware_defaults: { title: "Settings for your PC", pitch: "Catalog presets choose starting settings for your hardware while preserving settings you already have." },
+  compatibility_preset: { title: "Compatibility presets", pitch: "Per-game presets choose an installed Wine-compatible runtime and the launch settings it needs." },
   cloud_saves: {
     title: "Cloud saves",
     pitch: "Your saves are backed up after every session, and a free account lets you upload them and restore them on another PC.",
@@ -131,6 +137,30 @@ function recipeHasFixes(recipe: Recipe | null | undefined): boolean {
 
 function hasMacBuild(recipe: Recipe | null | undefined): boolean {
   return Boolean(recipe?.urlMac || recipe?.urlMacX64 || recipe?.assetPatternMac);
+}
+
+function record(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
+}
+
+function recipeFeaturePlatforms(recipe: Recipe | null | undefined, key: string): string[] {
+  const value = recipe?.fixes?.[key];
+  const root = record(value);
+  if (!root) return [];
+  const platforms = { win32: "Windows", linux: "Linux", darwin: "macOS" };
+  const perPlatform = Object.keys(root).some(k => k in platforms || k === "default");
+  return Object.entries(platforms).filter(([platform]) => {
+    const rule = record(perPlatform ? root[platform] ?? root.default : root);
+    if (!rule) return false;
+    if (key === "saves") return Boolean(rule.path && rule.verified);
+    if (key === "compatibility") return platform !== "win32" && Array.isArray(rule.preferredRunners) && rule.preferredRunners.length > 0;
+    return key === "graphics" && ((platform === "win32" && rule.wrapper === "dgvoodoo" && rule.arch === "x86") || (platform === "linux" && rule.wrapper === "dxvk"));
+  }).map(([, label]) => label);
+}
+
+function hasSaveRecipe(recipe: Recipe | null | undefined, slug: string): boolean {
+  if (recipe?.fixes && Object.hasOwn(recipe.fixes, "saves")) return recipeFeaturePlatforms(recipe, "saves").length > 0;
+  return CLOUD_SAVES.has(slug);
 }
 
 export type EnhancementGameInput = Pick<Game, "slug" | "title"> &
@@ -211,15 +241,38 @@ export function deriveGameEnhancements(input: {
 
   const slugOrEdition = (set: Set<string>) =>
     collect(game, editions, () => set.has(game.slug), (e) => set.has(e.slug));
+  const scopeRecipes = (applies: Applies | null, baseMatches: boolean) => applies?.base && baseMatches ? [gameRecipe]
+    : editions.filter(e => e.status !== "archived" && e.status !== "deprecated" && (applies?.base ? e.isDefault || e.virtual : applies?.editions.includes(e.name))).map(playboundRecipe);
+  const saveApplies = collect(game, editions, () => hasSaveRecipe(gameRecipe, game.slug), e => hasSaveRecipe(playboundRecipe(e), e.slug));
+  const savePlatforms = [...new Set(scopeRecipes(saveApplies, hasSaveRecipe(gameRecipe, game.slug)).flatMap(r => recipeFeaturePlatforms(r, "saves")))];
 
   push(
     out,
     "cloud_saves",
-    slugOrEdition(CLOUD_SAVES),
-    `The launcher backs up your ${game.title} saves after every session. Sign in with a free PlayBound account to upload them and restore them after a reinstall or on another PC.`
+    saveApplies,
+    `The launcher backs up your ${game.title} saves after every session. Sign in with a free PlayBound account to upload them and restore them after a reinstall or on another PC.`,
+    savePlatforms.length ? { platforms: savePlatforms } : {}
   );
 
   const adapter = getMultiplayerAdapter(game.slug);
+  for (const [key, field] of [["graphics_options", "graphics"], ["compatibility_preset", "compatibility"]] as const) {
+    const applies = collect(game, editions,
+      () => recipeFeaturePlatforms(gameRecipe, field).length > 0,
+      e => recipeFeaturePlatforms(playboundRecipe(e), field).length > 0);
+    const recipes = scopeRecipes(applies, recipeFeaturePlatforms(gameRecipe, field).length > 0);
+    push(out, key, applies, ENHANCEMENT_COPY[key].pitch, { platforms: [...new Set(recipes.flatMap(r => recipeFeaturePlatforms(r, field)))] });
+  }
+  const tuned = (r: Recipe | null | undefined) => Array.isArray(r?.fixes?.configs) && r.fixes.configs.some((rule: unknown) => record(rule)?.writer === "hardware-defaults");
+  const tuningApplies = collect(game, editions, () => tuned(gameRecipe), e => tuned(playboundRecipe(e)));
+  const tuningPlatforms = scopeRecipes(tuningApplies, tuned(gameRecipe)).flatMap(r => {
+    const rules = Array.isArray(r?.fixes?.configs) ? r.fixes.configs : [];
+    return rules.filter((rule: unknown) => record(rule)?.writer === "hardware-defaults").flatMap((rule: unknown) => {
+      const platforms = record(rule)?.platforms;
+      return (Array.isArray(platforms) && platforms.length ? platforms : ["win32", "linux", "darwin"])
+        .map(p => ({ win32: "Windows", linux: "Linux", darwin: "macOS" })[p as "win32" | "linux" | "darwin"]).filter(Boolean);
+    });
+  });
+  push(out, "hardware_defaults", tuningApplies, ENHANCEMENT_COPY.hardware_defaults.pitch, { platforms: [...new Set(tuningPlatforms)] });
   const mpDetail = MULTIPLAYER_DETAIL[adapter.adapterType];
   if (mpDetail && supportsOnlineMultiplayer(game)) {
     push(out, "multiplayer_connect", { base: true, editions: [] }, mpDetail);

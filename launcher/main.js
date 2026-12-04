@@ -167,6 +167,7 @@ let catalog = (() => {
  * setCatalog is for.
  */
 let catalogIndex = null;
+saveLocations.setCatalogResolver((slug, ctx) => catalogFixes.mergeFixes(catalogEntry(slug)?.fixes, ctx.editionFixes));
 
 /** Replace the catalog and drop the stale index in one step. */
 function setCatalog(next) {
@@ -10823,7 +10824,7 @@ ipcMain.handle("get-cloud-library", async () => {
 
 /** Snapshots for a game, newest first, plus whether saves are supported here. */
 ipcMain.handle("saves-list", async (_event, slug, editionSlug) => {
-  if (!saveLocations.supportsCloudSaves(slug)) {
+  if (!saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug))) {
     // Distinguish "this game keeps nothing locally" from "we haven't got to it
     // yet" — the first is a permanent answer the player deserves to be told.
     return {
@@ -10832,7 +10833,7 @@ ipcMain.handle("saves-list", async (_event, slug, editionSlug) => {
       snapshots: [],
     };
   }
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug));
+  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
   const snapshots = await saveData.list(slug, editionSlug || DEFAULT_EDITION_SLUG);
   return {
     supported: true,
@@ -10850,10 +10851,10 @@ ipcMain.handle("saves-list", async (_event, slug, editionSlug) => {
 
 /** Back up the current saves on demand, rather than waiting for the game to exit. */
 ipcMain.handle("saves-snapshot", async (_event, slug, editionSlug) => {
-  if (!saveLocations.supportsCloudSaves(slug)) throw new Error("Saves are not supported for this game yet.");
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug));
+  if (!saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug))) throw new Error("Saves are not supported for this game yet.");
+  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
   if (!saveDir || !fs.existsSync(saveDir)) throw new Error("No save folder found for this game yet.");
-  const policy = saveLocations.policyFor(slug);
+  const policy = saveLocations.policyFor(slug, saveContextFor(slug, editionSlug));
   const result = await saveData.snapshot(slug, editionSlug || DEFAULT_EDITION_SLUG, saveDir, {
     reason: "manual",
     maxSnapshotMb: policy.maxSnapshotMb,
@@ -10871,9 +10872,11 @@ ipcMain.handle("saves-snapshot", async (_event, slug, editionSlug) => {
  */
 ipcMain.handle("saves-restore", async (_event, slug, editionSlug, snapshotId) => {
   if (!snapshotId) throw new Error("No snapshot chosen.");
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug));
+  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
   if (!saveDir) throw new Error("No save folder is known for this game.");
-  return saveData.restore(slug, editionSlug || DEFAULT_EDITION_SLUG, saveDir, snapshotId);
+  return saveData.restore(slug, editionSlug || DEFAULT_EDITION_SLUG, saveDir, snapshotId, {
+    only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
+  });
 });
 
 /**
@@ -10885,10 +10888,10 @@ ipcMain.handle("saves-restore", async (_event, slug, editionSlug, snapshotId) =>
  */
 ipcMain.handle("saves-sync-status", async (_event, slug, editionSlug) => {
   const ed = editionSlug || DEFAULT_EDITION_SLUG;
-  if (!saveLocations.supportsCloudSaves(slug)) return { supported: false };
+  if (!saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug))) return { supported: false };
   if (!loadSettings().launcherToken) return { supported: true, signedIn: false };
 
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug));
+  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
   const [local] = await saveData.list(slug, ed);
   let remote = [];
   try {
@@ -10930,10 +10933,11 @@ function markSynced(slug, editionSlug) {
 
 ipcMain.handle("saves-upload", async (_event, slug, editionSlug) => {
   const ed = editionSlug || DEFAULT_EDITION_SLUG;
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug));
+  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
   if (!saveDir) throw new Error("No save folder is known for this game.");
   const result = await cloudSaves.upload(slug, ed, saveDir, {
     maxSnapshotMb: saveLocations.cloudPolicyFor().maxSnapshotMb,
+    only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
   });
   if (result.status === "uploaded") markSynced(slug, ed);
   return result;
@@ -10941,9 +10945,11 @@ ipcMain.handle("saves-upload", async (_event, slug, editionSlug) => {
 
 ipcMain.handle("saves-download", async (_event, slug, editionSlug, snapshotId) => {
   const ed = editionSlug || DEFAULT_EDITION_SLUG;
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug));
+  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
   if (!saveDir) throw new Error("No save folder is known for this game.");
-  const result = await cloudSaves.download(slug, ed, saveDir, snapshotId || null);
+  const result = await cloudSaves.download(slug, ed, saveDir, snapshotId || null, {
+    only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
+  });
   if (result.status === "restored") markSynced(slug, ed);
   return result;
 });

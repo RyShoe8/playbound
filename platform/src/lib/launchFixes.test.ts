@@ -12,6 +12,12 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("requires save verification and top-level allowlist names", () => {
+    const saves = { path: "{installDir}", verified: "Verified save and restore", include: ["progress.sav"] };
+    expect(launchFixesSchema.safeParse({ saves: { win32: saves, linux: false } }).success).toBe(true);
+    expect(launchFixesSchema.safeParse({ saves: { ...saves, include: ["../game.exe"] } }).success).toBe(false);
+    expect(launchFixesSchema.safeParse({ saves: { path: saves.path } }).success).toBe(false);
+  });
   it("validates hardware profile thresholds and requires a single settings path", () => {
     const rule = { writer: "hardware-defaults", path: "{installDir}/settings.json", params: {
       format: "json", profiles: [{ label: "Balanced", minRamMB: 8192, values: { quality: "medium" } }],

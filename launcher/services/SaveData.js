@@ -120,7 +120,7 @@ async function pathExists(p) {
  * Stops early once `limitBytes` is exceeded, so an enormous directory costs a
  * partial walk rather than a full one.
  */
-async function measureTree(dir, { skip = SKIP_ENTRIES, limitBytes = Infinity } = {}) {
+async function measureTree(dir, { skip = SKIP_ENTRIES, limitBytes = Infinity, only = null } = {}) {
   let total = 0;
   async function walk(current) {
     if (total > limitBytes) return;
@@ -133,6 +133,7 @@ async function measureTree(dir, { skip = SKIP_ENTRIES, limitBytes = Infinity } =
     for (const entry of entries) {
       if (total > limitBytes) return;
       if (skip.has(entry.name.toLowerCase())) continue;
+      if (current === dir && only && !matchesOnly(only, entry.name)) continue;
       const full = path.join(current, entry.name);
       if (entry.isDirectory()) {
         await walk(full);
@@ -166,7 +167,7 @@ async function copyTree(from, to, { skip = SKIP_ENTRIES, only = null } = {}) {
   for (const entry of entries) {
     if (skip.has(entry.name.toLowerCase())) continue;
     // An allowlist applies to this level only, and never recurses.
-    if (only && !only.has(entry.name.toLowerCase())) continue;
+    if (only && !matchesOnly(only, entry.name)) continue;
     const src = path.join(from, entry.name);
     const dest = path.join(to, entry.name);
     if (entry.isDirectory()) {
@@ -186,6 +187,58 @@ async function copyTree(from, to, { skip = SKIP_ENTRIES, only = null } = {}) {
     // later write to, somewhere outside the save directory entirely.
   }
   return { files: count, bytes };
+}
+
+function normalizeOnly(only) {
+  if (only == null) return null;
+  if (!Array.isArray(only) || !only.length || only.some(n => typeof n !== "string" || !n || n === "." || n === ".." || /[\\/:\0]/.test(n) || n.toLowerCase() === ".playbound-snapshot.json")) {
+    throw new Error("Invalid save file allowlist");
+  }
+  return new Set(only.map(n => n.toLowerCase()));
+}
+
+function matchesOnly(only, name) {
+  return [...only].some(pattern => {
+    const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".");
+    return new RegExp(`^${escaped}$`, "i").test(name);
+  });
+}
+
+/** Replace only catalog-named entries; unrelated executable/assets never move. */
+async function restoreSelected(from, target, onlySet) {
+  await fsp.mkdir(target, { recursive: true });
+  const staging = await fsp.mkdtemp(path.join(path.dirname(target), ".pb-save-restore-"));
+  const backup = await fsp.mkdtemp(path.join(path.dirname(target), ".pb-save-backup-"));
+  const moved = [];
+  const installed = [];
+  let rollbackFailed = false;
+  try {
+    const { files } = await copyTree(from, staging, { only: onlySet, skip: new Set([...SKIP_ENTRIES, ".playbound-snapshot.json"]) });
+    if (!files) throw new Error("The snapshot contains no matching save files");
+    for (const name of await fsp.readdir(target)) {
+      if (!matchesOnly(onlySet, name)) continue;
+      await fsp.rename(path.join(target, name), path.join(backup, name));
+      moved.push(name);
+    }
+    for (const name of await fsp.readdir(staging)) {
+      await fsp.rename(path.join(staging, name), path.join(target, name));
+      installed.push(name);
+    }
+    return files;
+  } catch (error) {
+    try {
+      for (const name of installed) await fsp.rm(path.join(target, name), { recursive: true, force: true });
+      for (const name of moved) await fsp.rename(path.join(backup, name), path.join(target, name));
+    } catch {
+      rollbackFailed = true;
+      throw new Error(`Restore could not complete. Original saves are preserved in ${backup}`);
+    }
+    throw error;
+  } finally {
+    // Both directories were freshly created next to the validated save root.
+    await fsp.rm(staging, { recursive: true, force: true }).catch(() => {});
+    if (!rollbackFailed) await fsp.rm(backup, { recursive: true, force: true }).catch(() => {});
+  }
 }
 
 function createSaveData({ snapshotRoot }) {
@@ -208,6 +261,7 @@ function createSaveData({ snapshotRoot }) {
     { reason = "manual", now = new Date(), maxSnapshotMb = null, only = null } = {}
   ) {
     const source = normalize(saveDir);
+    const onlySet = normalizeOnly(only);
     if (isDangerousRoot(source)) {
       // A registry mistake, not a player problem — refuse loudly rather than
       // snapshotting someone's entire home directory.
@@ -221,7 +275,7 @@ function createSaveData({ snapshotRoot }) {
 
     if (maxSnapshotMb != null && Number.isFinite(maxSnapshotMb)) {
       const limitBytes = maxSnapshotMb * 1024 * 1024;
-      const size = await measureTree(source, { limitBytes });
+      const size = await measureTree(source, { limitBytes, only: onlySet });
       if (size > limitBytes) {
         // Reported rather than thrown: an oversized save is a normal outcome
         // for sandbox games, not an error the player did something to cause.
@@ -239,7 +293,6 @@ function createSaveData({ snapshotRoot }) {
     // Never let a crafted slug escape the snapshot root.
     if (!isInside(dest, root)) throw new Error("Refusing to write a snapshot outside the save root");
 
-    const onlySet = only && only.length ? new Set(only.map((f) => f.toLowerCase())) : null;
     const { files, bytes } = await copyTree(source, dest, { only: onlySet });
     if (files === 0) {
       // An empty snapshot is noise in the history and would happily overwrite
@@ -251,7 +304,7 @@ function createSaveData({ snapshotRoot }) {
     await fsp.writeFile(
       path.join(dest, ".playbound-snapshot.json"),
       JSON.stringify(
-        { id, gameSlug, editionSlug: editionSlug || "official", reason, files, bytes, createdAt: now.toISOString(), source },
+        { id, gameSlug, editionSlug: editionSlug || "official", reason, files, bytes, createdAt: now.toISOString(), source, only: onlySet ? [...onlySet] : null },
         null,
         2
       ),
@@ -290,7 +343,7 @@ function createSaveData({ snapshotRoot }) {
    * Takes a safety snapshot of whatever is currently there first, so this is
    * always reversible — the single most important behaviour in this file.
    */
-  async function restore(gameSlug, editionSlug, saveDir, snapshotId, { now = new Date() } = {}) {
+  async function restore(gameSlug, editionSlug, saveDir, snapshotId, { now = new Date(), only = null } = {}) {
     const target = normalize(saveDir);
     if (isDangerousRoot(target)) {
       throw new Error("Refusing to restore into a system or home directory");
@@ -301,11 +354,22 @@ function createSaveData({ snapshotRoot }) {
     const from = path.join(gameRoot(gameSlug, editionSlug), snapshotId);
     if (!isInside(from, root)) throw new Error("Refusing to restore from outside the save root");
     if (!(await pathExists(from))) throw new Error(`Snapshot ${snapshotId} not found`);
+    if (!only) {
+      try { only = JSON.parse(await fsp.readFile(path.join(from, ".playbound-snapshot.json"), "utf8")).only || null; }
+      catch { /* Legacy snapshots have no metadata allowlist. */ }
+    }
+    const onlySet = normalizeOnly(only);
 
     const safety = await snapshot(gameSlug, editionSlug, target, {
       reason: `pre-restore:${snapshotId}`,
       now,
+      only,
     });
+
+    if (onlySet) {
+      const files = await restoreSelected(from, target, onlySet);
+      return { status: "restored", restored: snapshotId, files, safetySnapshot: safety.status === "captured" ? safety.id : null };
+    }
 
     const staging = `${target}.playbound-restore-staging`;
     const backup = `${target}.playbound-restore-old`;
