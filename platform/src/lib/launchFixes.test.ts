@@ -30,9 +30,9 @@ describe("launch fixes", () => {
     expect(launchFixesSchema.safeParse({ saves: { ...saves, path: { ...saves.path, files: ["../private"] } } }).success).toBe(false);
     expect(launchFixesSchema.safeParse({ saves: { ...saves, path: { ...saves.path, xml: [{ ...saves.path.xml[0], file: "*.xml" }] } } }).success).toBe(false);
   });
-  it("accepts pending dynamic save recipes and rejects unsafe selectors", () => {
-    const pending = JSON.parse(readFileSync(resolve(__dirname, "../../../launcher/services/saveLocations.pending.json"), "utf8")) as Record<string, unknown>;
-    for (const [slug, saves] of Object.entries(pending)) expect(launchFixesSchema.safeParse({ saves }).success, slug).toBe(true);
+  it("accepts migrated save recipes and rejects unsafe selectors", () => {
+    const saveRecipes = JSON.parse(readFileSync(resolve(__dirname, "../../../launcher/services/saveLocations.migrated.json"), "utf8")) as Record<string, unknown>;
+    for (const [slug, saves] of Object.entries(saveRecipes)) expect(launchFixesSchema.safeParse({ saves }).success, slug).toBe(true);
     for (const child of ["../other", "/absolute", "C:\\other", "", "foo/../bar"]) {
       expect(launchFixesSchema.safeParse({ saves: { path: { parents: "{installDir}", child }, verified: "Fixture save location" } }).success).toBe(false);
     }

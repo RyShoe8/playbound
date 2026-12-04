@@ -72,36 +72,9 @@ const CLOUD_POLICY = {
 
 /** Games whose saves sit under a per-user data directory the launcher already uses. */
 const LOCATIONS ={
-  luanti: {
-    verified: "same user-data root the launcher writes Luanti mods into",
-    // Luanti keeps each world in its own directory; the whole tree is the save.
-    resolve: (c) => {
-      const luanti = path.join(c.appData, "Luanti", "worlds");
-      const minetest = path.join(c.appData, "Minetest", "worlds");
-      return fs.existsSync(luanti) ? luanti : minetest;
-    },
-    note: "Whole worlds directory — each world is a folder, and they grow without limit.",
-  },
   openlara: {
     verified: "documented — OpenLara native saves directory",
     resolve: (c) => path.join(c.appData, "OpenLara", "saves"),
-  },
-  "battle-for-wesnoth": {
-    verified: "documented — Wesnoth user data directory",
-    // Version-stamped: Wesnoth1.18, Wesnoth1.20…
-    resolve: (c) => {
-      const parent = path.join(c.documents, "My Games");
-      const versioned = newestMatchingDir(parent, /^Wesnoth[\d.]+$/i);
-      return versioned ? path.join(versioned, "saves") : null;
-    },
-  },
-  "warzone-2100": {
-    verified: "documented — Warzone 2100 Project user data directory",
-    resolve: (c) => {
-      const parent = path.join(c.appData, "Warzone 2100 Project");
-      const versioned = newestMatchingDir(parent, /^Warzone 2100/i);
-      return versioned ? path.join(versioned, "savegames") : null;
-    },
   },
   alephone: {
     verified: "documented — Aleph One user saved games directory",
@@ -173,41 +146,7 @@ const LOCATIONS ={
     verified: "documented — portable save / config in install folder",
     resolve: (c) => (c.installDir ? path.join(c.installDir, "save") : null),
   },
-  "baseball-stars-2": {
-    verified:
-      "documented — FBNeo stores Neo Geo NVRAM in SAVEFILES_DIRECTORY/fbneo as " +
-      "bstars2.fs (and occasionally .nv); PlayBound's managed RetroArch uses that layout",
-    resolve: (c) => resolveManagedFbneoSaveDir(c),
-    include: ["bstars2.fs", "bstars2.nv"],
-    note: "Create-a-team / battery progress. Exit the game cleanly so FBNeo flushes NVRAM.",
-  }
 };
-
-/**
- * FBNeo NVRAM folder under the PlayBound-managed RetroArch runtime.
- *
- * Prefer an existing `fbneo` / `FBNeo` subfolder (case varies by core build).
- * When none exists yet, return the canonical lowercase path beside the binary
- * so the first create-a-team session has a place to land.
- */
-function resolveManagedFbneoSaveDir(c) {
-  const userData = c.userData;
-  if (!userData) return null;
-  const current = path.join(userData, "runtimes", "retroarch", "current");
-  const binaryParents = [
-    path.join(current, "RetroArch-Win64"),
-    current,
-    path.join(current, "RetroArch.app", "Contents", "Resources"),
-  ];
-  for (const parent of binaryParents) {
-    for (const name of ["fbneo", "FBNeo"]) {
-      const dir = path.join(parent, "saves", name);
-      if (fs.existsSync(dir)) return dir;
-    }
-  }
-  const preferredParent = binaryParents.find((p) => fs.existsSync(p)) || binaryParents[0];
-  return path.join(preferredParent, "saves", "fbneo");
-}
 
 /**
  * Games with no local saves to protect.
