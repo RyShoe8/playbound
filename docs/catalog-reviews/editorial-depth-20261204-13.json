@@ -1,0 +1,269 @@
+{
+  "waveId": "editorial-depth-20261204-13",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "sonic-robo-blast-2-kart",
+      "words": 1044,
+      "sources": [
+        {
+          "url": "https://www.wiki.srb2.org/wiki/SRB2Kart",
+          "notes": "Project-hosted documentation: KartKrew credit, modes, soloTimeAttack, multiplayer4local16online, base roster and items. Combined concrete paraphrase limited; broad driftracing premise from baseline."
+        },
+        {
+          "url": "https://www.wiki.srb2.org/wiki/SRB2Kart/Character_WAD",
+          "notes": "Project technical documentation: Speed/Weight tradeoffs and drift-spark dependency. Avoids inconsistent specific spark-rate claim."
+        },
+        {
+          "url": "https://www.wiki.srb2.org/wiki/SRB2Kart/Levels",
+          "notes": "Project course list confirms named tracks,cupgrouping,silver/gold targets."
+        },
+        {
+          "url": "https://github.com/STJr/Kart-Public/releases",
+          "notes": "Developer v1.6 release notes:255file/character limits,downloadhandling,controllerAPI,software performance,browser. No blanket stability promise."
+        },
+        {
+          "url": "https://www.kartkrew.org/news/2024-04-26_ring-racers-v21-frequently-asked-questions.html",
+          "notes": "Creator explicit SRB2Kart preservation and restrictedfutureupdate scope; separate RingRacers successor, separate serverlisting. No successor mechanics attributed to v1."
+        }
+      ],
+      "sha256": "b5f808e98a04ec3997eaacd6fdfeaed10800feb20c19cbae0bb03ab70d9e2701"
+    },
+    {
+      "key": "star-wars-fate-of-the-galaxy",
+      "words": 943,
+      "sources": [
+        {
+          "url": "https://www.fateofthegalaxy.net/",
+          "notes": "Official controls, supported devices, VR/head tracking, creative tools and platforms."
+        },
+        {
+          "url": "https://wiki.hard-light.net/index.php/Fate_of_the_Galaxy",
+          "notes": "Project-host community documentation: movie-first tuning, Rebel/Imperial tradeoffs, capital support and pilot scope."
+        },
+        {
+          "url": "https://www.moddb.com/games/fate-of-the-galaxy/news/fate-of-the-galaxy-is-released",
+          "notes": "Developer release announcement: standalone Oct30 2026, FSO, modes, cockpits, configurable loads and wingman commands."
+        },
+        {
+          "url": "https://docs.google.com/document/d/1Vv3UMD5U0YP5f5IJTCf32kyc-R383ANFDoM7b_-oGY4/edit",
+          "notes": "Official game manual read through public text export: connected campaign perspectives, persistent fleets, target modes, subsystem effects, s-foil tradeoff, multiplayer limitations."
+        },
+        {
+          "url": "https://www.moddb.com/games/fate-of-the-galaxy/news/fate-of-the-galaxy-version-111-is-released",
+          "notes": "Released scanning, docking, rescue and reconnaissance objectives and disabling rather than destroying engines."
+        },
+        {
+          "url": "https://www.moddb.com/games/fate-of-the-galaxy/news/fate-of-the-galaxy-version-2x-is-released",
+          "notes": "Released controller improvements and separate MyMod content support; avoids promising PlayBound network integration."
+        }
+      ],
+      "sha256": "d363d27fa5d8b84bd029f305ff4b94ccc2785f9e845ebc15f34e4548f8ba9ab9"
+    },
+    {
+      "key": "sudden-strike-2-gold",
+      "words": 1021,
+      "sources": [
+        {
+          "url": "https://store.steampowered.com/app/612520/Sudden_Strike_2_Gold/",
+          "notes": "Official publisher listing: Fireglow/Kalypso, five campaigns, crews, aircraft/trains/ships, Gold contents and editor."
+        },
+        {
+          "url": "https://www.gog.com/en/game/sudden_strike_2_gold",
+          "notes": "Commercial Gold collection and scope; no sale-price or launcher promises."
+        },
+        {
+          "url": "https://cdn.akamai.steamstatic.com/steam/apps/612520/manuals/manual_SS2.pdf",
+          "notes": "Search-indexed official manual sections16–18: binoculars, tank hatch, crews, supply trucks and engineering. Base-game fuel claim omitted."
+        },
+        {
+          "url": "https://www.gamespot.com/reviews/sudden-strike-ii-review/1900-2880981/",
+          "notes": "Contemporary review confirms fixed forces/reinforcements, line-of-sight detail, support and interface/pathfinding limitations."
+        },
+        {
+          "url": "https://www.worthplaying.com/article/2002/5/6/previews/3559-pc-preview-sudden-strike-ii/",
+          "notes": "Contemporary crew and transport observations corroborate original-game mechanics; preview-specific mission not generalized."
+        },
+        {
+          "url": "https://www.grossdachshund.com/resourcewar.shtml",
+          "notes": "Reproduced Fireglow announcement: ResourceWar fuel, capturable factories and strategically important facilities; distinguishes expansion from original."
+        },
+        {
+          "url": "https://as.com/meristation/2005/05/26/analisis/1117087200_016516.html?outputType=amp",
+          "notes": "Released ResourceWar review corroborates fuel addition; used narrowly within100word limit."
+        },
+        {
+          "url": "https://www.sudden-strike-maps.de/phpBB2/viewtopic.php?t=9837",
+          "notes": "Scenario-author tutorial on scripting reinforcements and multiplayer zeppelin markers."
+        },
+        {
+          "url": "https://gamefaqs.gamespot.com/pc/546320-sudden-strike-ii/reviews/68169",
+          "notes": "Contemporary multiplayer account verifies capture groups linked to reinforcement."
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Sudden_Strike_2",
+          "notes": "Original2002 Fireglow/CDV attribution versus later Gold publishing."
+        }
+      ],
+      "sha256": "103a3c36275b13dd25f6664fb7f4817974202311ad86563cc586d831adba44f9"
+    },
+    {
+      "key": "the-finals",
+      "words": 1038,
+      "sources": [
+        {
+          "notes": "Embark credit, free online game, broadcast setting and current mode sizes.",
+          "url": "https://store.steampowered.com/app/2073850/THE_FINALS/"
+        },
+        {
+          "notes": "Vault/cashout core objective flow.",
+          "url": "https://www.reachthefinals.com/cash-out"
+        },
+        {
+          "notes": "Current cashout ownership rule, Medic equipment, Solo Showdown and sponsor overview.",
+          "url": "https://www.reachthefinals.com/"
+        },
+        {
+          "notes": "Released October 2026 gradual destruction, swinging structures, blast waves, Mimic and Translocator. Avoids old health values and confines derived feature discussion to under 200 words.",
+          "url": "https://www.reachthefinals.com/patchnotes/12-00"
+        },
+        {
+          "notes": "Developer explains configurable templates, example Scout/Demolisher/Hacker, and earned equipment unlocks.",
+          "url": "https://www.reachthefinals.com/patchnotes/playstyles"
+        },
+        {
+          "notes": "Dematerializer/Data Reshaper and SYS$HORIZON original released descriptions.",
+          "url": "https://www.reachthefinals.com/patchnotes/200"
+        },
+        {
+          "notes": "Official 5v5 platform rules.",
+          "url": "https://www.reachthefinals.com/power-shift"
+        },
+        {
+          "notes": "Current Point Break three phases, vaults and respawn-credit objective; TDM.",
+          "url": "https://www.reachthefinals.com/modes"
+        },
+        {
+          "notes": "World Tour broadened across modes; no obsolete single-mode description or old sponsor restriction.",
+          "url": "https://www.reachthefinals.com/patchnotes/900"
+        },
+        {
+          "notes": "Released Prime Time sponsor journey and Solo Showdown scope; no future items treated as current.",
+          "url": "https://www.reachthefinals.com/roadmap"
+        },
+        {
+          "notes": "Latest December 3 update checked for subsequent changes.",
+          "url": "https://www.reachthefinals.com/patchnotes/12-60"
+        }
+      ],
+      "sha256": "439717d895fa237cb10daa59e6fb2a45e2f23593d378f94c0d56088f6437c402"
+    },
+    {
+      "key": "freedoom/gzdoom",
+      "words": 977,
+      "sources": [
+        {
+          "url": "https://freedoom.github.io/about.html",
+          "notes": "Original freely licensed content and distinction from proprietary Doom assets."
+        },
+        {
+          "url": "https://freedoom.github.io/download.html",
+          "notes": "Phase 1/2 and FreeDM scope; explicit original demo incompatibility guidance."
+        },
+        {
+          "url": "https://github.com/ZDoom/gzdoom",
+          "notes": "Engine identity and OpenGL/Vulkan development lineage."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ZDoom/gzdoom/master/wadsrc/static/menudef.txt",
+          "notes": "Primary configuration definitions: lighting, fog, filtering, display and freelook."
+        },
+        {
+          "url": "https://github.com/ZDoom/gzdoom/blob/master/wadsrc/static/zscript/actors/actor.zs",
+          "notes": "Primary actor scripting scope, movement/health/sounds/damage types; no unreleased specific new API promised."
+        },
+        {
+          "url": "https://github.com/ZDoom/gzdoom/releases",
+          "notes": "Released exposure of doors/platforms/floors/ceilings/elevators to ZScript."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/ZDoom/gzdoom/master/wadsrc/static/compatibility.txt",
+          "notes": "Map-specific preservation behavior and compatibility differences."
+        },
+        {
+          "url": "https://www.moddb.com/mods/ashes-2063/downloads/ashes-stand-alone-version-101",
+          "notes": "Concrete separate GZDoom conversion example; not represented as included in this edition."
+        }
+      ],
+      "sha256": "7aa0d9408daccc44ebe573bb232956e04ed38b31125f04841c3576cd9745c250"
+    },
+    {
+      "key": "holocure/playbound",
+      "words": 983,
+      "sources": [
+        {
+          "url": "https://github.com/PippleCultist/HoloCureMultiplayerMod",
+          "notes": "Author README: LAN and Steam lobby routes, Aurie/component prerequisites, emotes, experimental status; no four-player maximum or revive promise asserted."
+        },
+        {
+          "url": "https://github.com/PippleCultist/HoloCureMultiplayerMod/releases/tag/v1.4.1",
+          "notes": "Latest published release identifies tested HoloCure 0.7.1746645739 and YYTKv5; newer game compatibility remains uncertain."
+        },
+        {
+          "url": "https://github.com/PippleCultist/HoloCureMultiplayerMod/releases/tag/v1.1.4",
+          "notes": "Author release details establish multiplayer handling of collabs, Super Collab components, golden anvils and hammers."
+        },
+        {
+          "url": "https://github.com/PippleCultist/HoloCureMultiplayerMod/releases/tag/v1.0.2",
+          "notes": "Author release: paused-game waiting feedback and client-input handling."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/PippleCultist/HoloCureMultiplayerMod/main/HolocureMultiplayerMod/HolocureMultiplayerMod/source/ScriptFunctions.cpp",
+          "notes": "Read public source through HTTP: player-specific level-up choices, rerolls/eliminations, collab selection. Revival remains TODO elsewhere and is omitted."
+        },
+        {
+          "url": "https://github.com/AurieFramework/Aurie",
+          "notes": "Windows native mod framework; no unsupported PlayBound automation promises."
+        },
+        {
+          "url": "https://kay-yu.itch.io/holocure",
+          "notes": "Creator, unofficial hololive fan-game identity, original characters/skills, free earned-currency unlocks and Windows scope."
+        }
+      ],
+      "sha256": "c86266f511d1db67ab4c93e58cb531bc4012a8bad9da58dd1efec5ee02532731"
+    },
+    {
+      "key": "luanti/asuna",
+      "words": 1090,
+      "sources": [
+        {
+          "url": "https://github.com/asuna-mt/asuna/blob/asuna/README.md",
+          "notes": "Official Asuna scope, packs, attribution, nutrition, animals and mapgen limitations. Read via raw HTTP as well; no unsupported PlayBound service promises."
+        },
+        {
+          "url": "https://github.com/EmptyStar/researcher",
+          "notes": "Creator documentation: sacrifice, per-item/player research, group/focus bonuses and research-table nearby-object mechanics."
+        },
+        {
+          "url": "https://github.com/EmptyStar/worldgate",
+          "notes": "Creator documentation: network structure, random travel, relinking and mese/beacons."
+        },
+        {
+          "url": "https://github.com/EmptyStar/astralcraft",
+          "notes": "Creator documentation: stars vanish at dawn, warp stars, astralite and star equipment."
+        },
+        {
+          "url": "https://github.com/EmptyStar/cloudcraft",
+          "notes": "Creator documentation: cloud dispersal, self-drop tools and armour movement tradeoffs."
+        },
+        {
+          "url": "https://github.com/ElCeejo/animalia",
+          "notes": "Bundled fauna project credit; species-specific unsupported behaviours avoided."
+        }
+      ],
+      "sha256": "0db3fd23b4cc797b4b1a58993352788800ce61114b42a81bfb7f598c9f9938de"
+    }
+  ]
+}
