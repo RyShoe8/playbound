@@ -11,7 +11,7 @@ export default function CloudSaveStoragePage() {
       do {
         const response = await fetch("/api/admin/cloud-save-storage", action === "status" ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, cursor }) });
         const data = await response.json();
-        if (!response.ok) throw Error(`${data.error} (${data.code ?? response.status})`);
+        if (!response.ok) throw Error(`${data.error} (${[data.stage, data.code, data.status ?? response.status].filter(Boolean).join(" / ")})`);
         if (action !== "migrate") { setResult(JSON.stringify(data, null, 2)); break; }
         verified += data.verified; copied += data.copied;
         setResult(`${data.complete ? "Migration complete" : "Migrating"}: ${verified} archives checksum-verified, ${copied} copied. R2 originals retained.`);

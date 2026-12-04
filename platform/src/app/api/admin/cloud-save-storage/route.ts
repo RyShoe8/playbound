@@ -12,8 +12,9 @@ export async function GET() {
 function failed(err: unknown) {
   // Never return storage URLs, keys, user identifiers or SDK credential details.
   const code = (err as { name?: string }).name ?? "StorageError";
-  console.error("[cloud-save-storage] operation failed", { code });
-  return NextResponse.json({ error: "Storage operation failed; source saves were retained.", code }, { status: 502 });
+  const { stage, status } = err as { stage?: string; status?: number };
+  console.error("[cloud-save-storage] operation failed", { code, stage, status });
+  return NextResponse.json({ error: "Storage operation failed; source saves were retained.", code, stage, status }, { status: 502 });
 }
 export async function POST(req: Request) {
   const { error } = await requireAdminSession();
