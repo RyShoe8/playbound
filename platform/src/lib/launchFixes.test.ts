@@ -7,6 +7,10 @@ import { toLauncherCatalogEntry, type LauncherInstall } from "@/lib/launcherInst
 import migrated from "../../../launcher/services/launchFixes/catalogFixes.migrated.json";
 
 describe("launch fixes", () => {
+  it("accepts platform presets and rejects unknown compatibility runtimes", () => {
+    expect(launchFixesSchema.safeParse({ compatibility: { darwin: { preferredRunners: ["crossover", "wine"] } } }).success).toBe(true);
+    expect(launchFixesSchema.safeParse({ compatibility: { preferredRunners: ["arbitrary-command"] } }).success).toBe(false);
+  });
   it("every migrated game's fixes match the catalog schema", () => {
     for (const [slug, fixes] of Object.entries(migrated)) {
       const result = launchFixesSchema.safeParse(fixes);

@@ -211,12 +211,14 @@ class GameLauncher {
       const runnerSpec = buildRunnerLaunchSpec(launchPath, args, {
         gameSlug: opts.gameSlug,
         runner: opts.runner,
+        fixes: opts.fixes,
+        env,
       });
       return spawn(runnerSpec.command, runnerSpec.args, {
         cwd: runnerSpec.cwd,
         detached: true,
         stdio: "ignore",
-        env: { ...(env || process.env), ...runnerSpec.env },
+        env: runnerSpec.env,
         windowsHide: false,
         shell: false,
       });

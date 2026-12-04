@@ -43,7 +43,19 @@ own state (`openciv3-display`, `unknown-horizons-display`, `outrun-window-size`,
 Catalog keys must match `^[A-Za-z][A-Za-z0-9_]*$` (the catalog wave refuses
 others), which is why `env` is a list rather than a map.
 
-## What stays in launcher code
+## Compatibility presets
+
+`fixes.compatibility` accepts `preferredRunners`, an ordered list of `proton`,
+`wine`, `crossover`, or `whisky`. It can be platform-specific, for example
+`{ "darwin": { "preferredRunners": ["crossover", "wine"] } }`. This selects
+an already-installed runtime. Missing preferred runtimes fall back to normal
+runtime selection; an explicit player runtime choice takes precedence.
+Combine this with platform-filtered `env` and `args` for a tested Mac preset.
+Recipe environment variables survive Wine/Proton launch; the launcher still
+owns the isolated prefix path. Removing the preset restores default selection.
+Do not advertise a game as Mac-tested until it has been played on a Mac.
+
+## Remaining specialized workflows
 
 Fixes that are whole workflows rather than settings: Daggerfall data setup,
 Dune Legacy PAK download, MrBoom on RetroArch, TES3MP's local server,

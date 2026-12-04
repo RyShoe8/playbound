@@ -177,9 +177,14 @@ function detectAvailableRunners(opts = {}) {
  * @param {CompatibilityRunner[]} [available]
  * @returns {CompatibilityRunner | null}
  */
-function resolveDefaultRunner(available = null) {
+function resolveDefaultRunner(available = null, preferredTypes = []) {
   const runners = available || detectAvailableRunners();
   if (runners.length === 0) return null;
+
+  for (const type of preferredTypes) {
+    const preferred = runners.find((r) => r.type === type);
+    if (preferred) return preferred;
+  }
 
   // Linux: Prefer official Proton Hotfix / Proton 9 / latest Proton, then GE, then Wine
   if (process.platform === "linux") {
@@ -238,7 +243,9 @@ function getGamePrefixDirectory(gameSlug, appDataPath = null) {
  * @returns {{ command: string, args: string[], env: Record<string, string | undefined>, cwd: string }}
  */
 function buildRunnerLaunchSpec(targetExe, programArgs = [], options = {}) {
-  const runner = options.runner || resolveDefaultRunner();
+  const { forPlatform } = require("./launchFixes/catalogFixes");
+  const preset = forPlatform(options.fixes?.compatibility, options.platform || process.platform);
+  const runner = options.runner || resolveDefaultRunner(options.availableRunners, preset?.preferredRunners || []);
   if (!runner) {
     const err = new Error(
       process.platform === "darwin"
@@ -256,14 +263,17 @@ function buildRunnerLaunchSpec(targetExe, programArgs = [], options = {}) {
    */
   const { assaultCubeWorkingDirectory } = require("./assaultCubeLaunch");
   const cwd = assaultCubeWorkingDirectory(targetExe, options.gameSlug) || path.dirname(targetExe);
+  // Catalog env must survive runtime selection. Keep prefix isolation owned by
+  // the launcher, so a recipe cannot accidentally share another game's saves.
+  const baseEnv = { ...process.env, ...options.env };
 
   if (runner.type === "proton") {
     // Proton launch specification
     const env = {
-      ...process.env,
+      ...baseEnv,
       STEAM_COMPAT_DATA_PATH: prefixDir,
       STEAM_COMPAT_CLIENT_INSTALL_PATH: runner.steamPath || path.join(os.homedir(), ".local", "share", "Steam"),
-      DXVK_HUD: process.env.DXVK_HUD || "0",
+      DXVK_HUD: baseEnv.DXVK_HUD ?? "0",
     };
 
     return {
@@ -276,9 +286,9 @@ function buildRunnerLaunchSpec(targetExe, programArgs = [], options = {}) {
 
   // Wine / CrossOver / Whisky launch specification
   const env = {
-    ...process.env,
+    ...baseEnv,
     WINEPREFIX: prefixDir,
-    WINEDEBUG: process.env.WINEDEBUG || "-all",
+    WINEDEBUG: baseEnv.WINEDEBUG ?? "-all",
   };
 
   return {
