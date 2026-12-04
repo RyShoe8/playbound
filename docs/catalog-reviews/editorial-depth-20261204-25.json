@@ -1,0 +1,360 @@
+{
+  "waveId": "editorial-depth-20261204-25",
+  "fields": [
+    "longDescription"
+  ],
+  "records": [
+    {
+      "key": "openra/ra2",
+      "words": 998,
+      "sources": [
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance",
+          "notes": "Creator identity, OpenRA RA2 lineage, multiplayer redesign and campaign unfinished; under 200 words derived including conclusion."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/wiki",
+          "notes": "Developer confirms commercial original files required."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mods/rv-content/mod.yaml",
+          "notes": "Both RA2 and YR required; Steam supported by current released content manager."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mods/rv/fluent/rules.ftl",
+          "notes": "Faction examples and alternative game modes; combined derivation under 200 words."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mods/rv/rules/world.yaml",
+          "notes": "Fifteen selectable factions; excludes nonselectable Baku Pact and other unused definitions."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mods/rv/rules/allied-vehicles.yaml",
+          "notes": "IFV passenger weapon/support variants."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mods/rv/rules/soviet-vehicles.yaml",
+          "notes": "Tesla tank, demolition and V3 roles."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mods/rv/rules/yuri-vehicles.yaml",
+          "notes": "Mastermind overload conditions, gatling firing stages and artillery charging."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mods/rv/rules/aircraft.yaml",
+          "notes": "Leech Disc drain, steal and infiltration armaments."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mods/rv/rules/upgrades.yaml",
+          "notes": "Released research and faction prerequisites."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mods/rv/rules/cpowers.yaml",
+          "notes": "Only enabled commander-power examples used; excluded disabled IFV/medic/hijacker entries."
+        },
+        {
+          "url": "https://github.com/MustaphaTR/Romanovs-Vengeance/releases/tag/playtest-20241215",
+          "notes": "Latest published release confirmed via GitHub API; unrelated 2026 forks not treated as this edition."
+        }
+      ],
+      "sha256": "ee5050d2b9fb8f60567b153b357789937cafe5b05ac642c7463051d49fde18c0"
+    },
+    {
+      "key": "star-wars-galactic-battlegrounds-saga/expanding-fronts",
+      "words": 1058,
+      "sources": [
+        {
+          "url": "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts",
+          "notes": "Primary scope, seven factions, shared unit roles, editor and experimental larger maps. No automatic multiplayer promises."
+        },
+        {
+          "url": "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts/downloads/expanding-fronts-150-full",
+          "notes": "Confirms three new factions shipped in1.5, not just previews."
+        },
+        {
+          "url": "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts/news/15-civilization-overview-new-republic",
+          "notes": "Primary faction design intent; V-wing role corroborated with current unit page; no preview-only numerical traits."
+        },
+        {
+          "url": "https://expanding-fronts.fandom.com/wiki/V-wing_Airspeeder",
+          "notes": "Current unit role, cluster attack, fortress and advanced upgrade."
+        },
+        {
+          "url": "https://expanding-fronts.fandom.com/wiki/Colossal_Gladiator_Droid",
+          "notes": "Current two-stage behavior; only broad roles, no fragile numeric balance claims."
+        },
+        {
+          "url": "https://expanding-fronts.fandom.com/wiki/Unique_Units",
+          "notes": "Nightsister Hunter homing arrow anti-melee role."
+        },
+        {
+          "url": "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts/news/15-civilization-overview-imperial-remnant",
+          "notes": "Primary design history; avoided unimplemented World Devastators or preview-only swimmer transport claims."
+        },
+        {
+          "url": "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts/news/expanding-fronts-154-now-available",
+          "notes": "Shipped Harbor access, resource roles, ten ship garrison, limitations, automated renewal."
+        },
+        {
+          "url": "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts/news/expanding-fronts-153-now-available",
+          "notes": "Computer Classic released, originalAI adapted to EF."
+        },
+        {
+          "url": "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts/news/expanding-fronts-155-now-available1",
+          "notes": "Shipped Treaty/MonumentRace, Falco mechanics and precise JamesMartigo/Tevious credits, trigger additions. Derived prose below200words."
+        },
+        {
+          "url": "https://www.moddb.com/mods/star-wars-galactic-battlegrounds-expanding-fronts/news/expanding-fronts-151-now-available",
+          "notes": "Separate random-map categories and blind selections."
+        }
+      ],
+      "sha256": "b0aace3619f24e96e6284c983890363efff307df1f2860b78b14f7bd4217c621"
+    },
+    {
+      "key": "wolfenstein-enemy-territory/truecombat-elite",
+      "words": 937,
+      "sources": [
+        {
+          "url": "http://www.truecombat.net/index.php?page=tceoverview",
+          "notes": "Official project overview and credits; distinguishes Q3 lineage,GrooveSix/Coroner, factions and tactical core. Read via HTTP due HTTPS certificate issue."
+        },
+        {
+          "url": "https://gamebanana.com/mods/36378",
+          "notes": "Mirrors original Coroner-authored0.49 changelog: door walking/sprinting,grenadeaimshortthrow,stance sway; no roadmap promises."
+        },
+        {
+          "url": "http://www.truecombat.net/index.php?page=tceguide",
+          "notes": "Official HUD guide,three modes,magazine estimate,stamina/damage and ArmamentAvailability resets; less200 derivedwords."
+        },
+        {
+          "url": "http://www.truecombat.net/index.php?page=tcemaps",
+          "notes": "Official map descriptions Railhouse,Snow/DeadlyXmas,Village; do not use conflicting secondary Northport geographic claims."
+        },
+        {
+          "url": "http://www.truecombat.net/index.php?page=cqboverview",
+          "notes": "CQB separate alpha,freelook,perks,Bodycount and limitedoriginalmapscope."
+        },
+        {
+          "url": "https://tc.oneladgames.com/",
+          "notes": "Actual selected community route listsETL2.82,TCE0.49b,CQB0.223 optionalmaps; fetchedpublicHTTPtool throughInvokeWebRequest."
+        },
+        {
+          "url": "https://tc.oneladgames.com/files.php",
+          "notes": "Distinct TCE0.49+0.49bpatch and CQB0.22/0.222/0.223 packages."
+        },
+        {
+          "url": "https://github.com/etlegacy/etlegacy/wiki/Compatible-Mods",
+          "notes": "Architecture constraint; do not blanketclaim x64runsclassic32bitmods."
+        }
+      ],
+      "sha256": "5570cee615b8131ec245295eb737ba49d6649a99824105ded2c4739f0715167d"
+    },
+    {
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "words": 992,
+      "sources": [
+        {
+          "url": "https://www.solarus-games.org/games/the-legend-of-zelda-mystery-of-solarus-dx/",
+          "notes": "Official identity, story, original/DX history, developer, release,questversion and engine requirement."
+        },
+        {
+          "url": "https://www.solarus-games.org/news/2026-07-27-new-release-2-1-0-20-year-anniversary/",
+          "notes": "Developer anniversary history: Solarus origins as engine forDX."
+        },
+        {
+          "url": "https://www.solarus-games.org/walkthroughs/the-legend-of-zelda-mystery-of-solarus-dx/02-forest-dungeon/",
+          "notes": "Official walkthrough: blocks/Bubble,IronGloves,bombflowers andPapillosaurKing; no solution sequence reproduced."
+        },
+        {
+          "url": "https://www.solarus-games.org/walkthroughs/the-legend-of-zelda-mystery-of-solarus-dx/04-roc-cavern/",
+          "notes": "Arrows/barriers,PegasusBoots,timedroute andPhoenix collapsing arena."
+        },
+        {
+          "url": "https://www.solarus-games.org/walkthroughs/the-legend-of-zelda-mystery-of-solarus-dx/06-master-arbror-den/",
+          "notes": "Multiplefloors,darkmaze,water,shortcuts andHookshot progression."
+        },
+        {
+          "url": "https://www.solarus-games.org/walkthroughs/the-legend-of-zelda-mystery-of-solarus-dx/08-beaumont-palace/",
+          "notes": "Twofloor connectedmaze,holes/teleporters andBlueTunic cold protection."
+        },
+        {
+          "url": "https://www.solarus-games.org/walkthroughs/the-legend-of-zelda-mystery-of-solarus-dx/annex-03-collectibles/",
+          "notes": "Bottles/baker,TigerScroll; location solutions omitted."
+        },
+        {
+          "url": "https://www.solarus-games.org/walkthroughs/the-legend-of-zelda-mystery-of-solarus-dx/",
+          "notes": "Verified fullquest named content andsecretSkywardTower; no invented playthrough or technical integration promises."
+        }
+      ],
+      "sha256": "7c6c3da841189d00f32a587169c7d745fb7e899db3a45ec3d68cf055a5b09860"
+    },
+    {
+      "key": "shattered-pixel-dungeon/rat-king-adventure",
+      "words": 993,
+      "sources": [
+        {
+          "url": "https://github.com/TrashboxBobylev/Rat-King-Adventure",
+          "notes": "Developer README: AbyssafterYog, tier6weapons, talents/secretclasses/challenges/specialseeds; lineage toZrp200/Evan."
+        },
+        {
+          "url": "https://play.google.com/store/apps/details?hl=en_US&id=com.zrp200.rkpd2abyssal",
+          "notes": "Developer currentAndroidlisting:7characters, optionalendlessregion, freenoAds/payments anddesktopcrossplatform identity. SupersedesREADME's staleGitHubonly wording."
+        },
+        {
+          "url": "https://github.com/TrashboxBobylev/Rat-King-Adventure/releases",
+          "notes": "Release2.3.6 used for exactgame text; noDERangedforkfeatures imported."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/TrashboxBobylev/Rat-King-Adventure/2.3.6/core/src/main/assets/messages/windows/windows.properties",
+          "notes": "Releasedin-game Abyssintro: chaosstones score, optionalamuletescape. No inventedunlimitedrewardclaim."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/TrashboxBobylev/Rat-King-Adventure/2.3.6/core/src/main/assets/messages/items/items.properties",
+          "notes": "Released descriptions forKromer, cloak, bow, mask/crown mechanics; originalparaphrase."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/TrashboxBobylev/Rat-King-Adventure/2.3.6/core/src/main/assets/messages/actors/actors.properties",
+          "notes": "Brawler/SpiritCaller/Shadowflare exactdistinctiveclassmechanics."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/TrashboxBobylev/Rat-King-Adventure/2.3.6/core/src/main/assets/messages/misc/misc.properties",
+          "notes": "RAT-RAT-RAT/LEV-ELD-OWN, PredictableBattles/DomainofHell releaseddefinitions."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/TrashboxBobylev/Rat-King-Adventure/2.3.6/core/src/main/assets/messages/levels/levels.properties",
+          "notes": "Abyssflametrap removesbuffs andinflictscoldfire; no unsupported PlayBoundcloud/runtime/controllerpromises."
+        }
+      ],
+      "sha256": "a6f55c30d9e33b70cda3c43b5a75cf05ee92e90ee1da8aff2e47905c05c6f2b8"
+    },
+    {
+      "key": "old-school-runescape/official",
+      "words": 980,
+      "sources": [
+        {
+          "url": "https://support.runescape.com/hc/en-gb/articles/34153164257425-Jagex-Launcher-FAQ",
+          "notes": "Installation, character selection and RuneLite switching; launcher/client distinction."
+        },
+        {
+          "url": "https://support.runescape.com/hc/en-gb/articles/34153372787857-Jagex-Accounts-FAQ",
+          "notes": "Multiple characters, account security and independent character management; avoids fixed capacity."
+        },
+        {
+          "url": "https://support.runescape.com/hc/en-gb/articles/360001247349-RuneScape-and-Old-School",
+          "notes": "2013 origin and separate RuneScape/OSRS progression."
+        },
+        {
+          "url": "https://secure.runescape.com/m=news/ground-item-indicators-loot-tracking--more?oldschool=1",
+          "notes": "Released May2023 ground indicators and loot tracking; fewer than200 derived words."
+        },
+        {
+          "url": "https://secure.runescape.com/m=news/official-client-update---july-2024?oldschool=1",
+          "notes": "C++ official client identity and already-existing tile markers/XP tracking; no announced HD/plugin features presented as released."
+        },
+        {
+          "url": "https://support.runescape.com/hc/en-gb/articles/207327085-Become-an-Ironman",
+          "notes": "Self-sufficient character mode chosen at creation; Group Ironman."
+        },
+        {
+          "url": "https://store.steampowered.com/app/1343370/Old_School_RuneScape/",
+          "notes": "Jagex credits, free access/membership and community-shaped game; baseline supplies named quests and skills."
+        }
+      ],
+      "sha256": "03359199fed00110ca9666890c7727eee6d733007fb71da3b03f70a48199d582"
+    },
+    {
+      "key": "openra/tiberian-dawn-hd",
+      "words": 1024,
+      "sources": [
+        {
+          "url": "https://github.com/OpenRA/TiberianDawnHD",
+          "notes": "HD asset prerequisite and dedicated GPU recommendation; README prototype wording is older than subsequent announcements."
+        },
+        {
+          "url": "https://github.com/OpenRA/TiberianDawnHD/blob/playtest-20261026/mod.config",
+          "notes": "Paul Chote packaging credit and matching OpenRA playtest engine."
+        },
+        {
+          "url": "https://www.lemonskystudios.com/testimonials",
+          "notes": "EA producer confirms Lemon Sky and Petroglyph collaboration."
+        },
+        {
+          "url": "https://store.ea.com/commerce/app/products/command-and-conquer-remastered?lang=en",
+          "notes": "Commercial Remastered Collection, Petroglyph and original Westwood heritage."
+        },
+        {
+          "url": "https://github.com/OpenRA/TiberianDawnHD/blob/playtest-20261026/mods/remaster-content/mod.yaml",
+          "notes": "Independent art/audio/music selectors and commercial versus classic content sources."
+        },
+        {
+          "url": "https://www.openra.net/news/playtest-20260222/",
+          "notes": "Feature-complete HD announced, remaining custom sprites, separate packaging and future integration; random maps/editor changes. Total derivation below 200 words."
+        },
+        {
+          "url": "https://github.com/OpenRA/OpenRA/blob/playtest-20261026/mods/cnc/fluent/rules.ftl",
+          "notes": "Harvester and named vehicle roles; approximately 170 words derived."
+        },
+        {
+          "url": "https://www.openra.net/about/",
+          "notes": "Modernized controls, queue design, fog, veterancy and observer/replay features; under 200 words derived."
+        },
+        {
+          "url": "https://github.com/OpenRA/OpenRA/blob/playtest-20261026/mods/cnc/rules/aircraft.yaml",
+          "notes": "Orca ammo pool and helipad rearming."
+        },
+        {
+          "url": "https://github.com/OpenRA/OpenRA/blob/playtest-20261026/mods/cnc/rules/structures.yaml",
+          "notes": "Power, refinery and production relationships."
+        },
+        {
+          "url": "https://www.openra.net/news/release-20250330/",
+          "notes": "Explicit corresponding-release multiplayer compatibility and performance improvements."
+        },
+        {
+          "url": "https://github.com/OpenRA/TiberianDawnHD/releases",
+          "notes": "BASELINE CONFLICT IN FACTS: no formal releases claim outdated; API confirms 2025 release packages and latest playtest-20261026 published October 25 2026. expectedLongDescription still exact snapshot."
+        }
+      ],
+      "sha256": "3b3427e083375108fda2819f3fa9bc8d8cd4e2ae924432465cff5d42ed3dae01"
+    },
+    {
+      "key": "arma-cold-war-assault-remastered/fdfmod",
+      "words": 929,
+      "sources": [
+        {
+          "url": "https://www.nexusmods.com/armacoldwarassault/mods/7",
+          "notes": "Exact assigned package:fourcampaigns and languages,original credits,Gorasu curation,missionformats and fullRemastered dependency. Avoid exactmissioncount because sources differ."
+        },
+        {
+          "url": "https://www.moddb.com/mods/finnish-defence-forces-mod/news/fdf-mod-13-released",
+          "notes": "Original developer smartdrv June2004 OFP release despite profile now labeledArma2:Draken,F27,Jurmo,terrain,civilian/militaryasset specifics. Under200 derivedwords."
+        },
+        {
+          "url": "https://www.moddb.com/mods/finnish-defence-forces-mod/news/12-released",
+          "notes": "Original December2003 releasedCV9030,RangerUAV,campaign andco-op."
+        },
+        {
+          "url": "https://www.moddb.com/mods/finnish-defence-forces-mod/news/fdfmod-desert-pack-released",
+          "notes": "Original November2004 AlMaldajah,RDF,SpecialJaeger,resistance; no conflation with laterArma2content."
+        },
+        {
+          "url": "https://www.moddb.com/mods/finnish-defence-forces-mod-13-for-arma-cold-war-assault-remastered/news/should-i-use-this-or-pre-installed-cloud-fdfmod-13",
+          "notes": "Curator history,LDDK archive,scriptcompatibility,original1.4 distinctscope. CONFLICT: baseline callscollection1.35 but creatorpage titles1.34 and calls1.35 upcoming; prose avoids unverified exactcollectionversion."
+        },
+        {
+          "url": "https://www.moddb.com/mods/finnish-defence-forces-mod-13-for-arma-cold-war-assault-remastered",
+          "notes": "RelatedDesert/WinterMaldevicpackaging; chronology distinguishes fullrelease from olderDemo repack."
+        },
+        {
+          "url": "https://www.bohemia.net/en/blog/arma-cold-war-assault-remastered-out-now",
+          "notes": "ReleasedRemastered modernization,classic save/multiplayer separation."
+        },
+        {
+          "url": "https://store.steampowered.com/app/65790/Arma_Cold_War_Assault_Remastered/",
+          "notes": "Paidfullgame versus freedemo;modernizedPoseidon and creators."
+        }
+      ],
+      "sha256": "87aa712eb8680916112eab6425d46adec58f9f0675b63aa1b94ec1638b32d1a3"
+    }
+  ]
+}
