@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SITE_URL } from "@/lib/site";
 import { modNounFor } from "@/lib/modNoun";
+import { GameSubmitCtas } from "@/components/submissions/GameSubmitCtas";
 import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { getServerSession } from "next-auth/next";
@@ -557,6 +558,7 @@ export async function GamePageFrame({
             <GameEditionsBlock game={game} editions={editions} />
           </Suspense>
         )}
+        <GameSubmitCtas gameSlug={game.slug} gameTitle={game.title} />
         {lastModified && (
           <p className="mt-10 text-xs text-muted-foreground">
             Last updated{" "}

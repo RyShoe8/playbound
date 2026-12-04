@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { SubmitGameForm } from "@/components/SubmitGameForm";
 import { pageMetadata } from "@/lib/seo";
+import { FreeHostingNote } from "@/components/submissions/FreeHostingNote";
 
 export const metadata: Metadata = pageMetadata({
   title: "Submit a Game",
@@ -20,6 +21,7 @@ export default function SubmitGamePage() {
           reviewed by the team — approved titles are added to the curated catalog manually.
         </p>
       </div>
+      <FreeHostingNote noun="game" />
       <div className="flex gap-4 text-sm font-semibold text-primary"><Link href="/submit-mod">Submit a mod</Link><Link href="/submit-edition">Submit an edition</Link></div>
       <SubmitGameForm />
     </div>

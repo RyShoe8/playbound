@@ -7,11 +7,13 @@ import { Send } from "lucide-react";
 
 const subscribe = () => () => {};
 
-export function SubmitGameForm({ kind = "game", games = [] }: {
+export function SubmitGameForm({ kind = "game", games = [], initialBaseGameSlug = "" }: {
   kind?: "game" | "mod" | "edition";
   games?: { slug: string; title: string }[];
+  /** Preselected base game, e.g. from a game page's "Submit your mod" link. */
+  initialBaseGameSlug?: string;
 }) {
-  const [baseGameSlug, setBaseGameSlug] = useState("");
+  const [baseGameSlug, setBaseGameSlug] = useState(initialBaseGameSlug);
   const interactive = useSyncExternalStore(subscribe, () => true, () => false);
   const { data: session } = useSession();
   const [title, setTitle] = useState("");
