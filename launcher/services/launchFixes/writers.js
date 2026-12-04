@@ -99,6 +99,61 @@ async function jsonMerge(rule, ctx) {
 }
 
 /**
+ * Set keys in an INI file, keeping every other line as it is.
+ * params: { section?: "Display", set: { ResX: 1920, Windowed: 0 },
+ *           createIfMissing?: boolean }
+ * Without a section the keys go before the first section header. Keys match
+ * case-insensitively, as most games read them; a key not present is added at
+ * the end of its section. An unchanged file is not rewritten.
+ */
+function setIniKeys(text, section, set) {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text.length ? text.split(/\r?\n/) : [];
+  if (lines.length && lines[lines.length - 1] === "") lines.pop();
+  const wanted = section ? String(section).toLowerCase() : null;
+  let start = wanted ? -1 : 0;
+  let end = lines.length;
+  for (let i = 0; i < lines.length; i++) {
+    const header = lines[i].match(/^\s*\[([^\]]*)\]\s*$/);
+    if (!header) continue;
+    if (start === -1 && header[1].trim().toLowerCase() === wanted) { start = i + 1; continue; }
+    if (start !== -1 && i >= start) { end = i; break; }
+  }
+  if (start === -1) {
+    if (lines.length) lines.push("");
+    lines.push(`[${section}]`);
+    start = lines.length;
+    end = lines.length;
+  }
+  const pending = new Map(Object.entries(set || {}).map(([k, v]) => [k.toLowerCase(), [k, v]]));
+  for (let i = start; i < end; i++) {
+    const m = lines[i].match(/^(\s*)([^=;#\s][^=]*?)(\s*=\s*)(.*)$/);
+    if (!m || !pending.has(m[2].trim().toLowerCase())) continue;
+    const [, value] = pending.get(m[2].trim().toLowerCase());
+    lines[i] = `${m[1]}${m[2]}${m[3]}${value}`;
+    pending.delete(m[2].trim().toLowerCase());
+  }
+  const added = [...pending.values()].map(([k, v]) => `${k}=${v}`);
+  lines.splice(end, 0, ...added);
+  return lines.join(eol) + eol;
+}
+
+async function iniSet(rule, ctx) {
+  const file = firstTarget(rule, ctx);
+  const p = rule.params || {};
+  if (!file || !p.set || typeof p.set !== "object") return;
+  const existed = fs.existsSync(file);
+  if (!existed && !p.createIfMissing) return;
+  const before = existed ? await fsp.readFile(file, "utf8") : "";
+  const after = setIniKeys(before, p.section || null, p.set);
+  if (existed && after === before) return;
+  await fsp.mkdir(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  await fsp.writeFile(tmp, after, "utf8");
+  await fsp.rename(tmp, file);
+}
+
+/**
  * OpenBOR binary save config (Saves/*.cfg).
  * params: {
  *   bindUnboundP1?: number[12]   keys for P1 when the pack ships P1 fully unbound
@@ -174,6 +229,7 @@ const WRITERS = new Map([
   ["hardware-defaults", applyHardwareDefaults],
   ["seed-file", seedFile],
   ["json-merge", jsonMerge],
+  ["ini-set", iniSet],
   ["openbor-cfg", openborCfg],
   ["openbor-pak-replace", openborPakReplace],
   ["openciv3-display", openciv3Display],
@@ -183,6 +239,7 @@ const WRITERS = new Map([
 ]);
 
 module.exports = {
+  setIniKeys,
   get: (name) => WRITERS.get(String(name || "")) || null,
   names: () => [...WRITERS.keys()],
 };

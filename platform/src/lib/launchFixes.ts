@@ -51,6 +51,7 @@ export const LAUNCH_FIX_WRITERS = [
   "hardware-defaults",
   "seed-file",
   "json-merge",
+  "ini-set",
   "openbor-cfg",
   "openbor-pak-replace",
   "openciv3-display",
@@ -80,6 +81,45 @@ const hardwareDefaultsParams = z.object({
     values: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), jsonValue),
   }).strict()).min(1).max(10),
 }).strict();
+
+const configRule = z
+  .object({
+    writer: z.enum(LAUNCH_FIX_WRITERS),
+    path: pathOrPaths.optional(),
+    params: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), jsonValue).optional(),
+    platforms: platformList,
+    editions: editionList,
+    excludeEditions: editionList,
+  })
+  .strict().superRefine((rule, ctx) => {
+    if (rule.writer !== "hardware-defaults") return;
+    if (typeof rule.path !== "string" || !hardwareDefaultsParams.safeParse(rule.params).success) {
+      ctx.addIssue({ code: "custom", message: "Hardware defaults require one path, a JSON/INI format, and valid hardware profiles" });
+    }
+  });
+
+/**
+ * Optional tweaks the player switches on from the game page (widescreen, a
+ * higher frame-rate cap). Settings edits through the config writers only:
+ * nothing is downloaded and no game binary or DLL changes.
+ */
+const launchOption = z
+  .object({
+    id: z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/).max(40),
+    label: z.string().trim().min(1).max(60),
+    description: z.string().trim().min(1).max(300),
+    kind: z.enum(["widescreen", "framerate", "display", "other"]).optional(),
+    /** False when the tweak can upset online play (e.g. a framerate tied to netcode). */
+    onlineSafe: z.boolean().optional(),
+    whenOn: z.array(configRule).min(1).max(5),
+    whenOff: z.array(configRule).max(5).optional(),
+    platforms: platformList,
+    editions: editionList,
+    excludeEditions: editionList,
+  })
+  .strict()
+  .refine((option) => [...option.whenOn, ...(option.whenOff ?? [])].every((rule) => rule.writer === "json-merge" || rule.writer === "ini-set"),
+    "Optional tweaks use the json-merge or ini-set writers");
 
 export const launchFixesSchema = z
   .object({
@@ -161,25 +201,11 @@ export const launchFixesSchema = z
       })
       .strict()
       .optional(),
-    configs: z
-      .array(
-        z
-          .object({
-            writer: z.enum(LAUNCH_FIX_WRITERS),
-            path: pathOrPaths.optional(),
-            params: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), jsonValue).optional(),
-            platforms: platformList,
-            editions: editionList,
-            excludeEditions: editionList,
-          })
-          .strict().superRefine((rule, ctx) => {
-            if (rule.writer !== "hardware-defaults") return;
-            if (typeof rule.path !== "string" || !hardwareDefaultsParams.safeParse(rule.params).success) {
-              ctx.addIssue({ code: "custom", message: "Hardware defaults require one path, a JSON/INI format, and valid hardware profiles" });
-            }
-          })
-      )
-      .max(20)
+    configs: z.array(configRule).max(20).optional(),
+    options: z
+      .array(launchOption)
+      .max(6)
+      .refine((list) => new Set(list.map((option) => option.id)).size === list.length, "Each tweak needs its own id")
       .optional(),
     modsDir: perPlatform(
       z.union([shortText, z.array(shortText).min(1).max(10), z.object({ paths: z.array(shortText).min(1).max(10), fallback: shortText.optional() }).strict()])

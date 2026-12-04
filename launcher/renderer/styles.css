@@ -12070,3 +12070,7 @@ textarea.input-text {
 .editorial-review-meta strong { color: var(--text-main); }
 .editorial-review-snippet { font-size: 13.5px; line-height: 1.5; margin: 0; }
 .editorial-review-link { font-size: 12.5px; font-weight: 600; color: var(--accent-light); }
+
+/* Optional catalog tweaks on game and edition pages. */
+.launch-option { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0; cursor: pointer; }
+.launch-option input { margin-top: 3px; flex-shrink: 0; }
