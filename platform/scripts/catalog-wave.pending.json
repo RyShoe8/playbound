@@ -1,4 +1,1122 @@
 {
-  "id": null,
-  "operations": []
+  "id": "soundtracks-2026-12-batch-3",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "seven-kingdoms-ancient-adversaries",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shadow-warrior-classic-complete",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Lee Jackson"
+          ],
+          "summary": "Lee Jackson, who also scored Duke Nukem 3D and Rise of the Triad, gave Lo Wang's adventure its tongue-in-cheek East-meets-metal sound.",
+          "includedWithGame": true,
+          "includedNote": "Free from Devolver Digital: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shattered-pixel-dungeon",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Kristjan Thomas Haaristo"
+          ],
+          "summary": "A full original soundtrack with music for each dungeon region and its boss, replacing the tunes inherited from the original Pixel Dungeon.",
+          "includedWithGame": true,
+          "includedNote": "The music ships with the free game; the soundtrack album is sold separately to support the developer.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Steam soundtrack",
+              "url": "https://store.steampowered.com/app/1939650",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "GOG soundtrack",
+              "url": "https://www.gog.com/en/game/shattered_pixel_dungeon_soundtrack",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "itch.io",
+              "url": "https://shattered-pixel.itch.io/shattered-pixel-dungeon-soundtrack",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sky-children-of-the-light",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Vincent Diamante"
+          ],
+          "summary": "Vincent Diamante, who also scored Flower, wrote a soft, emotional orchestral score that rises and falls with your flight. AURORA even played an in-game concert.",
+          "includedWithGame": false,
+          "includedNote": "Streamed separately by thatgamecompany.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Spotify: Original Game Soundtrack, Vol. 1",
+              "url": "https://open.spotify.com/album/08FOLGOA3hwtHPFd6hu7fh",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Spotify: Concert in the Light (AURORA)",
+              "url": "https://open.spotify.com/intl-de/album/5TtsKcqHI5MN7rtMR19tUL",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "slapshot-rebound",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Oddshot Games' own theme music for its physics-based hockey.",
+          "includedWithGame": false,
+          "includedNote": "Streamed separately.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Spotify",
+              "url": "https://open.spotify.com/album/3MnRK2LHAOBZr3lGFypULe",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soccer-brawl",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "SNK Sound Team"
+          ],
+          "summary": "Futuristic Neo Geo arcade music from SNK's in-house sound team to match the robot-armour football.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sonic-robo-blast-2-kart",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "A huge jukebox of remixed Sonic and Sega tunes and original tracks by the community, with a different song for every course.",
+          "includedWithGame": true,
+          "includedNote": "Free fan game: the music comes with the download.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "space-station-14",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "A rotating set of lobby tracks contributed by the community plays before each round.",
+          "includedWithGame": true,
+          "includedNote": "Free and open source: the music ships with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-trek-online",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Dominik Hauser"
+          ],
+          "summary": "Dominik Hauser's main title nods to the classic Star Trek fanfares.",
+          "includedWithGame": false,
+          "includedNote": "The main title appears on the album Star Trek: Music from the Video Games.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Spotify: Star Trek: Music From The Video Games",
+              "url": "https://open.spotify.com/album/7t1m3sAai9DYDroBbxc1C4",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Apple Music / iTunes",
+              "url": "https://music.apple.com/us/album/star-trek-music-from-the-video-games/1017104803",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-galaxies",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Galaxies drew on the Star Wars film music to make its planets feel like the movies, from Tatooine cantinas to Imperial marches.",
+          "includedWithGame": true,
+          "includedNote": "Community servers are free; the music comes with the client.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-fate-of-the-galaxy",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free download: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-galactic-battlegrounds-saga",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "John Williams"
+          ],
+          "summary": "Battles are scored with John Williams' Star Wars film music, which goes a long way in an Age of Empires-style RTS.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-the-old-republic",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Mark Griskey",
+            "Gordy Haab"
+          ],
+          "summary": "A huge orchestral score in the John Williams tradition, mixing original themes with famous Star Wars motifs for the big moments.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-jedi-knight-ii",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "John Williams"
+          ],
+          "summary": "Jedi Outcast uses John Williams' film score, so lightsaber duels play out to the real Star Wars music.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starcraft",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Glenn Stafford",
+            "Derek Duke",
+            "Jason Hayes"
+          ],
+          "summary": "Each race has its own sound: southern rock and twang for the Terrans, eerie choir for the Protoss and organic ambience for the Zerg. The Terran themes are still classics.",
+          "includedWithGame": false,
+          "includedNote": "Blizzard streams the soundtrack separately.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Spotify",
+              "url": "https://open.spotify.com/album/2xbVEaxFjTkMDUuk3fSt0d",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Apple Music / iTunes",
+              "url": "https://music.apple.com/ch/album/starcraft-original-game-soundtrack/288872854?l=en",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starbound",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Curtis Schweitzer"
+          ],
+          "summary": "Curtis Schweitzer's sweeping, wistful space score sets a surprisingly gentle mood for a game about punching aliens and building bases.",
+          "includedWithGame": false,
+          "includedNote": "Sold separately on Steam and Bandcamp.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Bandcamp (Curtis Schweitzer)",
+              "url": "https://curtisschweitzer.bandcamp.com/album/starbound-original-soundtrack",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Steam soundtrack DLC",
+              "url": "https://store.steampowered.com/app/268090/Starbound__Soundtrack/",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stardew-valley",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "ConcernedApe (Eric Barone)"
+          ],
+          "summary": "Eric Barone made the whole game himself, music included. Each season has its own warm, catchy theme, and the soundtrack is almost as loved as the farming.",
+          "includedWithGame": false,
+          "includedNote": "Sold separately on Steam and Bandcamp.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Bandcamp (ConcernedApe)",
+              "url": "https://concernedape.bandcamp.com/album/stardew-valley-ost",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Steam soundtrack DLC",
+              "url": "https://store.steampowered.com/app/440820/Stardew_Valley_Soundtrack/",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Spotify",
+              "url": "https://open.spotify.com/album/0swXkrnGm7RP1BIHiqV8Jk",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "streets-of-rage-remake",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Yuzo Koshiro",
+            "Motohiro Kawashima"
+          ],
+          "summary": "Fan arrangements of Yuzo Koshiro and Motohiro Kawashima's legendary club-inspired Mega Drive music from across the trilogy.",
+          "includedWithGame": true,
+          "includedNote": "Free fan game: the music comes with the download.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stronghold-crusader-hd",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Robert Euvino"
+          ],
+          "summary": "Robert Euvino's Middle Eastern and medieval themes, with lutes, hand drums and vocals, give the desert campaigns their atmosphere.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "super-sidekicks",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "SNK Sound Team"
+          ],
+          "summary": "Energetic Neo Geo arcade music from SNK's in-house sound team, built to keep the crowd pumped.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "supertux",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Bright, bouncy platformer music contributed by the open source community.",
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "supertuxkart",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Upbeat tracks for every course, contributed by the open source community under free licences.",
+          "includedWithGame": true,
+          "includedNote": "Open source: all the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-finals",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Embark's in-house team and collaborators like Sailor & I make high-energy electronic music for a game-show arena, with a new album each season.",
+          "includedWithGame": false,
+          "includedNote": "Embark sells each season's album on Bandcamp and streams it.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Bandcamp (Embark Studios)",
+              "url": "https://embarkstudios.bandcamp.com/",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Spotify",
+              "url": "https://open.spotify.com/album/3qa278k1yFyeCfZyGL7clo",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "team-fortress-2",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Mike Morasky"
+          ],
+          "summary": "Mike Morasky's 1960s spy-jazz main theme and tracks like \"Right Behind You\" give TF2 its cheeky secret-agent style.",
+          "includedWithGame": true,
+          "includedNote": "The free game plays the music in menus and trailers.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tmnt-rescue-palooza",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free download: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "teeworlds",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "terraria",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Scott Lloyd Shelly"
+          ],
+          "summary": "Scott Lloyd Shelly's biome and boss themes have grown over four volumes as Terraria kept getting free updates. \"Overworld Day\" is instantly recognisable to anyone who has played.",
+          "includedWithGame": false,
+          "includedNote": "Sold separately on Steam and Re-Logic's Bandcamp.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Bandcamp (Re-Logic)",
+              "url": "https://re-logic.bandcamp.com/music",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Steam: Terraria Official Soundtrack",
+              "url": "https://store.steampowered.com/app/409210/Terraria_Official_Soundtrack/",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Spotify: Vol. 4",
+              "url": "https://open.spotify.com/album/5BxS6n0U8Gr3Er0sFxgtAY",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battle-for-wesnoth",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "A full orchestral-style fantasy soundtrack written by community composers and released under free licences, which is rare for a game this old and this free.",
+          "includedWithGame": true,
+          "includedNote": "Open source: the whole soundtrack ships free with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-dark-mod",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Creeping ambient music and soundscapes written to support stealth, keeping you tense without giving away where the guards are.",
+          "includedWithGame": true,
+          "includedNote": "Free and open source: the music ships with the game, and the team released an official soundtrack volume for free.",
+          "links": [
+            {
+              "kind": "free",
+              "label": "ModDB: Official Soundtrack Vol. 1",
+              "url": "https://www.moddb.com/mods/the-dark-mod/addons/official-soundtrack-vol-1",
+              "price": "Free"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "daggerfall",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Eric Heberling"
+          ],
+          "summary": "Eric Heberling's General MIDI score, with separate tunes for day, night, taverns and dungeons, is a big part of Daggerfall's dreamy, endless feel.",
+          "includedWithGame": true,
+          "includedNote": "Bethesda gives the original game away free, music included.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "morrowind",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Jeremy Soule"
+          ],
+          "summary": "Jeremy Soule's \"Nerevar Rising\" is one of the defining themes of the Elder Scrolls series, and the gentle exploration tracks are pure Vvardenfell nostalgia.",
+          "includedWithGame": false,
+          "includedNote": "Bethesda streams the soundtrack separately.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Spotify",
+              "url": "https://open.spotify.com/album/4sUEXYiX5dLNq0N284zTua",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Apple Music / iTunes",
+              "url": "https://music.apple.com/dk/album/the-elder-scrolls-iii-morrowind-original-game-soundtrack/598299283",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tes-arena",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Eric Heberling"
+          ],
+          "summary": "Eric Heberling's MIDI score started the musical tradition of the Elder Scrolls, with themes for towns, dungeons and changing weather.",
+          "includedWithGame": true,
+          "includedNote": "Bethesda gives the original game away free, music included.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-king-of-fighters-97-global-match",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "SNK Sound Team"
+          ],
+          "summary": "Classic team themes like \"Esaka\" and the Orochi boss music make this one of the most loved KOF soundtracks.",
+          "includedWithGame": false,
+          "includedNote": "SNK sells the soundtrack separately on Steam.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Steam: KOF '97 Global Match Soundtrack",
+              "url": "https://store.steampowered.com/app/1940670/THE_KING_OF_FIGHTERS_97_GLOBAL_MATCH_Soundtrack/",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-xd2-mercuris-chess",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free download: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-book-of-mudora",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free download: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "lord-of-the-rings-online",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Chance Thomas"
+          ],
+          "summary": "Chance Thomas and his collaborators have scored Middle-earth for well over a decade, from the Shire's folk tunes to the Rohan and Mordor expansions.",
+          "includedWithGame": false,
+          "includedNote": "Released separately on streaming and download stores.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Apple Music: 10th Anniversary Commemorative Soundtrack",
+              "url": "https://music.apple.com/us/album/lord-rings-online-10th-anniversary-commemorative-soundtrack/1246044945",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Spotify: Riders of Rohan",
+              "url": "https://open.spotify.com/album/38ge6afmh9tGrpbBQW07jy",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Apple Music: Mordor",
+              "url": "https://music.apple.com/us/album/the-lord-of-the-rings-online-mordor/1296393522",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-ur-quan-masters",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Star Control II's tracker music, written by members of the demoscene, gave every alien race its own theme, and the project offers free remix packs on top.",
+          "includedWithGame": true,
+          "includedNote": "Free: the original music and optional remix packs download from the project site.",
+          "links": [
+            {
+              "kind": "free",
+              "label": "Ur-Quan Masters downloads (music and remix packs)",
+              "url": "https://sc2.sourceforge.net/downloads.php",
+              "price": "Free"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "theme-hospital",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Russell Shaw"
+          ],
+          "summary": "Russell Shaw's breezy background music and the deadpan receptionist announcements are a huge part of Theme Hospital's comedy.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "thief-2-the-metal-age",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Eric Brosius"
+          ],
+          "summary": "Eric Brosius' mechanical, ambient soundscapes push further into industrial territory to match the City's new Mechanist technology.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "thief-gold",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Eric Brosius"
+          ],
+          "summary": "Eric Brosius built Thief's sound around industrial ambience and unsettling loops rather than tunes, and it is a big reason the game is still so tense.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rainbow-six-siege",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Paul Haslinger",
+            "Ben Frost",
+            "Jon Opstad",
+            "Danny Cocke"
+          ],
+          "summary": "Tense electronic and orchestral music that mostly stays out of the way during rounds, with a new album of themes for each year of operators.",
+          "includedWithGame": false,
+          "includedNote": "Ubisoft streams the music separately, one album per year.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Spotify: Original Game Soundtrack",
+              "url": "https://open.spotify.com/album/2gTINDe6o2alMOdH98IQc5",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Apple Music: Year 1",
+              "url": "https://music.apple.com/us/album/rainbow-six-siege-year-1-original-music-from-the/1596092958",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tomb-raider-123",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Nathan McCree"
+          ],
+          "summary": "Nathan McCree's music is used sparingly, letting ambience carry the tombs until a cue kicks in at just the right moment. His main theme is one of gaming's most famous.",
+          "includedWithGame": null,
+          "includedNote": null,
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Spotify: The Tomb Raider Suite (Royal Philharmonic Orchestra)",
+              "url": "https://open.spotify.com/album/3xfTmsqB82eFdMfKSA9YdH",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Spotify: The Tomb Raider Suite Synth Mixes",
+              "url": "https://open.spotify.com/album/24lkhWj4SkLHYv7zEgpRqh",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unknown-horizons",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Relaxed, pastoral music that suits slowly building up an island economy.",
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unturned",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free to play: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unvanquished",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Dark, atmospheric music for the human versus alien war.",
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "valorant",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "Riot's music team writes agent themes, menu music and big esports anthems with guest artists.",
+          "includedWithGame": false,
+          "includedNote": "Riot streams the music free on its official channels.",
+          "links": [
+            {
+              "kind": "stream",
+              "label": "Spotify: VALORANT artist page",
+              "url": "https://open.spotify.com/artist/3wrFoI9EVjWg6m8xXeWr5t",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Spotify: VALORANT Creator-Safe Playlist",
+              "url": "https://open.spotify.com/playlist/4tyTLcBxJnf7DcQcHjwt0W",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "veloren",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": "A growing soundtrack written by the community and contributed under open licences.",
+          "includedWithGame": true,
+          "includedNote": "Open source: the music ships with the free game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "villagers-and-heroes",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [],
+          "summary": null,
+          "includedWithGame": true,
+          "includedNote": "Free to play: the music comes with the game.",
+          "links": []
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "vintage-story",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Lo-Phi"
+          ],
+          "summary": "Lo-Phi's quiet, melancholy pieces play rarely and briefly, which makes them land harder when they do.",
+          "includedWithGame": false,
+          "includedNote": "Sold separately on Bandcamp.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Bandcamp (Lo-Phi)",
+              "url": "https://lophi.bandcamp.com/album/vintage-story-ost",
+              "price": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "war-thunder",
+      "expected": {
+        "soundtrack": null
+      },
+      "set": {
+        "soundtrack": {
+          "composers": [
+            "Jimmie Asche",
+            "George Govard"
+          ],
+          "summary": "Big, cinematic orchestral music for the hangar and battles, split into albums for air, ground and naval forces.",
+          "includedWithGame": false,
+          "includedNote": "Sold separately as Steam DLC and streamed.",
+          "links": [
+            {
+              "kind": "paid",
+              "label": "Steam: Air Forces, Vol. 1",
+              "url": "https://store.steampowered.com/app/1247130/War_Thunder_Air_Forces_Vol1_Original_Game_Soundtrack/",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Steam: Ground Forces, Vol. 1",
+              "url": "https://store.steampowered.com/app/1247140/War_Thunder_Ground_Forces_Vol1_Original_Game_Soundtrack/",
+              "price": null
+            },
+            {
+              "kind": "paid",
+              "label": "Steam: Naval Forces, Vol. 1",
+              "url": "https://store.steampowered.com/app/1247150/War_Thunder_Naval_Forces_Vol1_Original_Game_Soundtrack/",
+              "price": null
+            },
+            {
+              "kind": "stream",
+              "label": "Spotify: Music From Hangar, Vol. 1",
+              "url": "https://open.spotify.com/intl-fr/album/2guOMjKK4zPq2bEPcq7ijU",
+              "price": null
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
