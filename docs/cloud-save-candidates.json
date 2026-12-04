@@ -1,7 +1,7 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-04",
-  "activation": "Five game recipes verified live. The engine edition wave initially stopped before writes because morrowind/official is virtual; corrected to target only real OpenMW and KeeperFX editions. No gameplay-verified claim is made. Filtered recipes require the updated launcher.",
+  "activation": "Five game recipes plus the OpenMW and KeeperFX edition recipes are live; corrected edition wave 47287641839 succeeded. Six additional Windows recipes are prepared from the pinned Ludusavi community manifest. Gameplay validation remains outstanding.",
   "candidates": [
     {
       "gameSlug": "re-volt-rvgl",
@@ -200,7 +200,7 @@
       "gameSlug": "morrowind",
       "editionSlug": "openmw",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -223,7 +223,7 @@
       "gameSlug": "dungeon-keeper-gold",
       "editionSlug": "keeperfx",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -240,6 +240,134 @@
         "https://keeperfx.net/wiki/download-and-play-an-alpha-version"
       ],
       "validationNote": "Synthetic filesystem snapshot/restore and recipe-removal checks passed. Edition-scoped, standard Windows path only. Gameplay validation outstanding; community rollout authorized."
+    },
+    {
+      "gameSlug": "necesse",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Necesse/saves",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up local characters and worlds. Remote server progress is controlled by that server. Restore with compatible game and mod versions."
+          },
+          "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+        }
+      },
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+    },
+    {
+      "gameSlug": "openhv",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/OpenRA/Saves/hv",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up OpenHV saved games. Restore using a compatible OpenHV version."
+          },
+          "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+        }
+      },
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+    },
+    {
+      "gameSlug": "widelands",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%USERPROFILE%/.widelands/save",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up Widelands saved games in the standard Windows save folder. Custom user-data locations are not included."
+          },
+          "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+        }
+      },
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+    },
+    {
+      "gameSlug": "vintage-story",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/VintagestoryData/Saves",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up local Vintage Story worlds. Server worlds, mods and custom data locations are separate; restore with compatible mods and game version."
+          },
+          "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+        }
+      },
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+    },
+    {
+      "gameSlug": "rimworld",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+            "files": [
+              "RimWorld/Saves/*.rws",
+              "RimWorld by Ludeon Studios/Saves/*.rws"
+            ],
+            "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+          },
+          "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+        }
+      },
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+    },
+    {
+      "gameSlug": "terraria",
+      "platform": "win32",
+      "status": "prepared-for-community-rollout",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/My Games/Terraria",
+            "files": [
+              "Players/**/*",
+              "Worlds/**/*"
+            ],
+            "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+          },
+          "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+        }
+      },
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
     }
   ]
 }
