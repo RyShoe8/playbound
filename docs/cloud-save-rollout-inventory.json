@@ -68,8 +68,14 @@
     },
     {
       "gameSlug": "assaultcube",
-      "status": "needs-research",
-      "editions": []
+      "status": "no-local-save-rule",
+      "editions": [],
+      "sources": [
+        "https://assault.cubers.net/docs/introduction.html",
+        "https://github.com/assaultcube/AC/blob/1ece5af7533983bb8f827616381d282470793d90/source/src/clientgame.cpp",
+        "https://github.com/assaultcube/AC/blob/1ece5af7533983bb8f827616381d282470793d90/source/src/main.cpp"
+      ],
+      "researchNote": "Catalog v1.3.0.2 matches official release source. Standard single-player play consists of bot matches, not a resumable campaign. clientgame.cpp startmap resets match state; main.cpp quit persists configuration, history and map-editor data. These are outside this campaign-save rollout and the full user directory must not be uploaded. Current official introduction corroborates the match-based design but is labeled development documentation; release source supplies the version-specific check. Community mods or server persistence need separate review. No cloud-save badge added."
     },
     {
       "gameSlug": "barotrauma",
@@ -1391,8 +1397,18 @@
     },
     {
       "gameSlug": "trigger-rally",
-      "status": "needs-research",
-      "editions": []
+      "status": "catalog-configured",
+      "editions": [],
+      "sources": [
+        "https://sourceforge.net/projects/trigger-rally/files/trigger-0.6.6.1/",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/GNUmakefile",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/PEngine/physfs_rw.cpp",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/include/app.h",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/include/hiscore1.h",
+        "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/Trigger/main.cpp",
+        "https://raw.githubusercontent.com/icculus/physfs/release-3.0.1/src/physfs_platform_windows.c"
+      ],
+      "reviewNote": "PR 76 merged; Apply catalog wave run 47346087093 successfully patched launcherInstall.fixes and cleared the pending wave. Both live install and launcher catalog endpoints verified. Source and synthetic restore verified; gameplay restoration not independently tested."
     },
     {
       "gameSlug": "triplea",
