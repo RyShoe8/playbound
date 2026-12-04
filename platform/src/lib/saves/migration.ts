@@ -1,0 +1,95 @@
+import { createHash, randomUUID } from "node:crypto";
+import { Readable } from "node:stream";
+import { CopyObjectCommand, GetObjectCommand, HeadBucketCommand, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
+import { assertSaveKey, headSave, legacyStore, saveStore, type Store } from "./storage";
+
+async function hashObject(store: Store, key: string) {
+  const object = await store.client.send(new GetObjectCommand({ Bucket: store.bucket, Key: key }));
+  if (!object.Body) throw Error("Missing object body");
+  const hash = createHash("sha256");
+  let bytes = 0;
+  for await (const chunk of object.Body as AsyncIterable<Uint8Array>) { hash.update(chunk); bytes += chunk.length; }
+  return { hash: hash.digest("hex"), bytes };
+}
+
+/** Copies one immutable snapshot. Never deletes the source or replaces a target. */
+export async function migrateSave(source: Store, target: Store, key: string) {
+  assertSaveKey(key);
+  const before = await headSave(source, key);
+  if (!before || !before.ETag || !before.LastModified) throw Error("Source snapshot metadata unavailable");
+  const existing = await headSave(target, key);
+  const publish = async () => {
+    const checked = await headSave(target, key);
+    if (!checked?.ETag) throw Error("Destination metadata unavailable");
+    await target.client.send(new CopyObjectCommand({ Bucket: target.bucket, Key: key, CopySource: `${target.bucket}/${key}`, CopySourceIfMatch: checked.ETag, MetadataDirective: "REPLACE", Metadata: { "original-uploaded-at": before.LastModified!.toISOString() }, ContentType: "application/zip", ACL: "private" }));
+  };
+  if (existing) {
+    const [a, b] = await Promise.all([hashObject(source, key), hashObject(target, key)]);
+    if (a.bytes !== b.bytes || a.hash !== b.hash) throw Error("Existing destination differs; left untouched");
+    if (existing.Metadata?.["migration-pending"] === "true") await publish();
+    return { copied: false, bytes: a.bytes };
+  }
+  const object = await source.client.send(new GetObjectCommand({ Bucket: source.bucket, Key: key, IfMatch: before.ETag }));
+  if (!object.Body) throw Error("Missing source body");
+  const hash = createHash("sha256");
+  let bytes = 0;
+  const body = Readable.from((async function* () {
+    for await (const chunk of object.Body as AsyncIterable<Uint8Array>) { hash.update(chunk); bytes += chunk.length; yield chunk; }
+  })());
+  await target.client.send(new PutObjectCommand({ Bucket: target.bucket, Key: key, Body: body,
+    ContentLength: before.ContentLength, ContentType: "application/zip", ACL: "private", IfNoneMatch: "*",
+    Metadata: { "original-uploaded-at": before.LastModified.toISOString(), "migration-pending": "true" } }));
+  const expected = hash.digest("hex");
+  const actual = await hashObject(target, key);
+  if (bytes !== before.ContentLength || actual.bytes !== bytes || actual.hash !== expected) throw Error("Destination verification failed; R2 source retained");
+  await publish();
+  return { copied: true, bytes };
+}
+
+export async function storageStatus() {
+  const target = saveStore(), source = legacyStore();
+  try {
+    await target.client.send(new HeadBucketCommand({ Bucket: target.bucket }));
+    const count = async (store: Store) => {
+      let token: string | undefined, objects = 0, bytes = 0;
+      do {
+        const page = await store.client.send(new ListObjectsV2Command({ Bucket: store.bucket, Prefix: "saves/", ContinuationToken: token }));
+        for (const o of page.Contents ?? []) if (o.Key?.endsWith(".zip")) { objects++; bytes += Number(o.Size ?? 0); }
+        token = page.NextContinuationToken;
+      } while (token);
+      return { objects, bytes };
+    };
+    return { destination: "Rogly S3", bucket: target.bucket, prefix: "saves/", target: await count(target), source: source ? await count(source) : null };
+  } finally { target.client.destroy(); }
+}
+
+export async function migratePage(cursor?: string) {
+  const target = saveStore(), source = legacyStore();
+  try {
+    if (!source) return { copied: 0, verified: 0, bytes: 0, cursor: null, complete: true };
+    const page = await source.client.send(new ListObjectsV2Command({ Bucket: source.bucket, Prefix: "saves/", MaxKeys: 1, ContinuationToken: cursor }));
+    let copied = 0, verified = 0, bytes = 0;
+    for (const o of page.Contents ?? []) {
+      if (!o.Key?.endsWith(".zip")) continue;
+      const result = await migrateSave(source, target, o.Key);
+      copied += Number(result.copied); verified++; bytes += result.bytes;
+    }
+    return { copied, verified, bytes, cursor: page.NextContinuationToken ?? null, complete: !page.IsTruncated };
+  } finally { target.client.destroy(); }
+}
+
+/** Verify private access and the exact signed upload path used by launchers. */
+export async function probeSaveStorage() {
+  const { presignUpload, presignDownload, deleteSnapshot } = await import("./storage");
+  const key = `saves/storage-probe/check/default/${randomUUID()}.zip`;
+  const body = Buffer.from("PlayBound cloud-save storage probe");
+  const upload = await fetch(await presignUpload(key, body.length), { method: "PUT", headers: { "Content-Type": "application/zip", "Content-Length": String(body.length) }, body });
+  if (!upload.ok) throw Error(`Signed upload failed (${upload.status})`);
+  try {
+    const download = await fetch(await presignDownload(key));
+    if (!download.ok || !Buffer.from(await download.arrayBuffer()).equals(body)) throw Error("Signed download verification failed");
+    const unsigned = await fetch(`https://s3.rogly.net/playbound/${key}`);
+    if (unsigned.status !== 403 && unsigned.status !== 404) throw Error("Storage privacy check failed");
+    return { upload: true, download: true, private: true };
+  } finally { await deleteSnapshot(key); }
+}

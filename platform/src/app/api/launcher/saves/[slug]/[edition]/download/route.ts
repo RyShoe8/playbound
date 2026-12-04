@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { userFromLauncherBearer } from "@/lib/library";
 import {
-  r2Configured,
+  saveStorageConfigured,
   listRemoteSnapshots,
   presignDownload,
   saveKey,
   statSnapshot,
-} from "@/lib/saves/r2";
+} from "@/lib/saves/storage";
 
 /**
  * Mint a presigned URL for pulling one snapshot back down.
@@ -25,7 +25,7 @@ export async function GET(
   const { slug, edition } = await params;
   const user = await userFromLauncherBearer(req);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!r2Configured()) {
+  if (!saveStorageConfigured()) {
     return NextResponse.json({ error: "Cloud saves are not configured" }, { status: 503 });
   }
 
