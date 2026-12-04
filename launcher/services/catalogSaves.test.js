@@ -139,10 +139,16 @@ test("ancestor selectors locate the executable's game root and fail closed", t =
   for (const folder of ["", "bin", "bins", "bins/x64"]) assert.equal(resolve(path.join(root, folder)), path.join(root, "appdata/savedgames"));
   assert.equal(fs.existsSync(path.join(root, "appdata")), false);
   assert.equal(resolve(undefined), null);
+  assert.equal(resolve("relative/bin"), null);
   assert.equal(resolve(path.join(root, "bins/x64"), { maxParents: 1 }), null);
   for (const changes of [{ marker: "missing" }, { marker: "../fsgame.ltx" }, { marker: "*" }, { child: "../outside" }, { child: "/absolute" }, { child: "C:/other" }, { maxParents: 5 }, { maxParents: -1 }, { maxParents: 1.5 }]) assert.equal(resolve(root, changes), null);
   assert.equal(resolve(root, {}, { fixes: {} }), null);
   assert.equal(resolve(root, {}, { fixes: { saves: false } }), null);
+  const outside = path.join(root, "outside");
+  fs.mkdirSync(outside);
+  fs.symlinkSync(outside, path.join(root, "linked"), process.platform === "win32" ? "junction" : "dir");
+  assert.equal(resolve(path.join(root, "linked")), null);
+  assert.equal(resolve(root, { child: "linked/savedgames" }), null);
   fs.mkdirSync(path.join(root, "appdata"));
   fs.writeFileSync(path.join(root, "appdata/savedgames"), "not a directory");
   assert.equal(resolve(root), null);

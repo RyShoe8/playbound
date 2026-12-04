@@ -308,7 +308,7 @@ function savePathCandidates(value, ctx) {
   }
   if (value.ancestor !== undefined) {
     // Start from the actual executable, never a guessed extraction directory.
-    if (value.ancestor !== "{exeDir}" || !ctx.actualExeDir) return [];
+    if (value.ancestor !== "{exeDir}" || typeof ctx.actualExeDir !== "string" || !path.isAbsolute(ctx.actualExeDir)) return [];
     const { marker, child, maxParents = 2 } = value;
     if (typeof marker !== "string" || !marker || marker.length > 250 || /[\\/:*?\0]/.test(marker) || marker === "." || marker === ".."
       || typeof child !== "string" || !child || child.length > 250 || /[:*?\0]/.test(child)
