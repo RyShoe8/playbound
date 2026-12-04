@@ -7,8 +7,15 @@ import { AdminOpsConsole } from "@/components/admin/AdminOpsConsole";
 import { FailureRateCard } from "@/components/admin/FailureRateCard";
 import { familyForArea, type OpsFamily } from "@/lib/admin/opsEvents";
 import { getFailureRates } from "@/lib/admin/failureRates";
+import { getLaunchHealth } from "@/lib/admin/launchHealth";
+import { LaunchHealthCard } from "@/components/admin/LaunchHealthCard";
 
 export const metadata: Metadata = { title: "Admin · Ops" };
+
+async function LaunchHealthSection({ gameSlug, days }: { gameSlug: string; days: number }) {
+  const result = await getLaunchHealth({ gameSlug, days });
+  return <LaunchHealthCard {...result} gameSlug={gameSlug} days={days} />;
+}
 
 async function FailureRateSection({ gameSlug }: { gameSlug: string }) {
   const rates = await getFailureRates({ gameSlug });
@@ -18,12 +25,13 @@ async function FailureRateSection({ gameSlug }: { gameSlug: string }) {
 export default async function AdminOpsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ game?: string; area?: string; family?: string }>;
+  searchParams: Promise<{ game?: string; area?: string; family?: string; days?: string }>;
 }) {
   // Never prerendered — see the layout. Each segment prerenders
   // independently, so the layout's opt-out does not cover this page.
   await connection();
   const params = await searchParams;
+  const days = [1, 7, 30].includes(Number(params.days)) ? Number(params.days) : 7;
   const family: OpsFamily =
     params.family === "launcher" || params.family === "party" || params.family === "servers" || params.family === "all"
       ? params.family
@@ -55,6 +63,10 @@ export default async function AdminOpsPage({
         fallback={<div className="h-40 animate-pulse rounded-xl border border-border bg-card/40" />}
       >
         <FailureRateSection gameSlug={params.game || ""} />
+      </Suspense>
+
+      <Suspense key={`launch-health-${params.game || "all"}-${days}`} fallback={<div className="h-40 animate-pulse rounded-xl border border-border bg-card/40" />}>
+        <LaunchHealthSection gameSlug={params.game || ""} days={days} />
       </Suspense>
 
       <AdminOpsConsole initialFamily={family} initialGame={params.game || ""} />
