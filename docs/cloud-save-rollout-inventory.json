@@ -718,8 +718,14 @@
     },
     {
       "gameSlug": "omega-strikers",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://support.odysseyinteractive.gg/hc/en-us/articles/10981256607003-How-To-Setup-Account-Linking",
+        "https://support.odysseyinteractive.gg/hc/en-us/articles/14902443997211-Game-FAQ"
+      ],
+      "reviewNote": "Official support confirms account progression shared across platforms through account linking and provider recovery of mistakenly deleted accounts. Linking replaces one account rather than merging both; follow provider guidance. Local settings and credentials are outside PlayBound campaign backups.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "once-human",
@@ -873,13 +879,19 @@
     },
     {
       "gameSlug": "pokemon-blaze-online",
-      "status": "needs-research",
+      "status": "provider-managed-progress",
       "editions": [
         {
           "slug": "windows-32",
-          "status": "inherits-parent-or-needs-research"
+          "status": "provider-managed-progress"
         }
-      ]
+      ],
+      "sources": [
+        "https://www.pokemonblazeonline.com/play",
+        "https://guides.pokemonblazeonline.com/start/faq/"
+      ],
+      "reviewedOn": "2026-12-04",
+      "reviewNote": "Official browser announcement and FAQ confirm desktop and browser use the same account and game servers, with characters and progress shared. Canonical progression is provider-managed, including the Windows 32-bit client. Local settings and authentication data are not PlayBound cloud saves; account recovery remains with the game operator."
     },
     {
       "gameSlug": "poolsim",
@@ -1225,11 +1237,12 @@
           "status": "inherits-parent-or-needs-research"
         }
       ],
-      "researchNote": "Pinned manifest lists Documents/Stronghold Crusader/Saves and Extreme/Saves plus crusader.cfg. Determine whether trail/unlock progress in crusader.cfg needs selective handling without overwriting preferences. UCP3 launcher and manual Stronghold Europe editions require separate compatibility review. Official Firefly support confirms deleting crusader.cfg also loses trail progress, so Saves-only coverage would be incomplete and whole CFG backup would overwrite settings.",
+      "researchNote": "Prepared Windows HD .sav-slot-only catalog rule from Firefly documentation, with synthetic backup/restore. Trail completion remains excluded because crusader.cfg mixes progress and settings. UCP3/Stronghold Europe explicitly opt out. Not deployed yet; no gameplay restore claim.",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml",
         "https://support.fireflyops.com/hc/articles/367/the-skip-current-mission-chicken-button-has-stopped-working-in-the-skirmish-trail"
-      ]
+      ],
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "sudden-strike-2-gold",
@@ -1596,8 +1609,14 @@
     },
     {
       "gameSlug": "where-winds-meet",
-      "status": "needs-research",
-      "editions": []
+      "status": "provider-managed-progress",
+      "editions": [],
+      "sources": [
+        "https://www.wherewindsmeetgame.com/news/official/607XBOX2.html",
+        "https://www.wherewindsmeetgame.com/m/news/official/GlobalLaunch/CrossPlatform.html"
+      ],
+      "reviewNote": "Official FAQ confirms characters, items and progress follow the same bound account within the same server region. Accounts must be linked before creating a second character; progression cannot transfer across regions. Canonical progression is provider-managed, not a PlayBound local save backup.",
+      "reviewedOn": "2026-12-04"
     },
     {
       "gameSlug": "widelands",

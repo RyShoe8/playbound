@@ -4,6 +4,29 @@
   "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
   "candidates": [
     {
+      "gameSlug": "stronghold-crusader-hd",
+      "platform": "win32",
+      "status": "prepared",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/Stronghold Crusader/saves",
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Backs up HD save slots in the standard Documents folder. Trail completion, settings, custom maps and configpath.txt overrides are excluded. Load with matching game/patch and map versions. UCP3 and Stronghold Europe are not covered."
+          },
+          "verified": "Firefly save-transfer and override documentation reviewed. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+        }
+      },
+      "sources": [
+        "https://firefly-studios.helpshift.com/hc/en/9-stronghold-crusader-legacy-hd/faq/202-how-do-i-transfer-my-old-save-game/",
+        "https://firefly-studios.helpshift.com/hc/en/9-stronghold-crusader-legacy-hd/faq/279-cannot-load-or-save/",
+        "https://support.fireflyops.com/hc/articles/367/the-skip-current-mission-chicken-button-has-stopped-working-in-the-skirmish-trail"
+      ],
+      "validationNote": "Firefly identifies HD .sav files under Documents/Stronghold Crusader/saves. Settings/trail metadata are deliberately excluded because crusader.cfg mixes preferences and progress. Standard Windows HD save slots only, not legacy Program Files installs or custom configpath overrides. Community editions explicitly opted out pending separate research. Synthetic filesystem backup/restore only; no game installed or run."
+    },
+    {
       "gameSlug": "the-dark-mod",
       "platform": "win32",
       "status": "catalog-configured",

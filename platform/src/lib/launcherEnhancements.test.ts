@@ -12,6 +12,31 @@ import {
 
 const keys = (list: { key: string }[]) => list.map((e) => e.key);
 
+describe("cloud save coverage notices", () => {
+  const rule = (notice: string) => ({ path: { directory: "{installDir}/saves", files: ["*.sav"], notice }, verified: "Source confirmed" });
+  const game = { slug: "save-notice-fixture", title: "Fixture", launcherInstall: { enabled: true, kind: "direct-zip", fixes: {
+    saves: { win32: rule("Save slots only; trail progress is excluded."), darwin: rule("Mac saves require the same game version."), linux: false },
+  } } } as Parameters<typeof deriveGameEnhancements>[0]["game"];
+  it("shows catalog limitations with their platform and respects selected edition platforms", () => {
+    const feature = deriveGameEnhancements({ game }).find(e => e.key === "cloud_saves");
+    expect(feature?.detail).toContain("Windows: Save slots only; trail progress is excluded.");
+    expect(feature?.detail).toContain("macOS: Mac saves require the same game version.");
+    const selected = deriveEditionEnhancements({ game, edition: edition({ slug: "windows", platforms: ["Windows"] }) }).find(e => e.key === "cloud_saves");
+    expect(selected?.detail).toContain("trail progress is excluded");
+    expect(selected?.detail).not.toContain("Mac saves");
+  });
+  it("uses only the active edition recipe's notice and removes it on opt-out", () => {
+    const selected = edition({ slug: "mod", installConfig: { playbound_installer: { fixes: { saves: { win32: rule("Mod save slots only.") } } } } });
+    const feature = deriveEditionEnhancements({ game, edition: selected }).find(e => e.key === "cloud_saves");
+    expect(feature?.detail).toContain("Mod save slots only.");
+    expect(feature?.detail).not.toContain("trail progress");
+    const off = { ...selected, installConfig: { playbound_installer: { fixes: { saves: false } } } };
+    expect(keys(deriveEditionEnhancements({ game, edition: off }))).not.toContain("cloud_saves");
+    const parentOff = { ...game, launcherInstall: { ...game.launcherInstall, fixes: { saves: false } } } as typeof game;
+    expect(deriveGameEnhancements({ game: parentOff, editions: [selected] }).find(e => e.key === "cloud_saves")?.detail).toContain("mod — Windows: Mod save slots only.");
+  });
+});
+
 describe("optional game tweak promotion", () => {
   const option = { id: "wide", label: "Widescreen", platforms: ["win32"], onlineSafe: false,
     whenOn: [{ writer: "ini-set", path: "{installDir}/settings.ini", params: {} }] };

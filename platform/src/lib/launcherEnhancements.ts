@@ -165,6 +165,24 @@ function hasSaveRecipe(recipe: Recipe | null | undefined, slug: string): boolean
   return CLOUD_SAVES.has(slug);
 }
 
+function saveRecipeNotices(recipe: Recipe | null | undefined, supportedPlatforms?: string[]): string[] {
+  const root = record(recipe?.fixes?.saves);
+  if (!root) return [];
+  const platforms = { win32: "Windows", linux: "Linux", darwin: "macOS" };
+  const perPlatform = Object.keys(root).some(k => k in platforms || k === "default");
+  const normalize = (value: string) => value.toLowerCase().replace("macos", "mac").replace("os x", "mac");
+  const notices = new Map<string, string[]>();
+  for (const [platform, label] of Object.entries(platforms)) {
+    if (supportedPlatforms?.length && !supportedPlatforms.some(p => normalize(p) === normalize(label))) continue;
+    const rule = record(perPlatform ? root[platform] ?? root.default : root);
+    const notice = record(rule?.path)?.notice;
+    if (!rule?.path || !rule.verified || typeof notice !== "string" || !notice.trim()) continue;
+    const text = notice.trim();
+    notices.set(text, [...(notices.get(text) ?? []), label]);
+  }
+  return [...notices].map(([text, labels]) => `${labels.join(" / ")}: ${text}`);
+}
+
 function gameOptions(recipe: Recipe | null | undefined, editionSlug: string, supportedPlatforms?: string[]) {
   const options = recipe?.fixes?.options;
   if (!Array.isArray(options)) return [];
@@ -287,12 +305,18 @@ export function deriveGameEnhancements(input: {
     return hasSaveRecipe({ ...recipe, fixes: { ...gameRecipe?.fixes, ...recipe?.fixes } }, game.slug);
   });
   const savePlatforms = [...new Set(scopeRecipes(saveApplies, hasSaveRecipe(gameRecipe, game.slug)).flatMap(r => recipeFeaturePlatforms(r, "saves")))];
+  const saveNotices = saveApplies?.base && hasSaveRecipe(gameRecipe, game.slug)
+    ? saveRecipeNotices(gameRecipe, game.platforms)
+    : editions.filter(e => e.status !== "archived" && e.status !== "deprecated"
+      && (saveApplies?.base ? e.isDefault || e.virtual : saveApplies?.editions.includes(e.name)))
+      .flatMap(e => saveRecipeNotices({ fixes: { ...gameRecipe?.fixes, ...playboundRecipe(e)?.fixes } }, e.platforms?.length ? e.platforms : game.platforms)
+        .map(notice => `${e.name} — ${notice}`));
 
   push(
     out,
     "cloud_saves",
     saveApplies,
-    `The launcher backs up your ${game.title} saves after every session. Sign in with a free PlayBound account to upload them and restore them after a reinstall or on another PC.`,
+    [`The launcher backs up supported ${game.title} save files after every session. Sign in with a free PlayBound account to upload them and restore them after a reinstall or on another PC.`, ...new Set(saveNotices)].join(" "),
     savePlatforms.length ? { platforms: savePlatforms } : {}
   );
 

@@ -100,6 +100,7 @@ test("campaign recipes restore complete saves and preserve excluded files", asyn
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-saves-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const cases = [
+    ["stronghold-crusader-hd", ["Castle.sav", "AutoSave.sav"], ["slot.sav.bak", "debug.log", "../crusader.cfg", "../skmasters.dat", "../maps/Custom.map"]],
     ["the-dark-mod", ["stlucia/savegames/Quick.save", "stlucia/savegames/Quick.txt", "stlucia/savegames/Quick.jpg", "training_mission/savegames/Slot.tga"], ["stlucia/stlucia.pk4", "stlucia/Darkmod.cfg", "stlucia/screenshots/shot.jpg", "stlucia/savegames/debug.log", "../Darkmod.cfg", "../currentfm.txt"]],
     ["trigger-rally", ["Player.player", "My Racer.player"], ["Player.player.bak", "debug.log", "nested/Other.player", "../trigger-rally-0.6.6.1.config", "../screenshot.png", "../plugins/map.zip"]],
     ["ysoccer", ["savegame.json", "DIY/My league.json", "PRESET/World Cup.json"], ["settings.json", "savegame.json.bak", "DIY/debug.log", "../teams/team.json", "../tactics/custom.TAC", "../../config.json"]],
