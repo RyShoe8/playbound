@@ -1,0 +1,39 @@
+name: Export PlayBound features per game
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - platform/scripts/export-playbound-features.ts
+      - .github/workflows/playbound-features-export.yml
+permissions:
+  contents: write
+concurrency:
+  group: playbound-features-export
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - run: npm ci
+        working-directory: platform
+      - name: Read catalog features (no database writes)
+        run: npx tsx --import ./scripts/shims/register-next-cache.mjs scripts/export-playbound-features.ts ../docs/catalog-reviews/playbound-features.json
+        working-directory: platform
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      - name: Save non-sensitive snapshot
+        run: |
+          git add docs/catalog-reviews/playbound-features.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='playbound-catalog-wave[bot]' -c user.email='playbound-catalog-wave@users.noreply.github.com' commit -m 'Snapshot PlayBound features per game and edition [skip ci]'
+          git pull --rebase origin main
+          git push origin HEAD:main

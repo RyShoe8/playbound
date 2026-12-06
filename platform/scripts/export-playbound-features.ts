@@ -1,0 +1,97 @@
+/**
+ * Read-only export of what PlayBound adds to each game and stored edition,
+ * for writing the "PlayBound" paragraph of long descriptions from real data.
+ *
+ * Uses the same read paths as the game pages (getGame, listEditionsForGame,
+ * the launcher enhancement derivation and the Connect host modes), so every
+ * claim matches what the site shows. No database writes. Excludes URLs,
+ * credentials and user data.
+ */
+import { mkdir, writeFile } from "node:fs/promises";
+import mongoose from "mongoose";
+import dbConnect from "../src/lib/db";
+import CatalogGame from "../src/lib/models/CatalogGame";
+import EditionModel from "../src/lib/models/Edition";
+import ControlProfile from "../src/lib/models/ControlProfile";
+import { getGame } from "../src/lib/catalog";
+import { listEditionsForGame } from "../src/lib/editions";
+import { deriveEditionEnhancements, deriveGameEnhancements } from "../src/lib/launcherEnhancements";
+import { canUseCouch, canUseDedicated, couchOnlyGameSlugs, hostModesFor } from "../src/lib/multiplayer/hostModes";
+import { supportsLauncherParty } from "../src/lib/multiplayer/support";
+import { getMultiplayerAdapter } from "../src/lib/multiplayer/adapters";
+import { multiplayerFaqAnswer } from "../src/lib/multiplayerFaq";
+
+const OUT = process.argv[2] || "../docs/catalog-reviews/playbound-features.json";
+
+async function coverage() {
+  const rows = await ControlProfile.find({ status: "verified", antiCheatCompatibility: "verified", inputStrategy: "keyboard_mouse" })
+    .select("gameSlug editionSlug").lean();
+  const out: Record<string, { base: boolean; editionSlugs: string[] }> = {};
+  for (const row of rows) {
+    const slug = String(row.gameSlug || "");
+    if (!slug) continue;
+    const entry = (out[slug] ||= { base: false, editionSlugs: [] });
+    if (row.editionSlug) entry.editionSlugs.push(String(row.editionSlug));
+    else entry.base = true;
+  }
+  return out;
+}
+
+const pick = (e: { key: string; title: string; detail: string; editions?: string[]; platforms?: string[] }) =>
+  ({ key: e.key, title: e.title, detail: e.detail, ...(e.editions ? { editions: e.editions } : {}), ...(e.platforms ? { platforms: e.platforms } : {}) });
+
+async function main() {
+  await dbConnect();
+  const cov = await coverage();
+  const couchOnly = new Set(couchOnlyGameSlugs());
+  const docs = await CatalogGame.find({ $or: [
+    { status: { $in: ["published", "ready", "testing"] } },
+    { status: { $exists: false }, published: true },
+  ] }).select("slug status longDescription").sort({ slug: 1 }).lean();
+  const storedEditions = await EditionModel.find({ gameSlug: { $in: docs.map((d) => d.slug) } })
+    .select("gameSlug slug longDescription status visibility").lean();
+  const storedLd = new Map(storedEditions.map((e) => [`${e.gameSlug}/${e.slug}`, e]));
+  const games = [];
+  const editions = [];
+  for (const doc of docs) {
+    const slug = String(doc.slug);
+    const game = await getGame(slug, { includeTesting: true });
+    if (!game) { games.push({ slug, status: doc.status, missing: true }); continue; }
+    const eds = await listEditionsForGame(game);
+    const profile = cov[slug] ?? null;
+    const adapter = getMultiplayerAdapter(slug);
+    games.push({
+      slug, title: game.title, status: doc.status ?? "published",
+      longDescription: doc.longDescription ?? "",
+      platforms: game.platforms, features: game.features,
+      enhancements: deriveGameEnhancements({ game, editions: eds, controlProfiles: profile }).map(pick),
+      connect: {
+        party: supportsLauncherParty(game), adapter: adapter.adapterType ?? null,
+        hostModes: hostModesFor(slug), couch: canUseCouch(slug), couchOnly: couchOnly.has(slug),
+      },
+      multiplayerFaq: multiplayerFaqAnswer(game),
+      editions: eds.map((e) => ({ slug: e.slug, name: e.name, stored: storedLd.has(`${slug}/${e.slug}`), isDefault: e.isDefault, virtual: e.virtual })),
+    });
+    for (const e of eds) {
+      const stored = storedLd.get(`${slug}/${e.slug}`);
+      if (!stored) continue;
+      editions.push({
+        key: `${slug}/${e.slug}`, name: e.name, gameTitle: game.title, gameStatus: doc.status ?? "published",
+        status: e.status, visibility: e.visibility, type: e.type, isDefault: e.isDefault, installMethod: e.installMethod,
+        platforms: e.platforms, features: e.features, hasControllerSupport: e.hasControllerSupport,
+        longDescription: stored.longDescription ?? "",
+        enhancements: deriveEditionEnhancements({ game, edition: e, controlProfiles: profile }).map(pick),
+        connect: { hostModes: hostModesFor(slug, e.slug), dedicatedForEdition: canUseDedicated(slug, e.slug) },
+      });
+    }
+  }
+  // Stored editions the merged list dropped (retired/hidden filters) still have text worth knowing about.
+  const seen = new Set(editions.map((e) => e.key));
+  const orphans = storedEditions.filter((e) => !seen.has(`${e.gameSlug}/${e.slug}`))
+    .map((e) => ({ key: `${e.gameSlug}/${e.slug}`, status: e.status, visibility: e.visibility, hasText: Boolean(e.longDescription) }));
+  await mkdir(new URL(".", `file://${process.cwd()}/${OUT}`).pathname, { recursive: true });
+  await writeFile(OUT, JSON.stringify({ capturedAt: new Date().toISOString(), games, editions, orphans }, null, 2) + "\n");
+  console.log(`Exported ${games.length} games, ${editions.length} editions, ${orphans.length} unmerged stored editions; no writes.`);
+}
+
+main().catch((err) => { console.error(err); process.exitCode = 1; }).finally(() => mongoose.disconnect());
