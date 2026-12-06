@@ -610,6 +610,32 @@ function buildLibraryThumb(game) {
 }
 
 /**
+ * Make an edition's name open that edition's page.
+ *
+ * Only stored catalog editions have a page of their own. A synthesized
+ * (virtual) edition, or an install the catalog no longer lists, would land on
+ * "Edition not found", so those open the game's page instead.
+ */
+function bindEditionLink(el, game, ed) {
+  if (!el) return;
+  const rec = ed?.catalogRecord;
+  const hasOwnPage =
+    Boolean(rec) && !rec.virtual && !String(rec.id || "").startsWith("virtual:");
+  const open = (e) => {
+    e.stopPropagation();
+    if (hasOwnPage) api.openEditionDetail(game.slug, ed.slug);
+    else api.openGameDetail(game.slug, "library");
+  };
+  el.addEventListener("click", open);
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      open(e);
+    }
+  });
+}
+
+/**
  * One installed game, as a single horizontal card.
  *
  * Previously this was a 192px-wide column holding a vertical cover card, then
@@ -933,7 +959,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
         const infoDiv = document.createElement("div");
         infoDiv.className = "library-edition-row-info";
         infoDiv.innerHTML = `
-          <span class="library-edition-row-name">${escapeHtml(ed.name)}</span>
+          <span class="library-edition-row-name linkish" role="link" tabindex="0" title="View ${escapeHtml(ed.name)}">${escapeHtml(ed.name)}</span>
           ${ed.isDefault ? `<span class="library-edition-status-badge official">Official</span>` : ""}
           ${
             ed.isInstalled
@@ -941,6 +967,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
               : `<span class="library-edition-status-badge not-installed">Not Installed</span>`
           }
         `;
+        bindEditionLink(infoDiv.querySelector(".library-edition-row-name"), game, ed);
         row.appendChild(infoDiv);
 
         const rowActions = document.createElement("div");
@@ -1047,8 +1074,12 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
       if (isMeaningfulEditionName(ed.name)) {
         const label = document.createElement("span");
         label.className = "library-edition-label";
-        label.title = ed.name;
+        label.title = `View ${ed.name}`;
         label.textContent = ed.name;
+        label.setAttribute("role", "link");
+        label.tabIndex = 0;
+        label.classList.add("linkish");
+        bindEditionLink(label, game, ed);
         copy.appendChild(label);
       }
 

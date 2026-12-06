@@ -3558,6 +3558,19 @@ body {
   color: var(--accent-light);
 }
 
+.library-edition-row-name.linkish,
+.library-edition-label.linkish {
+  cursor: pointer;
+}
+
+.library-edition-row-name.linkish:hover,
+.library-edition-label.linkish:hover,
+.library-edition-row-name.linkish:focus-visible,
+.library-edition-label.linkish:focus-visible {
+  color: var(--accent-light);
+  text-decoration: underline;
+}
+
 .library-card-sub {
   font-size: 13px;
   color: var(--text-muted);

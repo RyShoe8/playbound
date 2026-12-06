@@ -10,6 +10,7 @@ import LibraryEntry from "@/lib/models/LibraryEntry";
 import LibraryModEntry from "@/lib/models/LibraryModEntry";
 import { gamesFor, listGames } from "@/lib/catalog";
 import { listEditionsForGames } from "@/lib/editions";
+import { editionPagePath } from "@/lib/editionRedirects";
 import { isLauncherInstallable } from "@/lib/launcher";
 import { listMods } from "@/lib/mods";
 import { LibraryGrid } from "@/components/LibraryGrid";
@@ -145,6 +146,7 @@ export default async function LibraryPage() {
   const editionsByGame: Record<string, {
     slug: string;
     name: string;
+    href?: string;
     type?: string;
     isDefault?: boolean;
     features?: string[];
@@ -160,6 +162,8 @@ export default async function LibraryPage() {
     editionsByGame[game.slug] = editions.map(e => ({
       slug: e.slug,
       name: e.name,
+      // The edition's own page, or the game page for a generated edition.
+      href: editionPagePath(game.slug, e),
       type: e.type,
       isDefault: Boolean(e.isDefault),
       features: e.features || [],
