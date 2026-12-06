@@ -6,7 +6,7 @@ import dbConnect from "@/lib/db";
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import { gamesFor, getGame } from "@/lib/catalog";
 import { getEditionBySlug } from "@/lib/editions";
-import type { LibraryEntryDTO } from "@/lib/library";
+import { userFromLauncherBearer, type LibraryEntryDTO } from "@/lib/library";
 import { trackServerEvent } from "@/lib/telemetry/server/trackServerEvent";
 import { libraryDeleteAllPlatforms, platformFromRequest } from "@/lib/libraryPlatform";
 import { buildLibraryUnionEntries } from "@/lib/libraryUnion";
@@ -50,9 +50,22 @@ function docToDto(doc: {
   };
 }
 
-export async function GET(req: Request) {
+/**
+ * The signed-in user, from a site session or, for the desktop launcher, its
+ * bearer token. The launcher has no cookie session, so without the bearer it
+ * could neither read the account library nor add a game to it.
+ */
+async function libraryUserId(req: Request): Promise<string | null> {
   const session = await getServerSession(authOptions);
-  if (!session?.user) {
+  if (session?.user?.id) return String(session.user.id);
+  if (!/^Bearer\s/i.test(req.headers.get("authorization") || "")) return null;
+  const user = await userFromLauncherBearer(req);
+  return user ? String(user._id) : null;
+}
+
+export async function GET(req: Request) {
+  const userId = await libraryUserId(req);
+  if (!userId) {
     return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   }
 
@@ -61,18 +74,28 @@ export async function GET(req: Request) {
     const platform = platformFromRequest(req);
 
     const all = await LibraryEntry.find({
-      userId: session.user.id,
-      $or: [{ installed: true }, { saved: true }],
+      userId: userId,
+      $or: [{ installed: true }, { saved: true }, { "savedEditions.0": { $exists: true } }],
     })
       .sort({ updatedAt: -1 })
       .lean();
+
+    // Editions added without installing, by game, so the launcher can show
+    // "In Library" on an edition page the same way the site does.
+    const savedEditionsByGame: Record<string, string[]> = {};
+    for (const r of all) {
+      const saved = Array.isArray(r.savedEditions) ? r.savedEditions.map(String) : [];
+      if (!saved.length) continue;
+      const key = String(r.gameSlug);
+      savedEditionsByGame[key] = [...new Set([...(savedEditionsByGame[key] || []), ...saved])];
+    }
 
     const candidateSlugs = [...new Set(all.map((r) => String(r.gameSlug)))];
     const catalogGames = await gamesFor(candidateSlugs, { includeUnpublished: true });
     const gamesBySlug = new Map(catalogGames.map((g) => [g.slug, g]));
 
     const { entries, hiddenElsewhereCount } = buildLibraryUnionEntries(
-      all.map((r) => ({
+      all.filter((r) => r.installed || r.saved).map((r) => ({
         gameSlug: String(r.gameSlug),
         platform: r.platform as string | undefined,
         installed: Boolean(r.installed),
@@ -93,6 +116,7 @@ export async function GET(req: Request) {
           addedAt: addedBySlug.get(e.gameSlug),
         })
       ),
+      savedEditionsByGame,
       platform,
       hiddenElsewhereCount,
       otherPlatforms: { count: hiddenElsewhereCount },
@@ -127,8 +151,8 @@ const addSchema = z.object({
 
 /** Manually claim a catalog game as owned, or save for later on another device. */
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) {
+  const userId = await libraryUserId(req);
+  if (!userId) {
     return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   }
 
@@ -152,14 +176,14 @@ export async function POST(req: Request) {
       }
       const editionPlatform = game.browserPlayable ? "web" : platformFromRequest(req);
       const row = await LibraryEntry.findOneAndUpdate(
-        { userId: session.user.id, gameSlug: slug, platform: editionPlatform },
+        { userId: userId, gameSlug: slug, platform: editionPlatform },
         {
           $addToSet: { savedEditions: editionSlug },
           $set: { updatedAt: now },
           // A game with an edition in the library is in the library; a new row
           // is "saved", never claimed as installed.
           $setOnInsert: {
-            userId: session.user.id,
+            userId: userId,
             gameSlug: slug,
             platform: editionPlatform,
             source,
@@ -187,7 +211,7 @@ export async function POST(req: Request) {
     const platform = game.browserPlayable ? "web" : platformFromRequest(req);
 
     const existing = await LibraryEntry.findOne({
-      userId: session.user.id,
+      userId: userId,
       gameSlug: slug,
       platform,
     })
@@ -196,7 +220,7 @@ export async function POST(req: Request) {
     const alreadyInstalled = Boolean(existing?.installed);
 
     const entry = await LibraryEntry.findOneAndUpdate(
-      { userId: session.user.id, gameSlug: slug, platform },
+      { userId: userId, gameSlug: slug, platform },
       {
         $set: saving
           ? {
@@ -210,7 +234,7 @@ export async function POST(req: Request) {
               installedAt: now,
             },
         $setOnInsert: {
-          userId: session.user.id,
+          userId: userId,
           gameSlug: slug,
           platform,
           source,
@@ -234,7 +258,7 @@ export async function POST(req: Request) {
           platform,
           source,
         },
-        userId: session.user.id,
+        userId: userId,
         timestamp: now.toISOString(),
         userAgent: req.headers.get("user-agent"),
       }).catch(() => undefined);
@@ -251,8 +275,8 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) {
+  const userId = await libraryUserId(req);
+  if (!userId) {
     return NextResponse.json({ error: "Sign in required" }, { status: 401 });
   }
 
@@ -272,7 +296,7 @@ export async function DELETE(req: Request) {
         return NextResponse.json({ error: "Invalid edition" }, { status: 400 });
       }
       const res = await LibraryEntry.updateMany(
-        { userId: session.user.id, gameSlug: slug },
+        { userId: userId, gameSlug: slug },
         { $pull: { savedEditions: editionSlug }, $set: { updatedAt: new Date() } }
       );
       revalidateLibraryPages(slug);
@@ -289,7 +313,7 @@ export async function DELETE(req: Request) {
       ? { $in: [slug, cleanSlug] }
       : { $in: [slug, `custom-${slug}`] };
 
-    const filter: Record<string, unknown> = { userId: session.user.id, gameSlug: slugFilter };
+    const filter: Record<string, unknown> = { userId: userId, gameSlug: slugFilter };
     if (!allPlatforms) {
       filter.$or =
         platform === "desktop"
@@ -299,12 +323,12 @@ export async function DELETE(req: Request) {
 
     const res = await LibraryEntry.deleteMany(filter);
     const remaining = await LibraryEntry.countDocuments({
-      userId: session.user.id,
+      userId: userId,
       gameSlug: slugFilter,
     });
     if (allPlatforms || remaining === 0 || platform === "desktop") {
-      await removeLibraryModsForGame(session.user.id, slug);
-      await removeLibraryModsForGame(session.user.id, cleanSlug);
+      await removeLibraryModsForGame(userId, slug);
+      await removeLibraryModsForGame(userId, cleanSlug);
     } else {
       revalidateLibraryPages(slug);
       revalidateLibraryPages(cleanSlug);

@@ -1,6 +1,7 @@
 import { brandedConfirm } from "../installPrompt.js";
 import { mountGraphicsEnhancement, mountHardwareDefaults, mountLaunchOptions } from "../graphicsEnhancement.js";
 import { bindGamePartyButton } from "../gamePartyAction.js";
+import { bindLibraryButton, libraryButtonHtml } from "../libraryButton.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountHeroMedia } from "../heroMedia.js";
 import { isHlsUrl, upgradeHlsVideos } from "../hlsVideo.js";
@@ -39,6 +40,26 @@ import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
 
 /** Sort state for game-detail servers table */
 const detailServersSort = { sort: "players", sortDir: "desc" };
+
+/** Account-library "Add to Library" toggle shared by game and edition pages. */
+function bindAccountLibraryButton(button, { slug, editionSlug = null, name }) {
+  bindLibraryButton(button, {
+    slug,
+    editionSlug,
+    name,
+    connected: Boolean(state.accountState?.connected),
+    bridge: window.playbound,
+    loadCloudLibrary: () =>
+      cacheInvoke("cloudLibrary", CACHE_TTL.cloudLibrary, () =>
+        window.playbound.getCloudLibrary?.() || Promise.resolve(null)
+      ),
+    invalidate: () => cacheInvalidate("cloudLibrary"),
+    report: setStatus,
+    onChanged: () => {
+      if (state.currentView === "library") api.renderLibraryView();
+    },
+  });
+}
 
 /** Prevents a second Install click (or a re-render) from starting another download of the same edition. */
 const installingKeys = new Set();
@@ -1966,17 +1987,20 @@ async function renderGameDetailView(slug, opts = {}) {
       ? `
       ${getGameBtn}
       ${noStoreNoteHtml}
+      ${libraryButtonHtml("act-library")}
       <button class="btn-secondary" id="act-locate" title="Find or select an existing installation on your computer">Already installed? Add to Library</button>
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
     `
       : `
       <button class="${installBtnClass}" id="act-install" title="${inQueue ? "Click to view queue" : ""}">${installBtnLabel}</button>
+      ${libraryButtonHtml("act-library")}
       <button class="btn-secondary" id="act-locate" title="Find or select an existing installation on your computer">Already installed? Add to Library</button>
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
     `;
     document.getElementById("act-get-game")?.addEventListener("click", () => openStoreUrl(buy?.url));
+    bindAccountLibraryButton(document.getElementById("act-library"), { slug, name: detail.title });
     document.getElementById("act-install")?.addEventListener("click", async () => {
       if (inQueue) {
         toggleQueuePopover();
@@ -2811,6 +2835,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
             editionInstalled
               ? `<button class="btn-success" id="edition-play">Play</button>`
               : `<button class="btn-primary" id="edition-install">Install this edition</button>
+                 ${libraryButtonHtml("edition-library")}
                  <button class="btn-secondary" id="edition-locate" title="Find or select an existing installation on your computer">Already installed? Add to Library</button>`
           }
           <button type="button" class="btn-secondary" id="edition-open-site" title="View this edition on playbound.club">View on Web ↗</button>
@@ -3256,6 +3281,11 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   document.getElementById("edition-install")?.addEventListener("click", triggerInstall);
   document.getElementById("install-tab-install-btn")?.addEventListener("click", triggerInstall);
   document.getElementById("edition-locate")?.addEventListener("click", triggerLocate);
+  bindAccountLibraryButton(document.getElementById("edition-library"), {
+    slug: gameSlug,
+    editionSlug,
+    name: edition.editionName,
+  });
   document.getElementById("install-tab-locate-btn")?.addEventListener("click", triggerLocate);
   document.getElementById("edition-play")?.addEventListener("click", triggerPlay);
   document.getElementById("install-tab-play")?.addEventListener("click", triggerPlay);

@@ -6,9 +6,14 @@ const getEditionBySlug = vi.fn();
 const findOneAndUpdate = vi.fn();
 const updateMany = vi.fn();
 const revalidateLibraryPages = vi.fn();
+const userFromLauncherBearer = vi.fn();
+const find = vi.fn();
 
 vi.mock("next-auth/next", () => ({ getServerSession: (...args: unknown[]) => getServerSession(...args) }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
+vi.mock("@/lib/library", () => ({
+  userFromLauncherBearer: (...args: unknown[]) => userFromLauncherBearer(...args),
+}));
 vi.mock("@/lib/db", () => ({ default: vi.fn(async () => undefined) }));
 vi.mock("@/lib/catalog", () => ({
   getGame: (...args: unknown[]) => getGame(...args),
@@ -21,6 +26,7 @@ vi.mock("@/lib/models/LibraryEntry", () => ({
   default: {
     findOneAndUpdate: (...args: unknown[]) => ({ lean: async () => findOneAndUpdate(...args) }),
     updateMany: (...args: unknown[]) => updateMany(...args),
+    find: (...args: unknown[]) => ({ sort: () => ({ lean: async () => find(...args) }) }),
   },
 }));
 vi.mock("@/lib/libraryCascade", () => ({
@@ -29,7 +35,7 @@ vi.mock("@/lib/libraryCascade", () => ({
 }));
 vi.mock("@/lib/telemetry/server/trackServerEvent", () => ({ trackServerEvent: vi.fn(async () => undefined) }));
 
-import { DELETE, POST } from "./route";
+import { DELETE, GET, POST } from "./route";
 
 const request = (url: string, init?: RequestInit) =>
   new Request(url, { ...init, headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0) Chrome/130.0", ...(init?.headers ?? {}) } });
@@ -48,6 +54,8 @@ describe("library editions", () => {
       savedEditions: ["alien-swarm-reactive-drop"],
     });
     updateMany.mockResolvedValue({ modifiedCount: 1 });
+    userFromLauncherBearer.mockResolvedValue(null);
+    find.mockResolvedValue([]);
   });
 
   it("adds an edition to savedEditions without claiming it is installed", async () => {
@@ -103,5 +111,47 @@ describe("library editions", () => {
       })
     );
     expect(res.status).toBe(401);
+  });
+
+  it("accepts the launcher's bearer token when there is no site session", async () => {
+    getServerSession.mockResolvedValue(null);
+    userFromLauncherBearer.mockResolvedValue({ _id: "launcher-user" });
+    const res = await POST(
+      request("http://localhost/api/library", {
+        method: "POST",
+        headers: { authorization: "Bearer tok", "user-agent": "playbound-launcher" },
+        body: JSON.stringify({ slug: "alien-swarm", editionSlug: "alien-swarm-reactive-drop", intent: "save" }),
+      })
+    );
+    expect(res.status).toBe(201);
+    expect(findOneAndUpdate.mock.calls[0][0]).toMatchObject({ userId: "launcher-user", platform: "desktop" });
+  });
+
+  it("refuses a bearer token that matches no launcher", async () => {
+    getServerSession.mockResolvedValue(null);
+    const res = await DELETE(
+      request("http://localhost/api/library?slug=alien-swarm&editionSlug=alien-swarm-reactive-drop", {
+        method: "DELETE",
+        headers: { authorization: "Bearer stale" },
+      })
+    );
+    expect(res.status).toBe(401);
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+
+  it("lists saved editions by game for the launcher", async () => {
+    getServerSession.mockResolvedValue(null);
+    userFromLauncherBearer.mockResolvedValue({ _id: "launcher-user" });
+    find.mockResolvedValue([
+      { gameSlug: "alien-swarm", platform: "desktop", installed: false, saved: false, savedEditions: ["alien-swarm-reactive-drop"], addedAt: new Date("2026-10-01") },
+    ]);
+    const res = await GET(
+      request("http://localhost/api/library", { headers: { authorization: "Bearer tok", "user-agent": "playbound-launcher" } })
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(find.mock.calls[0][0]).toMatchObject({ userId: "launcher-user" });
+    expect(body.savedEditionsByGame).toEqual({ "alien-swarm": ["alien-swarm-reactive-drop"] });
+    expect(body.entries).toEqual([]);
   });
 });

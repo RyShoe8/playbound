@@ -63,6 +63,7 @@ contextBridge.exposeInMainWorld("playbound", {
   getInstalled: () => ipcRenderer.invoke("get-installed"),
   getInstalledMods: () => ipcRenderer.invoke("get-installed-mods"),
   getCloudLibrary: () => ipcRenderer.invoke("get-cloud-library"),
+  setLibrarySaved: (payload) => ipcRenderer.invoke("library-set-saved", payload),
   uninstallMod: (slug) => ipcRenderer.invoke("uninstall-mod", slug),
   createShortcut: (slug) => ipcRenderer.invoke("create-shortcut", slug),
   // Save backups. Local and versioned; see services/SaveData.js.

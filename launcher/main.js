@@ -10917,9 +10917,51 @@ ipcMain.handle("get-cloud-library", async () => {
     });
     if (!res.ok) return { entries: [], connected: true };
     const data = await res.json();
-    return { entries: Array.isArray(data.entries) ? data.entries : [], connected: true };
+    return {
+      entries: Array.isArray(data.entries) ? data.entries : [],
+      savedEditionsByGame:
+        data.savedEditionsByGame && typeof data.savedEditionsByGame === "object" ? data.savedEditionsByGame : {},
+      connected: true,
+    };
   } catch {
     return { entries: [], connected: true };
+  }
+});
+/**
+ * Add a game or one edition to the account library without installing it,
+ * or take it back out — the launcher's version of the site's "Add to Library".
+ */
+const LIBRARY_SLUG_RE = /^[a-z0-9][a-z0-9-]{0,79}$/i;
+ipcMain.handle("library-set-saved", async (event, payload) => {
+  requireTrustedIpc(event);
+  const slug = String(payload?.slug || "");
+  const editionSlug = payload?.editionSlug ? String(payload.editionSlug) : null;
+  const saved = Boolean(payload?.saved);
+  if (!LIBRARY_SLUG_RE.test(slug) || (editionSlug && !LIBRARY_SLUG_RE.test(editionSlug))) {
+    return { ok: false, error: "Unknown game." };
+  }
+  if (!loadSettings().launcherToken) return { ok: false, needsSignIn: true, error: "Sign in to add games to your library." };
+  try {
+    const base = `${getApiBase()}/api/library`;
+    const res = saved
+      ? await fetch(base, {
+          method: "POST",
+          headers: launcherApiHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ slug, intent: "save", ...(editionSlug ? { editionSlug } : {}) }),
+          signal: AbortSignal.timeout(10_000),
+        })
+      : await fetch(
+          `${base}?slug=${encodeURIComponent(slug)}${editionSlug ? `&editionSlug=${encodeURIComponent(editionSlug)}` : ""}`,
+          { method: "DELETE", headers: launcherApiHeaders(), signal: AbortSignal.timeout(10_000) }
+        );
+    if (res.status === 401) return { ok: false, needsSignIn: true, error: "Sign in again to change your library." };
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return { ok: false, error: data?.error || `Library update failed (${res.status}).` };
+    }
+    return { ok: true, saved };
+  } catch (err) {
+    return { ok: false, error: err?.name === "TimeoutError" ? "PlayBound didn't answer. Try again." : err?.message || String(err) };
   }
 });
 
