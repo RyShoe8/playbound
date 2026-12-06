@@ -147,6 +147,8 @@ const serverMobileOs = () => "other" as const;
 export type LibraryEditionItem = {
   slug: string;
   name: string;
+  /** The edition's page. Falls back to the game page when absent. */
+  href?: string;
   type?: string;
   isDefault?: boolean;
   features?: string[];
@@ -789,7 +791,12 @@ function DesktopLibraryRow({
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-card/70 px-3 py-1.5 text-xs border border-border/40"
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="font-semibold truncate text-foreground">{ed.name}</span>
+                      <Link
+                        href={ed.href || `/games/${game.slug}`}
+                        className="font-semibold truncate text-foreground hover:underline"
+                      >
+                        {ed.name}
+                      </Link>
                       {ed.isDefault ? (
                         <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                           Official
