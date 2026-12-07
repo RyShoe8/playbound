@@ -70,8 +70,8 @@ export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: st
     pitch: "Your saves are backed up after every session, and a free account lets you upload them and restore them on another PC.",
   },
   multiplayer_connect: {
-    title: "Join friends in one click",
-    pitch: "PlayBound Connect hosts the room or puts your party on one private network. No port forwarding, no typing IP addresses.",
+    title: "Online multiplayer, added by PlayBound",
+    pitch: "We added online multiplayer through PlayBound Connect. It hosts the room or puts your party on one private network, so there is no port forwarding and no typing IP addresses.",
   },
   launch_fixes: {
     title: "Launch fixes",
@@ -262,9 +262,9 @@ function push(
 }
 
 const MULTIPLAYER_DETAIL: Partial<Record<MultiplayerAdapterType, string>> = {
-  "managed-server": "Start a party and PlayBound Connect hosts a server for your group, then launches everyone straight into it.",
-  "virtual-lan": "PlayBound Connect puts your party on one private network, so the game's LAN mode works over the internet. No port forwarding.",
-  "direct-ip": "Friends join the host in one click. PlayBound Connect handles the address and the private network, so nobody types an IP.",
+  "managed-server": "Online multiplayer added through PlayBound Connect. Start a party and Connect hosts a server for your group, then launches everyone straight into it.",
+  "virtual-lan": "Online multiplayer added through PlayBound Connect. It puts your party on one private network, so the game's LAN mode works over the internet with no port forwarding.",
+  "direct-ip": "Online multiplayer added through PlayBound Connect. Host a game and friends join in one click, because Connect handles the address and the private network and nobody types an IP.",
   "playbound-native": "Online play through PlayBound's own multiplayer layer: share a room code and everyone is in.",
 };
 
