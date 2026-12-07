@@ -50,6 +50,10 @@ async function main() {
   ] }).select("slug status longDescription").sort({ slug: 1 }).lean();
   const storedEditions = await EditionModel.find({ gameSlug: { $in: docs.map((d) => d.slug) } })
     .select("gameSlug slug longDescription status visibility").lean();
+  // Editions with no long text get their stored editorial fields too, so a full entry can be written against them.
+  const EDITORIAL = "shortDescription description whyWePickedIt bestFor notFor features platforms tags languages links developerName developerSlug credits license releaseYear version faq firstPlaySteps multiplayerGamingSteps requirements hasControllerSupport";
+  const blankEditorial = new Map((await EditionModel.find({ gameSlug: { $in: docs.map((d) => d.slug) }, $or: [{ longDescription: null }, { longDescription: "" }] })
+    .select(`gameSlug slug ${EDITORIAL}`).lean()).map((e) => [`${e.gameSlug}/${e.slug}`, e]));
   const storedLd = new Map(storedEditions.map((e) => [`${e.gameSlug}/${e.slug}`, e]));
   // Hidden editions are not in a game's public list, but they have pages and text too.
   const allStored = await listAllEditions(true);
@@ -90,6 +94,7 @@ async function main() {
         enhancements: deriveEditionEnhancements({ game, edition: e, controlProfiles: profile }).map(pick),
         browserPlayable: e.installMethod === "browser", links: Object.keys(e.links ?? {}),
         connect: { hostModes: hostModesFor(slug, e.slug), dedicatedForEdition: canUseDedicated(slug, e.slug) },
+        ...(blankEditorial.has(`${slug}/${e.slug}`) ? { storedEditorial: (({ _id, gameSlug, slug: _s, ...rest }) => rest)(blankEditorial.get(`${slug}/${e.slug}`) as Record<string, unknown>) } : {}),
       });
     }
   }
