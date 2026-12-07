@@ -14,7 +14,7 @@ import CatalogGame from "../src/lib/models/CatalogGame";
 import EditionModel from "../src/lib/models/Edition";
 import ControlProfile from "../src/lib/models/ControlProfile";
 import { getGame } from "../src/lib/catalog";
-import { listEditionsForGame } from "../src/lib/editions";
+import { listAllEditions, listEditionsForGame } from "../src/lib/editions";
 import { deriveEditionEnhancements, deriveGameEnhancements } from "../src/lib/launcherEnhancements";
 import { canUseCouch, canUseDedicated, couchOnlyGameSlugs, hostModesFor } from "../src/lib/multiplayer/hostModes";
 import { supportsLauncherParty } from "../src/lib/multiplayer/support";
@@ -51,26 +51,33 @@ async function main() {
   const storedEditions = await EditionModel.find({ gameSlug: { $in: docs.map((d) => d.slug) } })
     .select("gameSlug slug longDescription status visibility").lean();
   const storedLd = new Map(storedEditions.map((e) => [`${e.gameSlug}/${e.slug}`, e]));
+  // Hidden editions are not in a game's public list, but they have pages and text too.
+  const allStored = await listAllEditions(true);
   const games = [];
   const editions = [];
   for (const doc of docs) {
     const slug = String(doc.slug);
     const game = await getGame(slug, { includeTesting: true });
     if (!game) { games.push({ slug, status: doc.status, missing: true }); continue; }
-    const eds = await listEditionsForGame(game);
+    const listed = await listEditionsForGame(game);
+    const listedKeys = new Set(listed.map((e) => e.slug));
+    const eds = [...listed, ...allStored.filter((e) => e.gameSlug === slug && !listedKeys.has(e.slug))];
     const profile = cov[slug] ?? null;
     const adapter = getMultiplayerAdapter(slug);
     games.push({
       slug, title: game.title, status: doc.status ?? "published",
       longDescription: doc.longDescription ?? "",
       platforms: game.platforms, features: game.features,
-      enhancements: deriveGameEnhancements({ game, editions: eds, controlProfiles: profile }).map(pick),
+      launchMethods: game.launchMethods, browserPlayable: game.browserPlayable ?? false,
+      install: game.launcherInstall ? { enabled: Boolean(game.launcherInstall.enabled), kind: game.launcherInstall.kind ?? null } : null,
+      hasControllerSupport: game.hasControllerSupport ?? null, maxPlayers: game.maxPlayers ?? null,
+      enhancements: deriveGameEnhancements({ game, editions: listed, controlProfiles: profile }).map(pick),
       connect: {
         party: supportsLauncherParty(game), adapter: adapter.adapterType ?? null,
         hostModes: hostModesFor(slug), couch: canUseCouch(slug), couchOnly: couchOnly.has(slug),
       },
       multiplayerFaq: multiplayerFaqAnswer(game),
-      editions: eds.map((e) => ({ slug: e.slug, name: e.name, stored: storedLd.has(`${slug}/${e.slug}`), isDefault: e.isDefault, virtual: e.virtual })),
+      editions: eds.map((e) => ({ slug: e.slug, name: e.name, stored: storedLd.has(`${slug}/${e.slug}`), isDefault: e.isDefault, virtual: e.virtual, visibility: e.visibility, status: e.status, type: e.type })),
     });
     for (const e of eds) {
       const stored = storedLd.get(`${slug}/${e.slug}`);
@@ -81,6 +88,7 @@ async function main() {
         platforms: e.platforms, features: e.features, hasControllerSupport: e.hasControllerSupport,
         longDescription: stored.longDescription ?? "",
         enhancements: deriveEditionEnhancements({ game, edition: e, controlProfiles: profile }).map(pick),
+        browserPlayable: e.installMethod === "browser", links: Object.keys(e.links ?? {}),
         connect: { hostModes: hostModesFor(slug, e.slug), dedicatedForEdition: canUseDedicated(slug, e.slug) },
       });
     }
