@@ -23,6 +23,17 @@ const oldProfile = () => CommunityServerProfile.create({ key: "teeworlds:base", 
   enabled: true, rotationEligible: true, queryVerified: true, verification: "testing", baselineVersion: 1,
   envelope: { cpuCores: 11.18, ramBytes: 256 * 1024 ** 2 }, sampleCount: 2826 });
 
+/**
+ * The once-a-day test spreads readings over about nine minutes. Starting near
+ * midnight UTC would put them in two days, so start just after midnight then.
+ */
+function sameUtcDayStart(): number {
+  const now = Date.now();
+  const dayMs = 86_400_000;
+  const intoDay = now % dayMs;
+  return intoDay > dayMs - 15 * 60_000 ? now - intoDay + dayMs + 60_000 : now + 1000;
+}
+
 describe("scoped resource calibration reset", () => {
   it("rolls back the estimates and archive if raw-sample removal fails", async () => {
     await oldProfile();
@@ -57,7 +68,7 @@ describe("scoped resource calibration reset", () => {
     await resetResourceCalibration("admin", "reset-two");
     const reading = { profileKey: "teeworlds:base", players: 0, cpuCores: 0.02, ramBytes: 8e6,
       nodeCpuCores: 6, sampleIntervalMs: 10_000, scope: "process-group", runtimeAgeMs: 600_000,
-      phase: "idle" as const, source: "live" as const, observedAt: new Date(Date.now() + 1000) };
+      phase: "idle" as const, source: "live" as const, observedAt: new Date(sameUtcDayStart()) };
     expect(await recordResourceSample({ ...reading, cpuCores: 11.18 })).toBe(false);
     expect(await recordResourceSample({ ...reading, players: null })).toBe(false);
     expect(await recordResourceSample({ ...reading, observedAt: new Date(0) })).toBe(false);
