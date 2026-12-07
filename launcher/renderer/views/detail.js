@@ -520,11 +520,9 @@ function paintMasterCopyUnlocks(detail) {
   const hasStandalones = standaloneGames.length > 0 || standaloneEditions.length > 0;
 
   if (!hasUnlocks && !hasStandalones) {
-    const empty = document.createElement("p");
-    empty.className = "view-sub";
-    empty.textContent =
-      "Nothing is wired to this copy yet. Games, editions, and mods that connect to it will appear here.";
-    root.appendChild(empty);
+    // Nothing wired to this copy: drop the whole section instead of
+    // showing an empty state.
+    document.getElementById("detail-unlocks-sec")?.remove();
     return;
   }
 

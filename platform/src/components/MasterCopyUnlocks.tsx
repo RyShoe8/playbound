@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Compass, Unlock } from "lucide-react";
+import { Compass } from "lucide-react";
 import type { Game } from "@/lib/data/types";
 import { GameCard, PlayCta } from "@/components/GameCard";
 import { GetGameCta, type StoreAffiliateMap } from "@/components/GameCommerce";
 import { EditionCard } from "@/components/editions/EditionCard";
 import { ModCard } from "@/components/ModCard";
 import { LauncherInstallButton } from "@/components/LauncherInstallButton";
-import { EmptyHint } from "@/components/ui/bits";
 import { directPurchaseRequired } from "@/lib/access/resolver";
 import { masterCopyUnlocksEmpty, type MasterCopyUnlocks as Unlocks } from "@/lib/masterCopy";
 
@@ -34,22 +33,9 @@ export function MasterCopyUnlocks({
   const hasStandalones = standaloneGames.length > 0 || standaloneEditions.length > 0;
   const standaloneCount = standaloneGames.length + standaloneEditions.length;
 
-  if (empty) {
-    return (
-      <section className="space-y-6">
-        <div>
-          <h2 className="text-lg font-bold">What this copy unlocks</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Owning {game.title} unlocks the games, editions, and mods below.
-          </p>
-        </div>
-        <EmptyHint icon={Unlock}>
-          Nothing is wired to this copy yet. Games that require it — and their editions and mods —
-          will show up here.
-        </EmptyHint>
-      </section>
-    );
-  }
+  // Nothing wired to this copy yet: render nothing rather than an empty
+  // state. The section only appears when it has games, editions or mods.
+  if (empty) return null;
 
   return (
     <div className="space-y-12">
