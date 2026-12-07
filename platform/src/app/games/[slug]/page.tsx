@@ -6,7 +6,7 @@ import { GameSubmitCtas } from "@/components/submissions/GameSubmitCtas";
 import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { ChevronDown, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Sparkles, Trophy, Users, Wrench } from "lucide-react";
+import { ChevronDown, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Sparkles, Trophy, Wrench } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
@@ -18,7 +18,7 @@ import { getGame, canonicalSlugFor } from "@/lib/catalog";
 import { isTestingGameStatus } from "@/lib/catalogStatus";
 import { listUnlockedByMaster } from "@/lib/masterCopy";
 import { getDeveloper } from "@/lib/developers";
-import { getGameLiveStats, type EntityLiveStats } from "@/lib/liveActivity";
+import { getGameLiveStats } from "@/lib/liveActivity";
 import { gamePageModified } from "@/lib/pageModified";
 import { listPublicEditionsForGame, hasChoosableEditions } from "@/lib/editions";
 import type { Edition } from "@/lib/editionTypes";
@@ -479,7 +479,6 @@ export async function GamePageFrame({
             developer={developer}
             editions={editions}
             includeTesting={includeTesting}
-            liveStats={liveStats}
           />
         )}
         {tab === "overview" && (
@@ -587,13 +586,11 @@ async function OverviewTab({
   developer,
   editions,
   includeTesting,
-  liveStats,
 }: {
   game: Game;
   developer: Developer | undefined;
   editions: Edition[];
   includeTesting: boolean;
-  liveStats: EntityLiveStats;
 }) {
   if (!game) return null;
   const [affiliates, unlocks] = await Promise.all([
@@ -672,19 +669,6 @@ async function OverviewTab({
         <Suspense fallback={null}>
           <GameEnhancementsSection game={game} editions={editions} />
         </Suspense>
-
-        {(liveStats.playingNow > 0 || liveStats.playersThisMonth > 0) && (
-          <section className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border border-border bg-card px-5 py-3.5 text-sm">
-            <span className="flex items-center gap-1.5 font-bold text-foreground">
-              <Users className="size-4 text-primary" />
-              {liveStats.playingNow} playing on PlayBound now
-            </span>
-            <span className="text-muted-foreground">
-              {liveStats.playersThisMonth} distinct player{liveStats.playersThisMonth === 1 ? "" : "s"} in the last 30 days
-            </span>
-            <span className="ml-auto text-xs text-muted-foreground/70">Updated every 15 minutes</span>
-          </section>
-        )}
 
         {/* Editions sit high on the page: when a game has several, which one
             to install is the reader's first decision, ahead of the blurb.

@@ -37,15 +37,17 @@ export function GameMultiplayerSection({ gameSlug, gameTitle }: Props) {
     };
   }, [gameSlug]);
 
-  if (loading) {
-    return (
-      <div className="rounded-2xl border border-border/50 bg-secondary/20 p-5 animate-pulse">
-        <div className="h-4 w-32 rounded bg-secondary/60" />
-      </div>
-    );
-  }
-
-  if (!activity) return null;
+  // Only show the section when there is live activity to report. A card of
+  // "No live servers / 0 searching / 0 open parties" is an empty state, and
+  // a loading skeleton that then vanishes is just a flash, so render nothing
+  // until data arrives and shows something.
+  if (loading || !activity) return null;
+  const hasActivity =
+    activity.serverPlayerCount > 0 ||
+    activity.serversOnline > 0 ||
+    activity.usersLookingCount > 0 ||
+    activity.openPartyCount > 0;
+  if (!hasActivity) return null;
 
   return (
     <div className="rounded-2xl border border-border/70 bg-gradient-to-br from-card to-secondary/30 p-5 shadow-sm">
