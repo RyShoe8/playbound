@@ -238,7 +238,7 @@
       "observation": "Authenticated launcher feed fixes:null"
     }
   ],
-  "catalogApplied": false,
+  "catalogApplied": true,
   "editions": [
     {
       "gameSlug": "resident-evil",
@@ -561,5 +561,27 @@
       "slug": "bigboard",
       "reason": "Browser route; no local installer policy"
     }
-  ]
+  ],
+  "rollout": {
+    "commit": "4f644377",
+    "applyRun": "https://github.com/RyShoe8/playbound/actions/runs/47982556362",
+    "applyResult": "success",
+    "repositoryChecks": "https://github.com/RyShoe8/playbound/actions/runs/47982556347",
+    "repositoryChecksResult": "success",
+    "verifiedAt": "2026-12-08T03:59:11.505Z",
+    "liveVerification": {
+      "baseInstallResponses": 33,
+      "publicEditionResponses": 8,
+      "hiddenAdminRecipeResponses": 2,
+      "mismatches": 0,
+      "statusesPreserved": true,
+      "hiddenEditionsPreserved": true,
+      "method": "Authenticated built-in browser DOM readback; canonical sorted-key FNV policy fingerprints compared with reviewed wave"
+    },
+    "configuredBaseGames": 20,
+    "configuredEditions": 6,
+    "explicitDisabledPolicies": 17,
+    "noNativeInstallerRecords": 6,
+    "limitation": "Platform-scoped catalog policies only. See each group research file for provider-managed/browser progress, unsupported roots and remaining runtime gaps. Not physical save/load acceptance. No new launcher version was built by this task."
+  }
 }
