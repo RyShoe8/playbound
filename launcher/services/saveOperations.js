@@ -10,7 +10,7 @@ const steam = require("./steamAccountSaves");
 
 function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, saveSettings,
   locations = defaultLocations, captureSteamAccount = steam.captureSteamAccount,
-  resolveSteamAccountSave = steam.resolveSteamAccountSave, openPath = async () => {}, luanti = null }) {
+  resolveSteamAccountSave = steam.resolveSteamAccountSave, openPath = async () => {}, luanti = null, assertNativeSaveClosed = null, beforeNativeSaveCheck = null, nativeSaveDependencies = {} }) {
   const launches = new Map();
   const key = (slug, edition) => `${slug}::${edition || "official"}`;
   const recipeSignature = (slug, context) => JSON.stringify(locations.saveRuleFor
@@ -23,6 +23,38 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
     const retroRule = locations.effectiveRetroArchRuleFor?.(slug, context);
     const usesSavedGames = locations.usesSavedGamesRoot?.(slug, context);
     const luantiRule = locations.luantiRuleFor?.(slug, context);
+    const nativeRule = locations.nativeSaveRuleFor?.(slug, context);
+    let nativeBinding = null;
+    let beforeAssert = null;
+    if (nativeRule) {
+      if (typeof assertNativeSaveClosed !== "function") throw new Error("Native save lifecycle check is unavailable");
+      let registrySnapshot, initialProbe = true;
+      beforeAssert = context.nativeSaveBeforeAssert || (async () => {
+        const current = initialProbe ? context : contextFor(slug, edition); initialProbe = false;
+        assertNativeSaveClosed(slug, current.nativeSaveLaunch);
+        await beforeNativeSaveCheck?.(slug, current.nativeSaveLaunch);
+        if (nativeRule.requires === "syndwars-root") {
+          if (typeof nativeSaveDependencies.readSyndwarsRegistry !== "function") throw new Error("Registry probe unavailable");
+          registrySnapshot = await nativeSaveDependencies.readSyndwarsRegistry();
+        }
+        assertNativeSaveClosed(slug, current.nativeSaveLaunch);
+      });
+      await beforeAssert();
+      let initial = true;
+      nativeBinding = context.nativeSaveBinding || require("./nativeSaveRoots").bindNativeSaveRoot(nativeRule, () => {
+        const first = initial;
+        const current = first ? context : contextFor(slug, edition); initial = false;
+        assertNativeSaveClosed(slug, current.nativeSaveLaunch, first);
+        return current.nativeSaveLaunch ? { ...current.nativeSaveLaunch, gameClosed: true } : null;
+      }, { ...nativeSaveDependencies, readSyndwarsRegistry: () => registrySnapshot });
+      if (!nativeBinding) throw Object.assign(new Error("Native save folder could not be verified"), { code: "SAVE_ROOT_CHANGED" });
+      if (context.nativeSaveBinding) {
+        assertNativeSaveClosed(slug, context.nativeSaveLaunch, true);
+        nativeBinding.assertCurrent();
+      }
+      context.nativeSaveBinding = nativeBinding;
+      context.nativeSaveBeforeAssert = beforeAssert;
+    }
     let luantiBinding = null;
     if (luantiRule) {
       if (!luanti) throw new Error("Luanti lifecycle binding is unavailable");
@@ -64,12 +96,16 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
       if (!Object.hasOwn(context, "steamAccountBinding")) {
         context.steamAccountBinding = captureSteamAccount({ platform });
       }
-      const resolved = resolveSteamAccountSave(context.steamAccountBinding, rule, { platform });
+      const resolved = resolveSteamAccountSave(context.steamAccountBinding, rule, { ...context, platform });
       if (!resolved) throw Object.assign(new Error("Steam save account is missing, ambiguous, or changed"), { code: "SAVE_OWNER_UNKNOWN" });
       owner = resolved.owner;
     }
     const saveDir = locations.saveDirFor(slug, context);
     const policy = locations.policyFor(slug, context);
+    if (nativeBinding) {
+      policy.filter = { directory: nativeRule, files: [...nativeBinding.filter.files] };
+      policy.only = null;
+    }
     if (luantiBinding) { policy.filter = null; policy.only = null; }
     const assertCurrent = () => {
       luantiBinding?.assertCurrent();
@@ -83,14 +119,15 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
         }
       }
       rootBinding?.assertCurrent();
+      nativeBinding?.assertCurrent();
       if (rootBinding && rootBinding.directory !== saveDir) throw new Error("Verified save launch root changed");
       if (!owner) return;
-      const current = resolveSteamAccountSave(context.steamAccountBinding, rule, { platform });
+      const current = resolveSteamAccountSave(context.steamAccountBinding, rule, { ...(rule.location ? contextFor(slug, edition) : context), platform });
       if (!current || current.directory !== saveDir) throw new Error("Steam save account changed during the operation");
       steam.assertSteamSnapshotOwner(owner, current.owner);
     };
     assertCurrent();
-    const ownership = owner || rootBinding || retroBinding || usesSavedGames || luantiBinding ? { owner, assertCurrent } : {};
+    const ownership = owner || rootBinding || retroBinding || usesSavedGames || luantiBinding || nativeBinding ? { owner, assertCurrent, ...(beforeAssert ? { beforeAssert } : {}) } : {};
     const data = luantiBinding?.adapter || saveData;
     const cloud = luantiBinding ? cloudSaves.withSaveData(data) : cloudSaves;
     return { context, saveDir, policy, ownership,
@@ -101,7 +138,8 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
   function requireDirectory(operation) {
     if (!operation.saveDir) throw Object.assign(new Error("No save folder is known for this game"), { code: "SAVE_PATH_UNKNOWN" });
   }
-  function markSynced(operation) {
+  async function markSynced(operation) {
+    await operation.ownership.beforeAssert?.();
     operation.ownership.assertCurrent?.();
     const settings = loadSettings();
     settings.saveSyncedAt = { ...settings.saveSyncedAt, [operation.syncKey]: new Date().toISOString() };
@@ -139,6 +177,7 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
     const timestampFilter = op.luantiBinding ? { directory: op.saveDir,
       files: require("./luantiWorldSaves").FILES.map(file => `*/${file}`) } : op.policy.filter;
     const localUpdatedAt = (op.saveDir && await cloudSaves.newestMtime(fsp, path, op.saveDir, { filter: timestampFilter })) || local?.createdAt || null;
+    await op.ownership.beforeAssert?.();
     op.ownership.assertCurrent?.();
     const lastSyncedAt = settings.saveSyncedAt?.[op.syncKey] || null;
     return { supported: true, signedIn: true, localUpdatedAt, lastSyncedAt, remote: remote[0] || null,
@@ -147,13 +186,13 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
   async function upload(slug, edition = "official") {
     const op = await prepare(slug, edition); requireDirectory(op);
     const result = await op.cloud.upload(slug, edition, op.saveDir, { ...op.options, maxSnapshotMb: locations.cloudPolicyFor().maxSnapshotMb });
-    if (result.status === "uploaded") markSynced(op);
+    if (result.status === "uploaded") await markSynced(op);
     return result;
   }
   async function download(slug, edition = "official", snapshotId = null) {
     const op = await prepare(slug, edition); requireDirectory(op);
     const result = await op.cloud.download(slug, edition, op.saveDir, snapshotId, op.options);
-    if (result.status === "restored") markSynced(op);
+    if (result.status === "restored") await markSynced(op);
     return result;
   }
   async function openFolder(slug, edition = "official") {
@@ -170,7 +209,7 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
       const context = launchContext || contextFor(slug, edition);
       // Only account-bound saves need a pinned prelaunch context. Ordinary
       // games retain their existing exit-time install/root resolution.
-      if (locations.steamAccountRuleFor(slug, context) || locations.verifiedLaunchRuleFor?.(slug, context) || locations.effectiveRetroArchRuleFor?.(slug, context) || locations.luantiRuleFor?.(slug, context)) {
+      if (locations.steamAccountRuleFor(slug, context) || locations.verifiedLaunchRuleFor?.(slug, context) || locations.effectiveRetroArchRuleFor?.(slug, context) || locations.luantiRuleFor?.(slug, context) || locations.nativeSaveRuleFor?.(slug, context)) {
         const signature = recipeSignature(slug, context);
         launches.set(key(slug, edition), { context: (await prepare(slug, edition, context)).context, signature });
       }
@@ -187,7 +226,7 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
       throw new Error("Save recipe changed during play; refusing stale launch context");
     }
     const context = launch?.context || currentContext;
-    if (!launch && (locations.steamAccountRuleFor(slug, context) || locations.verifiedLaunchRuleFor?.(slug, context) || locations.effectiveRetroArchRuleFor?.(slug, context) || locations.luantiRuleFor?.(slug, context))) {
+    if (!launch && (locations.steamAccountRuleFor(slug, context) || locations.verifiedLaunchRuleFor?.(slug, context) || locations.effectiveRetroArchRuleFor?.(slug, context) || locations.luantiRuleFor?.(slug, context) || locations.nativeSaveRuleFor?.(slug, context))) {
       throw new Error("Save launch owner/root was not captured; refusing after-play backup");
     }
     return snapshot(slug, edition, context, "after-play");

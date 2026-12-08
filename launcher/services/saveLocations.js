@@ -322,6 +322,17 @@ function savePathCandidates(value, ctx) {
     return result ? [result.directory] : [];
   }
   if (value.requires !== undefined) {
+    if (require("./nativeSaveRoots").CAPABILITIES.includes(value.requires)) {
+      const binding = ctx.nativeSaveBinding;
+      if (!binding) return [];
+      binding.assertCurrent();
+      return [binding.directory];
+    }
+    if (value.requires === "steam-account-root") {
+      if (ctx.platform !== "win32" || !ctx.executable || !/\.exe$/i.test(ctx.executable)) return [];
+      const result = require("./steamAccountSaves").resolveSteamAccountSave(ctx.steamAccountBinding, value.path, ctx);
+      return result ? [result.directory] : [];
+    }
     if (value.requires === "luanti-worlds") return ctx.luantiSaveBinding ? [ctx.luantiSaveBinding.directory] : [];
     if (value.requires === "effective-retroarch") {
       const binding = ctx.retroArchSaveBinding;
@@ -447,6 +458,7 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
       verifiedLaunch: c.verifiedLaunch,
       retroArchSaveBinding: c.retroArchSaveBinding,
       luantiSaveBinding: c.luantiSaveBinding,
+      nativeSaveBinding: c.nativeSaveBinding,
       roots: { USERPROFILE: c.home, HOME: c.home, APPDATA: c.appData, LOCALAPPDATA: c.localAppData, DOCUMENTS: c.documents, USERDATA: c.userData || null },
     };
     if (JSON.stringify(rule.path).includes("%XDG_DATA_HOME%")) {
@@ -522,13 +534,26 @@ function policyFor(gameSlug, ctx = {}) {
 
 function steamAccountRuleFor(gameSlug, ctx = {}) {
   const rule = catalogSaveRule(gameSlug, ctx);
-  return rule?.path?.directory?.steamAccount || rule?.path?.steamAccount || null;
+  const selector = rule?.path?.directory || rule?.path;
+  return selector?.steamAccount || (selector?.requires === "steam-account-root" ? selector.path : null);
 }
 
 function verifiedLaunchRuleFor(gameSlug, ctx = {}) {
   const rule = catalogSaveRule(gameSlug, ctx);
   const directory = rule?.path?.directory || rule?.path;
   return directory?.requires === "verified-launch-root" ? directory.path : null;
+}
+
+function juliusRuleFor(gameSlug, ctx = {}) {
+  const rule = catalogSaveRule(gameSlug, ctx);
+  const directory = rule?.path?.directory || rule?.path;
+  return directory?.requires === "julius-root" ? directory.path : null;
+}
+
+function nativeSaveRuleFor(gameSlug, ctx = {}) {
+  const rule = catalogSaveRule(gameSlug, ctx);
+  const directory = rule?.path?.directory || rule?.path;
+  return require("./nativeSaveRoots").CAPABILITIES.includes(directory?.requires) ? directory : null;
 }
 
 function effectiveRetroArchRuleFor(gameSlug, ctx = {}) {
@@ -572,6 +597,8 @@ module.exports = {
   effectiveRetroArchRuleFor,
   verifiedLaunchRuleFor,
   steamAccountRuleFor,
+  juliusRuleFor,
+  nativeSaveRuleFor,
   setCatalogResolver,
   LOCATIONS,
   NO_LOCAL_SAVES,

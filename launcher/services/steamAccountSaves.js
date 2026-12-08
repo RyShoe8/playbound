@@ -134,11 +134,29 @@ function validAppId(value) { return typeof value === "string" && /^[1-9]\d{0,9}$
 function validChild(value) { return typeof value === "string" && value.length <= 250 && value.split("/").every(p => /^[A-Za-z0-9_-]+$/.test(p)); }
 
 /** Resolve once per guarded operation; recheck the identity immediately before I/O. */
-function resolveSteamAccountSave(binding, { appId, child }, { platform = process.platform } = {}) {
-  if (!binding || platform !== "win32" || !validAppId(appId) || !validChild(child)) return null;
+function resolveSteamAccountSave(binding, descriptor, context = {}) {
+  const { appId, child, location } = descriptor || {};
+  const platform = context.platform || process.platform;
+  if (!binding || platform !== "win32" || !validAppId(appId)) return null;
+  if (location) {
+    if (Object.keys(descriptor).sort().join(",") !== "appId,location" ||
+        Object.keys(location).sort().join(",") !== "path,root" || location.root !== "local-low" ||
+        typeof location.path !== "string" || location.path.length > 250 ||
+        !location.path.split("/").every(p => /^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(p) && !p.endsWith(" "))) return null;
+  } else if (!validChild(child)) return null;
   const current = captureSteamAccount({ steamRoot: binding.steamRoot, platform });
   if (!current || current.accountId !== binding.accountId) return null;
-  const directory = path.join(current.steamRoot, "userdata", current.accountId, appId, ...child.split("/"));
+  let directory;
+  if (location) {
+    const home = context.home ?? context.roots?.USERPROFILE ?? require("node:os").homedir();
+    if (typeof home !== "string" || !path.isAbsolute(home) || home.includes("\0")) return null;
+    // Only the captured account's exact SteamID64 child, never a wildcard or
+    // legacy unowned directory. Unknown selectors fail closed in older clients.
+    const steamId64 = String(INDIVIDUAL_BASE + BigInt(current.accountId));
+    directory = path.join(home, "AppData", "LocalLow", ...location.path.split("/"), steamId64);
+  } else {
+    directory = path.join(current.steamRoot, "userdata", current.accountId, appId, ...child.split("/"));
+  }
   if (!directoryChain(directory, true)) return null;
   return Object.freeze({ directory, owner: Object.freeze({ provider: "steam", accountId: current.accountId, appId }) });
 }
@@ -163,13 +181,15 @@ function storageEditionFor(editionSlug, owner) {
 }
 
 function assertSaveOwnership(filter, owner, assertCurrent) {
-  if (filter?.directory?.steamAccount && !owner) throw new Error("Steam save owner binding is required");
-  if (["verified-launch-root", "effective-retroarch"].includes(filter?.directory?.requires) && typeof assertCurrent !== "function") {
+  const selector = filter?.directory;
+  const steamRule = selector?.steamAccount || (selector?.requires === "steam-account-root" ? selector.path : null);
+  if (steamRule && !owner) throw new Error("Steam save owner binding is required");
+  if (["verified-launch-root", "effective-retroarch", ...require("./nativeSaveRoots").CAPABILITIES].includes(filter?.directory?.requires) && typeof assertCurrent !== "function") {
     throw new Error("Verified save launch root recheck is required");
   }
   if (owner) {
     assertSteamSnapshotOwner(owner, owner);
-    if (filter?.directory?.steamAccount && filter.directory.steamAccount.appId !== owner.appId) {
+    if (steamRule && steamRule.appId !== owner.appId) {
       throw new Error("Steam save app does not match the catalog selector");
     }
     if (typeof assertCurrent !== "function") throw new Error("Steam save identity recheck is required");
@@ -177,5 +197,16 @@ function assertSaveOwnership(filter, owner, assertCurrent) {
   if (typeof assertCurrent === "function") assertCurrent();
 }
 
+// Async callers may refresh bounded external proofs before the synchronous
+// ownership assertion. The supplied preflight owns its timeout/cancellation.
+// Never run the assertion after a rejected preflight.
+async function checkSaveOwnership(filter, owner, assertCurrent, beforeAssert = null) {
+  if (beforeAssert != null) {
+    if (typeof beforeAssert !== "function") throw new TypeError("Save preflight must be a function");
+    await beforeAssert();
+  }
+  assertSaveOwnership(filter, owner, assertCurrent);
+}
+
 module.exports = { accountIdFromSteamId64, parseLoginUsers, captureSteamAccount, resolveSteamAccountSave,
-  assertSteamSnapshotOwner, storageEditionFor, assertSaveOwnership };
+  assertSteamSnapshotOwner, storageEditionFor, assertSaveOwnership, checkSaveOwnership };

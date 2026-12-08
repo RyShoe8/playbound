@@ -1,0 +1,164 @@
+{
+  "observedAt": "2026-12-08",
+  "scope": [
+    "sephiria",
+    "loria",
+    "the-legend-of-zelda-mystery-of-solarus-dx",
+    "tung",
+    "ironwolf",
+    "unfortunate-spacemen"
+  ],
+  "verification": "Source and synthetic transport review; not gameplay tested",
+  "guard": "Exact prior live TR-D Sephiria policy supplied by parent; parent must recheck live equality before assembly. No unrelated fixes changed.",
+  "sources": [
+    {
+      "id": "native-common-path",
+      "url": "https://github.com/0xMashiro/SephiriaEnhancements/blob/4731b5d5f01d68e227e303571c855f26a382ef3d/Diagnostics/SupportLogger.cs",
+      "kind": "community native-game integration source",
+      "finding": "SupportLogger.DirectoryPath uses Path.Combine(SaveData.CommonPath, Mods, SephiriaEnhancements, Logs, Support), not its own guessed base root."
+    },
+    {
+      "id": "mod-root-doc",
+      "url": "https://github.com/0xMashiro/SephiriaEnhancements/blob/4731b5d5f01d68e227e303571c855f26a382ef3d/README.md",
+      "kind": "same pinned project documentation",
+      "finding": "System Documents -> Saved Games/Sephiria/Mods/SephiriaEnhancements/Logs/Support. Source commit2026-09-19. Combined with native field access, corroborates Documents-root builds. Does not provide the proprietary CommonPath implementation or establish fallback ordering."
+    },
+    {
+      "id": "developer-root",
+      "url": "https://steamcommunity.com/app/2436940/discussions/1/592938395265684537/",
+      "kind": "primary developer instructions",
+      "finding": "Windows Documents/Saved Games/Sephiria. Linux has no native build. Conflicting FAQ home root remains an explicitly excluded legacy/alternate layout, not an ordered fallback."
+    },
+    {
+      "id": "mid-run",
+      "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1827626365768135",
+      "kind": "primary0.11.0 Chapter5 update",
+      "finding": "Names SLOT1TMP.sav and SLOT?TMP.sav as mid-save data; profile-only transfer omits in-progress run. Read via public ISteamNews API; not interpreted as disposable settings or logs."
+    },
+    {
+      "id": "native-tmp-call",
+      "url": "https://github.com/0xMashiro/SephiriaEnhancements/blob/4731b5d5f01d68e227e303571c855f26a382ef3d/Runtime/Diagnostics/NativeLoadingProfilingPatches.cs",
+      "kind": "community native-game integration source",
+      "finding": "Patches native SaveManager.LoadTMP, corroborating current mid-run load method."
+    },
+    {
+      "id": "loria-source",
+      "url": "https://steamcommunity.com/app/946660/discussions/0/1839063537785696156/",
+      "kind": "developer response and Linux reproduction",
+      "finding": "Literal-backslash Profiles\\Save0.profile writer issue, not a normal nested path. New public news search did not find a confirmed fix."
+    },
+    {
+      "id": "loria-download",
+      "url": "https://www.moddb.com/games/loria-rage-of-chaos/downloads",
+      "kind": "developer-uploaded2017 demo listing",
+      "finding": "Older demo predates2019 native support and cannot alone establish current native save writer. Direct download page returned403 via OS-trust HTTP; official www.loriagame.com DNS failed."
+    },
+    {
+      "id": "loria-native-release",
+      "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/2461683368374493430",
+      "kind": "primary Linux support announcement",
+      "finding": "Confirms native Linux release, not save filename repair or root semantics."
+    },
+    {
+      "id": "spacemen-old-local",
+      "url": "https://steamcommunity.com/app/408900/discussions/3/4576185279366969832/",
+      "kind": "primary developer support2020",
+      "finding": "Zag attributes rank progression to local AppData files mirrored by Steam Cloud in2020. This predates1.6 migration and cannot establish current local authoritative payload or account suffix."
+    },
+    {
+      "id": "spacemen-migration",
+      "url": "https://steamcommunity.com/games/408900/announcements/detail/4237326104320853384",
+      "kind": "primary1.6 release",
+      "finding": "Rank and XP moved to Steam Stats. Existing customization/loadout files are not evidence of remaining durable unlock authority."
+    },
+    {
+      "id": "solarus-source",
+      "url": "https://gitlab.com/solarus-games/solarus/-/tree/v2.1.4",
+      "kind": "primary pinned engine",
+      "finding": "Current external catalog entry does not bind this engine. Verified engine/quest selection is needed before applying its root semantics."
+    },
+    {
+      "id": "tung",
+      "url": "https://store.steampowered.com/app/4341400/TUNG/",
+      "kind": "primary store",
+      "finding": "Correct Niche Games app. Anonymous Steam download unavailable, no substitute mobile game evidence used."
+    },
+    {
+      "id": "ironwolf",
+      "url": "https://store.steampowered.com/app/2530670/",
+      "kind": "primary store",
+      "finding": "Correct free non-VR app. Never substituted VR package552080 or unrelated WolfQuest Ironwolf modes."
+    }
+  ],
+  "packageAttempts": [
+    {
+      "appId": 2530670,
+      "game": "ironwolf",
+      "transport": "Official Valve SteamCMD anonymous app_update in isolated temp tree",
+      "result": "Missing configuration; no package obtained"
+    },
+    {
+      "appId": 946660,
+      "game": "loria",
+      "transport": "Same; app_info_update1 before app_update",
+      "result": "No subscription"
+    },
+    {
+      "appId": 987650,
+      "game": "loria-demo",
+      "transport": "Same anonymous app_update",
+      "result": "No subscription"
+    },
+    {
+      "appId": 4341400,
+      "game": "tung",
+      "transport": "Same anonymous app_update",
+      "result": "No subscription"
+    },
+    {
+      "appId": 408900,
+      "game": "unfortunate-spacemen",
+      "transport": "Same anonymous app_update",
+      "result": "No subscription"
+    }
+  ],
+  "outcomes": [
+    {
+      "key": "sephiria",
+      "status": "source-reviewed-partial-recipe",
+      "change": "Windows Documents-based root enabled; exact TMP companions added Windows/Mac. No guessed multi-root preference. Existing Mac root retained, Linuxfalse.",
+      "limits": "Actual proprietary writer implementation not obtained; community native integration plus developer root is evidence for Documents builds only. Home-root Windows and Documents-root Mac excluded. Mid-run format compatibility not gameplay tested."
+    },
+    {
+      "key": "loria",
+      "status": "package-access-blocker",
+      "newEvidence": "Anonymous full game and demo denied subscription; old2017 developer demo transport403 and old official site DNS failure. Public developer news confirms native support but no separator fix.",
+      "needed": "Current native Loria managed assembly plus Unity build metadata/company/product and any path override. Must prove Linux filename behavior and Mac legacy root precedence. Existing Windows campaign rule unchanged."
+    },
+    {
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "status": "runtime-binding-blocker",
+      "newEvidence": "Reviewed saveOperations routing: generic verified-launch-root only binds xr-engine-default; external catalog URL does not provide engine or quest identity.",
+      "needed": "Selected Solarus executable/version or digest, actual selected quest/archive identity/write_dir, effective launch args/CWD and user-root overrides. Recheck before snapshot/restore mutation. A directory marker or website URL is insufficient. No new helper implemented."
+    },
+    {
+      "key": "tung",
+      "status": "package-access-blocker",
+      "newEvidence": "Anonymous package download denied subscription; app-specific public save discussion search produced no matching threads.",
+      "needed": "Shipped Unreal SaveGame call/slot literals and project Saved root; distinguish checkpoints from input/video settings. Actual package needed, not broader name search."
+    },
+    {
+      "key": "ironwolf",
+      "status": "package-access-blocker",
+      "newEvidence": "Anonymous non-VR package failed Missing configuration; no package in inspected D:/Games or Steamcommon inventories; app-specific save search no matching threads.",
+      "needed": "Non-VR app2530670 managed assemblies and runtime metadata to trace mission completion writes or prove no durable state. VR app cannot substitute."
+    },
+    {
+      "key": "unfortunate-spacemen",
+      "status": "residual-payload-ownership-blocker",
+      "newEvidence": "Developer2020 local/cloud support establishes chronology before1.6 migration; anonymous package denied subscription. Still no proof of suffix encoding or residual unlock contents.",
+      "needed": "If remaining PlayerProgression suffix is current SteamID64, requires account-bound exact filenames under LocalAppData, not only an appended account subdirectory. Parent steam-account-root currently local-low/subdirectory and cannot safely express this. First prove suffix and residual contents from writer."
+    }
+  ],
+  "safety": "No game installers/executables executed. SteamCMD used solely as anonymous content downloader; no login credentials or personal saves accessed. No runtime/shared inventory/pending/DB/commit edits."
+}

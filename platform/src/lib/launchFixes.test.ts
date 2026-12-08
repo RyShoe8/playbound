@@ -285,4 +285,47 @@ describe("launch fixes", () => {
       expect(entry.fixes).toEqual(fixes ?? null);
     }
   });
+  it("restricts verified Julius roots to pinned builds and city-save payloads", () => {
+    const descriptor = { version: "1.8.0", platform: "win32", executableSha256: "a".repeat(64) };
+    const directory = { requires: "julius-root", path: descriptor };
+    const recipe = (path: unknown) => ({ saves: { path, verified: "Source reviewed" } });
+    expect(launchFixesSchema.safeParse(recipe({ directory, files: ["*.sav"] })).success).toBe(true);
+    expect(launchFixesSchema.safeParse(recipe(directory)).success).toBe(false);
+    for (const files of [["*"], ["*.sav", "julius.ini"], ["../*.sav"]]) {
+      expect(launchFixesSchema.safeParse(recipe({ directory, files })).success).toBe(false);
+    }
+    for (const patch of [{ version: "latest" }, { platform: "darwin" }, { executableSha256: "unknown" }, { arbitraryRoot: "C:/" }]) {
+      expect(launchFixesSchema.safeParse(recipe({ directory: { ...directory, path: { ...descriptor, ...patch } }, files: ["*.sav"] })).success).toBe(false);
+    }
+    expect(launchFixesSchema.safeParse(recipe({ directory, files: ["*.sav"], xml: [] })).success).toBe(false);
+  });
+  it("accepts account-bound LocalLow roots and rejects ambiguous external paths", () => {
+    const descriptor = { appId: "4398020", location: { root: "local-low", path: "High Mountain Games/Blastlane Racers/Users" } };
+    const recipe = (value: unknown) => ({ saves: { win32: { verified: "Source reviewed", path: {
+      directory: { requires: "steam-account-root", path: value }, files: ["car_progress.json"],
+    } } } });
+    expect(launchFixesSchema.safeParse(recipe(descriptor)).success).toBe(true);
+    for (const value of [
+      { ...descriptor, child: "remote" },
+      { ...descriptor, appId: "4294967296" },
+      ...["../other", "/root", "Users/*", "Users/Other ", "Users/Other:stream"].map(path => ({ ...descriptor, location: { root: "local-low", path } })),
+      { ...descriptor, location: { root: "arbitrary", path: "Users" } },
+    ]) expect(launchFixesSchema.safeParse(recipe(value)).success).toBe(false);
+  });
+  it("does not let native bindings broaden their reviewed payload or root", () => {
+    const cases = [
+      { directory: { requires: "bio-crisis-save-root" }, files: ["savedat*.dat", "sbattle.dat", "clears.dat"] },
+      { directory: { requires: "syndwars-root", path: { version: "0.3.8.3283", platform: "win32", executableSha256: "a".repeat(64) } }, files: ["*.sav"] },
+      { directory: { requires: "solarus-root", path: { version: 1, platform: "win32", executableSha256: "a".repeat(64), runtimeTreeSha256: "b".repeat(64), questTreeSha256: "c".repeat(64), questDatSha256: "d".repeat(64), writeDir: "zsdx" } }, files: ["save1.dat", "save2.dat", "save3.dat"] },
+    ];
+    const valid = (path: unknown) => launchFixesSchema.safeParse({ saves: { path, verified: "Source reviewed" } }).success;
+    for (const filter of cases) {
+      expect(valid(filter)).toBe(true);
+      expect(valid(filter.directory)).toBe(false);
+      expect(valid({ ...filter, files: ["*"] })).toBe(false);
+      expect(valid({ ...filter, files: [...filter.files, "config.ini"] })).toBe(false);
+      expect(valid({ ...filter, directory: { ...filter.directory, arbitraryRoot: "C:/" } })).toBe(false);
+      expect(valid({ ...filter, jsonFields: [] })).toBe(false);
+    }
+  });
 });

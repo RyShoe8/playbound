@@ -1,0 +1,64 @@
+{
+  "game": "bombanana",
+  "status": "partial-customization-progress-ready",
+  "expectedBasis": "Previously reviewed TR-C saves:false policy; guarded apply must reject any other current fixes. No authenticated read or database access in this follow-up.",
+  "scope": {
+    "win32": "Steam userdata/<bound account>/4656000/remote/bn_customization.sav only",
+    "darwin": "Disabled: existing account binding is Windows-only; macOS payload/root and application identifier are not verified.",
+    "linux": "Disabled: no authenticated Linux install route."
+  },
+  "sources": [
+    {
+      "url": "https://github.com/Arad119/BOMBANANA-Editor/tree/6d0288e0b805e6d92fd4ef270f10dbcd032ca9bd",
+      "provenance": "Independent MIT-licensed community reverse engineering; not official game source",
+      "files": [
+        "bombanana_save.py",
+        "README.md",
+        "docs/savecore.js"
+      ],
+      "facts": [
+        "Serializer identified as Bombanana.Customization.CustomizationSaveStore, IL2CPP version 1.1.1.",
+        "default_save_paths establishes the exact Steam userdata app and remote filename. Its account enumeration is NOT adopted.",
+        "BNC1 framed binary includes JSON customization payload, salt and signature.",
+        "Payload includes SteamId, obfuscated Banana balance, nonce, Canary, UnlockedIds and Loadouts. MAC binds SteamId and Application.identifier.",
+        "Author only tested game 1.1.1 and disclaims future updates."
+      ]
+    },
+    {
+      "url": "https://api.steamcmd.net/v1/info/4656000",
+      "provenance": "Public community mirror of Steam app configuration",
+      "facts": [
+        "Windows BOMBANANA.exe and macOS BOMBANANA.app; install directory BOMBANANA!.",
+        "UFS quota 100000000 and maxnumfiles 10; no AutoCloud root/filename. Corroborates cloud availability, not the exact file."
+      ]
+    },
+    {
+      "url": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v0002/?appid=4656000&count=50&maxlength=0&format=json",
+      "provenance": "Developer Steam announcements through official API",
+      "facts": [
+        "Launch Features announcement describes campaign, endless and custom modes but does not establish campaign persistence root or payload."
+      ]
+    }
+  ],
+  "ownership": "Existing steamAccount selector requires exactly one MostRecent Steam identity; app/account/edition snapshot ownership and revalidation reject account switches. Never enumerate accounts or choose newest save. Opaque same-account backup preserves all original bytes/signatures; no currency editing or identity rewriting.",
+  "excluded": [
+    "All other remote files",
+    "settings/logs",
+    "Steam loginusers.vdf and credentials",
+    "Other Steam accounts",
+    "Unproven campaign/level persistence"
+  ],
+  "localPackageInspection": {
+    "method": "Read Steam library path metadata and exact appmanifest existence; inspect only matching installed directory names, never user saves.",
+    "libraries": [
+      "C:/Program Files (x86)/Steam",
+      "D:/SteamLibrary"
+    ],
+    "result": "Neither library has appmanifest_4656000.acf or a matching installed package; D:/Games and D:/GOG also had no BOMBANANA-named package. No executable game code was run."
+  },
+  "remainingTechnicalLimits": [
+    "Campaign save serializer and filename are not established by available source; no installed package available for static inspection. Cannot safely include a guessed LocalLow/PlayerPrefs root.",
+    "macOS Steam identity binding and actual game payload/root are unverified."
+  ],
+  "validation": "Real SaveData and saveOperations with synthetic Steam identity fixtures and opaque synthetic BNC1-shaped bytes only; not gameplay tested. No claim of a valid game HMAC or current-build compatibility playtest."
+}

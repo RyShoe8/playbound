@@ -1,0 +1,72 @@
+{
+  "id": "cloud-followup-d-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "sephiria",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": false,
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Saved Games/Sephiria"
+                },
+                "files": [
+                  "SLOT1.sav",
+                  "SLOT2.sav",
+                  "SLOT3.sav"
+                ],
+                "notice": "Developer FAQ home-directory slots only. Documents-based installations are not covered; conflicting developer guidance does not establish migration precedence. Separate preferences and logs excluded."
+              },
+              "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+            },
+            "linux": false
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/Saved Games/Sephiria",
+                "files": [
+                  "SLOT1.sav",
+                  "SLOT2.sav",
+                  "SLOT3.sav",
+                  "SLOT1TMP.sav",
+                  "SLOT2TMP.sav",
+                  "SLOT3TMP.sav"
+                ],
+                "notice": "Documents-based Windows saves: three profiles and their mid-run companions. Legacy home/Saved Games builds and backups are not selected. Separate settings/mod logs stay local; preferences embedded in progress travel with it."
+              },
+              "verified": "Developer bug-report root plus community mod using native SaveData.CommonPath (4731b5d); official0.11 patch notes identify TMP progress. Source-reviewed, synthetic SaveData validated; not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Saved Games/Sephiria"
+                },
+                "files": [
+                  "SLOT1.sav",
+                  "SLOT2.sav",
+                  "SLOT3.sav",
+                  "SLOT1TMP.sav",
+                  "SLOT2TMP.sav",
+                  "SLOT3TMP.sav"
+                ],
+                "notice": "Developer FAQ home-directory profiles and mid-run companions only. Documents-based installations and dated backups are excluded. Separate settings stay local; preferences embedded in progress travel with it."
+              },
+              "verified": "Developer FAQ home root and official0.11 patch notes identify profile/TMP progress; source reviewed and synthetic SaveData validated; not gameplay tested."
+            },
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

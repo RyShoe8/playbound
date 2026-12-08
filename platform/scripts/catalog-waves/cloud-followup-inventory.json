@@ -1,0 +1,3479 @@
+{
+  "reviewedOn": "2026-12-07",
+  "scope": "39 Testing/Ready games and 10 real editions only; published-196 coverage is separate.",
+  "classificationMeaning": {
+    "partial": "A reviewed scoped native save policy exists; payload, platform, route and runtime restrictions remain. Does not mean all progress is covered or the capability is shipped.",
+    "disabled": "Explicit native saves:false retained; see evidence for provider policy or unresolved safe-payload/root ownership.",
+    "outside-native": "No native installer save operation; browser state or absent install route is not automatically backed up."
+  },
+  "sourcePrecedence": "Previous TR set policies followed by cloud-followup-Release.json as the sole canonical follow-up operation set. Individual wave/research artifacts are provenance only, not additional operations. All eight follow-up policies are integrated in source; matching launcher release remains pending. Historical deferred/requires-launcher filenames do not indicate missing source integration.",
+  "releaseStatus": {
+    "followupCatalogApplied": false,
+    "productionReceipt": null,
+    "matchingLauncherReleasePending": true,
+    "capabilitiesShippedByThisReview": false,
+    "gameplayTested": false,
+    "note": "Parent will append verified rollout receipt. Existing TR deployment is historical; native follow-ups require matching source capabilities in a released launcher build. Source/static/synthetic review does not establish physical save/load acceptance.",
+    "sourceCapabilitiesIntegrated": true
+  },
+  "previousTRDeployment": {
+    "commit": "4f644377",
+    "applyRun": "https://github.com/RyShoe8/playbound/actions/runs/47982556362",
+    "applyResult": "success",
+    "repositoryChecks": "https://github.com/RyShoe8/playbound/actions/runs/47982556347",
+    "repositoryChecksResult": "success",
+    "verifiedAt": "2026-12-08T03:59:11.505Z",
+    "liveVerification": {
+      "baseInstallResponses": 33,
+      "publicEditionResponses": 8,
+      "hiddenAdminRecipeResponses": 2,
+      "mismatches": 0,
+      "statusesPreserved": true,
+      "hiddenEditionsPreserved": true,
+      "method": "Authenticated built-in browser DOM readback; canonical sorted-key FNV policy fingerprints compared with reviewed wave"
+    },
+    "configuredBaseGames": 20,
+    "configuredEditions": 6,
+    "explicitDisabledPolicies": 17,
+    "noNativeInstallerRecords": 6,
+    "limitation": "Platform-scoped catalog policies only. See each group research file for provider-managed/browser progress, unsupported roots and remaining runtime gaps. Not physical save/load acceptance. No new launcher version was built by this task."
+  },
+  "summary": {
+    "games": 39,
+    "editions": 10,
+    "previousTRPolicyOperations": 43,
+    "reviewedFollowupPolicies": 8,
+    "currentFollowupAssemblyOperations": 8,
+    "coverageCounts": {
+      "outside-native": 6,
+      "disabled": 11,
+      "partial": 32
+    },
+    "gameCoverageCounts": {
+      "outside-native": 6,
+      "disabled": 10,
+      "partial": 23
+    },
+    "editionCoverageCounts": {
+      "partial": 9,
+      "disabled": 1
+    }
+  },
+  "games": [
+    {
+      "kind": "game",
+      "key": "no-one-lives-forever-browser",
+      "catalogStatus": "testing",
+      "coverage": "outside-native",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "outside-native",
+        "darwin": "outside-native",
+        "linux": "outside-native"
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": false,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Browser-only, no installed save recipe or catalog mutation. Provider cloud works only under the documented sign-in path; guest IndexedDB is not native SaveData. Original desktop edition must not inherit this relationship.",
+        "Desktop browser IndexedDB and guest progress are outside native backups. Documented sign-in provider sync is source-reviewed, not tested. No existing external-origin export/import bridge."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md",
+        "cloud-followup-E.research.json",
+        "cloud-followup-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "steel-legions",
+      "catalogStatus": "testing",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-E.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Official Windows online client only; no native Mac/Linux campaign path inferred. Explicit saves:false applies to client progression backups. This is a provider policy, not proof every cached byte is ephemeral; settings/login/cache are excluded."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "castlevania-simons-destiny",
+      "catalogStatus": "testing",
+      "coverage": "outside-native",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "outside-native",
+        "darwin": "outside-native",
+        "linux": "outside-native"
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": false,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Parent authenticated admin review: no configured installer; absent from launcher feed. GZDoom IPK3 alone cannot establish launched executable, engine version, user directory or save compatibility. Need a separately authorized installer route and effective GZDoom save-root context. Do not instantiate launcherInstall merely to add saves."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "No configured launcher route; no save policy operation.",
+        "linux": "No configured launcher route; no save policy operation.",
+        "darwin": "No configured launcher route; no save policy operation."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-empire-at-war-gold-pack",
+      "catalogStatus": "testing",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "not-configured",
+        "linux": "not-configured"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Petroglyph",
+            "files": [
+              "Empire At War/Save/*",
+              "Empire At War - Forces of Corruption/Save/*"
+            ],
+            "notice": "GOG Windows roaming-data saves only. Steam uses Saved Games and is not covered by this profile. Match game build and mods; mod and vanilla saves share these folders."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Petroglyph",
+            "files": [
+              "Empire At War/Save/*",
+              "Empire At War - Forces of Corruption/Save/*"
+            ],
+            "notice": "GOG Windows roaming-data saves only. Steam uses Saved Games and is not covered by this profile. Match game build and mods; mod and vanilla saves share these folders."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "GOG Windows roaming-data saves only. Steam uses Saved Games and is not covered by this profile. Match game build and mods; mod and vanilla saves share these folders."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "syndicate-wars",
+      "catalogStatus": "testing",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "not-configured"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/SWARS/QDATA/SAVEGAME",
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Original GOG Windows SWARS layout only. DOSBox custom mounts, macOS wrapper layouts and SyndWarsFX are separate."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "darwin": false
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/SWARS/QDATA/SAVEGAME",
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Original GOG Windows SWARS layout only. DOSBox custom mounts, macOS wrapper layouts and SyndWarsFX are separate."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "darwin": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Original GOG Windows SWARS layout only. DOSBox custom mounts, macOS wrapper layouts and SyndWarsFX are separate."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "loria",
+      "catalogStatus": "testing",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-D.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%HOME%/AppData/LocalLow/Loria/Loria",
+            "files": [
+              "Profiles/*.profile"
+            ],
+            "notice": "Campaign profiles only; mid-mission saves are not covered. GameSettings.json and registry settings excluded. Native Mac/Linux paths and the historical Linux separator defect remain unresolved."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%HOME%/AppData/LocalLow/Loria/Loria",
+            "files": [
+              "Profiles/*.profile"
+            ],
+            "notice": "Campaign profiles only; mid-mission saves are not covered. GameSettings.json and registry settings excluded. Native Mac/Linux paths and the historical Linux separator defect remain unresolved."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Campaign profiles only; mid-mission saves are not covered. GameSettings.json and registry settings excluded. Native Mac/Linux paths and the historical Linux separator defect remain unresolved.",
+        "Current native Loria managed assembly plus Unity build metadata/company/product and any path override. Must prove Linux filename behavior and Mac legacy root precedence. Existing Windows campaign rule unchanged.",
+        "Anonymous full game and demo denied subscription; old2017 developer demo transport403 and old official site DNS failure. Public developer news confirms native support but no separator fix."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-D.research.json",
+        "cloud-testing-ready-TR-D.research.md",
+        "cloud-followup-D.research.json"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "campaign Profiles/*.profile only",
+        "darwin": "blocked: native Unity root/version precedence unproven",
+        "linux": "blocked: developer-acknowledged literal-backslash filename bug; current build fix and root need proof"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metal-slug",
+      "catalogStatus": "testing",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-A.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%LOCALAPPDATA%/mslug1",
+            "files": [
+              "*"
+            ],
+            "notice": "DotEmu Windows port only. Publisher-declared flat cloud payload; port configuration may travel with progress. Nested files, other ports, Steam account data and Wine prefixes are excluded."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false,
+        "darwin": false
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%LOCALAPPDATA%/mslug1",
+            "files": [
+              "*"
+            ],
+            "notice": "DotEmu Windows port only. Publisher-declared flat cloud payload; port configuration may travel with progress. Nested files, other ports, Steam account data and Wine prefixes are excluded."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false,
+        "darwin": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "DotEmu Windows port only. Publisher-declared flat cloud payload; port configuration may travel with progress. Nested files, other ports, Steam account data and Wine prefixes are excluded.",
+        "DotEmu Windows port: GOG cloud location and publisher Steam UFS agree on LOCALAPPDATA/mslug1; Steam specifies flat * (four-file quota). This deliberately follows the publisher cloud unit, including any coupled port configuration; it is not a progress-only field claim."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "DotEmu Windows port: GOG cloud location and publisher Steam UFS agree on LOCALAPPDATA/mslug1; Steam specifies flat * (four-file quota). This deliberately follows the publisher cloud unit, including any coupled port configuration; it is not a progress-only field claim.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "last-resort",
+      "catalogStatus": "testing",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-A.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Need owned Code Mystics Last Resort static package (NeoGeo.exe and relevant shipped config/source), then inspect save writers. Same-engine Super Sidekicks proof does not identify this title's write path. No generic capability can establish unknown filename ownership by itself."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md",
+        "cloud-followup-A.research.json"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "Blocked: selected GOG Code Mystics Windows port has cloud disabled and no declared cloud locations. Not provider-managed. No inspected Last Resort package establishes progress filenames; another Code Mystics title is not sufficient ownership proof. Need this title's static save writer and generated payload mapping; do not borrow Data/~savegame.bin from Super Sidekicks or use a broad Data copy.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shock-troopers",
+      "catalogStatus": "testing",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-A.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Steam mirror supplies quota/count only, not a publisher allowlist. Need the DotEmu binary remote-storage calls/file serializer or exact official payload manifest. Do not infer filenames from Metal Slug or use root wildcard based only on matching directories."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md",
+        "cloud-followup-A.research.json"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "Blocked: Windows DotEmu root LOCALAPPDATA/shocktro is confirmed by publisher GOG cloud and community manifest, but no exact progress payload or separable-settings filenames were established. Need shipped serializer/filename evidence or an exact publisher flat-file allowlist. Root-wide copying is not enabled on root evidence alone.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wing-commander-35th-anniversary-edition",
+      "catalogStatus": "testing",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-A.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%SAVEDGAMES%/Origin Systems/Wing Commander 1",
+            "files": [
+              "**/SAVEGAME.WLD"
+            ],
+            "notice": "Enhanced Windows release only, including SAVEGAME.WLD campaign subfolders. DOS and WCAT alternate launchers use different roots and are not covered. Preferences excluded."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false,
+        "darwin": false
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%SAVEDGAMES%/Origin Systems/Wing Commander 1",
+            "files": [
+              "**/SAVEGAME.WLD"
+            ],
+            "notice": "Enhanced Windows release only, including SAVEGAME.WLD campaign subfolders. DOS and WCAT alternate launchers use different roots and are not covered. Preferences excluded."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false,
+        "darwin": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Enhanced Windows release only, including SAVEGAME.WLD campaign subfolders. DOS and WCAT alternate launchers use different roots and are not covered. Preferences excluded.",
+        "Primary GOG enhanced Windows play task and both enhanced Secret Missions binaries use Saved Games/Origin Systems/Wing Commander 1 and SAVEGAME.WLD. DOS and WCAT alternate launch tasks are excluded."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "Primary GOG enhanced Windows play task and both enhanced Secret Missions binaries use Saved Games/Origin Systems/Wing Commander 1 and SAVEGAME.WLD. DOS and WCAT alternate launch tasks are excluded.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "opensc2k",
+      "catalogStatus": "testing",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "preferExisting": [
+                "{exeDir}/data"
+              ],
+              "defaultRoot": "%APPDATA%/Godot/app_userdata/OpenSC2K",
+              "child": "cities"
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": {
+                "preferExisting": [
+                  "{exeDir}/data"
+                ],
+                "defaultRoot": "%XDG_DATA_HOME%/godot/app_userdata/OpenSC2K",
+                "child": "cities"
+              }
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Godot/app_userdata/OpenSC2K/cities"
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "preferExisting": [
+                "{exeDir}/data"
+              ],
+              "defaultRoot": "%APPDATA%/Godot/app_userdata/OpenSC2K",
+              "child": "cities"
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": {
+                "preferExisting": [
+                  "{exeDir}/data"
+                ],
+                "defaultRoot": "%XDG_DATA_HOME%/godot/app_userdata/OpenSC2K",
+                "child": "cities"
+              }
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Godot/app_userdata/OpenSC2K/cities"
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "hyperdisc-arena",
+      "catalogStatus": "testing",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-E.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Godot/app_userdata/HyperDisc Arena",
+            "files": [
+              "story.cfg",
+              "league.cfg",
+              "tutorial.cfg"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Godot/app_userdata/HyperDisc Arena"
+            },
+            "files": [
+              "story.cfg",
+              "league.cfg",
+              "tutorial.cfg"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/godot/app_userdata/HyperDisc Arena"
+            },
+            "files": [
+              "story.cfg",
+              "league.cfg",
+              "tutorial.cfg"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Godot/app_userdata/HyperDisc Arena",
+            "files": [
+              "story.cfg",
+              "league.cfg",
+              "tutorial.cfg"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Godot/app_userdata/HyperDisc Arena"
+            },
+            "files": [
+              "story.cfg",
+              "league.cfg",
+              "tutorial.cfg"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/godot/app_userdata/HyperDisc Arena"
+            },
+            "files": [
+              "story.cfg",
+              "league.cfg",
+              "tutorial.cfg"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build.",
+        "Official native desktop Windows/macOS/Linux v0.2.13. Browser IndexedDB, editor/custom user-dir exports, modified application name and Wine are not selected. Native Mac/Linux require matching launcher build. Earlier Hyperdisc exclusion was soundtrack-only and is superseded by explicit all-Testing/Ready scope. No real editions in parent inventory."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "sephiria",
+      "catalogStatus": "testing",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-followup-Release.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/Saved Games/Sephiria",
+            "files": [
+              "SLOT1.sav",
+              "SLOT2.sav",
+              "SLOT3.sav",
+              "SLOT1TMP.sav",
+              "SLOT2TMP.sav",
+              "SLOT3TMP.sav"
+            ],
+            "notice": "Documents-based Windows saves: three profiles and their mid-run companions. Legacy home/Saved Games builds and backups are not selected. Separate settings/mod logs stay local; preferences embedded in progress travel with it."
+          },
+          "verified": "Developer bug-report root plus community mod using native SaveData.CommonPath (4731b5d); official0.11 patch notes identify TMP progress. Source-reviewed, synthetic SaveData validated; not gameplay tested."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Saved Games/Sephiria"
+            },
+            "files": [
+              "SLOT1.sav",
+              "SLOT2.sav",
+              "SLOT3.sav",
+              "SLOT1TMP.sav",
+              "SLOT2TMP.sav",
+              "SLOT3TMP.sav"
+            ],
+            "notice": "Developer FAQ home-directory profiles and mid-run companions only. Documents-based installations and dated backups are excluded. Separate settings stay local; preferences embedded in progress travel with it."
+          },
+          "verified": "Developer FAQ home root and official0.11 patch notes identify profile/TMP progress; source reviewed and synthetic SaveData validated; not gameplay tested."
+        },
+        "linux": false
+      },
+      "previousTRSavePolicy": {
+        "win32": false,
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Saved Games/Sephiria"
+            },
+            "files": [
+              "SLOT1.sav",
+              "SLOT2.sav",
+              "SLOT3.sav"
+            ],
+            "notice": "Developer FAQ home-directory slots only. Documents-based installations are not covered; conflicting developer guidance does not establish migration precedence. Separate preferences and logs excluded."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": true,
+        "inCurrentFollowupAssembly": true,
+        "followupApplied": false,
+        "sourceCapabilitiesIntegrated": true
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Documents-based Windows saves: three profiles and their mid-run companions. Legacy home/Saved Games builds and backups are not selected. Separate settings/mod logs stay local; preferences embedded in progress travel with it.",
+        "Developer FAQ home-directory profiles and mid-run companions only. Documents-based installations and dated backups are excluded. Separate settings stay local; preferences embedded in progress travel with it.",
+        "Windows Documents-based root enabled; exact TMP companions added Windows/Mac. No guessed multi-root preference. Existing Mac root retained, Linuxfalse.",
+        "Actual proprietary writer implementation not obtained; community native integration plus developer root is evidence for Documents builds only. Home-root Windows and Documents-root Mac excluded. Mid-run format compatibility not gameplay tested."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-D.research.json",
+        "cloud-testing-ready-TR-D.research.md",
+        "cloud-followup-D.research.json",
+        "cloud-followup-D.json",
+        "cloud-followup-Release.json"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil-containment",
+      "catalogStatus": "ready",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-A.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Actual five episode members now downloaded, CRC checked and hashed. Need a documented/static decoder for this nonstandard shipped container or author-decoded manifests; then prove each SavePath. No new launcher selector required if paths confirm Data/savedata/episode0..4. Live false remains unchanged."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md",
+        "cloud-followup-A.research.json"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "Blocked: v1.3 ZIP proves Data/savedata/episode0..4; REC.exe proves savedat%d.dat and wrapper selects mod_ep0..4. Episode archive SavePath manifests were not extracted, so directory scaffolding is not proof of the active save destination. Need each shipped mod_epN.7z manifest SavePath, then use marker-bound Data/savedata episode filters. No further download pending.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "disciples-2-gold",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "not-configured",
+        "linux": "not-configured"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{exeDir}/SaveGame",
+            "files": [
+              "*"
+            ],
+            "notice": "Selected Disciples II installation SaveGame folder only. Other Gold bundle installations, exported leaders and settings are separate."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{exeDir}/SaveGame",
+            "files": [
+              "*"
+            ],
+            "notice": "Selected Disciples II installation SaveGame folder only. Other Gold bundle installations, exported leaders and settings are separate."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Selected Disciples II installation SaveGame folder only. Other Gold bundle installations, exported leaders and settings are separate."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "arma-cold-war-assault-remastered",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "not-configured",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/CWR/Users",
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/CWR/Users"
+            },
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/CWR/Users",
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/CWR/Users"
+            },
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "unmech3",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-E.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%USERPROFILE%/AppData/LocalLow/Mech3org/UnMech3",
+            "files": [
+              "campaignProfile.json"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Mech3org/UnMech3"
+            },
+            "files": [
+              "campaignProfile.json"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_CONFIG_HOME%/unity3d/Mech3org/UnMech3"
+            },
+            "files": [
+              "campaignProfile.json"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%USERPROFILE%/AppData/LocalLow/Mech3org/UnMech3",
+            "files": [
+              "campaignProfile.json"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Mech3org/UnMech3"
+            },
+            "files": [
+              "campaignProfile.json"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_CONFIG_HOME%/unity3d/Mech3org/UnMech3"
+            },
+            "files": [
+              "campaignProfile.json"
+            ]
+          },
+          "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+          "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build.",
+        "Offline campaign salvage/economy/loadout profile only, not an in-mission snapshot. Original MW3/Pirates Moon saves are different engines. Preserve game/language/content compatibility. Default Unity roots only; legacy Mac Unity roots, custom/relocated roots, Wine and server sessions excluded. Native Mac/Linux wrappers require a matching launcher build. No real editions in parent inventory."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "richard-burns-rally-rally-sim-fans",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-C.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "ancestor": "{exeDir}",
+              "marker": "RichardBurnsRally_SSE.exe",
+              "child": "SavedGames",
+              "maxParents": 1
+            },
+            "files": [
+              "*slot*_*.lsp"
+            ]
+          },
+          "notice": "Local season slots only; keep or recreate the matching named RBR profile before loading. Profiles, controller bindings, car setups, replays and RSF credentials are excluded. Online results remain with Rallysimfans.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "ancestor": "{exeDir}",
+              "marker": "RichardBurnsRally_SSE.exe",
+              "child": "SavedGames",
+              "maxParents": 1
+            },
+            "files": [
+              "*slot*_*.lsp"
+            ]
+          },
+          "notice": "Local season slots only; keep or recreate the matching named RBR profile before loading. Profiles, controller bindings, car setups, replays and RSF credentials are excluded. Online results remain with Rallysimfans.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Local season slots only; keep or recreate the matching named RBR profile before loading. Profiles, controller bindings, car setups, replays and RSF credentials are excluded. Online results remain with Rallysimfans.",
+        "Windows native RSF install only; actual game exe or rsf_launcher child selects game root with RichardBurnsRally_SSE.exe marker. Root season slots only; require same named profile on restore. No .acm/.rbr/config credentials, no all-SavedGames copy."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-C.research.json",
+        "cloud-testing-ready-TR-C.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "reticulating-splines",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "preferExisting": [
+                "{exeDir}/data"
+              ],
+              "defaultRoot": "%APPDATA%/Godot/app_userdata/OpenSC2K",
+              "child": "cities"
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": {
+                "preferExisting": [
+                  "{exeDir}/data"
+                ],
+                "defaultRoot": "%XDG_DATA_HOME%/godot/app_userdata/OpenSC2K",
+                "child": "cities"
+              }
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Godot/app_userdata/OpenSC2K/cities"
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "preferExisting": [
+                "{exeDir}/data"
+              ],
+              "defaultRoot": "%APPDATA%/Godot/app_userdata/OpenSC2K",
+              "child": "cities"
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": {
+                "preferExisting": [
+                  "{exeDir}/data"
+                ],
+                "defaultRoot": "%XDG_DATA_HOME%/godot/app_userdata/OpenSC2K",
+                "child": "cities"
+              }
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Godot/app_userdata/OpenSC2K/cities"
+            },
+            "files": [
+              "*.SC2",
+              "*.sc2",
+              "*.sc2x"
+            ],
+            "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "caesar-3",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "not-configured",
+        "linux": "not-configured"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{exeDir}",
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Original Caesar III saves beside c3.exe. Steam C3 subdirectory must be the detected executable directory. Custom data roots and Julius are separate."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{exeDir}",
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Original Caesar III saves beside c3.exe. Steam C3 subdirectory must be the detected executable directory. Custom data roots and Julius are separate."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Original Caesar III saves beside c3.exe. Steam C3 subdirectory must be the detected executable directory. Custom data roots and Julius are separate."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "zeldamon",
+      "catalogStatus": "ready",
+      "coverage": "outside-native",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "outside-native",
+        "darwin": "outside-native",
+        "linux": "outside-native"
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": false,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Browser-only; no launcher fixes or filesystem recipe. Official transfer UI is the verified portability route. Do not claim PlayBound auto-sync; do not copy localStorage databases or arbitrary Downloads files.",
+        "Desktop browser official JSON/ZDM1 manual transfer exists; launcher does not automate export/import or monitor Downloads. Snapshot schema/ownership validation is needed before any future bridge."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md",
+        "cloud-followup-E.research.json",
+        "cloud-followup-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "wendyquest-legend-of-the-four-corner-stones",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-D.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/package.nw/save",
+            "files": [
+              "file*.rmmzsave",
+              "global.rmmzsave"
+            ],
+            "notice": "Windows desktop package only: RPG Maker MZ slots, autosave and slot index. config.rmmzsave stays local. Browser/mobile storage and plugin-defined extra saves are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/package.nw/save",
+            "files": [
+              "file*.rmmzsave",
+              "global.rmmzsave"
+            ],
+            "notice": "Windows desktop package only: RPG Maker MZ slots, autosave and slot index. config.rmmzsave stays local. Browser/mobile storage and plugin-defined extra saves are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Windows desktop package only: RPG Maker MZ slots, autosave and slot index. config.rmmzsave stays local. Browser/mobile storage and plugin-defined extra saves are not covered.",
+        "Source-reviewed community rollout: exact root from cloud manifest; progress/settings split from standard MZ storage documentation. Plugin-defined additional progress not claimed; config.rmmzsave excluded."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-D.research.json",
+        "cloud-testing-ready-TR-D.research.md"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "package.nw/save file*.rmmzsave plus global.rmmzsave",
+        "darwin": "no native installed build evidenced",
+        "linux": "no native installed build evidenced"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-return-of-the-hylian",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-D.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%HOME%/.solarus/zelda_roth_se",
+            "files": [
+              "save1.dat",
+              "save2.dat",
+              "save3.dat"
+            ],
+            "notice": "Solarus 2.1.4 quest slots only; slot-bound controls/preferences travel with progress. Separate settings.dat and last_save.dat excluded. Original non-Solarus versions and custom save roots are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Solarus/zelda_roth_se"
+            },
+            "files": [
+              "save1.dat",
+              "save2.dat",
+              "save3.dat"
+            ],
+            "notice": "Solarus 2.1.4 quest slots only; slot-bound controls/preferences travel with progress. Separate settings.dat and last_save.dat excluded. Original non-Solarus versions and custom save roots are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/.solarus/zelda_roth_se"
+            },
+            "files": [
+              "save1.dat",
+              "save2.dat",
+              "save3.dat"
+            ],
+            "notice": "Solarus 2.1.4 quest slots only; slot-bound controls/preferences travel with progress. Separate settings.dat and last_save.dat excluded. Original non-Solarus versions and custom save roots are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%HOME%/.solarus/zelda_roth_se",
+            "files": [
+              "save1.dat",
+              "save2.dat",
+              "save3.dat"
+            ],
+            "notice": "Solarus 2.1.4 quest slots only; slot-bound controls/preferences travel with progress. Separate settings.dat and last_save.dat excluded. Original non-Solarus versions and custom save roots are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Solarus/zelda_roth_se"
+            },
+            "files": [
+              "save1.dat",
+              "save2.dat",
+              "save3.dat"
+            ],
+            "notice": "Solarus 2.1.4 quest slots only; slot-bound controls/preferences travel with progress. Separate settings.dat and last_save.dat excluded. Original non-Solarus versions and custom save roots are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/.solarus/zelda_roth_se"
+            },
+            "files": [
+              "save1.dat",
+              "save2.dat",
+              "save3.dat"
+            ],
+            "notice": "Solarus 2.1.4 quest slots only; slot-bound controls/preferences travel with progress. Separate settings.dat and last_save.dat excluded. Original non-Solarus versions and custom save roots are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Solarus 2.1.4 quest slots only; slot-bound controls/preferences travel with progress. Separate settings.dat and last_save.dat excluded. Original non-Solarus versions and custom save roots are not covered.",
+        "Parent authenticated route confirms direct Solarus 2.1.4. Quest1.2.1 source matches Solarus Edition. Does not apply to original C++ game. Slot controls coupled with progress."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-D.research.json",
+        "cloud-testing-ready-TR-D.research.md"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "home/.solarus/zelda_roth_se",
+        "darwin": "native home/Library/Application Support/Solarus/zelda_roth_se",
+        "linux": "native home/.solarus/zelda_roth_se"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "librecorsa",
+      "catalogStatus": "ready",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-C.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Optional LibreCorsa account sync manages career, best laps and race history. saves:false prevents unsafe Chromium profile copy; unsigned-in progress remains local and is not backed up by PlayBound. Route is native browser wrapper v0.3.0, not an ordinary JSON save directory. Exact v0.3.0 wrapper source verified: mirrors live site and forwards account API/cookies; link-code sign-in documented.",
+        "Anonymous local backup needs an origin-scoped Chromium localStorage/IndexedDB export-and-merge adapter, excluding driver key, cookies, account/session state and device settings. Existing filesystem/jsonFields selector cannot safely filter LevelDB; no whole-profile fallback. Account sync availability depends on current site build loaded by wrapper.",
+        "Windows/macOS/Linux browser wrapper: optional provider account sync is source-backed, not tested; anonymous local progress remains uncovered. No existing external-browser origin export/import API. Manual export codec is a proposal, not implemented coverage; driver identity, auth and cookies excluded."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-C.research.json",
+        "cloud-testing-ready-TR-C.research.md",
+        "cloud-followup-E.research.json",
+        "cloud-followup-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-followup-Release.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "requires": "solarus-root",
+              "path": {
+                "version": 1,
+                "platform": "win32",
+                "executableSha256": "d1a94849fa6c806a8bca82cb8433f9959105095ac59df7cedb27a15e398cca11",
+                "runtimeTreeSha256": "82b33f7f152c669f38685d44f2721b978e4197c0ff5f39ad42abbeccd7fb128e",
+                "questTreeSha256": "ad50d48557455d3d06d83aaa97224f2eed04e41517c27dd3a539c421ca1369df",
+                "questDatSha256": "d25be46b1efe4d576e4c9110f875f4b24fcf712c23629fe38f905760366039d2",
+                "writeDir": "zsdx"
+              }
+            },
+            "files": [
+              "save1.dat",
+              "save2.dat",
+              "save3.dat"
+            ]
+          },
+          "notice": "Located official Windows Solarus2.1.4 CLI + extracted DX1.12.3 quest only. Browser/GUI handoffs, altered packages and custom arguments are excluded. Three slots include their coupled controls; separate settings remain local.",
+          "verified": "Official runtime/quest hashes verified against downloaded archives; located CLI launch resolver and synthetic saves tested. Requires integrated solarus-root binding and closed-game checks; not gameplay tested."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": true,
+        "inCurrentFollowupAssembly": true,
+        "followupApplied": false,
+        "sourceCapabilitiesIntegrated": true
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Located official Windows Solarus2.1.4 CLI + extracted DX1.12.3 quest only. Browser/GUI handoffs, altered packages and custom arguments are excluded. Three slots include their coupled controls; separate settings remain local.",
+        "Current catalog external website handoff alone does not establish a native lifecycle. Prepared policy requires located official Windows Solarus 2.1.4 CLI and extracted DX 1.12.3 quest, exact runtime/quest hashes, verified write_dir and closed-game launch binding. GUI/browser handoffs, altered packages, custom arguments and native Unix are excluded.",
+        "Only save1.dat/save2.dat/save3.dat; coupled slot controls travel with progress, separate settings remain local. solarus-root source capability must ship in a matching launcher."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-D.research.json",
+        "cloud-testing-ready-TR-D.research.md",
+        "cloud-followup-D-solarus.identity.json",
+        "cloud-followup-D-solarus.static-validation.json",
+        "cloud-followup-D-solarus.requires-launcher.json",
+        "cloud-followup-Release.json"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "unfortunate-spacemen",
+      "catalogStatus": "ready",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-D.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "If remaining PlayerProgression suffix is current SteamID64, requires account-bound exact filenames under LocalAppData, not only an appended account subdirectory. Parent steam-account-root currently local-low/subdirectory and cannot safely express this. First prove suffix and residual contents from writer.",
+        "Developer2020 local/cloud support establishes chronology before1.6 migration; anonymous package denied subscription. Still no proof of suffix encoding or residual unlock contents."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-D.research.json",
+        "cloud-testing-ready-TR-D.research.md",
+        "cloud-followup-D.research.json"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "Rank/XP migrated to Steam Stats in1.6; no local wildcard enabled",
+        "darwin": "No native build evidenced",
+        "linux": "No native build evidenced"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ironwolf",
+      "catalogStatus": "ready",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-D.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Non-VR app2530670 managed assemblies and runtime metadata to trace mission completion writes or prove no durable state. VR app cannot substitute.",
+        "Anonymous non-VR package failed Missing configuration; no package in inspected D:/Games or Steamcommon inventories; app-specific save search no matching threads."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-D.research.json",
+        "cloud-testing-ready-TR-D.research.md",
+        "cloud-followup-D.research.json"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "blocked: non-VR mission completion persistence/root not established",
+        "darwin": "no native build evidenced",
+        "linux": "no native build evidenced"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-A.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/SAVE",
+            "files": [
+              "savedat*.dat",
+              "savedata"
+            ],
+            "notice": "GOG Windows campaign saves only. Registry preferences excluded. Other ports and Wine prefixes are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false,
+        "darwin": false
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}/SAVE",
+            "files": [
+              "savedat*.dat",
+              "savedata"
+            ],
+            "notice": "GOG Windows campaign saves only. Registry preferences excluded. Other ports and Wine prefixes are not covered."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false,
+        "darwin": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "GOG Windows campaign saves only. Registry preferences excluded. Other ports and Wine prefixes are not covered.",
+        "GOG Windows SAVE payload. Install root is the located GOG game root; no registry preferences."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "GOG Windows SAVE payload. Install root is the located GOG game root; no registry preferences.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cityrt",
+      "catalogStatus": "ready",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-E.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Windows and both Mac desktop routes remain explicit saves:false; no Linux-native route inferred. This does NOT claim no durable cities or universal provider cloud synchronization. Mac DMGs were not executed or separately extracted; no Mac filesystem payload is asserted.",
+        "A file-copy recipe cannot select a browser-origin city object inside Electron storage without mixing session/auth data. Need documented game export/import or an origin-scoped persistence bridge bound to active city/account with credential-free payload. Whole Electron profile, cookies and LevelDB are excluded.",
+        "Windows/macOS remote Electron shell: no credential-free city export/import or active city/account schema verified. Existing launcher APIs cannot automate the external origin; whole profiles, cookies and LevelDB excluded. Provider synchronization is not established."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md",
+        "cloud-followup-E.research.json",
+        "cloud-followup-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "baseball-9",
+      "catalogStatus": "ready",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-E.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Current catalog external Google Play Games Windows route. Apple mobile compatibility is not a catalog-installed native Mac save contract; no Linux route. Progress exists; saves:false prevents guessing or copying a virtual disk/profile.",
+        "No proven credential-free campaign payload or supported export bound to the selected Google Play Games app/account. Launcher does not bind guest app filesystem/process lifetime. Need documented app export or supported per-app storage bridge and exact payload separation; do not copy emulator disks, account databases or a whole app container."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "battle-drones",
+      "catalogStatus": "ready",
+      "coverage": "outside-native",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "outside-native",
+        "darwin": "outside-native",
+        "linux": "outside-native"
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": false,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Browser route on desktop browsers; no installer/fixes object in authenticated feed. No catalog mutation or broad browser-profile copy. A future browser integration must export/import only the origin/key through its schema and preserve other keys.",
+        "Desktop browser career persists at battledrones.career; external-origin schema export/import bridge absent. No native filesystem backup or no-progression claim."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md",
+        "cloud-followup-E.research.json",
+        "cloud-followup-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "bang-average-football",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-C.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/BangAverageFootball/user_data/quest",
+            "files": [
+              "q1.json",
+              "q2.json",
+              "q3.json"
+            ]
+          },
+          "notice": "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/BangAverageFootball/user_data/quest"
+            },
+            "files": [
+              "q1.json",
+              "q2.json",
+              "q3.json"
+            ]
+          },
+          "notice": "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/BangAverageFootball/user_data/quest"
+            },
+            "files": [
+              "q1.json",
+              "q2.json",
+              "q3.json"
+            ]
+          },
+          "notice": "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/BangAverageFootball/user_data/quest",
+            "files": [
+              "q1.json",
+              "q2.json",
+              "q3.json"
+            ]
+          },
+          "notice": "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/BangAverageFootball/user_data/quest"
+            },
+            "files": [
+              "q1.json",
+              "q2.json",
+              "q3.json"
+            ]
+          },
+          "notice": "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/BangAverageFootball/user_data/quest"
+            },
+            "files": [
+              "q1.json",
+              "q2.json",
+              "q3.json"
+            ]
+          },
+          "notice": "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+        "Steam 2393770 native platforms. Three developer-confirmed story slots only; XDG_DATA_HOME honored on Linux; native-runtime gates Unix. Demo/custom tournament/editor payload not inherited."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-C.research.json",
+        "cloud-testing-ready-TR-C.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "bombanana",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-followup-Release.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "steamAccount": {
+                "appId": "4656000",
+                "child": "remote"
+              }
+            },
+            "files": [
+              "bn_customization.sav"
+            ]
+          },
+          "notice": "Windows Steam customization progress only: currency, cosmetic unlocks and equipped loadouts. Same Steam account required. Campaign/level progress, settings and macOS saves are not covered.",
+          "verified": "Community serializer source review (game 1.1.1) and synthetic account-bound SaveData backup/restore; not gameplay tested."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": true,
+        "inCurrentFollowupAssembly": true,
+        "followupApplied": false,
+        "sourceCapabilitiesIntegrated": true
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Windows Steam customization progress only: currency, cosmetic unlocks and equipped loadouts. Same Steam account required. Campaign/level progress, settings and macOS saves are not covered.",
+        "Campaign save serializer and filename are not established by available source; no installed package available for static inspection. Cannot safely include a guessed LocalLow/PlayerPrefs root.",
+        "macOS Steam identity binding and actual game payload/root are unverified."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-C.research.json",
+        "cloud-testing-ready-TR-C.research.md",
+        "cloud-followup-C.research.json",
+        "cloud-followup-C.json",
+        "cloud-followup-Release.json"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "property-rush",
+      "catalogStatus": "ready",
+      "coverage": "outside-native",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "outside-native",
+        "darwin": "outside-native",
+        "linux": "outside-native"
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": false,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Browser-only route with no launcher fixes. No mutation; reconnect/session cookies must not be copied as progress. No unsupported assertion that server sessions never persist.",
+        "Desktop browser Boardit Highroad only; exact durable Highroad save/export contract unproven. Shared-site settings, other games and reconnect/auth cookies cannot be treated as progress."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md",
+        "cloud-followup-E.research.json",
+        "cloud-followup-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "tung",
+      "catalogStatus": "ready",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-D.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Shipped Unreal SaveGame call/slot literals and project Saved root; distinguish checkpoints from input/video settings. Actual package needed, not broader name search.",
+        "Anonymous package download denied subscription; app-specific public save discussion search produced no matching threads."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-D.research.json",
+        "cloud-testing-ready-TR-D.research.md",
+        "cloud-followup-D.research.json"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "blocked: local checkpoint/progress filename and actual Unreal project root unavailable",
+        "darwin": "no native build evidenced",
+        "linux": "no native build evidenced"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ballisticng",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-C.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "ancestor": "{exeDir}",
+              "marker": "BallisticNG_Data/Managed/Assembly-CSharp.dll",
+              "child": "User/Save",
+              "maxParents": 0
+            },
+            "files": [
+              "Campaign/**/*.sav",
+              "Precision/**/*.sav",
+              "Stats/*.bin"
+            ]
+          },
+          "notice": "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": {
+                "ancestor": "{exeDir}",
+                "marker": "BallisticNG_Data/Managed/Assembly-CSharp.dll",
+                "child": "User/Save",
+                "maxParents": 0
+              }
+            },
+            "files": [
+              "Campaign/**/*.sav",
+              "Precision/**/*.sav",
+              "Stats/*.bin"
+            ]
+          },
+          "notice": "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": {
+                "ancestor": "{exeDir}",
+                "marker": "BallisticNG.app/Contents/Info.plist",
+                "child": "User/Save",
+                "maxParents": 3
+              }
+            },
+            "files": [
+              "Campaign/**/*.sav",
+              "Precision/**/*.sav",
+              "Stats/*.bin"
+            ]
+          },
+          "notice": "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "ancestor": "{exeDir}",
+              "marker": "BallisticNG_Data/Managed/Assembly-CSharp.dll",
+              "child": "User/Save",
+              "maxParents": 0
+            },
+            "files": [
+              "Campaign/**/*.sav",
+              "Precision/**/*.sav",
+              "Stats/*.bin"
+            ]
+          },
+          "notice": "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": {
+                "ancestor": "{exeDir}",
+                "marker": "BallisticNG_Data/Managed/Assembly-CSharp.dll",
+                "child": "User/Save",
+                "maxParents": 0
+              }
+            },
+            "files": [
+              "Campaign/**/*.sav",
+              "Precision/**/*.sav",
+              "Stats/*.bin"
+            ]
+          },
+          "notice": "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": {
+                "ancestor": "{exeDir}",
+                "marker": "BallisticNG.app/Contents/Info.plist",
+                "child": "User/Save",
+                "maxParents": 3
+              }
+            },
+            "files": [
+              "Campaign/**/*.sav",
+              "Precision/**/*.sav",
+              "Stats/*.bin"
+            ]
+          },
+          "notice": "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+        "GOG located copy: actual executable-adjacent Unity package marker on Windows/Linux (including GOG game/ layout); macOS app-bundle ancestor marker. Only campaign/precision .sav recursively and Stats .bin. New Unix profiles require native-runtime. No external user profile."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-C.research.json",
+        "cloud-testing-ready-TR-C.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "bigboard",
+      "catalogStatus": "ready",
+      "coverage": "outside-native",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "outside-native",
+        "darwin": "outside-native",
+        "linux": "outside-native"
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": false,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Browser-only route; no launcher installer/fixes in authenticated feed. No mutation; desktop browser sessions remain outside native SaveData sync.",
+        "Desktop browser only; exact durable game-state export/ownership contract not established. Peer/session state and settings are not a safe whole-profile payload."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-E.research.json",
+        "cloud-testing-ready-TR-E.research.md",
+        "cloud-followup-E.research.json",
+        "cloud-followup-E.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "initial-unity",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-C.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/Initial Unity Reborn",
+            "files": [
+              "Save.iusave"
+            ]
+          },
+          "notice": "Initial Unity Reborn V313 progress only: records, medals, wins, odometer and achievements. Preferences, authentication data and ghost/replay recordings are excluded. Original Initial Unity and other forks are not covered.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/Initial Unity Reborn",
+            "files": [
+              "Save.iusave"
+            ]
+          },
+          "notice": "Initial Unity Reborn V313 progress only: records, medals, wins, odometer and achievements. Preferences, authentication data and ghost/replay recordings are excluded. Original Initial Unity and other forks are not covered.",
+          "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Initial Unity Reborn V313 progress only: records, medals, wins, odometer and achievements. Preferences, authentication data and ghost/replay recordings are excluded. Original Initial Unity and other forks are not covered.",
+        "Authenticated route is Reborn V313, not original Scruffy Studios Initial Unity. Static native analysis resolves Documents/Initial Unity Reborn/Save.iusave; exact encrypted progress file copied opaque, no deserialization. Other platforms absent."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-C.research.json",
+        "cloud-testing-ready-TR-C.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "game",
+      "key": "blastlane-racers",
+      "catalogStatus": "ready",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "not-configured",
+        "linux": "not-configured"
+      },
+      "policySource": "cloud-followup-Release.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "requires": "steam-account-root",
+              "path": {
+                "appId": "4398020",
+                "location": {
+                  "root": "local-low",
+                  "path": "High Mountain Games/Blastlane Racers/Users"
+                }
+              }
+            },
+            "files": [
+              "car_progress.json",
+              "trackTimes.json",
+              "training_progress.json",
+              "TimeTrial/Ghost/track_*.json"
+            ]
+          },
+          "verified": "Publisher Steam cloud manifest reviewed; account-isolated synthetic local/cloud roundtrips passed; not gameplay tested.",
+          "notice": "Current Windows Steam account only. Includes car/training progress, track times and time-trial ghosts. Legacy unowned and demo saves excluded. Requires a launcher supporting account-bound external save roots."
+        }
+      },
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": true,
+        "inCurrentFollowupAssembly": true,
+        "followupApplied": false,
+        "sourceCapabilitiesIntegrated": true
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Current Windows Steam account only. Includes car/training progress, track times and time-trial ghosts. Legacy unowned and demo saves excluded. Requires a launcher supporting account-bound external save roots.",
+        "Windows current Steam account only; captured account-bound LocalLow/Users/SteamID64 root required. No legacy unowned, demo or other-account saves. Requires matching launcher external-account-root capability."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-C.research.json",
+        "cloud-testing-ready-TR-C.research.md",
+        "cloud-followup-Blastlane.json",
+        "cloud-followup-Release.json"
+      ],
+      "gameplayTested": false
+    }
+  ],
+  "editions": [
+    {
+      "kind": "edition",
+      "key": "resident-evil/shattered",
+      "visibility": "public",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-A.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{exeDir}/SHATTERED_SAVE",
+            "files": [
+              "savedat*.Shattered"
+            ],
+            "notice": "SHATTERED 0.1.10 slot containers only, beside Launcher.exe/SHATTERED.exe. Global completion data, settings and credentials excluded. Restore with matching game/mod version and co-op roster."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false,
+        "darwin": false
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "{exeDir}/SHATTERED_SAVE",
+            "files": [
+              "savedat*.Shattered"
+            ],
+            "notice": "SHATTERED 0.1.10 slot containers only, beside Launcher.exe/SHATTERED.exe. Global completion data, settings and credentials excluded. Restore with matching game/mod version and co-op roster."
+          },
+          "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false,
+        "darwin": false
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "SHATTERED 0.1.10 slot containers only, beside Launcher.exe/SHATTERED.exe. Global completion data, settings and credentials excluded. Restore with matching game/mod version and co-op roster.",
+        "v0.1.10 FileSaveSlotStore uses AppContext.BaseDirectory/SHATTERED_SAVE and savedat{slot}.Shattered. Actual repository callers pass no custom directory. Independent of the owned base game."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "v0.1.10 FileSaveSlotStore uses AppContext.BaseDirectory/SHATTERED_SAVE and savedat{slot}.Shattered. Actual repository callers pass no custom directory. Independent of the owned base game.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "resident-evil/bio-crisis",
+      "visibility": "public",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-followup-Release.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "requires": "bio-crisis-save-root"
+            },
+            "files": [
+              "savedat*.dat",
+              "sbattle.dat",
+              "clears.dat"
+            ],
+            "notice": "Pinned BioCrisis 1.2 Windows binary only. Effective INI save root; game must be closed. Slots, battle scores and clears only; config/preferences and separate Player counters excluded. Requires released BioCrisis binding capability."
+          },
+          "verified": "Pinned executable path/save calls and source reviewed; synthetic SaveData restore tested; not gameplay tested."
+        },
+        "darwin": false,
+        "linux": false
+      },
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": true,
+        "inCurrentFollowupAssembly": true,
+        "followupApplied": false,
+        "sourceCapabilitiesIntegrated": true
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Pinned BioCrisis 1.2 Windows binary only. Effective INI save root; game must be closed. Slots, battle scores and clears only; config/preferences and separate Player counters excluded. Requires released BioCrisis binding capability.",
+        "Pinned BioCrisis 1.2 Windows binary only; online 1.26 and other builds excluded. Empty launch arguments and bounded ASCII effective INI selection required. Ambiguous/custom unsupported paths fail closed; config Player counters remain local.",
+        "bio-crisis-save-root capability is integrated in source and included in the canonical follow-up Release; a matching launcher release is still required. Historical deferred filename does not indicate current integration status."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md",
+        "cloud-followup-A-bio.research.json",
+        "cloud-followup-A-bio.research.md",
+        "cloud-followup-A-bio.deferred.json",
+        "cloud-followup-Release.json"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "visibility": "public",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-followup-Release.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "ancestor": "{exeDir}",
+              "marker": "bin/wc1-rtx.exe",
+              "child": "data/WC1/GAMEDAT",
+              "maxParents": 1
+            },
+            "files": [
+              "SAVEGAME.WLD"
+            ],
+            "notice": "Official Windows RTX imported-data layout only. Campaign save bank; graphics, controls, credentials and owned-base files excluded. Custom data arguments/launchers are not covered. Requires nested-marker save selector."
+          },
+          "verified": "Shipped binary/PDB and package reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+        },
+        "linux": false,
+        "darwin": false
+      },
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": true,
+        "inCurrentFollowupAssembly": true,
+        "followupApplied": false,
+        "sourceCapabilitiesIntegrated": true
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Official Windows RTX imported-data layout only. Campaign save bank; graphics, controls, credentials and owned-base files excluded. Custom data arguments/launchers are not covered. Requires nested-marker save selector.",
+        "Exact imported campaign SAVEGAME.WLD only; guarded against current TR-A saves:false. Windows official package route only. Native Unix/Wine false."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md",
+        "cloud-followup-A.research.json",
+        "cloud-followup-A.json",
+        "cloud-followup-Release.json"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-reloaded",
+      "visibility": "public",
+      "coverage": "disabled",
+      "preparedNativePlatforms": [],
+      "platformCoverage": {
+        "win32": "disabled",
+        "darwin": "disabled",
+        "linux": "disabled"
+      },
+      "policySource": "cloud-testing-ready-TR-A.json",
+      "savePolicy": false,
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "not-applicable-to-disabled-or-outside-native-policy",
+      "remainingLimitations": [
+        "Local compiled metadata proves separate campaign serializers, but no authoritative mapping of each serializer to effective root. Need IL2CPP method/native call mapping for campaign store construction and root selection, or developer source. A generic Unity full-directory profile would include unrelated settings/auth state."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-A.research.json",
+        "cloud-testing-ready-TR-A.research.md",
+        "cloud-followup-A.research.json"
+      ],
+      "gameplayTested": false,
+      "reviewedPlatformBoundaries": {
+        "win32": "Blocked: actual Unity IL2CPP package identifies WorldRoot/WCReloaded and pilot save-folder types; literals include savegame.wc2/so1/so2 and .folder.json but do not prove their effective destination or WC1 payload. Need pilot-folder selection/serialization call mapping or an explicit bounded ownership resolver. Do not confuse this Unity edition with the unrelated SDL wc1-re port or inherit enhanced saves.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "caesar-3/julius",
+      "visibility": "public",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-followup-Release.json",
+      "savePolicy": {
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "julius-root",
+              "path": {
+                "version": "1.8.0",
+                "platform": "darwin",
+                "executableSha256": "210e4bbe38b61de78f745095b07c2c76841941e3587bac785e8d077344f07b43",
+                "infoPlistSha256": "a3c895ea13094b98c7f20b729beb7dc18ef0141c8c9a4d057fa4dd2264327fb6",
+                "sdlSha256": "de913b0c44810bb9c60ea57a9c5884593f74dbb0e90aedbdd6fa331439d58e7c"
+              }
+            },
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Direct Contents/MacOS/julius launches only: use Locate to select the inner executable. Raw .app launches have no cloud saves. Verified 1.8.0 bundle/SDL required. City/campaign saves only; settings stay local. Relative preferences and localized-only assets are excluded."
+          },
+          "verified": "Official macOS bundle/source reviewed; synthetic Darwin SaveData tests, not gameplay tested. Requires Darwin julius-root support."
+        },
+        "win32": {
+          "path": {
+            "directory": {
+              "requires": "julius-root",
+              "path": {
+                "version": "1.8.0",
+                "platform": "win32",
+                "executableSha256": "8116e4cac3a2ffa5fad88dfcb0c528133dc94159d81254096b233582b46c803e"
+              }
+            },
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Reviewed Julius 1.8.0 ZIP builds only. Backs up city/campaign saves from the verified effective Caesar III data folder. Settings stay local. Relative saved folder preferences, localized-only assets and unreviewed builds are not supported."
+          },
+          "verified": "Pinned official binary/source review and synthetic SaveData tests; not gameplay tested. Requires julius-root runtime integration."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "julius-root",
+              "path": {
+                "version": "1.8.0",
+                "platform": "linux",
+                "executableSha256": "9c5398eb6cd31c0c1cc7d1b541df7ff7c139adfb77873411e527981b94dc61be"
+              }
+            },
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Reviewed Julius 1.8.0 ZIP builds only. Backs up city/campaign saves from the verified effective Caesar III data folder. Settings stay local. Relative saved folder preferences, localized-only assets and unreviewed builds are not supported."
+          },
+          "verified": "Pinned official binary/source review and synthetic SaveData tests; not gameplay tested. Requires julius-root runtime integration."
+        }
+      },
+      "previousTRSavePolicy": false,
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": true,
+        "inCurrentFollowupAssembly": true,
+        "followupApplied": false,
+        "sourceCapabilitiesIntegrated": true
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Direct Contents/MacOS/julius launches only: use Locate to select the inner executable. Raw .app launches have no cloud saves. Verified 1.8.0 bundle/SDL required. City/campaign saves only; settings stay local. Relative preferences and localized-only assets are excluded.",
+        "Reviewed Julius 1.8.0 ZIP builds only. Backs up city/campaign saves from the verified effective Caesar III data folder. Settings stay local. Relative saved folder preferences, localized-only assets and unreviewed builds are not supported.",
+        "All platforms require the verified effective Caesar III asset root, actual launch CWD/arguments and closed-game revalidation. macOS requires the reviewed 1.8.0 executable, Info.plist and SDL hashes; use Locate to select Contents/MacOS/julius. Raw .app launches are excluded.",
+        "Darwin julius-root support is integrated in source; a matching launcher release is still pending. Synthetic/source review only, not gameplay tested. The older Julius research JSON macOS-unreviewed statement is superseded by the canonical Release policy."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md",
+        "cloud-followup-B-julius.research.json",
+        "cloud-followup-B-julius.json",
+        "cloud-followup-Release.json"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "edition",
+      "key": "disciples-2-gold/gallean",
+      "visibility": "public",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "prepared-scoped-policy",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%LOCALAPPDATA%/Gallean",
+            "files": [
+              "Saves/save-*.json.gz",
+              "Leaders/leader-*.json"
+            ],
+            "notice": "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/Gallean"
+            },
+            "files": [
+              "Saves/save-*.json.gz",
+              "Leaders/leader-*.json"
+            ],
+            "notice": "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Gallean"
+            },
+            "files": [
+              "Saves/save-*.json.gz",
+              "Leaders/leader-*.json"
+            ],
+            "notice": "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%LOCALAPPDATA%/Gallean",
+            "files": [
+              "Saves/save-*.json.gz",
+              "Leaders/leader-*.json"
+            ],
+            "notice": "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/Gallean"
+            },
+            "files": [
+              "Saves/save-*.json.gz",
+              "Leaders/leader-*.json"
+            ],
+            "notice": "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "darwin": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%HOME%/Library/Application Support/Gallean"
+            },
+            "files": [
+              "Saves/save-*.json.gz",
+              "Leaders/leader-*.json"
+            ],
+            "notice": "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "edition",
+      "key": "syndicate-wars/syndwarsfx",
+      "visibility": "public",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "not-configured",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-followup-Release.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": {
+              "requires": "syndwars-root",
+              "path": {
+                "version": "0.3.8.3283",
+                "platform": "win32",
+                "executableSha256": "05b38dd34909b364b92afefa0c342018bb6151dacdbf2515912c831d9014a365"
+              }
+            },
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Pinned 0.3.8.3283 Windows port only. Uses the verified 32-bit registry choice: roaming saves or actual working-directory saves. Only .sav progress is copied. Uncertain registry reads, non-ASCII/oversized paths and unreviewed arguments/builds are blocked."
+          },
+          "verified": "Official pinned binary/source review, synthetic SaveData and lifecycle tests; not gameplay tested. Requires syndwars-root integration."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_CONFIG_HOME%/swars/qdata/savegame"
+            },
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Pinned 0.3.8.3283 native Linux port only. Newer SyndWarsFX roots differ; Windows registry-selected roots are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": false,
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_CONFIG_HOME%/swars/qdata/savegame"
+            },
+            "files": [
+              "*.sav"
+            ],
+            "notice": "Pinned 0.3.8.3283 native Linux port only. Newer SyndWarsFX roots differ; Windows registry-selected roots are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": true,
+        "inCurrentFollowupAssembly": true,
+        "followupApplied": false,
+        "sourceCapabilitiesIntegrated": true
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Pinned 0.3.8.3283 Windows port only. Uses the verified 32-bit registry choice: roaming saves or actual working-directory saves. Only .sav progress is copied. Uncertain registry reads, non-ASCII/oversized paths and unreviewed arguments/builds are blocked.",
+        "Pinned 0.3.8.3283 native Linux port only. Newer SyndWarsFX roots differ; Windows registry-selected roots are not covered.",
+        "Windows pinned 0.3.8.3283 uses verified 32-bit registry choice between roaming and actual CWD saves; uncertain reads, unsupported arguments and non-ASCII/oversized roots fail closed. Native Linux existing swars profile retained; no macOS release asset established. The retained Linux notice predates the new Windows follow-up."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md",
+        "cloud-followup-B-syndwars.research.json",
+        "cloud-followup-B-syndwars.json",
+        "cloud-followup-Release.json"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-empire-at-war-gold-pack/thrawns-revenge",
+      "visibility": "public",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "not-configured",
+        "linux": "not-configured"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%SAVEDGAMES%/Petroglyph/Empire At War - Forces of Corruption/Save",
+            "files": [
+              "*"
+            ],
+            "notice": "Steam Forces of Corruption shared save folder, including other mods. Restore with matching game/mod versions. External Steam handoff needs a detected installation; manually installed GOG mods use a different root."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%SAVEDGAMES%/Petroglyph/Empire At War - Forces of Corruption/Save",
+            "files": [
+              "*"
+            ],
+            "notice": "Steam Forces of Corruption shared save folder, including other mods. Restore with matching game/mod versions. External Steam handoff needs a detected installation; manually installed GOG mods use a different root."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Steam Forces of Corruption shared save folder, including other mods. Restore with matching game/mod versions. External Steam handoff needs a detected installation; manually installed GOG mods use a different root."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "edition",
+      "key": "arma-cold-war-assault-remastered/csla-ii",
+      "visibility": "hidden",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "not-configured",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/CWR/Users",
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/CWR/Users"
+            },
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/CWR/Users",
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/CWR/Users"
+            },
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    },
+    {
+      "kind": "edition",
+      "key": "arma-cold-war-assault-remastered/fdfmod",
+      "visibility": "hidden",
+      "coverage": "partial",
+      "preparedNativePlatforms": [
+        "win32",
+        "linux"
+      ],
+      "platformCoverage": {
+        "win32": "prepared-scoped-policy",
+        "darwin": "not-configured",
+        "linux": "prepared-scoped-policy"
+      },
+      "policySource": "cloud-testing-ready-TR-B.json",
+      "savePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/CWR/Users",
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/CWR/Users"
+            },
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "previousTRSavePolicy": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/CWR/Users",
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "requires": "native-runtime",
+              "path": "%XDG_DATA_HOME%/CWR/Users"
+            },
+            "files": [
+              "*/Saved/**/*.fps",
+              "*/Saved/**/*.sqc",
+              "*/Saved/**/*.sqh",
+              "*/Saved/**/weapons.cfg",
+              "*/UserSaved/**/*.fps",
+              "*/UserSaved/**/*.sqh",
+              "*/UserSaved/**/weapons.cfg"
+            ],
+            "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+          },
+          "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+        }
+      },
+      "catalogDeployment": {
+        "previousTRPolicyApplied": true,
+        "followupPrepared": false,
+        "inCurrentFollowupAssembly": false,
+        "followupApplied": false
+      },
+      "capabilityRelease": "matching-launcher-release-pending",
+      "remainingLimitations": [
+        "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+      ],
+      "research": [
+        "cloud-testing-ready-TR-B.research.json",
+        "cloud-testing-ready-TR-B.research.md"
+      ],
+      "gameplayTested": false
+    }
+  ],
+  "artifactReceipts": [
+    {
+      "file": "cloud-testing-ready-inventory.json",
+      "sha256": "f63195b34a090c10833ae7679df48e84f366a8bce9a27a6ec9505cae4c523604"
+    },
+    {
+      "file": "cloud-followup-Release.json",
+      "sha256": "40b2e496abd3428b29702a260d7df85380e748386841c7d38c9e34786b3ff164"
+    },
+    {
+      "file": "cloud-testing-ready-TR-A.json",
+      "sha256": "7bc0d67e6888c5f70c3fe36ee5d010451d724dbe5e15d627d28682dbe73c40dd"
+    },
+    {
+      "file": "cloud-testing-ready-TR-B.json",
+      "sha256": "d55299bd6888a8a42ba90be116eaae5740d8507998c0b5fa4acecda5444a587f"
+    },
+    {
+      "file": "cloud-testing-ready-TR-C.json",
+      "sha256": "8364df2dbd5984f934bbfa96d3794eeaa2eae5d81999612304f58b85ef097b8f"
+    },
+    {
+      "file": "cloud-testing-ready-TR-D.json",
+      "sha256": "aaf031bf9a071b24e6c2203c7942c8fbb5b521620625dd34ffc60588e741bac7"
+    },
+    {
+      "file": "cloud-testing-ready-TR-E.json",
+      "sha256": "49689ae0546193aa56c6f8d4ac441a1d74f93fd723cfe79a2425cff6f8626ceb"
+    },
+    {
+      "file": "cloud-followup-A.json",
+      "sha256": "25e03646e7bc0e91aea978798be09cf8da180e3f5ea53c3200fef8c9c63e22ed"
+    },
+    {
+      "file": "cloud-followup-A-bio.deferred.json",
+      "sha256": "b9a31ae8f77c83a5353256d04c208be03451e596c233503ac581c4833c1b25d7"
+    },
+    {
+      "file": "cloud-followup-B-julius.json",
+      "sha256": "2e2c6e95e66e90a95c1f9d8cb429e2fd60aa34df76cc68d8180ea30291eef499"
+    },
+    {
+      "file": "cloud-followup-B-syndwars.json",
+      "sha256": "cfcea358062b4f74636f6e6ad401f150baf1641020a4a6944d860d9f03be8e6a"
+    },
+    {
+      "file": "cloud-followup-Blastlane.json",
+      "sha256": "8f83563c4341668898026403cd239c5a11095aa70c1bfd551b3e9e35117595e7"
+    },
+    {
+      "file": "cloud-followup-C.json",
+      "sha256": "506278b7511cbba843077538fe231d84e708481262c54f0d17cb76891fb589b8"
+    },
+    {
+      "file": "cloud-followup-D.json",
+      "sha256": "3b588d7c8057725242d394186b7337bd8894de524b7ad7802cbc52d933b959ef"
+    },
+    {
+      "file": "cloud-followup-D-solarus.requires-launcher.json",
+      "sha256": "1e555dc720db4f34fe7a7f81933fbbd69df1b8d660077a624a38abfcf349c581"
+    },
+    {
+      "file": "cloud-followup-A-bio.research.json",
+      "sha256": "801ce6080b95f8011bebb7ba669c48e6244eace38e0b76cbb9c9bf7cf79bfecb"
+    },
+    {
+      "file": "cloud-followup-A-bio.research.md",
+      "sha256": "4fd1fb35d305d8fdc272fe0f333e2f6188b193bce785924f32c0bacf19c9fe63"
+    },
+    {
+      "file": "cloud-followup-A.research.json",
+      "sha256": "d02f89fd478ab15ba2cf2a3ef403c9d6eac3bcd913edc6908497225ac1c6ae22"
+    },
+    {
+      "file": "cloud-followup-B-julius.research.json",
+      "sha256": "1ba6972586a01b62e0df82790f50f6ec40c1d901549858aecc2117335ca0e566"
+    },
+    {
+      "file": "cloud-followup-B-syndwars.research.json",
+      "sha256": "b9fe0705110174773767b59b7aa1eff4564380dda4d19211f2e60ebcad8cdc84"
+    },
+    {
+      "file": "cloud-followup-C.research.json",
+      "sha256": "d4c9df9e65426a28e04f80c48d062b64bc237450c307dafd64655cdec4b10532"
+    },
+    {
+      "file": "cloud-followup-D-solarus.identity.json",
+      "sha256": "1406d9439cf6cff9434fad3609d8598eb1e97145946fd5c04b7400294114cdc4"
+    },
+    {
+      "file": "cloud-followup-D-solarus.static-validation.json",
+      "sha256": "c473f203edf0ed80e112b8a80acdbfb0c71af1d329ac405556ae4e1e43467547"
+    },
+    {
+      "file": "cloud-followup-D.research.json",
+      "sha256": "ec13f47c0fc146bdbbacecae529fda0e9ca02f84f6cc9f142aaaf4b1ccf851b6"
+    },
+    {
+      "file": "cloud-followup-E.research.json",
+      "sha256": "68cdcd697621b2cea3373aa36308b7279b31e2d2f9fcb1ca76879690e3362bea"
+    },
+    {
+      "file": "cloud-followup-E.research.md",
+      "sha256": "f212e127c730f62035e2e49d2177d783f7429b5d764900be4f7ed66c5529ef7b"
+    },
+    {
+      "file": "cloud-testing-ready-TR-A.research.json",
+      "sha256": "9c4d1effaed2a05357cfda352aae32eda825730ded50f34eb58c115e2e66e8d8"
+    },
+    {
+      "file": "cloud-testing-ready-TR-A.research.md",
+      "sha256": "2acbe68af547a97238a245becb0b489a4d6ff926c3157f1cc6a15dfcfa561f6d"
+    },
+    {
+      "file": "cloud-testing-ready-TR-B.research.json",
+      "sha256": "72b4b2975d345037b2692b9518dec866714568a5a27555ae7765257dd739e456"
+    },
+    {
+      "file": "cloud-testing-ready-TR-B.research.md",
+      "sha256": "f896dedf69206773739dff4f73e266ba1c96c187b0d5cd5fd476c24ef41877f9"
+    },
+    {
+      "file": "cloud-testing-ready-TR-C.research.json",
+      "sha256": "27d8600d15cd2b7568fcef79ff5678d36feab1a7af378333fa8338ad7e7aebce"
+    },
+    {
+      "file": "cloud-testing-ready-TR-C.research.md",
+      "sha256": "31d2e8c3daf4744fa987115b788814748fe0d418b3a73431079e1c86c08cdbc9"
+    },
+    {
+      "file": "cloud-testing-ready-TR-D.research.json",
+      "sha256": "b1d31bb574917b2c4c9d4cc0255c3bef95b1eb7170927b7f9e2c3e530f1ece0c"
+    },
+    {
+      "file": "cloud-testing-ready-TR-D.research.md",
+      "sha256": "d4cfa4d579e9608e404294846714a1e0bf586c332bf55b5dab98d9eeb1bc61df"
+    },
+    {
+      "file": "cloud-testing-ready-TR-E.research.json",
+      "sha256": "1d495b5b17d4c4e373c13afdfc269af5e5fc8e5c737f45645d23933fced9717a"
+    },
+    {
+      "file": "cloud-testing-ready-TR-E.research.md",
+      "sha256": "0e4f66ee187fef0ad79eb5d88f85e78e5954718b349641fad39dc1e53292deb9"
+    }
+  ]
+}

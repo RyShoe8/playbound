@@ -1,0 +1,37 @@
+{
+  "id": "cloud-followup-a-20261208",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "bin/wc1-rtx.exe",
+                  "child": "data/WC1/GAMEDAT",
+                  "maxParents": 1
+                },
+                "files": [
+                  "SAVEGAME.WLD"
+                ],
+                "notice": "Official Windows RTX imported-data layout only. Campaign save bank; graphics, controls, credentials and owned-base files excluded. Custom data arguments/launchers are not covered. Requires nested-marker save selector."
+              },
+              "verified": "Shipped binary/PDB and package reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        }
+      }
+    }
+  ]
+}

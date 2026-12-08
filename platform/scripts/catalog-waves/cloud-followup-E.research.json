@@ -1,0 +1,117 @@
+{
+  "reviewedOn": "2026-12-07",
+  "decision": "No automatic external-browser save integration through existing launcher APIs; propose bounded manual export codec/staging module before implementation.",
+  "runtimeImplemented": false,
+  "catalogCoverageChanged": false,
+  "providerRoundtripTested": false,
+  "publicSourceReceipts": [
+    {
+      "file": "libre-save-model.ts",
+      "url": "https://raw.githubusercontent.com/librecorsa/librecorsa/0497b3c38d94a569b322bd4ec681db4a42922cac/src/lib/account/save-model.ts",
+      "sha256": "e2799d901d383b04b07472f2aebf7aedf371bd6609219cc81206a7c10af5427e",
+      "bytes": 50141,
+      "receivedAtUtc": "2026-12-08T04:01:21.508759+00:00"
+    },
+    {
+      "file": "libre-career.ts",
+      "url": "https://raw.githubusercontent.com/librecorsa/librecorsa/0497b3c38d94a569b322bd4ec681db4a42922cac/src/lib/career/career-state.ts",
+      "sha256": "f30871c4fd06daed37716a13a5c3505f9e91601a0cde5b5e782b7a30cc3de03b",
+      "bytes": 43010,
+      "receivedAtUtc": "2026-12-08T04:01:21.532798+00:00"
+    },
+    {
+      "file": "libre-launcher-readme",
+      "url": "https://raw.githubusercontent.com/librecorsa/librecorsa/56b24070f38c4fd116aee8fa7ab07012eaabaa0a/launcher/README.md",
+      "sha256": "b32832fcb9c4f6bb0de0cc20d3a4ef4bccad7cd56f53ab7f3e452cdf84adc6db",
+      "bytes": 33709,
+      "receivedAtUtc": "2026-12-08T04:01:21.497326+00:00"
+    },
+    {
+      "file": "libre-tree",
+      "url": "https://api.github.com/repos/librecorsa/librecorsa/git/trees/56b24070f38c4fd116aee8fa7ab07012eaabaa0a?recursive=1",
+      "sha256": "b28bdbf9347b46bbc576a559342da78d774d6cbdd3f03ccc874b09559fdcad77",
+      "bytes": 503207,
+      "receivedAtUtc": "2026-12-08T04:01:22.995584+00:00"
+    },
+    {
+      "file": "libre-launcher_api.go",
+      "url": "https://raw.githubusercontent.com/librecorsa/librecorsa/56b24070f38c4fd116aee8fa7ab07012eaabaa0a/launcher/api.go",
+      "sha256": "127550f6c6074b913c017da52dbfdcc939ab1106d6c31074b83a3b8607866809",
+      "bytes": 7600,
+      "receivedAtUtc": "2026-12-08T04:02:04.342013+00:00"
+    },
+    {
+      "file": "libre-launcher_appapi.go",
+      "url": "https://raw.githubusercontent.com/librecorsa/librecorsa/56b24070f38c4fd116aee8fa7ab07012eaabaa0a/launcher/appapi.go",
+      "sha256": "b249ae0537355ffdc8bc0b0d5983241576940f4388158b2163398997e0913ac9",
+      "bytes": 4612,
+      "receivedAtUtc": "2026-12-08T04:02:04.272499+00:00"
+    },
+    {
+      "file": "libre-launcher_server.go",
+      "url": "https://raw.githubusercontent.com/librecorsa/librecorsa/56b24070f38c4fd116aee8fa7ab07012eaabaa0a/launcher/server.go",
+      "sha256": "3176c4a81bf51a9bff5f8bddbdd05846d8c496ce6149849577e4aa4bc85d3028",
+      "bytes": 9757,
+      "receivedAtUtc": "2026-12-08T04:02:04.342013+00:00"
+    },
+    {
+      "file": "libre-launcher_browser.go",
+      "url": "https://raw.githubusercontent.com/librecorsa/librecorsa/56b24070f38c4fd116aee8fa7ab07012eaabaa0a/launcher/browser.go",
+      "sha256": "2b9c224b4755982b690995352a28ef365a56fb9db4e661e1cf2a92de35653b91",
+      "bytes": 8246,
+      "receivedAtUtc": "2026-12-08T04:02:04.370902+00:00"
+    },
+    {
+      "file": "libre-src_components_settings_storage.ts",
+      "url": "https://raw.githubusercontent.com/librecorsa/librecorsa/56b24070f38c4fd116aee8fa7ab07012eaabaa0a/src/components/settings/storage.ts",
+      "sha256": "6927eeea832f533925faa3031e7ca15a6183e1ffdf96ef72b7266215bccb5cb8",
+      "bytes": 5553,
+      "receivedAtUtc": "2026-12-08T04:02:04.303623+00:00"
+    },
+    {
+      "file": "libre-src_lib_account_sync-engine.ts",
+      "url": "https://raw.githubusercontent.com/librecorsa/librecorsa/56b24070f38c4fd116aee8fa7ab07012eaabaa0a/src/lib/account/sync-engine.ts",
+      "sha256": "c4044b8c7d1aec1ec82ec67c821c20bb1f31b438b31c2caa2fab0adb8f5f6fdc",
+      "bytes": 23412,
+      "receivedAtUtc": "2026-12-08T04:02:04.290890+00:00"
+    }
+  ],
+  "localEvidence": [
+    {
+      "path": "launcher/preload.js",
+      "sha256": "3d1a56e93b6f96914687257ebe990308343a3304683d95f44d31724443c49be8"
+    },
+    {
+      "path": "launcher/main.js",
+      "sha256": "4635c940964400966322bc16a3577805d4313828f73d73bcf2d11a85f51da945"
+    },
+    {
+      "path": "launcher/services/main/core.js",
+      "sha256": "3c90c6bf9619640c7fc91c3687d6cf1563d067e468b930a79ed0888b7df2a35a"
+    },
+    {
+      "path": "launcher/services/saveOperations.js",
+      "sha256": "0549623e4dd0b7e34d1792021a6faae27a37779d7b7622e0ca3c5225f0e03e88"
+    },
+    {
+      "path": "launcher/renderer/views/friends.js",
+      "sha256": "7b5185f6fffae5a2754be2d31b7827321daf0121e291b670b3f2209798ac5521"
+    },
+    {
+      "path": "platform/scripts/catalog-waves/cloud-testing-ready-TR-C.research.json",
+      "sha256": "27d8600d15cd2b7568fcef79ff5678d36feab1a7af378333fa8338ad7e7aebce"
+    },
+    {
+      "path": "platform/scripts/catalog-waves/cloud-testing-ready-TR-E.research.json",
+      "sha256": "1d495b5b17d4c4e373c13afdfc269af5e5fc8e5c737f45645d23933fced9717a"
+    }
+  ],
+  "cityrtPublicPlayAccess": {
+    "requested": "https://cityrt.com/play/",
+    "finalUrl": "https://cityrt.com/en/login?next=play",
+    "status": 200,
+    "authenticationAttempted": false,
+    "fileSha256": "3586c57532185d3e0f5bb7c9cc7066c1d2b796cec980325cd5a48134420e6ca8",
+    "downloadFileModifiedAtUtc": "2026-12-08T04:02:36.319820+00:00"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "scope": "Solarus DX located Windows CLI only",
+  "capability": "solarus-root",
+  "api": "bindSolarusSaveRoot(descriptor, contextFor)",
+  "context": [
+    "platform",
+    "executable",
+    "installDir",
+    "args",
+    "cwd",
+    "gameClosed"
+  ],
+  "gameClosed": "Must be exactly true on every bind/recheck; fresh parent lifecycle assertion, not a persisted flag.",
+  "identity": {
+    "version": 1,
+    "platform": "win32",
+    "executableSha256": "d1a94849fa6c806a8bca82cb8433f9959105095ac59df7cedb27a15e398cca11",
+    "runtimeTreeSha256": "82b33f7f152c669f38685d44f2721b978e4197c0ff5f39ad42abbeccd7fb128e",
+    "questTreeSha256": "ad50d48557455d3d06d83aaa97224f2eed04e41517c27dd3a539c421ca1369df",
+    "questDatSha256": "d25be46b1efe4d576e4c9110f875f4b24fcf712c23629fe38f905760366039d2",
+    "writeDir": "zsdx"
+  },
+  "packages": [
+    {
+      "url": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-windows-x64.zip",
+      "sha256": "11387b0e7d769c618fea5de09db8f502d6f421bc20ccdf578e78c9892c027a81",
+      "files": 102,
+      "expandedBytes": 86662804
+    },
+    {
+      "url": "https://gitlab.com/solarus-games/games/zsdx/-/releases/v1.12.3/downloads/zsdx-v1.12.3.solarus",
+      "sha256": "1f7d78fbf538de819451f0c37f762b5baabc1ec2572e10f8e05dedb0579dc95a",
+      "files": 1143,
+      "expandedBytes": 41677322
+    }
+  ],
+  "source": [
+    "https://gitlab.com/solarus-games/solarus/-/tree/v2.1.4",
+    "https://gitlab.com/solarus-games/games/zsdx/-/tree/v1.12.3",
+    "https://github.com/icculus/physfs/blob/release-3.2.0/src/physfs_platform_windows.c"
+  ],
+  "root": "Native Windows process-token profile/.solarus/zsdx; no environment-derived home fallback",
+  "route": "Existing Locate records selected solarus-run.exe and directory; existing launch resolver requires extracted data/quest.dat and supplies absolute quest argument. External browser handoff alone unsupported.",
+  "filter": {
+    "files": [
+      "save1.dat",
+      "save2.dat",
+      "save3.dat"
+    ]
+  },
+  "excluded": [
+    "settings.dat",
+    "error.txt",
+    "GUI launcher selection",
+    "custom arguments/CWD",
+    "unverified/modified package",
+    "archive-only quest without extracted data/quest.dat",
+    "Mac/Linux",
+    "Wine",
+    "browser-only handoff"
+  ],
+  "limits": "Slot-bound controls/preferences travel with progress. Exact stock package identity only. No gameplay testing. Filesystem identity checks are not an OS-wide lock against adversarial external mutation. Initial verification hashes package; subsequent checks use strong identity and bounded tree-name lists.",
+  "staticValidation": {
+    "officialPackageBinding": true,
+    "capability": "solarus-root",
+    "api": "bindSolarusSaveRoot(descriptor,contextFor)",
+    "bindMs": 3608,
+    "cachedRecheckMs": 572,
+    "files": [
+      "save1.dat",
+      "save2.dat",
+      "save3.dat"
+    ],
+    "gameExecuted": false,
+    "saveFilesRead": false,
+    "notGameplayTested": true
+  },
+  "validation": {
+    "focusedTests": 18,
+    "strictWaveSchema": "passed",
+    "oldClient": "Checked-in pre-cloud-completion resolver fixture returns null for new gate; no git-history dependency"
+  },
+  "wave": "cloud-followup-D-solarus.requires-launcher.json",
+  "guard": {
+    "launcherInstall.fixes": {
+      "saves": false
+    }
+  },
+  "sharedIntegration": "Parent owns dispatcher/schema/main/saveOperations. Agent modified only isolated helper/tests and owned follow-up artifacts. No DB, pending, installer edits, commits or game execution."
+}

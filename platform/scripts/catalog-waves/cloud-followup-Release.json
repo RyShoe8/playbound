@@ -1,0 +1,372 @@
+{
+  "id": "cloud-testing-ready-followup-20261207",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "bin/wc1-rtx.exe",
+                  "child": "data/WC1/GAMEDAT",
+                  "maxParents": 1
+                },
+                "files": [
+                  "SAVEGAME.WLD"
+                ],
+                "notice": "Official Windows RTX imported-data layout only. Campaign save bank; graphics, controls, credentials and owned-base files excluded. Custom data arguments/launchers are not covered. Requires nested-marker save selector."
+              },
+              "verified": "Shipped binary/PDB and package reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "caesar-3/julius",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "julius-root",
+                  "path": {
+                    "version": "1.8.0",
+                    "platform": "darwin",
+                    "executableSha256": "210e4bbe38b61de78f745095b07c2c76841941e3587bac785e8d077344f07b43",
+                    "infoPlistSha256": "a3c895ea13094b98c7f20b729beb7dc18ef0141c8c9a4d057fa4dd2264327fb6",
+                    "sdlSha256": "de913b0c44810bb9c60ea57a9c5884593f74dbb0e90aedbdd6fa331439d58e7c"
+                  }
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Direct Contents/MacOS/julius launches only: use Locate to select the inner executable. Raw .app launches have no cloud saves. Verified 1.8.0 bundle/SDL required. City/campaign saves only; settings stay local. Relative preferences and localized-only assets are excluded."
+              },
+              "verified": "Official macOS bundle/source reviewed; synthetic Darwin SaveData tests, not gameplay tested. Requires Darwin julius-root support."
+            },
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "julius-root",
+                  "path": {
+                    "version": "1.8.0",
+                    "platform": "win32",
+                    "executableSha256": "8116e4cac3a2ffa5fad88dfcb0c528133dc94159d81254096b233582b46c803e"
+                  }
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Reviewed Julius 1.8.0 ZIP builds only. Backs up city/campaign saves from the verified effective Caesar III data folder. Settings stay local. Relative saved folder preferences, localized-only assets and unreviewed builds are not supported."
+              },
+              "verified": "Pinned official binary/source review and synthetic SaveData tests; not gameplay tested. Requires julius-root runtime integration."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "julius-root",
+                  "path": {
+                    "version": "1.8.0",
+                    "platform": "linux",
+                    "executableSha256": "9c5398eb6cd31c0c1cc7d1b541df7ff7c139adfb77873411e527981b94dc61be"
+                  }
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Reviewed Julius 1.8.0 ZIP builds only. Backs up city/campaign saves from the verified effective Caesar III data folder. Settings stay local. Relative saved folder preferences, localized-only assets and unreviewed builds are not supported."
+              },
+              "verified": "Pinned official binary/source review and synthetic SaveData tests; not gameplay tested. Requires julius-root runtime integration."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "blastlane-racers",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "steam-account-root",
+                  "path": {
+                    "appId": "4398020",
+                    "location": {
+                      "root": "local-low",
+                      "path": "High Mountain Games/Blastlane Racers/Users"
+                    }
+                  }
+                },
+                "files": [
+                  "car_progress.json",
+                  "trackTimes.json",
+                  "training_progress.json",
+                  "TimeTrial/Ghost/track_*.json"
+                ]
+              },
+              "verified": "Publisher Steam cloud manifest reviewed; account-isolated synthetic local/cloud roundtrips passed; not gameplay tested.",
+              "notice": "Current Windows Steam account only. Includes car/training progress, track times and time-trial ghosts. Legacy unowned and demo saves excluded. Requires a launcher supporting account-bound external save roots."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bombanana",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "steamAccount": {
+                    "appId": "4656000",
+                    "child": "remote"
+                  }
+                },
+                "files": [
+                  "bn_customization.sav"
+                ]
+              },
+              "notice": "Windows Steam customization progress only: currency, cosmetic unlocks and equipped loadouts. Same Steam account required. Campaign/level progress, settings and macOS saves are not covered.",
+              "verified": "Community serializer source review (game 1.1.1) and synthetic account-bound SaveData backup/restore; not gameplay tested."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sephiria",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": false,
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Saved Games/Sephiria"
+                },
+                "files": [
+                  "SLOT1.sav",
+                  "SLOT2.sav",
+                  "SLOT3.sav"
+                ],
+                "notice": "Developer FAQ home-directory slots only. Documents-based installations are not covered; conflicting developer guidance does not establish migration precedence. Separate preferences and logs excluded."
+              },
+              "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+            },
+            "linux": false
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/Saved Games/Sephiria",
+                "files": [
+                  "SLOT1.sav",
+                  "SLOT2.sav",
+                  "SLOT3.sav",
+                  "SLOT1TMP.sav",
+                  "SLOT2TMP.sav",
+                  "SLOT3TMP.sav"
+                ],
+                "notice": "Documents-based Windows saves: three profiles and their mid-run companions. Legacy home/Saved Games builds and backups are not selected. Separate settings/mod logs stay local; preferences embedded in progress travel with it."
+              },
+              "verified": "Developer bug-report root plus community mod using native SaveData.CommonPath (4731b5d); official0.11 patch notes identify TMP progress. Source-reviewed, synthetic SaveData validated; not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Saved Games/Sephiria"
+                },
+                "files": [
+                  "SLOT1.sav",
+                  "SLOT2.sav",
+                  "SLOT3.sav",
+                  "SLOT1TMP.sav",
+                  "SLOT2TMP.sav",
+                  "SLOT3TMP.sav"
+                ],
+                "notice": "Developer FAQ home-directory profiles and mid-run companions only. Documents-based installations and dated backups are excluded. Separate settings stay local; preferences embedded in progress travel with it."
+              },
+              "verified": "Developer FAQ home root and official0.11 patch notes identify profile/TMP progress; source reviewed and synthetic SaveData validated; not gameplay tested."
+            },
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "resident-evil/bio-crisis",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "bio-crisis-save-root"
+                },
+                "files": [
+                  "savedat*.dat",
+                  "sbattle.dat",
+                  "clears.dat"
+                ],
+                "notice": "Pinned BioCrisis 1.2 Windows binary only. Effective INI save root; game must be closed. Slots, battle scores and clears only; config/preferences and separate Player counters excluded. Requires released BioCrisis binding capability."
+              },
+              "verified": "Pinned executable path/save calls and source reviewed; synthetic SaveData restore tested; not gameplay tested."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "syndicate-wars/syndwarsfx",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": false,
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/swars/qdata/savegame"
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Pinned 0.3.8.3283 native Linux port only. Newer SyndWarsFX roots differ; Windows registry-selected roots are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "syndwars-root",
+                  "path": {
+                    "version": "0.3.8.3283",
+                    "platform": "win32",
+                    "executableSha256": "05b38dd34909b364b92afefa0c342018bb6151dacdbf2515912c831d9014a365"
+                  }
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Pinned 0.3.8.3283 Windows port only. Uses the verified 32-bit registry choice: roaming saves or actual working-directory saves. Only .sav progress is copied. Uncertain registry reads, non-ASCII/oversized paths and unreviewed arguments/builds are blocked."
+              },
+              "verified": "Official pinned binary/source review, synthetic SaveData and lifecycle tests; not gameplay tested. Requires syndwars-root integration."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/swars/qdata/savegame"
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Pinned 0.3.8.3283 native Linux port only. Newer SyndWarsFX roots differ; Windows registry-selected roots are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "solarus-root",
+                  "path": {
+                    "version": 1,
+                    "platform": "win32",
+                    "executableSha256": "d1a94849fa6c806a8bca82cb8433f9959105095ac59df7cedb27a15e398cca11",
+                    "runtimeTreeSha256": "82b33f7f152c669f38685d44f2721b978e4197c0ff5f39ad42abbeccd7fb128e",
+                    "questTreeSha256": "ad50d48557455d3d06d83aaa97224f2eed04e41517c27dd3a539c421ca1369df",
+                    "questDatSha256": "d25be46b1efe4d576e4c9110f875f4b24fcf712c23629fe38f905760366039d2",
+                    "writeDir": "zsdx"
+                  }
+                },
+                "files": [
+                  "save1.dat",
+                  "save2.dat",
+                  "save3.dat"
+                ]
+              },
+              "notice": "Located official Windows Solarus2.1.4 CLI + extracted DX1.12.3 quest only. Browser/GUI handoffs, altered packages and custom arguments are excluded. Three slots include their coupled controls; separate settings remain local.",
+              "verified": "Official runtime/quest hashes verified against downloaded archives; located CLI launch resolver and synthetic saves tested. Requires integrated solarus-root binding and closed-game checks; not gameplay tested."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "cloud-followup-blastlane-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "blastlane-racers",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "steam-account-root",
+                  "path": {
+                    "appId": "4398020",
+                    "location": {
+                      "root": "local-low",
+                      "path": "High Mountain Games/Blastlane Racers/Users"
+                    }
+                  }
+                },
+                "files": [
+                  "car_progress.json",
+                  "trackTimes.json",
+                  "training_progress.json",
+                  "TimeTrial/Ghost/track_*.json"
+                ]
+              },
+              "verified": "Publisher Steam cloud manifest reviewed; account-isolated synthetic local/cloud roundtrips passed; not gameplay tested.",
+              "notice": "Current Windows Steam account only. Includes car/training progress, track times and time-trial ghosts. Legacy unowned and demo saves excluded. Requires a launcher supporting account-bound external save roots."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

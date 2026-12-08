@@ -1,0 +1,29 @@
+{
+  "wave": "cloud-followup-C.json",
+  "result": "passed",
+  "tests": {
+    "command": "node --test platform/scripts/catalog-waves/cloud-followup-C.test.cjs",
+    "passed": 5,
+    "failed": 0,
+    "coverage": [
+      "exact-file opaque binary backup/restore using real SaveData and saveOperations",
+      "settings and unknown remote files preserved",
+      "second Steam account preserved and separate snapshot namespace",
+      "cross-account restore rejected",
+      "ambiguous MostRecent identity rejected",
+      "macOS and Linux unsupported profiles fail closed",
+      "guarded save-only operation and notice/provenance constraints"
+    ]
+  },
+  "schema": {
+    "command": "npx tsx scripts/catalog-waves/cloud-followup-C.validate.ts",
+    "result": "passed; one guarded save-only operation",
+    "note": "Initial sandbox tsx startup failed uv_os_get_passwd ENOMEM; offline validation rerun with approved escalation passed."
+  },
+  "limitations": [
+    "Source review and synthetic tests only; not gameplay tested.",
+    "Community serializer evidence is version 1.1.1; current-build gameplay compatibility not established.",
+    "Campaign/level persistence and macOS remain unactivated."
+  ],
+  "mutations": "Only cloud-followup-C* artifacts; no runtime edits, database writes, commits or user-save reads."
+}

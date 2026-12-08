@@ -1,0 +1,70 @@
+{
+  "status": "Darwin direct-inner extension implemented; shared schema validated; prepared not applied; not gameplay tested",
+  "guard": "Existing dotted prior fixes guard {saves:false} preserved; only set.saves.darwin changed in this extension.",
+  "binaries": [
+    {
+      "platform": "win32",
+      "version": "1.8.0",
+      "executableSha256": "8116e4cac3a2ffa5fad88dfcb0c528133dc94159d81254096b233582b46c803e",
+      "bytes": 2858216,
+      "folderPreferenceBranch": true,
+      "source": "https://github.com/bvschaik/julius/releases/tag/v1.8.0",
+      "executed": false
+    },
+    {
+      "platform": "linux",
+      "version": "1.8.0",
+      "executableSha256": "9c5398eb6cd31c0c1cc7d1b541df7ff7c139adfb77873411e527981b94dc61be",
+      "bytes": 2458080,
+      "folderPreferenceBranch": true,
+      "source": "https://github.com/bvschaik/julius/releases/tag/v1.8.0",
+      "executed": false
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/platform/julius.c",
+      "bytes": 19167,
+      "sha256": "16f3a9d8cb14c2b62ef74a503d205e99c4f758686aaa7591e6d4e78389dce18c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/platform/arguments.c",
+      "bytes": 5644,
+      "sha256": "804324f993c7e76f65c7c35c1faa33b5a93083e706c5a4811a690a0a7fb102c5"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/platform/prefs.c",
+      "bytes": 1400,
+      "sha256": "053652b13f09da64eb223326b8378a73926b892c9cb52427edc27501fe868458"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/platform/file_manager.c",
+      "bytes": 7887,
+      "sha256": "8a8d76534b9f37bf260454dec9757b0cbaf5f50d8a9e686720468a7e24f564e1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/game/game.c",
+      "bytes": 4648,
+      "sha256": "fde16e69703cc079068ed378cf56120b709ca55b7bbe8b4935072747f980147a"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/core/lang.c",
+      "bytes": 5675,
+      "sha256": "6e63521202b1f75decab0eb2077497d1861fc78f02c3c1c61467300e9c60bf30"
+    }
+  ],
+  "syntheticTests": 32,
+  "remaining": [
+    "Raw .app LaunchServices entries remain unsupported; user must Locate actual Contents/MacOS/julius for direct launch.",
+    "No physical macOS engine save/load acceptance performed; no DB apply reported."
+  ],
+  "integrationTests": 5,
+  "strictSchema": "passed, one guarded save-only edition operation",
+  "integration": "Independently ran 32 helper tests plus 5 current Julius integration/runtime tests: 37 passed, zero failed/skipped.",
+  "parentFinalValidation": {
+    "provenance": "User-reported parent validation",
+    "fullSuitePassed": 1295,
+    "releaseBatchOperations": 8,
+    "darwinIncluded": true
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "cloud-followup-d-solarus-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "solarus-root",
+                  "path": {
+                    "version": 1,
+                    "platform": "win32",
+                    "executableSha256": "d1a94849fa6c806a8bca82cb8433f9959105095ac59df7cedb27a15e398cca11",
+                    "runtimeTreeSha256": "82b33f7f152c669f38685d44f2721b978e4197c0ff5f39ad42abbeccd7fb128e",
+                    "questTreeSha256": "ad50d48557455d3d06d83aaa97224f2eed04e41517c27dd3a539c421ca1369df",
+                    "questDatSha256": "d25be46b1efe4d576e4c9110f875f4b24fcf712c23629fe38f905760366039d2",
+                    "writeDir": "zsdx"
+                  }
+                },
+                "files": [
+                  "save1.dat",
+                  "save2.dat",
+                  "save3.dat"
+                ]
+              },
+              "notice": "Located official Windows Solarus2.1.4 CLI + extracted DX1.12.3 quest only. Browser/GUI handoffs, altered packages and custom arguments are excluded. Three slots include their coupled controls; separate settings remain local.",
+              "verified": "Official runtime/quest hashes verified against downloaded archives; located CLI launch resolver and synthetic saves tested. Requires integrated solarus-root binding and closed-game checks; not gameplay tested."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

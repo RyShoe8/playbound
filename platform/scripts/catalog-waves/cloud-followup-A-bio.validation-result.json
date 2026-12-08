@@ -1,0 +1,25 @@
+{
+  "tests": {
+    "command": "node --test launcher/services/bioCrisisSaveRoot.test.js",
+    "passed": 22,
+    "failed": 0
+  },
+  "waveStatus": "Deferred: shared schema/selector/ownership integration and client release required; not applied.",
+  "proof": "Actual executable SHA256 pinned; mismatched PDB rejected; direct executable config/save call traces retained in research receipts.",
+  "runtimeScope": "Only new isolated bioCrisisSaveRoot.js and test. No shared hook edits.",
+  "limits": "Windows1.2 only; no gameplay testing; no user-config dump; no DB/commit.",
+  "retainedBinding": "Same winning config and effective Assets/Save paths required. Unrelated exit settings/counters may refresh bounded config proof; no redirected root recapture.",
+  "integrationTests": {
+    "command": "node --test launcher/services/bioCrisisSaveIntegration.test.js launcher/services/bioCrisisSaveRoot.test.js",
+    "passed": 26,
+    "failed": 0,
+    "integrationCases": 4,
+    "coverage": [
+      "Actual nativeSaveRoots dispatcher + saveLocations + SaveOperations + SaveData.",
+      "captureLaunch retained binding; atomic settings/counter-only rewrite; afterPlay snapshot; manual restore and safety undo preserve configuration.",
+      "Assets and Save redirection after capture rejected without rebinding.",
+      "Root change between restore prepare and mutation rejected; closed-state and missing-capture checks."
+    ],
+    "fixture": "VM-only crypto injection maps invented executable bytes; no production overrides, real binaries, registry, Git or network fixture required."
+  }
+}

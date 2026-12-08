@@ -10,14 +10,17 @@ const { createSaveData } = require('./SaveData');
 const { createCloudSaves } = require('./CloudSaves');
 const { createSaveOperations } = require('./saveOperations');
 
-function fixture(t) {
+function fixture(t, external = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pb-owner-integration-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const client = path.join(root, 'client');
   fs.mkdirSync(path.join(client, 'config'), { recursive: true });
   fs.writeFileSync(path.join(client, 'steam.exe'), 'marker');
-  const dir = account => path.join(client, 'userdata', String(account), '632360', 'remote', 'UserProfiles');
+  const dir = account => external
+    ? path.join(root, 'home', 'AppData', 'LocalLow', 'Example', 'Users', String(76561197960265728n + BigInt(account)))
+    : path.join(client, 'userdata', String(account), '632360', 'remote', 'UserProfiles');
   for (const account of [1, 2]) {
+    fs.mkdirSync(path.join(client, 'userdata', String(account)), { recursive: true });
     fs.mkdirSync(dir(account), { recursive: true });
     fs.writeFileSync(path.join(dir(account), 'profile.xml'), `<UserProfile><coins>${account}</coins></UserProfile>`);
     fs.writeFileSync(path.join(dir(account), 'debug.log'), 'excluded');
@@ -25,8 +28,10 @@ function fixture(t) {
   const select = account => fs.writeFileSync(path.join(client, 'config', 'loginusers.vdf'),
     `"users" { "76561197960265729" { "MostRecent" "${account === 1 ? 1 : 0}" } "76561197960265730" { "MostRecent" "${account === 2 ? 1 : 0}" } }`);
   select(1);
-  const rule = { steamAccount: { appId: '632360', child: 'remote/UserProfiles' } };
-  const context = { platform: 'win32', executable: path.join(root, 'Risk of Rain 2.exe'),
+  const rule = external
+    ? { requires: 'steam-account-root', path: { appId: '632360', location: { root: 'local-low', path: 'Example/Users' } } }
+    : { steamAccount: { appId: '632360', child: 'remote/UserProfiles' } };
+  const context = { home: path.join(root, 'home'), platform: 'win32', executable: path.join(root, 'Risk of Rain 2.exe'),
     fixes: { saves: { win32: { path: { directory: rule, files: ['*.xml'] }, verified: 'Synthetic; not gameplay tested' } } } };
   const sd = createSaveData({ snapshotRoot: path.join(root, 'snapshots') });
   const objects = new Map(); const calls = [];
@@ -132,6 +137,34 @@ test('cloud upload/list/download and sync timestamps use account AND edition sco
   assert.equal(fs.readFileSync(path.join(f.dir(1), 'debug.log'), 'utf8'), 'excluded');
 });
 
+test('external account-root cloud roundtrip preserves other accounts and separates storage scopes', async t => {
+  const f = fixture(t, true);
+  const a = await f.controller.upload('external-game', 'official');
+  f.select(2);
+  assert.equal((await f.controller.syncStatus('external-game', 'official')).remote, null);
+  await f.controller.upload('external-game', 'official');
+  assert.equal(f.objects.size, 2);
+  f.select(1);
+  fs.writeFileSync(path.join(f.dir(1), 'profile.xml'), 'changed');
+  await f.controller.download('external-game', 'official', a.snapshotId);
+  assert.equal(fs.readFileSync(path.join(f.dir(1), 'profile.xml'), 'utf8'), '<UserProfile><coins>1</coins></UserProfile>');
+  assert.equal(fs.readFileSync(path.join(f.dir(2), 'profile.xml'), 'utf8'), '<UserProfile><coins>2</coins></UserProfile>');
+  f.corrupt('other');
+  await assert.rejects(f.controller.download('external-game', 'official', a.snapshotId), /owner does not match/);
+});
+test('external account-root upload aborts when account changes before network I/O', async t => {
+  const f = fixture(t, true); f.switchOnArchive();
+  await assert.rejects(f.controller.upload('external-game'), /changed/);
+  assert.equal(f.objects.size, 0); assert.equal(f.calls.length, 0);
+});
+test('external account root requires prelaunch capture and rejects a redirected user home', async t => {
+  const f = fixture(t, true);
+  await assert.rejects(f.controller.afterPlay('external-game'), /not captured/);
+  await f.controller.captureLaunch('external-game');
+  f.context.home = path.join(f.root, 'different-home');
+  await assert.rejects(f.controller.afterPlay('external-game'), /changed/);
+  assert.equal(fs.existsSync(f.context.home), false);
+});
 test('cloud archive missing/wrong owner cannot inherit cached metadata or touch live saves', async t => {
   const f = fixture(t); const snap = await f.controller.upload('risk-of-rain-2', 'official');
   const localRoot = f.sd.gameRoot('risk-of-rain-2', 'official', f.options(1));

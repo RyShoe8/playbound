@@ -1,0 +1,65 @@
+{
+  "id": "cloud-followup-b-syndwars-0383283",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "syndicate-wars/syndwarsfx",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": false,
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/swars/qdata/savegame"
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Pinned 0.3.8.3283 native Linux port only. Newer SyndWarsFX roots differ; Windows registry-selected roots are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "syndwars-root",
+                  "path": {
+                    "version": "0.3.8.3283",
+                    "platform": "win32",
+                    "executableSha256": "05b38dd34909b364b92afefa0c342018bb6151dacdbf2515912c831d9014a365"
+                  }
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Pinned 0.3.8.3283 Windows port only. Uses the verified 32-bit registry choice: roaming saves or actual working-directory saves. Only .sav progress is copied. Uncertain registry reads, non-ASCII/oversized paths and unreviewed arguments/builds are blocked."
+              },
+              "verified": "Official pinned binary/source review, synthetic SaveData and lifecycle tests; not gameplay tested. Requires syndwars-root integration."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/swars/qdata/savegame"
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Pinned 0.3.8.3283 native Linux port only. Newer SyndWarsFX roots differ; Windows registry-selected roots are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

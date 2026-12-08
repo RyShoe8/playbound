@@ -63,6 +63,16 @@ const steamAccountSavePath = z.object({
 }).strict();
 const verifiedRootRelative = z.string().min(1).max(250).refine(v => !/[:*?\[\]{}\0]/.test(v) &&
   v.split(/[\\/]/).every(p => p && p !== "." && p !== ".." && !/[. ]$/.test(p)), "Use exact relative path segments");
+const steamAccountRootSavePath = z.object({
+  requires: z.literal("steam-account-root"),
+  path: z.object({
+    appId: z.string().regex(/^[1-9]\d{0,9}$/).refine(v => Number(v) <= 0xffffffff, "Use a uint32 Steam app ID"),
+    location: z.object({
+      root: z.literal("local-low"),
+      path: z.string().min(1).max(250).refine(v => v.split("/").every(p => /^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(p) && !p.endsWith(" ")), "Use exact relative directory segments"),
+    }).strict(),
+  }).strict(),
+}).strict();
 const verifiedLaunchRootSavePath = z.object({
   requires: z.literal("verified-launch-root"),
   path: z.object({
@@ -72,6 +82,39 @@ const verifiedLaunchRootSavePath = z.object({
     child: verifiedRootRelative,
     maxParents: z.number().int().min(0).max(4),
     launchContract: z.literal("xr-engine-default"),
+  }).strict(),
+}).strict();
+const juliusSavePath = z.object({
+  requires: z.literal("julius-root"),
+  path: z.union([z.object({
+    version: z.literal("1.8.0"),
+    platform: z.enum(["win32", "linux"]),
+    executableSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }).strict(), z.object({
+    version: z.literal("1.8.0"), platform: z.literal("darwin"),
+    executableSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    infoPlistSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    sdlSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }).strict()]),
+}).strict();
+const syndwarsSavePath = z.object({
+  requires: z.literal("syndwars-root"),
+  path: z.object({
+    version: z.literal("0.3.8.3283"),
+    platform: z.literal("win32"),
+    executableSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }).strict(),
+}).strict();
+const bioCrisisSavePath = z.object({ requires: z.literal("bio-crisis-save-root") }).strict();
+const solarusSavePath = z.object({
+  requires: z.literal("solarus-root"),
+  path: z.object({
+    version: z.literal(1), platform: z.literal("win32"),
+    executableSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    runtimeTreeSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    questTreeSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    questDatSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    writeDir: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),
   }).strict(),
 }).strict();
 const capabilitySavePath = z.object({
@@ -100,7 +143,7 @@ const luantiWorldSavePath = z.object({
   notice: z.string().trim().max(300).optional(),
 }).strict();
 const filteredSavePath = z.object({
-  directory: z.union([pathOrPaths, ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, verifiedLaunchRootSavePath]),
+  directory: z.union([pathOrPaths, ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, juliusSavePath, syndwarsSavePath, bioCrisisSavePath, solarusSavePath]),
   notice: z.string().trim().max(300).optional(),
   files: z.array(filteredRelative).min(1).max(50),
   xml: z.array(z.object({
@@ -131,6 +174,21 @@ const filteredSavePath = z.object({
     }),
   }).strict()).min(1).max(10).optional(),
 }).strict().superRefine((filter, ctx) => {
+  if (typeof filter.directory === "object" && !Array.isArray(filter.directory) &&
+      "requires" in filter.directory && filter.directory.requires === "solarus-root" &&
+      (JSON.stringify(filter.files) !== JSON.stringify(["save1.dat", "save2.dat", "save3.dat"]) || filter.xml || filter.quakeCvars || filter.jsonFields)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Solarus supports only its reviewed untransformed save slots" });
+  }
+  if (typeof filter.directory === "object" && !Array.isArray(filter.directory) &&
+      "requires" in filter.directory && filter.directory.requires === "bio-crisis-save-root" &&
+      (JSON.stringify(filter.files) !== JSON.stringify(["savedat*.dat", "sbattle.dat", "clears.dat"]) || filter.xml || filter.quakeCvars || filter.jsonFields)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "BioCrisis supports only its reviewed untransformed progress files" });
+  }
+  if (typeof filter.directory === "object" && !Array.isArray(filter.directory) &&
+      "requires" in filter.directory && ["julius-root", "syndwars-root"].includes(filter.directory.requires) &&
+      (filter.files.length !== 1 || filter.files[0] !== "*.sav" || filter.xml || filter.quakeCvars || filter.jsonFields)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "This runtime supports only its untransformed *.sav payload" });
+  }
   if (filter.quakeCvars?.length && (typeof filter.directory !== "object" || Array.isArray(filter.directory) ||
       !("requires" in filter.directory) || filter.directory.requires !== "quake-cvars")) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Quake cvar filters require the quake-cvars capability selector" });
@@ -159,7 +217,7 @@ const savePath = z.union([pathOrPaths, z.object({
   parents: pathOrPaths,
   child: shortText.refine(v => !/[:\0]/.test(v) && v.split(/[\\/]/).every(part => part && part !== "." && part !== ".."), "Use a relative child directory without traversal"),
   newestChildMatching: regexText.refine(v => v.length > 0, "A directory pattern is required").optional(),
-}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, filteredSavePath]);
+}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, filteredSavePath]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [

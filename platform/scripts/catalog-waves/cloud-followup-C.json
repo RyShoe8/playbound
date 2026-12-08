@@ -1,0 +1,37 @@
+{
+  "id": "cloud-followup-c-bombanana-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "bombanana",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "steamAccount": {
+                    "appId": "4656000",
+                    "child": "remote"
+                  }
+                },
+                "files": [
+                  "bn_customization.sav"
+                ]
+              },
+              "notice": "Windows Steam customization progress only: currency, cosmetic unlocks and equipped loadouts. Same Steam account required. Campaign/level progress, settings and macOS saves are not covered.",
+              "verified": "Community serializer source review (game 1.1.1) and synthetic account-bound SaveData backup/restore; not gameplay tested."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

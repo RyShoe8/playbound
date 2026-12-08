@@ -1,0 +1,171 @@
+{
+  "scope": "Only follow-up on six previously disabled TR-A routes; live TR-A artifacts unchanged.",
+  "sources": {
+    "rtx-package": {
+      "url": "https://wingcommanderrtx.com/download/Wing-Commander-RTX.zip",
+      "evidence": "Static licensed local installation under D:/Games/wing-commander-35th-anniversary-edition/wing-commander-rtx; HOW TO PLAY identifies 2026-12-04 cockpit-3d 16595a2; imports owned assets to data/WC1 and preserves saves on setup. No binaries executed.",
+      "sha256": {
+        "Play Wing Commander RTX.exe": "e4e0dd358dd553bee4cc06cfe0363bd1b9f1c69ece980a98b2fd767ea0601204",
+        "bin/wc1-rtx.exe": "782ff0e72d0115d43ed0c35d71d0e6129bd4bfcdc50d890ce9edbe51048c7a8d",
+        "bin/wc1-rtx.pdb": "0800cc86405ae4eb9977205d4241730cdd6bcd7ee43d1d449f227fdc27b91f7f",
+        "HOW TO PLAY.txt": "4eca84e0c17194f3af7f2e4285dea0729484320ddaa78c7bf7901861ced07644"
+      }
+    },
+    "rtx-calls": {
+      "url": "https://www.wingcommanderrtx.com/manual/",
+      "evidence": "Additional proof comes from the matching shipped PE/PDB, not the manual alone. ImageBase 0x140000000. At VA 0x140001aa0 runtime checks SDL_GetBasePath()+../data/WC1/GAMEDAT/MODULE.000; 0x140001ac8 formats ../data/WC1; 0x140001ae7 calls SdlChangeDirectory. GameMain 0x14007d59f selects gamedat and loads _chdir. SaveGame 0x140056749 selects SAVEGAME.WLD; 0x140056750 calls OpenDataFileOrDie; 0x14005676d WriteDataFileAtOffset. OpenDataFileOrDie 0x14005b11a invokes _open on that relative filename. CreateEmptySaveGameFile 0x140055ed3 uses the same name and CreateDataFile/_open. No assumptions about modern upstream SDL ports or other WLD assets."
+    },
+    "containment": {
+      "url": "https://www.moddb.com/mods/resident-evil-containment/downloads/resident-evil-containment",
+      "evidence": "Fresh official CDN URL obtained through existing launcher public ModDB resolver. All five ZIP members extracted with zipfile CRC verification into TEMP. Every member fails 7za listing: Cannot open the file as [7z] archive / Is not archive. They do not start with 7z signature 377abcaf271c. No decoded SavePath claimed.",
+      "members": [
+        {
+          "name": "mod_ep0.7z",
+          "bytes": 20267365,
+          "header16": "5ba20ccfe69f060995e65332a633d1c8",
+          "sha256": "13c73e3c5f899c90ea6ac95230d83bacd9617a1641338bdc7e48761af109450d"
+        },
+        {
+          "name": "mod_ep1.7z",
+          "bytes": 40844857,
+          "header16": "efcbde6aad092b53b9e9bbac01d9a691",
+          "sha256": "a52c07a0b800424c86f9e25d006f2d72ced635ed07a1bdeb73163e01f96fe654"
+        },
+        {
+          "name": "mod_ep2.7z",
+          "bytes": 50384612,
+          "header16": "4a804847f7bd4281a43c3724369ea042",
+          "sha256": "36ab29e318c1e78f0b11c67c64f89e23c4540c6585735c07421892f37d8ab3b7"
+        },
+        {
+          "name": "mod_ep3.7z",
+          "bytes": 102905345,
+          "header16": "d0b522935eeee4ccf9189977bb36240a",
+          "sha256": "d74c426747e3a0ed27b1b7ad1d8b122ef8a5282cb0a0a08739b3a5ecf92603b9"
+        },
+        {
+          "name": "mod_ep4.7z",
+          "bytes": 92930717,
+          "header16": "52b0288776be448d155a41ee7e512c48",
+          "sha256": "027139988715b35c6c8806521e7a8d2fe616e1a30c7d5a01701ae3bc1bddf90f"
+        }
+      ]
+    },
+    "containment-sdk": {
+      "url": "https://github.com/Gemini-REbirth/RE1-Mod-SDK/wiki/Manifest-file",
+      "evidence": "SavePath is mod manifest controlled. Official SDK tree 875af9b198308ffb7d3a74d4fe34bbbd91778b48 has mod templates/tools but does not expose the shipped custom episode decoder. Empty outer episode directories cannot substitute for manifest proof."
+    },
+    "bio-source": {
+      "url": "https://github.com/ecruells/resident-evil-pc-decomp/blob/01730553e0a6430048f9043a5fe3a3de28654208/src/system/ConfigFile.cpp",
+      "evidence": "ResolveConfiguredPath lines173-182: relative values anchored to actual binary directory. ConfigFile_Find lines260-282: beside-executable config wins, with cwd development fallbacks if missing. ReadConfig lines491-536: default Assets=exeDir, Save unset; nonempty Assets.Path and Save.Path override independently. Reference engine source is corroborative; not claimed identical to custom BioCrisis binary."
+    },
+    "bio-root": {
+      "url": "https://github.com/ecruells/resident-evil-pc-decomp/blob/01730553e0a6430048f9043a5fe3a3de28654208/src/system/AssetPath.cpp",
+      "evidence": "SetSaveRoot lines316-331 and GetSaveRoot lines333-355 choose explicit Save root, else base/SAVE, through platform case resolution. Local smoke installation has the BioCrisis1.2 executable/package instructions and config template. Package instruction: independent folder, owned USA data copied, run residentevil.exe. Only path configuration semantics retained; no player values retained."
+    },
+    "shock-gog": {
+      "url": "https://remote-config.gog.com/components/galaxy_client/clients/49845890570543093?component_version=2.0.0",
+      "evidence": "Prior inspected publisher enabled location LOCALAPPDATA/shocktro. Root evidence does not identify exact filename payload."
+    },
+    "shock-steam": {
+      "url": "https://api.steamcmd.net/v1/info/366270",
+      "evidence": "Public application-info mirror fetched in this followup: ufs={maxnumfiles:\"4\",quota:\"4000000\"}; NO savefiles/pattern fields. This is not Metal Slug-style publisher AutoCloud flat-* evidence."
+    },
+    "shock-pcgw": {
+      "url": "https://www.pcgamingwiki.com/wiki/Shock_Troopers",
+      "evidence": "Same Windows directory listed for saves and configuration. No filename-level distinction."
+    },
+    "reloaded-package": {
+      "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded",
+      "evidence": "Static actual Unity IL2CPP metadata v31 inspected. Campaign save JSON and save-slot-ID validation strings; player-career-/campaign-flight- prefixes; Wc2RemakePilotSaveFolder and savegame.wc2/so1/so2. WCUnity.WC1.GameFolder selects external assets, not proof of progression root. Metadata also includes credential/leaderboard-secret-related fields: broad persistentDataPath or registry export is not safe. Do not mistake neuromancer SDL port documentation for this Unity edition."
+    },
+    "last-store": {
+      "url": "https://www.gog.com/en/game/last_resort",
+      "evidence": "Official Windows Code Mystics port. Targeted installed-directory and downloaded-package checks found no title-specific artifact in D:/GOG, D:/Games, D:/SteamLibrary/steamapps/common, D:/Download or user Downloads. No third-party commercial download used."
+    }
+  },
+  "outcomes": [
+    {
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "status": "prepared-recipe",
+      "detail": "Exact imported campaign SAVEGAME.WLD only; guarded against current TR-A saves:false. Windows official package route only. Native Unix/Wine false.",
+      "sources": [
+        "rtx-package",
+        "rtx-calls"
+      ]
+    },
+    {
+      "key": "resident-evil-containment",
+      "status": "blocked-container-decoder",
+      "detail": "Actual five episode members now downloaded, CRC checked and hashed. Need a documented/static decoder for this nonstandard shipped container or author-decoded manifests; then prove each SavePath. No new launcher selector required if paths confirm Data/savedata/episode0..4. Live false remains unchanged.",
+      "sources": [
+        "containment",
+        "containment-sdk"
+      ]
+    },
+    {
+      "key": "resident-evil/bio-crisis",
+      "status": "blocked-effective-ini-selector",
+      "detail": "Actual1.2 layout established; online1.26 is not substituted. Missing bounded effective INI selector, detailed below. Keep existing false until integrated/released; no default-path-only recipe.",
+      "sources": [
+        "bio-source",
+        "bio-root"
+      ]
+    },
+    {
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-reloaded",
+      "status": "blocked-serializer-root-binding",
+      "detail": "Local compiled metadata proves separate campaign serializers, but no authoritative mapping of each serializer to effective root. Need IL2CPP method/native call mapping for campaign store construction and root selection, or developer source. A generic Unity full-directory profile would include unrelated settings/auth state.",
+      "sources": [
+        "reloaded-package"
+      ]
+    },
+    {
+      "key": "shock-troopers",
+      "status": "blocked-payload-ownership",
+      "detail": "Steam mirror supplies quota/count only, not a publisher allowlist. Need the DotEmu binary remote-storage calls/file serializer or exact official payload manifest. Do not infer filenames from Metal Slug or use root wildcard based only on matching directories.",
+      "sources": [
+        "shock-gog",
+        "shock-steam",
+        "shock-pcgw"
+      ]
+    },
+    {
+      "key": "last-resort",
+      "status": "blocked-title-specific-artifact",
+      "detail": "Need owned Code Mystics Last Resort static package (NeoGeo.exe and relevant shipped config/source), then inspect save writers. Same-engine Super Sidekicks proof does not identify this title's write path. No generic capability can establish unknown filename ownership by itself.",
+      "sources": [
+        "last-store"
+      ]
+    }
+  ],
+  "capabilityContract": {
+    "name": "effective INI save-root binding",
+    "minimumSafeScope": "Start with actual launched Windows executable plus adjacent existing config.ini; fail closed when absent rather than guessing cwd development fallback. No game-slug conditional.",
+    "requirements": [
+      "Bound config bytes and line length; require regular unlinked file, no NUL, duplicate/ambiguous relevant sections or keys; stable open identity, post-read fstat size/mtime and path identity.",
+      "Read only [Assets] Path and [Save] Path. Empty Assets => executable directory; nonempty relative paths => executable directory; valid absolute paths remain absolute. Empty Save => effective Assets/SAVE; nonempty relative Save => executable directory, NOT Assets directory.",
+      "Mirror game path parsing and case resolution; reject ambiguous/case-colliding roots and symlink/reparse traversal. Reject drive-relative/UNC/device aliases unless explicitly supported with ownership validation.",
+      "Attach synchronous assertCurrent ownership/fingerprint callback and run it at backup/restore mutation boundaries; detect config or executable replacement. Do not create config, migrate saves, change paths or fall back to an old default.",
+      "Allow only savedat*.dat, sbattle.dat, clears.dat after custom1.2 writer verification. Exclude config.ini (contains separate display/input and player counters); no whole-file preferences sync.",
+      "Integrate with launch/saveOperations and schema, release client before catalog activation. Synthetic fixtures: empty overrides; relative/absolute Assets; independent relative/absolute Save; missing/malformed/duplicate keys; links; config rewrite/replacement; changed path at restore; default/case precedence."
+    ]
+  },
+  "syntheticFixtures": [
+    {
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "positive": [
+        "SAVEGAME.WLD"
+      ],
+      "negative": [
+        "MODULE.000",
+        "BACK.WLD",
+        "settings.ini",
+        "auth.token",
+        "nested/SAVEGAME.WLD"
+      ]
+    }
+  ],
+  "validation": "4/4 focused Node tests passed; two real SaveData synthetic snapshot/restore/safety-undo roundtrips (wrapper and bin contexts). One exact guarded operation passed strict launchFixesSchema/catalog validation. Windows execution, injected paths; no gameplay testing or native Unix validation.",
+  "scratch": "All downloaded archives, public source, PDB symbol dump and helper scripts remain only under TEMP/cloud-followup-A. No upstream source vendored."
+}

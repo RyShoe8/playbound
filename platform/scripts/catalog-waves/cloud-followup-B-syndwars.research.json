@@ -1,0 +1,74 @@
+{
+  "status": "integrated, focused tests passed; not applied; not gameplay tested",
+  "guard": "Exact prior TR-B.set; preserves Linux recipe and all unrelated fixes",
+  "binary": {
+    "url": "https://github.com/swfans/syndwarsfx/releases/download/0.3.8.3283/swars-0_3_8_3283-win32-patch.zip",
+    "member": "swars/swars.exe",
+    "sha256": "05b38dd34909b364b92afefa0c342018bb6151dacdbf2515912c831d9014a365",
+    "bytes": 4101865,
+    "peMachine": 332,
+    "executed": false
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/oswindws.c",
+      "bytes": 1921,
+      "sha256": "9b8ca66c5a3556a59eb7eb3932cbc209b8615dbe5f0d9428f3dcf3bbf66eadc4"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/main.c",
+      "bytes": 17196,
+      "sha256": "807c1bc62c339958d2e7106b636ed32eada57f1702e54dc146603693e538deed"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/game_data.c",
+      "bytes": 16300,
+      "sha256": "17a3013b3246fe60c4ebe5b51c36a9910025d4333df39dab14e64f0e89641319"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/game_save.c",
+      "bytes": 27583,
+      "sha256": "2aa56fd95991a4690e1b4e060075bce8e736fbbfc99357f58541d314f522ffe6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/bflibrary/include/bftypes.h",
+      "bytes": 4291,
+      "sha256": "6407dc82a7b1615d6a8c0cefc4420d4b90de9e9ed93e3ec6b4905464ad6bde77"
+    }
+  ],
+  "validation": {
+    "helperTests": 15,
+    "lifecycleTests": 3,
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "nativeProbe": {
+      "hkcu": "missing",
+      "hklm": "missing",
+      "selected": "portable",
+      "elapsedMs": 359,
+      "readOnly": true,
+      "transport": "built-in Microsoft.Win32; no Add-Type"
+    },
+    "strictSchema": "passed",
+    "exactPriorTRBSetGuard": "passed"
+  },
+  "registry": {
+    "view": 32,
+    "key": "Software\\Syndicate Wars\\CurrentVersion",
+    "value": "InstallPath",
+    "limit": "143 ASCII bytes plus NUL",
+    "timeoutMs": 5000,
+    "maxOutputBytes": 4096,
+    "latency": "fresh PowerShell per boundary; no registry result caching",
+    "readBound": "Only the named value is materialized in the timeout-bounded child before checking its length/type; GetValue does not expose an allocation-size argument."
+  },
+  "parentFinalValidation": {
+    "provenance": "User supplied parent validation results",
+    "adapterSuitesPassed": 50,
+    "syndwarsIntegrationTestsPassed": 3,
+    "sourceSchemasValidated": true,
+    "combinedBatchUpdates": 8,
+    "applied": false
+  }
+}

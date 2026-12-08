@@ -1,0 +1,47 @@
+{
+  "focusedTests": {
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0
+  },
+  "strictSchema": {
+    "passed": true,
+    "operations": 1,
+    "previousTRBSetGuard": true,
+    "linuxPreserved": true
+  },
+  "realWindowsProbe": {
+    "readOnly": true,
+    "elapsedMs": 359,
+    "transport": "built-in .NET Registry32; no Add-Type",
+    "result": "both missing -> portable"
+  },
+  "applied": false,
+  "gameplayTested": false,
+  "files": [
+    {
+      "file": "launcher/services/syndwarsSaveRoot.js",
+      "sha256": "4971ed36f1f8b339a71a6146709c38fccaa53a1b40684087ff8f51af8ac1eb7e"
+    },
+    {
+      "file": "launcher/services/syndwarsSaveRoot.test.js",
+      "sha256": "f3cfb6883250adc3baccf47ee340d616a0415ba4efe7489e3592e7f2618192ac"
+    },
+    {
+      "file": "launcher/services/syndwarsSaveIntegration.test.js",
+      "sha256": "f69ee255e358651cb54488cca9b5e6454ca30a7ee6467003e4bb0c380385a92e"
+    },
+    {
+      "file": "platform/scripts/catalog-waves/cloud-followup-B-syndwars.json",
+      "sha256": "cfcea358062b4f74636f6e6ad401f150baf1641020a4a6944d860d9f03be8e6a"
+    }
+  ],
+  "parentFinalValidation": {
+    "provenance": "User supplied parent validation results",
+    "adapterSuitesPassed": 50,
+    "syndwarsIntegrationTestsPassed": 3,
+    "sourceSchemasValidated": true,
+    "combinedBatchUpdates": 8,
+    "applied": false
+  }
+}

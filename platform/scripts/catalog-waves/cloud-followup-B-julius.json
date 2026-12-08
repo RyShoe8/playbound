@@ -1,0 +1,73 @@
+{
+  "id": "cloud-followup-b-julius-180",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "caesar-3/julius",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "julius-root",
+                  "path": {
+                    "version": "1.8.0",
+                    "platform": "darwin",
+                    "executableSha256": "210e4bbe38b61de78f745095b07c2c76841941e3587bac785e8d077344f07b43",
+                    "infoPlistSha256": "a3c895ea13094b98c7f20b729beb7dc18ef0141c8c9a4d057fa4dd2264327fb6",
+                    "sdlSha256": "de913b0c44810bb9c60ea57a9c5884593f74dbb0e90aedbdd6fa331439d58e7c"
+                  }
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Direct Contents/MacOS/julius launches only: use Locate to select the inner executable. Raw .app launches have no cloud saves. Verified 1.8.0 bundle/SDL required. City/campaign saves only; settings stay local. Relative preferences and localized-only assets are excluded."
+              },
+              "verified": "Official macOS bundle/source reviewed; synthetic Darwin SaveData tests, not gameplay tested. Requires Darwin julius-root support."
+            },
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "julius-root",
+                  "path": {
+                    "version": "1.8.0",
+                    "platform": "win32",
+                    "executableSha256": "8116e4cac3a2ffa5fad88dfcb0c528133dc94159d81254096b233582b46c803e"
+                  }
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Reviewed Julius 1.8.0 ZIP builds only. Backs up city/campaign saves from the verified effective Caesar III data folder. Settings stay local. Relative saved folder preferences, localized-only assets and unreviewed builds are not supported."
+              },
+              "verified": "Pinned official binary/source review and synthetic SaveData tests; not gameplay tested. Requires julius-root runtime integration."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "julius-root",
+                  "path": {
+                    "version": "1.8.0",
+                    "platform": "linux",
+                    "executableSha256": "9c5398eb6cd31c0c1cc7d1b541df7ff7c139adfb77873411e527981b94dc61be"
+                  }
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Reviewed Julius 1.8.0 ZIP builds only. Backs up city/campaign saves from the verified effective Caesar III data folder. Settings stay local. Relative saved folder preferences, localized-only assets and unreviewed builds are not supported."
+              },
+              "verified": "Pinned official binary/source review and synthetic SaveData tests; not gameplay tested. Requires julius-root runtime integration."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

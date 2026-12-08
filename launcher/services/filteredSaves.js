@@ -274,7 +274,7 @@ async function restoreFiltered(from, target, filter, assertCurrent = () => {}) {
     catch (error) { if (error.code !== "ENOENT") throw error; }
     if (path.dirname(current) === current) break;
   }
-  assertCurrent();
+  await assertCurrent();
   await fs.mkdir(target, { recursive: true });
   const staging = await fs.mkdtemp(path.join(path.dirname(target), ".pb-filter-stage-"));
   const backup = await fs.mkdtemp(path.join(path.dirname(target), ".pb-filter-backup-"));
@@ -314,18 +314,18 @@ async function restoreFiltered(from, target, filter, assertCurrent = () => {}) {
     for (const rel of existing) {
       if ([...(filter.quakeCvars || []), ...(filter.jsonFields || [])].some(r => r.file.toLowerCase() === rel.toLowerCase()) && !incoming.includes(rel)) continue;
       await fs.mkdir(path.dirname(path.join(backup, rel)), { recursive: true });
-      assertCurrent();
+      await assertCurrent();
       await fs.rename(path.join(target, rel), path.join(backup, rel));
       moved.push(rel);
     }
     for (const rel of incoming) {
-      assertCurrent();
+      await assertCurrent();
       await fs.mkdir(path.dirname(path.join(target, rel)), { recursive: true });
-      assertCurrent();
+      await assertCurrent();
       await fs.rename(path.join(staging, rel), path.join(target, rel));
       installed.push(rel);
     }
-    assertCurrent();
+    await assertCurrent();
     return result.files;
   } catch (error) {
     try {

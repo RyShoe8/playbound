@@ -1,0 +1,26 @@
+{
+  "tests": {
+    "command": "node --test launcher/services/cloud-followup-A.test.js",
+    "passed": 4,
+    "failed": 0,
+    "syntheticSaveDataRoundTrips": 2
+  },
+  "strictValidation": {
+    "command": "tsx scripts/catalog-waves/cloud-followup-A.validate.ts",
+    "operationsPassed": 1,
+    "databaseAccess": false
+  },
+  "unchangedBlockedRoutes": 5,
+  "containmentArchiveInspection": {
+    "membersDownloadedAndCrcChecked": 5,
+    "membersRejectedByStandard7z": 5
+  },
+  "limitations": [
+    "Source/static and synthetic verified; not gameplay tested.",
+    "Only official Windows RTX imported-data route; custom command-line data roots excluded.",
+    "Requires released nested-marker save selector; old clients fail closed.",
+    "Native Mac/Linux and Wine disabled."
+  ],
+  "scope": "Only new cloud-followup-A wave, research, validator, validation result and test files; no runtime, prior live-policy, inventory or pending changes.",
+  "cleanup": "No repository download helper or log created; all bulky source/archive/tool material is in TEMP/cloud-followup-A."
+}

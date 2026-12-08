@@ -1,0 +1,41 @@
+{
+  "tests": {
+    "helper": 32,
+    "sharedIntegrationAndRuntime": 5,
+    "total": 37,
+    "failed": 0,
+    "skipped": 0
+  },
+  "strictSchema": {
+    "operations": 1,
+    "passed": true,
+    "databaseAccess": false
+  },
+  "scopeCheck": {
+    "onlyDarwinPolicyChanged": true,
+    "windowsLinuxPoliciesAndExistingGuardPreserved": true,
+    "noLauncherRewrite": true
+  },
+  "parentFinalValidation": {
+    "provenance": "User-reported",
+    "fullSuitePassed": 1295,
+    "releaseBatchOperations": 8,
+    "darwinIncluded": true
+  },
+  "notGameplayTested": true,
+  "applied": false,
+  "files": [
+    {
+      "file": "launcher/services/juliusSaveRoot.js",
+      "sha256": "920598d6dbae567aafd1fc59a2a325da94811af6a584e76c87ec80fc7f05f8ca"
+    },
+    {
+      "file": "launcher/services/juliusSaveRoot.test.js",
+      "sha256": "597c485375349d94bad88f527d1fd67ac105861afe7a0ab6a0baa04cf3e16744"
+    },
+    {
+      "file": "platform/scripts/catalog-waves/cloud-followup-B-julius.json",
+      "sha256": "ba68e6037c70966d70e7d781cb5651d20b55392fc50e18102b703ff88aaab9ae"
+    }
+  ]
+}

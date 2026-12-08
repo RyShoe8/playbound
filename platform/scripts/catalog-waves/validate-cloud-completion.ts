@@ -18,7 +18,7 @@ async function main() {
   let total = 0;
   const recipeProblems: string[] = [];
   for (const name of names) {
-    if (!/^cloud-(?:completion|testing-ready)-[A-Za-z][A-Za-z0-9.-]*\.json$/.test(name)) throw new Error("Expected a cloud-save wave filename");
+    if (!/^cloud-(?:completion|testing-ready|followup)-[A-Za-z][A-Za-z0-9.-]*\.json$/.test(name)) throw new Error("Expected a cloud-save wave filename");
     const wave = parseWave(JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8")));
     for (const operation of wave.operations) {
       assert.deepEqual(Object.keys(operation.expected), Object.keys(operation.set));

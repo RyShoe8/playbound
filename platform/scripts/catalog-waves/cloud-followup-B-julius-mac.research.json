@@ -1,0 +1,81 @@
+{
+  "status": "Darwin direct-inner extension implemented and tested; raw .app rejected; no launcher entry rewrite; prepared not applied",
+  "url": "https://github.com/bvschaik/julius/releases/download/v1.8.0/julius-1.8.0-mac.dmg",
+  "files": {
+    "dmg": {
+      "member": "julius-mac.dmg",
+      "bytes": 5340503,
+      "sha256": "457686314e1c4b819f1d7fd9af0b1edf63f072832d1aa01366bec4f481a88d93"
+    },
+    "infoPlist": {
+      "member": "julius.app/Contents/Info.plist",
+      "bytes": 1138,
+      "sha256": "a3c895ea13094b98c7f20b729beb7dc18ef0141c8c9a4d057fa4dd2264327fb6"
+    },
+    "executable": {
+      "member": "julius.app/Contents/MacOS/julius",
+      "bytes": 4339456,
+      "sha256": "210e4bbe38b61de78f745095b07c2c76841941e3587bac785e8d077344f07b43",
+      "magic": "cafebabe",
+      "cpuTypes": [
+        "0x1000007",
+        "0x100000c"
+      ],
+      "folderPreferenceBranch": true
+    },
+    "sdl": {
+      "member": "julius.app/Contents/Frameworks/SDL2.framework/Versions/A/SDL2",
+      "bytes": 3140624,
+      "sha256": "de913b0c44810bb9c60ea57a9c5884593f74dbb0e90aedbdd6fa331439d58e7c",
+      "magic": "cafebabe",
+      "cpuTypes": [
+        "0x1000007",
+        "0x100000c"
+      ]
+    },
+    "sdlInfo": {
+      "member": "julius.app/Contents/Frameworks/SDL2.framework/Versions/A/Resources/Info.plist",
+      "bytes": 1421,
+      "sha256": "04b1f65fd0951d5e1d7b3555579ceb845b438f748e47d7830226b2a6abcc68be"
+    },
+    "sdlSource": {
+      "member": "julius-mac-SDL_sysfilesystem.m",
+      "bytes": 4931,
+      "sha256": "724b75b011cec766e63d7f8fdabc0e590b8c29f360667810047dc60b691dc454"
+    }
+  },
+  "sdlSource": {
+    "pin": "98d1f3a45aae568ccd6ed5fec179330f47d4d356",
+    "url": "https://raw.githubusercontent.com/libsdl-org/SDL/98d1f3a45aae568ccd6ed5fec179330f47d4d356/src/filesystem/cocoa/SDL_sysfilesystem.m"
+  },
+  "facts": {
+    "version": "1.8.0",
+    "CFBundleExecutable": "julius",
+    "SDL_FILESYSTEM_BASE_DIR_TYPE": "absent -> resource",
+    "base": "<bundle>/Contents/Resources",
+    "preference": "<native Application Support>/bvschaik/julius/data_dir.txt",
+    "sdlVersion": "2.32.8",
+    "executed": false
+  },
+  "loaderReview": {
+    "method": "Parsed Mach-O load commands in both architecture slices of Julius and shipped SDL2_mixer",
+    "sdlDependency": "@executable_path/../Frameworks/SDL2.framework/Versions/A/SDL2",
+    "usesSDL2Alias": false,
+    "usesVersionsCurrentAlias": false,
+    "guard": "Pinned actual A/SDL2 bytes; all path components must be non-symlink; no alias traversal"
+  },
+  "completedExtension": [
+    "Darwin rule/schema support with reviewed executable and Info.plist identity",
+    "Derive Resources from validated .app/Contents/MacOS/julius layout; never use MacOS executable directory as SDL base",
+    "Use authoritative native Application Support root for preference path",
+    "Revalidate bundle metadata at restore boundaries; test altered plist/layout and prelaunch root retention"
+  ],
+  "validation": {
+    "helperTests": 32,
+    "combinedFocusedTests": 37,
+    "strictSchemaPassed": true,
+    "parentFullSuitePassed": 1295,
+    "parentReleaseBatchOperations": 8,
+    "gameplayTested": false
+  }
+}

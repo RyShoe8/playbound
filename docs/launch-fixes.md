@@ -350,6 +350,57 @@ separators. A game/edition needs a real play/save/restore test before setting
 Game and promotional pages derive save, graphics, hardware-default and
 compatibility-preset claims from catalog entries, with edition/platform scope.
 
+## Account-owned and selected-folder saves
+
+`steam-account-root` selects an exact SteamID64 child outside Steam's userdata
+tree. Its descriptor is `{ appId, location: { root: "local-low", path } }`;
+`path` contains exact relative segments under the Windows user's LocalLow
+directory. Use it inside a filtered save path. The active Steam account is
+captured before play and rechecked before backup, upload and restore. Snapshots
+retain account/app ownership and separate cloud namespaces. Legacy unowned
+folders, other account directories and Wine prefixes are not fallbacks.
+
+`julius-root` binds the reviewed Julius 1.8.0 executable to its effective Caesar
+III data folder. Its descriptor contains `version`, `platform` and
+`executableSha256`. Darwin also requires `infoPlistSha256` and `sdlSha256`.
+Only untransformed `*.sav` files are accepted.
+The launcher supplies actual arguments/CWD and platform preference roots;
+the adapter validates asset markers and bounded `data_dir.txt` contents using
+upstream selection order. Ambiguous roots, changed inputs, unreviewed binaries
+and running games fail closed. The prelaunch binding is retained after play,
+so a changed preference cannot redirect the automatic backup. Separate settings
+remain local. The macOS contract covers the reviewed bundle's inner executable
+launched directly, with its Resources base and native Application Support path.
+An `.app` handoff through LaunchServices has no verified game working directory
+and remains unsupported; custom builds are also excluded.
+
+`syndwars-root` pins the reviewed Windows SyndWarsFX build and its 32-bit
+registry selection. Confirmed missing keys select the actual working-directory
+save folder; a registered installation selects roaming saves. Denied, malformed
+or uncertain registry reads cannot masquerade as missing keys. Only `*.sav`
+progress is included, and the selection is rechecked during operations.
+
+`bio-crisis-save-root` recognizes the reviewed BioCrisis 1.2 binary and reads
+its bounded INI configuration without modifying it. It follows the effective
+Assets/Save paths, copies only slots, battle scores and clears, and leaves
+settings and separate Player counters local. Path changes invalidate a binding;
+unrelated settings changes do not redirect it.
+
+`solarus-root` pins the reviewed Windows engine and quest trees, including the
+quest's write-directory declaration. It accepts only the supported native CLI
+launch and copies three save slots. A located engine without that reviewed
+quest package is not sufficient. Initial hashing is reused only while strong
+file identities and directory membership remain unchanged.
+
+Native bindings use the existing save-operation exclusion and recheck external
+process activity at mutation boundaries. These checks are not an OS lock against
+an unrelated process starting between checks. Prelaunch roots are retained after
+play; an automatic backup cannot silently switch to another valid save folder.
+
+These capabilities require a matching launcher release. Older launchers reject
+the unfamiliar selector instead of guessing a directory. Source review and
+synthetic transport tests must not be described as gameplay acceptance.
+
 ## Rollout of the first migration
 
 The first 30 games moved out of launcher code are in

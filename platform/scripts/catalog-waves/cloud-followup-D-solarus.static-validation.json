@@ -1,0 +1,15 @@
+{
+  "officialPackageBinding": true,
+  "capability": "solarus-root",
+  "api": "bindSolarusSaveRoot(descriptor,contextFor)",
+  "bindMs": 3608,
+  "cachedRecheckMs": 572,
+  "files": [
+    "save1.dat",
+    "save2.dat",
+    "save3.dat"
+  ],
+  "gameExecuted": false,
+  "saveFilesRead": false,
+  "notGameplayTested": true
+}

@@ -11107,6 +11107,27 @@ ipcMain.handle("library-set-saved", async (event, payload) => {
 function saveContextFor(slug, editionSlug, launchInputs) {
   const entry = catalogEntry(slug);
   const context = buildSaveContext(slug, editionSlug, { entry, launchInputs });
+  const nativeSaveRule = saveLocations.nativeSaveRuleFor(slug, context);
+  if (nativeSaveRule) {
+    const executable = context.executable;
+    let args = context.launchArgs;
+    if (!launchInputs && nativeSaveRule.requires === "solarus-root" && Array.isArray(args)) {
+      try {
+        // Reuse the same read-only quest argument resolver as Play. Never
+        // invent a quest path from a catalog title or a previous running session.
+        const resolved = launchFixes.resolveLaunch(slug, {
+          launchPath: executable, args, info: { dir: context.installDir }, edSlug: editionSlug,
+        }, { fixes: null });
+        args = resolved.launchPath === executable ? resolved.args : null;
+      } catch { args = null; }
+    }
+    context.nativeSaveLaunch = executable && Array.isArray(context.launchArgs) ? {
+      executable, args, installDir: context.installDir,
+      cwd: launchInputs?.cwd || GameLauncher.resolveWorkingDirectory(executable, slug),
+      platform: process.platform, home: app.getPath("home"), appData: app.getPath("appData"),
+      xdgDataHome: process.env.XDG_DATA_HOME,
+    } : null;
+  }
   if (!launchInputs && saveLocations.effectiveRetroArchRuleFor(slug, context)) {
     const game = ensureGameInstallRecord(loadState()[slug]);
     const info = game.editions?.[editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG];
@@ -11122,9 +11143,26 @@ function assertLuantiWorldsClosed(slug) {
     throw Object.assign(new Error("Close Luanti clients and servers before accessing world saves"), { code: "SAVE_GAME_RUNNING" });
   }
 }
+function assertNativeSaveClosed(slug, runtime) {
+    if (!runtime?.executable || activeLaunches.has(slug)) throw new Error("Close the game before accessing its saves");
+}
 const saveOperations = require("./services/saveOperations").createSaveOperations({
   saveData, cloudSaves, contextFor: saveContextFor, loadSettings, saveSettings,
   openPath: dir => shell.openPath(dir),
+  assertNativeSaveClosed,
+  beforeNativeSaveCheck: async (slug, runtime) => {
+    assertNativeSaveClosed(slug, runtime);
+    await require("./services/nativeSaveProcessProbe").assertNativeProcessClosed(runtime);
+    assertNativeSaveClosed(slug, runtime);
+  },
+  nativeSaveDependencies: {
+    readSyndwarsRegistry: () => {
+      if (process.platform !== "win32") throw new Error("Windows registry is unavailable");
+      return require("./services/syndwarsSaveRoot").createAsyncSyndwarsRegistryReader({
+        powershellExecutable: path.join(process.env.SystemRoot || "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+      })();
+    },
+  },
   luanti: {
     scratchRoot: app.getPath("temp"), assertClosed: assertLuantiWorldsClosed,
     // The outer saveOperationGuard holds slug-level exclusion throughout each

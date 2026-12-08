@@ -23,7 +23,7 @@ const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
 const crypto = require("crypto");
-const { storageEditionFor, assertSaveOwnership, assertSteamSnapshotOwner } = require("./steamAccountSaves");
+const { storageEditionFor, checkSaveOwnership, assertSteamSnapshotOwner } = require("./steamAccountSaves");
 const { measureFiltered, copyFiltered, restoreFiltered } = require("./filteredSaves");
 
 /** Keep this many snapshots per game before pruning the oldest. */
@@ -209,7 +209,7 @@ function matchesOnly(only, name) {
 
 /** Replace only catalog-named entries; unrelated executable/assets never move. */
 async function restoreSelected(from, target, onlySet, assertCurrent = () => {}) {
-  assertCurrent();
+  await assertCurrent();
   await fsp.mkdir(target, { recursive: true });
   const staging = await fsp.mkdtemp(path.join(path.dirname(target), ".pb-save-restore-"));
   const backup = await fsp.mkdtemp(path.join(path.dirname(target), ".pb-save-backup-"));
@@ -221,16 +221,16 @@ async function restoreSelected(from, target, onlySet, assertCurrent = () => {}) 
     if (!files) throw new Error("The snapshot contains no matching save files");
     for (const name of await fsp.readdir(target)) {
       if (!matchesOnly(onlySet, name)) continue;
-      assertCurrent();
+      await assertCurrent();
       await fsp.rename(path.join(target, name), path.join(backup, name));
       moved.push(name);
     }
     for (const name of await fsp.readdir(staging)) {
-      assertCurrent();
+      await assertCurrent();
       await fsp.rename(path.join(staging, name), path.join(target, name));
       installed.push(name);
     }
-    assertCurrent();
+    await assertCurrent();
     return files;
   } catch (error) {
     try {
@@ -265,9 +265,9 @@ function createSaveData({ snapshotRoot }) {
     gameSlug,
     editionSlug,
     saveDir,
-    { reason = "manual", now = new Date(), maxSnapshotMb = null, only = null, filter = null, owner = null, assertCurrent = null } = {}
+    { reason = "manual", now = new Date(), maxSnapshotMb = null, only = null, filter = null, owner = null, assertCurrent = null, beforeAssert = null } = {}
   ) {
-    assertSaveOwnership(filter, owner, assertCurrent);
+    await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
     const source = normalize(saveDir);
     const onlySet = normalizeOnly(only);
     if (isDangerousRoot(source)) {
@@ -302,10 +302,10 @@ function createSaveData({ snapshotRoot }) {
     if (!isInside(dest, root)) throw new Error("Refusing to write a snapshot outside the save root");
 
     let captured;
-    assertSaveOwnership(filter, owner, assertCurrent);
+    await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
     try { captured = filter ? await copyFiltered(source, dest, filter) : await copyTree(source, dest, { only: onlySet }); }
     catch (error) { await fsp.rm(dest, { recursive: true, force: true }).catch(() => {}); throw error; }
-    try { assertSaveOwnership(filter, owner, assertCurrent); }
+    try { await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert); }
     catch (error) { await fsp.rm(dest, { recursive: true, force: true }); throw error; }
     const { files, bytes } = captured;
     if (files === 0) {
@@ -329,8 +329,8 @@ function createSaveData({ snapshotRoot }) {
   }
 
   /** Snapshots for a game, newest first. */
-  async function list(gameSlug, editionSlug, { owner = null, assertCurrent = null } = {}) {
-    assertSaveOwnership(null, owner, assertCurrent);
+  async function list(gameSlug, editionSlug, { owner = null, assertCurrent = null, beforeAssert = null } = {}) {
+    await checkSaveOwnership(null, owner, assertCurrent, beforeAssert);
     const dir = gameRoot(gameSlug, editionSlug, { owner });
     if (!(await pathExists(dir))) return [];
     const entries = await fsp.readdir(dir, { withFileTypes: true });
@@ -352,7 +352,7 @@ function createSaveData({ snapshotRoot }) {
       }
       snapshots.push({ ...meta, id: meta.id || entry.name, dir: path.join(dir, entry.name) });
     }
-    assertSaveOwnership(null, owner, assertCurrent);
+    await checkSaveOwnership(null, owner, assertCurrent, beforeAssert);
     return snapshots.sort((a, b) => String(b.id).localeCompare(String(a.id)));
   }
 
@@ -362,8 +362,8 @@ function createSaveData({ snapshotRoot }) {
    * Takes a safety snapshot of whatever is currently there first, so this is
    * always reversible — the single most important behaviour in this file.
    */
-  async function restore(gameSlug, editionSlug, saveDir, snapshotId, { now = new Date(), only = null, filter = null, owner = null, assertCurrent = null } = {}) {
-    assertSaveOwnership(filter, owner, assertCurrent);
+  async function restore(gameSlug, editionSlug, saveDir, snapshotId, { now = new Date(), only = null, filter = null, owner = null, assertCurrent = null, beforeAssert = null } = {}) {
+    await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
     const target = normalize(saveDir);
     if (isDangerousRoot(target)) {
       throw new Error("Refusing to restore into a system or home directory");
@@ -386,7 +386,7 @@ function createSaveData({ snapshotRoot }) {
       try { filter = JSON.parse(await fsp.readFile(path.join(from, ".playbound-snapshot.json"), "utf8")).filter || null; }
       catch { /* Legacy snapshots have no filter. */ }
     }
-    assertSaveOwnership(filter, owner, assertCurrent);
+    await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
     const onlySet = normalizeOnly(only);
 
     const safety = await snapshot(gameSlug, editionSlug, target, {
@@ -396,15 +396,16 @@ function createSaveData({ snapshotRoot }) {
       filter,
       owner,
       assertCurrent,
+      beforeAssert,
     });
 
-    assertSaveOwnership(filter, owner, assertCurrent);
+    await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
     if (filter) {
-      const files = await restoreFiltered(from, target, filter, () => assertSaveOwnership(filter, owner, assertCurrent));
+      const files = await restoreFiltered(from, target, filter, () => checkSaveOwnership(filter, owner, assertCurrent, beforeAssert));
       return { status: "restored", restored: snapshotId, files, safetySnapshot: safety.status === "captured" ? safety.id : null };
     }
     if (onlySet) {
-      const files = await restoreSelected(from, target, onlySet, () => assertSaveOwnership(filter, owner, assertCurrent));
+      const files = await restoreSelected(from, target, onlySet, () => checkSaveOwnership(filter, owner, assertCurrent, beforeAssert));
       return { status: "restored", restored: snapshotId, files, safetySnapshot: safety.status === "captured" ? safety.id : null };
     }
 
@@ -420,12 +421,12 @@ function createSaveData({ snapshotRoot }) {
     let installed = false;
     try {
       const exists = await pathExists(target);
-      assertSaveOwnership(filter, owner, assertCurrent);
+      await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
       if (exists) { await fsp.rename(target, backup); moved = true; }
-      assertSaveOwnership(filter, owner, assertCurrent);
+      await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
       await fsp.rename(staging, target);
       installed = true;
-      assertSaveOwnership(filter, owner, assertCurrent);
+      await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
     } catch (err) {
       if (installed) await fsp.rm(target, { recursive: true, force: true });
       if (moved) await fsp.rename(backup, target);
@@ -448,6 +449,7 @@ function createSaveData({ snapshotRoot }) {
     const excess = snapshots.slice(Math.max(1, keep));
     for (const s of excess) {
       if (!isInside(s.dir, root)) continue;
+      await checkSaveOwnership(null, ownership.owner, ownership.assertCurrent, ownership.beforeAssert);
       await fsp.rm(s.dir, { recursive: true, force: true });
     }
     return { removed: excess.map((s) => s.id), kept: snapshots.length - excess.length };

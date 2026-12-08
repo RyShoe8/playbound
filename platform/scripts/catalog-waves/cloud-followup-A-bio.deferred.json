@@ -1,0 +1,36 @@
+{
+  "id": "cloud-followup-a-bio-20261208",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "resident-evil/bio-crisis",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "bio-crisis-save-root"
+                },
+                "files": [
+                  "savedat*.dat",
+                  "sbattle.dat",
+                  "clears.dat"
+                ],
+                "notice": "Pinned BioCrisis 1.2 Windows binary only. Effective INI save root; game must be closed. Slots, battle scores and clears only; config/preferences and separate Player counters excluded. Requires released BioCrisis binding capability."
+              },
+              "verified": "Pinned executable path/save calls and source reviewed; synthetic SaveData restore tested; not gameplay tested."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}
