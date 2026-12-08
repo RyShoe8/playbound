@@ -14,11 +14,11 @@ function omit(value: unknown, key: string) {
 }
 async function main() {
   const names = process.argv.slice(2);
-  if (!names.length) throw new Error("Provide reviewed cloud-completion wave filenames");
+  if (!names.length) throw new Error("Provide reviewed cloud-save wave filenames");
   let total = 0;
   const recipeProblems: string[] = [];
   for (const name of names) {
-    if (!/^cloud-completion-[A-Za-z][A-Za-z0-9.-]*\.json$/.test(name)) throw new Error("Expected a cloud-completion wave filename");
+    if (!/^cloud-(?:completion|testing-ready)-[A-Za-z][A-Za-z0-9.-]*\.json$/.test(name)) throw new Error("Expected a cloud-save wave filename");
     const wave = parseWave(JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8")));
     for (const operation of wave.operations) {
       assert.deepEqual(Object.keys(operation.expected), Object.keys(operation.set));

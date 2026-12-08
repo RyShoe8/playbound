@@ -1,0 +1,145 @@
+{
+  "id": "cloud-testing-ready-tr-e-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "unmech3",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Mech3org/UnMech3",
+                "files": [
+                  "campaignProfile.json"
+                ]
+              },
+              "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+              "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Mech3org/UnMech3"
+                },
+                "files": [
+                  "campaignProfile.json"
+                ]
+              },
+              "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+              "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/unity3d/Mech3org/UnMech3"
+                },
+                "files": [
+                  "campaignProfile.json"
+                ]
+              },
+              "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+              "notice": "Offline campaign salvage profile only; not an in-mission snapshot. Settings, bindings, online profile and server sessions excluded. Default Unity root only; legacy Mac roots and Wine excluded. Use compatible builds. Native Unix requires a matching launcher build."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hyperdisc-arena",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/HyperDisc Arena",
+                "files": [
+                  "story.cfg",
+                  "league.cfg",
+                  "tutorial.cfg"
+                ]
+              },
+              "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+              "notice": "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Godot/app_userdata/HyperDisc Arena"
+                },
+                "files": [
+                  "story.cfg",
+                  "league.cfg",
+                  "tutorial.cfg"
+                ]
+              },
+              "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+              "notice": "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/godot/app_userdata/HyperDisc Arena"
+                },
+                "files": [
+                  "story.cfg",
+                  "league.cfg",
+                  "tutorial.cfg"
+                ]
+              },
+              "verified": "Shipped source and platform roots reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested.",
+              "notice": "Story run, story unlocks and tutorial progress only. Settings, controls, sign-in and mixtape data excluded. Official desktop v0.2.13; web saves, editor/custom user roots and Wine excluded. Native Unix requires a matching launcher build."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cityrt",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "baseball-9",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "steel-legions",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    }
+  ]
+}

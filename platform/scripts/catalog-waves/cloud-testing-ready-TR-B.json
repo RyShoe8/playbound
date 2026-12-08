@@ -1,0 +1,491 @@
+{
+  "id": "cloud-testing-ready-tr-b-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "caesar-3",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}",
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Original Caesar III saves beside c3.exe. Steam C3 subdirectory must be the detected executable directory. Custom data roots and Julius are separate."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "caesar-3/julius",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "disciples-2-gold",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/SaveGame",
+                "files": [
+                  "*"
+                ],
+                "notice": "Selected Disciples II installation SaveGame folder only. Other Gold bundle installations, exported leaders and settings are separate."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "disciples-2-gold/gallean",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/Gallean",
+                "files": [
+                  "Saves/save-*.json.gz",
+                  "Leaders/leader-*.json"
+                ],
+                "notice": "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/Gallean"
+                },
+                "files": [
+                  "Saves/save-*.json.gz",
+                  "Leaders/leader-*.json"
+                ],
+                "notice": "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Gallean"
+                },
+                "files": [
+                  "Saves/save-*.json.gz",
+                  "Leaders/leader-*.json"
+                ],
+                "notice": "Gallean native saves and exported leaders only; requires a detected native installation. The catalog website handoff does not itself provide launcher backup. Matching Gallean save format required."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "syndicate-wars",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/SWARS/QDATA/SAVEGAME",
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Original GOG Windows SWARS layout only. DOSBox custom mounts, macOS wrapper layouts and SyndWarsFX are separate."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "darwin": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "syndicate-wars/syndwarsfx",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": false,
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/swars/qdata/savegame"
+                },
+                "files": [
+                  "*.sav"
+                ],
+                "notice": "Pinned 0.3.8.3283 native Linux port only. Newer SyndWarsFX roots differ; Windows registry-selected roots are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-empire-at-war-gold-pack",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Petroglyph",
+                "files": [
+                  "Empire At War/Save/*",
+                  "Empire At War - Forces of Corruption/Save/*"
+                ],
+                "notice": "GOG Windows roaming-data saves only. Steam uses Saved Games and is not covered by this profile. Match game build and mods; mod and vanilla saves share these folders."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-empire-at-war-gold-pack/thrawns-revenge",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%SAVEDGAMES%/Petroglyph/Empire At War - Forces of Corruption/Save",
+                "files": [
+                  "*"
+                ],
+                "notice": "Steam Forces of Corruption shared save folder, including other mods. Restore with matching game/mod versions. External Steam handoff needs a detected installation; manually installed GOG mods use a different root."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "arma-cold-war-assault-remastered",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/CWR/Users",
+                "files": [
+                  "*/Saved/**/*.fps",
+                  "*/Saved/**/*.sqc",
+                  "*/Saved/**/*.sqh",
+                  "*/Saved/**/weapons.cfg",
+                  "*/UserSaved/**/*.fps",
+                  "*/UserSaved/**/*.sqh",
+                  "*/UserSaved/**/weapons.cfg"
+                ],
+                "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/CWR/Users"
+                },
+                "files": [
+                  "*/Saved/**/*.fps",
+                  "*/Saved/**/*.sqc",
+                  "*/Saved/**/*.sqh",
+                  "*/Saved/**/weapons.cfg",
+                  "*/UserSaved/**/*.fps",
+                  "*/UserSaved/**/*.sqh",
+                  "*/UserSaved/**/weapons.cfg"
+                ],
+                "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "arma-cold-war-assault-remastered/csla-ii",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/CWR/Users",
+                "files": [
+                  "*/Saved/**/*.fps",
+                  "*/Saved/**/*.sqc",
+                  "*/Saved/**/*.sqh",
+                  "*/Saved/**/weapons.cfg",
+                  "*/UserSaved/**/*.fps",
+                  "*/UserSaved/**/*.sqh",
+                  "*/UserSaved/**/weapons.cfg"
+                ],
+                "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/CWR/Users"
+                },
+                "files": [
+                  "*/Saved/**/*.fps",
+                  "*/Saved/**/*.sqc",
+                  "*/Saved/**/*.sqh",
+                  "*/Saved/**/weapons.cfg",
+                  "*/UserSaved/**/*.fps",
+                  "*/UserSaved/**/*.sqh",
+                  "*/UserSaved/**/weapons.cfg"
+                ],
+                "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "arma-cold-war-assault-remastered/fdfmod",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/CWR/Users",
+                "files": [
+                  "*/Saved/**/*.fps",
+                  "*/Saved/**/*.sqc",
+                  "*/Saved/**/*.sqh",
+                  "*/Saved/**/weapons.cfg",
+                  "*/UserSaved/**/*.fps",
+                  "*/UserSaved/**/*.sqh",
+                  "*/UserSaved/**/weapons.cfg"
+                ],
+                "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/CWR/Users"
+                },
+                "files": [
+                  "*/Saved/**/*.fps",
+                  "*/Saved/**/*.sqc",
+                  "*/Saved/**/*.sqh",
+                  "*/Saved/**/weapons.cfg",
+                  "*/UserSaved/**/*.fps",
+                  "*/UserSaved/**/*.sqh",
+                  "*/UserSaved/**/weapons.cfg"
+                ],
+                "notice": "Remastered default CWR profiles only; shared across CSLA/FDF/base. Recreate/select the same profile and install matching mods before loading. UserInfo.cfg excluded. Classic CWA, legacy paths and POSEIDON_USER_DIR overrides are not covered."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "opensc2k",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "{exeDir}/data"
+                  ],
+                  "defaultRoot": "%APPDATA%/Godot/app_userdata/OpenSC2K",
+                  "child": "cities"
+                },
+                "files": [
+                  "*.SC2",
+                  "*.sc2",
+                  "*.sc2x"
+                ],
+                "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": {
+                    "preferExisting": [
+                      "{exeDir}/data"
+                    ],
+                    "defaultRoot": "%XDG_DATA_HOME%/godot/app_userdata/OpenSC2K",
+                    "child": "cities"
+                  }
+                },
+                "files": [
+                  "*.SC2",
+                  "*.sc2",
+                  "*.sc2x"
+                ],
+                "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Godot/app_userdata/OpenSC2K/cities"
+                },
+                "files": [
+                  "*.SC2",
+                  "*.sc2",
+                  "*.sc2x"
+                ],
+                "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "reticulating-splines",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "{exeDir}/data"
+                  ],
+                  "defaultRoot": "%APPDATA%/Godot/app_userdata/OpenSC2K",
+                  "child": "cities"
+                },
+                "files": [
+                  "*.SC2",
+                  "*.sc2",
+                  "*.sc2x"
+                ],
+                "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": {
+                    "preferExisting": [
+                      "{exeDir}/data"
+                    ],
+                    "defaultRoot": "%XDG_DATA_HOME%/godot/app_userdata/OpenSC2K",
+                    "child": "cities"
+                  }
+                },
+                "files": [
+                  "*.SC2",
+                  "*.sc2",
+                  "*.sc2x"
+                ],
+                "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Godot/app_userdata/OpenSC2K/cities"
+                },
+                "files": [
+                  "*.SC2",
+                  "*.sc2",
+                  "*.sc2x"
+                ],
+                "notice": "Default cities folder only; Windows/Linux portable data folder supported. Both projects share the OpenSC2K namespace. Custom Save As paths, temporary autosaves, cloud-provider files and settings excluded. Match engine/save-format versions."
+              },
+              "verified": "Source-reviewed community recipe; synthetic SaveData validation only, not gameplay tested."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

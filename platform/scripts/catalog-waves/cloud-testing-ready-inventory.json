@@ -1,0 +1,565 @@
+{
+  "observedAt": "2026-12-08T03:36:43.854Z",
+  "source": "Authenticated built-in browser: /admin/games all360 rows and /api/launcher/catalog",
+  "scopeCorrection": "Previous196-game rollout covered published games only. This supplemental review covers13testing and26ready.",
+  "games": [
+    {
+      "slug": "no-one-lives-forever-browser",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Browser route; no local installer policy"
+    },
+    {
+      "slug": "steel-legions",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "castlevania-simons-destiny",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "No launcher installer configured in admin; absent from launcher feed"
+    },
+    {
+      "slug": "star-wars-empire-at-war-gold-pack",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "syndicate-wars",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "loria",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "metal-slug",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "last-resort",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "shock-troopers",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "wing-commander-35th-anniversary-edition",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "opensc2k",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "hyperdisc-arena",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "sephiria",
+      "status": "testing",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "resident-evil-containment",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "disciples-2-gold",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "arma-cold-war-assault-remastered",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "unmech3",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "richard-burns-rally-rally-sim-fans",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "reticulating-splines",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "caesar-3",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "zeldamon",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Browser route; no local installer policy"
+    },
+    {
+      "slug": "wendyquest-legend-of-the-four-corner-stones",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "the-legend-of-zelda-return-of-the-hylian",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "librecorsa",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "unfortunate-spacemen",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "ironwolf",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "resident-evil",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "cityrt",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "baseball-9",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "battle-drones",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Browser route; no local installer policy"
+    },
+    {
+      "slug": "bang-average-football",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "bombanana",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "property-rush",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Browser route; no local installer policy"
+    },
+    {
+      "slug": "tung",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "ballisticng",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "bigboard",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Browser route; no local installer policy"
+    },
+    {
+      "slug": "initial-unity",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    },
+    {
+      "slug": "blastlane-racers",
+      "status": "ready",
+      "expectedFixes": null,
+      "observation": "Authenticated launcher feed fixes:null"
+    }
+  ],
+  "catalogApplied": false,
+  "editions": [
+    {
+      "gameSlug": "resident-evil",
+      "slug": "shattered",
+      "id": "6b0f366c3da5a56fd4e2d63a",
+      "expectedFixes": null,
+      "visibility": "public"
+    },
+    {
+      "gameSlug": "resident-evil",
+      "slug": "bio-crisis",
+      "id": "6b0f3c97f733ffc7dfe4cc52",
+      "expectedFixes": null,
+      "visibility": "public"
+    },
+    {
+      "gameSlug": "wing-commander-35th-anniversary-edition",
+      "slug": "wing-commander-rtx",
+      "id": "6b11fa14660f6dfdc045f6a8",
+      "expectedFixes": null,
+      "visibility": "public"
+    },
+    {
+      "gameSlug": "wing-commander-35th-anniversary-edition",
+      "slug": "wing-commander-reloaded",
+      "id": "6b11f9df188521dae7606618",
+      "expectedFixes": null,
+      "visibility": "public"
+    },
+    {
+      "gameSlug": "caesar-3",
+      "slug": "julius",
+      "id": "6ad7ddb6af58b3045cad3fd6",
+      "expectedFixes": null,
+      "visibility": "public"
+    },
+    {
+      "gameSlug": "disciples-2-gold",
+      "slug": "gallean",
+      "id": "6adbef26e80aa6aa05737569",
+      "expectedFixes": null,
+      "visibility": "public"
+    },
+    {
+      "gameSlug": "syndicate-wars",
+      "slug": "syndwarsfx",
+      "id": "6aafa3b61598a058ee0e48fe",
+      "expectedFixes": null,
+      "visibility": "public"
+    },
+    {
+      "gameSlug": "star-wars-empire-at-war-gold-pack",
+      "slug": "thrawns-revenge",
+      "id": "6b0fe607ccd345bd5df4ee22",
+      "expectedFixes": null,
+      "visibility": "public"
+    },
+    {
+      "gameSlug": "arma-cold-war-assault-remastered",
+      "slug": "csla-ii",
+      "id": "6b0f37616b1621070807267a",
+      "expectedFixes": null,
+      "visibility": "hidden"
+    },
+    {
+      "gameSlug": "arma-cold-war-assault-remastered",
+      "slug": "fdfmod",
+      "id": "6b0f36fe9a4e28edc244a087",
+      "expectedFixes": null,
+      "visibility": "hidden"
+    }
+  ],
+  "editionEvidence": "Authenticated edition endpoints and both hidden ARMA admin full-recipe JSON fields; no fixes present. Virtual Official rows inherit base and are not independent DB targets.",
+  "reviewComplete": true,
+  "validation": {
+    "syntheticTestsPassed": 63,
+    "strictSchemaOperations": 43,
+    "physicalTesting": false,
+    "launcherReleaseBuilt": false
+  },
+  "targets": [
+    {
+      "kind": "game",
+      "key": "resident-evil",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "resident-evil/shattered",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "wing-commander-35th-anniversary-edition",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "metal-slug",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil-containment",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "resident-evil/bio-crisis",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-reloaded",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "shock-troopers",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "last-resort",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "caesar-3",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "caesar-3/julius",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "disciples-2-gold",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "disciples-2-gold/gallean",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "syndicate-wars",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "syndicate-wars/syndwarsfx",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-empire-at-war-gold-pack",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-empire-at-war-gold-pack/thrawns-revenge",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "arma-cold-war-assault-remastered",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "arma-cold-war-assault-remastered/csla-ii",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "edition",
+      "key": "arma-cold-war-assault-remastered/fdfmod",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "opensc2k",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "reticulating-splines",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "ballisticng",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "initial-unity",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "bang-average-football",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "richard-burns-rally-rally-sim-fans",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "librecorsa",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "blastlane-racers",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "bombanana",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "sephiria",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "loria",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "wendyquest-legend-of-the-four-corner-stones",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-return-of-the-hylian",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "tung",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "unfortunate-spacemen",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "ironwolf",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "unmech3",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "hyperdisc-arena",
+      "policy": "platform-scoped-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "cityrt",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "baseball-9",
+      "policy": "disabled-see-research"
+    },
+    {
+      "kind": "game",
+      "key": "steel-legions",
+      "policy": "disabled-see-research"
+    }
+  ],
+  "outsideNative": [
+    {
+      "slug": "no-one-lives-forever-browser",
+      "reason": "Browser route; no local installer policy"
+    },
+    {
+      "slug": "castlevania-simons-destiny",
+      "reason": "No launcher installer configured in admin; absent from launcher feed"
+    },
+    {
+      "slug": "zeldamon",
+      "reason": "Browser route; no local installer policy"
+    },
+    {
+      "slug": "battle-drones",
+      "reason": "Browser route; no local installer policy"
+    },
+    {
+      "slug": "property-rush",
+      "reason": "Browser route; no local installer policy"
+    },
+    {
+      "slug": "bigboard",
+      "reason": "Browser route; no local installer policy"
+    }
+  ]
+}

@@ -1,0 +1,965 @@
+{
+  "reviewedOn": "2026-12-07",
+  "scope": "Supplemental Testing/Ready TR-E only; no published-196 evidence modified",
+  "catalogApplied": false,
+  "gameplayTested": false,
+  "sourceAndSyntheticOnly": true,
+  "operationCount": 5,
+  "nativeRecipeGames": 2,
+  "nativePlatformProfiles": 6,
+  "explicitOptOuts": 3,
+  "browserOnlyNoOperations": 5,
+  "unreviewedGames": 0,
+  "realEditionsInGroup": [],
+  "catalogGuardEvidence": {
+    "source": "Parent authenticated catalog route confirmation and cloud-testing-ready-inventory.json",
+    "field": "launcherInstall.fixes",
+    "expected": null,
+    "note": "No authenticated browser use or unpublished endpoint bypass by this agent. No unrelated fix data replaced."
+  },
+  "releaseRequirements": [
+    "New Mac/Linux profiles use requires:native-runtime; require matching launcher release/build. Linux uses existing XDG token capabilities.",
+    "No runtime/schema edits; existing Windows recipe capabilities remain sufficient."
+  ],
+  "games": [
+    {
+      "key": "unmech3",
+      "status": "prepared-recipe-partial",
+      "operation": true,
+      "evidence": [
+        "Official homepage links the exact Win ZIP and Mac/Linux tar.gz routes confirmed by parent. All three archives were downloaded and listed; only metadata and Assembly-CSharp.dll were parsed, never executed.",
+        "Unity 2022.1.25f1 PlayerSettings: companyName Mech3org, productName UnMech3. Windows bundleVersion 0.51.5; Mac Info.plist 0.51.4, com.Mech3org.UnMech3. Assemblies have different hashes, so each was separately decoded.",
+        "SalvageProfile.get_salvageProfile_campaign reads Application.persistentDataPath + /campaignProfile.json. Save writes that file through JsonUtility.ToJson(this,true) and File.WriteAllText. get_currentProfile chooses onlineProfile when networked and campaignProfile otherwise.",
+        "Serialized profile fields: fileName, pilotName, salvages. Salvage fields: factionIndex, entriesRaw, userMechList, userMechListFun, battleValue, cBills. No account/auth field in these structures. Settings/keymaps and online profile are separate files. NetBench lastsession serializes server/client history and is intentionally excluded.",
+        "Selected roots: Windows %USERPROFILE%/AppData/LocalLow/Mech3org/UnMech3; macOS %HOME%/Library/Application Support/Mech3org/UnMech3; Linux %XDG_CONFIG_HOME%/unity3d/Mech3org/UnMech3 (default ~/.config). Exact one-file allowlist."
+      ],
+      "platformEditionLimits": "Offline campaign salvage/economy/loadout profile only, not an in-mission snapshot. Original MW3/Pirates Moon saves are different engines. Preserve game/language/content compatibility. Default Unity roots only; legacy Mac Unity roots, custom/relocated roots, Wine and server sessions excluded. Native Mac/Linux wrappers require a matching launcher build. No real editions in parent inventory.",
+      "technicalBlocker": null,
+      "sources": [
+        "https://unmech3.org/",
+        "https://unmech3.org/Release/UnMech3_Stable_Win.zip",
+        "https://unmech3.org/Release/UnMech3_Stable_Mac.tar.gz",
+        "https://unmech3.org/Release/UnMech3_Stable_Nix.tar.gz",
+        "https://docs.unity3d.com/2022.1/Documentation/ScriptReference/Application-persistentDataPath.html"
+      ]
+    },
+    {
+      "key": "hyperdisc-arena",
+      "status": "prepared-recipe",
+      "operation": true,
+      "evidence": [
+        "Public latest-build release and main tree both resolve to c0d480f39103a0bb3d43f27d6861eb58193b13bd; release identifies c0d480f and ships HyperDiscArena-windows.zip, HyperDiscArena-linux.zip, HyperDiscArena-macos.zip. Parent authenticated catalog confirms v0.2.13 and matching asset patterns.",
+        "Pinned project.godot config/name=\"HyperDisc Arena\", config/version=\"0.2.13\", no custom user-dir override. Official Godot mapping yields Windows %APPDATA%/Godot/app_userdata/HyperDisc Arena; macOS ~/Library/Application Support/Godot/app_userdata/HyperDisc Arena; Linux %XDG_DATA_HOME%/godot/app_userdata/HyperDisc Arena.",
+        "main.gd _save_story writes only story fighter/round/order to story.cfg; _award_story writes league wins to league.cfg. tutorial.gd writes tutorial version/next_lesson to tutorial.cfg. These contain progress, not credentials.",
+        "settings.gd persists settings.cfg separately; mixtape.gd persists mixtape.cfg and mixtape_cache separately. playbound_api.gd handles bearer tokens outside the three progress writers. Exact three-file allowlist excludes every other file and nested lookalikes."
+      ],
+      "platformEditionLimits": "Official native desktop Windows/macOS/Linux v0.2.13. Browser IndexedDB, editor/custom user-dir exports, modified application name and Wine are not selected. Native Mac/Linux require matching launcher build. Earlier Hyperdisc exclusion was soundtrack-only and is superseded by explicit all-Testing/Ready scope. No real editions in parent inventory.",
+      "technicalBlocker": null,
+      "sources": [
+        "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f39103a0bb3d43f27d6861eb58193b13bd/project.godot",
+        "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/game/main.gd",
+        "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/game/tutorial.gd",
+        "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/game/settings.gd",
+        "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/game/mixtape.gd",
+        "https://github.com/RyShoe8/hyperdisc-arena/blob/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/net/playbound_api.gd",
+        "https://api.github.com/repos/RyShoe8/hyperdisc-arena/releases/tags/latest-build",
+        "https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html"
+      ]
+    },
+    {
+      "key": "cityrt",
+      "status": "prepared-opt-out-web-client",
+      "operation": true,
+      "evidence": [
+        "Parent authenticated route: Windows EXE and Mac/Intel DMGs, version1.0.0, exeHint CityRT. Existing official Windows static extraction re-read: app.asar SHA256 79b6eb652b55662aa218707a7d1bbe3bc3e6d5ca51a4d906664c27ce38f4076c contains only main.js, offline.html, package.json.",
+        "main.js declares a remote-site desktop shell, loads https://cityrt.com, and implements Google/Telegram/browser sign-in with session cookies. It has no native city-file writer. The remote game/account implementation is not an install-relative save directory.",
+        "Fresh website and deployed index-DObb3E2S.js/main-CBHBNhWf.js fetched with normal Windows TLS. Public module contains account, auth, payment and UI-localStorage paths. No credential-free desktop city export/root was established. No authenticated API requests were made."
+      ],
+      "platformEditionLimits": "Windows and both Mac desktop routes remain explicit saves:false; no Linux-native route inferred. This does NOT claim no durable cities or universal provider cloud synchronization. Mac DMGs were not executed or separately extracted; no Mac filesystem payload is asserted.",
+      "technicalBlocker": "A file-copy recipe cannot select a browser-origin city object inside Electron storage without mixing session/auth data. Need documented game export/import or an origin-scoped persistence bridge bound to active city/account with credential-free payload. Whole Electron profile, cookies and LevelDB are excluded.",
+      "sources": [
+        "https://cityrt.com/en/",
+        "https://cityrt.com/download/CityRT-Windows.exe",
+        "https://cityrt.com/assets/index-DObb3E2S.js",
+        "https://cityrt.com/assets/main-CBHBNhWf.js",
+        "platform/scripts/catalog-waves/soundtracks-remaining-4.research.json"
+      ]
+    },
+    {
+      "key": "baseball-9",
+      "status": "prepared-opt-out-store-runtime",
+      "operation": true,
+      "evidence": [
+        "Parent authenticated external route targets Google Play Games PC listing us.kr.baseballnine; it does not select a native Windows campaign executable.",
+        "Official Google listing confirms Windows Google Play Games requires virtualization and supports offline play; its generic seamless-sync claim carries \"Might not be available for this game\". Therefore guaranteed provider save synchronization is not asserted.",
+        "Official Apple listing describes the same mobile app, offline roster/league progression and developer support via DATA ID. This is not evidence of a portable credential-free Mac save file. Developer website fetch returned a JavaScript cookie gate; no gate bypass attempted."
+      ],
+      "platformEditionLimits": "Current catalog external Google Play Games Windows route. Apple mobile compatibility is not a catalog-installed native Mac save contract; no Linux route. Progress exists; saves:false prevents guessing or copying a virtual disk/profile.",
+      "technicalBlocker": "No proven credential-free campaign payload or supported export bound to the selected Google Play Games app/account. Launcher does not bind guest app filesystem/process lifetime. Need documented app export or supported per-app storage bridge and exact payload separation; do not copy emulator disks, account databases or a whole app container.",
+      "sources": [
+        "https://play.google.com/pc-store/games/details?id=us.kr.baseballnine",
+        "https://apps.apple.com/us/app/baseball-9/id1340866223",
+        "https://www.playussoft.com/"
+      ]
+    },
+    {
+      "key": "steel-legions",
+      "status": "prepared-provider-managed-progress",
+      "operation": true,
+      "evidence": [
+        "Parent authenticated official CDN installer route; parent confirms fixes:null. Current official FAQ describes account-based massively multiplayer missions and durable machine upgrades, common browser/desktop online service and automatic streamed content updates.",
+        "Official page exposes account registration/login through Splitscreen account service; Windows client is access to that online game. No offline campaign/export contract is documented. Provider-owned machine/gear/rank progression is not reconstructed by copying client settings/cache."
+      ],
+      "platformEditionLimits": "Official Windows online client only; no native Mac/Linux campaign path inferred. Explicit saves:false applies to client progression backups. This is a provider policy, not proof every cached byte is ephemeral; settings/login/cache are excluded.",
+      "technicalBlocker": null,
+      "sources": [
+        "https://steellegions.com/en/faq/",
+        "https://steellegions.com/en/account/",
+        "https://splitscreen-games.com/en/games/steel-legions/"
+      ]
+    },
+    {
+      "key": "battle-drones",
+      "status": "reviewed-outside-launcher-browser",
+      "operation": false,
+      "evidence": [
+        "Identity is simonw/battledrones, not the unrelated battledrones.io shooter. Official source pinned ca4f13b36013e1980289046e731a295d2bf02a3e. src/game/career.ts explicitly reads/writes localStorage key battledrones.career with XP, ranks, medal counts, stars and daily-op records; match settlement persists it.",
+        "There IS durable browser progression; no native save directory or no-progression claim. src/game/restore.ts restores in-memory replay world state, not a filesystem campaign root."
+      ],
+      "platformEditionLimits": "Browser route on desktop browsers; no installer/fixes object in authenticated feed. No catalog mutation or broad browser-profile copy. A future browser integration must export/import only the origin/key through its schema and preserve other keys.",
+      "technicalBlocker": null,
+      "sources": [
+        "https://github.com/simonw/battledrones/blob/ca4f13b36013e1980289046e731a295d2bf02a3e/src/game/career.ts",
+        "https://github.com/simonw/battledrones/blob/ca4f13b36013e1980289046e731a295d2bf02a3e/src/game/restore.ts"
+      ]
+    },
+    {
+      "key": "bigboard",
+      "status": "reviewed-outside-launcher-browser",
+      "operation": false,
+      "evidence": [
+        "Official about page establishes browser tables, direct peer communication and relay fallback, without an install. Current homepage/privacy source includes browser-local settings and optional account details; this does not establish a native campaign file.",
+        "No claim that every game has no durable progress. Browser local state and peer match state cannot be safely mapped to a whole browser folder."
+      ],
+      "platformEditionLimits": "Browser-only route; no launcher installer/fixes in authenticated feed. No mutation; desktop browser sessions remain outside native SaveData sync.",
+      "technicalBlocker": null,
+      "sources": [
+        "https://bigboard.games/about",
+        "https://bigboard.games/",
+        "https://bigboard.games/privacy"
+      ]
+    },
+    {
+      "key": "property-rush",
+      "status": "reviewed-outside-launcher-browser",
+      "operation": false,
+      "evidence": [
+        "Identity is Boardit Highroad / Property Rush at playboardit.com/play/highroad, not similarly named mobile games. Official about page and fresh deployed public chunks reviewed.",
+        "Deployed code has local settings/tutorial keys, account-dependent data and boardit cookie-jar handling; some bundled persistence belongs to other Boardit games (e.g. trivia best scores), so it is not assigned to Highroad. No native install save namespace was found or invented."
+      ],
+      "platformEditionLimits": "Browser-only route with no launcher fixes. No mutation; reconnect/session cookies must not be copied as progress. No unsupported assertion that server sessions never persist.",
+      "technicalBlocker": null,
+      "sources": [
+        "https://playboardit.com/play/highroad",
+        "https://playboardit.com/about"
+      ]
+    },
+    {
+      "key": "zeldamon",
+      "status": "reviewed-outside-launcher-browser-export",
+      "operation": false,
+      "evidence": [
+        "Current official src/save.js uses localStorage key hyrule-green-save; a week-unplayed expiry exists. Source includes ownership/co-op handling; this is not a disk save directory.",
+        "src/save_transfer.js explicitly exports/imports ZDM1 codes or zeldamon-save.json via user-selected download/upload. Host snapshot export and co-op guest restrictions are handled by the game. Export filename is not proof of a fixed Downloads save root."
+      ],
+      "platformEditionLimits": "Browser-only; no launcher fixes or filesystem recipe. Official transfer UI is the verified portability route. Do not claim PlayBound auto-sync; do not copy localStorage databases or arbitrary Downloads files.",
+      "technicalBlocker": null,
+      "sources": [
+        "https://zeldamon.pages.dev/src/save.js",
+        "https://zeldamon.pages.dev/src/save_transfer.js"
+      ]
+    },
+    {
+      "key": "no-one-lives-forever-browser",
+      "status": "reviewed-outside-launcher-browser-provider-sync",
+      "operation": false,
+      "evidence": [
+        "Official current page documents email sign-in to retain saves across devices. Fresh deployed play/saves.js mirrors virtual Save files and client save index into IndexedDB nolf-saves, object store files.",
+        "Signed-in saves are also synchronized through provider /api/saves; guest saves remain browser local. localStorage nolf-progress tracks reached levels. No authenticated endpoints were called. Original retail NOLF filesystem paths do not apply to this port."
+      ],
+      "platformEditionLimits": "Browser-only, no installed save recipe or catalog mutation. Provider cloud works only under the documented sign-in path; guest IndexedDB is not native SaveData. Original desktop edition must not inherit this relationship.",
+      "technicalBlocker": null,
+      "sources": [
+        "https://playnolf.com/",
+        "https://playnolf.com/play/saves.js"
+      ]
+    }
+  ],
+  "sourceReceipts": [
+    {
+      "file": "unmech-home",
+      "url": "https://unmech3.org/",
+      "bytes": 2391,
+      "sha256": "212d0e5788f57dc5b9f74ea1ebbe498d483c3eb8715e9cc66937e5c11c104584",
+      "receivedAtUtc": "2026-12-08T03:35:53.523833+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "unmech-readme",
+      "url": "https://unmech3.org/Release/UnReadme.txt",
+      "bytes": 2668,
+      "sha256": "e9f40e452475ae61e9378da29f527048f3f5a0c00da5cf392caf121e93b7f6cc",
+      "receivedAtUtc": "2026-12-08T03:35:53.498809+00:00",
+      "lastModified": "Wed, 12 Jun 2024 23:38:00 GMT"
+    },
+    {
+      "file": "unmech-win.zip",
+      "url": "https://unmech3.org/Release/UnMech3_Stable_Win.zip",
+      "bytes": 60672809,
+      "sha256": "b1a5fdd79d91020eaf2e3be42bcf79336c750ca7767b8c367994116c295e5728",
+      "receivedAtUtc": "2026-12-08T03:36:03.924848+00:00",
+      "lastModified": "Fri, 04 Dec 2026 22:06:30 GMT"
+    },
+    {
+      "file": "cityrt",
+      "url": "https://cityrt.com/en/",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+    },
+    {
+      "file": "cityrt-en.js",
+      "url": "https://cityrt.com/assets/en-CPiJwJS4.js",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+    },
+    {
+      "file": "cityrt-main.js",
+      "url": "https://cityrt.com/assets/main-BwPtgjEu.js",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+    },
+    {
+      "file": "zeldamon",
+      "url": "https://zeldamon.pages.dev/",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+    },
+    {
+      "file": "zeldamon-save.js",
+      "url": "https://zeldamon.pages.dev/src/save_transfer.js",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+    },
+    {
+      "file": "steel-faq",
+      "url": "https://steellegions.com/en/faq/",
+      "bytes": 37269,
+      "sha256": "e8ba22b6b4e00669f8e24398aaa3161b3737bff64debedf194cc162455005d2f",
+      "receivedAtUtc": "2026-12-08T03:35:54.367430+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "bigboard",
+      "url": "https://bigboard.games/",
+      "bytes": 191442,
+      "sha256": "7111fceaeb16676c7ecb123dd43239b6816b773498352d5e1c8e84f3bf70bd94",
+      "receivedAtUtc": "2026-12-08T03:35:53.803753+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "bigboard-privacy",
+      "url": "https://bigboard.games/privacy",
+      "bytes": 121902,
+      "sha256": "8be75b041ed5e9778fc1254b92caa726092764d8ab89afa3f350db2b8df8f7f6",
+      "receivedAtUtc": "2026-12-08T03:35:53.732753+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property",
+      "url": "https://playboardit.com/play/highroad",
+      "bytes": 486850,
+      "sha256": "70224e22f0adb5b9b7c2bd3a83dcc36396d77d3d0a1acaca6f0dcf5b47a735d5",
+      "receivedAtUtc": "2026-12-08T03:35:55.252146+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "baseball",
+      "url": "https://www.playussoft.com/",
+      "bytes": 766,
+      "sha256": "facfd150aa9628807a1678ff81239892e13600812186fc417d480ff981592e98",
+      "receivedAtUtc": "2026-12-08T03:35:54.612089+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "nolf",
+      "url": "https://playnolf.com/",
+      "bytes": 191584,
+      "sha256": "ff9b20d7e58cc6045f33fb9cf6511df15cd58f263103c92f54969ad125f79afc",
+      "receivedAtUtc": "2026-12-08T03:35:53.982755+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "battle-tree",
+      "url": "https://api.github.com/repos/simonw/battledrones/git/trees/main?recursive=1",
+      "bytes": 194037,
+      "sha256": "e73a5f8c3a5a47608a4280c7cd62ab519623a06699797c669a771cc1de0f45c2",
+      "receivedAtUtc": "2026-12-08T03:35:54.902088+00:00",
+      "lastModified": "Mon, 07 Dec 2026 09:02:08 GMT"
+    },
+    {
+      "file": "unmech-mac.tar.gz",
+      "url": "https://unmech3.org/Release/UnMech3_Stable_Mac.tar.gz",
+      "bytes": 58259382,
+      "sha256": "8122ab5122430544328d7788fc4a3da072ba3e754a7ce44ee0a95c088780c276",
+      "receivedAtUtc": "2026-12-08T03:38:51.951235+00:00",
+      "lastModified": "Fri, 04 Dec 2026 22:07:08 GMT"
+    },
+    {
+      "file": "unmech-linux.tar.gz",
+      "url": "https://unmech3.org/Release/UnMech3_Stable_Nix.tar.gz",
+      "bytes": 60076716,
+      "sha256": "ed6ecaca35d1f1eba0185e443e3d052878375a6b25049f69340ae19f2d3ba5fc",
+      "receivedAtUtc": "2026-12-08T03:39:01.126235+00:00",
+      "lastModified": "Fri, 04 Dec 2026 22:06:42 GMT"
+    },
+    {
+      "file": "battle-src_game_career.ts",
+      "url": "https://raw.githubusercontent.com/simonw/battledrones/ca4f13b36013e1980289046e731a295d2bf02a3e/src/game/career.ts",
+      "bytes": 16907,
+      "sha256": "178fcae1c78a4ee1cf195693dda9c5f0f499eeaa1e01835b7dc008430856b499",
+      "receivedAtUtc": "2026-12-08T03:38:44.601789+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "battle-src_game_meta.ts",
+      "url": "https://raw.githubusercontent.com/simonw/battledrones/ca4f13b36013e1980289046e731a295d2bf02a3e/src/game/meta.ts",
+      "bytes": 2776,
+      "sha256": "8473ba13f1fad2000d3bbd38413c9a20ff852d9edf3b78ac10646d5dbe082301",
+      "receivedAtUtc": "2026-12-08T03:38:44.595788+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "battle-src_game_daily.ts",
+      "url": "https://raw.githubusercontent.com/simonw/battledrones/ca4f13b36013e1980289046e731a295d2bf02a3e/src/game/daily.ts",
+      "bytes": 3904,
+      "sha256": "c8699b8208f48d3359c73210635e2b8cbef39a5ef4c8df0f1a53c75e46debd1a",
+      "receivedAtUtc": "2026-12-08T03:38:44.608794+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "battle-src_game_restore.ts",
+      "url": "https://raw.githubusercontent.com/simonw/battledrones/ca4f13b36013e1980289046e731a295d2bf02a3e/src/game/restore.ts",
+      "bytes": 753,
+      "sha256": "63f258615676776f9aa6588d69d2bd6b32b444fbfcfa7a84cddc2b3871e9f570",
+      "receivedAtUtc": "2026-12-08T03:38:44.598790+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "battle-src_main.ts",
+      "url": "https://raw.githubusercontent.com/simonw/battledrones/ca4f13b36013e1980289046e731a295d2bf02a3e/src/main.ts",
+      "bytes": 47225,
+      "sha256": "860d751279d488cc1e8d807d47fc206fd3e6a7f650f886961520e50402e0a625",
+      "receivedAtUtc": "2026-12-08T03:38:44.896811+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "battle-README.md",
+      "url": "https://raw.githubusercontent.com/simonw/battledrones/ca4f13b36013e1980289046e731a295d2bf02a3e/README.md",
+      "bytes": 28624,
+      "sha256": "8a644844157b7c76bc27d4e109650973572f5b27a38ee1e042a11241a621a540",
+      "receivedAtUtc": "2026-12-08T03:38:44.821570+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "battle-src_game_score.ts",
+      "url": "https://raw.githubusercontent.com/simonw/battledrones/ca4f13b36013e1980289046e731a295d2bf02a3e/src/game/score.ts",
+      "bytes": 37632,
+      "sha256": "2a699f20fe0bbcef75fef22e87fcca04701eaff306405d8bcd032f4865562a11",
+      "receivedAtUtc": "2026-12-08T03:38:44.858002+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-0s2cptn1mmf6r.js",
+      "url": "https://playboardit.com/_next/static/chunks/0s2cptn1mmf6r.js",
+      "bytes": 30549,
+      "sha256": "2c224f599319c65f5f044dc1553ac8a3f4cfac69fd8b3d932bee63bc3cd46507",
+      "receivedAtUtc": "2026-12-08T03:38:44.769225+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-2mx7c48cwt5tz.js",
+      "url": "https://playboardit.com/_next/static/chunks/2mx7c48cwt5tz.js",
+      "bytes": 233875,
+      "sha256": "d5f72ee5f1acb860a5040d5b785502cd89d1dc85f1f1874953e60a0e4f860cc9",
+      "receivedAtUtc": "2026-12-08T03:38:44.999768+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-1ftog4zlduy6z.js",
+      "url": "https://playboardit.com/_next/static/chunks/1ftog4zlduy6z.js",
+      "bytes": 130836,
+      "sha256": "599d04b23a00c04774b1aa6a2cd6775a024d619a55033f7994d453311cbb95f9",
+      "receivedAtUtc": "2026-12-08T03:38:45.015870+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-2hoi73vy1wqpo.js",
+      "url": "https://playboardit.com/_next/static/chunks/2hoi73vy1wqpo.js",
+      "bytes": 27819,
+      "sha256": "a070e193cc6aa2af93f87b93c668ae7fa6039f396007a82104ba7b228d7850ac",
+      "receivedAtUtc": "2026-12-08T03:38:45.011876+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-turbopack-3-ry682tkyiqk.js",
+      "url": "https://playboardit.com/_next/static/chunks/turbopack-3-ry682tkyiqk.js",
+      "bytes": 10030,
+      "sha256": "8bbb58cbfd4633c1d828c6bc37bc32abc768a149c01b1dfc4f5131fd81274551",
+      "receivedAtUtc": "2026-12-08T03:38:45.050280+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-10iu8kzz_eppc.js",
+      "url": "https://playboardit.com/_next/static/chunks/10iu8kzz_eppc.js",
+      "bytes": 14215,
+      "sha256": "b01870f1841f53e72219140c3ecf60c3608225a2efda39e8c8ee72f90f69bfc8",
+      "receivedAtUtc": "2026-12-08T03:38:45.160441+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-3z8ea3yq73hqd.js",
+      "url": "https://playboardit.com/_next/static/chunks/3z8ea3yq73hqd.js",
+      "bytes": 29842,
+      "sha256": "739e77b6b59eae868ceac7100e7653dcd801c4cc4dd91f81e89a61accc896186",
+      "receivedAtUtc": "2026-12-08T03:38:45.214442+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-3n51_wgyraza-.js",
+      "url": "https://playboardit.com/_next/static/chunks/3n51_wgyraza-.js",
+      "bytes": 20262,
+      "sha256": "40e00d5753292293cf080cdd862a51cbc59b6adbcaa7bb338de5293affa50abf",
+      "receivedAtUtc": "2026-12-08T03:38:45.279747+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-1956sd9sgw5kt.js",
+      "url": "https://playboardit.com/_next/static/chunks/1956sd9sgw5kt.js",
+      "bytes": 37279,
+      "sha256": "519bf0f36f2a4f7b80f5cbb5a309b89796ebbc5fb4f1af4d9a93628162200586",
+      "receivedAtUtc": "2026-12-08T03:38:45.233438+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-37h3kaen8gh8c.js",
+      "url": "https://playboardit.com/_next/static/chunks/37h3kaen8gh8c.js",
+      "bytes": 31271,
+      "sha256": "b9c6b84693a05a631dece090f76e1fc1d0c752489ffcfe0134f7f0a3a96dea1d",
+      "receivedAtUtc": "2026-12-08T03:38:45.262443+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-07i9thoarcsuj.js",
+      "url": "https://playboardit.com/_next/static/chunks/07i9thoarcsuj.js",
+      "bytes": 57946,
+      "sha256": "1c27e6bcacb795d15fcb530c619f4b5ecd7185a57d3a5bf3a16cb40dae4adff6",
+      "receivedAtUtc": "2026-12-08T03:38:45.358795+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-1m542365yt4n2.js",
+      "url": "https://playboardit.com/_next/static/chunks/1m542365yt4n2.js",
+      "bytes": 73986,
+      "sha256": "7a22deba8ba506076933c39dfb1e139e0d74885cc83a0f5c2de3273aaf91d34e",
+      "receivedAtUtc": "2026-12-08T03:38:45.379316+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-1kwdt07zhndoj.js",
+      "url": "https://playboardit.com/_next/static/chunks/1kwdt07zhndoj.js",
+      "bytes": 1614,
+      "sha256": "f0b8029eb2c5a748405c24737cb623bf796ee28a54fe7c6dbaf573c20959b21c",
+      "receivedAtUtc": "2026-12-08T03:38:45.433316+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-0e-n8x2ej8p-4.js",
+      "url": "https://playboardit.com/_next/static/chunks/0e-n8x2ej8p-4.js",
+      "bytes": 929,
+      "sha256": "2fda07461ccdfdbf74b37a61141795cb2442a34a942d5fc8617549144205dea8",
+      "receivedAtUtc": "2026-12-08T03:38:45.428315+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-3o-kuqf9w2914.js",
+      "url": "https://playboardit.com/_next/static/chunks/3o-kuqf9w2914.js",
+      "bytes": 1348,
+      "sha256": "0caf96091b8be87c6083fc3535010f501e47eabc6eeba0fdcb7f87c57a587019",
+      "receivedAtUtc": "2026-12-08T03:38:45.502316+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-00qnt5-a07jii.js",
+      "url": "https://playboardit.com/_next/static/chunks/00qnt5-a07jii.js",
+      "bytes": 33017,
+      "sha256": "f5562bc0536847c0462cc0a22b2a312f418d341a2efd59f6f5bf7a3aa71e411d",
+      "receivedAtUtc": "2026-12-08T03:38:45.579319+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-1n0zq3z_vtfor.js",
+      "url": "https://playboardit.com/_next/static/chunks/1n0zq3z_vtfor.js",
+      "bytes": 33283,
+      "sha256": "84824b0725b0069b99b961a857a155de1c01a285c33acba7c2d377753647e79f",
+      "receivedAtUtc": "2026-12-08T03:38:45.581316+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-24f53cishm1qu.js",
+      "url": "https://playboardit.com/_next/static/chunks/24f53cishm1qu.js",
+      "bytes": 1344,
+      "sha256": "0ffae1daa085408cb337bd27c34ac91cc9d3d3e3253ebeb6f8578521ea004e88",
+      "receivedAtUtc": "2026-12-08T03:38:45.580317+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-0cz1d0mv5g_q7.js",
+      "url": "https://playboardit.com/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "bytes": 112594,
+      "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683",
+      "receivedAtUtc": "2026-12-08T03:38:45.729316+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "property-2cfjzhe8t7xpn.js",
+      "url": "https://playboardit.com/_next/static/chunks/2cfjzhe8t7xpn.js",
+      "bytes": 9214,
+      "sha256": "73e3c03f2b4be43158b5d335e86a75bc7eaa04b251a3350b73406ad82457a94a",
+      "receivedAtUtc": "2026-12-08T03:38:45.755314+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "nolf-play",
+      "url": "https://playnolf.com/play/",
+      "bytes": 12388,
+      "sha256": "2bc315167a392fa99588882e1338d89750d646ceb8d997a3f249e84b10ce51b3",
+      "receivedAtUtc": "2026-12-08T03:38:45.944313+00:00",
+      "lastModified": null
+    },
+    {
+      "file": "hyper-tree",
+      "url": "https://api.github.com/repos/RyShoe8/hyperdisc-arena/git/trees/main?recursive=1",
+      "bytes": 340025,
+      "sha256": "8494c84385cfc5425b0596f294a8b41a3f3e91ac81cf225646fdac43d2943ee9",
+      "receivedAtUtc": "2026-12-08T03:40:54.255018+00:00"
+    },
+    {
+      "file": "hyper-release",
+      "url": "https://api.github.com/repos/RyShoe8/hyperdisc-arena/releases/tags/latest-build",
+      "bytes": 7084,
+      "sha256": "e2ce0c39ccc98e3f3df04dc9fd28a8203ac6de597c8798a489123bbba048fe86",
+      "receivedAtUtc": "2026-12-08T03:40:53.689041+00:00"
+    },
+    {
+      "file": "nolf-main.js",
+      "url": "https://playnolf.com/play/main.js",
+      "bytes": 53687,
+      "sha256": "2875b44d0a214384974c06055cc43266d7065483ccfb7c66dc3bdc86248f79e3",
+      "receivedAtUtc": "2026-12-08T03:40:53.615571+00:00"
+    },
+    {
+      "file": "hyper-scripts_game_tutorial.gd",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/game/tutorial.gd",
+      "bytes": 10894,
+      "sha256": "2fb2ac5d74d60283520161c77b60be73ace24b9076f146cdf5db69c2246447fe",
+      "receivedAtUtc": "2026-12-08T03:42:01.112349+00:00"
+    },
+    {
+      "file": "hyper-scripts_autoload_save.gd",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/autoload/save.gd",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "file": "hyper-export_presets.cfg",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/export_presets.cfg",
+      "bytes": 2059,
+      "sha256": "84a5068796dd5b289a94ddcefd1283c964720069297cde50caef52dfcccde9cd",
+      "receivedAtUtc": "2026-12-08T03:42:01.108351+00:00"
+    },
+    {
+      "file": "hyper-scripts_autoload_settings.gd",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/autoload/settings.gd",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "file": "hyper-project.godot",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/project.godot",
+      "bytes": 1153,
+      "sha256": "1988e1fde8c184ff5f12468cd0a0908ca732db873ec2bf2c361eacde401e70b0",
+      "receivedAtUtc": "2026-12-08T03:42:01.096352+00:00"
+    },
+    {
+      "file": "hyper-scripts_game_settings.gd",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/game/settings.gd",
+      "bytes": 4957,
+      "sha256": "41b543a19e83168ac5e2931cbf1a9f2cdfff44a35cff8c763272122dcc8d2f3d",
+      "receivedAtUtc": "2026-12-08T03:42:01.128351+00:00"
+    },
+    {
+      "file": "hyper-scripts_game_main.gd",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/game/main.gd",
+      "bytes": 69251,
+      "sha256": "bf367e13d909b641d8ea517c489bf7c123db0084e2806ecd67ebc18a2f5a42ab",
+      "receivedAtUtc": "2026-12-08T03:42:01.518352+00:00"
+    },
+    {
+      "file": "nolf-saves.js",
+      "url": "https://playnolf.com/play/saves.js",
+      "bytes": 11431,
+      "sha256": "d3dd5cbbbd87d5b5a02e42b798cf66b6e5266a4cd47525eab29be9b081e9a37d",
+      "receivedAtUtc": "2026-12-08T03:42:01.403354+00:00"
+    },
+    {
+      "file": "hyper-scripts_net_online.gd",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/net/online.gd",
+      "bytes": 4173,
+      "sha256": "3cf1aeb177b8ed9e3f6c3af79243f457887a0e5e714f5be024e04a0719b03999",
+      "receivedAtUtc": "2026-12-08T03:44:48.125623+00:00"
+    },
+    {
+      "file": "hyper-scripts_game_controls.gd",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/game/controls.gd",
+      "bytes": 28938,
+      "sha256": "a807f4acd08b6b836e7b9935401e2f5c175c9e3830e1198ee3bdd4d7e0cd73de",
+      "receivedAtUtc": "2026-12-08T03:44:48.125623+00:00"
+    },
+    {
+      "file": "hyper-scripts_game_mixtape.gd",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/game/mixtape.gd",
+      "bytes": 11894,
+      "sha256": "595fe81290e96ce37aa89c718663a0dd82e49b007fb7a8e4e09c21621365b1ff",
+      "receivedAtUtc": "2026-12-08T03:44:48.175013+00:00"
+    },
+    {
+      "file": "bigboard-about",
+      "url": "https://bigboard.games/about",
+      "bytes": 139579,
+      "sha256": "75b6fcbc544ff628bc3c12b7843eaeb1d04823085d0a9cbc4368331b7c38a910",
+      "receivedAtUtc": "2026-12-08T03:44:48.195169+00:00"
+    },
+    {
+      "file": "property-about",
+      "url": "https://playboardit.com/about",
+      "bytes": 284387,
+      "sha256": "65a8a54c6ed4f93f50ba652a669cf77130a3bfd6c7d64c858d252365c0d44211",
+      "receivedAtUtc": "2026-12-08T03:44:49.075293+00:00"
+    },
+    {
+      "file": "hyper-scripts_net_playbound_api.gd",
+      "url": "https://raw.githubusercontent.com/RyShoe8/hyperdisc-arena/c0d480f39103a0bb3d43f27d6861eb58193b13bd/scripts/net/playbound_api.gd",
+      "bytes": 1899,
+      "sha256": "4565aa6af38ca9e2cdebaace89595bd403544caff5c99be654e180773701e48e",
+      "receivedAtUtc": "2026-12-08T03:46:59.636298+00:00"
+    },
+    {
+      "file": "zeldamon-save-curl.js",
+      "url": "https://zeldamon.pages.dev/src/save_transfer.js",
+      "bytes": 10878,
+      "sha256": "5e7f15f0ff8f9d1a35e765ed9c488bdc22b0279f77666e98df121600844e2917",
+      "downloadFileModifiedAtUtc": "2026-12-08T03:41:33.572046+00:00",
+      "transport": "curl.exe with normal Windows TLS verification; no certificate bypass"
+    },
+    {
+      "file": "zeldamon-save.js",
+      "url": "https://zeldamon.pages.dev/src/save.js",
+      "bytes": 10965,
+      "sha256": "9c81d5a2b41ce2ce689169f1d5e358d5083aa12111390c5c47b4cc0d67ef48f1",
+      "downloadFileModifiedAtUtc": "2026-12-08T03:42:50.009670+00:00",
+      "transport": "curl.exe with normal Windows TLS verification; no certificate bypass"
+    },
+    {
+      "file": "cityrt-curl.html",
+      "url": "https://cityrt.com/en/",
+      "bytes": 4262,
+      "sha256": "868b04ecb0f41de16790ec45c01a6beda3fab2540a9d0cad5ebb01c09bfd96c8",
+      "downloadFileModifiedAtUtc": "2026-12-08T03:42:00.295351+00:00",
+      "transport": "curl.exe with normal Windows TLS verification; no certificate bypass"
+    },
+    {
+      "file": "cityrt-index.js",
+      "url": "https://cityrt.com/assets/index-DObb3E2S.js",
+      "bytes": 1789,
+      "sha256": "e7e207f2cfd1e31b6d7da4004b2c200cf84ebbb96a5cde9bdd78ddc2e6bc3251",
+      "downloadFileModifiedAtUtc": "2026-12-08T03:42:49.113026+00:00",
+      "transport": "curl.exe with normal Windows TLS verification; no certificate bypass"
+    },
+    {
+      "file": "cityrt-main.js",
+      "url": "https://cityrt.com/assets/main-CBHBNhWf.js",
+      "bytes": 154159,
+      "sha256": "681ae4df3dfd99221c8a82c31cbb0d8f435b97a90a0b26a31d01a342c310f0a5",
+      "downloadFileModifiedAtUtc": "2026-12-08T03:43:18.146298+00:00",
+      "transport": "curl.exe with normal Windows TLS verification; no certificate bypass"
+    }
+  ],
+  "unmechPlatformHashes": {
+    "win": {
+      "assemblySha256": "78a4aaa2551876b02d63cc9fe83ec5f46d88060cd5f93c3e53f520d7425a2a95",
+      "globalSha256": "42a5a0adeee809edbcc1737971dc746db3b5c2324f844fd71117d861c7e6dad6"
+    },
+    "mac": {
+      "assemblySha256": "025b09fcdee39366cc0e6f90f0c2297ad5ef667cfae166e1ee2bec5245581a53",
+      "globalSha256": "c87934ca76b91793b205f4aa626adf656343c2a03cfb53ac9afc93955d17660e"
+    },
+    "linux": {
+      "assemblySha256": "7f29d74677f9bbaac339d4c7136b13b84f8a5ca84be10909a880cdd8312ab22d",
+      "globalSha256": "8f45ac853f2789926e4a8addb4225502d6891679389a03ef8eb6a002a90ab7fa"
+    }
+  },
+  "unmechStaticSaveMethods": {
+    "win": {
+      "Salvage": {
+        "publicSerializedFields": [
+          "factionIndex",
+          "entriesRaw",
+          "userMechList",
+          "userMechListFun",
+          "battleValue",
+          "cBills"
+        ],
+        "methods": {}
+      },
+      "SalvageProfile": {
+        "publicSerializedFields": [
+          "fileName",
+          "pilotName",
+          "salvages"
+        ],
+        "methods": {
+          "get_salvageProfile_campaign": [
+            "000c ldsfld _salvageProfile_campaign",
+            "0011 brtrue.s 104",
+            "0013 ldstr 'campaignProfile.json'",
+            "0018 stloc.0 None",
+            "0019 call get_persistentDataPath",
+            "001e ldstr '/'",
+            "0023 ldloc.0 None",
+            "0024 call Concat",
+            "0029 stloc.1 None",
+            "002a ldnull None",
+            "002b stloc.2 None",
+            "002c ldloc.1 None",
+            "002d call Exists",
+            "0032 brfalse.s 59",
+            "0034 ldloc.1 None",
+            "0035 call ReadAllText",
+            "003a stloc.2 None",
+            "003b nop None",
+            "003c ldloc.2 None",
+            "003d call MethodSpec",
+            "0042 stsfld _salvageProfile_campaign",
+            "0047 leave.s 76",
+            "0049 pop None",
+            "004a leave.s 76",
+            "004c ldsfld _salvageProfile_campaign",
+            "0051 brtrue.s 104",
+            "0053 newobj .ctor",
+            "0058 stsfld _salvageProfile_campaign",
+            "005d ldsfld _salvageProfile_campaign",
+            "0062 ldloc.0 None",
+            "0063 stfld fileName",
+            "0068 ldsfld _salvageProfile_campaign",
+            "006d ret None"
+          ],
+          "Save": [
+            "0001 call get_persistentDataPath",
+            "0006 ldstr '/'",
+            "000b ldarg.0 None",
+            "000c ldfld fileName",
+            "0011 call Concat",
+            "0016 ldarg.0 None",
+            "0017 ldc.i4.1 None",
+            "0018 call ToJson",
+            "001d call WriteAllText",
+            "0022 ret None"
+          ],
+          "get_currentProfile": [
+            "0001 call get_reader",
+            "0006 callvirt get_networked",
+            "000b brfalse.s 19",
+            "000d call get_salvageProfile_online",
+            "0012 ret None",
+            "0013 call get_salvageProfile_campaign",
+            "0018 ret None"
+          ]
+        }
+      }
+    },
+    "mac": {
+      "Salvage": {
+        "publicSerializedFields": [
+          "factionIndex",
+          "entriesRaw",
+          "userMechList",
+          "userMechListFun",
+          "battleValue",
+          "cBills"
+        ],
+        "methods": {}
+      },
+      "SalvageProfile": {
+        "publicSerializedFields": [
+          "fileName",
+          "pilotName",
+          "salvages"
+        ],
+        "methods": {
+          "get_salvageProfile_campaign": [
+            "000c ldsfld _salvageProfile_campaign",
+            "0011 brtrue.s 104",
+            "0013 ldstr 'campaignProfile.json'",
+            "0018 stloc.0 None",
+            "0019 call get_persistentDataPath",
+            "001e ldstr '/'",
+            "0023 ldloc.0 None",
+            "0024 call Concat",
+            "0029 stloc.1 None",
+            "002a ldnull None",
+            "002b stloc.2 None",
+            "002c ldloc.1 None",
+            "002d call Exists",
+            "0032 brfalse.s 59",
+            "0034 ldloc.1 None",
+            "0035 call ReadAllText",
+            "003a stloc.2 None",
+            "003b nop None",
+            "003c ldloc.2 None",
+            "003d call MethodSpec",
+            "0042 stsfld _salvageProfile_campaign",
+            "0047 leave.s 76",
+            "0049 pop None",
+            "004a leave.s 76",
+            "004c ldsfld _salvageProfile_campaign",
+            "0051 brtrue.s 104",
+            "0053 newobj .ctor",
+            "0058 stsfld _salvageProfile_campaign",
+            "005d ldsfld _salvageProfile_campaign",
+            "0062 ldloc.0 None",
+            "0063 stfld fileName",
+            "0068 ldsfld _salvageProfile_campaign",
+            "006d ret None"
+          ],
+          "Save": [
+            "0001 call get_persistentDataPath",
+            "0006 ldstr '/'",
+            "000b ldarg.0 None",
+            "000c ldfld fileName",
+            "0011 call Concat",
+            "0016 ldarg.0 None",
+            "0017 ldc.i4.1 None",
+            "0018 call ToJson",
+            "001d call WriteAllText",
+            "0022 ret None"
+          ],
+          "get_currentProfile": [
+            "0001 call get_reader",
+            "0006 callvirt get_networked",
+            "000b brfalse.s 19",
+            "000d call get_salvageProfile_online",
+            "0012 ret None",
+            "0013 call get_salvageProfile_campaign",
+            "0018 ret None"
+          ]
+        }
+      }
+    },
+    "linux": {
+      "Salvage": {
+        "publicSerializedFields": [
+          "factionIndex",
+          "entriesRaw",
+          "userMechList",
+          "userMechListFun",
+          "battleValue",
+          "cBills"
+        ],
+        "methods": {}
+      },
+      "SalvageProfile": {
+        "publicSerializedFields": [
+          "fileName",
+          "pilotName",
+          "salvages"
+        ],
+        "methods": {
+          "get_salvageProfile_campaign": [
+            "000c ldsfld _salvageProfile_campaign",
+            "0011 brtrue.s 104",
+            "0013 ldstr 'campaignProfile.json'",
+            "0018 stloc.0 None",
+            "0019 call get_persistentDataPath",
+            "001e ldstr '/'",
+            "0023 ldloc.0 None",
+            "0024 call Concat",
+            "0029 stloc.1 None",
+            "002a ldnull None",
+            "002b stloc.2 None",
+            "002c ldloc.1 None",
+            "002d call Exists",
+            "0032 brfalse.s 59",
+            "0034 ldloc.1 None",
+            "0035 call ReadAllText",
+            "003a stloc.2 None",
+            "003b nop None",
+            "003c ldloc.2 None",
+            "003d call MethodSpec",
+            "0042 stsfld _salvageProfile_campaign",
+            "0047 leave.s 76",
+            "0049 pop None",
+            "004a leave.s 76",
+            "004c ldsfld _salvageProfile_campaign",
+            "0051 brtrue.s 104",
+            "0053 newobj .ctor",
+            "0058 stsfld _salvageProfile_campaign",
+            "005d ldsfld _salvageProfile_campaign",
+            "0062 ldloc.0 None",
+            "0063 stfld fileName",
+            "0068 ldsfld _salvageProfile_campaign",
+            "006d ret None"
+          ],
+          "Save": [
+            "0001 call get_persistentDataPath",
+            "0006 ldstr '/'",
+            "000b ldarg.0 None",
+            "000c ldfld fileName",
+            "0011 call Concat",
+            "0016 ldarg.0 None",
+            "0017 ldc.i4.1 None",
+            "0018 call ToJson",
+            "001d call WriteAllText",
+            "0022 ret None"
+          ],
+          "get_currentProfile": [
+            "0001 call get_reader",
+            "0006 callvirt get_networked",
+            "000b brfalse.s 19",
+            "000d call get_salvageProfile_online",
+            "0012 ret None",
+            "0013 call get_salvageProfile_campaign",
+            "0018 ret None"
+          ]
+        }
+      }
+    }
+  },
+  "validation": {
+    "command": "node --test platform/scripts/catalog-waves/cloud-testing-ready-TR-E.test.cjs",
+    "passed": 10,
+    "failed": 0,
+    "actualSaveDataRoundtrips": 6,
+    "strictSchemaOperations": 5,
+    "strictSchemaPassed": true,
+    "notGameplayTested": true
+  },
+  "accessNotes": [
+    "Initial Python HTTPS requests to CityRT/Zeldamon failed certificate verification. Normal Windows curl TLS subsequently fetched current source successfully; no TLS disablement. Old CityRT asset URL was stale404; current HTML supplied new asset names.",
+    "Static .NET and Unity parsing used task-local dnfile0.18.0, dncil1.0.2 and UnityPy1.25.4. Downloaded game binaries/installers were never executed.",
+    "Hyperdisc public source and published release were accessible; GitHub CLI was unavailable but not a blocker.",
+    "Only official source/public bundles and previous official read-only package extraction were inspected; no player save contents."
+  ]
+}

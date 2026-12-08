@@ -1,0 +1,488 @@
+{
+  "status": "prepared-not-applied; not gameplay tested",
+  "guardEvidence": "User supplied authenticated current base and edition fixes:null. No unpublished endpoint probing. Edition routes supplied in chat; all guards dotted.",
+  "scope": [
+    "caesar-3",
+    "caesar-3/julius",
+    "disciples-2-gold",
+    "disciples-2-gold/gallean",
+    "syndicate-wars",
+    "syndicate-wars/syndwarsfx",
+    "star-wars-empire-at-war-gold-pack",
+    "star-wars-empire-at-war-gold-pack/thrawns-revenge",
+    "arma-cold-war-assault-remastered",
+    "arma-cold-war-assault-remastered/csla-ii",
+    "arma-cold-war-assault-remastered/fdfmod",
+    "opensc2k",
+    "reticulating-splines"
+  ],
+  "sourceReceipts": [
+    {
+      "id": "julius:src/core/dir.c",
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/core/dir.c",
+      "ref": "v1.8.0",
+      "pin": "127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78",
+      "bytes": 4869,
+      "sha256": "4ab234987241b8614d0ccb42777281f3fb28f75dd821d78a0d1e0796bb7bb959"
+    },
+    {
+      "id": "julius:src/game/file.c",
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/game/file.c",
+      "ref": "v1.8.0",
+      "pin": "127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78",
+      "bytes": 10240,
+      "sha256": "ba985f38aaab1fd71043bd3721f59cef4b243f8fc3bfbdd15bcfaaa11ae1f303"
+    },
+    {
+      "id": "julius:src/game/file_io.c",
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/game/file_io.c",
+      "ref": "v1.8.0",
+      "pin": "127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78",
+      "bytes": 25084,
+      "sha256": "21d142b05a4a4ac6078513de6830c01db08d86412b2d04d9ee7fa60b76d2ef59"
+    },
+    {
+      "id": "julius:src/game/settings.c",
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/game/settings.c",
+      "ref": "v1.8.0",
+      "pin": "127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78",
+      "bytes": 10483,
+      "sha256": "70cbe7c2ac9f8b8395d49fac6d0868e6cd445a0f90cbaa7ef0e0cac751d8b129"
+    },
+    {
+      "id": "julius:src/platform/arguments.c",
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/platform/arguments.c",
+      "ref": "v1.8.0",
+      "pin": "127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78",
+      "bytes": 5644,
+      "sha256": "804324f993c7e76f65c7c35c1faa33b5a93083e706c5a4811a690a0a7fb102c5"
+    },
+    {
+      "id": "julius:src/platform/file_manager.c",
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/platform/file_manager.c",
+      "ref": "v1.8.0",
+      "pin": "127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78",
+      "bytes": 7887,
+      "sha256": "8a8d76534b9f37bf260454dec9757b0cbaf5f50d8a9e686720468a7e24f564e1"
+    },
+    {
+      "id": "julius:src/platform/julius.c",
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/platform/julius.c",
+      "ref": "v1.8.0",
+      "pin": "127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78",
+      "bytes": 19167,
+      "sha256": "16f3a9d8cb14c2b62ef74a503d205e99c4f758686aaa7591e6d4e78389dce18c"
+    },
+    {
+      "id": "julius:src/platform/prefs.c",
+      "url": "https://raw.githubusercontent.com/bvschaik/julius/127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78/src/platform/prefs.c",
+      "ref": "v1.8.0",
+      "pin": "127b5ddb4a80d6fc6b11b19fe8d8c22db2459c78",
+      "bytes": 1400,
+      "sha256": "053652b13f09da64eb223326b8378a73926b892c9cb52427edc27501fe868458"
+    },
+    {
+      "id": "syndwars:README.md",
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/README.md",
+      "ref": "0.3.8.3283",
+      "pin": "a757bb32451ede0d2849b3e2308acb9ac4a8deb4",
+      "bytes": 15720,
+      "sha256": "62885c6fd650a84661052040fd3db43b00589879bfae169c7cac3cfaa3a692d2"
+    },
+    {
+      "id": "syndwars:src/Makefile.am",
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/Makefile.am",
+      "ref": "0.3.8.3283",
+      "pin": "a757bb32451ede0d2849b3e2308acb9ac4a8deb4",
+      "bytes": 6069,
+      "sha256": "981e61e23a3b088c762fa4f045cb00273ec1c07cc6dd8a3634b58382e7374941"
+    },
+    {
+      "id": "syndwars:src/game_data.c",
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/game_data.c",
+      "ref": "0.3.8.3283",
+      "pin": "a757bb32451ede0d2849b3e2308acb9ac4a8deb4",
+      "bytes": 16300,
+      "sha256": "17a3013b3246fe60c4ebe5b51c36a9910025d4333df39dab14e64f0e89641319"
+    },
+    {
+      "id": "syndwars:src/game_save.c",
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/game_save.c",
+      "ref": "0.3.8.3283",
+      "pin": "a757bb32451ede0d2849b3e2308acb9ac4a8deb4",
+      "bytes": 27583,
+      "sha256": "2aa56fd95991a4690e1b4e060075bce8e736fbbfc99357f58541d314f522ffe6"
+    },
+    {
+      "id": "syndwars:src/main.c",
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/main.c",
+      "ref": "0.3.8.3283",
+      "pin": "a757bb32451ede0d2849b3e2308acb9ac4a8deb4",
+      "bytes": 17196,
+      "sha256": "807c1bc62c339958d2e7106b636ed32eada57f1702e54dc146603693e538deed"
+    },
+    {
+      "id": "syndwars:src/osunix.c",
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/osunix.c",
+      "ref": "0.3.8.3283",
+      "pin": "a757bb32451ede0d2849b3e2308acb9ac4a8deb4",
+      "bytes": 996,
+      "sha256": "5592d365bee2f549ae06c19c7f668beb024bdc399956b4dabf375e4e23aea81c"
+    },
+    {
+      "id": "syndwars:src/oswindws.c",
+      "url": "https://raw.githubusercontent.com/swfans/syndwarsfx/a757bb32451ede0d2849b3e2308acb9ac4a8deb4/src/oswindws.c",
+      "ref": "0.3.8.3283",
+      "pin": "a757bb32451ede0d2849b3e2308acb9ac4a8deb4",
+      "bytes": 1921,
+      "sha256": "9b8ca66c5a3556a59eb7eb3932cbc209b8615dbe5f0d9428f3dcf3bbf66eadc4"
+    },
+    {
+      "id": "gallean:README.md",
+      "url": "https://raw.githubusercontent.com/GalleanDev/Gallean/230e97970caef0ae50ee9d366e1fc4aba1b3ce1e/README.md",
+      "ref": "v0.20.4",
+      "pin": "230e97970caef0ae50ee9d366e1fc4aba1b3ce1e",
+      "bytes": 3638,
+      "sha256": "e1c726331d5792836d7f9e19ae24e7ccffee61f0b5796d4d2e71821dc1dd7e82"
+    },
+    {
+      "id": "gallean:src/Gallean.Configuration/AppDirectories.cs",
+      "url": "https://raw.githubusercontent.com/GalleanDev/Gallean/230e97970caef0ae50ee9d366e1fc4aba1b3ce1e/src/Gallean.Configuration/AppDirectories.cs",
+      "ref": "v0.20.4",
+      "pin": "230e97970caef0ae50ee9d366e1fc4aba1b3ce1e",
+      "bytes": 1142,
+      "sha256": "eb236352b00889f8adfa729fc82d94cdd1dc73a5ff1d24226f4a4bd339a368d8"
+    },
+    {
+      "id": "gallean:src/Gallean.Configuration/GameSaveStore.cs",
+      "url": "https://raw.githubusercontent.com/GalleanDev/Gallean/230e97970caef0ae50ee9d366e1fc4aba1b3ce1e/src/Gallean.Configuration/GameSaveStore.cs",
+      "ref": "v0.20.4",
+      "pin": "230e97970caef0ae50ee9d366e1fc4aba1b3ce1e",
+      "bytes": 11252,
+      "sha256": "322cca4ae75f27f0070d6453c2ee0ebab0a7f1462e9020c10777f9493a4c86a6"
+    },
+    {
+      "id": "gallean:src/Gallean.Configuration/LeaderStore.cs",
+      "url": "https://raw.githubusercontent.com/GalleanDev/Gallean/230e97970caef0ae50ee9d366e1fc4aba1b3ce1e/src/Gallean.Configuration/LeaderStore.cs",
+      "ref": "v0.20.4",
+      "pin": "230e97970caef0ae50ee9d366e1fc4aba1b3ce1e",
+      "bytes": 4456,
+      "sha256": "6dad8906e4dad63fbf2f8075bbb05889d4dde7f0c2a72d9581333729db0b3544"
+    },
+    {
+      "id": "arma:README.md",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/README.md",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 4752,
+      "sha256": "9eb931f49db808bd7a6e3e609fc62b5c02333da01c385316cc7615cb727dc7f1"
+    },
+    {
+      "id": "arma:engine/Poseidon/Core/Application.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Core/Application.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 3014,
+      "sha256": "c5a123f852df817090f9ec5b955537c2ac4d69568560748432035b463dca3848"
+    },
+    {
+      "id": "arma:engine/Poseidon/Core/Global.hpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Core/Global.hpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 4860,
+      "sha256": "a9d784186a9c0032c90b732670d79c97c8e7eae9d4012724b75d9436a6fce123"
+    },
+    {
+      "id": "arma:engine/Poseidon/Core/Profile/ProfileManager.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Core/Profile/ProfileManager.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 5572,
+      "sha256": "beaf87950a0a4f0d1591b03345eb0139b99e5de29e705d6f9bc58e023483cdb0"
+    },
+    {
+      "id": "arma:engine/Poseidon/Core/Profile/ProfileService.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Core/Profile/ProfileService.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 2137,
+      "sha256": "0cf9953ca77c46f3f17f16422f45d2f8de01ec7125f787c613296ed6bd4d9d41"
+    },
+    {
+      "id": "arma:engine/Poseidon/Core/StdLib.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Core/StdLib.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 1431,
+      "sha256": "efa7040c96b6fe41bc094593c58681732539a959fb4480d219636f7f8ab682d4"
+    },
+    {
+      "id": "arma:engine/Poseidon/Foundation/Common/GamePaths.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Foundation/Common/GamePaths.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 6195,
+      "sha256": "5d7a9c091d5f00a312c055aa17a2e14c18c9e46b684bf30ef93ddf86f5ba665c"
+    },
+    {
+      "id": "arma:engine/Poseidon/Foundation/Common/PlatformPaths.hpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Foundation/Common/PlatformPaths.hpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 1479,
+      "sha256": "3301f9c18f22552dfa008e5b45c374fafd9982469763b96b191ab286bb48db3a"
+    },
+    {
+      "id": "arma:engine/Poseidon/Foundation/Common/PlatformPaths_posix.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Foundation/Common/PlatformPaths_posix.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 3050,
+      "sha256": "510ea6535e77b5a51ce1ea05943ea055d7a071994ffa7a8442e06b409fe3bf7c"
+    },
+    {
+      "id": "arma:engine/Poseidon/Game/Mission/MissionInfo.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Game/Mission/MissionInfo.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 2515,
+      "sha256": "d23ae0295c7fbefa746c7f9506ddc7c832a719e68df44a5dec9a29e829209258"
+    },
+    {
+      "id": "arma:engine/Poseidon/UI/Campaigns/CampaignsModule.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/UI/Campaigns/CampaignsModule.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 497,
+      "sha256": "0a4bb811645a3f2e6c5f9e15d3542ba5ae55e7470d33a6546475f62dd2e64c48"
+    },
+    {
+      "id": "arma:engine/Poseidon/UI/DisplayUI.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/UI/DisplayUI.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 56318,
+      "sha256": "ee7e17979d9e6186fc8f22cfb6add5c40255719afb17e315f4b7e7290ea947be"
+    },
+    {
+      "id": "arma:engine/Poseidon/UI/OptionsUI.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/UI/OptionsUI.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 62086,
+      "sha256": "9b8af8ac59ab58bdbc302560a61dfc3ef975dc680ea604b3de18da717248436f"
+    },
+    {
+      "id": "arma:engine/Poseidon/World/World.cpp",
+      "url": "https://raw.githubusercontent.com/BohemiaInteractive/cwr/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/World/World.cpp",
+      "ref": "HEAD",
+      "pin": "ffc61838b7e756bec56aafafbf390396e639ac8f",
+      "bytes": 59566,
+      "sha256": "3100da4b5dfa084c7864392eb14fa153209c8daf1f21e4853b24635cb314263f"
+    },
+    {
+      "id": "opensc2k:README.md",
+      "url": "https://raw.githubusercontent.com/OpenSC2K/OpenSC2K/e38bb133594029a50a0afc0c9a3f2d506e878e9a/README.md",
+      "ref": "v0.4.0",
+      "pin": "e38bb133594029a50a0afc0c9a3f2d506e878e9a",
+      "bytes": 8669,
+      "sha256": "6f6231d352823770cbdb44de4f36f23d49d4177eecfc9a5d39d0a2f1fba5462a"
+    },
+    {
+      "id": "opensc2k:game/project.godot",
+      "url": "https://raw.githubusercontent.com/OpenSC2K/OpenSC2K/e38bb133594029a50a0afc0c9a3f2d506e878e9a/game/project.godot",
+      "ref": "v0.4.0",
+      "pin": "e38bb133594029a50a0afc0c9a3f2d506e878e9a",
+      "bytes": 1233,
+      "sha256": "40bbbb5141fef427fe40a5a5ca4b7834eb7a05d5aa24ae38bd3a0adec950f75e"
+    },
+    {
+      "id": "opensc2k:game/src/application/app_preferences.gd",
+      "url": "https://raw.githubusercontent.com/OpenSC2K/OpenSC2K/e38bb133594029a50a0afc0c9a3f2d506e878e9a/game/src/application/app_preferences.gd",
+      "ref": "v0.4.0",
+      "pin": "e38bb133594029a50a0afc0c9a3f2d506e878e9a",
+      "bytes": 3084,
+      "sha256": "fb0008c5d015ff86701f47476b0d6a42b0d62fa89e2692ffba85342969ac1bf6"
+    },
+    {
+      "id": "opensc2k:game/src/application/autosave.gd",
+      "url": "https://raw.githubusercontent.com/OpenSC2K/OpenSC2K/e38bb133594029a50a0afc0c9a3f2d506e878e9a/game/src/application/autosave.gd",
+      "ref": "v0.4.0",
+      "pin": "e38bb133594029a50a0afc0c9a3f2d506e878e9a",
+      "bytes": 4431,
+      "sha256": "cdd8568635458fd27063ba03ad8295ee54541ef76bb87b63794c6b7ccb4ea6e9"
+    },
+    {
+      "id": "opensc2k:game/src/application/city_files.gd",
+      "url": "https://raw.githubusercontent.com/OpenSC2K/OpenSC2K/e38bb133594029a50a0afc0c9a3f2d506e878e9a/game/src/application/city_files.gd",
+      "ref": "v0.4.0",
+      "pin": "e38bb133594029a50a0afc0c9a3f2d506e878e9a",
+      "bytes": 18422,
+      "sha256": "49dbb45267805a06b04d95b5c63ef48d67a2316d7f2d476a2356a132ba261dc6"
+    },
+    {
+      "id": "opensc2k:game/src/platform/app_paths.gd",
+      "url": "https://raw.githubusercontent.com/OpenSC2K/OpenSC2K/e38bb133594029a50a0afc0c9a3f2d506e878e9a/game/src/platform/app_paths.gd",
+      "ref": "v0.4.0",
+      "pin": "e38bb133594029a50a0afc0c9a3f2d506e878e9a",
+      "bytes": 1620,
+      "sha256": "7738ac5f608856295b637d17423b78b4e74c8e35eb784df44b599060700f68f9"
+    },
+    {
+      "id": "opensc2k:native/core/platform/src/paths.rs",
+      "url": "https://raw.githubusercontent.com/OpenSC2K/OpenSC2K/e38bb133594029a50a0afc0c9a3f2d506e878e9a/native/core/platform/src/paths.rs",
+      "ref": "v0.4.0",
+      "pin": "e38bb133594029a50a0afc0c9a3f2d506e878e9a",
+      "bytes": 6338,
+      "sha256": "1e4b3d59281212a4d9a847186029e2522bb0fd75762b5fb729014375aa6ee643"
+    },
+    {
+      "id": "retic:docs/cloud-saves.md",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/docs/cloud-saves.md",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 5956,
+      "sha256": "eca4088d70b68d5c29990b13d61129d07cdedb3683428947279912671c4110b1"
+    },
+    {
+      "id": "retic:game/project.godot",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/game/project.godot",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 1421,
+      "sha256": "40b5991fefe944767f4f12c5ca43c22c748695a857806104a6c513d095ecb36f"
+    },
+    {
+      "id": "retic:game/src/application/app_preferences.gd",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/game/src/application/app_preferences.gd",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 4354,
+      "sha256": "dd9b3fcd0196f757d8089efc7e4e233e0a7e6f609a55429ef0d9137a4c081a52"
+    },
+    {
+      "id": "retic:game/src/application/autosave.gd",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/game/src/application/autosave.gd",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 5554,
+      "sha256": "1b2eed80e6b0998bb36a2e51fba3485f72705d5d6b1d4bd7b9b7b95c89b90734"
+    },
+    {
+      "id": "retic:game/src/application/city_files.gd",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/game/src/application/city_files.gd",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 25043,
+      "sha256": "454e4b77aa84764d91f630232f6a6dac63e649aaff9be08af689e654c36a5248"
+    },
+    {
+      "id": "retic:game/src/formats/city_save_backup.gd",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/game/src/formats/city_save_backup.gd",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 1030,
+      "sha256": "e94a0e91d322971e539db8c132b5906ba11e754509368b05a313f1ea2c27be24"
+    },
+    {
+      "id": "retic:game/src/platform/app_paths.gd",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/game/src/platform/app_paths.gd",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 4142,
+      "sha256": "ae14c19c46fd9cb3176a934c5429200176eea27aa2dc7afaa0c434450f9ef3c6"
+    },
+    {
+      "id": "retic:game/src/ui/shared/city_save_dialog.gd",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/game/src/ui/shared/city_save_dialog.gd",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 7200,
+      "sha256": "32a067e0d8caf218a94a633f8d7fc53db21481282e5cfacd4069183291220021"
+    },
+    {
+      "id": "community-manifest",
+      "url": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+      "retrievedAt": "2026-12-08T03:46:06.357Z",
+      "bytes": 17850662,
+      "sha256": "b2d157247323cfb2cf3c047a468883d8b67948d8ac5f81ce45148276d729eb8c",
+      "headAtReview": "1a3e37b47b3eb5988992995832ff5c6c6a1fca9b"
+    },
+    {
+      "id": "syndwars-release-binary-static-only",
+      "url": "https://github.com/swfans/syndwarsfx/releases/download/0.3.8.3283/swars-0_3_8_3283-win32-patch.zip",
+      "sha256": "05b38dd34909b364b92afefa0c342018bb6151dacdbf2515912c831d9014a365",
+      "strings": [
+        "Software\\Syndicate Wars\\CurrentVersion",
+        "APPDATA",
+        "%s\\Syndicate Wars",
+        "qdata/savegame/swars%03d.sav"
+      ],
+      "executed": false
+    },
+    {
+      "id": "licensed-remastered-static-only",
+      "file": "D:/GOG/ARMA Cold War Assault Remastered/Remastered/PoseidonGame.exe",
+      "sha256": "b501e6e6e617b65570ff313cbf3ec5a3ac758a2897710c0491417d830972e7e5",
+      "strings": [
+        "Saved/TmH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "save.fpsH",
+        "VersionMapID3.05",
+        "UserSaved/",
+        "Saved/",
+        "Saved/Tmp/",
+        "Saved/campaigns/",
+        "Saved/missions/",
+        "%s%s.sqc",
+        "save.fps",
+        "autosave.fps",
+        "weapons.cfg",
+        "POSEIDON_USER_DIR",
+        "Force-save the current world state to <SaveDir>/save.fps."
+      ],
+      "executed": false
+    },
+    {
+      "id": "retic:game/src/multiplayer/multiplayer_document.gd",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/game/src/multiplayer/multiplayer_document.gd",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 8062,
+      "sha256": "b8518ddd2ffb80f80b582fc6ddb40f289404b10fea3eaa83dee52f2f7a32891a"
+    },
+    {
+      "id": "retic:game/src/regions/region_campaign.gd",
+      "url": "https://raw.githubusercontent.com/Realm667/Reticulating-Splines/7e5e70e1e5d131559b415812afd637408eda6ee9/game/src/regions/region_campaign.gd",
+      "ref": "v1.0.0-beta.1",
+      "pin": "7e5e70e1e5d131559b415812afd637408eda6ee9",
+      "bytes": 24403,
+      "sha256": "9674bd6ff8dbd569500c93b05db937e1d5b7b1c58d08b2c4d3a93c45c146c526"
+    }
+  ],
+  "validation": {
+    "strictSchemaOperations": 13,
+    "syntheticTestsPassed": 29,
+    "syntheticRoundtrips": 25,
+    "gameplayTested": false,
+    "applied": false
+  },
+  "scopeBoundary": "TR-B only; published196 evidence unchanged. Hyperdisc is handled by TR-E.",
+  "remainingBlockers": [
+    "Julius: authoritative effective asset root from launch inputs and SDL data_dir.txt, with marker/revalidation.",
+    "SyndWarsFX Windows 0.3.8.3283: registry-selected roaming versus working-directory root; pinned binary disagrees with newer wiki path.",
+    "Original Syndicate Wars macOS: writable DOS mount binding for packaged wrapper.",
+    "Gallean website and Thrawns Steam handoffs: no claim of active launcher cloud lifecycle without detected installed-game context."
+  ]
+}

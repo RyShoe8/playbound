@@ -1,0 +1,285 @@
+{
+  "group": "TR-C",
+  "scope": [
+    "ballisticng",
+    "initial-unity",
+    "librecorsa",
+    "richard-burns-rally-rally-sim-fans",
+    "blastlane-racers",
+    "bang-average-football",
+    "bombanana"
+  ],
+  "guardAuthority": "Parent authenticated launcher feed and per-route confirmation: all seven base launcherInstall.fixes are null. No unpublished API probes or authentication bypass. Parent verifies raw editions separately.",
+  "games": [
+    {
+      "slug": "ballisticng",
+      "status": "recipe-ready",
+      "supportedInstalledPlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "scope": "GOG located copy: actual executable-adjacent Unity package marker on Windows/Linux (including GOG game/ layout); macOS app-bundle ancestor marker. Only campaign/precision .sav recursively and Stats .bin. New Unix profiles require native-runtime. No external user profile.",
+      "sources": [
+        {
+          "url": "https://api.steamcmd.net/v1/info/473770",
+          "finding": "Current UFS gameinstall rules include Campaign/*.sav recursive, Precision/*.sav recursive and Stats/*.bin."
+        },
+        {
+          "url": "https://www.pcgamingwiki.com/wiki/BallisticNG",
+          "finding": "Windows/Linux install-relative saves and GOG Linux game/ packaging; settings are in separate Config tree."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+          "finding": "Independent manifest corroborates GOG/Steam Windows/Linux save roots separately from config."
+        },
+        {
+          "url": "https://steamdb.info/depot/473776/",
+          "finding": "macOS bundle Contents/Info.plist and Contents/MacOS/BallisticNG establish ancestor marker."
+        },
+        {
+          "url": "https://steamdb.info/depot/473774/",
+          "finding": "Linux executable and adjacent BallisticNG_Data/Managed/Assembly-CSharp.dll."
+        },
+        {
+          "url": "https://steamdb.info/depot/473771/",
+          "finding": "Windows executable and adjacent Unity Managed assembly marker."
+        },
+        {
+          "url": "https://store.steampowered.com/news/posts/?appids=473770&enddate=1740504542&feed=steam_community_announcements",
+          "finding": "Developer says GOG/Steam receive same builds and local progress can transfer between installs."
+        }
+      ],
+      "verification": "Source-reviewed/synthetic only; not gameplay tested.",
+      "editions": "Awaiting parent authenticated edition inventory; no inferred real editions or edition mutations."
+    },
+    {
+      "slug": "initial-unity",
+      "status": "recipe-ready",
+      "supportedInstalledPlatforms": [
+        "win32"
+      ],
+      "scope": "Authenticated route is Reborn V313, not original Scruffy Studios Initial Unity. Static native analysis resolves Documents/Initial Unity Reborn/Save.iusave; exact encrypted progress file copied opaque, no deserialization. Other platforms absent.",
+      "sources": [
+        {
+          "url": "https://initialunityreborn.com/download",
+          "finding": "Official V313 Windows ZIP release and public download link."
+        },
+        {
+          "url": "https://downloads.initialunityreborn.com/Initial-Unity-Reborn-latest.zip",
+          "finding": "Bounded ZIP range extraction of GameAssembly.dll/global-metadata.dat; SaveManager loadSaveFile invokes Utils.getRootFolder then Save.iusave. All direct Add writer callers cover progression; preferences separate."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/dotnet/api/system.environment.specialfolder",
+          "finding": "SpecialFolder value 5 is Personal/MyDocuments; matches native call argument."
+        }
+      ],
+      "verification": "Source-reviewed/synthetic only; not gameplay tested.",
+      "editions": "Awaiting parent authenticated edition inventory; no inferred real editions or edition mutations."
+    },
+    {
+      "slug": "librecorsa",
+      "status": "provider-managed-with-local-gap",
+      "supportedInstalledPlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "scope": "Optional LibreCorsa account sync manages career, best laps and race history. saves:false prevents unsafe Chromium profile copy; unsigned-in progress remains local and is not backed up by PlayBound. Route is native browser wrapper v0.3.0, not an ordinary JSON save directory. Exact v0.3.0 wrapper source verified: mirrors live site and forwards account API/cookies; link-code sign-in documented.",
+      "sources": [
+        {
+          "url": "https://docs.librecorsa.org/playing/downloads/",
+          "finding": "Desktop browser profile holds saves AND driver identity key; platform roots and sandbox variants documented."
+        },
+        {
+          "url": "https://docs.librecorsa.org/playing/driving/",
+          "finding": "Career localStorage key librecorsa.career; optional account cross-device sync."
+        },
+        {
+          "url": "https://librecorsa.org/privacy",
+          "finding": "Provider synced save includes careers, history, best laps; device identity kept separate."
+        },
+        {
+          "url": "https://github.com/librecorsa/librecorsa/blob/0497b3c38d94a569b322bd4ec681db4a42922cac/src/lib/account/save-model.ts",
+          "finding": "Explicit synced-key allowlist vs device keys including bugesera.driverKey."
+        },
+        {
+          "url": "https://github.com/librecorsa/librecorsa/blob/0497b3c38d94a569b322bd4ec681db4a42922cac/src/lib/career/career-state.ts",
+          "finding": "Career uses browser localStorage, not a standalone disk save file."
+        },
+        {
+          "url": "https://github.com/librecorsa/librecorsa/blob/56b24070f38c4fd116aee8fa7ab07012eaabaa0a/launcher/README.md",
+          "finding": "Exact launcher-v0.3.0 source confirms live-site mirror, account API/cookie proxy, fixed local origin and link-code account sign-in; provider sync is supported in this route."
+        }
+      ],
+      "verification": "Source-reviewed/synthetic only; not gameplay tested.",
+      "editions": "Awaiting parent authenticated edition inventory; no inferred real editions or edition mutations.",
+      "technicalBlocker": "Anonymous local backup needs an origin-scoped Chromium localStorage/IndexedDB export-and-merge adapter, excluding driver key, cookies, account/session state and device settings. Existing filesystem/jsonFields selector cannot safely filter LevelDB; no whole-profile fallback. Account sync availability depends on current site build loaded by wrapper."
+    },
+    {
+      "slug": "richard-burns-rally-rally-sim-fans",
+      "status": "recipe-ready",
+      "supportedInstalledPlatforms": [
+        "win32"
+      ],
+      "scope": "Windows native RSF install only; actual game exe or rsf_launcher child selects game root with RichardBurnsRally_SSE.exe marker. Root season slots only; require same named profile on restore. No .acm/.rbr/config credentials, no all-SavedGames copy.",
+      "sources": [
+        {
+          "url": "https://rallysimfans.hu/rbr/downloads/dokumentum/RBR_instructions_2024.pdf",
+          "finding": "Official guide documents season mode, launcher subdirectory, profiles and separate online account service."
+        },
+        {
+          "url": "https://github.com/Jaizu/RBRInputManager/blob/a0709b50acbe365c963165c96f06b0e216e0e15d/src/RBRInputManager/Core/RbrInstallation.cs",
+          "finding": "ProfileFiles distinguishes SavedGames/pfNAME.rbr and .acm from *slot*_NAME.lsp season saves."
+        },
+        {
+          "url": "https://github.com/Jaizu/RBRInputManager/blob/a0709b50acbe365c963165c96f06b0e216e0e15d/src/RBRInputManager/Core/RbrProfileFile.cs",
+          "finding": "RBR profile contains in-game options; excluded from progress payload."
+        },
+        {
+          "url": "https://github.com/Jaizu/RBRInputManager",
+          "finding": "Actual launch binary RichardBurnsRally_SSE.exe; source targets Rallysimfans installations."
+        }
+      ],
+      "verification": "Source-reviewed/synthetic only; not gameplay tested.",
+      "editions": "Awaiting parent authenticated edition inventory; no inferred real editions or edition mutations."
+    },
+    {
+      "slug": "blastlane-racers",
+      "status": "blocked-runtime-selector",
+      "supportedInstalledPlatforms": [
+        "win32"
+      ],
+      "scope": "Steam 4398020 Windows only. Known payload is car_progress.json, trackTimes.json, training_progress.json and TimeTrial/Ghost/track_*.json within Users/SteamID64. Legacy unowned root and demo roots deliberately not selected.",
+      "sources": [
+        {
+          "url": "https://api.steamcmd.net/v1/info/4398020",
+          "finding": "Current UFS explicit WinAppDataLocalLow/High Mountain Games/Blastlane Racers/Users/{64BitSteamID} rules."
+        },
+        {
+          "url": "https://steamdb.info/app/4398020/ufs/",
+          "finding": "Independent display of exact owned roots/payload; both legacy and demo entries also exist."
+        },
+        {
+          "url": "https://store.steampowered.com/app/4398020/Blastlane_Racers/",
+          "finding": "Durable car unlock/progression and time trials, Windows runtime."
+        }
+      ],
+      "verification": "Source-reviewed/synthetic only; not gameplay tested.",
+      "editions": "Awaiting parent authenticated edition inventory; no inferred real editions or edition mutations.",
+      "technicalBlocker": "Coordinate reusable Steam selector for external LocalLow root with captured active account -> exact SteamID64 child (76561197960265728 + accountId), same prelaunch/manual owner scope and per-boundary revalidation. Existing steamAccount resolves only client/userdata/account/app/child. Do not use newest child, wildcard account directories or unowned legacy fallback.",
+      "wavePolicy": "Explicit saves:false, guarded against null launcherInstall.fixes. Technical blocker retained; not classified as stateless."
+    },
+    {
+      "slug": "bang-average-football",
+      "status": "recipe-ready",
+      "supportedInstalledPlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "scope": "Steam 2393770 native platforms. Three developer-confirmed story slots only; XDG_DATA_HOME honored on Linux; native-runtime gates Unix. Demo/custom tournament/editor payload not inherited.",
+      "sources": [
+        {
+          "url": "https://www.ruairidx.com/bangaveragefootball/logs",
+          "finding": "Developer gives OS-specific game data roots."
+        },
+        {
+          "url": "https://steamcommunity.com/app/2393770/discussions/0/4699035743124788972/",
+          "finding": "Developer identifies user_data/quest/q1.json and q2.json etc as story slots."
+        },
+        {
+          "url": "https://steamcommunity.com/app/2393770/discussions/0/4335356354422739829/",
+          "finding": "Community confirms q1/q2/q3 slots and story data."
+        },
+        {
+          "url": "https://api.steamcmd.net/v1/info/2393770",
+          "finding": "Current cloud config has WinAppDataRoaming with MacAppSupport/LinuxXdgDataHome overrides; *.json recursive."
+        }
+      ],
+      "verification": "Source-reviewed/synthetic only; not gameplay tested.",
+      "editions": "Awaiting parent authenticated edition inventory; no inferred real editions or edition mutations."
+    },
+    {
+      "slug": "bombanana",
+      "status": "blocked-payload-ownership",
+      "supportedInstalledPlatforms": [
+        "win32",
+        "darwin"
+      ],
+      "scope": "Steam 4656000 native Windows/macOS; campaign progression exists, so not classified as stateless. Current UFS quota alone does not establish save API filenames or local root.",
+      "sources": [
+        {
+          "url": "https://api.steamcmd.net/v1/info/4656000",
+          "finding": "UFS maxnumfiles/quota only, no savefiles or root overrides; Windows/macOS launch targets."
+        },
+        {
+          "url": "https://steamdb.info/app/4656000/ufs/",
+          "finding": "SteamDB explicitly phrases userdata location as likely, not verified; insufficient payload proof."
+        },
+        {
+          "url": "https://store.steampowered.com/app/4656000/BOMBANANA/",
+          "finding": "Campaign and Save Anytime establish durable progression but not ownership/path."
+        },
+        {
+          "url": "https://games-manuals.com/save-game-location-backup-installation/bombanana%21-4656000",
+          "finding": "Rejected: templated list of contradictory candidate Local/LocalLow/Roaming/Steam roots, no actual serializer evidence."
+        },
+        {
+          "url": "https://pc.nkbgaming.com/de/saves/bombanana-save-file-location",
+          "finding": "Rejected: claims unrelated app ID 2781200 rather than actual 4656000; cannot establish path."
+        }
+      ],
+      "verification": "Source-reviewed/synthetic only; not gameplay tested.",
+      "editions": "Awaiting parent authenticated edition inventory; no inferred real editions or edition mutations.",
+      "technicalBlocker": "Need actual shipped serializer or developer-confirmed exact progress filename/root and ownership for 4656000 Windows/macOS. Public cloud config has no filename list; no licensed local package at checked named standard Steam locations. Generic Unity/Unreal guesses and copying whole remote/profile folders are unsafe. No known selector gap until payload is established.",
+      "wavePolicy": "Explicit saves:false, guarded against null launcherInstall.fixes. Technical blocker retained; not classified as stateless."
+    }
+  ],
+  "runtimeEdits": false,
+  "verification": "Source-reviewed and synthetic real SaveData only; not gameplay tested. No DB writes, commits or release.",
+  "initialUnityBinaryEvidence": {
+    "archiveBytes": 2432418657,
+    "metadataSha256": "b28c42435e9fa137644458fadf24fc87a4515eb4456ab6878d8b16bbf7207335",
+    "globalgamemanagersSha256": "5e60455edf95dd83bdf77f2877abdd13bfb21b36dc2e8ac0416ff30ae5f2705a",
+    "gameAssemblySha256": "6ea731f268a40601816d23e4d208a29dede1d29f590f62ec9b89b359f0762d12",
+    "tools": "Il2CppDumper 6.7.46 and static capstone/pefile; game/installer never executed; static tool completed output but exited 1 at optional interactive ReadKey on redirected stdin.",
+    "functions": {
+      "Utils.getRootFolder": "RVA 0x156ae30; ecx=5 -> System.Environment.GetFolderPath; appends Initial Unity Reborn directory",
+      "SaveManager.loadSaveFile": "RVA 0x502cc0; root + Save.iusave; opaque compressed/encrypted binary dictionary",
+      "directSaveWriters": [
+        "EventManager.RecordTime",
+        "EventManager.addMedalToSave",
+        "MultiplayerHandler.UserCode_RpcHandleWinner",
+        "MultiplayerHandler.InvokeUserCode_RpcHandleWinner",
+        "Telemetry.saveOdometer",
+        "TimeAttack.addSections",
+        "AchievementManager.addAchievement"
+      ]
+    },
+    "excluded": [
+      "InitialUnityRebornSavePrefs.txt",
+      "cert.json",
+      "Unity authentication/session storage",
+      "ghost/replay directories"
+    ]
+  },
+  "validation": {
+    "syntheticTests": 10,
+    "passed": 10,
+    "failed": 0,
+    "schema": "Current parseWave + validateWaveValues / nested launchFixesSchema: 7 operations passed offline.",
+    "checks": [
+      "all 7 outcomes and source links",
+      "8 native platform real SaveData filtered roundtrips",
+      "credential/settings sentinel exclusion",
+      "missing package markers fail closed",
+      "Unix Windows-executable rejection",
+      "recipe removal/revocation",
+      "save-only exact null guards"
+    ]
+  },
+  "otherGroupOwnership": {
+    "hyperdisc": "Included separately by group E; outside TR-C ownership."
+  }
+}

@@ -2,7 +2,7 @@
 
 Reviewed December 7, 2026 (America/Chicago); actual UTC receipt timestamps remain unchanged. **All 124 operations catalog-applied and publicly verified with zero mismatches at 2026-12-08T03:20:31.5342620Z; zero unreviewed source gaps.** Historical prepared flags remain false. Matching client release/build pending (0.3.250 source only); not gameplay tested. Luanti contributes six integrated proposals. J3 contributes **zero operations** because existing false policies remain appropriate.
 
-All 196 games and 196 edition endpoints were independently checked. All **105 real edition records** are classified (102 appear in launcher listings); all 53 launcher-visible generated aliases retain parent limitations. 124 is the operation count, not an edition-record count. No record is silently missing. `counter-strike-2/official` was added after endpoint/catalog reconciliation.
+All 196 published games and their 196 edition endpoints were independently checked. All **105 real edition records** are classified (102 appear in launcher listings); all 53 launcher-visible generated aliases retain parent limitations. 124 is the operation count, not an edition-record count. No record from the published feed is missing. Testing and Ready games were excluded by that unauthenticated feed and are being audited separately in cloud-testing-ready-inventory.json. `counter-strike-2/official` was added after endpoint/catalog reconciliation.
 
 ## All twelve source reviews completed
 

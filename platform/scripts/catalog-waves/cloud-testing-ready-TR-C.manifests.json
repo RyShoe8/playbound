@@ -1,0 +1,392 @@
+{
+  "retrievedAt": "2026-12-08T03:46:46.472055+00:00",
+  "provenance": "Public Steam appinfo mirror; no authenticated Steam session",
+  "apps": {
+    "473770": {
+      "source": "https://api.steamcmd.net/v1/info/473770",
+      "ufs": {
+        "maxnumfiles": "1000",
+        "quota": "1000000000",
+        "savefiles": {
+          "1": {
+            "path": "User/Save/Campaign",
+            "pattern": "*.sav",
+            "recursive": "1",
+            "root": "gameinstall"
+          },
+          "2": {
+            "path": "User/Save/Precision",
+            "pattern": "*.sav",
+            "recursive": "1",
+            "root": "gameinstall"
+          },
+          "3": {
+            "path": "User/Save/Stats",
+            "pattern": "*.bin",
+            "root": "gameinstall"
+          }
+        }
+      },
+      "installDir": "BallisticNG",
+      "launch": {
+        "0": {
+          "config": {
+            "oslist": "windows"
+          },
+          "executable": "BallisticNG.exe",
+          "type": "default"
+        },
+        "1": {
+          "arguments": "-vr",
+          "config": {
+            "oslist": "windows"
+          },
+          "executable": "BallisticNG.exe",
+          "type": "vr"
+        },
+        "10": {
+          "arguments": "-nougc -nomods",
+          "config": {
+            "oslist": "macos"
+          },
+          "description": "BallisticNG (All Mods Disabled)",
+          "description_loc": {
+            "english": "BallisticNG (All Mods Disabled)"
+          },
+          "executable": "BallisticNG.app",
+          "type": "option3"
+        },
+        "11": {
+          "arguments": "-nougc",
+          "config": {
+            "oslist": "linux"
+          },
+          "description": "BallisticNG (Content Mods Disabled)",
+          "description_loc": {
+            "english": "BallisticNG (Content Mods Disabled)"
+          },
+          "executable": "BallisticNG",
+          "type": "option1"
+        },
+        "12": {
+          "arguments": "-nomods",
+          "config": {
+            "oslist": "linux"
+          },
+          "description": "BallisticNG (Code Mods Disabled)",
+          "description_loc": {
+            "english": "BallisticNG (Code Mods Disabled)"
+          },
+          "executable": "BallisticNG",
+          "type": "option2"
+        },
+        "13": {
+          "arguments": "-nougc -nomods",
+          "config": {
+            "oslist": "linux"
+          },
+          "description": "BallisticNG (All Mods Disabled)",
+          "description_loc": {
+            "english": "BallisticNG (All Mods Disabled)"
+          },
+          "executable": "BallisticNG",
+          "type": "option3"
+        },
+        "3": {
+          "config": {
+            "oslist": "macos"
+          },
+          "executable": "BallisticNG.app",
+          "type": "default"
+        },
+        "4": {
+          "config": {
+            "oslist": "linux"
+          },
+          "executable": "BallisticNG",
+          "type": "default"
+        },
+        "5": {
+          "arguments": "-nougc",
+          "config": {
+            "oslist": "windows"
+          },
+          "description": "BallisticNG (Content Mods Disabled)",
+          "description_loc": {
+            "english": "BallisticNG (Content Mods Disabled)"
+          },
+          "executable": "BallisticNG.exe",
+          "type": "option1"
+        },
+        "6": {
+          "arguments": "-nomods",
+          "config": {
+            "oslist": "windows"
+          },
+          "description": "BallisticNG (Code Mods Disabled)",
+          "description_loc": {
+            "english": "BallisticNG (Code Mods Disabled)"
+          },
+          "executable": "BallisticNG.exe",
+          "type": "option2"
+        },
+        "7": {
+          "arguments": "-nougc -nomods",
+          "config": {
+            "oslist": "windows"
+          },
+          "description": "BallisticNG (All Mods Disabled)",
+          "description_loc": {
+            "english": "BallisticNG (All Mods Disabled)"
+          },
+          "executable": "BallisticNG.exe",
+          "type": "option3"
+        },
+        "8": {
+          "arguments": "-nougc",
+          "config": {
+            "oslist": "macos"
+          },
+          "description": "BallisticNG (Content Mods Disabled)",
+          "description_loc": {
+            "english": "BallisticNG (Content Mods Disabled)"
+          },
+          "executable": "BallisticNG.app",
+          "type": "option1"
+        },
+        "9": {
+          "arguments": "-nomods",
+          "config": {
+            "oslist": "macos"
+          },
+          "description": "BallisticNG (Code Mods Disabled)",
+          "description_loc": {
+            "english": "BallisticNG (Code Mods Disabled)"
+          },
+          "executable": "BallisticNG.app",
+          "type": "option2"
+        }
+      }
+    },
+    "4398020": {
+      "source": "https://api.steamcmd.net/v1/info/4398020",
+      "ufs": {
+        "maxnumfiles": "100",
+        "quota": "128000000",
+        "savefiles": {
+          "0": {
+            "path": "High Mountain Games\\Blastlane Racers",
+            "pattern": "car_progress.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "1": {
+            "path": "High Mountain Games\\Blastlane Racers",
+            "pattern": "trackTimes.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "10": {
+            "path": "High Mountain Games\\Blastlane Racers Demo",
+            "pattern": "car_progress.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "11": {
+            "path": "High Mountain Games\\Blastlane Racers Demo",
+            "pattern": "trackTimes.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "12": {
+            "path": "High Mountain Games\\Blastlane Racers Demo",
+            "pattern": "training_progress.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "2": {
+            "path": "High Mountain Games\\Blastlane Racers",
+            "pattern": "training_progress.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "3": {
+            "path": "High Mountain Games\\Blastlane Racers\\Users\\{64BitSteamID}\\TimeTrial\\Ghost",
+            "pattern": "track_*.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "4": {
+            "path": "High Mountain Games\\Blastlane Racers\\Users\\{64BitSteamID}",
+            "pattern": "car_progress.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "5": {
+            "path": "High Mountain Games\\Blastlane Racers\\Users\\{64BitSteamID}",
+            "pattern": "trackTimes.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "6": {
+            "path": "High Mountain Games\\Blastlane Racers\\Users\\{64BitSteamID}",
+            "pattern": "training_progress.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "7": {
+            "path": "High Mountain Games\\Blastlane Racers Demo\\Users\\{64BitSteamID}",
+            "pattern": "car_progress.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "8": {
+            "path": "High Mountain Games\\Blastlane Racers Demo\\Users\\{64BitSteamID}",
+            "pattern": "trackTimes.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          },
+          "9": {
+            "path": "High Mountain Games\\Blastlane Racers Demo\\Users\\{64BitSteamID}",
+            "pattern": "training_progress.json",
+            "platforms": {
+              "1": "Windows"
+            },
+            "root": "WinAppDataLocalLow"
+          }
+        }
+      },
+      "installDir": "Blastlane Racers",
+      "launch": {
+        "0": {
+          "config": {
+            "osarch": "64",
+            "oslist": "windows"
+          },
+          "executable": "Blastlane Racers.exe",
+          "type": "default"
+        }
+      }
+    },
+    "4656000": {
+      "source": "https://api.steamcmd.net/v1/info/4656000",
+      "ufs": {
+        "maxnumfiles": "10",
+        "quota": "100000000"
+      },
+      "installDir": "BOMBANANA!",
+      "launch": {
+        "0": {
+          "config": {
+            "oslist": "windows"
+          },
+          "executable": "BOMBANANA.exe",
+          "type": "default"
+        },
+        "1": {
+          "config": {
+            "oslist": "macos"
+          },
+          "executable": "BOMBANANA.app",
+          "type": "default"
+        }
+      }
+    },
+    "2393770": {
+      "source": "https://api.steamcmd.net/v1/info/2393770",
+      "ufs": {
+        "maxnumfiles": "10000",
+        "quota": "100000000",
+        "rootoverrides": {
+          "0": {
+            "addpath": "",
+            "os": "MacOS",
+            "oscompare": "=",
+            "root": "WinAppDataRoaming",
+            "useinstead": "MacAppSupport"
+          },
+          "1": {
+            "addpath": "",
+            "os": "Linux",
+            "oscompare": "=",
+            "root": "WinAppDataRoaming",
+            "useinstead": "LinuxXdgDataHome"
+          }
+        },
+        "savefiles": {
+          "0": {
+            "path": "BangAverageFootball/user_data",
+            "pattern": "*.json",
+            "recursive": "1",
+            "root": "WinAppDataRoaming"
+          }
+        }
+      },
+      "installDir": "Bang Average Football",
+      "launch": {
+        "0": {
+          "config": {
+            "oslist": "windows"
+          },
+          "executable": "game.exe",
+          "type": "default"
+        },
+        "1": {
+          "config": {
+            "oslist": "macos"
+          },
+          "executable": "Bang Average Football.app",
+          "type": "default"
+        },
+        "2": {
+          "arguments": "--appimage-extract-and-run",
+          "config": {
+            "oslist": "linux"
+          },
+          "description": "No FUSE (default)",
+          "description_loc": {
+            "english": "No FUSE (default)"
+          },
+          "executable": "BangAverageFootball.AppImage",
+          "type": "default"
+        },
+        "3": {
+          "config": {
+            "betakey": "development",
+            "oslist": "linux"
+          },
+          "description": "With FUSE (experimental)",
+          "description_loc": {
+            "english": "With FUSE (experimental)"
+          },
+          "executable": "BangAverageFootball.AppImage",
+          "type": "default"
+        }
+      }
+    }
+  }
+}

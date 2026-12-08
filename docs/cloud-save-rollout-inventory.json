@@ -6757,5 +6757,6 @@
     "verifiedAtUtc": "2026-12-08T03:20:31.5342620Z",
     "gameplayTested": false,
     "provenance": "Parent-confirmed applies and exact public checks; local artifact hashes independently reconciled against applied commits."
-  }
+  },
+  "catalogScope": "Published games only: the unauthenticated launcher feed excludes Testing and Ready. See platform/scripts/catalog-waves/cloud-testing-ready-inventory.json for the supplemental authenticated inventory."
 }

@@ -1,0 +1,178 @@
+{
+  "id": "cloud-testing-ready-tr-a-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "resident-evil",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}/SAVE",
+                "files": [
+                  "savedat*.dat",
+                  "savedata"
+                ],
+                "notice": "GOG Windows campaign saves only. Registry preferences excluded. Other ports and Wine prefixes are not covered."
+              },
+              "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "resident-evil/shattered",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/SHATTERED_SAVE",
+                "files": [
+                  "savedat*.Shattered"
+                ],
+                "notice": "SHATTERED 0.1.10 slot containers only, beside Launcher.exe/SHATTERED.exe. Global completion data, settings and credentials excluded. Restore with matching game/mod version and co-op roster."
+              },
+              "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wing-commander-35th-anniversary-edition",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%SAVEDGAMES%/Origin Systems/Wing Commander 1",
+                "files": [
+                  "**/SAVEGAME.WLD"
+                ],
+                "notice": "Enhanced Windows release only, including SAVEGAME.WLD campaign subfolders. DOS and WCAT alternate launchers use different roots and are not covered. Preferences excluded."
+              },
+              "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metal-slug",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/mslug1",
+                "files": [
+                  "*"
+                ],
+                "notice": "DotEmu Windows port only. Publisher-declared flat cloud payload; port configuration may travel with progress. Nested files, other ports, Steam account data and Wine prefixes are excluded."
+              },
+              "verified": "Source/manifest reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested."
+            },
+            "linux": false,
+            "darwin": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "resident-evil-containment",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "resident-evil/bio-crisis",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-reloaded",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shock-troopers",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "last-resort",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    }
+  ]
+}

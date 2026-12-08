@@ -1,0 +1,20 @@
+{
+  "group": "TR-C",
+  "validatedAt": "2026-12-08T03:47:39.041281+00:00",
+  "wave": "cloud-testing-ready-TR-C.json",
+  "operations": 7,
+  "strictSchema": "passed",
+  "syntheticTests": {
+    "command": "node --test platform/scripts/catalog-waves/cloud-testing-ready-TR-C.test.cjs",
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "sourceVerification": "Source/community-manifest/shipped-binary review and synthetic tests only; not gameplay tested.",
+  "catalogApplied": false,
+  "runtimeEdited": false,
+  "explicitDisabledPolicies": [
+    "blastlane-racers: external SteamID64 root selector requires coordination",
+    "bombanana: exact progress payload/root and ownership not established"
+  ]
+}

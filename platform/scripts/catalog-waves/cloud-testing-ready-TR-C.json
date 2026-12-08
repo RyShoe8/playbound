@@ -1,0 +1,221 @@
+{
+  "id": "cloud-testing-ready-tr-c-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "ballisticng",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "BallisticNG_Data/Managed/Assembly-CSharp.dll",
+                  "child": "User/Save",
+                  "maxParents": 0
+                },
+                "files": [
+                  "Campaign/**/*.sav",
+                  "Precision/**/*.sav",
+                  "Stats/*.bin"
+                ]
+              },
+              "notice": "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+              "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": {
+                    "ancestor": "{exeDir}",
+                    "marker": "BallisticNG_Data/Managed/Assembly-CSharp.dll",
+                    "child": "User/Save",
+                    "maxParents": 0
+                  }
+                },
+                "files": [
+                  "Campaign/**/*.sav",
+                  "Precision/**/*.sav",
+                  "Stats/*.bin"
+                ]
+              },
+              "notice": "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+              "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": {
+                    "ancestor": "{exeDir}",
+                    "marker": "BallisticNG.app/Contents/Info.plist",
+                    "child": "User/Save",
+                    "maxParents": 3
+                  }
+                },
+                "files": [
+                  "Campaign/**/*.sav",
+                  "Precision/**/*.sav",
+                  "Stats/*.bin"
+                ]
+              },
+              "notice": "Campaign, precision records and local achievement/stat progress only. Settings, profiles, ghosts, mods and other time records are excluded. Native Unix installs only; no Wine-prefix guessing.",
+              "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "initial-unity",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/Initial Unity Reborn",
+                "files": [
+                  "Save.iusave"
+                ]
+              },
+              "notice": "Initial Unity Reborn V313 progress only: records, medals, wins, odometer and achievements. Preferences, authentication data and ghost/replay recordings are excluded. Original Initial Unity and other forks are not covered.",
+              "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bang-average-football",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/BangAverageFootball/user_data/quest",
+                "files": [
+                  "q1.json",
+                  "q2.json",
+                  "q3.json"
+                ]
+              },
+              "notice": "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+              "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/BangAverageFootball/user_data/quest"
+                },
+                "files": [
+                  "q1.json",
+                  "q2.json",
+                  "q3.json"
+                ]
+              },
+              "notice": "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+              "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/BangAverageFootball/user_data/quest"
+                },
+                "files": [
+                  "q1.json",
+                  "q2.json",
+                  "q3.json"
+                ]
+              },
+              "notice": "Three story save slots only. Custom databases, tournament data, settings and logs are excluded. Restore replaces the selected story slots; use matching game versions.",
+              "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "richard-burns-rally-rally-sim-fans",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "RichardBurnsRally_SSE.exe",
+                  "child": "SavedGames",
+                  "maxParents": 1
+                },
+                "files": [
+                  "*slot*_*.lsp"
+                ]
+              },
+              "notice": "Local season slots only; keep or recreate the matching named RBR profile before loading. Profiles, controller bindings, car setups, replays and RSF credentials are excluded. Online results remain with Rallysimfans.",
+              "verified": "Source and manifest review plus synthetic SaveData backup/restore; not gameplay tested. Requires compatible cloud-save selector launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "librecorsa",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "blastlane-racers",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bombanana",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    }
+  ]
+}

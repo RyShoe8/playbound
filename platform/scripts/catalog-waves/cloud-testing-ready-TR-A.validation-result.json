@@ -1,0 +1,29 @@
+{
+  "tests": {
+    "command": "node --test launcher/services/cloud-testing-ready-TR-A.test.js",
+    "passed": 6,
+    "failed": 0,
+    "syntheticSaveDataRoundTrips": 4
+  },
+  "schema": {
+    "command": "tsx scripts/catalog-waves/validate-cloud-completion.ts cloud-testing-ready-TR-A.json",
+    "operationsPassed": 10,
+    "databaseAccess": false
+  },
+  "scope": {
+    "gamesReviewed": 7,
+    "realEditionsReviewed": 4,
+    "enabledWindowsProfiles": 4,
+    "explicitOptOuts": 6,
+    "noOperationNoInstaller": [
+      "castlevania-simons-destiny"
+    ]
+  },
+  "limits": [
+    "Source-reviewed and synthetic-tested; not gameplay tested.",
+    "Windows execution only; roots injected for CI portability.",
+    "Native Mac/Linux and Wine profiles disabled.",
+    "Initial restricted-account tsx failed in os.userInfo with ENOMEM; identical offline validation passed outside restricted account."
+  ],
+  "cleanup": "Removed own download.cjs, download.log and download.err; downloaded upstream material remains only in TEMP."
+}

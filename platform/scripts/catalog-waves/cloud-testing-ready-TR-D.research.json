@@ -1,0 +1,254 @@
+{
+  "scope": "Testing+Ready TR-D only; published196 evidence untouched",
+  "observedAt": "2026-12-08",
+  "guardSource": "cloud-testing-ready-inventory.json",
+  "verification": "Source/manifest plus synthetic transport; not gameplay tested",
+  "sources": {
+    "inventory": {
+      "file": "cloud-testing-ready-inventory.json",
+      "type": "parent authenticated feed",
+      "finding": "All eight base launcher fixes are null. Public unpublished endpoints are not used. Parent additionally confirms ROTH direct2.1.4 and DX external official game URL. Ten real edition rows contain none of the TR-D games."
+    },
+    "solarus-engine": {
+      "url": "https://gitlab.com/solarus-games/solarus/-/tree/v2.1.4",
+      "type": "primary pinned source",
+      "commit": "29437e8a98263b1c9c2b742c39894a8eb6a2c200",
+      "finding": "src/core/QuestFiles.cpp uses PHYSFS_getUserDir on Windows/Linux, user Application Support on Apple. cmake/AddOptions.cmake sets .solarus except Apple Solarus. AppleInterface.mm uses NSApplicationSupportDirectory. Master has different newer root rules and was deliberately not used."
+    },
+    "roth": {
+      "url": "https://gitlab.com/solarus-games/games/zelda-roth-se/-/tree/v1.2.1",
+      "type": "primary pinned source",
+      "finding": "data/quest.dat write_dir=zelda_roth_se; scripts/menus/savegames.lua three saveN.dat slots. scripts/game_manager.lua stores keyboard actions inside progress slots. last_save.dat is menu selection only."
+    },
+    "zsdx": {
+      "url": "https://gitlab.com/solarus-games/games/zsdx/-/tree/v1.12.3",
+      "type": "primary pinned source",
+      "commit": "9635bfc2ece38dd97e8fe015cc0bf0ce759214f0",
+      "finding": "data/quest.dat write_dir=zsdx; data/menus/savegames.lua three saveN.dat slots."
+    },
+    "roth-download": {
+      "url": "https://www.solarus-games.org/games/the-legend-of-zelda-return-of-the-hylian-se/",
+      "type": "primary release page",
+      "finding": "Solarus edition 1.2.1, distinct from the original C++ game."
+    },
+    "zsdx-download": {
+      "url": "https://www.solarus-games.org/games/the-legend-of-zelda-mystery-of-solarus-dx/",
+      "type": "primary release page",
+      "finding": "Quest 1.12.3. Repository ready-solarus-dx.draft.json pairs this quest with Windows/macOS/Linux Solarus 2.1.4 packages; actual authenticated route needs parent confirmation."
+    },
+    "sephiria-faq": {
+      "url": "https://steamcommunity.com/app/2436940/discussions/1/592938395265685486/",
+      "type": "primary developer FAQ",
+      "finding": "Home/Saved Games/Sephiria on Windows and Mac; three SLOTn.sav progress slots and timestamped backup example."
+    },
+    "sephiria-bugs": {
+      "url": "https://steamcommunity.com/app/2436940/discussions/1/592938395265684537/",
+      "type": "primary developer bug-report instructions",
+      "finding": "Windows Documents/Saved Games/Sephiria conflicts with FAQ. Mac home first, also check Documents. This is troubleshooting guidance, not proof of runtime root precedence. Linux native support not established."
+    },
+    "loria-dev": {
+      "url": "https://steamcommunity.com/app/946660/discussions/0/1839063537785696156/",
+      "type": "developer response plus specific community reproduction",
+      "finding": "Developer confirms Unity persistentDataPath and local files. Linux player identifies Profiles/Save0.profile as campaign advancement and reports literal backslash filename Profiles\\Save0.profile; developer acknowledges behavior but does not confirm fix in this thread."
+    },
+    "loria-manifest": {
+      "url": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+      "type": "community backup manifest",
+      "finding": "Loria save root <home>/AppData/LocalLow/Loria/Loria on Windows; GameSettings.json and registry settings separate. Does not establish native Mac/Linux payload roots."
+    },
+    "loria-pcgw": {
+      "url": "https://www.pcgamingwiki.com/wiki/Loria",
+      "type": "community corroboration",
+      "finding": "Windows LocalLow/Loria/Loria save root."
+    },
+    "wendy-cloud": {
+      "url": "https://steamdb.info/app/3339970/ufs/",
+      "type": "Steam cloud configuration mirrored by SteamDB",
+      "finding": "Windows RPG Maker game; gameinstall/package.nw/save/*.rmmzsave. All-OS cloud matching does not prove native builds."
+    },
+    "mz-names": {
+      "url": "https://area91.garycxjk.com/rmmz/plugins/core/core-improvements",
+      "type": "engine plugin author documentation",
+      "finding": "MZ app-local .rmmzsave storage; config.rmmzsave is separate configuration. Standard slot/index names corroborated by save editor documentation; game package has not been executed."
+    },
+    "mz-slots": {
+      "url": "https://github.com/DSeaStar/rmmz-save-editor",
+      "type": "community engine save-tool documentation",
+      "finding": "MZ fileN.rmmzsave progress and global.rmmzsave slot metadata. Recipe is manifest-plus-engine-convention reviewed, not an inspection of WendyQuest plugin source."
+    },
+    "spacemen-cloud": {
+      "url": "https://steamdb.info/app/408900/ufs/",
+      "type": "Steam cloud configuration mirrored by SteamDB",
+      "finding": "WinAppDataLocal/UnfortunateSpacemen/Saved/SaveGames PlayerProgression_*.sav. Other manifest patterns are customization/loadouts; DefaultInput.ini is separate. Narrow recipe includes only progression pattern. This manifest establishes root but NOT suffix ownership or continued authority after1.6; recipe rejected."
+    },
+    "spacemen-pcgw": {
+      "url": "https://www.pcgamingwiki.com/wiki/Unfortunate_Spacemen",
+      "type": "community corroboration",
+      "finding": "Same SaveGames root; WindowsNoEditor configuration is separate."
+    },
+    "tung-store": {
+      "url": "https://store.steampowered.com/app/4341400/TUNG/",
+      "type": "primary store",
+      "finding": "Niche Games Windows game; not similarly named mobile/browser games."
+    },
+    "tung-news": {
+      "url": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=4341400&count=100&maxlength=0",
+      "type": "primary developer announcements",
+      "finding": "Live leaderboard announcement 1846018067944161 reads Speedrun.com times; crosshair/sensitivity settings separate in concept. Announcements do not establish local checkpoint file identity."
+    },
+    "tung-cloud": {
+      "url": "https://steamdb.info/app/4341400/ufs/",
+      "type": "Steam cloud configuration mirrored by SteamDB",
+      "finding": "No AutoCloud rules and zero quota. Absence of Steam cloud is not evidence of no durable local progress."
+    },
+    "ironwolf-store": {
+      "url": "https://store.steampowered.com/app/2530670/",
+      "type": "primary store",
+      "finding": "Free non-VR edition has missions/random missions but omits open-world map, upgrades and leaderboards. Windows only. This does not prove absence of mission completion flags."
+    },
+    "ironwolf-news": {
+      "url": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=2530670&count=100&maxlength=0",
+      "type": "primary developer announcements",
+      "finding": "Patch notes reviewed; no save root or persistent mission payload established. VR app 552080 cloud profile is not inherited."
+    },
+    "spacemen-migration": {
+      "url": "https://steamcommunity.com/games/408900/announcements/detail/4237326104320853384",
+      "type": "primary developer Update1.6 Task Update",
+      "finding": "Developer explicitly migrated player rank and XP from local save to Steam Stats to address resets. Public GetNewsForApp API gid4237326104320853384 confirms. Supersedes treating legacy AutoCloud PlayerProgression wildcard as authoritative current progression."
+    }
+  },
+  "outcomes": [
+    {
+      "key": "sephiria",
+      "status": "partial-recipe",
+      "sources": [
+        "sephiria-faq",
+        "sephiria-bugs"
+      ],
+      "platforms": {
+        "darwin": "FAQ default home root only; native gate",
+        "win32": "blocked: conflicting home/Documents roots; no version/precedence or Known Folder binding established",
+        "linux": "no verified native build; Wine excluded"
+      },
+      "limits": "Documents Mac saves and dated backups excluded. No guessed root selection; parent may replace with a verified runtime selector later."
+    },
+    {
+      "key": "loria",
+      "status": "partial-recipe",
+      "sources": [
+        "loria-dev",
+        "loria-manifest",
+        "loria-pcgw"
+      ],
+      "platforms": {
+        "win32": "campaign Profiles/*.profile only",
+        "darwin": "blocked: native Unity root/version precedence unproven",
+        "linux": "blocked: developer-acknowledged literal-backslash filename bug; current build fix and root need proof"
+      },
+      "limits": "Mid-mission payload not established. Profile filter intentionally does not claim full mid-mission restore."
+    },
+    {
+      "key": "wendyquest-legend-of-the-four-corner-stones",
+      "status": "recipe",
+      "sources": [
+        "wendy-cloud",
+        "mz-names",
+        "mz-slots"
+      ],
+      "platforms": {
+        "win32": "package.nw/save file*.rmmzsave plus global.rmmzsave",
+        "darwin": "no native installed build evidenced",
+        "linux": "no native installed build evidenced"
+      },
+      "limits": "Source-reviewed community rollout: exact root from cloud manifest; progress/settings split from standard MZ storage documentation. Plugin-defined additional progress not claimed; config.rmmzsave excluded."
+    },
+    {
+      "key": "the-legend-of-zelda-return-of-the-hylian",
+      "status": "recipe",
+      "sources": [
+        "solarus-engine",
+        "roth",
+        "roth-download"
+      ],
+      "platforms": {
+        "win32": "home/.solarus/zelda_roth_se",
+        "darwin": "native home/Library/Application Support/Solarus/zelda_roth_se",
+        "linux": "native home/.solarus/zelda_roth_se"
+      },
+      "limits": "Parent authenticated route confirms direct Solarus 2.1.4. Quest1.2.1 source matches Solarus Edition. Does not apply to original C++ game. Slot controls coupled with progress."
+    },
+    {
+      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "status": "blocked-safe",
+      "sources": [
+        "solarus-engine",
+        "zsdx",
+        "zsdx-download"
+      ],
+      "platforms": {
+        "win32": "External route: no installed runtime/quest binding",
+        "darwin": "External route: no installed runtime/quest binding",
+        "linux": "External route: no installed runtime/quest binding"
+      },
+      "limits": "Parent authenticated current route is EXTERNAL to the Solarus game page, not the repository draft direct2.1.4 installer. Reviewed 2.1.4/quest1.12.3 roots retained as evidence only; unpinned external installation may differ. Need an actual managed runtime/quest route before activating a recipe."
+    },
+    {
+      "key": "tung",
+      "status": "blocked-safe",
+      "sources": [
+        "tung-store",
+        "tung-news",
+        "tung-cloud"
+      ],
+      "platforms": {
+        "win32": "blocked: local checkpoint/progress filename and actual Unreal project root unavailable",
+        "darwin": "no native build evidenced",
+        "linux": "no native build evidenced"
+      },
+      "limits": "Steam achievements and Speedrun.com leaderboard are provider-managed, but not proof all progress is. Need static shipped package SaveGame identifiers/root or developer documentation. Do not invent LocalAppData/TUNG or copy entire Saved directory."
+    },
+    {
+      "key": "unfortunate-spacemen",
+      "status": "provider-managed-with-local-blocker",
+      "sources": [
+        "spacemen-migration",
+        "spacemen-cloud",
+        "spacemen-pcgw"
+      ],
+      "platforms": {
+        "win32": "Rank/XP migrated to Steam Stats in1.6; no local wildcard enabled",
+        "darwin": "No native build evidenced",
+        "linux": "No native build evidenced"
+      },
+      "limits": "PlayerProgression_*.sav suffix ownership and remaining contents not proven. Could include multiple Steam accounts under one Windows user; copying all would mix ownership. Existing steamAccountSaves resolves userdata/current-account/appId/child only, not account-suffixed LocalAppData files. Any residual local progress needs shipped writer evidence and an account-bound exact-file filter with restore rechecks; no runtime changes made."
+    },
+    {
+      "key": "ironwolf",
+      "status": "blocked-safe",
+      "sources": [
+        "ironwolf-store",
+        "ironwolf-news"
+      ],
+      "platforms": {
+        "win32": "blocked: non-VR mission completion persistence/root not established",
+        "darwin": "no native build evidenced",
+        "linux": "no native build evidenced"
+      },
+      "limits": "Need non-VR app2530670 package save-call inspection or developer proof of no persistent completion state. Open-world/upgrades absent is insufficient. Never reuse app552080 VR *.enc profile."
+    }
+  ],
+  "parentActions": [
+    "Live-auth verify all eight exact null guards before apply. ROTH direct2.1.4 confirmed by parent; DX external confirmed and disabled.",
+    "No TR-D editions occur in authenticated39game/10edition inventory.",
+    "For remaining blockers: actual Sephiria Windows writer root, native Loria build/profile paths, TUNG SaveGame identity, non-VR IronWolf mission persistence, and any residual Spacemen account-keyed local data."
+  ],
+  "attempts": [
+    "Read AGENTS, platform/AGENTS and docs/launch-fixes.md.",
+    "Read-only git clones and exact release tag fetches from official Solarus GitLab; no installers executed.",
+    "Reviewed Steam AutoCloud configurations, public developer news and save-support discussion searches.",
+    "Reviewed community Ludusavi manifest and PCGamingWiki evidence, separating save payload from configuration.",
+    "Checked existing repository audits/drafts and shallow D:/Games/GOG/Steam install directory inventories; no matching local blocked packages found.",
+    "Public unpublished catalog endpoints not used; no credentials, environment secrets, DB access or writes."
+  ],
+  "editions": "No TR-D edition in parent inventory at initial review; final inventory checked by tests. Cross-engine editions must not inherit these rules without review."
+}

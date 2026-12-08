@@ -1,0 +1,305 @@
+{
+  "scope": "TR-A: seven Testing/Ready games and their four real editions only. Hyperdisc excluded. No published196 evidence altered.",
+  "guardEvidence": "Parent authenticated launcher feed: six configured base games fixes null; parent admin: all four real edition fixes absent/null. Castlevania has no installer and receives no operation.",
+  "validation": "6/6 focused Node tests passed, including four real SaveData synthetic snapshot/restore/safety-undo fixtures. Strict launchFixesSchema and catalog-wave validator passed all 10 save-only operations. Executed on Windows with injected filesystem roots; no registry/network/Git fixtures, no gameplay or native Mac/Linux physical testing.",
+  "sources": {
+    "re-cloud": {
+      "url": "https://remote-config.gog.com/components/galaxy_client/clients/57018544927160270?component_version=2.0.0",
+      "receipt": "GOG product 1580232252, Windows build 59172465945261369; enabled cloud location <?INSTALL?>/SAVE."
+    },
+    "re-manifest": {
+      "url": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+      "receipt": "Resident Evil exact Windows <base>/SAVE/savedat*.dat and <base>/SAVE/savedata; separate registry configuration excluded."
+    },
+    "shattered-release": {
+      "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/releases/tag/v0.1.10",
+      "receipt": "Static official ZIP: 60124105 bytes, SHA256 53985f4416b5c818f0f0b4f4939707a1aa70b7c37566da61c0f3aaaa4fd39add. Bundled Shattered.RE1.dll FileSaveSlotStore constructor/SlotPath; Re1SaveRepository call sites pass default directory. No executable run."
+    },
+    "shattered-source": {
+      "url": "https://github.com/Depmify/Resident-Evil-SHATTERED/tree/01cefb9d90217c0f2f8b70a5426ec9e241ecbb03",
+      "receipt": "INSTALL documentation places Launcher.exe/SHATTERED.exe together and selects existing owned base assets. Slot storage established separately by static managed IL, not assumed from base path."
+    },
+    "wc-local": {
+      "url": "https://www.gog.com/en/game/wing_commander_1_35th_anniversary",
+      "receipt": "Licensed D:/GOG/Wing Commander I 35th Anniversary Edition: goggame-1455015764.info primary task Kilrathi_Saga/WC_wcdx_Enhanced.exe; SM1/SM2 enhanced siblings. All three binaries contain Origin Systems\\Wing Commander 1 and SAVEGAME.WLD. Only static package files inspected."
+    },
+    "wc-cloud": {
+      "url": "https://remote-config.gog.com/components/galaxy_client/clients/60124113770765404?component_version=2.0.0",
+      "receipt": "GOG cloud is disabled, but configured location is <?SAVED_GAMES?>/Origin Systems/Wing Commander 1. This is root corroboration, not provider-managed status."
+    },
+    "wc-steam": {
+      "url": "https://steamdb.info/app/1996640/ufs/",
+      "receipt": "Publisher UFS mirror: WinSavedGames/Origin Systems/Wing Commander 1, recursive SAVEGAME.WLD. Separate DOS, Kilrathi_Saga and WCAT install-relative entries are not conflated."
+    },
+    "ms-cloud": {
+      "url": "https://remote-config.gog.com/components/galaxy_client/clients/49996532711921300?component_version=2.0.0",
+      "receipt": "Product1136471182 build50190465255972503: enabled cloud, LOCALAPPDATA/mslug1."
+    },
+    "ms-steam": {
+      "url": "https://steamdb.info/app/366250/ufs/",
+      "receipt": "Publisher UFS mirrored: WinAppDataLocal, mslug1, pattern *, maxnumfiles4. Exact flat publisher payload, not guessed filenames."
+    },
+    "ms-pcgw": {
+      "url": "https://www.pcgamingwiki.com/wiki/Metal_Slug",
+      "receipt": "Windows save and configuration both LOCALAPPDATA/mslug1. Linux port path is not used for a Windows install."
+    },
+    "containment": {
+      "url": "https://www.moddb.com/mods/resident-evil-containment/downloads/resident-evil-containment",
+      "receipt": "v1.3 official ZIP author MD5 a5867f0e283824e5febf3c99c8e3203b (declared, not whole-download verified). HTTP-range ZIP directory inspection: 1748 entries. REC.exe member SHA256 c5a929b72c2bdcc7a0b0573a8fe291bce9c0f596cdef2cc196e987a3c273394d; wrapper SHA256 667ca6930da811f11c8a763c658e9ed81bef2defd658d40b1b29bd7fe2ee30b1. No game execution."
+    },
+    "rebirth-manifest": {
+      "url": "https://github.com/Gemini-REbirth/RE1-Mod-SDK/wiki/Manifest-file",
+      "receipt": "Mod manifest SavePath determines mod-specific destination; outer ZIP directories alone are insufficient."
+    },
+    "bio-crisis": {
+      "url": "https://www.moddb.com/mods/resident-evil-bio-crisis/downloads/bio-crisis",
+      "receipt": "Live official filename Bio-Crisis_1.26.rar declared MD5 22e7c0cc3e7ad237dab9051cbaf6b3d8. Cached1.2 HOW TO INSTALL.txt SHA256 9cfd56d6990456dbc41eb9dc9f774ac6f9527c80429e09d03c79d7f831026851; config.ini SHA256 77646075709708f16f9169e43c8fc05a9c655d7dd4eea9ca5f40f2fed9531687; residentevil.exe SHA256 0d8d9e2059934aadff0ff4556764a4a3a22bdd7ceddd41382a29b5714733b42a. Assets/Save Path overrides prevent blind default inheritance."
+    },
+    "rtx-manual": {
+      "url": "https://www.wingcommanderrtx.com/manual/",
+      "receipt": "Owned-base import; settings and saved games preserved on setup. Does not by itself prove effective campaign file roots."
+    },
+    "rtx-local": {
+      "url": "https://wingcommanderrtx.com/download/Wing-Commander-RTX.zip",
+      "receipt": "Licensed local package D:/Games/wing-commander-35th-anniversary-edition/wing-commander-rtx; HOWTO build2026-12-04 cockpit-3d16595a2, imports data/WC1. bin/wc1-rtx.exe strings include ../data/WC1/GAMEDAT/MODULE.000 and SAVEGAME.WLD; insufficient to bind every save writer."
+    },
+    "reloaded": {
+      "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded",
+      "receipt": "External manual Unity edition; owned base selected by player."
+    },
+    "reloaded-local": {
+      "url": "https://wingcomreloaded.itch.io/wingcommander1reloaded",
+      "receipt": "Licensed local wingcommander1reloaded-windows-alpha/WCReloaded_Data/app.info: WorldRoot/WCReloaded. Static IL2CPP metadata version31 includes Wc2RemakePilotSaveFolder, IsolatedSaveFolderName, .folder.json, savegame.wc2/so1/so2. No personal saves inspected."
+    },
+    "shock-cloud": {
+      "url": "https://remote-config.gog.com/components/galaxy_client/clients/49845890570543093?component_version=2.0.0",
+      "receipt": "Product1633815479 build50190522612381640; enabled LOCALAPPDATA/shocktro root."
+    },
+    "shock-pcgw": {
+      "url": "https://www.pcgamingwiki.com/wiki/Shock_Troopers",
+      "receipt": "Windows save and config share LOCALAPPDATA/shocktro; no exact filenames established."
+    },
+    "last-cloud": {
+      "url": "https://remote-config.gog.com/components/galaxy_client/clients/57009749226997393?component_version=2.0.0",
+      "receipt": "Product2012333384 build57062288994412059 v1.0; cloud disabled, no locations."
+    },
+    "last-store": {
+      "url": "https://www.gog.com/en/game/last_resort",
+      "receipt": "SNK/Code Mystics Windows port, distinct from DotEmu and unrelated Steam games named Last Resort."
+    },
+    "simons-destiny": {
+      "url": "https://batandy.itch.io/simonsdestiny",
+      "receipt": "GZDoom/IPK3 project; parent authenticated admin confirms no configured installer, no feed route."
+    }
+  },
+  "outcomes": [
+    {
+      "key": "resident-evil",
+      "status": "source-reviewed-recipe",
+      "detail": "GOG Windows SAVE payload. Install root is the located GOG game root; no registry preferences.",
+      "sources": [
+        "re-cloud",
+        "re-manifest"
+      ],
+      "platforms": {
+        "win32": "GOG Windows SAVE payload. Install root is the located GOG game root; no registry preferences.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "resident-evil/shattered",
+      "status": "source-reviewed-recipe",
+      "detail": "v0.1.10 FileSaveSlotStore uses AppContext.BaseDirectory/SHATTERED_SAVE and savedat{slot}.Shattered. Actual repository callers pass no custom directory. Independent of the owned base game.",
+      "sources": [
+        "shattered-release",
+        "shattered-source"
+      ],
+      "platforms": {
+        "win32": "v0.1.10 FileSaveSlotStore uses AppContext.BaseDirectory/SHATTERED_SAVE and savedat{slot}.Shattered. Actual repository callers pass no custom directory. Independent of the owned base game.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "wing-commander-35th-anniversary-edition",
+      "status": "source-reviewed-recipe",
+      "detail": "Primary GOG enhanced Windows play task and both enhanced Secret Missions binaries use Saved Games/Origin Systems/Wing Commander 1 and SAVEGAME.WLD. DOS and WCAT alternate launch tasks are excluded.",
+      "sources": [
+        "wc-local",
+        "wc-cloud",
+        "wc-steam"
+      ],
+      "platforms": {
+        "win32": "Primary GOG enhanced Windows play task and both enhanced Secret Missions binaries use Saved Games/Origin Systems/Wing Commander 1 and SAVEGAME.WLD. DOS and WCAT alternate launch tasks are excluded.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "metal-slug",
+      "status": "source-reviewed-recipe",
+      "detail": "DotEmu Windows port: GOG cloud location and publisher Steam UFS agree on LOCALAPPDATA/mslug1; Steam specifies flat * (four-file quota). This deliberately follows the publisher cloud unit, including any coupled port configuration; it is not a progress-only field claim.",
+      "sources": [
+        "ms-cloud",
+        "ms-steam",
+        "ms-pcgw"
+      ],
+      "platforms": {
+        "win32": "DotEmu Windows port: GOG cloud location and publisher Steam UFS agree on LOCALAPPDATA/mslug1; Steam specifies flat * (four-file quota). This deliberately follows the publisher cloud unit, including any coupled port configuration; it is not a progress-only field claim.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "resident-evil-containment",
+      "status": "blocked-explicit-opt-out",
+      "detail": "Blocked: v1.3 ZIP proves Data/savedata/episode0..4; REC.exe proves savedat%d.dat and wrapper selects mod_ep0..4. Episode archive SavePath manifests were not extracted, so directory scaffolding is not proof of the active save destination. Need each shipped mod_epN.7z manifest SavePath, then use marker-bound Data/savedata episode filters. No further download pending.",
+      "sources": [
+        "containment",
+        "rebirth-manifest"
+      ],
+      "platforms": {
+        "win32": "Blocked: v1.3 ZIP proves Data/savedata/episode0..4; REC.exe proves savedat%d.dat and wrapper selects mod_ep0..4. Episode archive SavePath manifests were not extracted, so directory scaffolding is not proof of the active save destination. Need each shipped mod_epN.7z manifest SavePath, then use marker-bound Data/savedata episode filters. No further download pending.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "resident-evil/bio-crisis",
+      "status": "blocked-explicit-opt-out",
+      "detail": "Blocked: cached 1.2 package proves default SAVE next to executable, savedat*.dat/sbattle.dat/clears.dat; live author download is now 1.26, not inspected. Assets.Path and Save.Path are configurable. Need selected-version package confirmation and a bounded effective INI path resolver (with default/absolute/relative ownership validation), rather than syncing an obsolete default or inheriting GOG saves.",
+      "sources": [
+        "bio-crisis"
+      ],
+      "platforms": {
+        "win32": "Blocked: cached 1.2 package proves default SAVE next to executable, savedat*.dat/sbattle.dat/clears.dat; live author download is now 1.26, not inspected. Assets.Path and Save.Path are configurable. Need selected-version package confirmation and a bounded effective INI path resolver (with default/absolute/relative ownership validation), rather than syncing an obsolete default or inheriting GOG saves.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+      "status": "blocked-explicit-opt-out",
+      "detail": "Blocked: static 2026-12-04 package proves owned-base import to data/WC1 and SAVEGAME.WLD name, but not complete effective save-root selection for every imported campaign. Need write-call/source mapping from shipped build to exact imported GAMEDAT destination and wrapper runtime arguments. No enhanced base-root inheritance.",
+      "sources": [
+        "rtx-manual",
+        "rtx-local"
+      ],
+      "platforms": {
+        "win32": "Blocked: static 2026-12-04 package proves owned-base import to data/WC1 and SAVEGAME.WLD name, but not complete effective save-root selection for every imported campaign. Need write-call/source mapping from shipped build to exact imported GAMEDAT destination and wrapper runtime arguments. No enhanced base-root inheritance.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "wing-commander-35th-anniversary-edition/wing-commander-reloaded",
+      "status": "blocked-explicit-opt-out",
+      "detail": "Blocked: actual Unity IL2CPP package identifies WorldRoot/WCReloaded and pilot save-folder types; literals include savegame.wc2/so1/so2 and .folder.json but do not prove their effective destination or WC1 payload. Need pilot-folder selection/serialization call mapping or an explicit bounded ownership resolver. Do not confuse this Unity edition with the unrelated SDL wc1-re port or inherit enhanced saves.",
+      "sources": [
+        "reloaded",
+        "reloaded-local"
+      ],
+      "platforms": {
+        "win32": "Blocked: actual Unity IL2CPP package identifies WorldRoot/WCReloaded and pilot save-folder types; literals include savegame.wc2/so1/so2 and .folder.json but do not prove their effective destination or WC1 payload. Need pilot-folder selection/serialization call mapping or an explicit bounded ownership resolver. Do not confuse this Unity edition with the unrelated SDL wc1-re port or inherit enhanced saves.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "shock-troopers",
+      "status": "blocked-explicit-opt-out",
+      "detail": "Blocked: Windows DotEmu root LOCALAPPDATA/shocktro is confirmed by publisher GOG cloud and community manifest, but no exact progress payload or separable-settings filenames were established. Need shipped serializer/filename evidence or an exact publisher flat-file allowlist. Root-wide copying is not enabled on root evidence alone.",
+      "sources": [
+        "shock-cloud",
+        "shock-pcgw"
+      ],
+      "platforms": {
+        "win32": "Blocked: Windows DotEmu root LOCALAPPDATA/shocktro is confirmed by publisher GOG cloud and community manifest, but no exact progress payload or separable-settings filenames were established. Need shipped serializer/filename evidence or an exact publisher flat-file allowlist. Root-wide copying is not enabled on root evidence alone.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "last-resort",
+      "status": "blocked-explicit-opt-out",
+      "detail": "Blocked: selected GOG Code Mystics Windows port has cloud disabled and no declared cloud locations. Not provider-managed. No inspected Last Resort package establishes progress filenames; another Code Mystics title is not sufficient ownership proof. Need this title's static save writer and generated payload mapping; do not borrow Data/~savegame.bin from Super Sidekicks or use a broad Data copy.",
+      "sources": [
+        "last-cloud",
+        "last-store"
+      ],
+      "platforms": {
+        "win32": "Blocked: selected GOG Code Mystics Windows port has cloud disabled and no declared cloud locations. Not provider-managed. No inspected Last Resort package establishes progress filenames; another Code Mystics title is not sufficient ownership proof. Need this title's static save writer and generated payload mapping; do not borrow Data/~savegame.bin from Super Sidekicks or use a broad Data copy.",
+        "linux": "Disabled: Windows install routes do not establish a native root or a specific Wine prefix.",
+        "darwin": "Disabled: no verified native installed route and payload."
+      }
+    },
+    {
+      "key": "castlevania-simons-destiny",
+      "status": "no-operation-no-install-route",
+      "detail": "Parent authenticated admin review: no configured installer; absent from launcher feed. GZDoom IPK3 alone cannot establish launched executable, engine version, user directory or save compatibility. Need a separately authorized installer route and effective GZDoom save-root context. Do not instantiate launcherInstall merely to add saves.",
+      "sources": [
+        "simons-destiny"
+      ],
+      "platforms": {
+        "win32": "No configured launcher route; no save policy operation.",
+        "linux": "No configured launcher route; no save policy operation.",
+        "darwin": "No configured launcher route; no save policy operation."
+      }
+    }
+  ],
+  "syntheticFixtures": [
+    {
+      "key": "resident-evil",
+      "positive": [
+        "savedat1.dat",
+        "savedata"
+      ],
+      "negative": [
+        "config.ini",
+        "auth.token",
+        "other/savedat1.dat"
+      ]
+    },
+    {
+      "key": "resident-evil/shattered",
+      "positive": [
+        "savedat0.Shattered",
+        "savedat9.Shattered"
+      ],
+      "negative": [
+        "Settings.ini",
+        "PlayerProgress.dat",
+        "savedat1.dat",
+        "account.token"
+      ]
+    },
+    {
+      "key": "wing-commander-35th-anniversary-edition",
+      "positive": [
+        "SAVEGAME.WLD",
+        "SM1/SAVEGAME.WLD"
+      ],
+      "negative": [
+        "options.ini",
+        "account.token",
+        "OTHER.WLD"
+      ]
+    },
+    {
+      "key": "metal-slug",
+      "positive": [
+        "publisher-payload.fixture"
+      ],
+      "negative": [
+        "nested/not-in-flat-payload.dat"
+      ]
+    }
+  ],
+  "parentActions": [
+    "Apply only after strict validation and authenticated guard recheck.",
+    "Confirm selected Wing Commander base task remains enhanced Windows; DOS/WCAT alternatives are expressly not covered.",
+    "Disabled editions override base saves to prevent cross-engine inheritance.",
+    "Follow blockers in outcomes for future support; do not broaden paths during assembly."
+  ]
+}
