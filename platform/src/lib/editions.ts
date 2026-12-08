@@ -140,6 +140,10 @@ export function toEdition(doc: LeanEdition): Edition {
 
     let installMethod = (doc.installMethod as InstallMethod) ?? "manual";
     let installConfig = (doc.installConfig as EditionInstallConfig) ?? {};
+    const hasStoredInstallerFixes = Object.prototype.hasOwnProperty.call(
+      installConfig.playbound_installer ?? {}, "fixes"
+    );
+    const storedInstallerFixes = installConfig.playbound_installer?.fixes;
 
     // If a legacy database record contains a dead/broken upstream URL (e.g. sahaquiel.us),
     // override with the latest curated seed edition config so launcher installs don't fail.
@@ -260,6 +264,15 @@ export function toEdition(doc: LeanEdition): Edition {
     const probedTag = typeof doc.detectedVersion === "string" ? doc.detectedVersion : "";
     if (pbi && /^github-/.test(String(pbi.kind || "")) && /\d/.test(probedTag)) {
       installConfig = { ...installConfig, playbound_installer: { ...pbi, versionLabel: probedTag } };
+    }
+
+    // Detection/legacy installer fallbacks are derived presentation, not the
+    // authoritative launch fixes. Preserve an exact database override, including
+    // null revocations, without materializing generated installer fields in Mongo.
+    if (hasStoredInstallerFixes) {
+      installConfig = { ...installConfig, playbound_installer: {
+        ...installConfig.playbound_installer, fixes: storedInstallerFixes,
+      } };
     }
 
     return {

@@ -42,4 +42,31 @@ describe("Steam editions carry their own detection fields", () => {
     expect(edition.installMethod).toBe("external_installer");
     expect(edition.installConfig.playbound_installer).toBeUndefined();
   });
+
+  it("preserves a save-only stored override while deriving Steam installation fields", () => {
+    const fixes = { saves: false };
+    const input = stored({ installConfig: {
+      steam: { appId: "563560" },
+      external_installer: { url: "steam://install/563560", instructions: "Opens Steam" },
+      playbound_installer: { fixes },
+    } });
+    const original = structuredClone(input);
+    const config = toEdition(input).installConfig.playbound_installer!;
+    expect(config.steamAppId).toBe("563560");
+    expect(config.kind).toBe("external");
+    expect(config.fixes).toEqual(fixes);
+    expect(input).toEqual(original);
+  });
+
+  for (const [gameSlug, slug] of [["holocure", "playbound"], ["tes-arena", "opentesarena"],
+    ["privateer-gemini-gold", "gemini-gold-1-03"], ["daggerfall", "classic-dos"]]) {
+    for (const fixes of [{ saves: false }, null]) {
+      it(`keeps the stored override or revocation through legacy fallback: ${gameSlug}/${slug}/${fixes === null}`, () => {
+        const edition = toEdition(stored({ gameSlug, slug, installConfig: { playbound_installer: { fixes } } }));
+        expect(edition.installConfig.playbound_installer?.fixes).toEqual(fixes);
+        const baseline = toEdition(stored({ gameSlug, slug, installConfig: {} }));
+        expect(edition.installConfig.playbound_installer?.kind).toEqual(baseline.installConfig.playbound_installer?.kind);
+      });
+    }
+  }
 });

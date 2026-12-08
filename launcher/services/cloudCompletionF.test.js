@@ -9,7 +9,7 @@ const { selectedFiles } = require('./filteredSaves');
 const { mergeFixes } = require('./launchFixes/catalogFixes');
 const wave = require('../../platform/scripts/catalog-waves/cloud-completion-F.json');
 const research = require('../../platform/scripts/catalog-waves/cloud-completion-F.research.json');
-const fixesFor = op => op.kind === 'game' ? op.set['launcherInstall.fixes'] : op.set.installConfig.playbound_installer.fixes;
+const fixesFor = op => op.kind === 'game' ? op.set['launcherInstall.fixes'] : (op.set['installConfig.playbound_installer.fixes'] ?? op.set.installConfig.playbound_installer.fixes);
 
 // Reusable filesystem validation for every recipe fixture in this wave.
 for (const fixture of research.syntheticFixtures) {
@@ -58,10 +58,10 @@ for (const fixture of research.syntheticFixtures) {
 
 test('wave changes only save policy and preserves every unrelated current fix/config', () => {
   for (const op of wave.operations) {
-    const field = op.kind === 'game' ? 'launcherInstall.fixes' : 'installConfig';
+    const field = op.kind === 'game' ? 'launcherInstall.fixes' : Object.hasOwn(op.set, 'installConfig.playbound_installer.fixes') ? 'installConfig.playbound_installer.fixes' : 'installConfig';
     const expected = structuredClone(op.expected[field] || {});
     const actual = structuredClone(op.set[field]);
-    if (op.kind === 'game') {
+    if (field !== 'installConfig') {
       delete expected.saves; delete actual.saves;
     } else {
       delete actual.playbound_installer.fixes.saves;

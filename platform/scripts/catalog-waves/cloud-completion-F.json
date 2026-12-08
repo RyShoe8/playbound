@@ -35,81 +35,28 @@
       "kind": "edition",
       "key": "alien-swarm/alien-swarm-reactive-drop",
       "expected": {
-        "installConfig": {
-          "steam": {
-            "appId": "563560"
-          },
-          "external_installer": {
-            "url": "steam://install/563560",
-            "instructions": "Free community continuation on Steam with official full controller support and active multiplayer."
-          },
-          "playbound_installer": {
-            "kind": "external",
-            "url": "steam://install/563560",
-            "steamAppId": "563560",
-            "exeHint": "^reactivedrop\\.exe$",
-            "knownExePaths": [
-              "%PROGRAMFILES(X86)%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
-              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
-              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\swarm.exe",
-              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\AlienSwarmReactiveDrop.exe",
-              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop_x64.exe"
-            ],
-            "connectArgs": [
-              "+connect",
-              "{host}:{port}"
-            ],
-            "note": "Free community continuation on Steam with official full controller support and active multiplayer."
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "steam": {
-            "appId": "563560"
-          },
-          "external_installer": {
-            "url": "steam://install/563560",
-            "instructions": "Free community continuation on Steam with official full controller support and active multiplayer."
-          },
-          "playbound_installer": {
-            "kind": "external",
-            "url": "steam://install/563560",
-            "steamAppId": "563560",
-            "exeHint": "^reactivedrop\\.exe$",
-            "knownExePaths": [
-              "%PROGRAMFILES(X86)%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
-              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
-              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\swarm.exe",
-              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\AlienSwarmReactiveDrop.exe",
-              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop_x64.exe"
-            ],
-            "connectArgs": [
-              "+connect",
-              "{host}:{port}"
-            ],
-            "note": "Free community continuation on Steam with official full controller support and active multiplayer.",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": {
-                      "ancestor": "{exeDir}",
-                      "marker": "reactivedrop.exe",
-                      "child": "reactivedrop/save",
-                      "maxParents": 0
-                    },
-                    "files": [
-                      "*.campaignsave"
-                    ],
-                    "notice": "Reactive Drop unfinished hosted campaigns only; Steam manages medals/XP. Close game and server. Original Alien Swarm saves are not interchangeable. Standard Windows executable only."
-                  },
-                  "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/ReactiveDrop/reactivedrop_public_src"
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "reactivedrop.exe",
+                  "child": "reactivedrop/save",
+                  "maxParents": 0
                 },
-                "darwin": false,
-                "linux": false
-              }
-            }
+                "files": [
+                  "*.campaignsave"
+                ],
+                "notice": "Reactive Drop unfinished hosted campaigns only; Steam manages medals/XP. Close game and server. Original Alien Swarm saves are not interchangeable. Standard Windows executable only."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/ReactiveDrop/reactivedrop_public_src"
+            },
+            "darwin": false,
+            "linux": false
           }
         }
       }
