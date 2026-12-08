@@ -1,4 +1,2883 @@
 {
-  "id": null,
-  "operations": []
+  "id": "cloud-save-catalog-completion-20261207-2",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "tomb-raider-123/desktop-native",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/OpenLara",
+                "files": [
+                  "savegame.dat"
+                ],
+                "notice": "OpenLara official Windows release only; OLS2 campaign slots/checkpoints. Settings and cache excluded. Restore with matching build and game data. Original GOG trilogy and Windows/Wine on other hosts unsupported."
+              },
+              "verified": "Official source reviewed; synthetic SaveData snapshot, restore, safety undo, exclusions and edition isolation passed on a Windows host using platform contexts. Not gameplay tested. Requires filtered-save launcher and confirmed native runtime selection. Official latest release tag and downloaded OpenLara_win.zip inspected without execution."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sudden-strike-2-gold",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "sudtest.ini",
+                  "child": "plr/savegames",
+                  "maxParents": 0
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "GOG Sudden Strike 2 component campaign saves only, beside GAME_EXE.EXE. Recreate/select the same player name to load. Global options and ratings excluded. Custom Saves/BaseSaves, VirtualStore, separate Resource War/Total Victory installs and mods not covered."
+              },
+              "verified": "Licensed GOG build 50364933495991234 metadata and shipped BaseSaves=plr/savegames reviewed; Steam 612520 cloud configuration corroborates plr. PCGamingWiki/Ludusavi root *.plr claim not used. Source-reviewed community rollout; synthetic actual SaveData backup/restore, safety undo and unrelated preferences/auth exclusion passed on Windows host. Not gameplay tested. Requires filtered-save launcher; Windows only, no Wine/native-host inference."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "visual-pinball-x",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/user",
+                "files": [
+                  "VPReg.stg"
+                ],
+                "notice": "Visual Pinball X 10.8.0-2051 script-persisted table values only. Includes table preferences packed with scores in VPReg.stg. Global VPinballX.ini, ROMs, VPinMAME NVRAM, separate custom table files and credentials excluded. Match table scripts and engine version."
+              },
+              "verified": "Official tagged SaveValue implementation and local matching 10.8.0.2051.28dd6c3 executable reviewed; current releases/latest still matches. Bundled UltraDMD script confirms mixed table preferences, disclosed rather than omitted. Source-reviewed community rollout; synthetic actual SaveData backup/restore, safety undo and unrelated preferences/auth exclusion passed on Windows host. Not gameplay tested. Requires filtered-save launcher; Windows only, no Wine/native-host inference."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.vpinball"
+                },
+                "files": [
+                  "VPReg.ini"
+                ],
+                "notice": "Native standalone 10.8.0-2052-5a81d4e only. Script table scores and packed table preferences; not Windows VPReg.stg. Custom VPRegPath and per-table ./ overrides unsupported. Global settings, VPinMAME NVRAM and credentials excluded."
+              },
+              "verified": "Catalog native release asset identity and official 5a81d4e source archive reviewed: standalone SaveValue writes VPReg.ini in HOME/.vpinball by default. Synthetic SaveData roundtrip, safety undo and unrelated preferences/auth preservation passed using platform contexts on Windows host. Not gameplay tested. Requires native-runtime selection guard; Windows/Wine route unsupported. Requires next launcher release with native-runtime gate; 0.3.250 resolves this profile to null."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.vpinball"
+                },
+                "files": [
+                  "VPReg.ini"
+                ],
+                "notice": "Native standalone 10.8.0-2052-5a81d4e only. Script table scores and packed table preferences; not Windows VPReg.stg. Custom VPRegPath and per-table ./ overrides unsupported. Global settings, VPinMAME NVRAM and credentials excluded."
+              },
+              "verified": "Catalog native release asset identity and official 5a81d4e source archive reviewed: standalone SaveValue writes VPReg.ini in HOME/.vpinball by default. Synthetic SaveData roundtrip, safety undo and unrelated preferences/auth preservation passed using platform contexts on Windows host. Not gameplay tested. Requires native-runtime selection guard; Windows/Wine route unsupported. Requires next launcher release with native-runtime gate; 0.3.250 resolves this profile to null."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wreckage",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "system.cfg",
+                  "child": "Game/Libs/UI/Chapters",
+                  "maxParents": 1
+                },
+                "files": [
+                  "Profile.xml"
+                ],
+                "notice": "Wreckage standalone 1.0.0 chapter-unlock progress only; NOT an in-level checkpoint or inventory backup. Native Windows Bin32/Bin64 layout. Match release/content. Crysis/Crysis Wars user profiles, settings and online credentials excluded."
+              },
+              "verified": "Developer chapter-unlock instructions corroborated by local CryGameWreckage.dll path string and shipped chapter directory; actual player save contents not opened. Source-reviewed community rollout; synthetic actual SaveData backup/restore, safety undo and unrelated preferences/auth exclusion passed on Windows host. Not gameplay tested. Requires filtered-save launcher; Windows only, no Wine/native-host inference."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "super-sidekicks",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "NeoGeo.exe",
+                  "child": "Data",
+                  "maxParents": 0
+                },
+                "files": [
+                  "~savegame.bin",
+                  "~localsav.bin"
+                ],
+                "notice": "Native GOG NeoGeo.exe build 57050390248486844 only. Opaque native progress/local-save payloads may include packed game options. Data/~options.bin and account/client files excluded. Default executable working directory required. Managed RetroArch/FBNeo is a different runtime and is not covered."
+              },
+              "verified": "Licensed GOG metadata plus static x86 file-read call review: save filenames reference loader 0x42bc70, formatting %sdata/%s before fopen. No actual save contents opened. Synthetic SaveData roundtrip, safety undo and unrelated preferences/auth preservation passed. Not gameplay tested. Native NeoGeo.exe marker fails closed for managed RetroArch; requires filtered-save launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starbound",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "assets/packed.pak",
+                  "child": "storage",
+                  "maxParents": 1
+                },
+                "files": [
+                  "player/*.player",
+                  "player/*.shipworld",
+                  "universe/*.world",
+                  "universe/*.system",
+                  "universe/*.clientcontext",
+                  "universe/universe.dat",
+                  "universe/universe.chunks"
+                ],
+                "notice": "GOG Windows player/ship/local universe only; assets/packed.pak marks root. Custom storage, settings/auth and remote worlds excluded. Close client and any server sharing the universe; match game/mod versions. Requires next launcher nested-marker support."
+              },
+              "verified": "Chucklefish recovery guide, PCGamingWiki, Ludusavi and Starbounder source review. Bounded assets/packed.pak marker identifies actual install root from root/win32/win64 executable directories. Synthetic SaveData backup/restore, safety undo, exclusions and edition isolation passed. Not gameplay tested. Requires next launcher release with nested ancestor marker support; launcher 0.3.250 fails closed."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "meteorite",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Meteorite",
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up Meteorite's saved player progress in its standard Windows user folder. Restore with the same game version. Custom XDG data-folder overrides are not covered; settings and game assets are excluded."
+              },
+              "verified": "Meteorite v1.0.1 source identifies user://savegame.save and project name Meteorite; Godot 3.0 source confirms the default Windows user-data folder. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Meteorite",
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up Meteorite's saved player progress in its standard Windows user folder. Restore with the same game version. Custom XDG data-folder overrides are not covered; settings and game assets are excluded."
+              },
+              "verified": "Meteorite v1.0.1 source identifies user://savegame.save and project name Meteorite; Godot 3.0 source confirms the default Windows user-data folder. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/godot/app_userdata/Meteorite"
+                },
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up savegame.save for the native Linux Meteorite release. Honors XDG_DATA_HOME. Settings and game assets are excluded. Restore using the same game version."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Godot/app_userdata/Meteorite"
+                },
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Native macOS default user directory only. Custom XDG_DATA_HOME or XDG_CONFIG_HOME overrides and custom-user-dir builds are not covered. Restore with the same game version."
+              },
+              "verified": "Meteorite v1.0.1 project/Saver and Godot 3.0 macOS/Unix source confirm standard user data. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "morrowind",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/openmw/saves"
+                },
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up native Linux OpenMW character saves in its standard XDG data folder. Custom --user-data/config paths and Flatpak sandbox overrides not inherited by PlayBound are not covered. Original Morrowind and TES3MP progress are separate. Restore with matching game content and compatible mods."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/openmw",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/openmw/saves"
+                },
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up native Linux OpenMW character saves in its standard XDG data folder. Custom --user-data/config paths and Flatpak sandbox overrides not inherited by PlayBound are not covered. Original Morrowind and TES3MP progress are separate. Restore with matching game content and compatible mods."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unturned",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/Worlds",
+                "files": [
+                  "Singleplayer_*/Level/**/*.dat",
+                  "Singleplayer_*/Players/**/*.dat"
+                ],
+                "notice": "Backs up standard single-player world and character progress for all local slots. Use the same Steam account, character slot, game version and installed maps/mods when restoring. Difficulty settings, hotkeys, cosmetics, multiplayer servers and custom mod save formats are not included."
+              },
+              "verified": "Developer source confirms Windows install root and single-player level/player DAT files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/Worlds",
+                "files": [
+                  "Singleplayer_*/Level/**/*.dat",
+                  "Singleplayer_*/Players/**/*.dat"
+                ],
+                "notice": "Backs up standard single-player world and character progress for all local slots. Use the same Steam account, character slot, game version and installed maps/mods when restoring. Difficulty settings, hotkeys, cosmetics, multiplayer servers and custom mod save formats are not included."
+              },
+              "verified": "Developer source confirms Windows install root and single-player level/player DAT files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "{exeDir}/Worlds"
+                },
+                "files": [
+                  "Singleplayer_*/Level/**/*.dat",
+                  "Singleplayer_*/Players/**/*.dat"
+                ],
+                "notice": "Backs up native Linux Unturned single-player world and character DAT files. Restore with the same Steam account, character slot, game version, maps and mods. Multiplayer server state, preferences and cosmetics are excluded."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "necesse",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Necesse/saves",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up local characters and worlds. Remote server progress is controlled by that server. Restore with compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Necesse/saves",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up local characters and worlds. Remote server progress is controlled by that server. Restore with compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Necesse/saves"
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up native macOS Necesse local characters and worlds in the standard save folder. Remote server progress belongs to the host. Restore after closing the game, using compatible game and mod versions. Custom data paths and Wine/Proton installations are excluded."
+              },
+              "verified": "Developer confirms Mac application-data root; current Steam Auto-Cloud configuration mirrored by SteamDB explicitly selects Necesse/saves recursively under MacAppSupport. Synthetic backup/restore tested; gameplay restore not independently validated."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/Necesse/saves"
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Native Linux local characters/worlds only; remote progress belongs to the host. Close the game and match game/mod versions before restoring. Custom paths and Wine/Proton are excluded. Honors XDG_CONFIG_HOME; requires the updated launcher."
+              },
+              "verified": "Steam Auto-Cloud publisher configuration mirrored by SteamDB explicitly selects LinuxXdgConfigHome/Necesse/saves recursively. Synthetic backup/restore tested; gameplay restore not independently validated. Requires XDG_CONFIG_HOME capable launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rimworld",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+                "files": [
+                  "RimWorld/Saves/*.rws",
+                  "RimWorld by Ludeon Studios/Saves/*.rws"
+                ],
+                "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+                "files": [
+                  "RimWorld/Saves/*.rws",
+                  "RimWorld by Ludeon Studios/Saves/*.rws"
+                ],
+                "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/RimWorld/Saves"
+                },
+                "files": [
+                  "*.rws"
+                ],
+                "notice": "Native macOS RimWorld colony saves in the standard folder. Restore with matching game version, DLC and mods after closing the game. Custom -savedatafolder paths, multiplayer server state, scenarios, ideologies, settings and Wine installs are excluded."
+              },
+              "verified": "Licensed RimWorld 1.7.5028 rev893 static assembly inspection: GenFilePaths and Bootstrap.ResolvePersistentDataRoot confirm native macOS standard folder and .rws files. Steam Auto-Cloud configuration agrees. Synthetic backup/restore tested; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Saves"
+                },
+                "files": [
+                  "*.rws"
+                ],
+                "notice": "Native Linux colony saves only. Close the game and match version, DLC and mods before restoring. Custom -savedatafolder, multiplayer server state, scenarios, ideologies, settings and Wine are excluded. Honors XDG_CONFIG_HOME; requires the updated launcher."
+              },
+              "verified": "Licensed RimWorld 1.7.5028 rev893 Bootstrap Linux branch confirms XDG_CONFIG_HOME with HOME/.config fallback; GenFilePaths confirms Saves/*.rws. Synthetic backup/restore tested; not gameplay tested. Requires XDG_CONFIG_HOME capable launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "barotrauma",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/Daedalic Entertainment GmbH/Barotrauma",
+                "files": [
+                  "*.save",
+                  "Multiplayer/*.save",
+                  "Multiplayer/*_CharacterData.xml"
+                ],
+                "notice": "Backs up single-player and locally hosted multiplayer campaigns, including multiplayer character data. Remote server saves, custom save folders, mods and downloaded submarines are separate."
+              },
+              "verified": "Developer-source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/Daedalic Entertainment GmbH/Barotrauma",
+                "files": [
+                  "*.save",
+                  "Multiplayer/*.save",
+                  "Multiplayer/*_CharacterData.xml"
+                ],
+                "notice": "Backs up single-player and locally hosted multiplayer campaigns, including multiplayer character data. Remote server saves, custom save folders, mods and downloaded submarines are separate."
+              },
+              "verified": "Developer-source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Daedalic Entertainment GmbH/Barotrauma"
+                },
+                "files": [
+                  "*.save",
+                  "Multiplayer/*.save",
+                  "Multiplayer/*_CharacterData.xml"
+                ],
+                "notice": "Native macOS single-player and locally hosted multiplayer campaign saves, including required multiplayer character data. Custom SavePath, legacy install-local saves, remote server saves, mods and submarines are separate. Close the game before restore and use compatible content. Wine is excluded."
+              },
+              "verified": "Barotrauma developer SaveUtil.cs at f2e2ea89722f4a53345fa8354bdb3d28ffe3689b and .NET 8 LocalApplicationData implementation confirm standard native root. Synthetic backup/restore tested; gameplay restore not independently validated."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/Daedalic Entertainment GmbH/Barotrauma"
+                },
+                "files": [
+                  "*.save",
+                  "Multiplayer/*.save",
+                  "Multiplayer/*_CharacterData.xml"
+                ],
+                "notice": "Native Linux single-player and locally hosted multiplayer campaign saves, including required multiplayer character data. Custom SavePath, legacy install-local saves, remote server saves, mods and submarines are separate. Close the game before restore and use compatible content. Wine is excluded."
+              },
+              "verified": "Barotrauma developer SaveUtil.cs at f2e2ea89722f4a53345fa8354bdb3d28ffe3689b and .NET 8 LocalApplicationData implementation confirm standard native root. Synthetic backup/restore tested; gameplay restore not independently validated."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stardew-valley",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.config/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native macOS farm save folders, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods and custom or sandboxed locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.config/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native macOS farm save folders, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods and custom or sandboxed locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/StardewValley/Saves"
+                },
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native Linux farm saves, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods, Proton and sandboxed Steam/Heroic locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks; gameplay restore not independently validated. DRAFT: requires a released launcher with XDG_CONFIG_HOME default/override support and filtered saves. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openarena",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "quake-cvars",
+                  "path": "%APPDATA%/OpenArena/baseoa"
+                },
+                "files": [
+                  "q3config.cfg"
+                ],
+                "quakeCvars": [
+                  {
+                    "file": "q3config.cfg",
+                    "names": [
+                      "g_spScores1",
+                      "g_spScores2",
+                      "g_spScores3",
+                      "g_spScores4",
+                      "g_spScores5",
+                      "g_spAwards",
+                      "g_spVideos"
+                    ]
+                  }
+                ],
+                "notice": "Single-player scores, awards and unlocked videos only. Controls, passwords and other settings stay local. Default OpenArena Windows homepath only; custom fs_homepath, mods, OmegA and Windows/Wine on other hosts are excluded."
+              },
+              "verified": "Pinned OpenArena gamecode and documented 0.8.8 homepath reviewed; synthetic projection and merge restore tested; not gameplay tested. Requires quake-cvars capable launcher; older clients resolve no path."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "seven-kingdoms-ancient-adversaries",
+      "expected": {
+        "launcherInstall.fixes": {
+          "extraExePaths": {
+            "win32": [
+              "%ProgramFiles(x86)%\\7kaa\\7kaa.exe",
+              "%ProgramFiles%\\7kaa\\7kaa.exe"
+            ]
+          },
+          "uninstallSettleMs": 4000,
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/7kfans.com/7kaa",
+                "files": [
+                  "*.sav",
+                  "*.svm"
+                ],
+                "notice": "Backs up single-player and multiplayer saves in the standard 7kaa Windows folder. Custom configuration directories and older commercial releases are separate."
+              },
+              "verified": "Source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "extraExePaths": {
+            "win32": [
+              "%ProgramFiles(x86)%\\7kaa\\7kaa.exe",
+              "%ProgramFiles%\\7kaa\\7kaa.exe"
+            ]
+          },
+          "uninstallSettleMs": 4000,
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/7kfans.com/7kaa",
+                "files": [
+                  "*.sav",
+                  "*.svm"
+                ],
+                "notice": "Backs up single-player and multiplayer saves in the standard 7kaa Windows folder. Custom configuration directories and older commercial releases are separate."
+              },
+              "verified": "Source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/7kfans.com/7kaa"
+                },
+                "files": [
+                  "*.sav",
+                  "*.svm"
+                ],
+                "notice": "Native 7kaa standard SDL user directory only; custom SKCONFIG and commercial engines are excluded. Restore with a compatible game version."
+              },
+              "verified": "7kaa v2.15.6 GAMEDEF.h/OSYS.cpp and SDL2 Unix source confirm the namespace and XDG fallback. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "terraria",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/Terraria",
+                "files": [
+                  "Players/**/*",
+                  "Worlds/**/*"
+                ],
+                "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/Terraria",
+                "files": [
+                  "Players/*.plr",
+                  "Players/*/*.map",
+                  "Worlds/*.wld"
+                ],
+                "notice": "Native macOS local characters, explored maps and worlds only. Steam Cloud, tModLoader, custom save directories, backup copies, preferences, favorites and resource packs are excluded. Close the game before backup or restore; use a compatible game version."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://forums.terraria.org/index.php?threads/the-ultimate-guide-to-content-creation-and-use-for-the-terraria-workshop.100652/ and https://terraria.wiki.gg/wiki/Character and https://terraria.wiki.gg/wiki/Minimap and https://terraria.wiki.gg/wiki/World"
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/Terraria",
+                "files": [
+                  "Players/**/*",
+                  "Worlds/**/*"
+                ],
+                "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/Terraria",
+                "files": [
+                  "Players/*.plr",
+                  "Players/*/*.map",
+                  "Worlds/*.wld"
+                ],
+                "notice": "Native macOS local characters, explored maps and worlds only. Steam Cloud, tModLoader, custom save directories, backup copies, preferences, favorites and resource packs are excluded. Close the game before backup or restore; use a compatible game version."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://forums.terraria.org/index.php?threads/the-ultimate-guide-to-content-creation-and-use-for-the-terraria-workshop.100652/ and https://terraria.wiki.gg/wiki/Character and https://terraria.wiki.gg/wiki/Minimap and https://terraria.wiki.gg/wiki/World"
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/Terraria"
+                },
+                "files": [
+                  "Players/*.plr",
+                  "Players/*/*.map",
+                  "Worlds/*.wld"
+                ],
+                "notice": "Native Linux local characters, explored maps and worlds only. Steam Cloud, tModLoader, Proton/Wine, custom save directories, backups and settings are excluded. Close the game before restore; use a compatible version."
+              },
+              "verified": "Official Terraria wiki plus pinned Ludusavi manifest and Terrasavr documentation establish the local Linux XDG root and payload. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ysoccer",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/data/saves/competitions",
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
+              },
+              "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/data/saves/competitions",
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
+              },
+              "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "{exeDir}/data/saves/competitions"
+                },
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Native YSoccer 19 package launched from its executable directory only. Restore with the same game version and team databases. Preferences, edited teams, tactics and artwork excluded."
+              },
+              "verified": "Pinned YSoccer 19 save-writing source and official Linux ELF package layout statically inspected. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bombsquad",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "json-fields",
+                  "path": "%LOCALAPPDATA%/BombSquad"
+                },
+                "files": [
+                  "config.json"
+                ],
+                "jsonFields": [
+                  {
+                    "file": "config.json",
+                    "fields": [
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Onslaught Training",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Onslaught Training",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Rookie Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Rookie Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Rookie Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Rookie Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Onslaught Training",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Onslaught Training",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Rookie Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Rookie Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Rookie Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Rookie Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "The Last Stand",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "The Last Stand",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Infinite Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Infinite Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Infinite Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Infinite Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Race",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Race",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Race",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Race",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Lake Frigid Race",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Lake Frigid Race",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Uber Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Uber Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "The Last Stand",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "The Last Stand",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Tournament Infinite Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Tournament Infinite Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Tournament Infinite Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Tournament Infinite Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Target Practice",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Target Practice",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Target Practice B",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Target Practice B",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Meteor Shower",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Meteor Shower",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Epic Meteor Shower",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Epic Meteor Shower",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Easter Egg Hunt",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Easter Egg Hunt",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Easter Egg Hunt",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Easter Egg Hunt",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  }
+                ],
+                "notice": "Windows BombSquad 1.8.11 built-in campaign completion/ratings only. Close game to restore. Keeps destination settings and credentials. Excludes scores, purchases, achievements, mod levels and custom config roots. Requires JSON-field launcher release."
+              },
+              "verified": "Exact shipped 1.8.11 source reviewed; synthetic JSON projection and destination-preserving merge tested; not gameplay tested. Requires released json-fields capability; not active on older clients."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battle-for-wesnoth",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": {
+            "paths": [
+              "%DOCUMENTS%/My Games/Wesnoth1.18/data/add-ons"
+            ],
+            "fallback": "%APPDATA%/Wesnoth1.18/data/add-ons"
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": {
+            "paths": [
+              "%DOCUMENTS%/My Games/Wesnoth1.18/data/add-ons"
+            ],
+            "fallback": "%APPDATA%/Wesnoth1.18/data/add-ons"
+          },
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/Wesnoth1.18/saves",
+                "files": [
+                  "*"
+                ],
+                "notice": "Wesnoth 1.18 save files and replays only; macOS uses the official sandboxed build. Custom/portable userdata, unsigned Mac builds, other versions, add-on persistent variables, preferences and credentials excluded. Restore with matching game/add-ons."
+              },
+              "verified": "Wesnoth 1.18.7 (200d1e277f2d3bd8678e98b0d0e49a2fd2c07068) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/wesnoth/1.18/saves"
+                },
+                "files": [
+                  "*"
+                ],
+                "notice": "Wesnoth 1.18 save files and replays only; macOS uses the official sandboxed build. Custom/portable userdata, unsigned Mac builds, other versions, add-on persistent variables, preferences and credentials excluded. Restore with matching game/add-ons."
+              },
+              "verified": "Wesnoth 1.18.7 (200d1e277f2d3bd8678e98b0d0e49a2fd2c07068) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Containers/org.wesnoth.Wesnoth/Data/Library/Application Support/Wesnoth_1.18/saves"
+                },
+                "files": [
+                  "*"
+                ],
+                "notice": "Wesnoth 1.18 save files and replays only; macOS uses the official sandboxed build. Custom/portable userdata, unsigned Mac builds, other versions, add-on persistent variables, preferences and credentials excluded. Restore with matching game/add-ons."
+              },
+              "verified": "Wesnoth 1.18.7 (200d1e277f2d3bd8678e98b0d0e49a2fd2c07068) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "warzone-2100",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Warzone 2100 Project/Warzone 2100/savegames",
+                "files": [
+                  "campaign/**/*",
+                  "skirmish/**/*"
+                ],
+                "notice": "Stable Warzone campaign/skirmish saves, companion data and autosaves only. Excludes settings, identities, mods, portable mode, custom --configdir, Windows Store and Linux sandboxes. Restore with compatible game/mod versions; close the game first."
+              },
+              "verified": "Warzone 2100 4.7.0 (7d3d8e51a61ceee89e6bf672a41337e1a9cd7392) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/warzone2100/savegames"
+                },
+                "files": [
+                  "campaign/**/*",
+                  "skirmish/**/*"
+                ],
+                "notice": "Stable Warzone campaign/skirmish saves, companion data and autosaves only. Excludes settings, identities, mods, portable mode, custom --configdir, Windows Store and Linux sandboxes. Restore with compatible game/mod versions; close the game first."
+              },
+              "verified": "Warzone 2100 4.7.0 (7d3d8e51a61ceee89e6bf672a41337e1a9cd7392) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Warzone 2100/savegames"
+                },
+                "files": [
+                  "campaign/**/*",
+                  "skirmish/**/*"
+                ],
+                "notice": "Stable Warzone campaign/skirmish saves, companion data and autosaves only. Excludes settings, identities, mods, portable mode, custom --configdir, Windows Store and Linux sandboxes. Restore with compatible game/mod versions; close the game first."
+              },
+              "verified": "Warzone 2100 4.7.0 (7d3d8e51a61ceee89e6bf672a41337e1a9cd7392) pinned official source reviewed. Synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "risk-of-rain-2",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "steamAccount": {
+                    "appId": "632360",
+                    "child": "remote/UserProfiles"
+                  }
+                },
+                "files": [
+                  "*.xml"
+                ]
+              },
+              "verified": "Shipped/static source and community evidence reviewed; synthetic filtered snapshot/restore and ownership transport tests passed; not gameplay tested.",
+              "notice": "Windows Steam profiles for one bound account. Embedded preferences return on explicit restore; credentials/configuration excluded. Alloyed Collective uses base app 632360 with separate edition storage. Other stores, mod-managed data and non-Windows runtimes excluded."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stalker-lost-alpha",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "verified-launch-root",
+                  "path": {
+                    "marker": "bins/XR_3DA.exe",
+                    "config": "fsgame.ltx",
+                    "sha256": "698e7904e568d372c293e0cb0c36a8350ce6e49e63ecba2263c7a873af3c2b5f",
+                    "child": "appdata/savedgames",
+                    "maxParents": 1,
+                    "launchContract": "xr-engine-default"
+                  }
+                },
+                "files": [
+                  "*.sav",
+                  "*.dds"
+                ]
+              },
+              "notice": "Windows DC 1.4007 slots/thumbnails only. Requires default launch cwd/args and unchanged shipped fsgame.ltx. Custom config/args, other versions and Wine excluded. Close game; restore with matching content. Settings/auth stay local. Requires next launcher.",
+              "verified": "Shipped DC 1.4007 fsgame.ltx and pinned community engine source reviewed; synthetic actual SaveData backup/restore, safety undo and staged config-change rejection passed; not gameplay tested. Requires verified-launch-root capability and next launcher release."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dune-legacy/playbound-edition",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/dunelegacy",
+                "files": [
+                  "save/*.dls",
+                  "mpsave/*.dls"
+                ],
+                "notice": "Default profile saves only. Controls and network preferences stay local. Restore with matching classic Dune Legacy version; custom profile paths excluded."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Dune Legacy"
+                },
+                "files": [
+                  "save/*.dls",
+                  "mpsave/*.dls"
+                ],
+                "notice": "Default profile saves only. Controls and network preferences stay local. Restore with matching classic Dune Legacy version; custom profile paths excluded."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/dunelegacy"
+                },
+                "files": [
+                  "save/*.dls",
+                  "mpsave/*.dls"
+                ],
+                "notice": "Default profile saves only. Controls and network preferences stay local. Restore with matching classic Dune Legacy version; custom profile paths excluded."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dune-legacy/dunecity",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/dunecity",
+                "files": [
+                  "save/*.dls",
+                  "mpsave/*.dls",
+                  "achievements.ini",
+                  "coop/*.ini",
+                  "coop/*.dls",
+                  "coop/*.ini.bak",
+                  "coop/*.dls.bak"
+                ],
+                "notice": "Default DuneCity profile only; custom DUNECITY_USERDIR excluded. Co-op records couple mission setup and absolute checkpoint paths: automatic checkpoint resume requires the same root; otherwise load the backed-up .dls manually."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/gzdoom",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%SAVEDGAMES%/GZDoom"
+                },
+                "files": [
+                  "doom.freedoom.phase1/*.zds",
+                  "doom.freedoom.phase2/*.zds"
+                ],
+                "notice": "Default nonportable GZDoom Freedoom phase saves only. Portable Save/, custom save_dir/-savedir, other IWADs and external engines excluded. Restore using matching engine, IWAD and mods."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%DOCUMENTS%/GZDoom/Savegames"
+                },
+                "files": [
+                  "doom.freedoom.phase1/*.zds",
+                  "doom.freedoom.phase2/*.zds"
+                ],
+                "notice": "Default nonportable GZDoom Freedoom phase saves only. Portable Save/, custom save_dir/-savedir, other IWADs and external engines excluded. Restore using matching engine, IWAD and mods."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/zandronum",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "zandronum.exe",
+                  "child": ".",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.zds"
+                ],
+                "notice": "Writable launcher-managed Windows extraction only. Read-only known-folder fallback and custom save_dir/-savedir excluded. Savegames require matching Zandronum version and WADs; online accounts/settings stay local."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/dsda-doom",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "dsda-doom.exe",
+                  "child": "dsda_doom_data",
+                  "maxParents": 0
+                },
+                "files": [
+                  "freedoom1/**/*.dsg",
+                  "freedoom2/**/*.dsg"
+                ],
+                "notice": "Default organized Freedoom saves only. Custom -save/-data, DOOMDATADIR/DOOMSAVEDIR and unorganized saves excluded. Restore with matching DSDA-Doom version and WAD stack."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/ashes-2063-standalone",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/ashes-2063",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/pirate-doom",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/wog",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "holocure/playbound",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/HoloCure",
+                "files": [
+                  "save_n.dat",
+                  "backup_save_n.dat"
+                ],
+                "notice": "HoloCure 0.7.1746645739 progress and backup only; settings, network adapter, logs and mods stay local. Base and multiplayer build share this profile; restore only with a matching game version."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "shattered-pixel-dungeon/rat-king-adventure",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-jar",
+            "repo": "TrashboxBobylev/Rat-King-Adventure",
+            "assetPattern": "^desktop-[\\d.]+\\.jar$",
+            "exeHint": "Rat-King-Adventure|desktop",
+            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
+            "versionLabel": "2.3.6"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-jar",
+            "repo": "TrashboxBobylev/Rat-King-Adventure",
+            "assetPattern": "^desktop-[\\d.]+\\.jar$",
+            "exeHint": "Rat-King-Adventure|desktop",
+            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
+            "versionLabel": "2.3.6",
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": "%HOME%/AppData/Roaming/.zrp200/Rat King Adventures",
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Windows desktop JAR only; custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                },
+                "darwin": {
+                  "path": {
+                    "directory": {
+                      "requires": "native-runtime",
+                      "path": "%HOME%/Library/Application Support/Rat King Adventures"
+                    },
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native macOS, next launcher required. Wine and custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                },
+                "linux": {
+                  "path": {
+                    "directory": {
+                      "requires": "native-runtime",
+                      "path": "%XDG_DATA_HOME%/.zrp200/rat-king-adventures"
+                    },
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native Linux, next launcher required. XDG_DATA_HOME must be unset or absolute/nonempty; Wine and custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "shattered-pixel-dungeon/rkpd2",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-jar",
+            "repo": "Zrp200/rkpd2",
+            "assetPattern": "^rkpd2-[\\d.]+\\.jar$",
+            "exeHint": "rkpd2",
+            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
+            "versionLabel": "v3.0.0"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-jar",
+            "repo": "Zrp200/rkpd2",
+            "assetPattern": "^rkpd2-[\\d.]+\\.jar$",
+            "exeHint": "rkpd2",
+            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
+            "versionLabel": "v3.0.0",
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": "%HOME%/AppData/Roaming/.zrp200/RKPD2",
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Windows desktop JAR only; custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                },
+                "darwin": {
+                  "path": {
+                    "directory": {
+                      "requires": "native-runtime",
+                      "path": "%HOME%/Library/Application Support/RKPD2"
+                    },
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native macOS, next launcher required. Wine and custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                },
+                "linux": {
+                  "path": {
+                    "directory": {
+                      "requires": "native-runtime",
+                      "path": "%XDG_DATA_HOME%/.zrp200/rkpd2"
+                    },
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native Linux, next launcher required. XDG_DATA_HOME must be unset or absolute/nonempty; Wine and custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "space-station-14/frontier-station",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-zip",
+            "repo": "space-wizards/SS14.Launcher",
+            "assetPattern": "SS14.Launcher_Windows\\.zip$",
+            "assetPatternMac": "^SS14\\.Launcher_macOS\\.zip$",
+            "assetPatternLinux": "^SS14\\.Launcher_Linux\\.zip$",
+            "exeHint": "SS14.Launcher.exe",
+            "versionLabel": "v0.40.4"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-zip",
+            "repo": "space-wizards/SS14.Launcher",
+            "assetPattern": "SS14.Launcher_Windows\\.zip$",
+            "assetPatternMac": "^SS14\\.Launcher_macOS\\.zip$",
+            "assetPatternLinux": "^SS14\\.Launcher_Linux\\.zip$",
+            "exeHint": "SS14.Launcher.exe",
+            "versionLabel": "v0.40.4",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galaxies/infinity",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "Infinity Launcher",
+            "url": "https://updater.swginfinity.com/api/v2/launcher/download",
+            "fileName": "Infinity-Launcher-Setup.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\Infinity Launcher\\Infinity Launcher.exe",
+              "%PROGRAMFILES%\\Infinity Launcher\\Infinity Launcher.exe"
+            ],
+            "note": "Downloads the official Infinity Launcher. Sign in there and let it download the game client."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "Infinity Launcher",
+            "url": "https://updater.swginfinity.com/api/v2/launcher/download",
+            "fileName": "Infinity-Launcher-Setup.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\Infinity Launcher\\Infinity Launcher.exe",
+              "%PROGRAMFILES%\\Infinity Launcher\\Infinity Launcher.exe"
+            ],
+            "note": "Downloads the official Infinity Launcher. Sign in there and let it download the game client.",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galaxies/legends",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "SWGLegendsLauncher|SwgClient_r",
+            "url": "https://swglegends.com/SWGLegendsSetup.exe",
+            "fileName": "SWGLegendsSetup.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\SWG Legends\\SWGLegendsLauncher.exe",
+              "%PROGRAMFILES%\\SWG Legends\\SWGLegendsLauncher.exe",
+              "%PROGRAMFILES%\\StarWarsGalaxiesLegends\\SWGLegendsLauncher.exe"
+            ],
+            "note": "Downloads the official SWG Legends launcher. Sign in there and use Update to download the client."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "SWGLegendsLauncher|SwgClient_r",
+            "url": "https://swglegends.com/SWGLegendsSetup.exe",
+            "fileName": "SWGLegendsSetup.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\SWG Legends\\SWGLegendsLauncher.exe",
+              "%PROGRAMFILES%\\SWG Legends\\SWGLegendsLauncher.exe",
+              "%PROGRAMFILES%\\StarWarsGalaxiesLegends\\SWGLegendsLauncher.exe"
+            ],
+            "note": "Downloads the official SWG Legends launcher. Sign in there and use Update to download the client.",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galaxies/restoration",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "SWG Restoration",
+            "url": "https://patch.swgr.org/patch/launcher/SWG%20Restoration%20Install.exe",
+            "fileName": "SWG-Restoration-Install.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES%\\SWG Restoration\\SWG Restoration.exe",
+              "%PROGRAMFILES(X86)%\\SWG Restoration\\SWG Restoration.exe",
+              "%SYSTEMDRIVE%\\SWG Restoration\\SWG Restoration.exe"
+            ],
+            "note": "Downloads the official SWG Restoration installer. Sign in to the official launcher and let it patch the client."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "SWG Restoration",
+            "url": "https://patch.swgr.org/patch/launcher/SWG%20Restoration%20Install.exe",
+            "fileName": "SWG-Restoration-Install.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES%\\SWG Restoration\\SWG Restoration.exe",
+              "%PROGRAMFILES(X86)%\\SWG Restoration\\SWG Restoration.exe",
+              "%SYSTEMDRIVE%\\SWG Restoration\\SWG Restoration.exe"
+            ],
+            "note": "Downloads the official SWG Restoration installer. Sign in to the official launcher and let it patch the client.",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/tslrcm",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install the GOG master, run the verified TSLRCM 1.8.6 installer, and select a clean separate KOTOR II folder.",
+                "command": null
+              }
+            ]
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install the GOG master, run the verified TSLRCM 1.8.6 installer, and select a clean separate KOTOR II folder.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "swkotor2.exe",
+                      "child": "Saves",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*/SAVEGAME.sav",
+                      "*/GLOBALVARS.res",
+                      "*/PARTYTABLE.res",
+                      "*/savenfo.res",
+                      "*/Screen.tga"
+                    ],
+                    "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+                  },
+                  "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/m4-78-enhancement-project",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install TSLRCM 1.8.6 first, then run the M4-78 Enhancement Project installer against that separate PlayBound edition folder.",
+                "command": null
+              }
+            ]
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install TSLRCM 1.8.6 first, then run the M4-78 Enhancement Project installer against that separate PlayBound edition folder.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "swkotor2.exe",
+                      "child": "Saves",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*/SAVEGAME.sav",
+                      "*/GLOBALVARS.res",
+                      "*/PARTYTABLE.res",
+                      "*/savenfo.res",
+                      "*/Screen.tga"
+                    ],
+                    "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+                  },
+                  "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic/brotherhood-of-shadow",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Start from a clean KOTOR copy with the official patch, then run the Brotherhood of Shadow installer against a separate PlayBound edition folder.",
+                "command": null
+              }
+            ]
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Start from a clean KOTOR copy with the official patch, then run the Brotherhood of Shadow installer against a separate PlayBound edition folder.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "swkotor.exe",
+                      "child": "saves",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*/SAVEGAME.sav",
+                      "*/GLOBALVARS.res",
+                      "*/PARTYTABLE.res",
+                      "*/savenfo.res",
+                      "*/Screen.tga"
+                    ],
+                    "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+                  },
+                  "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic/k1-community-patch",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install the DRM-free GOG master, download K1 Community Patch from Deadly Stream, and run its TSLPatcher against a separate PlayBound copy.",
+                "command": null
+              }
+            ]
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install the DRM-free GOG master, download K1 Community Patch from Deadly Stream, and run its TSLPatcher against a separate PlayBound copy.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "swkotor.exe",
+                      "child": "saves",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*/SAVEGAME.sav",
+                      "*/GLOBALVARS.res",
+                      "*/PARTYTABLE.res",
+                      "*/savenfo.res",
+                      "*/Screen.tga"
+                    ],
+                    "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+                  },
+                  "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "team-fortress-2/tf2-classified",
+      "expected": {
+        "installConfig": {
+          "external_installer": {
+            "url": "steam://run/3545060",
+            "instructions": "Install and launch Team Fortress 2 Classified for free on Steam. Team Fortress 2 must be installed too."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "external_installer": {
+            "url": "steam://run/3545060",
+            "instructions": "Install and launch Team Fortress 2 Classified for free on Steam. Team Fortress 2 must be installed too."
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "team-fortress-2/open-fortress",
+      "expected": {
+        "installConfig": {
+          "external_installer": {
+            "url": "https://openfortress.fun",
+            "instructions": "Download the Open Fortress installer and launch via Steam / Source SDK 2013 Multiplayer."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "external_installer": {
+            "url": "https://openfortress.fun",
+            "instructions": "Download the Open Fortress installer and launch via Steam / Source SDK 2013 Multiplayer."
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "teeworlds/ddnet",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "DDNet.exe",
+            "url": "https://ddnet.org/downloads/DDNet-19.9-win64.zip",
+            "urlMac": "https://ddnet.org/downloads/DDNet-19.9-macos.dmg",
+            "urlLinux": "https://ddnet.org/downloads/DDNet-19.9-linux_x86_64.tar.xz",
+            "fileName": "DDNet-19.9-win64.zip",
+            "versionLabel": "19.9"
+          },
+          "browser": {
+            "playUrl": "https://ddnet.org/"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "DDNet.exe",
+            "url": "https://ddnet.org/downloads/DDNet-19.9-win64.zip",
+            "urlMac": "https://ddnet.org/downloads/DDNet-19.9-macos.dmg",
+            "urlLinux": "https://ddnet.org/downloads/DDNet-19.9-linux_x86_64.tar.xz",
+            "fileName": "DDNet-19.9-win64.zip",
+            "versionLabel": "19.9",
+            "fixes": {
+              "saves": false
+            }
+          },
+          "browser": {
+            "playUrl": "https://ddnet.org/"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "deadeus",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "requires": "effective-retroarch",
+                "path": {
+                  "core": "gambatte"
+                }
+              },
+              "verified": "Primary source and official archive reviewed; synthetic managed-launch binding and filtered SaveData restore passed; not gameplay tested. Requires next launcher effective-retroarch binding release.",
+              "notice": "Managed Windows RetroArch 1.19.1 with complete existing config only. Exact ROM battery/NVRAM and per-game cards; no native GOG, netplay clients, shared cards, states or preferences. Missing/minimal config fails closed. Requires updated launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "baseball-stars-2",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "requires": "effective-retroarch",
+                "path": {
+                  "core": "fbneo",
+                  "driverName": "bstars2"
+                }
+              },
+              "verified": "Primary source and official archive reviewed; synthetic managed-launch binding and filtered SaveData restore passed; not gameplay tested. Requires next launcher effective-retroarch binding release.",
+              "notice": "Managed Windows RetroArch 1.19.1 with complete existing config only. Exact ROM battery/NVRAM and per-game cards; no native GOG, netplay clients, shared cards, states or preferences. Missing/minimal config fails closed. Requires updated launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soccer-brawl",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "requires": "effective-retroarch",
+                "path": {
+                  "core": "fbneo",
+                  "driverName": "socbrawl"
+                }
+              },
+              "verified": "Primary source and official archive reviewed; synthetic managed-launch binding and filtered SaveData restore passed; not gameplay tested. Requires next launcher effective-retroarch binding release.",
+              "notice": "Managed Windows RetroArch 1.19.1 with complete existing config only. Exact ROM battery/NVRAM and per-game cards; no native GOG, netplay clients, shared cards, states or preferences. Missing/minimal config fails closed. Requires updated launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "marathon-2",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": "%LOCALAPPDATA%\\AlephOne\\Saved Games",
+              "verified": "documented — Aleph One user saved games directory"
+            },
+            "darwin": {
+              "path": "%APPDATA%\\AlephOne\\Saved Games",
+              "verified": "documented — Aleph One user saved games directory"
+            },
+            "linux": {
+              "path": "%LOCALAPPDATA%\\AlephOne\\Saved Games",
+              "verified": "documented — Aleph One user saved games directory"
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/AlephOne",
+                "files": [
+                  "Quick Saves/Marathon 2/*.sgaA"
+                ],
+                "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Marathon 2"
+                },
+                "files": [
+                  "Quick Saves/Marathon 2/*.sgaA",
+                  "Saved Games/*.sgaA"
+                ],
+                "notice": "Native Mac all-in-one: this scenario quick saves and exported .sgaA only. Restore with matching scenario/engine. Other scenarios, settings, films, custom roots and Steam/App Store builds excluded."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.alephone"
+                },
+                "files": [
+                  "Quick Saves/Marathon 2/*.sgaA"
+                ],
+                "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots. Located native Linux builds only; no verified one-click Linux installer."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            }
+          }
+        }
+      }
+    }
+  ]
 }
