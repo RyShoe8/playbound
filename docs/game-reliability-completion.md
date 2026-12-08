@@ -1,10 +1,10 @@
 # Game reliability: integrated status and remaining acceptance
 
-Updated 2026-12-07 against the nine-item checklist in “Playbound making games run better.docx” and the integrated checkout. The capabilities below are implemented to the stated scope; **they are not all physically accepted or released**. The combined cloud-save wave contains 14 guarded records from A/B/C/E: 13 games and one OpenPrivateer edition opt-out. Fresh expected guards and schema checks pass. **No DB apply has occurred.** The new launcher changes are not yet released.
+Updated 2026-12-07 against the nine-item checklist in “Playbound making games run better.docx” and the integrated checkout. The capabilities below are implemented to the stated scope; **they are not all physically accepted or released**. The combined A/B/C/E cloud-save rollout applied 14 guarded records: 13 games and one OpenPrivateer edition opt-out. Fresh guards, schema and post-apply public checks passed. **DB apply succeeded in workflow [47959676227](https://github.com/RyShoe8/playbound/actions/runs/47959676227); all 14 public results freshly matched.** The new launcher changes are not yet released.
 
 ## Validation
 
-Integration results: full platform suite **2547 passed across 385 files**; full launcher suite **841 passed before the final manual rollback tests**; full Electron suite **16 passed**, plus **2 recovery checks and 2 real-IPC mod rollback checks**; TypeScript and launcher lint passed. Final targeted checks include **55 updater/save/signal tests and 21 manual rollback/controller/integration tests**. The manual rollback smoke tests exercise real restoration with synthetic files, including cancellation and preserved player edits.
+Integration results: full platform suite **2547 passed across 385 files**; final full launcher suite **862 passed**; full Electron suite **16 passed**, plus **2 recovery checks and 2 real-IPC mod rollback checks**; TypeScript and launcher lint passed. Final targeted checks include **55 updater/save/signal tests and 21 manual rollback/controller/integration tests**. The manual rollback smoke tests exercise real restoration with synthetic files, including cancellation and preserved player edits.
 
 Wave A also passed strict recipe schema, production wave parsing, offline model validation, fresh live guard comparison and five simulated-platform filesystem copy/restore cases. Wave E is integrated after **12 synthetic round trips through the actual SaveData implementation** and verification of its required selector in **0.3.250**. These are synthetic fixtures, not actual game saves loaded in-game. Automated and Electron results do not establish native gameplay, save loading, graphics compatibility or production deployment.
 
@@ -40,15 +40,15 @@ Acceptance: verify game-specific settings/thresholds across integrated, dedicate
 
 Evidence: `launcher/services/hardwareDefaults.js`.
 
-## 5. Cloud saves — 14 guarded records pending activation; catalog coverage incomplete
+## 5. Cloud saves — 14 records applied; catalog coverage incomplete
 
-The combined [pending wave](../platform/scripts/catalog-wave.pending.json) contains TripleA, openSEEK, OpenHV, Widelands, Factorio, Stardew Valley, Terraria, C-Dogs SDL, SuperTuxKart, RVGL and SRB2Kart operations from A/B/C, plus Privateer Gemini Gold and Hurrican game operations and an explicit OpenPrivateer edition opt-out from E. This is **13 game records plus one edition record**, not 14 newly supported games. E passed 12 actual-SaveData synthetic round trips and its 0.3.250 selector check. Fresh guards and schema checks pass. Existing fixes and platform recipes are preserved. **Pending operations are not active support.**
+The applied A/B/C/E rollout contains TripleA, openSEEK, OpenHV, Widelands, Factorio, Stardew Valley, Terraria, C-Dogs SDL, SuperTuxKart, RVGL and SRB2Kart operations from A/B/C, plus Privateer Gemini Gold and Hurrican game operations and an explicit OpenPrivateer edition opt-out from E. This is **13 game records plus one edition record**, not 14 newly supported games. E passed 12 actual-SaveData synthetic round trips and its 0.3.250 selector check. Fresh guards and schema checks pass. Existing fixes and platform recipes are preserved. **The scoped catalog recipes are applied; physical gameplay acceptance is still outstanding.**
 
-[The audit](game-reliability-save-gaps.md) covers 196 base games and 156 returned edition records. Its pre-activation snapshot includes 66 catalog-configured games, four legacy-configured and 65 needing research. Those are classifications, not restored-game counts; reconcile them after activation. Provider-managed progression, explicit exclusions and edition/platform boundaries remain distinct.
+[The audit](game-reliability-save-gaps.md) covers 196 base games and 156 returned edition records. Post-rollout inventory includes 69 catalog-configured games, four legacy-configured and 63 needing research. The prior audit recorded 66 and 65 respectively. Those are classifications, not restored-game counts. Provider-managed progression, explicit exclusions and edition/platform boundaries remain distinct.
 
 Activation/release gates:
 
-- Apply the reviewed guarded wave; stop on drift, then verify public endpoints and refresh bundled/offline recipes. No DB application is recorded yet.
+- Completed: reviewed DB apply, fresh matches for all 14 public records, and offline catalog regeneration from live. Bot commit 02867ffc cleared pending; reviewed code commit is 3a5e0a5e.
 - **Stardew Valley Linux requiring new `XDG_CONFIG_HOME` support remains deferred until a compatible launcher is released.** Source implementation is not client distribution.
 - TripleA Windows remains excluded from A: the captured unsigned Windows feed is 0.3.246 without its required selector; signed Windows and macOS/Linux feeds report 0.3.250. Preserve channel separation and verify actual client capability. Release-tag source/feed evidence is not a binary build attestation.
 - OpenHV Linux still needs its exact root/default/precedence contract verified. Native Unknown Horizons remains research-only while the catalog uses the Windows/Wine route. Keep Lost Alpha and unverified account-sensitive roots blocked.
@@ -90,8 +90,8 @@ Acceptance: two real clients must exercise matching/behind/ahead/unknown/prerele
 
 Evidence: `versionPreflight.ts`, `partyVersionGaps.js` and Friends/config-sync integration.
 
-## Remaining release and acceptance gates
+## Release and physical acceptance status
 
-Review the final integrated revision, complete the pending final manual rollback targeted checks, apply only the compatible 14 guarded records, verify catalog results, refresh offline data and release the required launcher code through the intended channels. Keep the XDG_CONFIG_HOME-dependent Stardew Linux recipe deferred until its client is distributed. Do not promote unsigned Windows artifacts to the public signed channel.
+DB activation and all 14 fresh public comparisons succeeded; the offline catalog is regenerated from live. [Repository checks for the implementation](https://github.com/RyShoe8/playbound/actions/runs/47959676400) passed for launcher, game-host and platform, and Vercel deployment succeeded. The local platform suite passed **2547 tests**. Final full launcher testing passed **862 tests**, with **21 final manual rollback tests and two real-IPC smoke checks passed**. No release version bump or new launcher distribution is recorded.
 
-Record physical/native gameplay acceptance separately from passed automated suites. The enhanced capability is integrated; deployment and physical acceptance remain unproven where stated above. The original larger optional ideas—hardware verdicts, crowdsourced presets, remote-play fallback, power-plan changes, PresentMon and checksum-based self-repair—are outside these nine statuses.
+Wait for platform CI and any remaining release checks before calling the integrated code released. Keep the new XDG_CONFIG_HOME-dependent Stardew Linux recipe deferred until a compatible launcher is distributed; preserve signed/unsigned Windows separation. Physical/native gameplay, save-load, graphics and multiplayer acceptance remain outstanding where listed above. Applied catalog configuration and passed synthetic/Electron tests do not establish those results. The larger optional ideas remain outside these nine statuses.

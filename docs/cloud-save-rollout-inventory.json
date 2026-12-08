@@ -160,8 +160,18 @@
       "status": "catalog-configured",
       "editions": [],
       "configuredPlatforms": [
-        "win32"
-      ]
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "call-of-duty-mobile",
@@ -478,8 +488,18 @@
       "status": "catalog-configured",
       "editions": [],
       "configuredPlatforms": [
-        "win32"
-      ]
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "final-fantasy-xi",
@@ -746,14 +766,25 @@
     },
     {
       "gameSlug": "hurrican",
-      "status": "needs-research",
+      "status": "catalog-configured",
       "editions": [],
       "sources": [
         "https://www.winterworks.de/project/hurrican/",
         "https://github.com/NebuPookins/hurrican/blob/dc23fa2a52939b2366dbaee3cfb5c965ef5fcb34/Hurrican/src/Menu.cpp"
       ],
       "researchNote": "Catalog Windows package is original 1.0.0.4 installer, whereas Linux uses a newer port. Older source writes Savegame<number>.sav in its working directory; verify original installer save root and high-score location rather than use modern port paths. No installer was downloaded or run.",
-      "reviewedOn": "2026-12-04"
+      "reviewedOn": "2026-12-04",
+      "configuredPlatforms": [
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "hurry-curry",
@@ -1074,8 +1105,17 @@
       "status": "catalog-configured",
       "editions": [],
       "configuredPlatforms": [
-        "win32"
-      ]
+        "win32",
+        "darwin"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "openra",
@@ -1255,12 +1295,21 @@
     },
     {
       "gameSlug": "privateer-gemini-gold",
-      "status": "needs-research",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "openprivateer",
-          "status": "inherits-parent-or-needs-research",
-          "catalogStatus": "active"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "appliedRollout": {
+            "status": "applied",
+            "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+            "codeCommit": "3a5e0a5e",
+            "pendingClearCommit": "02867ffc",
+            "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+            "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+          },
+          "reviewNote": "Applied explicit saves=false prevents Gemini Gold parent recipe inheritance into OpenPrivateer. This is not proof of absent progression."
         },
         {
           "slug": "official",
@@ -1273,7 +1322,20 @@
         "https://sourceforge.net/p/privateer/code/257/tree/privgold/dependencies/vs_gold_1_03.tar.bz2",
         "https://sourceforge.net/p/privateer/code/257/tree/privgold/tags/releases/1.03/.privgold100/"
       ],
-      "researchNote": "Catalog distributes 1.03. Official tagged Version.txt selects .privgold100. Bundled 1.03 engine source (vsfilesystem.cpp InitHomeDirectory) uses datadir/.privgold100 on Windows and user home/.privgold100 elsewhere. Save data includes save/<name>, serialized_xml/<name>/*.csv ship state, and save.4.x.txt resume selection; exclude adjacent playlists and configuration. Windows installer uses Program Files, so writable-root/UAC virtualization and actual executable/data-root correspondence need validation before enabling. No game installed or run."
+      "researchNote": "Catalog distributes 1.03. Official tagged Version.txt selects .privgold100. Bundled 1.03 engine source (vsfilesystem.cpp InitHomeDirectory) uses datadir/.privgold100 on Windows and user home/.privgold100 elsewhere. Save data includes save/<name>, serialized_xml/<name>/*.csv ship state, and save.4.x.txt resume selection; exclude adjacent playlists and configuration. Windows installer uses Program Files, so writable-root/UAC virtualization and actual executable/data-root correspondence need validation before enabling. No game installed or run.",
+      "configuredPlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "project-celeste",
@@ -1351,8 +1413,18 @@
         }
       ],
       "configuredPlatforms": [
-        "win32"
-      ]
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "red-eclipse",
@@ -1626,8 +1698,18 @@
       "status": "catalog-configured",
       "editions": [],
       "configuredPlatforms": [
-        "win32"
-      ]
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "space-station-14",
@@ -1775,8 +1857,17 @@
       "status": "catalog-configured",
       "editions": [],
       "configuredPlatforms": [
-        "win32"
-      ]
+        "win32",
+        "darwin"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "streets-of-rage-remake",
@@ -1876,8 +1967,18 @@
       "status": "catalog-configured",
       "editions": [],
       "configuredPlatforms": [
-        "win32"
-      ]
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "the-finals",
@@ -1947,8 +2048,17 @@
       "status": "catalog-configured",
       "editions": [],
       "configuredPlatforms": [
-        "win32"
-      ]
+        "win32",
+        "darwin"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "battle-for-wesnoth",
@@ -2265,7 +2375,7 @@
     },
     {
       "gameSlug": "triplea",
-      "status": "prepared-needs-launcher",
+      "status": "catalog-configured",
       "editions": [
         {
           "slug": "triplea-portable",
@@ -2278,7 +2388,21 @@
           "catalogStatus": "active"
         }
       ],
-      "reviewNote": "Source-pinned default Windows/macOS profiles and synthetic round trips are prepared in cloud-save-candidates.json. Activation waits for the preferred-root selector in a distributed launcher; custom save folder settings remain outside scope."
+      "reviewNote": "macOS recipe applied by workflow 47959676227. Windows remains prepared and excluded from this rollout; custom save-folder settings remain outside scope.",
+      "configuredPlatforms": [
+        "darwin"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "reviewHistory": [
+        "Source-pinned default Windows/macOS profiles and synthetic round trips are prepared in cloud-save-candidates.json. Activation waits for the preferred-root selector in a distributed launcher; custom save folder settings remain outside scope."
+      ]
     },
     {
       "gameSlug": "unknown-horizons",
@@ -2425,8 +2549,18 @@
       "status": "catalog-configured",
       "editions": [],
       "configuredPlatforms": [
-        "win32"
-      ]
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "wings-of-dawn",
@@ -2540,11 +2674,23 @@
       "gameSlug": "openseek",
       "status": "catalog-configured",
       "editions": [],
-      "rolloutEvidence": "PR 78 merged; Apply catalog wave run 47351945683 succeeded. Live install endpoint verified Windows/macOS recipes. Source and synthetic restore verified; gameplay restoration not independently tested. Linux remains prepared pending compatible launcher distribution.",
+      "rolloutEvidence": "Workflow 47959676227 applied; all 14 public records freshly matched. See appliedRollout. Earlier rollout notes are historical.",
       "reviewedOn": "2026-12-04",
       "configuredPlatforms": [
         "win32",
-        "darwin"
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "rolloutHistory": [
+        "PR 78 merged; Apply catalog wave run 47351945683 succeeded. Live install endpoint verified Windows/macOS recipes. Source and synthetic restore verified; gameplay restoration not independently tested. Linux remains prepared pending compatible launcher distribution."
       ]
     }
   ],
@@ -2557,5 +2703,25 @@
     "archivedEditionCount": 1,
     "scope": "Read-only live catalog and public edition configurations compared with bundled launcher/catalog.js and implemented launcher/services/saveLocations.js. Configuration is not gameplay restore validation.",
     "report": "docs/game-reliability-save-gaps.md"
+  },
+  "latestAppliedRollout": {
+    "status": "applied",
+    "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+    "codeCommit": "3a5e0a5e",
+    "pendingClearCommit": "02867ffc",
+    "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+    "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance.",
+    "gameRecords": 13,
+    "editionRecords": 1,
+    "statusCounts": {
+      "catalog-configured": 69,
+      "needs-research": 63,
+      "provider-managed-progress": 27,
+      "no-local-save-rule": 23,
+      "legacy-configured": 4,
+      "outside-launcher-sync": 9,
+      "withdrawn-root-resolution": 1
+    },
+    "explicitEditionOptOuts": 13
   }
 }

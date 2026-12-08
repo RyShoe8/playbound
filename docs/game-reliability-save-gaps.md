@@ -2,7 +2,15 @@
 
 Audit date: 2026-12-07. Observed live data: 2026-12-08T00:41:03.787Z.
 
-## Scope and evidence
+## Post-rollout status — workflow 47959676227
+
+[The apply workflow](https://github.com/RyShoe8/playbound/actions/runs/47959676227) succeeded for 14 records (13 games plus the OpenPrivateer opt-out), and integration verification freshly matched all 14 public results. Code commit: 3a5e0a5e; pending was cleared by bot commit 02867ffc. The offline catalog has since been regenerated from live. No launcher release bump occurred.
+
+Current base counts: catalog-configured=69; needs-research=63; provider-managed-progress=27; no-local-save-rule=23; legacy-configured=4; outside-launcher-sync=9; withdrawn-root-resolution=1. Explicit edition opt-outs: 13. Catalog-configured increased from 66 to 69 (TripleA, Privateer Gemini Gold and Hurrican); needs-research decreased from 65 to 63; prepared-needs-launcher decreased from one to zero. These are base classifications: TripleA Windows and Hurrican Windows remain outside the applied platform scopes. Full-catalog cloud coverage and gameplay acceptance remain incomplete.
+
+The earlier audit counts, drift/platform-gap lists and Wave A preparation notes below are historical snapshots, not current rollout blockers for applied profiles. Windows TripleA, new XDG_CONFIG_HOME-dependent Stardew Linux, OpenHV Linux root semantics, native Unknown Horizons route verification and unverified account-sensitive targets remain unresolved as documented.
+
+## Scope and evidence (pre-rollout audit)
 
 Read AGENTS.md. Compared the 196-game bundled catalog, all 196 live catalog games, public edition endpoints (155 active and one archived), inventory, candidates, and implemented saveLocations.js. No missing or removed base slugs. Existing inventory had 85 edition entries; added 71 returned editions and retained the archived entry explicitly. This audit changed documentation only: no DB write, recipe activation, code edit, commit, or gameplay test. Prior synthetic-test claims in candidate records are historical evidence, not rerun results.
 
@@ -19,7 +27,7 @@ Sources: [live launcher catalog](https://playbound.club/api/launcher/catalog); p
 
 ## Coverage boundaries
 
-Base statuses: catalog-configured=66; needs-research=65; provider-managed-progress=27; no-local-save-rule=23; legacy-configured=4; outside-launcher-sync=9; withdrawn-root-resolution=1; prepared-needs-launcher=1. Counts are administrative classifications, not successful restore rates. No-local-save-rule includes research exclusions (AssaultCube, Teeworlds, Ye Guild Clerk) outside the runtime NO_LOCAL_SAVES map; preserved their supported research conclusions.
+Pre-rollout base statuses: catalog-configured=66; needs-research=65; provider-managed-progress=27; no-local-save-rule=23; legacy-configured=4; outside-launcher-sync=9; withdrawn-root-resolution=1; prepared-needs-launcher=1. Counts are administrative classifications, not successful restore rates. No-local-save-rule includes research exclusions (AssaultCube, Teeworlds, Ye Guild Clerk) outside the runtime NO_LOCAL_SAVES map; preserved their supported research conclusions.
 
 15 base save objects differ between bundled and live catalogs (including documentation text differences). Parent should refresh through the normal catalog workflow and check semantic compatibility rather than copy this report into the DB:
 
@@ -228,9 +236,9 @@ Legacy-only base entries need root, filtering and restore review before treating
 - wolfenstein-enemy-territory/truecombat-elite (inherits-parent-or-needs-research)
 - wolfenstein-enemy-territory/official (inherits-parent-or-needs-research)
 
-## Remaining base research queue
+## Remaining base research queue (post-rollout)
 
-These 65 entries are unresolved classifications, not 65 proven missing save files. First identify local progression versus service-owned progression, then verify shipped platform/build and narrowly scoped files from primary evidence. Never upload whole account/profile roots to resolve an unknown. Existing per-game research notes in the inventory remain applicable.
+These 63 entries are unresolved classifications, not 65 proven missing save files. First identify local progression versus service-owned progression, then verify shipped platform/build and narrowly scoped files from primary evidence. Never upload whole account/profile roots to resolve an unknown. Existing per-game research notes in the inventory remain applicable.
 
 - 2045-drone-aces
 - 8bit-killer
@@ -259,7 +267,6 @@ These 65 entries are unresolved classifications, not 65 proven missing save file
 - goose-goose-duck
 - ground-control-2-operation-exodus
 - hawken-hawkening
-- hurrican
 - hurry-curry
 - hydorah
 - hypersomnia
@@ -272,7 +279,6 @@ These 65 entries are unresolved classifications, not 65 proven missing save file
 - outrun
 - palia
 - pinball-fx
-- privateer-gemini-gold
 - project-celeste
 - red-eclipse
 - regular-human-basketball

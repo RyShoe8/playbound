@@ -1,7 +1,7 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
   "reviewedOn": "2026-12-07",
-  "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client. Review 2026-12-07 reconciles live configuration only. proposedRefinement is inactive research, not a replacement for recipe or a deployment instruction.",
+  "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client. Review 2026-12-07 reconciles live configuration only. proposedRefinement is inactive research, not a replacement for recipe or a deployment instruction. Workflow 47959676227 applied 14 records. appliedRollout/appliedPlatforms/platformStatus supersede historical pre-rollout prose only for those scoped platforms; research and deferred recipes are retained. partially-catalog-configured means some recipe platforms remain inactive.",
   "candidates": [
     {
       "gameSlug": "stronghold-crusader-hd",
@@ -139,12 +139,28 @@
         "https://raw.githubusercontent.com/love2d/love/11.5/src/common/macosx.mm"
       ],
       "validationNote": "Inspected the fused Lua ZIP in the shipped Windows executable using a bounded 3.3 MB archive range; no executable was written or run. conf.lua sets identity openseek; savegame.lua writes autosave.json and saves/*.json; hiscores.lua writes data/highscores.json. LÖVE 11.5 uses APPDATA/identity for fused Windows apps. Mac/Linux packaged roots remain under review. No gameplay validation. The Mac and Linux .love payloads share SHA256 7b5a748e4675502f80cd32964bc17103185f1fdd12d9be52e586e92a9d604be2; conf.lua, savegame.lua and hiscores.lua match Windows by SHA256. Mac bundle Resources/openseek-sw.love triggers LÖVE pseudo-fused mode, giving Library/Application Support/openseek. Linux starts an unfused .love through AppImage; XDG path fallback still needs launcher support before activation.",
-      "rolloutEvidence": "PR 78 merged; Apply catalog wave run 47351945683 succeeded. Live install endpoint verified Windows/macOS recipes. Source and synthetic restore verified; gameplay restoration not independently tested. Linux remains prepared pending compatible launcher distribution."
+      "rolloutEvidence": "PR 78 merged; Apply catalog wave run 47351945683 succeeded. Live install endpoint verified Windows/macOS recipes. Source and synthetic restore verified; gameplay restoration not independently tested. Linux remains prepared pending compatible launcher distribution.",
+      "appliedPlatforms": [
+        "win32",
+        "darwin"
+      ],
+      "platformStatus": {
+        "win32": "catalog-configured",
+        "darwin": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "openseek",
       "platform": "linux",
-      "status": "prepared-needs-launcher",
+      "status": "catalog-configured",
       "recipe": {
         "linux": {
           "path": {
@@ -169,7 +185,24 @@
       ],
       "validationNote": "Packaged openseek shell script starts love.AppImage --appimage-extract-and-run openseek.love without --fused. Identical .love payload to Mac: SHA256 7b5a748e4675502f80cd32964bc17103185f1fdd12d9be52e586e92a9d604be2. LÖVE 11.5 uses XDG_DATA_HOME/love/openseek, default HOME/.local/share/love/openseek. Keep inactive until clients have XDG-default root support; no gameplay validation.",
       "reviewedOn": "2026-12-07",
-      "rolloutBlocker": "Required preferred-root/XDG-default resolution exists in this checkout saveLocations.js. Distribution of a compatible launcher and live recipe activation have not been established; do not describe this as missing source implementation. Gameplay restoration remains unvalidated."
+      "rolloutBlocker": "Applied platforms cleared the rollout gate; gameplay acceptance remains outstanding.",
+      "appliedPlatforms": [
+        "linux"
+      ],
+      "platformStatus": {
+        "linux": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "rolloutBlockerHistory": [
+        "Required preferred-root/XDG-default resolution exists in this checkout saveLocations.js. Distribution of a compatible launcher and live recipe activation have not been established; do not describe this as missing source implementation. Gameplay restoration remains unvalidated."
+      ]
     },
     {
       "gameSlug": "trigger-rally",
@@ -408,7 +441,7 @@
     {
       "gameSlug": "triplea",
       "platform": "win32,darwin",
-      "status": "prepared-needs-launcher",
+      "status": "partially-catalog-configured",
       "recipe": {
         "win32": {
           "path": {
@@ -454,7 +487,25 @@
       ],
       "validationNote": "Prepared only: not activated in the catalog. The engine prefers the literal HOME/Documents/triplea directory when it exists, otherwise HOME/triplea; this is not the Windows redirected Documents known folder. User preference overrides are excluded. Standard Windows and macOS installers are offered by the catalog.",
       "reviewedOn": "2026-12-07",
-      "rolloutBlocker": "Required preferred-root/XDG-default resolution exists in this checkout saveLocations.js. Distribution of a compatible launcher and live recipe activation have not been established; do not describe this as missing source implementation. Gameplay restoration remains unvalidated."
+      "rolloutBlocker": "Windows remains excluded; macOS is applied. Earlier distribution blocker is historical for appliedPlatforms only.",
+      "appliedPlatforms": [
+        "darwin"
+      ],
+      "platformStatus": {
+        "win32": "prepared-needs-launcher",
+        "darwin": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "rolloutBlockerHistory": [
+        "Required preferred-root/XDG-default resolution exists in this checkout saveLocations.js. Distribution of a compatible launcher and live recipe activation have not been established; do not describe this as missing source implementation. Gameplay restoration remains unvalidated."
+      ]
     },
     {
       "gameSlug": "diablo-hellfire",
@@ -708,7 +759,21 @@
       },
       "followUpValidation": [
         "Confirm record and unlock restoration in the standard Windows v1.6 installation."
-      ]
+      ],
+      "appliedPlatforms": [
+        "win32"
+      ],
+      "platformStatus": {
+        "win32": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "stalker-anomaly",
@@ -1246,7 +1311,21 @@
         "Then validate actual story progress and achievements through an isolated game save/restore test, including a logged-in destination profile.",
         "Keep support unadvertised until those checks pass; evaluate later game versions separately."
       ],
-      "validationNote": "Historical candidate checks retained as follow-up gameplay validation, not a claim of completion. User authorized source-confirmed community rollout after synthetic safety tests; current scope is the game-level Windows recipe."
+      "validationNote": "Historical candidate checks retained as follow-up gameplay validation, not a claim of completion. User authorized source-confirmed community rollout after synthetic safety tests; current scope is the game-level Windows recipe.",
+      "appliedPlatforms": [
+        "win32"
+      ],
+      "platformStatus": {
+        "win32": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "factorio",
@@ -1267,7 +1346,21 @@
           "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://wiki.factorio.com/Application_directory"
         }
       },
-      "validationNote": "Synthetic filtered snapshot and restore passed with world ZIPs or paired farm/SaveGameInfo files and previous-day backups. Unrelated log preserved. Gameplay restore not independently validated. Standard Windows locations only; external installs are detected by existing knownExePaths."
+      "validationNote": "Synthetic filtered snapshot and restore passed with world ZIPs or paired farm/SaveGameInfo files and previous-day backups. Unrelated log preserved. Gameplay restore not independently validated. Standard Windows locations only; external installs are detected by existing knownExePaths.",
+      "appliedPlatforms": [
+        "win32"
+      ],
+      "platformStatus": {
+        "win32": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "stardew-valley",
@@ -1288,7 +1381,21 @@
           "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
         }
       },
-      "validationNote": "Synthetic filtered snapshot and restore passed with world ZIPs or paired farm/SaveGameInfo files and previous-day backups. Unrelated log preserved. Gameplay restore not independently validated. Standard Windows locations only; external installs are detected by existing knownExePaths."
+      "validationNote": "Synthetic filtered snapshot and restore passed with world ZIPs or paired farm/SaveGameInfo files and previous-day backups. Unrelated log preserved. Gameplay restore not independently validated. Standard Windows locations only; external installs are detected by existing knownExePaths.",
+      "appliedPlatforms": [
+        "win32"
+      ],
+      "platformStatus": {
+        "win32": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "morrowind",
@@ -1389,7 +1496,21 @@
       },
       "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding.",
       "reviewedOn": "2026-12-07",
-      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit."
+      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit.",
+      "appliedPlatforms": [
+        "win32"
+      ],
+      "platformStatus": {
+        "win32": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "widelands",
@@ -1412,7 +1533,21 @@
       },
       "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding.",
       "reviewedOn": "2026-12-07",
-      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit."
+      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit.",
+      "appliedPlatforms": [
+        "win32"
+      ],
+      "platformStatus": {
+        "win32": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "vintage-story",
@@ -1507,7 +1642,21 @@
       },
       "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding.",
       "reviewedOn": "2026-12-07",
-      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit."
+      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit.",
+      "appliedPlatforms": [
+        "win32"
+      ],
+      "platformStatus": {
+        "win32": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      }
     },
     {
       "gameSlug": "medal-of-honor-allied-assault",
@@ -1604,6 +1753,20 @@
           },
           "verified": "Source-confirmed community rollout: C-Dogs SDL 2.5.0. Gameplay restore not independently validated. Requires filtered-save launcher."
         }
+      },
+      "appliedPlatforms": [
+        "win32"
+      ],
+      "platformStatus": {
+        "win32": "catalog-configured"
+      },
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
       }
     },
     {
@@ -1651,6 +1814,493 @@
           "verified": "Source-confirmed community rollout: OpenClonk v8.1 user path, player groups and savegame folder. Gameplay restore not independently validated. Requires filtered-save launcher."
         }
       }
+    },
+    {
+      "gameSlug": "openhv",
+      "platform": "darwin",
+      "status": "catalog-configured",
+      "recipe": {
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/Library/Application Support/OpenRA/Saves/hv",
+            "files": [
+              "**/*.orasav"
+            ],
+            "notice": "Backs up OpenHV saves in version subfolders of the standard macOS OpenRA user folder. Restore with the same OpenHV release and map content. Custom Engine.SupportDir, portable Support folders, settings, maps and replays are excluded."
+          },
+          "verified": "Source-confirmed OpenHV 20250725 (42af8187) with OpenRA release-20250330 (b4f3d8ae): macOS support root and GameSaveBrowserLogic .orasav selection. Gameplay restoration not independently validated."
+        }
+      },
+      "appliedPlatforms": [
+        "darwin"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "docs/reliability-saves-wave-A-research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "widelands",
+      "platform": "darwin,linux",
+      "status": "catalog-configured",
+      "recipe": {
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/.widelands/save",
+            "files": [
+              "**/*.wgf",
+              "**/*.wgf/**/*",
+              "campaigns.conf"
+            ],
+            "notice": "Backs up Widelands 1.3.1 saves and campaign unlocks in the standard user folder. Close the game before restore; use matching version/add-ons. Custom --homedir, temporary backups, replays, maps and general settings are excluded."
+          },
+          "verified": "Source-confirmed Widelands v1.3.1 (1cbe8aa4): macOS disables USE_XDG; HOME/.widelands/save, .wgf containers and campaigns.conf. Gameplay restoration not independently validated."
+        },
+        "linux": {
+          "path": {
+            "directory": {
+              "preferExisting": [
+                "%HOME%/.widelands"
+              ],
+              "defaultRoot": "%XDG_DATA_HOME%/widelands",
+              "child": "save"
+            },
+            "files": [
+              "**/*.wgf",
+              "**/*.wgf/**/*",
+              "campaigns.conf"
+            ],
+            "notice": "Backs up Widelands 1.3.1 saves and campaign unlocks. Close before restore; match version/add-ons. Custom --homedir, non-XDG builds, temporary backups, replays, maps and settings excluded. XDG_DATA_HOME must be unset or absolute and nonempty."
+          },
+          "verified": "Source-confirmed Widelands v1.3.1 (1cbe8aa4): legacy .widelands precedence, XDG data root and AppImage default USE_XDG build; .wgf containers and campaigns.conf. Requires preferred-root and XDG-default support (0.3.250 source). Gameplay restoration not independently validated."
+        }
+      },
+      "appliedPlatforms": [
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "docs/reliability-saves-wave-A-research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "factorio",
+      "platform": "darwin,linux",
+      "status": "catalog-configured",
+      "recipe": {
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/Library/Application Support/factorio/saves",
+            "files": [
+              "*.zip"
+            ],
+            "notice": "Standard native macOS world saves only. Custom, portable and sandboxed locations, blueprints, mods and settings are excluded. Close the game before backup or restore; use compatible game and mod versions."
+          },
+          "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://wiki.factorio.com/Application_directory"
+        },
+        "linux": {
+          "path": {
+            "directory": "%HOME%/.factorio/saves",
+            "files": [
+              "*.zip"
+            ],
+            "notice": "Standard native Linux world saves only. Custom write-data, portable and Flatpak locations, blueprints, mods and settings are excluded. Close the game before backup or restore; use compatible game and mod versions."
+          },
+          "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://wiki.factorio.com/Application_directory"
+        }
+      },
+      "appliedPlatforms": [
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "platform/scripts/catalog-waves/reliability-saves-wave-B.research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "stardew-valley",
+      "platform": "darwin",
+      "status": "catalog-configured",
+      "recipe": {
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/.config/StardewValley/Saves",
+            "files": [
+              "*/*"
+            ],
+            "notice": "Native macOS farm save folders, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods and custom or sandboxed locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+          },
+          "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+        }
+      },
+      "appliedPlatforms": [
+        "darwin"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "platform/scripts/catalog-waves/reliability-saves-wave-B.research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "terraria",
+      "platform": "darwin",
+      "status": "catalog-configured",
+      "recipe": {
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/Library/Application Support/Terraria",
+            "files": [
+              "Players/*.plr",
+              "Players/*/*.map",
+              "Worlds/*.wld"
+            ],
+            "notice": "Native macOS local characters, explored maps and worlds only. Steam Cloud, tModLoader, custom save directories, backup copies, preferences, favorites and resource packs are excluded. Close the game before backup or restore; use a compatible game version."
+          },
+          "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://forums.terraria.org/index.php?threads/the-ultimate-guide-to-content-creation-and-use-for-the-terraria-workshop.100652/ and https://terraria.wiki.gg/wiki/Character and https://terraria.wiki.gg/wiki/Minimap and https://terraria.wiki.gg/wiki/World"
+        }
+      },
+      "appliedPlatforms": [
+        "darwin"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "platform/scripts/catalog-waves/reliability-saves-wave-B.research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "c-dogs-sdl",
+      "platform": "darwin,linux",
+      "status": "catalog-configured",
+      "recipe": {
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/.config/cdogs-sdl",
+            "files": [
+              "autosave.json"
+            ],
+            "notice": "Campaign progress only for native C-Dogs SDL 2.5.0 using its default home directory. XDG_CONFIG_HOME and CDOGS_CONFIG_DIR overrides are not supported by this profile. Settings, controls, high scores and custom campaign assets are excluded; restore with matching campaign content."
+          },
+          "verified": "C-Dogs SDL 2.5.0 tagged CMakeLists.txt, files.c and autosave.c confirm the default root and campaign-state serializer. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+        },
+        "linux": {
+          "path": {
+            "directory": "%HOME%/.config/cdogs-sdl",
+            "files": [
+              "autosave.json"
+            ],
+            "notice": "Campaign progress only for native C-Dogs SDL 2.5.0 using its default home directory. XDG_CONFIG_HOME and CDOGS_CONFIG_DIR overrides are not supported by this profile. Settings, controls, high scores and custom campaign assets are excluded; restore with matching campaign content."
+          },
+          "verified": "C-Dogs SDL 2.5.0 tagged CMakeLists.txt, files.c and autosave.c confirm the default root and campaign-state serializer. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+        }
+      },
+      "appliedPlatforms": [
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "platform/scripts/catalog-waves/reliability-saves-wave-C.research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "supertuxkart",
+      "platform": "darwin,linux",
+      "status": "catalog-configured",
+      "recipe": {
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/Library/Application Support/SuperTuxKart/config-0.10",
+            "files": [
+              "highscore.xml"
+            ],
+            "notice": "Race records only for native SuperTuxKart 1.5 in its standard configuration directory. Story progress, achievements, player profiles, favorites, controls, settings and login details are NOT backed up. Custom SUPERTUXKART_SAVEDIR, SUPERTUXKART_HIGHSCOREDIR and XDG_CONFIG_HOME locations and permission-failure fallback directories are unsupported."
+          },
+          "verified": "SuperTuxKart 1.5 tagged file_manager.cpp, highscore_manager.cpp and highscores.cpp confirm the root, singular filename highscore.xml and records serializer. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+        },
+        "linux": {
+          "path": {
+            "directory": "%HOME%/.config/supertuxkart/config-0.10",
+            "files": [
+              "highscore.xml"
+            ],
+            "notice": "Race records only for native SuperTuxKart 1.5 in its standard configuration directory. Story progress, achievements, player profiles, favorites, controls, settings and login details are NOT backed up. Custom SUPERTUXKART_SAVEDIR, SUPERTUXKART_HIGHSCOREDIR and XDG_CONFIG_HOME locations and permission-failure fallback directories are unsupported."
+          },
+          "verified": "SuperTuxKart 1.5 tagged file_manager.cpp, highscore_manager.cpp and highscores.cpp confirm the root, singular filename highscore.xml and records serializer. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+        }
+      },
+      "appliedPlatforms": [
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "platform/scripts/catalog-waves/reliability-saves-wave-C.research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "re-volt-rvgl",
+      "platform": "win32,darwin,linux",
+      "status": "catalog-configured",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": "{installDir}",
+            "files": [
+              "profiles/*/profile.ini",
+              "profiles/*/*.level",
+              "profiles/*/*.stunt",
+              "times/*"
+            ]
+          },
+          "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. RVGL docs: Profiles; installed profile layout inspected. Excludes root logs and replays."
+        },
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/Library/Application Support/RVGL",
+            "files": [
+              "profiles/*/*.level",
+              "profiles/*/*.stunt",
+              "times/*"
+            ],
+            "notice": "RVGL original standalone layout: progress and race records only. Create the same-named local profile before restoring; profile.ini, controls, settings, logs, replays and game content are excluded. Custom -prefpath, -basepath and -chdir launches and RVGL Launcher-managed layouts are unsupported. Restore with matching game content."
+          },
+          "verified": "RVGL 23.1030-era developer documentation and 20.0905a developer release announcement confirm roots and record separation; first-hand official-forum reports identify .level/.stunt progress and same-profile-name requirement. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+        },
+        "linux": {
+          "path": {
+            "directory": "{installDir}",
+            "files": [
+              "profiles/*/*.level",
+              "profiles/*/*.stunt",
+              "times/*"
+            ],
+            "notice": "RVGL original standalone layout: progress and race records only. Create the same-named local profile before restoring; profile.ini, controls, settings, logs, replays and game content are excluded. Custom -prefpath, -basepath and -chdir launches and RVGL Launcher-managed layouts are unsupported. Restore with matching game content."
+          },
+          "verified": "RVGL 23.1030-era developer documentation and 20.0905a developer release announcement confirm roots and record separation; first-hand official-forum reports identify .level/.stunt progress and same-profile-name requirement. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+        }
+      },
+      "appliedPlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "platform/scripts/catalog-waves/reliability-saves-wave-C.research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "sonic-robo-blast-2-kart",
+      "platform": "darwin,linux",
+      "status": "catalog-configured",
+      "recipe": {
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/srb2kart",
+            "files": [
+              "kartdata.dat"
+            ],
+            "notice": "SRB2Kart v1.6 progress, unlocks and records only in the standard native home directory. Custom -home arguments, modified HOME, modified game-data filenames, controls, settings, replays and add-on files are excluded. Restore with the same version and compatible content."
+          },
+          "verified": "SRB2Kart v1.6 tagged doomdef.h DEFAULTDIR, d_main.c D_Home and g_game.c G_SaveGameData establish native roots and kartdata.dat contents. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+        },
+        "linux": {
+          "path": {
+            "directory": "%HOME%/.srb2kart",
+            "files": [
+              "kartdata.dat"
+            ],
+            "notice": "SRB2Kart v1.6 progress, unlocks and records only in the standard native home directory. Custom -home arguments, modified HOME, modified game-data filenames, controls, settings, replays and add-on files are excluded. Restore with the same version and compatible content."
+          },
+          "verified": "SRB2Kart v1.6 tagged doomdef.h DEFAULTDIR, d_main.c D_Home and g_game.c G_SaveGameData establish native roots and kartdata.dat contents. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+        }
+      },
+      "appliedPlatforms": [
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "platform/scripts/catalog-waves/reliability-saves-wave-C.research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "privateer-gemini-gold",
+      "platform": "win32,darwin,linux",
+      "status": "catalog-configured",
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": {
+              "ancestor": "{exeDir}",
+              "marker": "vegastrike.config",
+              "child": ".privgold100",
+              "maxParents": 1
+            },
+            "files": [
+              "save/*",
+              "serialized_xml/*/*.csv"
+            ],
+            "notice": "Named Gemini Gold 1.03 campaign saves and matching ship CSVs only. Select restored saves manually. Settings, account fields, last-save pointer, cache and logs excluded. Same version/content required; custom data/configuration and Windows VirtualStore unsupported."
+          },
+          "verified": "Gemini Gold 1.03 official engine source and r257 release data reviewed. Synthetic SaveData backup/restore and safety-snapshot undo passed on Windows host filesystem with platform contexts, using checkout and launcher 0.3.250 modules (61c87509); unrelated preferences/auth preserved and OpenPrivateer opted out. Gameplay restore not tested. Requires filtered-save launcher. Windows ancestor selector confirmed present and exercised in 0.3.250."
+        },
+        "darwin": {
+          "path": {
+            "directory": "%HOME%/.privgold100",
+            "files": [
+              "save/*",
+              "serialized_xml/*/*.csv"
+            ],
+            "notice": "Named Gemini Gold 1.03 campaign saves and matching ship CSVs only. Select restored saves manually. Settings, account fields, last-save pointer, cache and logs excluded. Same version/content required; custom data/configuration and Windows VirtualStore unsupported."
+          },
+          "verified": "Gemini Gold 1.03 official engine source and r257 release data reviewed. Synthetic SaveData backup/restore and safety-snapshot undo passed on Windows host filesystem with platform contexts, using checkout and launcher 0.3.250 modules (61c87509); unrelated preferences/auth preserved and OpenPrivateer opted out. Gameplay restore not tested. Requires filtered-save launcher."
+        },
+        "linux": {
+          "path": {
+            "directory": "%HOME%/.privgold100",
+            "files": [
+              "save/*",
+              "serialized_xml/*/*.csv"
+            ],
+            "notice": "Named Gemini Gold 1.03 campaign saves and matching ship CSVs only. Select restored saves manually. Settings, account fields, last-save pointer, cache and logs excluded. Same version/content required; custom data/configuration and Windows VirtualStore unsupported."
+          },
+          "verified": "Gemini Gold 1.03 official engine source and r257 release data reviewed. Synthetic SaveData backup/restore and safety-snapshot undo passed on Windows host filesystem with platform contexts, using checkout and launcher 0.3.250 modules (61c87509); unrelated preferences/auth preserved and OpenPrivateer opted out. Gameplay restore not tested. Requires filtered-save launcher."
+        }
+      },
+      "appliedPlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "platform/scripts/catalog-waves/reliability-saves-wave-E.research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "hurrican",
+      "platform": "linux",
+      "status": "catalog-configured",
+      "recipe": {
+        "linux": {
+          "path": {
+            "directory": "%XDG_DATA_HOME%/hurrican",
+            "files": [
+              "Savegame0.save",
+              "Savegame1.save",
+              "Savegame2.save",
+              "Savegame3.save",
+              "Savegame4.save",
+              "Savegame5.save",
+              "Savegame6.save",
+              "Savegame7.save",
+              "Savegame8.save",
+              "Savegame9.save"
+            ],
+            "notice": "Campaign slots for the inspected catalog Linux AppImage only. Uses XDG_DATA_HOME/hurrican, normally ~/.local/share/hurrican. Settings/high scores/logs excluded. Custom --pathsave, empty/invalid XDG overrides and permission-failure fallbacks unsupported. Restore with the same build/content."
+          },
+          "verified": "Catalog AppImage SHA256 1d208146e6209aeada2c0bee1eb61ea5742c56e6efa60388e2718d6345e4ed18: read-only extraction and static ELF root/filename review, corroborated by pinned upstream source. Synthetic SaveData backup/restore and safety-snapshot undo passed for default/custom XDG contexts on Windows host with checkout and 0.3.250 (61c87509) modules; unrelated preferences/auth preserved. Gameplay restore not tested. Requires filtered-save launcher and XDG_DATA_HOME support."
+        }
+      },
+      "appliedPlatforms": [
+        "linux"
+      ],
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "researchReference": "platform/scripts/catalog-waves/reliability-saves-wave-E.research.json",
+      "validationNote": "Applied scoped recipe copied from reviewed commit 3a5e0a5e; preserves existing candidate research. Source and synthetic evidence remains in the referenced research. No gameplay acceptance implied."
+    },
+    {
+      "gameSlug": "privateer-gemini-gold",
+      "editionSlug": "openprivateer",
+      "status": "explicit-save-opt-out",
+      "recipe": false,
+      "appliedRollout": {
+        "status": "applied",
+        "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+        "codeCommit": "3a5e0a5e",
+        "pendingClearCommit": "02867ffc",
+        "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+        "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+      },
+      "validationNote": "Explicit edition opt-out applied; do not inherit Gemini Gold save roots."
     }
-  ]
+  ],
+  "latestAppliedRollout": {
+    "status": "applied",
+    "workflow": "https://github.com/RyShoe8/playbound/actions/runs/47959676227",
+    "codeCommit": "3a5e0a5e",
+    "pendingClearCommit": "02867ffc",
+    "publicVerification": "All 14 applied public records freshly matched by integration verification.",
+    "gameplayValidation": "Not performed; source/synthetic validation is not physical gameplay acceptance."
+  }
 }
