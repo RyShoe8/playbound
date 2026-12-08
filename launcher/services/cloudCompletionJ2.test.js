@@ -8,11 +8,19 @@ const { createSaveData } = require('./SaveData');
 const locations = require('./saveLocations');
 const { mergeFixes } = require('./launchFixes/catalogFixes');
 const wave = require('../../platform/scripts/catalog-waves/cloud-completion-J2-editions.json');
-function fixes(op) { return op.set.installConfig.playbound_installer.fixes; }
+function fixes(op) { return op.set['installConfig.playbound_installer.fixes'] ?? op.set.installConfig.playbound_installer.fixes; }
 function write(root, name, text) { const f = path.join(root,name); fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,text); }
 test('all 13 edition guards preserve every unrelated config field', () => {
  assert.equal(wave.operations.length,13);
+ const dottedKeys = new Set(['shattered-pixel-dungeon/rat-king-adventure','shattered-pixel-dungeon/rkpd2','space-station-14/frontier-station']);
+ assert.equal(wave.operations.filter(op=>dottedKeys.has(op.key)).length,3);
  for(const op of wave.operations) {
+  if(dottedKeys.has(op.key)) {
+   assert.deepEqual(op.expected,{'installConfig.playbound_installer.fixes':null});
+   assert.deepEqual(Object.keys(op.set),['installConfig.playbound_installer.fixes']);
+   assert.deepEqual(Object.keys(fixes(op)),['saves']);
+   continue;
+  }
   const next=structuredClone(op.set.installConfig), old=op.expected.installConfig;
   delete next.playbound_installer.fixes.saves;
   if(!old.playbound_installer?.fixes) delete next.playbound_installer.fixes;

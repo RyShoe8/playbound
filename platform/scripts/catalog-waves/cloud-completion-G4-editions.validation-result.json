@@ -29,5 +29,16 @@
     "fail": 0,
     "scope": "Reported before new G controller integration test; not rerun here"
   },
-  "luantiEditionIsolation": "Bound launch --gameid enforced for snapshots/safety/uploads/restore; foreign archives rejected before live writes."
+  "luantiEditionIsolation": "Bound launch --gameid enforced for snapshots/safety/uploads/restore; foreign archives rejected before live writes.",
+  "guardRefinement": {
+    "editionOperations": 15,
+    "baseGameUnchanged": true,
+    "focusedTestsPassed": 54,
+    "failed": 0,
+    "strictSchemaOperations": 16,
+    "exactFieldPreservationOperations": 16,
+    "semanticChanges": false,
+    "receipt": "cloud-completion-G4-G3.guard-refinement.json",
+    "publicVersionLabelIgnored": true
+  }
 }

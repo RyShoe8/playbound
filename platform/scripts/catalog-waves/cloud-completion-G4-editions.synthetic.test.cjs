@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const locations=require('../../../launcher/services/saveLocations'),{createSaveData}=require('../../../launcher/services/SaveData');
 const wave=require('./cloud-completion-G4-editions.json');
-for(const op of wave.operations){const saves=op.set.installConfig.playbound_installer.fixes.saves;
- test(op.key+' preserves all non-save fields',()=>{const before=structuredClone(op.expected.installConfig),after=structuredClone(op.set.installConfig);delete after.playbound_installer.fixes.saves;if(!Object.keys(after.playbound_installer.fixes).length)delete after.playbound_installer.fixes;if(!Object.keys(after.playbound_installer).length)delete after.playbound_installer;assert.deepEqual(after,before);});
+for(const op of wave.operations){const saves=op.set['installConfig.playbound_installer.fixes'].saves;
+ test(op.key+' preserves all non-save fields',()=>{const field='installConfig.playbound_installer.fixes';assert.deepEqual(Object.keys(op.expected),[field]);assert.deepEqual(Object.keys(op.set),[field]);const before={...(op.expected[field]||{})},after={...op.set[field]};delete before.saves;delete after.saves;assert.deepEqual(after,before);});
  if(!saves){test(op.key+' blocks wrong inherited engine recipe',()=>{assert.equal(saves,false);});continue;}
  for(const platform of Object.keys(saves))test(op.key+' '+platform+' actual SaveData roundtrip',async t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'g4-save-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));const exeDir=path.join(root,'game');fs.mkdirSync(exeDir);fs.writeFileSync(path.join(exeDir,'Morrowind.exe'),'fixture');

@@ -70,66 +70,47 @@
       "kind": "edition",
       "key": "marathon-2/marathon-1",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "Aleph-One-Marathon/alephone",
-            "assetPattern": "^Marathon-\\d{8}-Win\\.zip$",
-            "assetPatternMac": "^Marathon-\\d{8}-Mac\\.dmg$",
-            "exeHint": "Marathon.exe",
-            "versionLabel": "release-20260930"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "Aleph-One-Marathon/alephone",
-            "assetPattern": "^Marathon-\\d{8}-Win\\.zip$",
-            "assetPatternMac": "^Marathon-\\d{8}-Mac\\.dmg$",
-            "exeHint": "Marathon.exe",
-            "versionLabel": "release-20260930",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": "%DOCUMENTS%/AlephOne",
-                    "files": [
-                      "Quick Saves/Marathon/*.sgaA"
-                    ],
-                    "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/AlephOne",
+                "files": [
+                  "Quick Saves/Marathon/*.sgaA"
+                ],
+                "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Marathon"
                 },
-                "darwin": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/Library/Application Support/Marathon"
-                    },
-                    "files": [
-                      "Quick Saves/Marathon/*.sgaA",
-                      "Saved Games/*.sgaA"
-                    ],
-                    "notice": "Native Mac all-in-one: this scenario quick saves and exported .sgaA only. Restore with matching scenario/engine. Other scenarios, settings, films, custom roots and Steam/App Store builds excluded."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+                "files": [
+                  "Quick Saves/Marathon/*.sgaA",
+                  "Saved Games/*.sgaA"
+                ],
+                "notice": "Native Mac all-in-one: this scenario quick saves and exported .sgaA only. Restore with matching scenario/engine. Other scenarios, settings, films, custom roots and Steam/App Store builds excluded."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.alephone"
                 },
-                "linux": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/.alephone"
-                    },
-                    "files": [
-                      "Quick Saves/Marathon/*.sgaA"
-                    ],
-                    "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots. Located native Linux builds only; no verified one-click Linux installer."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
-                }
-              }
+                "files": [
+                  "Quick Saves/Marathon/*.sgaA"
+                ],
+                "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots. Located native Linux builds only; no verified one-click Linux installer."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
             }
           }
         }
@@ -139,66 +120,47 @@
       "kind": "edition",
       "key": "marathon-2/marathon-infinity",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "Aleph-One-Marathon/alephone",
-            "assetPattern": "^MarathonInfinity-\\d{8}-Win\\.zip$",
-            "assetPatternMac": "^MarathonInfinity-\\d{8}-Mac\\.dmg$",
-            "exeHint": "MarathonInfinity.exe",
-            "versionLabel": "release-20260930"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "Aleph-One-Marathon/alephone",
-            "assetPattern": "^MarathonInfinity-\\d{8}-Win\\.zip$",
-            "assetPatternMac": "^MarathonInfinity-\\d{8}-Mac\\.dmg$",
-            "exeHint": "MarathonInfinity.exe",
-            "versionLabel": "release-20260930",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": "%DOCUMENTS%/AlephOne",
-                    "files": [
-                      "Quick Saves/Marathon Infinity/*.sgaA"
-                    ],
-                    "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/AlephOne",
+                "files": [
+                  "Quick Saves/Marathon Infinity/*.sgaA"
+                ],
+                "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Marathon Infinity"
                 },
-                "darwin": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/Library/Application Support/Marathon Infinity"
-                    },
-                    "files": [
-                      "Quick Saves/Marathon Infinity/*.sgaA",
-                      "Saved Games/*.sgaA"
-                    ],
-                    "notice": "Native Mac all-in-one: this scenario quick saves and exported .sgaA only. Restore with matching scenario/engine. Other scenarios, settings, films, custom roots and Steam/App Store builds excluded."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+                "files": [
+                  "Quick Saves/Marathon Infinity/*.sgaA",
+                  "Saved Games/*.sgaA"
+                ],
+                "notice": "Native Mac all-in-one: this scenario quick saves and exported .sgaA only. Restore with matching scenario/engine. Other scenarios, settings, films, custom roots and Steam/App Store builds excluded."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.alephone"
                 },
-                "linux": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/.alephone"
-                    },
-                    "files": [
-                      "Quick Saves/Marathon Infinity/*.sgaA"
-                    ],
-                    "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots. Located native Linux builds only; no verified one-click Linux installer."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
-                }
-              }
+                "files": [
+                  "Quick Saves/Marathon Infinity/*.sgaA"
+                ],
+                "notice": "This scenario automatic .sgaA campaign saves only; shared manual exports excluded. Restore with matching scenario/engine. No other scenarios, preferences or custom roots. Located native Linux builds only; no verified one-click Linux installer."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
             }
           }
         }
@@ -248,54 +210,31 @@
       "kind": "edition",
       "key": "openra/combined-arms",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "Inq8/CAmod",
-            "assetPattern": "CombinedArms-.*-x64-winportable\\.zip$",
-            "assetPatternMac": "^CombinedArms-.*\\.dmg$",
-            "assetPatternLinux": "^CombinedArms-.*-x86_64\\.AppImage$",
-            "exeHint": "CombinedArms|OpenRA",
-            "note": "Combined Arms Windows portable. Does not need stock OpenRA.",
-            "versionLabel": "1.09"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "Inq8/CAmod",
-            "assetPattern": "CombinedArms-.*-x64-winportable\\.zip$",
-            "assetPatternMac": "^CombinedArms-.*\\.dmg$",
-            "assetPatternLinux": "^CombinedArms-.*-x86_64\\.AppImage$",
-            "exeHint": "CombinedArms|OpenRA",
-            "note": "Combined Arms Windows portable. Does not need stock OpenRA.",
-            "versionLabel": "1.09",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": {
-                      "preferExisting": [
-                        "{exeDir}/Support",
-                        "%APPDATA%/OpenRA",
-                        "%DOCUMENTS%/OpenRA"
-                      ],
-                      "defaultRoot": "%APPDATA%/OpenRA",
-                      "child": "Saves"
-                    },
-                    "files": [
-                      "ca/*/**/*.orasav"
-                    ],
-                    "notice": "Standard Windows OpenRA root precedence only; this mod/version .orasav files. Restore with matching mod/version. Excludes other mods, settings, authentication, replays and custom Engine.SupportDir. Native Mac/Linux package roots are not covered."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "{exeDir}/Support",
+                    "%APPDATA%/OpenRA",
+                    "%DOCUMENTS%/OpenRA"
+                  ],
+                  "defaultRoot": "%APPDATA%/OpenRA",
+                  "child": "Saves"
                 },
-                "darwin": false,
-                "linux": false
-              }
-            }
+                "files": [
+                  "ca/*/**/*.orasav"
+                ],
+                "notice": "Standard Windows OpenRA root precedence only; this mod/version .orasav files. Restore with matching mod/version. Excludes other mods, settings, authentication, replays and custom Engine.SupportDir. Native Mac/Linux package roots are not covered."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "darwin": false,
+            "linux": false
           }
         }
       }
@@ -304,56 +243,31 @@
       "kind": "edition",
       "key": "openra/crystallized-nexus",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-zip",
-            "exeHint": "CrystallizedNexus.exe",
-            "url": "https://github.com/DoGyAUT/crystallized-nexus/releases/download/playtest-20260820/CrystallizedNexus-playtest-20260820-x64-winportable.zip",
-            "fileName": "CrystallizedNexus-playtest-20260820-x64-winportable.zip",
-            "versionLabel": "playtest-20260820",
-            "knownExePaths": [
-              "CrystallizedNexus.exe"
-            ],
-            "note": "Downloads about 400 MB from the project's GitHub release and installs Crystallized Nexus as its own copy of OpenRA."
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-zip",
-            "exeHint": "CrystallizedNexus.exe",
-            "url": "https://github.com/DoGyAUT/crystallized-nexus/releases/download/playtest-20260820/CrystallizedNexus-playtest-20260820-x64-winportable.zip",
-            "fileName": "CrystallizedNexus-playtest-20260820-x64-winportable.zip",
-            "versionLabel": "playtest-20260820",
-            "knownExePaths": [
-              "CrystallizedNexus.exe"
-            ],
-            "note": "Downloads about 400 MB from the project's GitHub release and installs Crystallized Nexus as its own copy of OpenRA.",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": {
-                      "preferExisting": [
-                        "{exeDir}/Support",
-                        "%APPDATA%/OpenRA",
-                        "%DOCUMENTS%/OpenRA"
-                      ],
-                      "defaultRoot": "%APPDATA%/OpenRA",
-                      "child": "Saves"
-                    },
-                    "files": [
-                      "cn/*/**/*.orasav"
-                    ],
-                    "notice": "Standard Windows OpenRA root precedence only; this mod/version .orasav files. Restore with matching mod/version. Excludes other mods, settings, authentication, replays and custom Engine.SupportDir. Native Mac/Linux package roots are not covered."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "{exeDir}/Support",
+                    "%APPDATA%/OpenRA",
+                    "%DOCUMENTS%/OpenRA"
+                  ],
+                  "defaultRoot": "%APPDATA%/OpenRA",
+                  "child": "Saves"
                 },
-                "darwin": false,
-                "linux": false
-              }
-            }
+                "files": [
+                  "cn/*/**/*.orasav"
+                ],
+                "notice": "Standard Windows OpenRA root precedence only; this mod/version .orasav files. Restore with matching mod/version. Excludes other mods, settings, authentication, replays and custom Engine.SupportDir. Native Mac/Linux package roots are not covered."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "darwin": false,
+            "linux": false
           }
         }
       }
@@ -362,54 +276,31 @@
       "kind": "edition",
       "key": "openra/tiberian-dawn-hd",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "OpenRA/TiberianDawnHD",
-            "assetPattern": "x64-winportable\\.zip$",
-            "assetPatternMac": "^TiberianDawnHD-.*\\.dmg$",
-            "assetPatternLinux": "^TiberianDawnHD-.*-x86_64\\.AppImage$",
-            "exeHint": "TiberianDawnHD|OpenRA",
-            "note": "Standalone OpenRA Tiberian Dawn HD portable client.",
-            "versionLabel": "release-20250330-v4"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "OpenRA/TiberianDawnHD",
-            "assetPattern": "x64-winportable\\.zip$",
-            "assetPatternMac": "^TiberianDawnHD-.*\\.dmg$",
-            "assetPatternLinux": "^TiberianDawnHD-.*-x86_64\\.AppImage$",
-            "exeHint": "TiberianDawnHD|OpenRA",
-            "note": "Standalone OpenRA Tiberian Dawn HD portable client.",
-            "versionLabel": "release-20250330-v4",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": {
-                      "preferExisting": [
-                        "{exeDir}/Support",
-                        "%APPDATA%/OpenRA",
-                        "%DOCUMENTS%/OpenRA"
-                      ],
-                      "defaultRoot": "%APPDATA%/OpenRA",
-                      "child": "Saves"
-                    },
-                    "files": [
-                      "cnc/*/**/*.orasav"
-                    ],
-                    "notice": "Standard Windows OpenRA root precedence only; this mod/version .orasav files. Restore with matching mod/version. Excludes other mods, settings, authentication, replays and custom Engine.SupportDir. Native Mac/Linux package roots are not covered."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "{exeDir}/Support",
+                    "%APPDATA%/OpenRA",
+                    "%DOCUMENTS%/OpenRA"
+                  ],
+                  "defaultRoot": "%APPDATA%/OpenRA",
+                  "child": "Saves"
                 },
-                "darwin": false,
-                "linux": false
-              }
-            }
+                "files": [
+                  "cnc/*/**/*.orasav"
+                ],
+                "notice": "Standard Windows OpenRA root precedence only; this mod/version .orasav files. Restore with matching mod/version. Excludes other mods, settings, authentication, replays and custom Engine.SupportDir. Native Mac/Linux package roots are not covered."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "darwin": false,
+            "linux": false
           }
         }
       }
@@ -418,54 +309,31 @@
       "kind": "edition",
       "key": "openra/ra2",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "MustaphaTR/Romanovs-Vengeance",
-            "assetPattern": "Romanovs\\.Vengeance-.*-x64-winportable\\.zip$",
-            "assetPatternMac": "^Romanovs\\.Vengeance-.*\\.dmg$",
-            "assetPatternLinux": "^Romanovs\\.Vengeance-.*-x86_64\\.AppImage$",
-            "exeHint": "Romanovs Vengeance|OpenRA",
-            "note": "Red Alert 2 community OpenRA client.",
-            "versionLabel": "playtest-20241215"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "MustaphaTR/Romanovs-Vengeance",
-            "assetPattern": "Romanovs\\.Vengeance-.*-x64-winportable\\.zip$",
-            "assetPatternMac": "^Romanovs\\.Vengeance-.*\\.dmg$",
-            "assetPatternLinux": "^Romanovs\\.Vengeance-.*-x86_64\\.AppImage$",
-            "exeHint": "Romanovs Vengeance|OpenRA",
-            "note": "Red Alert 2 community OpenRA client.",
-            "versionLabel": "playtest-20241215",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": {
-                      "preferExisting": [
-                        "{exeDir}/Support",
-                        "%APPDATA%/OpenRA",
-                        "%DOCUMENTS%/OpenRA"
-                      ],
-                      "defaultRoot": "%APPDATA%/OpenRA",
-                      "child": "Saves"
-                    },
-                    "files": [
-                      "rv/*/**/*.orasav"
-                    ],
-                    "notice": "Standard Windows OpenRA root precedence only; this mod/version .orasav files. Restore with matching mod/version. Excludes other mods, settings, authentication, replays and custom Engine.SupportDir. Native Mac/Linux package roots are not covered."
-                  },
-                  "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "{exeDir}/Support",
+                    "%APPDATA%/OpenRA",
+                    "%DOCUMENTS%/OpenRA"
+                  ],
+                  "defaultRoot": "%APPDATA%/OpenRA",
+                  "child": "Saves"
                 },
-                "darwin": false,
-                "linux": false
-              }
-            }
+                "files": [
+                  "rv/*/**/*.orasav"
+                ],
+                "notice": "Standard Windows OpenRA root precedence only; this mod/version .orasav files. Restore with matching mod/version. Excludes other mods, settings, authentication, replays and custom Engine.SupportDir. Native Mac/Linux package roots are not covered."
+              },
+              "verified": "Primary source reviewed; synthetic filtered SaveData backup/restore passed; not gameplay tested. New native selectors require next launcher release."
+            },
+            "darwin": false,
+            "linux": false
           }
         }
       }
@@ -474,34 +342,11 @@
       "kind": "edition",
       "key": "openttd/jgrpp",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "JGRennison/OpenTTD-patches",
-            "assetPattern": "openttd-jgrpp-.*-windows-win64\\.zip$",
-            "assetPatternMac": "^openttd-jgrpp-.*-macos-universal\\.dmg$",
-            "assetPatternLinux": "^openttd-jgrpp-.*-linux-generic-amd64\\.tar\\.xz$",
-            "exeHint": "openttd",
-            "note": "JGR's Patchpack 64-bit Windows build. Keep vanilla OpenTTD installed separately if you still play standard servers.",
-            "versionLabel": "jgrpp-0.74.0"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "JGRennison/OpenTTD-patches",
-            "assetPattern": "openttd-jgrpp-.*-windows-win64\\.zip$",
-            "assetPatternMac": "^openttd-jgrpp-.*-macos-universal\\.dmg$",
-            "assetPatternLinux": "^openttd-jgrpp-.*-linux-generic-amd64\\.tar\\.xz$",
-            "exeHint": "openttd",
-            "note": "JGR's Patchpack 64-bit Windows build. Keep vanilla OpenTTD installed separately if you still play standard servers.",
-            "versionLabel": "jgrpp-0.74.0",
-            "fixes": {
-              "saves": false
-            }
-          }
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
         }
       }
     }

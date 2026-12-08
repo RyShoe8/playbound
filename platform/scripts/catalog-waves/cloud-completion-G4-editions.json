@@ -5,83 +5,58 @@
       "kind": "edition",
       "key": "daggerfall/daggerfall-online",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-installer",
-            "repo": "Lattymoy/daggerfall-js-source",
-            "assetPattern": "^DFO-Online-win-x64-setup\\.exe$",
-            "assetPatternMac": "^DFO-Online-mac-arm64\\.dmg$",
-            "assetPatternLinux": "^DFO-Online-linux-x86_64\\.AppImage$",
-            "exeHint": "DFO Online|Daggerfall Online|DaggerfallOnline",
-            "note": "Installs the DFO Online desktop app. PlayBound downloads Bethesda's freeware Daggerfall data from Bethesda's server and sets it up for you.",
-            "postInstallDaggerfallData": true,
-            "versionLabel": "app-v0.1.14669"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-installer",
-            "repo": "Lattymoy/daggerfall-js-source",
-            "assetPattern": "^DFO-Online-win-x64-setup\\.exe$",
-            "assetPatternMac": "^DFO-Online-mac-arm64\\.dmg$",
-            "assetPatternLinux": "^DFO-Online-linux-x86_64\\.AppImage$",
-            "exeHint": "DFO Online|Daggerfall Online|DaggerfallOnline",
-            "note": "Installs the DFO Online desktop app. PlayBound downloads Bethesda's freeware Daggerfall data from Bethesda's server and sets it up for you.",
-            "postInstallDaggerfallData": true,
-            "versionLabel": "app-v0.1.14669",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": "%APPDATA%/Daggerfall JavaScript/Saves",
-                    "files": [
-                      "SAVE*/SaveData.txt",
-                      "SAVE*/SaveInfo.txt",
-                      "SAVE*/Screenshot.jpg",
-                      "SAVE*/Screenshot.png",
-                      "SAVE*/Screenshot.dataurl"
-                    ],
-                    "notice": "Offline disk save slots only. Online realms and Prefs/auth tokens excluded. Custom DAGGER_USER_DATA and legacy browser-only saves excluded."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Daggerfall JavaScript/Saves",
+                "files": [
+                  "SAVE*/SaveData.txt",
+                  "SAVE*/SaveInfo.txt",
+                  "SAVE*/Screenshot.jpg",
+                  "SAVE*/Screenshot.png",
+                  "SAVE*/Screenshot.dataurl"
+                ],
+                "notice": "Offline disk save slots only. Online realms and Prefs/auth tokens excluded. Custom DAGGER_USER_DATA and legacy browser-only saves excluded."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Daggerfall JavaScript/Saves"
                 },
-                "darwin": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/Library/Application Support/Daggerfall JavaScript/Saves"
-                    },
-                    "files": [
-                      "SAVE*/SaveData.txt",
-                      "SAVE*/SaveInfo.txt",
-                      "SAVE*/Screenshot.jpg",
-                      "SAVE*/Screenshot.png",
-                      "SAVE*/Screenshot.dataurl"
-                    ],
-                    "notice": "Offline disk save slots only. Online realms and Prefs/auth tokens excluded. Custom DAGGER_USER_DATA and legacy browser-only saves excluded."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+                "files": [
+                  "SAVE*/SaveData.txt",
+                  "SAVE*/SaveInfo.txt",
+                  "SAVE*/Screenshot.jpg",
+                  "SAVE*/Screenshot.png",
+                  "SAVE*/Screenshot.dataurl"
+                ],
+                "notice": "Offline disk save slots only. Online realms and Prefs/auth tokens excluded. Custom DAGGER_USER_DATA and legacy browser-only saves excluded."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/Daggerfall JavaScript/Saves"
                 },
-                "linux": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%XDG_CONFIG_HOME%/Daggerfall JavaScript/Saves"
-                    },
-                    "files": [
-                      "SAVE*/SaveData.txt",
-                      "SAVE*/SaveInfo.txt",
-                      "SAVE*/Screenshot.jpg",
-                      "SAVE*/Screenshot.png",
-                      "SAVE*/Screenshot.dataurl"
-                    ],
-                    "notice": "Offline disk save slots only. Online realms and Prefs/auth tokens excluded. Custom DAGGER_USER_DATA and legacy browser-only saves excluded."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
-                }
-              }
+                "files": [
+                  "SAVE*/SaveData.txt",
+                  "SAVE*/SaveInfo.txt",
+                  "SAVE*/Screenshot.jpg",
+                  "SAVE*/Screenshot.png",
+                  "SAVE*/Screenshot.dataurl"
+                ],
+                "notice": "Offline disk save slots only. Online realms and Prefs/auth tokens excluded. Custom DAGGER_USER_DATA and legacy browser-only saves excluded."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
             }
           }
         }
@@ -91,115 +66,82 @@
       "kind": "edition",
       "key": "daggerfall/daggerfall-unity",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "Interkarma/daggerfall-unity",
-            "assetPattern": "^dfu_windows_64bit-.*\\.zip$",
-            "assetPatternMac": "^dfu_mac_universal-.*\\.zip$",
-            "assetPatternLinux": "^dfu_linux_64bit-.*\\.zip$",
-            "exeHint": "DaggerfallUnity",
-            "knownExePaths": [
-              "DaggerfallUnity.exe",
-              "DaggerfallUnity.x86_64",
-              "DaggerfallUnity.app"
-            ],
-            "note": "Installs the current Daggerfall Unity release for your operating system, then sets up Daggerfall's free game data from Bethesda's freeware release.",
-            "versionLabel": "v1.1.1-cve-2025"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "Interkarma/daggerfall-unity",
-            "assetPattern": "^dfu_windows_64bit-.*\\.zip$",
-            "assetPatternMac": "^dfu_mac_universal-.*\\.zip$",
-            "assetPatternLinux": "^dfu_linux_64bit-.*\\.zip$",
-            "exeHint": "DaggerfallUnity",
-            "knownExePaths": [
-              "DaggerfallUnity.exe",
-              "DaggerfallUnity.x86_64",
-              "DaggerfallUnity.app"
-            ],
-            "note": "Installs the current Daggerfall Unity release for your operating system, then sets up Daggerfall's free game data from Bethesda's freeware release.",
-            "versionLabel": "v1.1.1-cve-2025",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": "%HOME%/AppData/LocalLow/Daggerfall Workshop/Daggerfall Unity/Saves",
-                    "files": [
-                      "SAVE*/SaveInfo.txt",
-                      "SAVE*/SaveData.txt",
-                      "SAVE*/FactionData.txt",
-                      "SAVE*/ContainerData.txt",
-                      "SAVE*/QuestData.txt",
-                      "SAVE*/DiscoveryData.txt",
-                      "SAVE*/ConversationData.txt",
-                      "SAVE*/NotebookData.txt",
-                      "SAVE*/WorldVariationData.txt",
-                      "SAVE*/AutomapData.txt",
-                      "SAVE*/QuestExceptions.txt",
-                      "SAVE*/bio.txt",
-                      "SAVE*/Screenshot.jpg"
-                    ],
-                    "notice": "Default Unity profile, vanilla save payload only. Portable.txt, custom save-path settings and mod-owned extra save files excluded. Restore with matching engine/content."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%HOME%/AppData/LocalLow/Daggerfall Workshop/Daggerfall Unity/Saves",
+                "files": [
+                  "SAVE*/SaveInfo.txt",
+                  "SAVE*/SaveData.txt",
+                  "SAVE*/FactionData.txt",
+                  "SAVE*/ContainerData.txt",
+                  "SAVE*/QuestData.txt",
+                  "SAVE*/DiscoveryData.txt",
+                  "SAVE*/ConversationData.txt",
+                  "SAVE*/NotebookData.txt",
+                  "SAVE*/WorldVariationData.txt",
+                  "SAVE*/AutomapData.txt",
+                  "SAVE*/QuestExceptions.txt",
+                  "SAVE*/bio.txt",
+                  "SAVE*/Screenshot.jpg"
+                ],
+                "notice": "Default Unity profile, vanilla save payload only. Portable.txt, custom save-path settings and mod-owned extra save files excluded. Restore with matching engine/content."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Daggerfall Workshop/Daggerfall Unity/Saves"
                 },
-                "darwin": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/Library/Application Support/Daggerfall Workshop/Daggerfall Unity/Saves"
-                    },
-                    "files": [
-                      "SAVE*/SaveInfo.txt",
-                      "SAVE*/SaveData.txt",
-                      "SAVE*/FactionData.txt",
-                      "SAVE*/ContainerData.txt",
-                      "SAVE*/QuestData.txt",
-                      "SAVE*/DiscoveryData.txt",
-                      "SAVE*/ConversationData.txt",
-                      "SAVE*/NotebookData.txt",
-                      "SAVE*/WorldVariationData.txt",
-                      "SAVE*/AutomapData.txt",
-                      "SAVE*/QuestExceptions.txt",
-                      "SAVE*/bio.txt",
-                      "SAVE*/Screenshot.jpg"
-                    ],
-                    "notice": "Default Unity profile, vanilla save payload only. Portable.txt, custom save-path settings and mod-owned extra save files excluded. Restore with matching engine/content."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+                "files": [
+                  "SAVE*/SaveInfo.txt",
+                  "SAVE*/SaveData.txt",
+                  "SAVE*/FactionData.txt",
+                  "SAVE*/ContainerData.txt",
+                  "SAVE*/QuestData.txt",
+                  "SAVE*/DiscoveryData.txt",
+                  "SAVE*/ConversationData.txt",
+                  "SAVE*/NotebookData.txt",
+                  "SAVE*/WorldVariationData.txt",
+                  "SAVE*/AutomapData.txt",
+                  "SAVE*/QuestExceptions.txt",
+                  "SAVE*/bio.txt",
+                  "SAVE*/Screenshot.jpg"
+                ],
+                "notice": "Default Unity profile, vanilla save payload only. Portable.txt, custom save-path settings and mod-owned extra save files excluded. Restore with matching engine/content."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.config/unity3d/Daggerfall Workshop/Daggerfall Unity/Saves"
                 },
-                "linux": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/.config/unity3d/Daggerfall Workshop/Daggerfall Unity/Saves"
-                    },
-                    "files": [
-                      "SAVE*/SaveInfo.txt",
-                      "SAVE*/SaveData.txt",
-                      "SAVE*/FactionData.txt",
-                      "SAVE*/ContainerData.txt",
-                      "SAVE*/QuestData.txt",
-                      "SAVE*/DiscoveryData.txt",
-                      "SAVE*/ConversationData.txt",
-                      "SAVE*/NotebookData.txt",
-                      "SAVE*/WorldVariationData.txt",
-                      "SAVE*/AutomapData.txt",
-                      "SAVE*/QuestExceptions.txt",
-                      "SAVE*/bio.txt",
-                      "SAVE*/Screenshot.jpg"
-                    ],
-                    "notice": "Default Unity profile, vanilla save payload only. Portable.txt, custom save-path settings and mod-owned extra save files excluded. Restore with matching engine/content."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
-                }
-              }
+                "files": [
+                  "SAVE*/SaveInfo.txt",
+                  "SAVE*/SaveData.txt",
+                  "SAVE*/FactionData.txt",
+                  "SAVE*/ContainerData.txt",
+                  "SAVE*/QuestData.txt",
+                  "SAVE*/DiscoveryData.txt",
+                  "SAVE*/ConversationData.txt",
+                  "SAVE*/NotebookData.txt",
+                  "SAVE*/WorldVariationData.txt",
+                  "SAVE*/AutomapData.txt",
+                  "SAVE*/QuestExceptions.txt",
+                  "SAVE*/bio.txt",
+                  "SAVE*/Screenshot.jpg"
+                ],
+                "notice": "Default Unity profile, vanilla save payload only. Portable.txt, custom save-path settings and mod-owned extra save files excluded. Restore with matching engine/content."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
             }
           }
         }
@@ -209,36 +151,11 @@
       "kind": "edition",
       "key": "tes-arena/opentesarena",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-zip",
-            "url": "https://mirror.playbound.club/launcher-packages/games/tes-arena/1786989627126-OpenTESArena-PlayBound-0.18.0.zip",
-            "fileName": "OpenTESArena-PlayBound-0.18.0.zip",
-            "versionLabel": "0.18.0",
-            "exeHint": "otesa.exe",
-            "knownExePaths": [
-              "otesa.exe"
-            ],
-            "note": "Verified portable OpenTESArena 0.18.0 package with Bethesda's freeware Arena 1.06 data already in data/ARENA."
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-zip",
-            "url": "https://mirror.playbound.club/launcher-packages/games/tes-arena/1786989627126-OpenTESArena-PlayBound-0.18.0.zip",
-            "fileName": "OpenTESArena-PlayBound-0.18.0.zip",
-            "versionLabel": "0.18.0",
-            "exeHint": "otesa.exe",
-            "knownExePaths": [
-              "otesa.exe"
-            ],
-            "note": "Verified portable OpenTESArena 0.18.0 package with Bethesda's freeware Arena 1.06 data already in data/ARENA.",
-            "fixes": {
-              "saves": false
-            }
-          }
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
         }
       }
     },
@@ -246,36 +163,25 @@
       "kind": "edition",
       "key": "morrowind/classic-goty",
       "expected": {
-        "installConfig": {
-          "official_download": {
-            "url": "https://www.gog.com/en/game/the_elder_scrolls_iii_morrowind_goty_edition"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "official_download": {
-            "url": "https://www.gog.com/en/game/the_elder_scrolls_iii_morrowind_goty_edition"
-          },
-          "playbound_installer": {
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": {
-                      "ancestor": "{exeDir}",
-                      "marker": "Morrowind.exe",
-                      "child": "Saves",
-                      "maxParents": 0
-                    },
-                    "files": [
-                      "*.ess"
-                    ],
-                    "notice": "Classic Morrowind .ess saves next to the installed executable only. Requires a non-virtualized writable install. VirtualStore, OpenMW, Wine and mod-manager redirects excluded; matching plugins required."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
-                }
-              }
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "Morrowind.exe",
+                  "child": "Saves",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.ess"
+                ],
+                "notice": "Classic Morrowind .ess saves next to the installed executable only. Requires a non-virtualized writable install. VirtualStore, OpenMW, Wine and mod-manager redirects excluded; matching plugins required."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
             }
           }
         }
@@ -285,22 +191,11 @@
       "kind": "edition",
       "key": "morrowind/rebirth",
       "expected": {
-        "installConfig": {
-          "external_installer": {
-            "url": "https://www.moddb.com/mods/morrowind-rebirth"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "external_installer": {
-            "url": "https://www.moddb.com/mods/morrowind-rebirth"
-          },
-          "playbound_installer": {
-            "fixes": {
-              "saves": false
-            }
-          }
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
         }
       }
     },
@@ -308,28 +203,11 @@
       "kind": "edition",
       "key": "morrowind/tamriel-rebuilt",
       "expected": {
-        "installConfig": {
-          "gog": {
-            "productUrl": "https://www.gog.com/en/game/tamriel_rebuilt"
-          },
-          "browser": {
-            "playUrl": "https://www.gog.com/en/game/tamriel_rebuilt"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "gog": {
-            "productUrl": "https://www.gog.com/en/game/tamriel_rebuilt"
-          },
-          "browser": {
-            "playUrl": "https://www.gog.com/en/game/tamriel_rebuilt"
-          },
-          "playbound_installer": {
-            "fixes": {
-              "saves": false
-            }
-          }
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
         }
       }
     },
@@ -337,67 +215,46 @@
       "kind": "edition",
       "key": "the-ur-quan-masters/uqm-playbound-edition",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-installer",
-            "exeHint": "uqm",
-            "url": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-win32.exe",
-            "urlMac": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-macos.dmg",
-            "fileName": "uqm-0.8-win32.exe",
-            "versionLabel": "0.8 Remaster",
-            "note": "Includes full game content package, 3DO voice acting, and remastered music."
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-installer",
-            "exeHint": "uqm",
-            "url": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-win32.exe",
-            "urlMac": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-macos.dmg",
-            "fileName": "uqm-0.8-win32.exe",
-            "versionLabel": "0.8 Remaster",
-            "note": "Includes full game content package, 3DO voice acting, and remastered music.",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": "%APPDATA%/uqm/save",
-                    "files": [
-                      "*"
-                    ],
-                    "notice": "Backs up saved games in the standard Windows UQM save folder. Custom save directories and modified game versions are separate; restore with compatible game content."
-                  },
-                  "verified": "Save location confirmed by the UQM technical FAQ. Gameplay restore not independently validated. Requires filtered-save launcher."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/uqm/save",
+                "files": [
+                  "*"
+                ],
+                "notice": "Backs up saved games in the standard Windows UQM save folder. Custom save directories and modified game versions are separate; restore with compatible game content."
+              },
+              "verified": "Save location confirmed by the UQM technical FAQ. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.uqm/save"
                 },
-                "linux": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/.uqm/save"
-                    },
-                    "files": [
-                      "uqmsave.??"
-                    ],
-                    "notice": "UQM 0.8 default saved games only. Custom config/save directories excluded; matching version/content required."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+                "files": [
+                  "uqmsave.??"
+                ],
+                "notice": "UQM 0.8 default saved games only. Custom config/save directories excluded; matching version/content required."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.uqm/save"
                 },
-                "darwin": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/.uqm/save"
-                    },
-                    "files": [
-                      "uqmsave.??"
-                    ],
-                    "notice": "UQM 0.8 default saved games only. Custom config/save directories excluded; matching version/content required."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
-                }
-              }
+                "files": [
+                  "uqmsave.??"
+                ],
+                "notice": "UQM 0.8 default saved games only. Custom config/save directories excluded; matching version/content required."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
             }
           }
         }
@@ -407,67 +264,46 @@
       "kind": "edition",
       "key": "the-ur-quan-masters/uqm-classic",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-installer",
-            "exeHint": "uqm",
-            "url": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-win32.exe",
-            "urlMac": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-macos.dmg",
-            "fileName": "uqm-0.8-win32.exe",
-            "versionLabel": "0.8 Classic",
-            "note": "Classic 1992 Star Control II presentation."
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-installer",
-            "exeHint": "uqm",
-            "url": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-win32.exe",
-            "urlMac": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-macos.dmg",
-            "fileName": "uqm-0.8-win32.exe",
-            "versionLabel": "0.8 Classic",
-            "note": "Classic 1992 Star Control II presentation.",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": "%APPDATA%/uqm/save",
-                    "files": [
-                      "*"
-                    ],
-                    "notice": "Backs up saved games in the standard Windows UQM save folder. Custom save directories and modified game versions are separate; restore with compatible game content."
-                  },
-                  "verified": "Save location confirmed by the UQM technical FAQ. Gameplay restore not independently validated. Requires filtered-save launcher."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/uqm/save",
+                "files": [
+                  "*"
+                ],
+                "notice": "Backs up saved games in the standard Windows UQM save folder. Custom save directories and modified game versions are separate; restore with compatible game content."
+              },
+              "verified": "Save location confirmed by the UQM technical FAQ. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.uqm/save"
                 },
-                "linux": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/.uqm/save"
-                    },
-                    "files": [
-                      "uqmsave.??"
-                    ],
-                    "notice": "UQM 0.8 default saved games only. Custom config/save directories excluded; matching version/content required."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+                "files": [
+                  "uqmsave.??"
+                ],
+                "notice": "UQM 0.8 default saved games only. Custom config/save directories excluded; matching version/content required."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.uqm/save"
                 },
-                "darwin": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/.uqm/save"
-                    },
-                    "files": [
-                      "uqmsave.??"
-                    ],
-                    "notice": "UQM 0.8 default saved games only. Custom config/save directories excluded; matching version/content required."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
-                }
-              }
+                "files": [
+                  "uqmsave.??"
+                ],
+                "notice": "UQM 0.8 default saved games only. Custom config/save directories excluded; matching version/content required."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
             }
           }
         }
@@ -477,56 +313,21 @@
       "kind": "edition",
       "key": "the-ur-quan-masters/uqm-hd",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-installer",
-            "url": "https://downloads.sourceforge.net/project/urquanmastershd/Beta%201/Ur-Quan_Masters_HD-Beta1-Win-Full.exe",
-            "fileName": "Ur-Quan_Masters_HD-Beta1-Win-Full.exe",
-            "versionLabel": "Beta 1",
-            "checksumMd5": "2055c084a87e5ffbfa50bebb056c2884"
-          },
-          "manual": {
-            "steps": [
-              {
-                "platform": "all",
-                "text": "Run the HD installer. It is self-contained — the 4x art and the 3DO voice and music are bundled, so nothing else needs downloading.",
-                "command": null
-              }
-            ]
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "direct-installer",
-            "url": "https://downloads.sourceforge.net/project/urquanmastershd/Beta%201/Ur-Quan_Masters_HD-Beta1-Win-Full.exe",
-            "fileName": "Ur-Quan_Masters_HD-Beta1-Win-Full.exe",
-            "versionLabel": "Beta 1",
-            "checksumMd5": "2055c084a87e5ffbfa50bebb056c2884",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": "%APPDATA%/uqmhd/save",
-                    "files": [
-                      "starcon2.??"
-                    ],
-                    "notice": "UQM HD Beta 1 Windows save slots only; isolated from classic UQM. Custom UQM_SAVE_DIR/config roots excluded. Matching HD build/content required."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
-                }
-              }
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/uqmhd/save",
+                "files": [
+                  "starcon2.??"
+                ],
+                "notice": "UQM HD Beta 1 Windows save slots only; isolated from classic UQM. Custom UQM_SAVE_DIR/config roots excluded. Matching HD build/content required."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
             }
-          },
-          "manual": {
-            "steps": [
-              {
-                "platform": "all",
-                "text": "Run the HD installer. It is self-contained — the 4x art and the 3DO voice and music are bundled, so nothing else needs downloading.",
-                "command": null
-              }
-            ]
           }
         }
       }
@@ -535,89 +336,70 @@
       "kind": "edition",
       "key": "triplea/triplea-portable",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "triplea-game/triplea",
-            "assetPattern": "^game-headed\\.zip$",
-            "exeHint": "game-headed",
-            "note": "Portable multi-platform build. Runs the bundled jar; PlayBound supplies Java if missing.",
-            "versionLabel": "2026-11.16.15918"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "triplea-game/triplea",
-            "assetPattern": "^game-headed\\.zip$",
-            "exeHint": "game-headed",
-            "note": "Portable multi-platform build. Runs the bundled jar; PlayBound supplies Java if missing.",
-            "versionLabel": "2026-11.16.15918",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": {
-                      "preferExisting": [
-                        "%HOME%/Documents/triplea"
-                      ],
-                      "defaultRoot": "%HOME%/triplea",
-                      "child": "savedGames"
-                    },
-                    "files": [
-                      "**/*.tsvg",
-                      "**/*.svg",
-                      "**/*.tsvg.gz"
-                    ],
-                    "notice": "Portable archive uses the normal Java user-home savedGames folder, not the install directory. Custom save-folder settings excluded. Matching engine and map required."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "%HOME%/Documents/triplea"
+                  ],
+                  "defaultRoot": "%HOME%/triplea",
+                  "child": "savedGames"
                 },
-                "darwin": {
+                "files": [
+                  "**/*.tsvg",
+                  "**/*.svg",
+                  "**/*.tsvg.gz"
+                ],
+                "notice": "Portable archive uses the normal Java user-home savedGames folder, not the install directory. Custom save-folder settings excluded. Matching engine and map required."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
                   "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": {
-                        "preferExisting": [
-                          "%HOME%/Documents/triplea"
-                        ],
-                        "defaultRoot": "%HOME%/triplea",
-                        "child": "savedGames"
-                      }
-                    },
-                    "files": [
-                      "**/*.tsvg",
-                      "**/*.svg",
-                      "**/*.tsvg.gz"
+                    "preferExisting": [
+                      "%HOME%/Documents/triplea"
                     ],
-                    "notice": "Portable archive uses the normal Java user-home savedGames folder, not the install directory. Custom save-folder settings excluded. Matching engine and map required."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+                    "defaultRoot": "%HOME%/triplea",
+                    "child": "savedGames"
+                  }
                 },
-                "linux": {
+                "files": [
+                  "**/*.tsvg",
+                  "**/*.svg",
+                  "**/*.tsvg.gz"
+                ],
+                "notice": "Portable archive uses the normal Java user-home savedGames folder, not the install directory. Custom save-folder settings excluded. Matching engine and map required."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
                   "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": {
-                        "preferExisting": [
-                          "%HOME%/Documents/triplea"
-                        ],
-                        "defaultRoot": "%HOME%/triplea",
-                        "child": "savedGames"
-                      }
-                    },
-                    "files": [
-                      "**/*.tsvg",
-                      "**/*.svg",
-                      "**/*.tsvg.gz"
+                    "preferExisting": [
+                      "%HOME%/Documents/triplea"
                     ],
-                    "notice": "Portable archive uses the normal Java user-home savedGames folder, not the install directory. Custom save-folder settings excluded. Matching engine and map required."
-                  },
-                  "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
-                }
-              }
+                    "defaultRoot": "%HOME%/triplea",
+                    "child": "savedGames"
+                  }
+                },
+                "files": [
+                  "**/*.tsvg",
+                  "**/*.svg",
+                  "**/*.tsvg.gz"
+                ],
+                "notice": "Portable archive uses the normal Java user-home savedGames folder, not the install directory. Custom save-folder settings excluded. Matching engine and map required."
+              },
+              "verified": "Pinned upstream/shipped source reviewed; synthetic SaveData snapshot/restore tested; not gameplay tested. New native Unix profiles require next launcher release."
             }
           }
         }

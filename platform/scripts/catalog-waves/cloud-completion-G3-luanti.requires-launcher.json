@@ -44,70 +44,23 @@
       "kind": "edition",
       "key": "luanti/voxelibre",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "mineclone2"
-            ],
-            "connectArgs": [
-              "--go",
-              "--address",
-              "{host}",
-              "--port",
-              "{port}"
-            ],
-            "note": "Luanti 64-bit Windows plus VoxeLibre from ContentDB into games/. Launches mineclone2.",
-            "overlayUrl": "https://content.luanti.org/packages/Wuzzy/mineclone2/download/",
-            "overlayFileName": "mineclone2.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "mineclone2"
-            ],
-            "connectArgs": [
-              "--go",
-              "--address",
-              "{host}",
-              "--port",
-              "{port}"
-            ],
-            "note": "Luanti 64-bit Windows plus VoxeLibre from ContentDB into games/. Launches mineclone2.",
-            "overlayUrl": "https://content.luanti.org/packages/Wuzzy/mineclone2/download/",
-            "overlayFileName": "mineclone2.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1",
-            "fixes": {
-              "saves": {
-                "win32": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "luanti-worlds",
                   "path": {
-                    "directory": {
-                      "requires": "luanti-worlds",
-                      "path": {
-                        "version": 1,
-                        "distribution": "luanti-5.18.1-win64-zip"
-                      }
-                    },
-                    "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
-                  },
-                  "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
-                }
-              }
+                    "version": 1,
+                    "distribution": "luanti-5.18.1-win64-zip"
+                  }
+                },
+                "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
+              },
+              "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
             }
           }
         }
@@ -117,70 +70,23 @@
       "kind": "edition",
       "key": "luanti/mineclonia",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "mineclonia"
-            ],
-            "connectArgs": [
-              "--go",
-              "--address",
-              "{host}",
-              "--port",
-              "{port}"
-            ],
-            "note": "Luanti win64 with Mineclonia survival game overlaid.",
-            "overlayUrl": "https://content.luanti.org/packages/ryvnf/mineclonia/download/",
-            "overlayFileName": "mineclonia.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "mineclonia"
-            ],
-            "connectArgs": [
-              "--go",
-              "--address",
-              "{host}",
-              "--port",
-              "{port}"
-            ],
-            "note": "Luanti win64 with Mineclonia survival game overlaid.",
-            "overlayUrl": "https://content.luanti.org/packages/ryvnf/mineclonia/download/",
-            "overlayFileName": "mineclonia.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1",
-            "fixes": {
-              "saves": {
-                "win32": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "luanti-worlds",
                   "path": {
-                    "directory": {
-                      "requires": "luanti-worlds",
-                      "path": {
-                        "version": 1,
-                        "distribution": "luanti-5.18.1-win64-zip"
-                      }
-                    },
-                    "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
-                  },
-                  "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
-                }
-              }
+                    "version": 1,
+                    "distribution": "luanti-5.18.1-win64-zip"
+                  }
+                },
+                "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
+              },
+              "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
             }
           }
         }
@@ -190,56 +96,23 @@
       "kind": "edition",
       "key": "luanti/nodecore",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "nodecore"
-            ],
-            "note": "Luanti win64 with NodeCore game package overlaid.",
-            "overlayUrl": "https://content.luanti.org/packages/Warr1024/nodecore/download/",
-            "overlayFileName": "nodecore.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "nodecore"
-            ],
-            "note": "Luanti win64 with NodeCore game package overlaid.",
-            "overlayUrl": "https://content.luanti.org/packages/Warr1024/nodecore/download/",
-            "overlayFileName": "nodecore.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1",
-            "fixes": {
-              "saves": {
-                "win32": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "luanti-worlds",
                   "path": {
-                    "directory": {
-                      "requires": "luanti-worlds",
-                      "path": {
-                        "version": 1,
-                        "distribution": "luanti-5.18.1-win64-zip"
-                      }
-                    },
-                    "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
-                  },
-                  "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
-                }
-              }
+                    "version": 1,
+                    "distribution": "luanti-5.18.1-win64-zip"
+                  }
+                },
+                "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
+              },
+              "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
             }
           }
         }
@@ -249,56 +122,23 @@
       "kind": "edition",
       "key": "luanti/exile",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "exile"
-            ],
-            "note": "Luanti win64 with Exile survival game package overlaid.",
-            "overlayUrl": "https://content.luanti.org/packages/Mantar/exile/download/",
-            "overlayFileName": "exile.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "exile"
-            ],
-            "note": "Luanti win64 with Exile survival game package overlaid.",
-            "overlayUrl": "https://content.luanti.org/packages/Mantar/exile/download/",
-            "overlayFileName": "exile.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1",
-            "fixes": {
-              "saves": {
-                "win32": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "luanti-worlds",
                   "path": {
-                    "directory": {
-                      "requires": "luanti-worlds",
-                      "path": {
-                        "version": 1,
-                        "distribution": "luanti-5.18.1-win64-zip"
-                      }
-                    },
-                    "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
-                  },
-                  "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
-                }
-              }
+                    "version": 1,
+                    "distribution": "luanti-5.18.1-win64-zip"
+                  }
+                },
+                "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
+              },
+              "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
             }
           }
         }
@@ -308,56 +148,23 @@
       "kind": "edition",
       "key": "luanti/asuna",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "asuna"
-            ],
-            "note": "Luanti win64 with Asuna game package overlaid.",
-            "overlayUrl": "https://content.luanti.org/packages/EmptyStar/asuna/download/",
-            "overlayFileName": "asuna.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "luanti-org/luanti",
-            "assetPattern": "-win64\\.zip$",
-            "exeHint": "luanti|minetest",
-            "launchArgs": [
-              "--gameid",
-              "asuna"
-            ],
-            "note": "Luanti win64 with Asuna game package overlaid.",
-            "overlayUrl": "https://content.luanti.org/packages/EmptyStar/asuna/download/",
-            "overlayFileName": "asuna.zip",
-            "overlayDest": "games",
-            "versionLabel": "5.18.1",
-            "fixes": {
-              "saves": {
-                "win32": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "luanti-worlds",
                   "path": {
-                    "directory": {
-                      "requires": "luanti-worlds",
-                      "path": {
-                        "version": 1,
-                        "distribution": "luanti-5.18.1-win64-zip"
-                      }
-                    },
-                    "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
-                  },
-                  "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
-                }
-              }
+                    "version": 1,
+                    "distribution": "luanti-5.18.1-win64-zip"
+                  }
+                },
+                "notice": "Closed Windows portable SQLite worlds. Auth DBs and world.mt connection metadata excluded; world mod storage included and may contain mod-owned secrets. Matching games/mods required. Fresh restore: reviewed v7 metadata only. External DBs/custom backends rejected."
+              },
+              "verified": "Luanti 5.18.1 pinned source and synthetic real SaveData adapter tested; not gameplay tested. Requires luanti-worlds runtime adapter, lifecycle binding and schema gate before activation."
             }
           }
         }

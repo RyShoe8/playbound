@@ -88,7 +88,7 @@ Sources: [https://store.steampowered.com/app/2781620/Risk_of_Rain_2_Alloyed_Coll
 
 - F5: 14 actual SaveData filtered backup/restore fixtures (nine Marathon platform profiles and five OpenRA Windows profiles), plus root-precedence and exact guard/save-only preservation tests: **16 passed**. Tests retain unrelated campaigns, preferences and auth fixtures, check native-executable gates and preserve version directories.
 - Combined F4/F5/resolver/I-managed-binding/launch-generator suite: **46 passed, zero failed**.
-- Existing offline `validate-cloud-completion.ts` strict launchFixes and model validation: **37 operations passed** across F, F2, F4, F5 and H. All new set-payload notices are at most 300 characters. Expected public guards were not shortened or modified.
+- Existing offline `validate-cloud-completion.ts` strict launchFixes and model validation: **37 operations passed** across F, F2, F4, F5 and H. All new set-payload notices are at most 300 characters. Notice changes did not alter guard values at that validation run; see the source-field guard correction below.
 - F4 selector uses I’s `managedRetroArchSaveLaunch` integration and `driverName`; duplicate helper removed. No broad catalog wildcard can bypass the exact derived emulator filter.
 - F2 BombSquad and H Hydorah notices were shortened at the user’s request; semantics and unrelated operations are unchanged.
 - J inventory remains untouched. Parent can classify the fully researched provider/inheritance decisions using the JSON games array. I2 remains the single Risk of Rain 2 operation.
@@ -102,3 +102,9 @@ OpenRA Windows standard root selection is implemented by current preferExisting.
 Marathon manual exports on Windows/Linux lack a scenario discriminator in their filename. A header-aware save filter could safely add them later; current recipes deliberately cover precise per-scenario automatic saves. Mac all-in-one roots also permit that app’s exported .sgaA saves.
 
 RetroArch first-run archive ships only retroarch.default.cfg; the configured F4 route requires an existing complete active config and a released capability-aware launcher. Native GOG save formats remain separate.
+
+## Source-field guard correction
+
+All seven edition operations now guard/write only `installConfig.playbound_installer.fixes`, with expected `null` for the originally absent fixes. Before conversion, every expected/set installConfig pair was asserted identical after removing fixes, and every fixes pair was asserted identical after removing saves. Proposed fixes and both game operations are unchanged. This excludes public-response-derived `versionLabel` and all unrelated configuration from writes and guards.
+
+Focused validation after conversion: `node --test --test-reporter=tap launcher/services/cloudCompletionF5.test.js` � **16 passed, 0 failed**. Preservation regression covers raw config without generated versionLabel, changed detectedVersion and unrelated concurrent fields. Release/pending files were not regenerated.

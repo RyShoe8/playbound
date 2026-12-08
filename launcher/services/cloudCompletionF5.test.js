@@ -10,7 +10,7 @@ const { mergeFixes } = require('./launchFixes/catalogFixes');
 const wave = require('../../platform/scripts/catalog-waves/cloud-completion-F5-editions.json');
 const research = require('../../platform/scripts/catalog-waves/cloud-completion-F5-editions.research.json');
 const publicData = require('../../platform/scripts/catalog-waves/cloud-completion-F5-editions.public.json');
-const fixesFor = op => op.kind === 'game' ? op.set['launcherInstall.fixes'] : op.set.installConfig.playbound_installer.fixes;
+const fixesFor = op => op.kind === 'game' ? op.set['launcherInstall.fixes'] : op.set['installConfig.playbound_installer.fixes'];
 
 for (const fixture of research.syntheticFixtures) test(`${fixture.key}/${fixture.platform}: scoped progress roundtrip excludes unrelated files`, async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'pb-f5-'));
@@ -64,17 +64,32 @@ test('OpenRA selects support ROOT precedence even before its Saves child exists'
 test('F5 guards match public records, change only saves, and prevent unsafe edition inheritance', () => {
   for (const op of wave.operations) {
     const [game, edition] = op.key.split('/');
-    const field = op.kind === 'game' ? 'launcherInstall.fixes' : 'installConfig';
+    const field = op.kind === 'game' ? 'launcherInstall.fixes' : 'installConfig.playbound_installer.fixes';
+    const originalConfig = edition ? publicData[game].editions.data.editions.find(e => e.slug === edition).installConfig : null;
     const expected = op.kind === 'game' ? publicData[game].install.data.fixes :
-      publicData[game].editions.data.editions.find(e => e.slug === edition).installConfig;
+      originalConfig.playbound_installer?.fixes ?? null;
+    assert.deepEqual(Object.keys(op.expected), [field]);
+    assert.deepEqual(Object.keys(op.set), [field]);
     assert.deepEqual(op.expected[field], expected);
     const before = structuredClone(expected || {}), after = structuredClone(op.set[field]);
-    if (op.kind === 'game') { delete before.saves; delete after.saves; }
-    else {
-      delete after.playbound_installer.fixes.saves;
-      if (!before.playbound_installer.fixes && !Object.keys(after.playbound_installer.fixes).length) delete after.playbound_installer.fixes;
+    delete before.saves; delete after.saves;
+    assert.deepEqual(after, before, 'preserve all unrelated fixes');
+    if (edition) {
+      // Simulate the dotted update against raw config with a different version
+      // shape than the enriched public response. Neither generated versionLabel
+      // nor current unrelated config belongs in this guard or write.
+      const rawConfig = structuredClone(originalConfig);
+      delete rawConfig.playbound_installer.versionLabel;
+      rawConfig.playbound_installer.detectedVersion = 'newer-raw-version';
+      rawConfig.unrelated = { preserve: 'concurrent catalog field' };
+      const updated = structuredClone(rawConfig);
+      updated.playbound_installer.fixes = structuredClone(op.set[field]);
+      delete updated.playbound_installer.fixes;
+      const unrelatedBefore = structuredClone(rawConfig);
+      delete unrelatedBefore.playbound_installer.fixes;
+      assert.deepEqual(updated, unrelatedBefore);
+      assert.equal(Object.hasOwn(updated.playbound_installer, 'versionLabel'), false);
     }
-    assert.deepEqual(after, before);
     if (edition) {
       const merged = mergeFixes(publicData[game].install.data.fixes || {}, fixesFor(op));
       assert.deepEqual(merged.saves, fixesFor(op).saves);

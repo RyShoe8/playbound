@@ -2104,80 +2104,61 @@
       "kind": "edition",
       "key": "shattered-pixel-dungeon/rat-king-adventure",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-jar",
-            "repo": "TrashboxBobylev/Rat-King-Adventure",
-            "assetPattern": "^desktop-[\\d.]+\\.jar$",
-            "exeHint": "Rat-King-Adventure|desktop",
-            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
-            "versionLabel": "2.3.6"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-jar",
-            "repo": "TrashboxBobylev/Rat-King-Adventure",
-            "assetPattern": "^desktop-[\\d.]+\\.jar$",
-            "exeHint": "Rat-King-Adventure|desktop",
-            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
-            "versionLabel": "2.3.6",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": "%HOME%/AppData/Roaming/.zrp200/Rat King Adventures",
-                    "files": [
-                      "game*/game.dat",
-                      "game*/depth*.dat",
-                      "badges.dat",
-                      "rankings.dat",
-                      "journal.dat",
-                      "bones.dat"
-                    ],
-                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Windows desktop JAR only; custom JVM roots excluded."
-                  },
-                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%HOME%/AppData/Roaming/.zrp200/Rat King Adventures",
+                "files": [
+                  "game*/game.dat",
+                  "game*/depth*.dat",
+                  "badges.dat",
+                  "rankings.dat",
+                  "journal.dat",
+                  "bones.dat"
+                ],
+                "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Windows desktop JAR only; custom JVM roots excluded."
+              },
+              "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Rat King Adventures"
                 },
-                "darwin": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/Library/Application Support/Rat King Adventures"
-                    },
-                    "files": [
-                      "game*/game.dat",
-                      "game*/depth*.dat",
-                      "badges.dat",
-                      "rankings.dat",
-                      "journal.dat",
-                      "bones.dat"
-                    ],
-                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native macOS, next launcher required. Wine and custom JVM roots excluded."
-                  },
-                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                "files": [
+                  "game*/game.dat",
+                  "game*/depth*.dat",
+                  "badges.dat",
+                  "rankings.dat",
+                  "journal.dat",
+                  "bones.dat"
+                ],
+                "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native macOS, next launcher required. Wine and custom JVM roots excluded."
+              },
+              "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/.zrp200/rat-king-adventures"
                 },
-                "linux": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%XDG_DATA_HOME%/.zrp200/rat-king-adventures"
-                    },
-                    "files": [
-                      "game*/game.dat",
-                      "game*/depth*.dat",
-                      "badges.dat",
-                      "rankings.dat",
-                      "journal.dat",
-                      "bones.dat"
-                    ],
-                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native Linux, next launcher required. XDG_DATA_HOME must be unset or absolute/nonempty; Wine and custom JVM roots excluded."
-                  },
-                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
-                }
-              }
+                "files": [
+                  "game*/game.dat",
+                  "game*/depth*.dat",
+                  "badges.dat",
+                  "rankings.dat",
+                  "journal.dat",
+                  "bones.dat"
+                ],
+                "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native Linux, next launcher required. XDG_DATA_HOME must be unset or absolute/nonempty; Wine and custom JVM roots excluded."
+              },
+              "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
             }
           }
         }
@@ -2187,80 +2168,61 @@
       "kind": "edition",
       "key": "shattered-pixel-dungeon/rkpd2",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-jar",
-            "repo": "Zrp200/rkpd2",
-            "assetPattern": "^rkpd2-[\\d.]+\\.jar$",
-            "exeHint": "rkpd2",
-            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
-            "versionLabel": "v3.0.0"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-jar",
-            "repo": "Zrp200/rkpd2",
-            "assetPattern": "^rkpd2-[\\d.]+\\.jar$",
-            "exeHint": "rkpd2",
-            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
-            "versionLabel": "v3.0.0",
-            "fixes": {
-              "saves": {
-                "win32": {
-                  "path": {
-                    "directory": "%HOME%/AppData/Roaming/.zrp200/RKPD2",
-                    "files": [
-                      "game*/game.dat",
-                      "game*/depth*.dat",
-                      "badges.dat",
-                      "rankings.dat",
-                      "journal.dat",
-                      "bones.dat"
-                    ],
-                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Windows desktop JAR only; custom JVM roots excluded."
-                  },
-                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%HOME%/AppData/Roaming/.zrp200/RKPD2",
+                "files": [
+                  "game*/game.dat",
+                  "game*/depth*.dat",
+                  "badges.dat",
+                  "rankings.dat",
+                  "journal.dat",
+                  "bones.dat"
+                ],
+                "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Windows desktop JAR only; custom JVM roots excluded."
+              },
+              "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/RKPD2"
                 },
-                "darwin": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%HOME%/Library/Application Support/RKPD2"
-                    },
-                    "files": [
-                      "game*/game.dat",
-                      "game*/depth*.dat",
-                      "badges.dat",
-                      "rankings.dat",
-                      "journal.dat",
-                      "bones.dat"
-                    ],
-                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native macOS, next launcher required. Wine and custom JVM roots excluded."
-                  },
-                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                "files": [
+                  "game*/game.dat",
+                  "game*/depth*.dat",
+                  "badges.dat",
+                  "rankings.dat",
+                  "journal.dat",
+                  "bones.dat"
+                ],
+                "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native macOS, next launcher required. Wine and custom JVM roots excluded."
+              },
+              "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/.zrp200/rkpd2"
                 },
-                "linux": {
-                  "path": {
-                    "directory": {
-                      "requires": "native-runtime",
-                      "path": "%XDG_DATA_HOME%/.zrp200/rkpd2"
-                    },
-                    "files": [
-                      "game*/game.dat",
-                      "game*/depth*.dat",
-                      "badges.dat",
-                      "rankings.dat",
-                      "journal.dat",
-                      "bones.dat"
-                    ],
-                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native Linux, next launcher required. XDG_DATA_HOME must be unset or absolute/nonempty; Wine and custom JVM roots excluded."
-                  },
-                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
-                }
-              }
+                "files": [
+                  "game*/game.dat",
+                  "game*/depth*.dat",
+                  "badges.dat",
+                  "rankings.dat",
+                  "journal.dat",
+                  "bones.dat"
+                ],
+                "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native Linux, next launcher required. XDG_DATA_HOME must be unset or absolute/nonempty; Wine and custom JVM roots excluded."
+              },
+              "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
             }
           }
         }
@@ -2270,32 +2232,11 @@
       "kind": "edition",
       "key": "space-station-14/frontier-station",
       "expected": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "space-wizards/SS14.Launcher",
-            "assetPattern": "SS14.Launcher_Windows\\.zip$",
-            "assetPatternMac": "^SS14\\.Launcher_macOS\\.zip$",
-            "assetPatternLinux": "^SS14\\.Launcher_Linux\\.zip$",
-            "exeHint": "SS14.Launcher.exe",
-            "versionLabel": "v0.40.4"
-          }
-        }
+        "installConfig.playbound_installer.fixes": null
       },
       "set": {
-        "installConfig": {
-          "playbound_installer": {
-            "kind": "github-zip",
-            "repo": "space-wizards/SS14.Launcher",
-            "assetPattern": "SS14.Launcher_Windows\\.zip$",
-            "assetPatternMac": "^SS14\\.Launcher_macOS\\.zip$",
-            "assetPatternLinux": "^SS14\\.Launcher_Linux\\.zip$",
-            "exeHint": "SS14.Launcher.exe",
-            "versionLabel": "v0.40.4",
-            "fixes": {
-              "saves": false
-            }
-          }
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
         }
       }
     },
