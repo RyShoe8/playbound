@@ -1,0 +1,285 @@
+{
+  "reviewedOn": "2026-12-07",
+  "observedAt": "2026-12-08T00:50:21.427Z",
+  "waveFile": "platform/scripts/catalog-waves/reliability-saves-wave-A.json",
+  "status": "prepared-not-applied",
+  "feeds": {
+    "latest.yml": {
+      "url": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/latest.yml",
+      "text": "version: 0.3.250\nfiles:\n  - url: https://playbound.club/api/launcher/download/PlayBound-Setup-0.3.250.exe\n    sha512: OqdwKRO0xcrmyuPFME5V7KItKhYig/6NsqSI3l+TXFowJZ5zV8v7JKhwB2sOUslNofEySxBmwNzgxlkvyZn4yQ==\n    size: 133429672\npath: PlayBound-Setup-0.3.250.exe\nsha512: OqdwKRO0xcrmyuPFME5V7KItKhYig/6NsqSI3l+TXFowJZ5zV8v7JKhwB2sOUslNofEySxBmwNzgxlkvyZn4yQ==\nreleaseDate: '2026-12-04T15:25:47.501Z'\n"
+    },
+    "admin.yml": {
+      "url": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/admin.yml",
+      "text": "version: 0.3.246\nfiles:\n  - url: PlayBound-Setup-0.3.246.exe\n    sha512: uaxgbq5Ebj7wrkodEUEIdsAr7ZeBifXIE0Jqisyb7rzl5cBrckLTgAqRREChD6mVN+loWjjrpa1d1Y6xVki82g==\n    size: 133275339\npath: PlayBound-Setup-0.3.246.exe\nsha512: uaxgbq5Ebj7wrkodEUEIdsAr7ZeBifXIE0Jqisyb7rzl5cBrckLTgAqRREChD6mVN+loWjjrpa1d1Y6xVki82g==\nreleaseDate: '2026-12-02T19:19:51.824Z'\n"
+    },
+    "latest-mac.yml": {
+      "url": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/latest-mac.yml",
+      "text": "version: 0.3.250\nfiles:\n  - url: PlayBound-macOS-0.3.250.dmg\n    sha512: 7XQ7vPjUMBZ1kaQi9cInYC34qEXuHSTiBK+x5+FxNAOMMvdosjDECjalnvAKkpx0ygthhXBS5rdRbXM9sci5sQ==\n    size: 210963864\npath: PlayBound-macOS-0.3.250.dmg\nsha512: 7XQ7vPjUMBZ1kaQi9cInYC34qEXuHSTiBK+x5+FxNAOMMvdosjDECjalnvAKkpx0ygthhXBS5rdRbXM9sci5sQ==\nreleaseDate: '2026-12-04T15:10:37.145Z'\n"
+    },
+    "admin-mac.yml": {
+      "url": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/admin-mac.yml",
+      "text": "version: 0.3.250\nfiles:\n  - url: PlayBound-macOS-0.3.250.dmg\n    sha512: 7XQ7vPjUMBZ1kaQi9cInYC34qEXuHSTiBK+x5+FxNAOMMvdosjDECjalnvAKkpx0ygthhXBS5rdRbXM9sci5sQ==\n    size: 210963864\npath: PlayBound-macOS-0.3.250.dmg\nsha512: 7XQ7vPjUMBZ1kaQi9cInYC34qEXuHSTiBK+x5+FxNAOMMvdosjDECjalnvAKkpx0ygthhXBS5rdRbXM9sci5sQ==\nreleaseDate: '2026-12-04T15:10:37.145Z'\n"
+    },
+    "latest-linux.yml": {
+      "url": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/latest-linux.yml",
+      "text": "version: 0.3.250\nfiles:\n  - url: PlayBound-Linux-0.3.250.AppImage\n    sha512: hhwCln3o78wjXSkssazpxcPk6UtQvZswrUjyn3Q/funDKMdyYC63nTB/ShC4zdvRPSZGwHdNmcORYS3nJsCWow==\n    size: 139173057\n    blockMapSize: 146645\npath: PlayBound-Linux-0.3.250.AppImage\nsha512: hhwCln3o78wjXSkssazpxcPk6UtQvZswrUjyn3Q/funDKMdyYC63nTB/ShC4zdvRPSZGwHdNmcORYS3nJsCWow==\nreleaseDate: '2026-12-04T15:08:50.054Z'\n"
+    },
+    "admin-linux.yml": {
+      "url": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/admin-linux.yml",
+      "text": "version: 0.3.250\nfiles:\n  - url: PlayBound-Linux-0.3.250.AppImage\n    sha512: hhwCln3o78wjXSkssazpxcPk6UtQvZswrUjyn3Q/funDKMdyYC63nTB/ShC4zdvRPSZGwHdNmcORYS3nJsCWow==\n    size: 139173057\n    blockMapSize: 146645\npath: PlayBound-Linux-0.3.250.AppImage\nsha512: hhwCln3o78wjXSkssazpxcPk6UtQvZswrUjyn3Q/funDKMdyYC63nTB/ShC4zdvRPSZGwHdNmcORYS3nJsCWow==\nreleaseDate: '2026-12-04T15:08:50.054Z'\n"
+    }
+  },
+  "releaseEvidence": {
+    "release": "https://github.com/RyShoe8/playbound/releases/tag/launcher-v0.3.250",
+    "sourceCommit": "61c87509a7aa93a183fdb1f6393b00f6ac1475ee",
+    "buildVersionCommit": "2cba3c4168514fc79dd998fc015c15488e87cc3e",
+    "preferredRootCommit": "5b293c71f706150b93a9ee9f849ea7786d664c87",
+    "xdgDefaultCommit": "094357d62e48593b71ebd4ecc9148cbfe0cc5138",
+    "conclusion": "Public and admin macOS/Linux feeds have matching version 0.3.250 and SHA512 per platform. Release-tag source contains both selectors. Unsigned Windows remains 0.3.246 and its version-bump source lacks both capabilities; TripleA win32 is omitted.",
+    "limitations": "Source receipts are fetched-source hashes, not binary build attestations. The mirroring workflow creates the GitHub release tag against main, so the tag alone does not prove installer contents. The 0.3.250 version-bump commit also descends from both selector commits. No installer was downloaded, unpacked, executed or published in this audit. Public release notes only identify the signed release, not a detailed capability changelog; /changelog and /api/changelog returned 404. Activation remains a parent integration decision."
+  },
+  "sourceReceipts": [
+    {
+      "group": "openhv",
+      "url": "https://raw.githubusercontent.com/OpenHV/OpenHV/42af818757856be2a0ec8f785b5c53de5d3fb1ee/mod.config",
+      "sha256": "7f40cbdcc643f6e2c9218632fa427afb308114754f8385a0860f7ee37afe2b85"
+    },
+    {
+      "group": "openhv",
+      "url": "https://raw.githubusercontent.com/OpenHV/OpenHV/42af818757856be2a0ec8f785b5c53de5d3fb1ee/packaging/macos/buildpackage.sh",
+      "sha256": "1e4e99939d05214488eb785856439a546da7df8a3ca53a8a59bc3c2abbb871b4"
+    },
+    {
+      "group": "openra",
+      "url": "https://raw.githubusercontent.com/OpenRA/OpenRA/b4f3d8ae02b6bd6f4a3a5441e6d0daf7c5073787/OpenRA.Game/Platform.cs",
+      "sha256": "9bff79fa04cc151f2fcd1a26584a69b841fb5e028bc65b1a89183da9cd6721ba"
+    },
+    {
+      "group": "openra",
+      "url": "https://raw.githubusercontent.com/OpenRA/OpenRA/b4f3d8ae02b6bd6f4a3a5441e6d0daf7c5073787/OpenRA.Mods.Common/Widgets/Logic/GameSaveBrowserLogic.cs",
+      "sha256": "5b952b253fbc1be0648226e3b4d00692ca723935f12b23989e12e08ddbf39974"
+    },
+    {
+      "group": "openra",
+      "url": "https://raw.githubusercontent.com/OpenRA/OpenRA/b4f3d8ae02b6bd6f4a3a5441e6d0daf7c5073787/packaging/macos/launcher.m",
+      "sha256": "48c004c7c4bef11f38b777100f7d4305cb9bde3b9cd08f4880b55e9649ea5a39"
+    },
+    {
+      "group": "widelands",
+      "url": "https://raw.githubusercontent.com/widelands/widelands/1cbe8aa45b3b3e5626b36257944184aad6af5da5/CMakeLists.txt",
+      "sha256": "dfb3605ef13c91423ca06c297fed046bdce5190d852aeaf85460fcdf85422a21"
+    },
+    {
+      "group": "widelands",
+      "url": "https://raw.githubusercontent.com/widelands/widelands/1cbe8aa45b3b3e5626b36257944184aad6af5da5/src/wlapplication.cc",
+      "sha256": "db2c8b94b3ade976adeb9e0490d8de0a5b6f774b26ae30b61dc58f5811d012ea"
+    },
+    {
+      "group": "widelands",
+      "url": "https://raw.githubusercontent.com/widelands/widelands/1cbe8aa45b3b3e5626b36257944184aad6af5da5/src/io/filesystem/filesystem.cc",
+      "sha256": "294497cc3ddf38bf54f2e5c4cd86e8380b6ddc75a178b24b2cd14a033680af07"
+    },
+    {
+      "group": "widelands",
+      "url": "https://raw.githubusercontent.com/widelands/widelands/1cbe8aa45b3b3e5626b36257944184aad6af5da5/src/logic/filesystem_constants.h",
+      "sha256": "9d1f2da24a592d244e0baddaf58c1b039716bd78a4a336450eb20ffc623aa828"
+    },
+    {
+      "group": "widelands",
+      "url": "https://raw.githubusercontent.com/widelands/widelands/1cbe8aa45b3b3e5626b36257944184aad6af5da5/src/logic/generic_save_handler.cc",
+      "sha256": "cc34df7d7dbed76b7651b4a049158d33421d0932e24348f6317f8bde80dda81c"
+    },
+    {
+      "group": "widelands",
+      "url": "https://raw.githubusercontent.com/widelands/widelands/1cbe8aa45b3b3e5626b36257944184aad6af5da5/src/ui_fsmenu/campaigns.cc",
+      "sha256": "77de9b8b8edba45ea010bb88973775d3832d87d0e6a34ae22f30eb989cc20570"
+    },
+    {
+      "group": "widelands",
+      "url": "https://raw.githubusercontent.com/widelands/widelands/1cbe8aa45b3b3e5626b36257944184aad6af5da5/.github/workflows/build_appimage.yaml",
+      "sha256": "4673e1425a101cc5d74a1daba3ec586502ca830e45ddac6043d2ede0ef1389fd"
+    },
+    {
+      "group": "unknownHorizons",
+      "url": "https://raw.githubusercontent.com/unknown-horizons/unknown-horizons/79c620b455b1e4dcbd46affeaa616f5cd3efe4e2/horizons/util/platform.py",
+      "sha256": "624ca18a987c0ab5e2ba4ffa6f64e2eb52c913f4c714d3b1e343fd4b50ac4225"
+    },
+    {
+      "group": "unknownHorizons",
+      "url": "https://raw.githubusercontent.com/unknown-horizons/unknown-horizons/79c620b455b1e4dcbd46affeaa616f5cd3efe4e2/horizons/constants.py",
+      "sha256": "26b8e89339c78caad7729215bf86f6e2a47aef59bbe448f8ac9195ee760155fd"
+    },
+    {
+      "group": "unknownHorizons",
+      "url": "https://raw.githubusercontent.com/unknown-horizons/unknown-horizons/79c620b455b1e4dcbd46affeaa616f5cd3efe4e2/horizons/savegamemanager.py",
+      "sha256": "d402878629d41d2f3c950fef392dc6346d6cb196f6760ab383332710febad71a"
+    },
+    {
+      "group": "launcher",
+      "url": "https://raw.githubusercontent.com/RyShoe8/playbound/61c87509a7aa93a183fdb1f6393b00f6ac1475ee/launcher/services/saveLocations.js",
+      "sha256": "b344b784ff188cd773319d5b203c1cf0cda49ef55f10f175b14cb99cdacac6da",
+      "preferredRootSelector": true,
+      "xdgDataDefault": true
+    },
+    {
+      "group": "launcher",
+      "url": "https://raw.githubusercontent.com/RyShoe8/playbound/61c87509a7aa93a183fdb1f6393b00f6ac1475ee/launcher/package.json",
+      "sha256": "45a48417f76b50a1ec742120d39b4c7bf7e827bac08abdba802f9eed9e7aac83"
+    },
+    {
+      "group": "launcher",
+      "url": "https://raw.githubusercontent.com/RyShoe8/playbound/61c87509a7aa93a183fdb1f6393b00f6ac1475ee/.github/scripts/publish-signed-launcher.ps1",
+      "sha256": "3acd117703d26b73f3978261c39dc1ba4a2f1665bd903301f6dfbbed4a5a9273"
+    },
+    {
+      "group": "unsignedLauncher",
+      "url": "https://raw.githubusercontent.com/RyShoe8/playbound/7d26183025549c0ba0366c566c7d47b2b6e889a5/launcher/services/saveLocations.js",
+      "sha256": "21167ce34d726e945d307ef997167a7f682876e6692baab4acc5d4eaa9b1fb96",
+      "preferredRootSelector": false,
+      "xdgDataDefault": false
+    },
+    {
+      "group": "unsignedLauncher",
+      "url": "https://raw.githubusercontent.com/RyShoe8/playbound/7d26183025549c0ba0366c566c7d47b2b6e889a5/launcher/package.json",
+      "sha256": "edab9d1052e1fd770b2d723c72732240cc5727833ed5d6aa18f8fb043585b7c5"
+    }
+  ],
+  "installEvidence": {
+    "triplea": {
+      "url": "https://playbound.club/api/games/triplea/install",
+      "versionLabel": "2026-11.16.15918",
+      "kind": "github-installer",
+      "repo": "triplea-game/triplea",
+      "urlWindows": null,
+      "urlMac": null,
+      "urlLinux": null,
+      "assetPatternMac": "^TripleA_.*_macos\\.dmg$"
+    },
+    "openseek": {
+      "url": "https://playbound.club/api/games/openseek/install",
+      "versionLabel": "shareware-2654965",
+      "kind": "direct-zip",
+      "repo": null,
+      "urlWindows": "https://mirror.playbound.club/launcher-packages/games/openseek/1792139330283-openseek-shareware-2654965-win64.zip",
+      "urlMac": "https://mirror.playbound.club/launcher-packages/games/openseek/1792139330493-openseek-shareware-2654965-macos.zip",
+      "urlLinux": "https://mirror.playbound.club/launcher-packages/games/openseek/1792138757025-openseek-shareware-2654965-linux.zip",
+      "assetPatternMac": null
+    },
+    "openhv": {
+      "url": "https://playbound.club/api/games/openhv/install",
+      "versionLabel": "20250725",
+      "kind": "github-zip",
+      "repo": "OpenHV/OpenHV",
+      "urlWindows": null,
+      "urlMac": null,
+      "urlLinux": null,
+      "assetPatternMac": null
+    },
+    "widelands": {
+      "url": "https://playbound.club/api/games/widelands/install",
+      "versionLabel": "v1.3.1",
+      "kind": "github-installer",
+      "repo": "widelands/widelands",
+      "urlWindows": "https://github.com/widelands/widelands/releases/download/v1.3.1/Widelands-1.3.1-x64.exe",
+      "urlMac": null,
+      "urlLinux": null,
+      "assetPatternMac": null
+    },
+    "unknown-horizons": {
+      "url": "https://playbound.club/api/games/unknown-horizons/install",
+      "versionLabel": "2019.1",
+      "kind": "direct-installer",
+      "repo": null,
+      "urlWindows": "https://github.com/unknown-horizons/unknown-horizons/releases/download/2019.1/Unknown-Horizons-2019.1.214-Setup-VC15-x86.exe",
+      "urlMac": null,
+      "urlLinux": null,
+      "assetPatternMac": null
+    }
+  },
+  "operations": [
+    {
+      "gameSlug": "triplea",
+      "addedPlatforms": [
+        "darwin"
+      ],
+      "guard": "Exact full launcherInstall.fixes value from current public install endpoint; existing saves and sibling fixes preserved.",
+      "validation": "Offline validation pending; no gameplay validation."
+    },
+    {
+      "gameSlug": "openseek",
+      "addedPlatforms": [
+        "linux"
+      ],
+      "guard": "Exact full launcherInstall.fixes value from current public install endpoint; existing saves and sibling fixes preserved.",
+      "validation": "Offline validation pending; no gameplay validation."
+    },
+    {
+      "gameSlug": "openhv",
+      "addedPlatforms": [
+        "darwin"
+      ],
+      "guard": "Exact full launcherInstall.fixes value from current public install endpoint; existing saves and sibling fixes preserved.",
+      "validation": "Offline validation pending; no gameplay validation."
+    },
+    {
+      "gameSlug": "widelands",
+      "addedPlatforms": [
+        "darwin",
+        "linux"
+      ],
+      "guard": "Exact full launcherInstall.fixes value from current public install endpoint; existing saves and sibling fixes preserved.",
+      "validation": "Offline validation pending; no gameplay validation."
+    }
+  ],
+  "findings": {
+    "openhv": "20250725 pins OpenRA release-20250330. macOS user root is HOME/Library/Application Support/OpenRA; GameSaveBrowserLogic writes Saves/hv/<mod version>/*.orasav. Packaging uses engine launcher without Engine.SupportDir override. Portable Support/custom overrides are excluded.",
+    "widelands": "v1.3.1 defaults USE_XDG on Linux and explicitly disables it on Apple. Linux prefers an existing HOME/.widelands before XDG_DATA_HOME/widelands (default HOME/.local/share/widelands); macOS uses HOME/.widelands. save contains packed/unpacked .wgf and campaigns.conf scenario unlocks. AppImage workflow keeps default USE_XDG. Empty XDG_DATA_HOME is a source edge case: getenv-empty yields /widelands, whereas launcher uses HOME fallback; excluded from supported profile.",
+    "unknownHorizons": "2019.1 uses UH_USER_DATA_DIR then UH_USER_DIR then XDG_DATA_HOME/unknown-horizons, default HOME/.local/share/unknown-horizons on all non-Windows platforms, including macOS. Saves are under save and use sqlite, with autosave/quicksave/multiplayer_save subfolders. Current catalog explicitly installs Windows setup and lists Wine prefix executable paths; native operation omitted."
+  },
+  "excluded": [
+    {
+      "gameSlug": "triplea",
+      "platform": "win32",
+      "reason": "Unsigned current Windows feed 0.3.246 lacks preferred-root capability. Existing Windows candidate remains research only; do not activate a shared-channel recipe based solely on signed 0.3.250."
+    },
+    {
+      "gameSlug": "openhv",
+      "platform": "linux",
+      "reason": "Source uses XDG_CONFIG_HOME with HOME/.config fallback and modern-over-legacy precedence, plus portable Support override. Launcher only implements special defaulting for XDG_DATA_HOME, not XDG_CONFIG_HOME. No incorrect default or AppData substitute added."
+    },
+    {
+      "gameSlug": "unknown-horizons",
+      "platform": "darwin,linux",
+      "reason": "Native paths confirmed but native catalog route is not. The present Windows/Wine install must not acquire a native save badge from a path that belongs to a different build.",
+      "researchRecipe": {
+        "darwin": {
+          "path": {
+            "directory": "%XDG_DATA_HOME%/unknown-horizons/save",
+            "files": [
+              "**/*.sqlite"
+            ],
+            "notice": "Native Unknown Horizons 2019.1 saved games only. Restore after closing the game with matching content. UH_USER_DATA_DIR/UH_USER_DIR overrides, Windows/Wine profiles, custom maps, settings and caches are excluded."
+          },
+          "verified": "Pinned upstream 79c620b4 confirms non-Windows XDG_DATA_HOME or HOME/.local/share data root, save child and sqlite extension. Native route not verified in current catalog; not activation-ready."
+        },
+        "linux": {
+          "path": {
+            "directory": "%XDG_DATA_HOME%/unknown-horizons/save",
+            "files": [
+              "**/*.sqlite"
+            ],
+            "notice": "Native Unknown Horizons 2019.1 saved games only. Restore after closing the game with matching content. UH_USER_DATA_DIR/UH_USER_DIR overrides, Windows/Wine profiles, custom maps, settings and caches are excluded."
+          },
+          "verified": "Pinned upstream 79c620b4 confirms non-Windows XDG_DATA_HOME or HOME/.local/share data root, save child and sqlite extension. Native route not verified in current catalog; not activation-ready."
+        }
+      }
+    }
+  ],
+  "validation": {
+    "schema": "PASS: production parseWave, offline validateWaveValues and strict launchFixesSchema for all 4 operations. Two Widelands notices were shortened to the 300-character limit and all schemas passed afterward; paths and filters unchanged. No database connection.",
+    "guardPreservation": "PASS: expected fixes re-read from live install endpoints; all existing sibling fixes and platform recipes unchanged in set values.",
+    "syntheticSelectionAndRestore": "PASS: 5 platform fixtures using implemented saveLocations and filteredSaves copy/restore. Tested TripleA preferred-root selection, Widelands legacy-root precedence, openSEEK Linux HOME fallback, nested OpenHV orasav and packed/unpacked Widelands saves. Included files restored, excluded settings/log/replay files preserved. Host was Windows with simulated platform context, not native gameplay.",
+    "gameplay": "not performed"
+  },
+  "nextStep": "Parent reviews scoped platform coverage, feed/source evidence limitations and client compatibility; re-read expected guards before integrating into the reviewed catalog-wave workflow. This file is not pending.json and performs no deployment."
+}

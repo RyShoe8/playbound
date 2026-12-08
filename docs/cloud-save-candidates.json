@@ -1,7 +1,7 @@
 {
   "status": "catalog-configured-with-next-wave-prepared",
-  "reviewedOn": "2026-12-04",
-  "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client.",
+  "reviewedOn": "2026-12-07",
+  "activation": "Use each entry's status to distinguish prepared recipes, catalog-configured rollouts and withdrawals. Catalog configuration and synthetic filesystem tests do not establish gameplay restoration. New launcher capabilities require a compatible client. Review 2026-12-07 reconciles live configuration only. proposedRefinement is inactive research, not a replacement for recipe or a deployment instruction.",
   "candidates": [
     {
       "gameSlug": "stronghold-crusader-hd",
@@ -167,7 +167,9 @@
         "https://raw.githubusercontent.com/love2d/love/11.5/src/love.cpp",
         "https://raw.githubusercontent.com/love2d/love/11.5/src/common/macosx.mm"
       ],
-      "validationNote": "Packaged openseek shell script starts love.AppImage --appimage-extract-and-run openseek.love without --fused. Identical .love payload to Mac: SHA256 7b5a748e4675502f80cd32964bc17103185f1fdd12d9be52e586e92a9d604be2. LÖVE 11.5 uses XDG_DATA_HOME/love/openseek, default HOME/.local/share/love/openseek. Keep inactive until clients have XDG-default root support; no gameplay validation."
+      "validationNote": "Packaged openseek shell script starts love.AppImage --appimage-extract-and-run openseek.love without --fused. Identical .love payload to Mac: SHA256 7b5a748e4675502f80cd32964bc17103185f1fdd12d9be52e586e92a9d604be2. LÖVE 11.5 uses XDG_DATA_HOME/love/openseek, default HOME/.local/share/love/openseek. Keep inactive until clients have XDG-default root support; no gameplay validation.",
+      "reviewedOn": "2026-12-07",
+      "rolloutBlocker": "Required preferred-root/XDG-default resolution exists in this checkout saveLocations.js. Distribution of a compatible launcher and live recipe activation have not been established; do not describe this as missing source implementation. Gameplay restoration remains unvalidated."
     },
     {
       "gameSlug": "trigger-rally",
@@ -450,7 +452,9 @@
         "https://github.com/triplea-game/triplea/blob/61c6128871542fb9b8ca63970f9e631a02afc463/game-app/game-core/src/main/java/games/strategy/triplea/settings/ClientSetting.java",
         "https://github.com/triplea-game/triplea/blob/61c6128871542fb9b8ca63970f9e631a02afc463/game-app/game-core/src/main/java/games/strategy/engine/framework/GameDataFileUtils.java"
       ],
-      "validationNote": "Prepared only: not activated in the catalog. The engine prefers the literal HOME/Documents/triplea directory when it exists, otherwise HOME/triplea; this is not the Windows redirected Documents known folder. User preference overrides are excluded. Standard Windows and macOS installers are offered by the catalog."
+      "validationNote": "Prepared only: not activated in the catalog. The engine prefers the literal HOME/Documents/triplea directory when it exists, otherwise HOME/triplea; this is not the Windows redirected Documents known folder. User preference overrides are excluded. Standard Windows and macOS installers are offered by the catalog.",
+      "reviewedOn": "2026-12-07",
+      "rolloutBlocker": "Required preferred-root/XDG-default resolution exists in this checkout saveLocations.js. Distribution of a compatible launcher and live recipe activation have not been established; do not describe this as missing source implementation. Gameplay restoration remains unvalidated."
     },
     {
       "gameSlug": "diablo-hellfire",
@@ -1097,7 +1101,7 @@
       "editionSlug": "rvgl-original",
       "platform": "win32",
       "versionObserved": "2023.10.30 (parent catalog label)",
-      "status": "catalog-configured",
+      "status": "inherited-recipe-unverified",
       "observedLayout": "Existing rvgl-original install contains profiles, times and replays beside rvgl.exe. No game files downloaded or save contents read.",
       "pathToInvestigate": "{installDir}",
       "entriesToInvestigate": [
@@ -1133,7 +1137,8 @@
         "Confirm restore preserves unrelated settings and files, and test catalog removal, offline cache refresh and edition isolation.",
         "Activate only rvgl-original on Windows after validation; evaluate rvgl-online and other platforms separately."
       ],
-      "validationNote": "Historical candidate checks retained as follow-up gameplay validation, not a claim of completion. User authorized source-confirmed community rollout after synthetic safety tests; current scope is the game-level Windows recipe."
+      "validationNote": "Public edition has no explicit saves override. Base catalog contains the documented RVGL recipe; edition inheritance and actual install root require verification. Earlier synthetic validation text is historical, not a test performed by this audit.",
+      "reviewedOn": "2026-12-07"
     },
     {
       "gameSlug": "wolfenstein",
@@ -1343,7 +1348,7 @@
     {
       "gameSlug": "necesse",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
       ],
@@ -1359,12 +1364,14 @@
           "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
         }
       },
-      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding.",
+      "reviewedOn": "2026-12-07",
+      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit."
     },
     {
       "gameSlug": "openhv",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
       ],
@@ -1380,12 +1387,14 @@
           "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
         }
       },
-      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding.",
+      "reviewedOn": "2026-12-07",
+      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit."
     },
     {
       "gameSlug": "widelands",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
       ],
@@ -1401,14 +1410,17 @@
           "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
         }
       },
-      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding.",
+      "reviewedOn": "2026-12-07",
+      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit."
     },
     {
       "gameSlug": "vintage-story",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "sources": [
-        "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml",
+        "https://wiki.vintagestory.at/VintagestoryData_folder"
       ],
       "recipe": {
         "win32": {
@@ -1422,12 +1434,37 @@
           "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
         }
       },
-      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding.",
+      "reviewedOn": "2026-12-07",
+      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit.",
+      "proposedRefinement": {
+        "status": "prepared-source-confirmed-not-activated",
+        "reviewedOn": "2026-12-07",
+        "recipe": {
+          "win32": {
+            "path": {
+              "directory": "%APPDATA%/VintagestoryData/Saves",
+              "files": [
+                "*.vcdbs",
+                "*.vcdbs-wal",
+                "*.vcdbs-shm"
+              ],
+              "notice": "Backs up local world databases and their SQLite companion files in the standard Windows save folder. Close the game before snapshot and restore. Minimap data, server administration files, mods, backups and custom data locations are separate."
+            },
+            "verified": "Official project wiki documents the Windows data root and these three save file types. Documentation-only proposal; filesystem selection and gameplay restore not tested in this audit."
+          }
+        },
+        "activationBlockers": [
+          "Confirm the supported installed version uses this flat save layout and does not require additional files.",
+          "Verify snapshot/restore occurs with the world closed; copying live SQLite companions independently is not a consistency guarantee.",
+          "Validate restored world with matching game/mod versions and preserve existing player settings."
+        ]
+      }
     },
     {
       "gameSlug": "rimworld",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
       ],
@@ -1444,12 +1481,14 @@
           "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
         }
       },
-      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding.",
+      "reviewedOn": "2026-12-07",
+      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit."
     },
     {
       "gameSlug": "terraria",
       "platform": "win32",
-      "status": "prepared-for-community-rollout",
+      "status": "catalog-configured",
       "sources": [
         "https://github.com/mtkennerly/ludusavi-manifest/blob/65bf94be1e6657631fc4696bb9efefcc255b838c/data/manifest.yaml"
       ],
@@ -1466,7 +1505,9 @@
           "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
         }
       },
-      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding."
+      "validationNote": "Community-maintained path evidence. Narrowed to progress directories/files; excludes account-specific Steam data, configs and unrelated game assets. Gameplay validation outstanding.",
+      "reviewedOn": "2026-12-07",
+      "rolloutEvidence": "Exact recipe equality with public launcher catalog observed 2026-12-08T00:41:03.787Z. Read-only configuration check; no deployment or gameplay test performed in this audit."
     },
     {
       "gameSlug": "medal-of-honor-allied-assault",

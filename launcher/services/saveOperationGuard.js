@@ -8,6 +8,7 @@ function createSaveOperationGuard({ isRunning }) {
     return Object.assign(new Error(message), { code });
   }
   return {
+    isBusy(slug) { return saving.has(slug) || launching.has(slug) || Boolean(isRunning(slug)); },
     beginLaunch(slug) {
       if (saving.has(slug)) throw busy("SAVE_OPERATION_BUSY", "Wait for this game's save operation to finish, then play again.");
       if (launching.has(slug)) throw busy("SAVE_GAME_RUNNING", "This game is already starting.");

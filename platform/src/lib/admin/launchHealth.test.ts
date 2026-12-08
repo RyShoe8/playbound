@@ -6,6 +6,16 @@ const row = (event: string, count: number, code = "", slug = "game", edition = "
 });
 
 describe("launch health ranking", () => {
+  it("keeps short sessions separate from crashes and launch denominators", () => {
+    const [game] = buildLaunchHealth([row("edition_launched", 10), row("launch_failed", 2, "EARLY_EXIT"), row("game_ended", 3, "SHORT_SESSION"), row("game_ended", 7, "SESSION"), row("game_ended", 8)]);
+    expect(game).toMatchObject({ outcomes: 12, failed: 2, earlyExits: 2, endedSessions: 10, shortSessions: 3, shortSessionRate: 30 });
+    expect(game.codes).toEqual([{ code: "EARLY_EXIT", count: 2 }]);
+  });
+
+  it("handles sessions started before the reporting window without inventing launch outcomes", () => {
+    const [game] = buildLaunchHealth([row("game_ended", 1, "SHORT_SESSION")]);
+    expect(game).toMatchObject({ outcomes: 0, failureRate: null, shortSessionRate: 100 });
+  });
   it("uses finished outcomes once, without counting attempts or sessions", () => {
     const [game] = buildLaunchHealth([row("edition_launched", 8), row("launch_failed", 1, "EARLY_EXIT"), row("launch_failed", 1, "JAVA_MISSING"), row("launch_attempted", 10), row("session_started", 8)]);
     expect(game).toMatchObject({ outcomes: 10, failed: 2, earlyExits: 1, earlyExitRate: 10, failureRate: 20, lowSample: false });
@@ -47,7 +57,12 @@ it("scopes the query, bounds its time window, and distinguishes unavailable tele
   const match = mocks.aggregate.mock.calls[0][0][0].$match;
   expect(match["properties.gameSlug"]).toBe("game");
   expect(match.createdAt.$lte.getTime() - match.createdAt.$gte.getTime()).toBe(86400000);
-  expect(match.event.$in).toEqual(["edition_launched", "launch_failed"]);
+  expect(match.$or).toEqual([
+    { event: { $in: ["edition_launched", "launch_failed"] } },
+    { event: "game_ended", "properties.durationMs": { $type: "number", $gte: 0 }, "properties.incomplete": { $ne: true } },
+  ]);
+  const group = mocks.aggregate.mock.calls[0][0][1].$group;
+  expect(group._id.code.$cond[1].$cond[0]).toEqual({ $lt: ["$properties.durationMs", 60000] });
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   mocks.option.mockRejectedValue(new Error("offline"));
   expect(await getLaunchHealth()).toEqual({ rows: [], unavailable: true });

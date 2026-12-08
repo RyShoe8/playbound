@@ -18,13 +18,22 @@ function selectProfile(profiles, hardware) {
 
 /** Seed a missing settings file only. Existing settings, even malformed ones, belong to the player. */
 async function applyHardwareDefaults(rule, ctx) {
+  if (typeof rule.path !== "string" || rule.path.split(/[\\/]/).includes("..")) throw new Error("Unsafe hardware settings path");
   const paths = expandPath(rule.path, {
     platform: ctx.platform, roots: ctx.roots,
     exeDir: ctx.info?.exe ? path.dirname(ctx.info.exe) : null,
     installDir: ctx.info?.dir,
   });
   const file = paths[0];
-  if (!file || fs.existsSync(file)) return { status: "preserved" };
+  if (!file) return { status: "preserved" };
+  if (!path.isAbsolute(file) || /[{}%]/.test(file)) throw new Error("Unsafe hardware settings path");
+  // lstat also sees dangling links; never seed through a linked parent directory.
+  for (let parent = path.dirname(file); ; parent = path.dirname(parent)) {
+    const stat = fs.lstatSync(parent, { throwIfNoEntry: false });
+    if (stat && (!stat.isDirectory() || stat.isSymbolicLink())) throw new Error("Unsafe hardware settings directory");
+    if (path.dirname(parent) === parent) break;
+  }
+  if (fs.lstatSync(file, { throwIfNoEntry: false })) return { status: "preserved" };
   const profile = selectProfile(rule.params?.profiles, ctx.hardware);
   if (!profile) return { status: "no-match" };
   const values = profile.values;
@@ -42,8 +51,8 @@ async function applyHardwareDefaults(rule, ctx) {
   } else if (rule.params.format === "json") {
     body = JSON.stringify(values, null, 2) + "\n";
   } else throw new Error("Unknown hardware settings format");
-  await fs.promises.mkdir(path.dirname(file), { recursive: true });
-  try { await fs.promises.writeFile(file, body, { encoding: "utf8", flag: "wx" }); }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  try { fs.writeFileSync(file, body, { encoding: "utf8", flag: "wx" }); }
   catch (error) { if (error.code === "EEXIST") return { status: "preserved" }; throw error; }
   return { status: "created", profile: profile.label };
 }

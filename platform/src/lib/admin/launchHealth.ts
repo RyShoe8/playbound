@@ -10,13 +10,18 @@ export async function getLaunchHealth({ days = 7, gameSlug = "" }: { days?: numb
     const now = new Date();
     const counts = await TelemetryEvent.aggregate<LaunchHealthCount>([
       { $match: {
-        event: { $in: ["edition_launched", "launch_failed"] },
+        $or: [
+          { event: { $in: ["edition_launched", "launch_failed"] } },
+          { event: "game_ended", "properties.durationMs": { $type: "number", $gte: 0 }, "properties.incomplete": { $ne: true } },
+        ],
         createdAt: { $gte: new Date(now.getTime() - windowDays * 86400000), $lte: now },
         isBot: { $ne: true },
         "properties.gameSlug": gameSlug || { $type: "string", $ne: "" },
       } },
       { $group: {
-        _id: { slug: "$properties.gameSlug", edition: "$properties.editionSlug", platform: PLATFORM_EXPR, event: "$event", code: "$properties.code" },
+        _id: { slug: "$properties.gameSlug", edition: "$properties.editionSlug", platform: PLATFORM_EXPR, event: "$event", code: {
+          $cond: [{ $eq: ["$event", "game_ended"] }, { $cond: [{ $lt: ["$properties.durationMs", 60000] }, "SHORT_SESSION", "SESSION"] }, "$properties.code"],
+        } },
         count: { $sum: 1 }, latest: { $max: "$createdAt" },
       } },
     ]).option({ maxTimeMS: 10000 });

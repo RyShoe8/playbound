@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 /**
  * Keeping installed editions and mods current without losing what is in them.
@@ -73,6 +74,7 @@ function modUpdateAction({ record, downloadKind, latestVersion }) {
   if (!seen && downloadKind !== "github-zip") return "remember";
   const current = seen || normalizedVersion(record?.version);
   if (current === latest || normalizedVersion(record?.autoUpdateTriedTo) === latest) return "none";
+  if (compareVersions(latest, current) === -1) return "none";
   return "update";
 }
 
@@ -168,6 +170,10 @@ function carryPlayerFiles(previousDir, newDir, installedAtMs) {
 function mergeModFiles(unpackedDir, targetDir, previousStamps) {
   const incoming = listFiles(unpackedDir);
   const incomingSet = new Set(incoming);
+  for (const rel of new Set([...incoming, ...Object.keys(previousStamps || {})])) {
+    checkedPath(targetDir, rel.split(path.sep).join("/"));
+  }
+  for (const rel of incoming) checkedPath(unpackedDir, rel.split(path.sep).join("/"));
   const stamps = {};
   const edited = (rel, stat) => previousStamps?.[rel] && !stampMatches(previousStamps[rel], stat) && !CODE_FILE.test(rel);
   for (const rel of incoming) {
@@ -189,53 +195,130 @@ function mergeModFiles(unpackedDir, targetDir, previousStamps) {
   return stamps;
 }
 
-/** A relative path from saved state that stays inside its folder. */
+const ROLLBACK_MANIFEST = ".playbound-mod-rollback.json";
+
+/** Reject ambiguous Windows paths even when validating on another platform. */
 function safeRel(rel) {
-  const norm = path.normalize(String(rel || ""));
-  return norm && norm !== "." && !path.isAbsolute(norm) && !norm.startsWith("..") ? norm : null;
+  if (typeof rel !== "string" || !rel || /[\\:\x00]/.test(rel) || path.isAbsolute(rel)) return null;
+  const parts = rel.split("/");
+  if (parts.some(part => !part || part === "." || part === ".." || /[. ]$/.test(part))) return null;
+  return rel;
 }
 
-/**
- * Before a mod update is merged, copies every file in the target folder that
- * the merge may overwrite or remove into rollbackDir. Returns what was saved
- * and which incoming files are new, so restoreModFiles can undo the merge.
- */
+/** Inspect every existing component, including the root's ancestors (junctions too). */
+function checkedPath(root, rel) {
+  if (!safeRel(rel)) throw new Error(`Unsafe mod path: ${rel}`);
+  const full = path.resolve(root, rel);
+  const parsed = path.parse(full);
+  let current = parsed.root;
+  const parts = full.slice(parsed.root.length).split(path.sep);
+  for (let i = 0; i < parts.length; i++) {
+    current = path.join(current, parts[i]);
+    let stat;
+    try { stat = fs.lstatSync(current); } catch (err) {
+      if (err.code === "ENOENT") continue;
+      throw err;
+    }
+    if (stat.isSymbolicLink() || (i < parts.length - 1 ? !stat.isDirectory() : !stat.isFile())) {
+      throw new Error(`Unsafe mod file: ${current}`);
+    }
+  }
+  return full;
+}
+
+function fileHash(file) {
+  let fd;
+  try { fd = fs.openSync(file, "r"); }
+  catch (err) { if (err.code === "ENOENT") return null; throw err; }
+  try {
+    // Mod archives can be gigabytes; hash with fixed memory, including short reads.
+    const buffer = Buffer.allocUnsafe(64 * 1024);
+    const hash = crypto.createHash("sha256");
+    let length;
+    while ((length = fs.readSync(fd, buffer, 0, buffer.length, null)) !== 0) {
+      hash.update(buffer.subarray(0, length));
+    }
+    return hash.digest("hex");
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/** Persist both backup integrity and the expected merge result before changing the target. */
 function snapshotModFiles(unpackedDir, targetDir, previousStamps, rollbackDir) {
-  const incoming = listFiles(unpackedDir);
+  // Backup writes must never overlap the installed game or the unpacked release.
+  const overlaps = (a, b) => {
+    const rel = path.relative(path.resolve(a), path.resolve(b));
+    return !rel || (!path.isAbsolute(rel) && rel !== ".." && !rel.startsWith(".." + path.sep));
+  };
+  for (const dir of [targetDir, unpackedDir]) {
+    if (overlaps(dir, rollbackDir) || overlaps(rollbackDir, dir)) throw new Error("Mod backup folders overlap");
+  }
+  const incoming = listFiles(unpackedDir).map(rel => rel.split(path.sep).join("/"));
   const incomingSet = new Set(incoming);
   const saved = [];
   const added = [];
-  for (const rel of new Set([...incoming, ...Object.keys(previousStamps || {})])) {
-    const safe = safeRel(rel);
-    if (!safe) continue;
-    const source = path.join(targetDir, safe);
-    if (fs.existsSync(source) && fs.statSync(source).isFile()) {
-      const dest = path.join(rollbackDir, safe);
+  const files = Object.create(null);
+  const metadata = checkedPath(rollbackDir, ROLLBACK_MANIFEST);
+  for (const rel of new Set([...incoming, ...Object.keys(previousStamps || {}).map(rel => rel.split(path.sep).join("/"))])) {
+    if (rel.toLowerCase() === ROLLBACK_MANIFEST) throw new Error("Reserved rollback filename");
+    const source = checkedPath(targetDir, rel);
+    const dest = checkedPath(rollbackDir, rel);
+    const before = fileHash(source);
+    if (before === null && !incomingSet.has(rel)) continue;
+    const stamp = previousStamps?.[rel] || previousStamps?.[rel.split("/").join(path.sep)];
+    const stat = before === null ? null : fs.statSync(source);
+    let after = null;
+    if (incomingSet.has(rel)) {
+      after = stamp && stat && !stampMatches(stamp, stat) && !CODE_FILE.test(rel)
+        ? before : fileHash(checkedPath(unpackedDir, rel));
+    } else if (stat && !stampMatches(stamp, stat)) after = before;
+    files[rel] = { before, after };
+    if (before !== null) {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(source, dest);
-      saved.push(safe);
-    } else if (incomingSet.has(rel)) {
-      added.push(safe);
-    }
+      saved.push(rel);
+    } else if (incomingSet.has(rel)) added.push(rel);
   }
+  fs.mkdirSync(rollbackDir, { recursive: true });
+  fs.writeFileSync(metadata, JSON.stringify({ version: 1, files }));
   return { saved, added };
 }
 
-/** Puts a mod's folder back as snapshotModFiles found it. */
+/** Validate the entire backup first; leave post-update edits and deletions alone. */
 function restoreModFiles({ dir: rollbackDir, saved = [], added = [] }, targetDir) {
-  for (const rel of added) {
-    const safe = safeRel(rel);
-    if (safe) fs.rmSync(path.join(targetDir, safe), { force: true });
+  const manifest = JSON.parse(fs.readFileSync(checkedPath(rollbackDir, ROLLBACK_MANIFEST), "utf8"));
+  if (manifest?.version !== 1 || !manifest.files || !Array.isArray(saved) || !Array.isArray(added)) {
+    throw new Error("Invalid mod rollback manifest");
   }
-  for (const rel of saved) {
-    const safe = safeRel(rel);
-    if (!safe) continue;
-    const source = path.join(rollbackDir, safe);
-    if (!fs.existsSync(source)) continue;
-    const dest = path.join(targetDir, safe);
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(source, dest);
+  const listed = [...saved, ...added];
+  if (new Set(listed).size !== listed.length || listed.length !== Object.keys(manifest.files).length) {
+    throw new Error("Incomplete mod rollback manifest");
   }
+  const operations = [];
+  let preserved = 0;
+  for (const rel of listed) {
+    const entry = Object.hasOwn(manifest.files, rel) && manifest.files[rel];
+    const hashValid = hash => hash === null || (typeof hash === "string" && /^[a-f0-9]{64}$/.test(hash));
+    if (!entry || !hashValid(entry.before) || !hashValid(entry.after) || saved.includes(rel) !== (entry.before !== null)) {
+      throw new Error(`Invalid rollback entry: ${rel}`);
+    }
+    const source = checkedPath(rollbackDir, rel);
+    const dest = checkedPath(targetDir, rel);
+    if (entry.before !== null && fileHash(source) !== entry.before) throw new Error(`Missing or corrupt mod backup: ${rel}`);
+    const current = fileHash(dest);
+    if (current === entry.before) continue; // Also supports retrying a partially completed restore.
+    if (current !== entry.after) { preserved++; continue; }
+    operations.push({ source, dest, remove: entry.before === null });
+  }
+  for (const { source, dest, remove } of operations) {
+    if (remove) fs.rmSync(dest, { force: true });
+    else {
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(source, dest);
+    }
+  }
+  return { restored: operations.length, preserved };
 }
 
 module.exports = {

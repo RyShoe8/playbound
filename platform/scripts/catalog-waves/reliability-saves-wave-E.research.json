@@ -1,0 +1,1326 @@
+{
+  "reviewedAt": "2026-12-08T01:04:10.396661+00:00",
+  "scope": "Wave E only; source research and guarded proposals, no activation",
+  "publicSnapshots": [
+    {
+      "editions": {
+        "game": {
+          "slug": "star-wars-fate-of-the-galaxy",
+          "title": "Star Wars: Fate of the Galaxy"
+        },
+        "editions": [
+          {
+            "id": "virtual:star-wars-fate-of-the-galaxy",
+            "gameSlug": "star-wars-fate-of-the-galaxy",
+            "slug": "official",
+            "name": "Official",
+            "shortDescription": "Original Trilogy dogfighting, tuned against the films themselves, on an engine built for space combat.",
+            "description": "Fate of the Galaxy puts the Original Trilogy's space battles ahead of the technical manuals. Its volunteer developers studied the films' combat to shape speed, damage, and maneuverability, aiming for the sharp, dangerous exchanges around Yavin and Endor. That makes it more than Star Wars models dropped into another space game. It has a particular idea of how an X-wing should move, how quickly a mistake should hurt, and why a fighter pilot ought to spend more time avoiding fire than absorbing it.\n\nThe result is a free standalone total conversion built on FreeSpace Open, the community-developed continuation of Volition's FreeSpace 2 engine. You do not need to buy FreeSpace 2 to play it. Released in October 2026 by the Fate of the Galaxy Dev Team, it is an unofficial fan production with a substantial range of ways to fly: linked story campaigns, generated campaigns, standalone missions, training, and multiplayer. The cockpit is the center of the experience. This is a pilot's view of a fleet battle, not a strategy game in which you personally steer every capital ship.\n\nThe factions make that viewpoint interesting. Rebel fighters generally emphasize durability and versatile weapon loads, while Imperial opposition can make maneuverability the more pressing concern. An X-wing is not simply a TIE fighter with a friendlier paint job. Rebel secondary weapons and the ability to work alongside other pilots help offset situations where an opponent can turn more effectively. The larger ships have their own character too, from fast Corellian corvettes to the strong shield regeneration of Mon Calamari cruisers. What is supporting the dogfight matters as well as what is directly in your sights.\n\nStory campaigns follow Rebel, smuggler, and Imperial perspectives, with performance affecting later opportunities. Dynamic campaigns instead let you choose parameters, recruit a persistent fleet, and develop surviving wingmen. Rising rank expands your orders. Protecting another pilot therefore preserves someone who can become more capable, giving a rescue value beyond the current fight.\n\nMobile Target Mode provides primary aim assistance; Stationary Target Mode sacrifices that help for faster weapon recharge against large targets. Capital-ship attacks therefore ask for a different setup from a chase. Subsystems offer specific objectives too: hitting sensors reduces turret firing frequency, while damaging weapon-control systems reduces their effectiveness. A big opponent can become less dangerous before its hull fails.\n\nEven closing an X-wing's s-foils involves a trade: more speed, less maneuverability, and no primary fire. Engine power improves handling, so movement and power management work together. These choices make escaping, repositioning, and attacking distinct parts of a pass rather than one continuous attempt to keep the trigger down.\n\nMission objectives extend that attention to detail. The released campaigns include scanning, docking, rescue, and reconnaissance tasks, alongside fights where disabling a ship's engine matters more than destroying the vessel outright. A powerful attack is not automatically a successful one. That distinction gives a pilot reasons to read the briefing and notice what the mission actually needs. The cinematic ambition is supported by jobs that involve restraint and coordination, not only the ability to erase everything colored hostile on the display.\n\nThe game also makes room for different kinds of controls. Mouse users can switch between a maneuvering mode suited to sustained turns and an aiming mode for precision. Multi-device setups can use up to four separate controllers, while VR and head tracking are supported for pilots who want to look around the cockpit more naturally. That flexibility matters because the same movement system can feel very different through a stick, a mouse, or a head-tracked view. The configuration is there to serve the flying rather than demand one particular collection of hardware.\n\nThe cockpit presentation and configurable weapon loadouts reinforce the appeal of choosing a craft. The release contains a broad ship roster, with familiar Rebel fighters and Imperial machines sharing the stage with less obvious choices. Selecting a loadout is a chance to connect the mission's demands to the fighter you intend to bring. Wingman commands extend that preparation into the battle. You are still one pilot, but you do not have to treat friendly craft as decorative traffic while trying to solve every problem alone.\n\nFor players who want to build their own scenarios, FRED is the mission editor used by the team itself. Its missions are text-based files that can be shared with other players, and dedicated documentation supports creation. The later 2.x release also introduced a clearer route for keeping custom content separate from the main game through a MyMod template. That separation gives an enthusiast room to develop a personal mission collection without making every update a collision with their own work. It is a useful extension of a game already interested in letting people shape their next sortie.\n\nMultiplayer is included, with the developers favoring LAN conditions. High ping can make synchronization less satisfactory, and some advanced single-player features are omitted online. The larger attraction remains the range of solo campaigns and scenarios. Configurable difficulty, training, and practice offer room to learn before committing to harder sorties. That is valuable in a game where understanding a ship can matter as much as quickly reacting to a target.\n\nPlayBound brings a few upgrades of its own. The PlayBound launcher installs Star Wars: Fate of the Galaxy in one click, native Mac build included. With PlayBound Connect, one player hosts Star Wars: Fate of the Galaxy on their own PC and the rest of the party joins over the internet. Connect puts the whole party on one private network, so the game's LAN mode works over the internet with no port forwarding.\n\nFate of the Galaxy's strongest invitation is specific: choose a side, learn what its craft can do, and take part in battles shaped around the films' restless movement. The free download contains the game itself, with Windows, Linux, and macOS versions available. Its ambition lies in making familiar silhouettes behave like machines with meaningful differences. Seeing the fighter is the nostalgic pleasure. Learning when to turn, when to change modes, and when another pilot needs help is what gives the next mission its pull.",
+            "type": "official",
+            "status": "active",
+            "visibility": "public",
+            "sortOrder": 0,
+            "isDefault": true,
+            "branding": {
+              "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/star-wars-fate-of-the-galaxy/cover-1793456755248-dy7k4.webp",
+              "screenshots": [
+                "https://www.fateofthegalaxy.net/screenshots/screen_1.png",
+                "https://www.fateofthegalaxy.net/screenshots/screen_2.png",
+                "https://www.fateofthegalaxy.net/screenshots/screen_3.png",
+                "https://www.fateofthegalaxy.net/screenshots/screen_4.png",
+                "https://www.fateofthegalaxy.net/screenshots/screen_5.png",
+                "https://www.fateofthegalaxy.net/screenshots/screen_6.png",
+                "https://www.fateofthegalaxy.net/screenshots/screen_7.png",
+                "https://www.fateofthegalaxy.net/screenshots/cruiser_action.png"
+              ],
+              "videos": [
+                "https://www.youtube.com/watch?v=HB0uCUAU8sk"
+              ]
+            },
+            "links": {
+              "website": "https://www.fateofthegalaxy.net/"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "Knossos.NET",
+                "url": "https://www.moddb.com/games/fate-of-the-galaxy/downloads/fate-of-the-galaxy-release-windows",
+                "urlMac": "https://www.moddb.com/games/fate-of-the-galaxy/downloads/fate-of-the-galaxy-release-mac",
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": "https://www.moddb.com/games/fate-of-the-galaxy/downloads/fate-of-the-galaxy-release-linux",
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "FotG_Win2.zip",
+                "versionLabel": "moddb-319835-3210fb12ddef9d52b23c320c2bfa1926",
+                "knownExePaths": [
+                  "Knossos.NET.exe",
+                  "Knossos.NET-x86_64.AppImage",
+                  "Knossos.NET.app"
+                ],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "ModDB file pages; launcher resolves the CDN link and checks MD5. Windows zip is the full portable game; Mac DMG and Linux zip are Knossos.NET only (game installs inside Knossos). Linux Knossos needs dotnet-runtime-6.0; ARM Linux players Locate the aarch64 AppImage.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "requirements": {
+              "min": "Not published by the developer. From the shipped files: Windows: 64-bit with an AVX CPU (bundled FSO 26.0.1 is x64 AVX only), OpenGL 3.2 GPU; integrated graphics works at lower settings per the team. macOS: Knossos.NET 1.3.13, Apple Silicon or Intel. Linux: x86_64 or aarch64 plus dotnet-runtime-6.0. CPU, RAM, VRAM not published. Free space: ~9.3 GB installed (3.49 GB zip) plus the zip during install.",
+              "recommended": "Not published by the developer for any platform. RAM, CPU model, GPU model and VRAM figures are not published."
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "features": [
+              "Singleplayer",
+              "Story Campaign",
+              "Multiplayer",
+              "LAN Support",
+              "Controller Support",
+              "Flightstick Support",
+              "Map Editor",
+              "Mod Support",
+              "Community Content"
+            ],
+            "tags": [
+              "Star Wars",
+              "Flight Sim",
+              "Fan Game",
+              "VR",
+              "Mission Editor"
+            ],
+            "aliases": [
+              "FotG",
+              "Fate of the Galaxy",
+              "Star Wars Fate of the Galaxy",
+              "FreeSpace Star Wars"
+            ],
+            "languages": [],
+            "patchNotes": [],
+            "faq": [
+              {
+                "q": "Is Fate of the Galaxy free?",
+                "a": "Yes, completely. It is a volunteer fan project that takes no donations, and nothing is sold inside it."
+              },
+              {
+                "q": "Is it an official Star Wars game?",
+                "a": "No. It is a fan-made total conversion and is not associated with Lucasfilm or Disney. It has no licence from the rights holders, which is why it is free and distributed only by the team."
+              },
+              {
+                "q": "Do I need FreeSpace 2?",
+                "a": "No. It runs on the open-source FreeSpace Open engine and the download includes everything; FreeSpace 2 is not required."
+              },
+              {
+                "q": "How big is the download?",
+                "a": "On Windows the zip is 3.49 GB and extracts to about 9.3 GB. On Mac (86 MB DMG) and Linux (79 MB zip) the official download is the Knossos launcher, which then downloads the game; budget a similar amount of free space."
+              },
+              {
+                "q": "Can I use a joystick, HOTAS, gamepad or VR headset?",
+                "a": "Yes. The developers support up to four input devices at once, head tracking and VR. Gamepads and joysticks are bound in the game's Options; mouse and keyboard work too, with a toggle between maneuvering and aiming modes."
+              },
+              {
+                "q": "Does it have multiplayer?",
+                "a": "Yes, LAN multiplayer plus a few community standalone servers. A PlayBound party puts your group on one virtual LAN so the in-game LAN browser works across the internet; PlayBound does not run dedicated servers for it."
+              },
+              {
+                "q": "Why does Knossos show up on Linux and Mac instead of the game?",
+                "a": "That is how the developers ship those platforms: the official Mac and Linux downloads are the Knossos launcher, and the game is installed from Knossos' Explore tab. On Linux, Knossos also needs the .NET 6 runtime."
+              },
+              {
+                "q": "What are the system requirements?",
+                "a": "The developers do not publish any. The bundled Windows engine build needs a 64-bit CPU with AVX and the engine needs OpenGL 3.2; the team says integrated graphics can run it smoothly after lowering a few options."
+              },
+              {
+                "q": "Does Star Wars: Fate of the Galaxy have multiplayer?",
+                "a": "Yes. Star Wars: Fate of the Galaxy has multiplayer. You can host a game on your own PC. PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher. It also supports LAN play. There is no subscription and no paid multiplayer tier."
+              }
+            ],
+            "verified": true,
+            "verificationLevel": "official",
+            "population": null,
+            "virtual": true,
+            "installAction": {
+              "kind": "launcher",
+              "label": "Install with PlayBound",
+              "href": "playbound://install/star-wars-fate-of-the-galaxy?edition=official",
+              "method": "playbound_installer",
+              "platforms": [
+                "Windows",
+                "macOS",
+                "Linux"
+              ],
+              "note": "ModDB file pages; launcher resolves the CDN link and checks MD5. Windows zip is the full portable game; Mac DMG and Linux zip are Knossos.NET only (game installs inside Knossos). Linux Knossos needs dotnet-runtime-6.0; ARM Linux players Locate the aarch64 AppImage."
+            }
+          }
+        ]
+      },
+      "slug": "star-wars-fate-of-the-galaxy",
+      "install": {
+        "slug": "star-wars-fate-of-the-galaxy",
+        "title": "Star Wars: Fate of the Galaxy",
+        "blurb": "Original Trilogy dogfighting, tuned against the films themselves, on an engine built for space combat.",
+        "kind": "direct-zip",
+        "art": [
+          "#1e3a5f",
+          "#38bdf8"
+        ],
+        "approxSize": "~9.3 GB",
+        "genres": [
+          "Space",
+          "Simulation"
+        ],
+        "tags": [
+          "Star Wars",
+          "Flight Sim",
+          "Fan Game",
+          "VR",
+          "Mission Editor"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/star-wars-fate-of-the-galaxy/cover-1793456755248-dy7k4.webp",
+        "exeHint": "Knossos.NET",
+        "url": "https://www.moddb.com/games/fate-of-the-galaxy/downloads/fate-of-the-galaxy-release-windows",
+        "urlMac": "https://www.moddb.com/games/fate-of-the-galaxy/downloads/fate-of-the-galaxy-release-mac",
+        "urlLinux": "https://www.moddb.com/games/fate-of-the-galaxy/downloads/fate-of-the-galaxy-release-linux",
+        "fileName": "FotG_Win2.zip",
+        "versionLabel": "moddb-319835-3210fb12ddef9d52b23c320c2bfa1926",
+        "knownExePaths": [
+          "Knossos.NET.exe",
+          "Knossos.NET-x86_64.AppImage",
+          "Knossos.NET.app"
+        ],
+        "note": "ModDB file pages; launcher resolves the CDN link and checks MD5. Windows zip is the full portable game; Mac DMG and Linux zip are Knossos.NET only (game installs inside Knossos). Linux Knossos needs dotnet-runtime-6.0; ARM Linux players Locate the aarch64 AppImage.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "installUrl": "https://playbound.club/api/games/star-wars-fate-of-the-galaxy/install",
+      "editionsUrl": "https://playbound.club/api/games/star-wars-fate-of-the-galaxy/editions"
+    },
+    {
+      "editions": {
+        "game": {
+          "slug": "wings-of-dawn",
+          "title": "Wings of Dawn"
+        },
+        "editions": [
+          {
+            "id": "virtual:wings-of-dawn",
+            "gameSlug": "wings-of-dawn",
+            "slug": "official",
+            "name": "Official",
+            "shortDescription": "A free anime space opera built on the FreeSpace 2 engine, with weapon crafting, multi-lock missiles and a story that remembers your choices.",
+            "description": "Wings of Dawn is a space combat game with an unusually strong interest in the people between the sorties. Built on FreeSpace 2 Open, it mixes fighter combat with visual-novel storytelling and an exuberant anime sensibility. Spoon, also known as KingSpoon, leads a community project that has grown well beyond a simple change of ships and scenery. The result is a free, standalone space opera in which a conversation can be as central to the experience as the next spectacular exchange of missiles.\n\nYou follow Dawn, a girl drawn into a war far larger than herself. Human governments pursue their own interests, the long-eared Cyrvans bring their own attitudes and ambitions, and the powerful Hertak loom alongside their subordinate peoples. That setup makes the galaxy more than a clean division between your fleet and a convenient enemy. Dawn has to find her place among competing forces, while the personal mysteries surrounding her give the conflict another dimension.\n\nThe attraction is the contrast in scale. One moment the story is concerned with individuals and their relationships; the next, fighters are moving around enormous capital ships exchanging fire. You occupy the smaller, more immediate part of that battle. There is a different satisfaction in chasing another fighter while much larger weapons are working nearby: the fleet supplies the spectacle, but the target in front of you still needs your attention. Wings of Dawn wants both the intimate cast and the extravagant battlefield.\n\nIts flying ships offer different interpretations of that role. The Kaze is presented as a nimble interceptor, while the Caliburn is a heavy assault fighter. Guns and missiles provide additional loadout choices, and weapon crafting adds another way to develop the arsenal. The contrast between light interception and heavier assault gives preparation a purpose. Choosing a fighter is not just choosing the shape you want to see in the briefing; it is deciding what kind of combat role sounds enjoyable.\n\nMulti-lock aspect missiles are another distinctive part of the package. The ability to build locks across targets suits a game that enjoys filling space with competing threats and emphatic weapon effects. Alongside the gunfire, it helps establish a particular rhythm of acquisition and release. The appeal is not a realistic account of spacecraft engineering. It is the opportunity to operate a fighter inside an animated space battle, with enough systems to make the performance yours.\n\nThe visual-novel sequences deliberately interrupt that momentum. Character portraits and dialogue give Dawn's story room that would be difficult to find entirely through radio chatter during a dogfight. The release containing Episodes 1 and 2 includes more than 26 missions alongside 25 visual-novel segments. That is a substantial storytelling component, not a few optional conversations tucked around the edges. Anyone coming solely for uninterrupted shooting should expect to spend meaningful time reading.\n\nThe presentation of those scenes also changed during development. Spoon learned the Emofuri animation tool while contributing character art to fellow FreeSpace project Just Another Day, then brought that experience back to Wings of Dawn. The revised release replaced static character presentation with animated portraits. It is a pleasingly specific example of community projects improving one another: work on someone else's unusual game helped make this unusual game more expressive.\n\nOther development work concentrated on the battle's texture. The team revised alien ship models, expanded the range of fighters and replaced older asteroid assets. Sound received attention too, including more variation in frequently repeated effects such as shield impacts and improvements to how sounds survived busy scenes. These are small details compared with a campaign's headline features, but a space battle consists of a great many repeated sights and sounds. Making that environment more varied gives the surrounding spectacle more character.\n\nThe release also has room for diversions from the central sequence of sorties. Shopping includes a race and other minigames, while the mission simulator provides combat challenges. A subsequent patch added Terran-CSA and Hierarchy Gauntlets, giving those fleets another context in which to fight. These touches fit the project's slightly unruly personality. It can be committed to a galaxy-spanning conflict and still find time to send you off on a less solemn activity.\n\nIts credits are correspondingly broader than a single creator's name. Axem contributed scripting, interface work, ship models, missions and cutscenes. Dahblount and Swifty supplied important coding work, while Niffiwan helped enable the animated-image support used by the presentation. Hades contributed models including Guardian Angel and Dragonfly. Spoon's own work spans writing, art, modelling and mission design. The game feels personal, but the machinery supporting that personality reflects a substantial collaboration.\n\nThere is an important distinction between this release and the original Wings of Dawn from 2010. Spoon initially considered a sequel, then chose to rebuild the project and reimagine its story in episodic form. The standalone version began in 2015, and the combined Episodes 1 and 2 release arrived in December 2018 with the earlier episode reworked. The old game is not required reading for this one, and the newer project should not be mistaken for a straightforward continuation of its plot.\n\nEpisodes 1 and 2 are the available adventure, rather than a promise of a finished saga. That unfinished scope is the clearest limitation: you should come for the existing missions and cast, not for an assumed future conclusion. The older engine and community-made interface also ask for more patience than a streamlined contemporary release. But no copy of FreeSpace 2 is required, and there is no purchase price standing between you and the campaign.\n\nWings of Dawn installs from the PlayBound launcher in one click.\n\nFor players who enjoy both space shooters and character-led anime, Wings of Dawn offers a combination that remains uncommon. It has room for fighter selection, crafted weapons, fleet battles and long conversations without treating any of those interests as an embarrassment. Its charm comes from that conviction. Sometimes a space opera needs an imposing warship; sometimes it needs a character portrait and another page of dialogue. This one is happy to make room for both.",
+            "type": "official",
+            "status": "active",
+            "visibility": "public",
+            "sortOrder": 0,
+            "isDefault": true,
+            "branding": {
+              "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wings-of-dawn/shot-1793119581583-2d7ct.webp",
+              "screenshots": [
+                "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wings-of-dawn/shot-1793119581583-2d7ct.webp",
+                "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wings-of-dawn/shot-1793119582785-n4vn2.webp",
+                "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wings-of-dawn/shot-1793119583431-b8ic3.webp",
+                "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wings-of-dawn/shot-1793119583941-8m6ec.webp"
+              ],
+              "videos": [
+                "https://www.youtube.com/watch?v=M__soNW8fBc",
+                "https://www.youtube.com/watch?v=wom72f71j0w"
+              ]
+            },
+            "links": {
+              "website": "https://wingsofdawn.hard-light.net/"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-7z",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "Launcher",
+                "url": "https://www.moddb.com/mods/wings-of-dawn/downloads/wings-of-dawn2",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "Wings_of_Dawn_RE.rar",
+                "versionLabel": "moddb-83080-a5c974107b97ab319cbec959797a19e5",
+                "knownExePaths": [
+                  "Launcher.exe",
+                  "Fs2_open_Wings_of_Dawn-EX17-SSE2.exe"
+                ],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Official standalone archive on ModDB (Wings_of_Dawn_RE.rar, 4.89 GB download, about 8.5 GB unpacked, MD5 verified). PlayBound resolves the ModDB file page at install time, extracts it and launches the bundled Launcher.exe, where you can change engine flags. No FreeSpace 2 copy needed.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null,
+                "unwrapSingleRoot": true
+              }
+            },
+            "requirements": {
+              "min": "Windows or Linux (macOS builds are 'hopefully later') \u00b7 any Intel or AMD CPU from the last five years at release \u00b7 4 GB RAM \u00b7 a 2 GB OpenGL 3.3-capable video card (dedicated ATI/Nvidia strongly recommended) \u00b7 8 GB free disk space \u00b7 keyboard, mouse or joystick. The developer's weakest test machine was a laptop with an i7-2670QM and GeForce GT 555M.",
+              "recommended": "Not published as a separate tier. The developer recommends a dedicated GPU, and says turning off shadows and deferred lighting in the launcher helps on weaker machines."
+            },
+            "platforms": [
+              "Windows",
+              "Linux"
+            ],
+            "features": [
+              "Singleplayer",
+              "Story Campaign",
+              "Flightstick Support",
+              "Mod Support"
+            ],
+            "tags": [
+              "Anime",
+              "Visual Novel",
+              "Total Conversion",
+              "Story Rich"
+            ],
+            "aliases": [
+              "WoD",
+              "Wings of Dawn Episode 1 and 2",
+              "Wings of Dawn RE",
+              "FS2 Open Wings of Dawn"
+            ],
+            "languages": [],
+            "patchNotes": [],
+            "faq": [
+              {
+                "q": "Is Wings of Dawn free?",
+                "a": "Yes. It is completely free and standalone. As with every FreeSpace 2 Open total conversion, the terms of the source release mean it may not be sold commercially."
+              },
+              {
+                "q": "Do I need FreeSpace 2 to play?",
+                "a": "No. The developer's FAQ says you can install through Knossos or extract the archive and play without owning FreeSpace 2."
+              },
+              {
+                "q": "How big is the download?",
+                "a": "The archive is about 4.89 GB (5,252,464,133 bytes on ModDB). It unpacks to about 8.5 GB, and the developer asks for 8 GB of free disk space, so allow about 9 GB to be safe."
+              },
+              {
+                "q": "What are the system requirements?",
+                "a": "A CPU from the last five years at release, 4 GB of RAM, a 2 GB OpenGL 3.3 graphics card (a dedicated ATI/Nvidia card is strongly recommended) and 8 GB of disk. Windows and Linux are supported; macOS is not."
+              },
+              {
+                "q": "Does it support a joystick or controller?",
+                "a": "Yes. The developer lists joystick input alongside keyboard and mouse. We have tagged Flightstick Support; gamepads generally work as joysticks through the launcher."
+              },
+              {
+                "q": "Is Wings of Dawn still being updated?",
+                "a": "The current release is Episode 2 from December 2018. The developer has not shipped a new episode since, so we do not mark it actively maintained."
+              },
+              {
+                "q": "Does Wings of Dawn have multiplayer?",
+                "a": "No. Wings of Dawn is a single-player game, so there is no multiplayer mode to join or host."
+              },
+              {
+                "q": "Is it family friendly?",
+                "a": "Mostly. The developer's FAQ mentions mild swearing, fantasy violence and some lewd images hidden in the game, plus a separate optional 18+ patch, so we do not tag it Family Friendly."
+              }
+            ],
+            "verified": true,
+            "verificationLevel": "official",
+            "population": null,
+            "virtual": true,
+            "installAction": {
+              "kind": "launcher",
+              "label": "Install with PlayBound",
+              "href": "playbound://install/wings-of-dawn?edition=official",
+              "method": "playbound_installer",
+              "platforms": [
+                "Windows",
+                "Linux"
+              ],
+              "note": "Official standalone archive on ModDB (Wings_of_Dawn_RE.rar, 4.89 GB download, about 8.5 GB unpacked, MD5 verified). PlayBound resolves the ModDB file page at install time, extracts it and launches the bundled Launcher.exe, where you can change engine flags. No FreeSpace 2 copy needed."
+            }
+          }
+        ]
+      },
+      "slug": "wings-of-dawn",
+      "install": {
+        "slug": "wings-of-dawn",
+        "title": "Wings of Dawn",
+        "blurb": "A free anime space opera built on the FreeSpace 2 engine, with weapon crafting, multi-lock missiles and a story that remembers your choices.",
+        "kind": "direct-7z",
+        "art": [
+          "#312e81",
+          "#a78bfa"
+        ],
+        "approxSize": "~8.5 GB",
+        "genres": [
+          "Space",
+          "Action"
+        ],
+        "tags": [
+          "Anime",
+          "Visual Novel",
+          "Total Conversion",
+          "Story Rich"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wings-of-dawn/shot-1793119581583-2d7ct.webp",
+        "exeHint": "Launcher",
+        "url": "https://www.moddb.com/mods/wings-of-dawn/downloads/wings-of-dawn2",
+        "fileName": "Wings_of_Dawn_RE.rar",
+        "versionLabel": "moddb-83080-a5c974107b97ab319cbec959797a19e5",
+        "knownExePaths": [
+          "Launcher.exe",
+          "Fs2_open_Wings_of_Dawn-EX17-SSE2.exe"
+        ],
+        "note": "Official standalone archive on ModDB (Wings_of_Dawn_RE.rar, 4.89 GB download, about 8.5 GB unpacked, MD5 verified). PlayBound resolves the ModDB file page at install time, extracts it and launches the bundled Launcher.exe, where you can change engine flags. No FreeSpace 2 copy needed.",
+        "unwrapSingleRoot": true,
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "installUrl": "https://playbound.club/api/games/wings-of-dawn/install",
+      "editionsUrl": "https://playbound.club/api/games/wings-of-dawn/editions"
+    },
+    {
+      "editions": {
+        "game": {
+          "slug": "privateer-gemini-gold",
+          "title": "Privateer Gemini Gold"
+        },
+        "editions": [
+          {
+            "id": "6ac6ca7f5fa697c0db446cd5",
+            "gameId": "6a80578502d17f1d67c6aeb9",
+            "gameSlug": "privateer-gemini-gold",
+            "slug": "openprivateer",
+            "name": "OpenPrivateer - Modern Reimplementation",
+            "shortDescription": "A modern reimplementation of Wing Commander: Privateer for modern systems, using the original game data from a legally owned copy.",
+            "description": "OpenPrivateer is a from-scratch SDL3 reimplementation of Wing Commander: Privateer that reads the original 1993 game data directly, keeping the 320x200 look and authentic behavior while running natively on modern Windows. It is a public alpha: it ships no game assets, so you point its launcher at the data files from your own copy of Wing Commander: Privateer (and Righteous Fire, optionally).",
+            "type": "community",
+            "status": "active",
+            "visibility": "public",
+            "sortOrder": 0,
+            "isDefault": true,
+            "isStandalone": false,
+            "branding": {
+              "heroImage": "https://openprivateer.org/assets/screenshots/01.png",
+              "screenshots": [
+                "https://openprivateer.org/assets/screenshots/01.png",
+                "https://openprivateer.org/assets/screenshots/02.png",
+                "https://openprivateer.org/assets/screenshots/03.png",
+                "https://openprivateer.org/assets/screenshots/04.png",
+                "https://openprivateer.org/assets/screenshots/05.png",
+                "https://openprivateer.org/assets/screenshots/06.png",
+                "https://openprivateer.org/assets/screenshots/07.png",
+                "https://openprivateer.org/assets/screenshots/08.png",
+                "https://openprivateer.org/assets/screenshots/09.png",
+                "https://openprivateer.org/assets/screenshots/10.png",
+                "https://openprivateer.org/assets/launcher.png"
+              ],
+              "videos": [
+                "https://www.youtube.com/watch?v=7W_1ryWrU5w"
+              ]
+            },
+            "links": {
+              "website": "https://openprivateer.org/"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "schlangz/openprivateer-project",
+                "assetPattern": "openprivateer-nightly-windows-x86_64\\.zip$",
+                "assetPatternMac": "^openprivateer-nightly-macos-arm64\\.zip$",
+                "assetPatternLinux": "^openprivateer-nightly-linux-x86_64\\.zip$",
+                "exeHint": "openprivateer",
+                "versionLabel": "build_20261130_0132",
+                "note": "Rolling nightly build from the project's GitHub releases. Needs the original Wing Commander: Privateer data files (PRIV.TRE, INITCFG.PAK) from your own copy.",
+                "steps": [
+                  {
+                    "platform": "windows",
+                    "text": "Click Install with PlayBound. The latest OpenPrivateer nightly build is downloaded and unpacked (about 5 MB)."
+                  },
+                  {
+                    "platform": "windows",
+                    "text": "Launch OpenPrivateer, choose Open Game Data in its launcher, and point it at the folder with PRIV.TRE and INITCFG.PAK from your own copy of Wing Commander: Privateer. For the Righteous Fire expansion, add RF.TRE and INITRF.PAK too."
+                  }
+                ]
+              }
+            },
+            "requirements": {
+              "min": "Windows 10 or newer (x86_64) \u00b7 OpenGL-capable GPU",
+              "notes": "You must supply the original Wing Commander: Privateer game data files (PRIV.TRE, INITCFG.PAK); OpenPrivateer does not distribute them."
+            },
+            "hardwareRequirements": null,
+            "platforms": [
+              "Windows"
+            ],
+            "features": [
+              "Singleplayer",
+              "Story Campaign",
+              "Mod Support"
+            ],
+            "tags": [
+              "Community",
+              "OpenPrivateer",
+              "Space Sim",
+              "Open Source"
+            ],
+            "aliases": [],
+            "languages": [],
+            "developerName": "schlangz",
+            "credits": [
+              {
+                "name": "schlangz",
+                "role": "OpenPrivateer developer",
+                "url": "https://openprivateer.org/"
+              },
+              {
+                "name": "Origin Systems",
+                "role": "Original Wing Commander: Privateer (1993)",
+                "url": ""
+              }
+            ],
+            "license": "Open source",
+            "longDescription": "OpenPrivateer gives the battered cockpit of Wing Commander: Privateer a new engine without demanding that it become a different game. Developed by schlangz, this independent reimplementation reads the data from Origin Systems\u2019 original space adventure and its Righteous Fire expansion. It is distinct from Privateer Gemini Gold: this route centers on reconstructing the original game\u2019s behavior and presentation, then placing optional changes beside it. You need your own original game files. The engine download is not a free copy of Origin and Electronic Arts\u2019 commercial game, and playing Righteous Fire requires that expansion\u2019s data too.\n\nThe underlying fantasy remains wonderfully unglamorous. You inherit a Tarsus, begin at Achilles in the Troy system, and try to turn a modest bank balance into a ship worth trusting. Cargo bought at one base can earn a profit somewhere else, while the Mission Computer offers paid work. Initially you lack a jump drive, making that purchase a genuine expansion of your working world. A gun upgrade means more than a larger damage number when the money came from a hold full of goods you personally hauled through danger. Privateer makes independence feel less like a heroic title and more like finally being able to afford the equipment.\n\nThat loop alternates between cockpit decisions and business on the ground. Pick a destination on the navigation map, fly toward it, deal with hostile traffic, and reach a base where the commodity exchange or ship dealer can turn the trip into progress. Autopilot can shorten travel when enemies are not nearby; it cannot negotiate with the ships interrupting your route. The cockpit\u2019s fuel, shields, armor, energy, and radar keep the business of surviving visible. This is a space-trading game whose accounts occasionally have to be settled with guns.\n\nClassic mode is OpenPrivateer\u2019s preservation setting. The familiar bases, conversations, cutscenes, music, generated work, and campaign structure remain the foundation. Original DOS saves can be loaded and written, with additional OpenPrivateer information kept separately instead of stuffing new features into the old format. The project now presents both Privateer and Righteous Fire as playable from beginning to end. That matters more than a spectacular replacement skybox: the aim is to carry the actual adventures forward, including the quieter stretches between major story developments.\n\nEnhanced and Modern modes change the shape of a career. Multiple-ship ownership lets a new purchase leave your previous vessel parked with its equipment intact. Hired wingmen then give those extra hulls a job. They fly ships you own, charge sortie fees, and can improve through confirmed kills; losing a wingman can also mean losing the ship. Extra firepower therefore comes with money and attachment riding alongside it. Filling a companion\u2019s cargo hold can expand a trading operation, but their refusal to carry contraband prevents every escort from becoming a convenient smuggling mule. These additions make growth feel like building a small operation rather than endlessly replacing a single vehicle.\n\nThe optional modes also address particular sources of friction. Mission boards can avoid offering distant jobs before you have a jump drive, and side missions can survive unrelated landings. Those changes make practical planning less brittle: a stop on the way need not wipe out other work. They are consequential differences, which is why the separate modes matter. Classic preserves the original decisions and peculiarities; the alternatives let you accept a version of Privateer that is more accommodating about the business between fights.\n\nPresentation can stay close to the original pixel artwork, with optional xBRZ scaling and CRT filtering shaping how it appears on a modern display. Keyboard, mouse, joystick, and HOTAS controls let the cockpit remain a place you operate rather than simply look at. The appeal of retaining that compact instrument-filled view is easy to understand: all those panels make a small ship feel like your particular working space. OpenPrivateer\u2019s visual choices leave room for that affection instead of insisting that every player wants the same smoothing or display treatment.\n\nThere is also a more ambitious experimental edge. Modern mode can use converted three-dimensional cockpits for the Tarsus, Centurion, Galaxy, and Orion, including looking around inside the front-seat view. Those cockpits need separately supplied model-collection material; they are not bundled replacement art. Experimental VR similarly adds a surrounding space view while retaining keyboard, gamepad, or joystick flight controls. These are development features with uneven testing, especially across platforms. They are interesting ways to revisit the cabin, but the preserved flat cockpit remains the straightforward point of entry.\n\nMultiplayer extends the project beyond the original solitary career. Dedicated servers and a browser support shared flight, combat against computer-controlled ships or other pilots, trading, missions, wingmen, and chat. Compatible builds are important, and a Classic server keeps Classic rules; Enhanced and Modern players can share a server while retaining their respective presentation choices. This remains public testing, so a group should expect version matching and occasional rough edges rather than the frictionless certainty of a finished service. Every participant still supplies their own game data. Flying together changes who is out there, not who owns the original assets.\n\nModding offers a separate reason to watch this edition. Creators can connect new systems and bases, alter weapons and equipment, and write patrol, bounty, cargo, or other missions around custom destinations and opponents. Later support for total conversions lets a project define its own universe, starting conditions, presentation, and mission givers. That is a toolkit for new adventures, not a claim that every distant corner of Wing Commander\u2019s setting already contains a finished campaign. The attraction is a foundation that can grow while Classic keeps a recognizable home.\n\nPlayBound handles the setup. OpenPrivateer - Modern Reimplementation installs from the PlayBound launcher in one click. Controllers are set up for you: the first time you plug one in, the launcher writes its bindings into the game's own settings, and it never overrides your own rebinds.\n\nOpenPrivateer is for the pilot who wants the old commercial frontier to remain playable and legible, with the freedom to choose how far the modernization goes. Its public beta still asks for patience, particularly around multiplayer and experimental presentation. Beneath that work in progress sits a very durable proposition: take a job, risk a ship, land with something worth selling, and decide whether the next hard-earned upgrade belongs on your own vessel or the one flying beside you.",
+            "whyWePickedIt": "A clean, modern way to run a space-trading classic.",
+            "bestFor": [
+              "Space trading and combat fans"
+            ],
+            "notFor": [
+              "Players without the original game data"
+            ],
+            "version": "nightly",
+            "firstPlaySteps": [
+              {
+                "platform": "windows",
+                "text": "On first launch, use Open Game Data to select your Privateer data folder. Without those files the game cannot start.",
+                "command": null
+              }
+            ],
+            "multiplayerGamingSteps": [],
+            "patchNotes": [],
+            "faq": [
+              {
+                "q": "Do I need the original game?",
+                "a": "Yes. OpenPrivateer does not include any copyrighted assets; you must own Wing Commander: Privateer and provide PRIV.TRE and INITCFG.PAK (plus RF.TRE and INITRF.PAK for Righteous Fire)."
+              },
+              {
+                "q": "How does this differ from Gemini Gold?",
+                "a": "Gemini Gold is a free Vega Strike remake with its own 3D assets. OpenPrivateer is a faithful reimplementation of the original engine that plays your own original game data."
+              },
+              {
+                "q": "Is it finished?",
+                "a": "No \u2014 it is a public alpha shipped as rolling nightly builds, so expect rough edges."
+              }
+            ],
+            "verified": true,
+            "verificationLevel": "playbound_verified",
+            "verificationNote": "Install recipe wired to the project's GitHub nightly release asset; not yet tested hands-on in PlayBound.",
+            "population": null,
+            "virtual": false,
+            "createdAt": "2026-10-07T22:41:03.154Z",
+            "updatedAt": "2026-12-07T01:40:02.738Z",
+            "installAction": {
+              "kind": "launcher",
+              "label": "Install with PlayBound",
+              "href": "playbound://install/privateer-gemini-gold?edition=openprivateer",
+              "method": "playbound_installer",
+              "platforms": [
+                "Windows"
+              ],
+              "note": "Rolling nightly build from the project's GitHub releases. Needs the original Wing Commander: Privateer data files (PRIV.TRE, INITCFG.PAK) from your own copy.",
+              "steps": [
+                {
+                  "platform": "windows",
+                  "text": "Click Install with PlayBound. The latest OpenPrivateer nightly build is downloaded and unpacked (about 5 MB)."
+                },
+                {
+                  "platform": "windows",
+                  "text": "Launch OpenPrivateer, choose Open Game Data in its launcher, and point it at the folder with PRIV.TRE and INITCFG.PAK from your own copy of Wing Commander: Privateer. For the Righteous Fire expansion, add RF.TRE and INITRF.PAK too."
+                }
+              ]
+            }
+          },
+          {
+            "id": "virtual:privateer-gemini-gold",
+            "gameSlug": "privateer-gemini-gold",
+            "slug": "official",
+            "name": "Official",
+            "shortDescription": "Carve your own path across the Gemini Sector as a merchant, mercenary, or outlaw in a fan-powered open universe",
+            "description": "Your inheritance is a Tarsus, a small, elderly ship that is unlikely to make anybody in the Gemini Sector feel threatened. It is enough to begin. Privateer Gemini Gold rebuilds the freedom of Origin Systems' 1993 Wing Commander: Privateer around a community-made 3D presentation, putting Grayson Burrows back in the cockpit with cargo to haul, contracts to consider and a large number of people who would prefer his ship exploded. Space is open for business. The margins become less attractive once someone starts shooting at them.\n\nGemini Gold is a free fan remake built with the open-source Vega Strike engine. Its purpose is to recapture Privateer's particular combination of space combat and independent work, rather than turn it into a completely different universe. That heritage distinguishes it from Wing Commander's more directed military campaigns. Burrows is not simply receiving the next mission from a commanding officer. He can look for work, invest in his ship and decide how much of the sector's larger trouble he wants to become involved in.\n\nThe base concourse is the other half of the cockpit. Mission computers offer contracts, cargo facilities make trading possible and ship dealers turn accumulated credits into new capabilities. Bars provide contacts and a route towards the story. These screens give a landing a practical rhythm: assess what you brought in, see what is worth taking out and decide whether the ship needs attention first. The atmosphere is that of a working frontier, where even a promising opportunity tends to arrive attached to a bill.\n\nTrading gives the first journeys a clear purpose. Different bases need different goods, and a cargo hold lets you act on those differences. A route becomes more appealing when it combines useful business with manageable danger. The game does not need to make every flight a major plot event for the trip to matter. A successful delivery can be the money for a better component, and that component can make a previously unattractive contract worth considering. The economy creates its own modest narrative of growing confidence.\n\nContract work supplies another route through the sector. Combat assignments and transport opportunities make different demands of the same ship, so accepting work is partly a judgement about your current capabilities. The Mercenaries' Guild and Merchants' Guild give those careers an institutional presence. They help make the setting feel occupied by people conducting business rather than a map containing only the player's objectives. You are one participant in a frontier economy, which is an excellent position from which to make questionable professional decisions.\n\nThe four familiar purchasable hulls establish different ambitions. The starting Tarsus is a modest foundation; the Galaxy invites a stronger interest in cargo, the Orion offers a tougher character and the Centurion makes combat a more obvious priority. Buying a ship changes what you can sensibly attempt, not merely how the dashboard looks. The cockpit also gives each hull a physical identity. Its windows and instruments frame the space outside, so a purchase is something you inhabit as well as a set of statistics you own.\n\nUpgrades let that identity develop further. Guns, missiles, shields, power systems and other equipment have to serve the vessel's intended work. A trader still needs to survive, and a fighter still has to pay for its improvements. The interesting decisions live between those requirements. More offensive capability can make a contract easier, but another practical upgrade may help on every journey. Gemini Gold keeps the scale personal enough that a single purchase can feel like a meaningful change in the way your small business operates.\n\nFlight is direct and action-oriented. Targets move through three-dimensional space, and combat asks you to manage pursuit, firing opportunities and incoming threats rather than resolve everything through a strategic menu. Afterburners create speed at the moment you need it, while navigation and jump travel connect the engagements to the wider sector. The cockpit keeps the action close. An enemy is not only an icon on a trading route; it is something crossing the view ahead while you try to bring the appropriate part of the ship to bear.\n\nThe sector's factions give those encounters different faces. Confederation forces belong to the larger Wing Commander setting, the Kilrathi bring its familiar external threat and pirates make commerce less comfortable. The Retros add a particularly memorable kind of hostility through their opposition to technology, an awkward philosophy to encounter while flying a spacecraft full of it. Together they make the frontier feel contested. A journey can carry different risks depending on where it takes you and who happens to be there.\n\nThere is a central story involving a mysterious artifact, but the game allows independent work around it. A contact in New Detroit's bar provides the opening to the first campaign, giving a mundane location a doorway into something larger. Righteous Fire continues the adventure, and Gemini Gold includes that campaign as well. The connection between ordinary earning and authored missions is a large part of the appeal: by the time the story makes stronger demands, the ship can already feel like something you have built a life around.\n\nThe remake's development added new rendered interiors, 3D ships, visual improvements and support for the additional campaign's speech. It remains a separate community project rather than an official remaster, and its release history belongs to an older generation of PC software. Expect an interface and pacing rooted in the original design, with some unevenness in presentation and balance. It is single-player, so the other pilots are part of its simulated frontier rather than a live multiplayer economy. The freedom is personal, not a competition to keep up with a server.\n\nPlayBound takes care of the fiddly parts. PlayBound installs Privateer Gemini Gold for you in one click, native Mac build included. Controllers are set up for you: the first time you plug one in, the launcher writes its bindings into the game's own settings, and it never overrides your own rebinds.\n\nPrivateer Gemini Gold works because the starting ship is so unassuming. A routine contract, a profitable cargo run and a useful upgrade are substantial achievements when the alternative is continuing to trust your livelihood to an ageing Tarsus. The larger story matters, but the smaller one is just as persuasive: a pilot learning which risks are worth taking and finally returning to a dangerous route in a ship that can argue back.",
+            "type": "official",
+            "status": "active",
+            "visibility": "public",
+            "sortOrder": -1,
+            "isDefault": false,
+            "branding": {
+              "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/privateer-gemini-gold/cover-1786834113679.webp",
+              "screenshots": [
+                "https://privateer.sourceforge.net/images/screenshot-1-approaching-planet-under-attack.png",
+                "https://privateer.sourceforge.net/images/screenshot-2-mercenary-guild-room.png",
+                "https://privateer.sourceforge.net/images/screenshot-3-perry-superbase-landing-pad.png",
+                "https://privateer.sourceforge.net/images/screenshot-4-merchant-guild-room.png",
+                "https://privateer.sourceforge.net/images/screenshot-5-kilrathi-gothri-explosion.png",
+                "https://privateer.sourceforge.net/images/screenshot-6-demon-orbit-new.png"
+              ],
+              "videos": [
+                "https://www.youtube.com/watch?v=OtjV-rXNKjk",
+                "https://www.youtube.com/watch?v=s66zyh1_ncY",
+                "https://www.youtube.com/watch?v=bkyJ7tMRyGI"
+              ]
+            },
+            "links": {
+              "website": "https://privateer.sourceforge.net"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-installer",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "privateer|vegastrike",
+                "url": "https://downloads.sourceforge.net/project/privateer/Wing%20Commander%20Privateer/Privateer%20Gemini%20Gold%201.03/PrivateerGold1.03.exe",
+                "urlMac": "https://downloads.sourceforge.net/project/privateer/Wing%20Commander%20Privateer/Privateer%20Gemini%20Gold%201.03/PrivateerGold1.03.dmg",
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": "https://downloads.sourceforge.net/project/privateer/Wing%20Commander%20Privateer/Privateer%20Gemini%20Gold%201.03/PrivateerGold1.03.bz2.bin",
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "PrivateerGold1.03.exe",
+                "versionLabel": "1.03",
+                "knownExePaths": [
+                  "%PROGRAMFILES%\\Privateer Gemini Gold\\privateer.exe",
+                  "%PROGRAMFILES(X86)%\\Privateer Gemini Gold\\privateer.exe",
+                  "%LOCALAPPDATA%\\Programs\\Privateer Gemini Gold\\privateer.exe"
+                ],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Opens the official Privateer Gemini Gold setup \u2014 finish the wizard, then Play.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "requirements": {
+              "min": "1.5 GHz CPU \u00b7 1 GB RAM \u00b7 OpenGL 2.0 GPU \u00b7 1.5 GB storage",
+              "recommended": "2.4 GHz Dual-Core CPU \u00b7 2 GB RAM \u00b7 Dedicated GPU \u00b7 2 GB storage"
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "features": [
+              "Singleplayer",
+              "Story Campaign",
+              "Mod Support"
+            ],
+            "tags": [
+              "Space Sim",
+              "Open World",
+              "Trading",
+              "Dogfighting",
+              "Remake",
+              "Classic"
+            ],
+            "aliases": [
+              "Gemini Gold",
+              "Wing Commander Privateer",
+              "Privateer Remake",
+              "WC Privateer"
+            ],
+            "languages": [],
+            "patchNotes": [],
+            "faq": [
+              {
+                "q": "Is Privateer Gemini Gold free?",
+                "a": "Yes. Privateer Gemini Gold is released under Free (Vega Strike engine, GPL) \u2014 distributed by the project and costs nothing to download or play."
+              },
+              {
+                "q": "How big is the Privateer Gemini Gold download?",
+                "a": "About 320 MB. The minimum system requirements are 1.5 GHz CPU \u00b7 1 GB RAM \u00b7 OpenGL 2.0 GPU \u00b7 1.5 GB storage."
+              },
+              {
+                "q": "What platforms does Privateer Gemini Gold run on?",
+                "a": "Windows, macOS, Linux. It is also Steam Deck compatible."
+              },
+              {
+                "q": "Do I need an account to play Privateer Gemini Gold?",
+                "a": "No account is required to download or play."
+              },
+              {
+                "q": "Does Privateer Gemini Gold have multiplayer?",
+                "a": "No. Privateer Gemini Gold is a single-player game, so there is no multiplayer mode to join or host."
+              }
+            ],
+            "verified": true,
+            "verificationLevel": "official",
+            "population": null,
+            "virtual": true,
+            "installAction": {
+              "kind": "launcher",
+              "label": "Install with PlayBound",
+              "href": "playbound://install/privateer-gemini-gold?edition=official",
+              "method": "playbound_installer",
+              "platforms": [
+                "Windows"
+              ],
+              "note": "Opens the official Privateer Gemini Gold setup \u2014 finish the wizard, then Play."
+            }
+          }
+        ]
+      },
+      "slug": "privateer-gemini-gold",
+      "install": {
+        "slug": "privateer-gemini-gold",
+        "title": "Privateer Gemini Gold",
+        "blurb": "Carve your own path across the Gemini Sector as a merchant, mercenary, or outlaw in a fan-powered open universe",
+        "kind": "direct-installer",
+        "art": [
+          "#0b1120",
+          "#f59e0b"
+        ],
+        "approxSize": "~320 MB",
+        "genres": [
+          "Space",
+          "RPG"
+        ],
+        "tags": [
+          "Space Sim",
+          "Open World",
+          "Trading",
+          "Dogfighting",
+          "Remake",
+          "Classic"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/privateer-gemini-gold/cover-1786834113679.webp",
+        "exeHint": "privateer|vegastrike",
+        "url": "https://downloads.sourceforge.net/project/privateer/Wing%20Commander%20Privateer/Privateer%20Gemini%20Gold%201.03/PrivateerGold1.03.exe",
+        "urlMac": "https://downloads.sourceforge.net/project/privateer/Wing%20Commander%20Privateer/Privateer%20Gemini%20Gold%201.03/PrivateerGold1.03.dmg",
+        "urlLinux": "https://downloads.sourceforge.net/project/privateer/Wing%20Commander%20Privateer/Privateer%20Gemini%20Gold%201.03/PrivateerGold1.03.bz2.bin",
+        "fileName": "PrivateerGold1.03.exe",
+        "versionLabel": "1.03",
+        "knownExePaths": [
+          "%PROGRAMFILES%\\Privateer Gemini Gold\\privateer.exe",
+          "%PROGRAMFILES(X86)%\\Privateer Gemini Gold\\privateer.exe",
+          "%LOCALAPPDATA%\\Programs\\Privateer Gemini Gold\\privateer.exe"
+        ],
+        "registryTitles": [
+          "Privateer Gemini Gold",
+          "Privateer"
+        ],
+        "note": "Opens the official Privateer Gemini Gold setup \u2014 finish the wizard, then Play.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "installUrl": "https://playbound.club/api/games/privateer-gemini-gold/install",
+      "editionsUrl": "https://playbound.club/api/games/privateer-gemini-gold/editions"
+    },
+    {
+      "editions": {
+        "game": {
+          "slug": "openciv3",
+          "title": "OpenCiv3"
+        },
+        "editions": [
+          {
+            "id": "virtual:openciv3",
+            "gameSlug": "openciv3",
+            "slug": "official",
+            "name": "Official",
+            "shortDescription": "Civilization III rebuilt for modern modders and platforms.",
+            "description": "The settler reaches a promising patch of land, and suddenly the empty map has a future. A city here could work those useful tiles, send another settler toward the coast and become the starting point of a much larger argument with the neighbors. OpenCiv3 rebuilds the turn-based empire-building of Civilization III: Conquests with a modern, open engine. Formerly called C7, it is a community project for people who still love Civ III's particular scale and rhythm, and who would like that design to have more room to grow.\n\nThis is a playable work in progress, not a finished replacement for the original. The team's Dutch 2 milestone adds Conquest and Domination victories, so a campaign can now reach a recognized military conclusion, but many mechanics and later-game systems remain incomplete. That gives the current release a distinct audience. It is especially interesting if you enjoy seeing an old strategy game reconstructed piece by piece, with enough of its early empire-building already present to make city placement and exploration worth thinking about.\n\nWhat we love is that the project understands Civ III as more than a set of familiar pictures. Its goal is to preserve the relationships between the map, cities and units while removing barriers that have frustrated modders for years. The original game could support a remarkable amount of custom content, yet its fixed assumptions limited what that content could do. OpenCiv3 is built with Godot and C#, giving its contributors a different foundation. The long-term ambition is flexibility; the immediate attraction is watching recognizable strategic decisions take shape on that foundation.\n\nThe map remains the first conversation. Terrain and tile yields matter to city development, so a location with productive nearby land offers a different start from an inhospitable one. Exploration reveals the possibilities before a settler commits to them. That makes an early scouting unit useful even without a war to fight: it is helping decide where the next piece of the economy should exist. A city is not simply another marker that increases your score. It is a claim on particular terrain and the production that terrain can support.\n\nWorkers connect those claims to the wider empire. Roads and railroads are part of the developing infrastructure, and multiple workers on a tile can combine their effort. The current release also asks before interrupting an ongoing worker job, a small interface detail with a useful strategic purpose. An empire becomes easier to manage when you can see what its labor is committed to. The familiar satisfaction lies in turning a collection of settlements into something connected, where improvements and transport routes make earlier placement decisions pay off.\n\nThe Domestic Advisor gives that development a clearer accounting. Dutch 2 includes an income-and-expense breakdown and draggable science and luxury sliders, letting you inspect the tradeoffs behind the next turn. The broader set of advisor screens is still uneven, but the direction is recognizable: a civilization should be understandable through several views, not just through units on the map. The empire's finances and priorities belong alongside its borders. Being able to inspect them makes growth feel like a series of choices rather than a parade of production notifications.\n\nCombat is also becoming more expressive. Land bombardment now has a targeting grid and visible effects, while veteran and elite units receive their additional hit points. Those details distinguish weakening a position from simply throwing another attacker into it. Unit upgrade chains are calculated for each civilization, helping the roster develop beyond its initial pieces. The attraction is the tactical relationship between preparation and commitment: improving a force, bringing the right support and choosing where to spend its strength.\n\nTransport adds another practical dimension. Units can load into and unload from carriers, with a panel showing the cargo aboard. Water therefore becomes a logistical question as well as a boundary. Moving a force somewhere requires a way to carry it and a decision about what deserves the space. The project also distinguishes movement constraints, such as wheeled units needing roads through certain difficult terrain. These are modest-sounding rules with large consequences for how a map connects, and for whether an apparently nearby target is actually accessible.\n\nGame setup offers ways to vary that geography. World size, barbarian activity and optional rivals can be adjusted, while reusable map seeds make it possible to revisit a generated world. Barbarian camps and galleys give exploration something to worry about beyond another civilization's borders. A functional minimap, tile-information popups and interface improvements make that growing world easier to read. The early game benefits from these additions because its drama is often a question of information: what lies over there, and can you reach it before somebody else does?\n\nOpenCiv3 can run standalone with community-provided art, or use graphics from your own locally installed Civilization III for a more familiar appearance. The standalone presentation is still developing, with new terrain illustrations and technology icons arriving alongside mechanical work. The project itself is free and open source; Civilization III is a separate commercial game. This separation is part of the project's identity. It is a new implementation with optional access to a player's existing media, not a package that redistributes Firaxis's original game.\n\nPlayBound handles the setup. OpenCiv3 installs from the PlayBound launcher in one click. Before every launch it applies the fixes we found in testing, so the game starts with the right executable and settings rather than a crash or a blank window. With PlayBound Connect, one player hosts OpenCiv3 on their own PC and the rest of the party joins over the internet. Friends join in one click, and nobody has to type an IP address.\n\nThe honest limitation is that a promising early campaign can reach systems that are unfinished or missing. Players looking for the full diplomatic, cultural and late-game breadth of Civilization III today should keep that distinction in mind. OpenCiv3's appeal is more specific: it lets you participate in a classic strategy design becoming maintainable and expandable again. Found the city, inspect the land around it and see how the next turn changes your plans. Even in an early build, that small act of imagining an empire is easy to recognize.",
+            "type": "official",
+            "status": "active",
+            "visibility": "public",
+            "sortOrder": 0,
+            "isDefault": true,
+            "branding": {
+              "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openciv3/cover-ab9ef491806b900a.webp",
+              "screenshots": [
+                "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openciv3/shot-ab9ef491806b900a.webp",
+                "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openciv3/shot-0205675a165071ad.webp",
+                "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openciv3/shot-1740a21a91fee15d.webp"
+              ],
+              "videos": [
+                "https://www.youtube.com/watch?v=v20ObjRy8Kw",
+                "https://www.youtube.com/watch?v=n-bq7bmxnzI"
+              ]
+            },
+            "links": {
+              "website": "https://openciv3.org",
+              "github": "https://github.com/C7-Game/OpenCiv3"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "C7-Game/OpenCiv3",
+                "assetPattern": "OpenCiv3_.*-Windows\\.zip$",
+                "exeHint": "OpenCiv3",
+                "url": null,
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": null,
+                "versionLabel": null,
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Runs standalone with placeholder art. PlayBound sets windowed 1920\u00d71080 (Library \u2192 Display to change). Optional: install Civilization III Complete (Steam/GOG) for original graphics \u2014 OpenCiv3 auto-detects it.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "requirements": {
+              "min": "64-bit OS \u00b7 dual-core CPU \u00b7 4 GB RAM \u00b7 OpenGL 3.3 \u00b7 ~200 MB (standalone)",
+              "recommended": "Civilization III Complete for original art \u00b7 quad-core CPU \u00b7 8 GB RAM \u00b7 modern GPU"
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "features": [
+              "Multiplayer",
+              "LAN Support",
+              "Mod Support",
+              "Singleplayer",
+              "PlayBound Controller Support"
+            ],
+            "tags": [
+              "4X",
+              "Turn-Based",
+              "Mods",
+              "Sandbox"
+            ],
+            "aliases": [
+              "C7",
+              "Open Civ3",
+              "OpenCivilization3"
+            ],
+            "languages": [],
+            "patchNotes": [],
+            "faq": [
+              {
+                "q": "Do I need Civilization III to play OpenCiv3?",
+                "a": "No. OpenCiv3 runs standalone with placeholder art. A legal Civilization III Complete install is optional and unlocks original graphics when the remake finds it."
+              },
+              {
+                "q": "Is OpenCiv3 finished?",
+                "a": "No. It is an actively developed remake. Core loops exist; presentation, completeness, and polish are still behind Civilization III itself."
+              },
+              {
+                "q": "Is OpenCiv3 legal?",
+                "a": "The engine is an open-source remake. Original Civ III art is still Firaxis/2K property \u2014 only use it if you own a legal copy. Placeholder art needs no extra purchase."
+              },
+              {
+                "q": "How is OpenCiv3 different from Freeciv?",
+                "a": "Freeciv is a mature Civilization-inspired 4X with its own rulesets. OpenCiv3 specifically targets Civilization III\u2019s design and assets. They scratch adjacent itches, not the same one."
+              },
+              {
+                "q": "Where do OpenCiv3 builds come from?",
+                "a": "Official Windows zips are published on the C7-Game/OpenCiv3 GitHub releases page. PlayBound installs that project, not a third-party fork."
+              },
+              {
+                "q": "Does OpenCiv3 have multiplayer?",
+                "a": "Yes. OpenCiv3 has multiplayer. You can host a game on your own PC. PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher. It also supports LAN play. There is no subscription and no paid multiplayer tier."
+              }
+            ],
+            "verified": true,
+            "verificationLevel": "official",
+            "population": null,
+            "virtual": true,
+            "installAction": {
+              "kind": "launcher",
+              "label": "Install with PlayBound",
+              "href": "playbound://install/openciv3?edition=official",
+              "method": "playbound_installer",
+              "platforms": [
+                "Windows",
+                "macOS",
+                "Linux"
+              ],
+              "note": "Runs standalone with placeholder art. PlayBound sets windowed 1920\u00d71080 (Library \u2192 Display to change). Optional: install Civilization III Complete (Steam/GOG) for original graphics \u2014 OpenCiv3 auto-detects it."
+            }
+          }
+        ]
+      },
+      "slug": "openciv3",
+      "install": {
+        "slug": "openciv3",
+        "title": "OpenCiv3",
+        "blurb": "Civilization III rebuilt for modern modders and platforms.",
+        "kind": "github-zip",
+        "art": [
+          "#1e3a5f",
+          "#f59e0b"
+        ],
+        "approxSize": "~150 MB",
+        "genres": [
+          "Strategy",
+          "Simulation"
+        ],
+        "tags": [
+          "4X",
+          "Turn-Based",
+          "Mods",
+          "Sandbox"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openciv3/cover-ab9ef491806b900a.webp",
+        "repo": "C7-Game/OpenCiv3",
+        "assetPattern": "OpenCiv3_.*-Windows\\.zip$",
+        "exeHint": "OpenCiv3",
+        "versionLabel": "v0.3-dutch-2",
+        "note": "Runs standalone with placeholder art. PlayBound sets windowed 1920\u00d71080 (Library \u2192 Display to change). Optional: install Civilization III Complete (Steam/GOG) for original graphics \u2014 OpenCiv3 auto-detects it.",
+        "fixes": {
+          "configs": [
+            {
+              "writer": "openciv3-display"
+            }
+          ]
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "installUrl": "https://playbound.club/api/games/openciv3/install",
+      "editionsUrl": "https://playbound.club/api/games/openciv3/editions"
+    },
+    {
+      "editions": {
+        "game": {
+          "slug": "hurrican",
+          "title": "Hurrican"
+        },
+        "editions": [
+          {
+            "id": "virtual:hurrican",
+            "gameSlug": "hurrican",
+            "slug": "official",
+            "name": "Official",
+            "shortDescription": "Nine levels of wall-climbing, screen-filling, two-player run-and-gun excess.",
+            "description": "Hurrican has the confidence of a game whose answer to \u201cis that enough firepower?\u201d is always no. A heavily armed figure crosses a sprawling science-fiction landscape, transforms into a rolling energy wheel, sweeps enemies with a lightning beam and finds another excuse to make the screen erupt. Poke53280's freeware tribute to Turrican arrived in 2007 after years of spare-time development. It takes the exploratory run-and-gun tradition seriously, while showing very little interest in restraint. The machinery is large, the levels are larger, and subtlety appears to have missed the transport.\n\nThe attraction is the combination of shooting and searching. These are expansive stages with room above, below and beyond the obvious route, rather than a procession of enemies along a narrow corridor. Jungles, caves, industrial spaces and alien environments provide different backdrops for the same restless curiosity: what is tucked away over there? Hidden rooms, extra lives and power-ups make exploration materially useful. A successful detour can improve your prospects for the next encounter, so investigating the scenery and surviving the action become parts of the same journey.\n\nYour normal weapon selection includes spread shots, lasers and bouncing fire, each changing the shape of the space you can threaten. Broad coverage is useful when enemies approach from several directions; a more concentrated attack encourages a different relationship with whatever is ahead. Hurrican lets the arsenal feel generous without making every gun solve every situation equally. Finding power-ups creates that familiar run-and-gun pleasure of becoming noticeably more dangerous, while the surrounding level keeps supplying reasons to appreciate it. A well-equipped hero is an invitation for the game to introduce something suitably unreasonable.\n\nThe lightning beam is another important part of the kit, distinct from the ordinary shot types. Holding it and changing its angle lets you sweep fire toward threats instead of relying only on the direction of a conventional projectile. Alongside it are grenades, the powerline and a smart bomb, giving the action several different scales of response. A platforming shooter can become monotonous when every problem receives the same repeated button press. Here, the available tools make the hero feel like a collection of extravagant solutions strapped into one suit.\n\nThe energy wheel changes the silhouette and the possibilities at once. Curling into a rolling form allows movement through tight spaces and offers another way to attack, tying a signature Turrican idea into both combat and navigation. That dual purpose matters in levels built around hidden passages and alternate routes. The transformation is part of how the world is explored, rather than a novelty animation attached to a damage bonus. Hurrican's machinery is enjoyable because it has jobs to do: reach a passage, clear a threat, open up the next stretch of the stage.\n\nNine levels give the campaign a defined shape, with large boss encounters providing emphatic punctuation. The count is modest; the scale of the stages is the real measure. Traversal, searching and sustained enemy pressure share the journey, so reaching a boss means arriving with the consequences of what happened on the way. The old-school difficulty is part of that design. A strong arsenal does not remove the need to deal with hazards or execute jumps, and a screen full of effects can make a bad situation feel even busier. This is an energetic action game, not a relaxed sightseeing tour through its influences.\n\nThe artwork has a particular handmade history. Thomas \u201cTurri\u201d Schreiter created the graphics and worked on level design, while J\u00f6rg Winterstein handled programming, music and level design. T.R. Schmidt and Gerhard \u201cSchlauchi\u201d Weihrauch contributed additional level work. Winterstein has described spending five years getting from the first code to version 1.0, repeatedly replacing and reworking material along the way. The two principal creators even shared a flat and continued work after their regular office jobs. That helps explain the project's lavishness: it grew through sustained enthusiasm rather than a brief attempt to imitate a familiar title.\n\nMusic carries its own share of the homage. Winterstein composed an original soundtrack with ModPlug Tracker, and the developer describes its direction in relation to Chris H\u00fclsbeck's music. That makes the connection to Turrican more specific than a vaguely retro tune behind the shooting. The soundtrack belongs to the same tradition of giving action stages an expansive musical identity, while the graphics and effects push the presentation toward a more crowded, explosive spectacle. Hurrican wants the adventure to feel big, and the music is part of that ambition rather than a decorative afterthought.\n\nThere is local cooperative play for two players, adding another armed explorer to the spectacle. The fundamental attraction remains the campaign and its spaces, now shared with someone who can appreciate the same improbable quantity of weaponry. It is an appealing way to approach a tribute built out of shared enthusiasm in the first place. Solo play keeps attention firmly on your own movement and resource use; local co-op adds the pleasure of tackling the action together. Either way, the core game is freeware, with no purchase needed to experience those nine stages.\n\nPlayBound brings a few upgrades of its own. Hurrican installs from the PlayBound launcher in one click. Its multiplayer was built for one couch, and PlayBound Connect stretches that couch across the internet: the host runs the game, friends join the party from home, and their gamepad, keyboard or phone shows up in the game as another local controller.\n\nHurrican also has a life beyond its original Windows release. Winterstein released the game's source and level-editor material, enabling other developers to maintain and port it. Community work includes versions built around newer rendering and audio support, as well as additional user levels. Those efforts are distinct from the original 2007 release, but they underline how strongly the game connected with the audience it was made for. Hurrican is openly a tribute, occasionally demanding and gleefully excessive. Its best argument is that a familiar rolling hero, a huge stage and an unreasonable arsenal still make a very persuasive combination.",
+            "type": "official",
+            "status": "active",
+            "visibility": "public",
+            "sortOrder": 0,
+            "isDefault": true,
+            "branding": {
+              "heroImage": "https://www.winterworks.de/games/hurrican/screenshot_6.webp",
+              "screenshots": [
+                "https://www.winterworks.de/games/hurrican/screenshot_1.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_2.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_3.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_4.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_5.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_6.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_7.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_8.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_9.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_10.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_11.webp",
+                "https://www.winterworks.de/games/hurrican/screenshot_12.webp"
+              ],
+              "videos": [
+                "https://www.youtube.com/watch?v=BHOacoTB_do",
+                "https://www.youtube.com/watch?v=eOI0uCy_6Ig",
+                "https://www.youtube.com/watch?v=kPIDuwUxDxo"
+              ]
+            },
+            "links": {
+              "website": "https://www.winterworks.de/project/hurrican/"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-installer",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": null,
+                "url": "https://www.winterworks.de/downloads/hurrican-setup-1.0.0.4.exe",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": "https://mirror.playbound.club/games/hurrican/1.0.9.3/Hurrican-1.0.9.3-x86_64.AppImage",
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "hurrican-setup-1.0.0.4.exe",
+                "versionLabel": "1.0.0.4",
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Auto-discovered installer download",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "requirements": {
+              "min": "Windows with DirectX 8.1 or newer, or 64-bit Linux; keyboard or game controller",
+              "recommended": "Windows 7 or newer, or a current 64-bit Linux desktop; keyboard or game controller"
+            },
+            "platforms": [
+              "Windows",
+              "Linux"
+            ],
+            "features": [
+              "Singleplayer",
+              "Co-op",
+              "Couch Co-Op",
+              "Controller Support",
+              "Story Campaign"
+            ],
+            "tags": [
+              "Indie",
+              "2D",
+              "Classic",
+              "Sci-Fi"
+            ],
+            "aliases": [
+              "Hurricane game",
+              "Turrican fan game",
+              "Hurrican freeware"
+            ],
+            "languages": [],
+            "patchNotes": [],
+            "faq": [
+              {
+                "q": "Is Hurrican free?",
+                "a": "Yes. The creators released Hurrican as freeware."
+              },
+              {
+                "q": "How many levels are included?",
+                "a": "Hurrican contains nine levels filled with enemies, secrets, weapons, and boss battles."
+              },
+              {
+                "q": "Does Hurrican have co-op?",
+                "a": "Yes. Two players can play together locally on the same computer."
+              },
+              {
+                "q": "Which platform is officially available here?",
+                "a": "The original creator's official page provides a Windows installer; community ports exist for additional platforms."
+              },
+              {
+                "q": "Does Hurrican have multiplayer?",
+                "a": "Yes. Hurrican has multiplayer. You can play together on one PC with phones or extra gamepads as controllers. PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher. It also supports co-op play and local split-screen or couch co-op. There is no subscription and no paid multiplayer tier."
+              }
+            ],
+            "verified": true,
+            "verificationLevel": "official",
+            "population": null,
+            "virtual": true,
+            "installAction": {
+              "kind": "launcher",
+              "label": "Install with PlayBound",
+              "href": "playbound://install/hurrican?edition=official",
+              "method": "playbound_installer",
+              "platforms": [
+                "Windows",
+                "Linux"
+              ],
+              "note": "Auto-discovered installer download"
+            }
+          }
+        ]
+      },
+      "slug": "hurrican",
+      "install": {
+        "slug": "hurrican",
+        "title": "Hurrican",
+        "blurb": "Nine levels of wall-climbing, screen-filling, two-player run-and-gun excess.",
+        "kind": "direct-installer",
+        "art": [
+          "#831843",
+          "#f472b6"
+        ],
+        "approxSize": "~39 MB",
+        "genres": [
+          "Platformer",
+          "Shooter"
+        ],
+        "tags": [
+          "Indie",
+          "2D",
+          "Classic",
+          "Sci-Fi"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://www.winterworks.de/games/hurrican/screenshot_6.webp",
+        "url": "https://www.winterworks.de/downloads/hurrican-setup-1.0.0.4.exe",
+        "urlLinux": "https://mirror.playbound.club/games/hurrican/1.0.9.3/Hurrican-1.0.9.3-x86_64.AppImage",
+        "fileName": "hurrican-setup-1.0.0.4.exe",
+        "versionLabel": "1.0.0.4",
+        "note": "Auto-discovered installer download",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "installUrl": "https://playbound.club/api/games/hurrican/install",
+      "editionsUrl": "https://playbound.club/api/games/hurrican/editions"
+    }
+  ],
+  "decisions": [
+    {
+      "slug": "star-wars-fate-of-the-galaxy",
+      "decision": "withheld",
+      "identity": "FotG_Win2.zip; Knossos.NET entry point. Public edition requirements identify bundled Windows FSO 26.0.1; native downloads are launcher-only.",
+      "sources": [
+        "https://github.com/scp-fs2open/fs2open.github.com/blob/release_26_0_1/code/osapi/osapi.cpp",
+        "https://github.com/scp-fs2open/fs2open.github.com/blob/release_26_0_1/code/pilotfile/csg.cpp",
+        "https://github.com/scp-fs2open/fs2open.github.com/blob/release_26_0_1/code/cfile/cfile.cpp"
+      ],
+      "findings": [
+        "osapi.cpp getPreferencesPath uses FSO_PREFERENCES_PATH when set, otherwise SDL_GetPrefPath(HardLightProductions, FreeSpaceOpen); portable and legacy modes alter selection.",
+        "csg.cpp constructs callsign.campaign.csg, opens CF_TYPE_PLAYERS (data/players), with user/game root locations. Do not infer the actual writer directory from the single-player extension table.",
+        "csg save writes campaign missions, techroom, loadout, stats, red-alert, variables, cutscenes and containers, but also HUD, settings and controls (lines 1926, 1930, 1932). It is not a settings-free campaign payload."
+      ],
+      "blockers": [
+        "Knossos runtime preferences/root and mod-specific dynamic-campaign persistence have not been established from shipped launcher/mod source.",
+        "A broad *.csg or pilot JSON rule would include settings; no reviewed section-level serializer is available. No rule proposed under the requested campaign-only constraint."
+      ]
+    },
+    {
+      "slug": "wings-of-dawn",
+      "decision": "withheld",
+      "identity": "Wings_of_Dawn_RE.rar; Fs2_open_Wings_of_Dawn-EX17-SSE2.exe custom build.",
+      "sources": [
+        "https://www.moddb.com/mods/wings-of-dawn/downloads/wings-of-dawn2",
+        "https://wingsofdawn.hard-light.net/"
+      ],
+      "findings": [
+        "Developer ModDB instructions explicitly select the custom EX17 executable and match catalog MD5 a5c974107b97ab319cbec959797a19e5.",
+        "Generic current FSO source is not proof of EX17 save serialization or root selection."
+      ],
+      "blockers": [
+        "Exact EX17 source and mod persistence implementation were not obtained; do not assume modern FSO roots, .csg layout, or completeness for crafting/story state."
+      ]
+    },
+    {
+      "slug": "privateer-gemini-gold",
+      "decision": "proposed-source-reviewed",
+      "identity": "Official Gemini Gold 1.03 installers; separate real openprivateer edition is schlangz/openprivateer-project build_20261130_0132, not Gemini Gold.",
+      "sources": [
+        "https://privateer.sourceforge.net/",
+        "https://sourceforge.net/projects/privateer/files/Wing%20Commander%20Privateer/Privateer%20Gemini%20Gold%201.03/",
+        "https://sourceforge.net/p/privateer/code/HEAD/tree/privgold/dependencies/",
+        "https://sourceforge.net/p/privateer/code/HEAD/tree/privgold/tags/",
+        "https://privateer.sourceforge.net/downloads/privateer-1.03-manual.pdf",
+        "https://svn.code.sf.net/p/privateer/code/privgold/dependencies/vs_gold_1_03.tar.bz2",
+        "https://svn.code.sf.net/p/privateer/code/!svn/bc/257/privgold/tags/releases/1.03/Version.txt",
+        "https://svn.code.sf.net/p/privateer/code/!svn/bc/257/privgold/tags/releases/1.03/vegastrike.config",
+        "https://svn.code.sf.net/p/privateer/code/!svn/bc/257/privgold/tags/releases/1.03/.privgold100/save/",
+        "https://svn.code.sf.net/p/privateer/code/!svn/bc/257/privgold/tags/releases/1.03/.privgold100/serialized_xml/"
+      ],
+      "findings": [
+        "Official project links Vega Strike engine and its own source repository. The repository lists vs_gold_1_03.tar.bz2 (r256) and the 1.03 tag creation (r257).",
+        "Official manual documents named local saves at the docked personal computer, but does not establish filesystem roots or full file dependencies.",
+        "Downloaded/extracted and reviewed vs_gold_1_03 engine source; SHA256 b5ccb307a3f15dc324e73b9a5148d354d4fc3e1fd94806c75b65a50865deda58.",
+        "vsfilesystem.cpp 533-548: Unix/macOS uses getpwuid(getuid())->pw_dir plus HOMESUBDIR; Windows uses detected datadir plus HOMESUBDIR. Lines 628-649 read HOMESUBDIR from Version.txt. Tagged r257 Version.txt contains .privgold100.",
+        "vsfilesystem.cpp 554-625 detects datadir by vegastrike.config, checking executable directory and parent among other candidates. Windows recipe locates that marker in the actual executable directory or one parent for standard root/bin layouts. Custom data roots unsupported.",
+        "vsfilesystem.cpp 883 defaults serialized_xml; 1721-1734 write UnitFile into homedir/serialized_xml and SaveFile into homedir/save. r257 config has UnitTable=1 (1379), no serialized_xml override.",
+        "savegame.cpp 305-338 copies ships as serialized_xml/<save>/<ship>.csv; 342-360 writes campaign and ship state together; 824-849 writes player/dynamic-universe state into named SaveFiles. unit_csv.cpp 1394-1420 writes ship CSVs.",
+        "WriteDynamicUniverse serializes mission state/strings, pickled missions, news and factions; player state contains position, ships and credits. No whole profile root selected.",
+        "save.4.x.txt is the last-selected-save pointer; excluded, restore via manual named-save selection. Settings/account fields in vegastrike.config, generatedbsp, logs and playlists excluded."
+      ],
+      "blockers": [],
+      "limitations": [
+        "Source review only; no installation/game execution or gameplay restore.",
+        "Standard unmodified 1.03 only; custom data directories, modified Version.txt, UnitTable or serialized_xml overrides, mods, Windows VirtualStore and a different OS-account home are unsupported.",
+        "OpenPrivateer is another engine. Apply its saves:false inheritance guard before parent save addition. This is not a claim that OpenPrivateer has no local saves."
+      ],
+      "sourceReview": {
+        "vsfilesystem.cpp": {
+          "sha256": "2d1d50a546362369e2f68220106be4646a64c08d0e624dcce281dc97cfa2b158"
+        },
+        "savegame.cpp": {
+          "sha256": "aab95961de8a8eaeee260cbadef413fda86fdfe11bd9451831fc05846b645abc"
+        },
+        "cmd/unit_csv.cpp": {
+          "sha256": "8604debfd33317d4ac11c793c497dd1aa0d90463334668d431ae7b6e557bda47"
+        }
+      }
+    },
+    {
+      "slug": "openciv3",
+      "decision": "withheld",
+      "identity": "C7-Game/OpenCiv3 v0.3-dutch-2 Windows archive; existing openciv3-display config retained.",
+      "sources": [
+        "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7/Game.cs",
+        "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7/UIElements/Civ3FileDialog.cs",
+        "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7/Util.cs",
+        "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7/GamePaths.cs",
+        "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7Engine/SaveManager.cs",
+        "https://github.com/C7-Game/OpenCiv3/blob/v0.3-dutch-2/C7Engine/C7GameData/Save/SaveGame.cs"
+      ],
+      "findings": [
+        "Game.cs line 621 opens saving at Conquests/Saves. Civ3FileDialog prepends Util.Civ3Root, permits filesystem selection, appends .json and serializes SaveGame.FromGameData to the selected path.",
+        "Util.Civ3Root resolves configured locations/civ3InstallDir or external Civ3 installation detection. It is not the OpenCiv3 installation directory.",
+        "GamePaths.WritableDir chooses the executable directory or Godot user:// for C7.ini and log.txt, not the campaign-save dialog."
+      ],
+      "blockers": [
+        "No fixed campaign save root exists in this reviewed flow; user-selected destination or configured external Civ3 root needs explicit supported resolution. A user:// or install-root *.json backup could capture unrelated files and miss actual saves."
+      ]
+    },
+    {
+      "slug": "hurrican",
+      "decision": "proposed-linux-package-reviewed",
+      "identity": "Windows original 1.0.0.4 installer; Linux mirrored 1.0.9.3 AppImage.",
+      "sources": [
+        "https://www.winterworks.de/project/hurrican/",
+        "https://github.com/HurricanGame/Hurrican/blob/3808399d798342abe0f15655c7c3ceb95bc8f095/Hurrican/src/Main.cpp",
+        "https://github.com/HurricanGame/Hurrican/blob/3808399d798342abe0f15655c7c3ceb95bc8f095/Hurrican/src/Menu.cpp",
+        "https://github.com/HurricanGame/Hurrican/blob/0d91d1f2d40f38d21e7f41afc01369ee55649fb6/Hurrican/src/Main.cpp",
+        "https://github.com/HurricanGame/Hurrican/blob/0d91d1f2d40f38d21e7f41afc01369ee55649fb6/Hurrican/src/Menu.cpp",
+        "https://github.com/HurricanGame/Hurrican/blob/0d91d1f2d40f38d21e7f41afc01369ee55649fb6/Hurrican/src/Menu.hpp"
+      ],
+      "findings": [
+        "Tagged v1.0.9.3 Main.cpp lines 303-351: explicit --pathsave/-PS override; USE_HOME_DIR builds default to HOME/.hurrican, falling back to current directory on failure; other builds use current directory. Current master XDG documentation is not version-correct evidence for this tag.",
+        "Menu.cpp lines 2322-2332 writes Savegame<number>.save; LoadSavegames reads the same files at lines 2357-2379. Slot state includes stage, difficulty, score, resources and player/weapon state; configs and high scores use separate routines.",
+        "Read-only extraction succeeded using PySquashfsImage 0.9.0 and zstandard 0.26.0. The first hsqs match at 194183 is executable data; the valid SquashFS v4 header is at 944632. No game/package execution.",
+        "AppRun overrides only --pathdata, not --pathsave or HOME/XDG variables.",
+        "Static ELF inspection: 0x1ca78/0x1ca7f load /.local/share/hurrican and XDG_DATA_HOME; call helper 0x8ea80, assign result at 0x341c320. Helper reads the supplied environment variable, appends /hurrican, otherwise reads HOME plus fallback. Thus the catalog package uses XDG, not the v1.0.9.3 tag default.",
+        "Pinned upstream Main.cpp 296-334,370-384 corroborates the helper flow and permission-failure fallbacks. Package revision is not asserted identical to that commit or the old tag.",
+        "Package code references /Savegame and .save at 0x96c35/0x96d03 and 0x9bbf6/0x9bc6a. Pinned Menu.cpp 2231,2270-2272 writes/reads slots; Menu.hpp 28 defines ten. SavegameStruct contains campaign/player state, no control/display config.",
+        "Select Savegame0.save through Savegame9.save only; exclude Hurrican.cfg, Hurrican.hsl, logs and assets."
+      ],
+      "packageInspection": {
+        "url": "https://mirror.playbound.club/games/hurrican/1.0.9.3/Hurrican-1.0.9.3-x86_64.AppImage",
+        "bytes": 48683512,
+        "sha256": "1d208146e6209aeada2c0bee1eb61ea5742c56e6efa60388e2718d6345e4ed18",
+        "result": "Read-only extraction and static ELF review succeeded; no installation/execution.",
+        "squashfsOffset": 944632,
+        "wrapper": "#!/bin/sh\n# Hurrican's data path is compiled in as an absolute /usr/share/hurrican, which\n# cannot resolve inside an AppImage mounted at a random /tmp/.mount_* path.\n# --pathdata overrides it at runtime, so the source needs no patch.\nHERE=\"$(dirname \"$(readlink -f \"$0\")\")\"\nexport LD_LIBRARY_PATH=\"${HERE}/usr/lib:${LD_LIBRARY_PATH}\"\nexec \"${HERE}/usr/bin/hurrican\" --pathdata \"${HERE}/usr/share/hurrican\" \"$@\"\n",
+        "binarySha256": "ca1cabe64e221c688bb5eb5d11dca61d57999934ae59412283329d1bcee28734",
+        "staticDisassembly": "REF ['/.local/share/hurrican']\n1ca45: mov rsi, rbx\n1ca48: lea rbp, [rsp + 0x160]\n1ca50: call 0x13210\n1ca55: mov rdi, qword ptr [rsp + 0x150]\n1ca5d: cmp rdi, rbp\n1ca60: je 0x1ca73\n1ca62: mov rax, qword ptr [rsp + 0x160]\n1ca6a: lea rsi, [rax + 1]\n1ca6e: call 0x12dc0\n1ca73: mov rbx, qword ptr [rsp + 0x18]\n1ca78: lea rdx, [rip + 0xebdfb]\nREF ['XDG_DATA_HOME']\n1ca48: lea rbp, [rsp + 0x160]\n1ca50: call 0x13210\n1ca55: mov rdi, qword ptr [rsp + 0x150]\n1ca5d: cmp rdi, rbp\n1ca60: je 0x1ca73\n1ca62: mov rax, qword ptr [rsp + 0x160]\n1ca6a: lea rsi, [rax + 1]\n1ca6e: call 0x12dc0\n1ca73: mov rbx, qword ptr [rsp + 0x18]\n1ca78: lea rdx, [rip + 0xebdfb]\n1ca7f: lea rsi, [rip + 0xebe0b]\n1ca86: mov rdi, rbx\n1ca89: call 0x8ea80\n1ca8e: lea rdi, [rip + 0x33fb88b]\n1ca95: mov rsi, rbx\n1ca98: call 0x13210\n1ca9d: mov rdi, qword ptr [rsp + 0x150]\n1caa5: cmp rdi, rbp\n1caa8: je 0x1c65b\n1caae: mov rax, qword ptr [rsp + 0x160]\n1cab6: lea rsi, [rax + 1]\n1caba: call 0x12dc0\n1cabf: jmp 0x1c65b\n1cac4: lea r13, [rip + 0x33fb875]\n1cacb: lea r15, [rsp + 0x150]\n1cad3: lea rsi, [rip + 0xebd69]\n1cada: mov rdi, r13\n1cadd: call 0x13950\n1cae2: mov rdi, r15\n1cae5: mov rsi, r13\nREF ['/Savegame']\n96bf5: mov byte ptr [rsp + 0xb0], al\n96bfc: mov rax, rbp\n96bff: mov qword ptr [rsp + 0xa8], r12\n96c07: mov byte ptr [rax + r12], 0\n96c0c: movabs rax, 0x3fffffffffffffff\n96c16: sub rax, qword ptr [rsp + 0xa8]\n96c1e: cmp rax, 8\n96c22: jbe 0x9720c\n96c28: lea r13, [rsp + 0xa0]\n96c30: mov edx, 9\n96c35: lea rsi, [rip + 0x744a9]\n96c3c: mov rdi, r13\n96c3f: call 0x134b0\n96c44: mov r9, qword ptr [rsp + 0xa0]\n96c4c: mov r8, qword ptr [rsp + 0xa8]\n96c54: mov eax, 0xf\n96c59: mov rdx, qword ptr [rsp + 0x88]\n96c61: mov rdi, rax\n96c64: mov rsi, qword ptr [rsp + 0x80]\n96c6c: cmp r9, rbp\n96c6f: cmovne rdi, qword ptr [rsp + 0xb0]\n96c78: lea rcx, [r8 + rdx]\n96c7c: cmp rcx, rdi\n96c7f: jbe 0x96c98\n96c81: cmp rsi, qword ptr [rsp + 0x10]\n96c86: cmovne rax, qword ptr [rsp + 0x90]\n96c8f: cmp rcx, rax\n96c92: jbe 0x970d0\n96c98: mov rdi, r13\n96c9b: call 0x134b0\nREF ['.save']\n96ccc: mov qword ptr [rsp + 0x68], rcx\n96cd1: mov qword ptr [rax + 8], 0\n96cd9: mov byte ptr [rax + 0x10], 0\n96cdd: mov qword ptr [rax], rdx\n96ce0: movabs rax, 0x3fffffffffffffff\n96cea: sub rax, qword ptr [rsp + 0x68]\n96cef: cmp rax, 4\n96cf3: jbe 0x97200\n96cf9: lea rdi, [rsp + 0x60]\n96cfe: mov edx, 5\n96d03: lea rsi, [rip + 0x743e5]\n96d0a: call 0x134b0\n96d0f: lea rcx, [rsp + 0x50]\n96d14: lea rdx, [rax + 0x10]\n96d18: mov qword ptr [rsp + 0x20], rcx\n96d1d: mov qword ptr [rsp + 0x40], rcx\n96d22: mov rcx, qword ptr [rax]\n96d25: cmp rcx, rdx\n96d28: je 0x970b0\n96d2e: mov qword ptr [rsp + 0x40], rcx\n96d33: mov rcx, qword ptr [rax + 0x10]\n96d37: mov qword ptr [rsp + 0x50], rcx\n96d3c: mov rcx, qword ptr [rax + 8]\n96d40: mov byte ptr [rax + 0x10], 0\n96d44: mov qword ptr [rsp + 0x48], rcx\n96d49: mov qword ptr [rax], rdx\n96d4c: mov rdi, qword ptr [rsp + 0x60]\n96d51: mov qword ptr [rax + 8], 0\n96d59: cmp rdi, r12\n96d5c: je 0x96d6c\nREF ['/Savegame']\n9bbba: mov byte ptr [rbp - 0x230], al\n9bbc0: mov rax, rbx\n9bbc3: mov qword ptr [rbp - 0x238], r12\n9bbca: mov byte ptr [rax + r12], 0\n9bbcf: movabs rax, 0x3fffffffffffffff\n9bbd9: sub rax, qword ptr [rbp - 0x238]\n9bbe0: cmp rax, 8\n9bbe4: jbe 0x9d521\n9bbea: lea r12, [rbp - 0x240]\n9bbf1: mov edx, 9\n9bbf6: lea rsi, [rip + 0x6f4e8]\n9bbfd: mov rdi, r12\n9bc00: call 0x134b0\n9bc05: mov rdx, qword ptr [rbp - 0x388]\n9bc0c: mov rsi, qword ptr [rbp - 0x390]\n9bc13: mov rdi, r12\n9bc16: call 0x134b0\n9bc1b: lea r13, [rbp - 0x330]\n9bc22: lea rdx, [rax + 0x10]\n9bc26: mov qword ptr [rbp - 0x340], r13\n9bc2d: mov rcx, qword ptr [rax]\n9bc30: cmp rcx, rdx\n9bc33: je 0x9d510\n9bc39: mov qword ptr [rbp - 0x340], rcx\n9bc40: mov rcx, qword ptr [rax + 0x10]\n9bc44: mov qword ptr [rbp - 0x330], rcx\n9bc4b: mov rcx, qword ptr [rax + 8]\n9bc4f: lea r14, [rbp - 0x3b0]\n9bc56: lea rsi, [rbp - 0x340]\n9bc5d: mov rdi, r14\nREF ['.save']\n9bc33: je 0x9d510\n9bc39: mov qword ptr [rbp - 0x340], rcx\n9bc40: mov rcx, qword ptr [rax + 0x10]\n9bc44: mov qword ptr [rbp - 0x330], rcx\n9bc4b: mov rcx, qword ptr [rax + 8]\n9bc4f: lea r14, [rbp - 0x3b0]\n9bc56: lea rsi, [rbp - 0x340]\n9bc5d: mov rdi, r14\n9bc60: mov qword ptr [rbp - 0x338], rcx\n9bc67: mov qword ptr [rax], rdx\n9bc6a: lea rdx, [rip + 0x6f47e]\n9bc71: mov qword ptr [rax + 8], 0\n9bc79: mov byte ptr [rax + 0x10], 0\n9bc7d: call 0x4feb0\n9bc82: mov rdi, qword ptr [rbp - 0x340]\n9bc89: cmp rdi, r13\n9bc8c: je 0x9bc9e\n9bc8e: mov rax, qword ptr [rbp - 0x330]\n9bc95: lea rsi, [rax + 1]\n9bc99: call 0x12dc0\n9bc9e: mov rdi, qword ptr [rbp - 0x240]\n9bca5: cmp rdi, rbx\n9bca8: je 0x9bcba\n9bcaa: mov rax, qword ptr [rbp - 0x230]\n9bcb1: lea rsi, [rax + 1]\n9bcb5: call 0x12dc0\n9bcba: mov edx, 4\n9bcbf: mov rsi, r14\n9bcc2: mov rdi, r12\n9bcc5: call 0x12df0",
+        "rootHelperDisassembly": "8ea80: push r13\n8ea82: mov r13, rdx\n8ea85: push r12\n8ea87: mov r12, rdi\n8ea8a: mov rdi, rsi\n8ea8d: push rbp\n8ea8e: push rbx\n8ea8f: lea rbx, [r12 + 0x10]\n8ea94: sub rsp, 0x58\n8ea98: mov rax, qword ptr fs:[0x28]\n8eaa1: mov qword ptr [rsp + 0x48], rax\n8eaa6: xor eax, eax\n8eaa8: mov qword ptr [r12], rbx\n8eaac: mov qword ptr [r12 + 8], 0\n8eab5: mov byte ptr [r12 + 0x10], 0\n8eabb: call 0x134d0\n8eac0: test rax, rax\n8eac3: je 0x8eb01\n8eac5: mov rbp, rsp\n8eac8: mov rsi, rax\n8eacb: lea rdx, [rip + 0x79db5] # /hurrican\n8ead2: mov rdi, rbp\n8ead5: call 0x8e940\n8eada: mov rdi, r12\n8eadd: mov rsi, rbp\n8eae0: call 0x13210\n8eae5: mov rdi, qword ptr [rsp]\n8eae9: lea rax, [rsp + 0x10]\n8eaee: cmp rdi, rax\n8eaf1: je 0x8eb01\n8eaf3: mov rax, qword ptr [rsp + 0x10]\n8eaf8: lea rsi, [rax + 1]\n8eafc: call 0x12dc0\n8eb01: cmp qword ptr [r12 + 8], 0\n8eb07: je 0x8eb2b\n8eb09: mov rax, qword ptr [rsp + 0x48]\n8eb0e: sub rax, qword ptr fs:[0x28]\n8eb17: jne 0x8ebb7\n8eb1d: add rsp, 0x58\n8eb21: mov rax, r12\n8eb24: pop rbx\n8eb25: pop rbp\n8eb26: pop r12\n8eb28: pop r13\n8eb2a: ret \n8eb2b: lea rdi, [rip + 0x79d68] # HOME\n8eb32: call 0x134d0\n8eb37: mov rsi, rax\n8eb3a: test rax, rax\n8eb3d: je 0x8eba4\n8eb3f: lea rbp, [rsp + 0x20]\n8eb44: mov rdx, r13\n8eb47: mov rdi, rbp\n8eb4a: call 0x8e940\n8eb4f: mov rdi, r12\n8eb52: mov rsi, rbp\n8eb55: call 0x13210\n8eb5a: mov rdi, qword ptr [rsp + 0x20]\n8eb5f: lea rax, [rsp + 0x30]\n8eb64: cmp rdi, rax\n8eb67: je 0x8eb77\n8eb69: mov rax, qword ptr [rsp + 0x30]\n8eb6e: lea rsi, [rax + 1]\n8eb72: call 0x12dc0\n8eb77: cmp qword ptr [r12 + 8], 0\n8eb7d: jne 0x8eb09\n8eb7f: lea rdi, [rip + 0x7ab6a] # \tUsing '.' folder as fallback.\n8eb86: call 0xef770\n8eb8b: call 0xef7c0\n8eb90: lea rsi, [rip + 0x802df] # .\n8eb97: mov rdi, r12\n8eb9a: call 0x13950\n8eb9f: jmp 0x8eb09\n8eba4: lea rdi, [rip + 0x7ab0d] # ERROR: unable to find $HOME environment variable\n8ebab: call 0xef770\n8ebb0: call 0xef7c0\n8ebb5: jmp 0x8eb77\n8ebb7: call 0x12f70\n8ebbc: endbr64 \n8ebc0: mov rbp, rax\n8ebc3: jmp 0x17245\n8ebc8: nop dword ptr [rax + rax]\n"
+      },
+      "blockers": [
+        "Windows original 1.0.0.4 is not covered by Linux package evidence; no Windows rule."
+      ],
+      "limitations": [
+        "Static source/package review only; no gameplay restore.",
+        "Custom --pathsave/-PS, explicit empty/relative XDG_DATA_HOME and permission-failure fallback paths unsupported. Game and launcher must share HOME/XDG environment."
+      ]
+    }
+  ],
+  "validation": {
+    "json": "passed",
+    "catalogWaveParser": "passed via actual parseWave import; main/apply not invoked",
+    "operations": 3,
+    "gameplayRestore": "not run",
+    "filesystemRoundTrip": "passed: actual SaveData snapshot/restore and safety-snapshot undo; 12 synthetic cases across checkout and 0.3.250 modules",
+    "databaseWrites": false,
+    "pendingFileTouched": false,
+    "commitsCreated": false,
+    "note": "tsx startup failed with uv_os_get_passwd ENOMEM; native Node import succeeded.",
+    "guardEquality": "passed against refreshed public snapshots",
+    "recipeChecks": "passed: validateFilter; Windows ancestor marker; Unix roots; XDG default/custom/invalid; OpenPrivateer opt-out; unsupported Hurrican Windows; synthetic inclusion/exclusion fixtures",
+    "fixtureDirectory": "C:\\Users\\rysho\\AppData\\Local\\Temp\\wave-e-validation-ESl4aY",
+    "syntheticRoundTrip": {
+      "passed": true,
+      "revision": "61c87509a7aa93a183fdb1f6393b00f6ac1475ee",
+      "launcherVersion": "0.3.250",
+      "hostPlatform": "win32",
+      "fixtureRoot": "C:\\Users\\rysho\\AppData\\Local\\Temp\\wave-e-roundtrip-4JYNDj",
+      "results": [
+        "checkout/gold-win-root: snapshot, restore, safety undo, exclusions, edition history passed",
+        "checkout/gold-win-bin: snapshot, restore, safety undo, exclusions, edition history passed",
+        "checkout/gold-mac: snapshot, restore, safety undo, exclusions, edition history passed",
+        "checkout/gold-linux: snapshot, restore, safety undo, exclusions, edition history passed",
+        "checkout/hurrican-default: snapshot, restore, safety undo, exclusions, edition history passed",
+        "checkout/hurrican-xdg: snapshot, restore, safety undo, exclusions, edition history passed",
+        "checkout: OpenPrivateer opt-out on all platforms; no guessed Windows executable; unsupported Hurrican Windows passed",
+        "v0.3.250/gold-win-root: snapshot, restore, safety undo, exclusions, edition history passed",
+        "v0.3.250/gold-win-bin: snapshot, restore, safety undo, exclusions, edition history passed",
+        "v0.3.250/gold-mac: snapshot, restore, safety undo, exclusions, edition history passed",
+        "v0.3.250/gold-linux: snapshot, restore, safety undo, exclusions, edition history passed",
+        "v0.3.250/hurrican-default: snapshot, restore, safety undo, exclusions, edition history passed",
+        "v0.3.250/hurrican-xdg: snapshot, restore, safety undo, exclusions, edition history passed",
+        "v0.3.250: OpenPrivateer opt-out on all platforms; no guessed Windows executable; unsupported Hurrican Windows passed"
+      ],
+      "limitation": "Synthetic bytes on host filesystem with platform contexts; no native Mac/Linux game execution, game-format validation or gameplay restore.",
+      "reproduction": "node platform/scripts/catalog-waves/reliability-saves-wave-E.validation.cjs",
+      "harnessSha256": "028b82ac04a461d65db8afed095a7fbf00bfcfc1491d6912d85f1ca77f747319",
+      "dependencyNote": "Shipped JS modules extracted using git show; checkout-installed @xmldom/xmldom copied as runtime dependency, unused by these non-XML recipes. First shipped harness attempt lacked that dependency; rerun passed after adding it."
+    },
+    "shippedAncestorSelector": {
+      "status": "passed",
+      "revision": "61c87509a7aa93a183fdb1f6393b00f6ac1475ee",
+      "version": "0.3.250",
+      "evidence": [
+        "launcher/package.json version",
+        "launcher/services/saveLocations.js ancestor/actualExeDir/maxParents implementation",
+        "launcher/services/main/processes.js selected-edition exeDir and supportsCloudSaves gate"
+      ],
+      "tested": [
+        "root executable and bin executable resolve marker parent before saves exist",
+        "missing marker returns null",
+        "missing actual executable returns null",
+        "actual shipped SaveData filtered snapshot/restore succeeds"
+      ],
+      "scope": "Git commit source verified, not a newly downloaded installer artifact."
+    }
+  },
+  "conclusion": "Three guarded operations ready for parent review/inclusion: OpenPrivateer opt-out first, Gemini Gold standard 1.03 saves on three platforms, Hurrican inspected Linux package slots. Actual SaveData synthetic round trips passed for checkout and 0.3.250 modules. No gameplay test, DB write, pending change or commit.",
+  "sourceGates": {
+    "privateer-gemini-gold": "Official 1.03 engine archive plus r257 Version.txt/config and save/ship serializers reviewed. Standard unmodified layouts only; no gameplay restore evidence. OpenPrivateer opt-out operation must precede parent addition.",
+    "hurrican-linux": "Exact catalog AppImage hash statically inspected; XDG root and wrapper behavior confirmed. Do not substitute the old v1.0.9.3 tag root. Same build/content required; custom --pathsave and fallback locations unsupported.",
+    "hurrican-win32": "Still withheld: original Windows 1.0.0.4 is outside Linux package proof.",
+    "star-wars-fate-of-the-galaxy": "Still withheld: runtime root/mod persistence unresolved and CSG embeds settings.",
+    "wings-of-dawn": "Still withheld: exact EX17 serializer/root not established.",
+    "openciv3": "Still withheld: player-selected/external Civ3 save destination is not resolved by a fixed root."
+  }
+}

@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { promptComponent } = require('../../services/setupComponents');
 const { normalizeSpec } = require('../../services/brandedPrompt');
+const { recoveryPrompt } = require('../../services/launchRecovery');
 
 async function launch(extraEnv = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'playbound-smoke-'));
@@ -57,6 +58,7 @@ for (const setupOs of ['windows', 'macos']) {
 
 // The same option objects main.js passes to askBranded().
 const PROMPTS = {
+  'launch-recovery': recoveryPrompt({ title: 'Smoke Fixture Game', message: 'The game exited immediately after launch.', graphicsEnabled: true, hasFolder: true }).spec,
   'runtime-dotnet': {
     type: 'info', eyebrow: 'Game setup', icon: 'runtime',
     message: 'Microsoft .NET Desktop Runtime is needed to run this game',
@@ -95,6 +97,23 @@ const PROMPTS = {
     buttons: ['Cancel', 'Remove'], buttonStyles: ['ghost', 'danger'], defaultId: 0, cancelId: 0,
   },
 };
+
+test('launch recovery remains readable and dismissible in Friend Size', async () => {
+  const ctx = await launch();
+  try {
+    await expect(ctx.page.locator('#site-account-name')).toHaveText('Smoke User');
+    await ctx.page.setViewportSize({ width: 380, height: 720 });
+    await ctx.application.evaluate(({ BrowserWindow }, spec) => {
+      const target = BrowserWindow.getAllWindows().find(w => w.webContents.getURL().endsWith('/renderer/index.html'));
+      target.webContents.send('branded-prompt', { requestId: 'recovery-layout', ...spec });
+    }, normalizeSpec(PROMPTS['launch-recovery']));
+    const prompt = ctx.page.locator('.pb-prompt-overlay.open');
+    await expect(prompt.getByRole('button', { name: 'Turn off graphics enhancement' })).toBeVisible();
+    expect(await prompt.locator('.pb-prompt-sheet').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await prompt.getByRole('button', { name: 'Not now' }).click();
+    await expect(ctx.page.locator('.pb-prompt-overlay')).toHaveCount(0);
+  } finally { await close(ctx); }
+});
 
 test('install, setup and launch prompts use PlayBound styling', async ({}, testInfo) => {
   const ctx = await launch();

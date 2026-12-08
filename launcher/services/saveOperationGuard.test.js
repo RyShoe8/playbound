@@ -12,10 +12,12 @@ test("running and starting games reject every save mutation before touching file
   }
   running = false;
   const finish = guard.beginLaunch("game");
+  assert.equal(guard.isBusy("game"), true);
   await assert.rejects(guard.wrap("download", () => { called = true; })(null, "game"), { code: "SAVE_GAME_RUNNING" });
   assert.throws(() => guard.beginLaunch("game"), { code: "SAVE_GAME_RUNNING" });
   assert.equal(called, false);
   finish();
+  assert.equal(guard.isBusy("game"), false);
   assert.equal(await guard.wrap("after-play", async () => "captured")(null, "game"), "captured");
 });
 

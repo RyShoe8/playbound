@@ -1989,7 +1989,7 @@ function watchFirstLaunchAfterUpdate(slug, editionSlug, child) {
     }
   };
   child?.once?.("error", () => settle(true));
-  child?.once?.("exit", (code) => settle(Boolean(code) && Date.now() - startedAt < UPDATE_CRASH_WINDOW_MS));
+  child?.once?.("exit", (code, signal) => settle(require("./services/updateLaunchOutcome").shouldRestoreAfterExit(code, signal, Date.now() - startedAt, UPDATE_CRASH_WINDOW_MS)));
   setTimeout(() => settle(false), UPDATE_KEEP_AFTER_MS);
 }
 
@@ -2003,34 +2003,72 @@ function modRollbackRoot() {
 }
 
 function takeModRollback(slug, unpackedDir, targetDir, previousRecord, toVersion) {
+  if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(slug)) throw new Error("Invalid mod backup identity");
+  if (previousRecord.rollback && !previousRecord.rollback.accepted) throw new Error("The previous mod update still has a pending backup. Launch the game before updating again.");
   const dir = path.join(modRollbackRoot(), slug.replace(/[^A-Za-z0-9._-]/g, "_"));
+  const stagedDir = `${dir}.staging-${crypto.randomUUID()}`;
+  let retiredDir = null;
   try {
-    fs.rmSync(dir, { recursive: true, force: true });
-    const { saved, added } = snapshotModFiles(unpackedDir, targetDir, previousRecord.fileStamps, dir);
+    const { saved, added } = snapshotModFiles(unpackedDir, targetDir, previousRecord.fileStamps, stagedDir);
+    if (fs.existsSync(dir)) {
+      retiredDir = `${dir}.retired-${crypto.randomUUID()}`;
+      fs.renameSync(dir, retiredDir);
+    }
+    try { fs.renameSync(stagedDir, dir); }
+    catch (error) {
+      if (retiredDir) fs.renameSync(retiredDir, dir);
+      throw error;
+    }
+    if (retiredDir) fs.rm(retiredDir, { recursive: true, force: true }, () => {});
     return { dir, targetDir, saved, added, fromVersion: previousRecord.version || null, toVersion: toVersion || null, fileStamps: previousRecord.fileStamps };
   } catch (err) {
     console.warn(`[mod-update] ${slug}: no rollback copy:`, err?.message || err);
-    fs.rmSync(dir, { recursive: true, force: true });
-    return null;
+    fs.rmSync(stagedDir, { recursive: true, force: true });
+    throw new Error(`Could not back up ${slug}; the update was stopped before changing game files. ${err?.message || err}`);
   }
 }
 
-function settleModRollback(modSlug, restore) {
+function settleModRollback(modSlug, restore, { manual = false } = {}) {
   const state = loadState();
   const record = state.__mods__?.[modSlug];
   const rollback = record?.rollback;
   if (!rollback) return;
-  if (restore && rollback.targetDir && fs.existsSync(rollback.dir)) {
-    restoreModFiles(rollback, rollback.targetDir);
+  if (typeof modSlug !== "string" || !/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(modSlug) ||
+      typeof rollback.dir !== "string" || path.resolve(rollback.dir) !== path.resolve(modRollbackRoot(), modSlug)) {
+    throw new Error("Invalid mod backup location; no files were changed.");
+  }
+  if (!restore) {
+    // Keep one previous version for a later manual rollback. The next update
+    // replaces this backup; successful startup alone does not prove gameplay.
+    rollback.accepted = true;
+    saveState(state);
+    return { status: "retained" };
+  }
+  if (restore) {
+    if (!rollback.targetDir || !fs.existsSync(rollback.dir)) throw new Error("The mod backup is missing; no files or version records were changed.");
+    const result = restoreModFiles(rollback, rollback.targetDir);
+    if (result.preserved) {
+      rollback.needsReview = true;
+      saveState(state);
+      notifyUpdated(`${record.title || modSlug}: restored unchanged files and kept ${result.preserved} file(s) you changed after the update. The backup is retained; review the mod before trying another update.`);
+      return { status: "needs-review", preserved: result.preserved };
+    }
     record.version = rollback.fromVersion;
     record.fileStamps = rollback.fileStamps;
     // autoUpdateTriedTo stays on the failed release, so it is not fetched again.
     record.latestSeen = rollback.toVersion || record.latestSeen;
-    notifyUpdated(`${record.title || modSlug} ${rollback.toVersion || "update"} stopped ${entryTitleFor(record.baseGameSlug)} from starting, so the mod is back on ${rollback.fromVersion || "its previous version"}.`);
+    notifyUpdated(manual
+      ? `${record.title || modSlug} restored to ${rollback.fromVersion || "its previous version"}.`
+      : `${record.title || modSlug} ${rollback.toVersion || "update"} stopped ${entryTitleFor(record.baseGameSlug)} from starting, so the mod is back on ${rollback.fromVersion || "its previous version"}.`);
   }
-  fs.rm(rollback.dir, { recursive: true, force: true }, () => {});
+  // Detach the completed backup before asynchronous cleanup so a new update
+  // cannot recreate the same path while an old deletion is still in flight.
+  const retiredDir = `${rollback.dir}.retired-${crypto.randomUUID()}`;
+  fs.renameSync(rollback.dir, retiredDir);
+  fs.rm(retiredDir, { recursive: true, force: true }, () => {});
   delete record.rollback;
   saveState(state);
+  return { status: "restored" };
 }
 
 /** The first launch after a mod update decides whether its old files are still needed. */
@@ -2038,7 +2076,7 @@ function watchFirstLaunchAfterModUpdate(slug, child) {
   const mods = loadState().__mods__;
   if (!mods || typeof mods !== "object") return;
   const pending = Object.entries(mods)
-    .filter(([modSlug, record]) => record?.rollback && (record.baseGameSlug === slug || modSlug === slug))
+    .filter(([modSlug, record]) => record?.rollback && !record.rollback.accepted && !record.rollback.needsReview && (record.baseGameSlug === slug || modSlug === slug))
     .map(([modSlug]) => modSlug);
   if (pending.length === 0) return;
   const startedAt = Date.now();
@@ -2055,7 +2093,7 @@ function watchFirstLaunchAfterModUpdate(slug, child) {
     }
   };
   child?.once?.("error", () => settle(true));
-  child?.once?.("exit", (code) => settle(Boolean(code) && Date.now() - startedAt < UPDATE_CRASH_WINDOW_MS));
+  child?.once?.("exit", (code, signal) => settle(require("./services/updateLaunchOutcome").shouldRestoreAfterExit(code, signal, Date.now() - startedAt, UPDATE_CRASH_WINDOW_MS)));
   setTimeout(() => settle(false), UPDATE_KEEP_AFTER_MS);
 }
 
@@ -2150,6 +2188,7 @@ async function autoUpdateInstalledMods() {
   const mods = loadState().__mods__;
   if (!mods || typeof mods !== "object") return;
   for (const [slug, record] of Object.entries(mods)) {
+    if (record?.rollback && (!record.rollback.accepted || record.rollback.needsReview)) continue;
     if (activeLaunches.has(record?.baseGameSlug) || activeLaunches.has(slug)) continue;
     let install;
     try {
@@ -7485,8 +7524,22 @@ async function placeModFiles(slug, install, baseDirOverride) {
           modFileStamps = mergeModFiles(unpacked, targetDir, previous || null);
         } catch (err) {
           if (modRollback) {
-            restoreModFiles(modRollback, targetDir);
-            fs.rmSync(modRollback.dir, { recursive: true, force: true });
+            // A partial merge can race with a player's own edits. Keep both the
+            // backup and its state record if restoration cannot finish safely.
+            let restored = false;
+            try {
+              restored = restoreModFiles(modRollback, targetDir).preserved === 0;
+            } catch (restoreError) {
+              console.warn(`[mod-update] ${slug}: backup retained:`, restoreError?.message || restoreError);
+            }
+            if (restored) fs.rmSync(modRollback.dir, { recursive: true, force: true });
+            else {
+              const recoveryState = loadState();
+              if (recoveryState.__mods__?.[slug]) {
+                recoveryState.__mods__[slug].rollback = { ...modRollback, needsReview: true };
+                saveState(recoveryState);
+              }
+            }
           }
           throw err;
         }
@@ -7653,7 +7706,19 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
   // Refuse before the failure cleanup: an existing session must not be altered.
   const finishStarting = saveOperationGuard.beginLaunch(slug);
   try {
-    return await playGameInner(slug, join, editionSlug, opts);
+    const result = await playGameInner(slug, join, editionSlug, opts);
+    if (result?.status === "launched") {
+      try {
+        const game = loadState()[slug];
+        const edition = result.editionSlug || editionSlug || game?.editionSlug || DEFAULT_EDITION_SLUG;
+        const settings = loadSettings();
+        require("./services/launchRecovery").recordSuccess(settings, {
+          slug, editionSlug: edition, version: game?.editions?.[edition]?.version || game?.version,
+        });
+        saveSettings(settings);
+      } catch { /* Recovery bookkeeping must never fail a successful launch. */ }
+    }
+    return result;
   } catch (err) {
     require("./services/openborSession").restore(slug);
     gamepadBridge.deactivatePlayBoundControls();
@@ -7677,6 +7742,40 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
       } catch {
         /* never block launch failure surfacing on telemetry */
       }
+    }
+    try {
+      const recovery = require("./services/launchRecovery");
+      const game = loadState()[slug];
+      const edition = err?.recoveryEditionSlug || editionSlug || game?.editionSlug || DEFAULT_EDITION_SLUG;
+      const installed = game?.editions?.[edition];
+      const settings = loadSettings();
+      const offer = recovery.recordFailure(settings, {
+        slug, editionSlug: edition, version: err?.recoveryVersion || installed?.version || game?.version,
+      }, err?.code);
+      saveSettings(settings);
+      if (offer) {
+        const enabled = require("./services/graphicsEnhancements").isEnabled(settings, slug, edition);
+        const folder = installed?.dir;
+        const prompt = recovery.recoveryPrompt({
+          title: catalogEntry(slug)?.title || slug,
+          message: err?.message,
+          graphicsEnabled: enabled,
+          hasFolder: Boolean(folder && fs.existsSync(folder)),
+        });
+        const answer = await askBranded(prompt.spec);
+        const action = prompt.actions[answer.response]?.id;
+        if (action === "disable-graphics") {
+          // Reload after the prompt so concurrent preference changes are preserved.
+          const current = loadSettings();
+          current.graphicsEnhancements = { ...current.graphicsEnhancements, [`${slug}:${edition}`]: false };
+          saveSettings(current);
+          err.message = "Graphics enhancement turned off for this edition. Press Play to try again.";
+        } else if (action === "open-folder") {
+          await Platform.openFolder(folder);
+        }
+      }
+    } catch (recoveryError) {
+      console.warn("[launch-recovery] Could not show launch help:", recoveryError?.message || recoveryError);
     }
     throw err;
   } finally {
@@ -8922,6 +9021,8 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     out.exeBasename = failureExtras.exeBasename;
     out.morrowindDataFound = failureExtras.morrowindDataFound;
     out.openmwCfgWritten = failureExtras.openmwCfgWritten;
+    out.recoveryEditionSlug = info.editionSlug || edSlug;
+    out.recoveryVersion = info.version || entry?.versionLabel;
     out.__launchFailedReported = true;
     throw out;
   }
@@ -10906,6 +11007,25 @@ ipcMain.handle("uninstall", (event, slug, editionSlug) => {
 });
 ipcMain.handle("get-installed", () => listInstalledGames());
 ipcMain.handle("get-installed-mods", () => listInstalledMods());
+const modRollbackControl = require("./services/modRollbackControl").createModRollbackControl({
+  loadState, rollbackRoot: modRollbackRoot,
+  isBusy: (slug, baseGameSlug) => Boolean(backgroundInstallActive || activeInstallTask || installQueue.length ||
+    saveOperationGuard.isBusy(slug) || (baseGameSlug && saveOperationGuard.isBusy(baseGameSlug))),
+  settle: settleModRollback,
+  openPath: (folder) => shell.openPath(folder),
+});
+ipcMain.handle("get-mod-rollback-status", (event, slug) => {
+  requireTrustedIpc(event);
+  return modRollbackControl.status(slug);
+});
+ipcMain.handle("rollback-mod", (event, slug) => {
+  requireTrustedIpc(event);
+  return modRollbackControl.rollback(slug);
+});
+ipcMain.handle("open-mod-rollback-backup", (event, slug) => {
+  requireTrustedIpc(event);
+  return modRollbackControl.openBackup(slug);
+});
 ipcMain.handle("get-cloud-library", async () => {
   const settings = loadSettings();
   const token = settings.launcherToken;

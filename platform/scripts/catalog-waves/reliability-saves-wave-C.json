@@ -1,0 +1,303 @@
+{
+  "id": "reliability-saves-wave-c-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "c-dogs-sdl",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/C-Dogs SDL",
+                "files": [
+                  "autosave.json"
+                ],
+                "notice": "Backs up campaign progress in the standard Windows folder. Custom CDOGS_CONFIG_DIR or XDG_CONFIG_HOME paths and custom campaign files are separate. Restore with matching game content."
+              },
+              "verified": "Source-confirmed community rollout: C-Dogs SDL 2.5.0. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/C-Dogs SDL",
+                "files": [
+                  "autosave.json"
+                ],
+                "notice": "Backs up campaign progress in the standard Windows folder. Custom CDOGS_CONFIG_DIR or XDG_CONFIG_HOME paths and custom campaign files are separate. Restore with matching game content."
+              },
+              "verified": "Source-confirmed community rollout: C-Dogs SDL 2.5.0. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.config/cdogs-sdl",
+                "files": [
+                  "autosave.json"
+                ],
+                "notice": "Campaign progress only for native C-Dogs SDL 2.5.0 using its default home directory. XDG_CONFIG_HOME and CDOGS_CONFIG_DIR overrides are not supported by this profile. Settings, controls, high scores and custom campaign assets are excluded; restore with matching campaign content."
+              },
+              "verified": "C-Dogs SDL 2.5.0 tagged CMakeLists.txt, files.c and autosave.c confirm the default root and campaign-state serializer. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": "%HOME%/.config/cdogs-sdl",
+                "files": [
+                  "autosave.json"
+                ],
+                "notice": "Campaign progress only for native C-Dogs SDL 2.5.0 using its default home directory. XDG_CONFIG_HOME and CDOGS_CONFIG_DIR overrides are not supported by this profile. Settings, controls, high scores and custom campaign assets are excluded; restore with matching campaign content."
+              },
+              "verified": "C-Dogs SDL 2.5.0 tagged CMakeLists.txt, files.c and autosave.c confirm the default root and campaign-state serializer. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "supertuxkart",
+      "expected": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/supertuxkart/addons",
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/supertuxkart/config-0.10",
+                "files": [
+                  "players.xml"
+                ],
+                "xml": [
+                  {
+                    "file": "players.xml",
+                    "element": "player",
+                    "attributes": [
+                      {
+                        "name": "saved-token",
+                        "value": ""
+                      },
+                      {
+                        "name": "saved-user",
+                        "value": "0"
+                      },
+                      {
+                        "name": "saved-session",
+                        "value": "false"
+                      },
+                      {
+                        "name": "remember-password",
+                        "value": "false"
+                      },
+                      {
+                        "name": "last-was-online",
+                        "value": "false"
+                      },
+                      {
+                        "name": "last-online-name",
+                        "value": ""
+                      }
+                    ]
+                  }
+                ],
+                "notice": "Your story progress is backed up without your login details. After restoring, sign in to SuperTuxKart again to play online."
+              },
+              "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. SuperTuxKart 1.5 player_manager.cpp/player_profile.cpp. Restored players must sign in again."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "modsDir": "%APPDATA%/supertuxkart/addons",
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/supertuxkart/config-0.10",
+                "files": [
+                  "players.xml"
+                ],
+                "xml": [
+                  {
+                    "file": "players.xml",
+                    "element": "player",
+                    "attributes": [
+                      {
+                        "name": "saved-token",
+                        "value": ""
+                      },
+                      {
+                        "name": "saved-user",
+                        "value": "0"
+                      },
+                      {
+                        "name": "saved-session",
+                        "value": "false"
+                      },
+                      {
+                        "name": "remember-password",
+                        "value": "false"
+                      },
+                      {
+                        "name": "last-was-online",
+                        "value": "false"
+                      },
+                      {
+                        "name": "last-online-name",
+                        "value": ""
+                      }
+                    ]
+                  }
+                ],
+                "notice": "Your story progress is backed up without your login details. After restoring, sign in to SuperTuxKart again to play online."
+              },
+              "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. SuperTuxKart 1.5 player_manager.cpp/player_profile.cpp. Restored players must sign in again."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/SuperTuxKart/config-0.10",
+                "files": [
+                  "highscore.xml"
+                ],
+                "notice": "Race records only for native SuperTuxKart 1.5 in its standard configuration directory. Story progress, achievements, player profiles, favorites, controls, settings and login details are NOT backed up. Custom SUPERTUXKART_SAVEDIR, SUPERTUXKART_HIGHSCOREDIR and XDG_CONFIG_HOME locations and permission-failure fallback directories are unsupported."
+              },
+              "verified": "SuperTuxKart 1.5 tagged file_manager.cpp, highscore_manager.cpp and highscores.cpp confirm the root, singular filename highscore.xml and records serializer. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": "%HOME%/.config/supertuxkart/config-0.10",
+                "files": [
+                  "highscore.xml"
+                ],
+                "notice": "Race records only for native SuperTuxKart 1.5 in its standard configuration directory. Story progress, achievements, player profiles, favorites, controls, settings and login details are NOT backed up. Custom SUPERTUXKART_SAVEDIR, SUPERTUXKART_HIGHSCOREDIR and XDG_CONFIG_HOME locations and permission-failure fallback directories are unsupported."
+              },
+              "verified": "SuperTuxKart 1.5 tagged file_manager.cpp, highscore_manager.cpp and highscores.cpp confirm the root, singular filename highscore.xml and records serializer. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "re-volt-rvgl",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "profiles/*/profile.ini",
+                  "profiles/*/*.level",
+                  "profiles/*/*.stunt",
+                  "times/*"
+                ]
+              },
+              "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. RVGL docs: Profiles; installed profile layout inspected. Excludes root logs and replays."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "profiles/*/profile.ini",
+                  "profiles/*/*.level",
+                  "profiles/*/*.stunt",
+                  "times/*"
+                ]
+              },
+              "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. RVGL docs: Profiles; installed profile layout inspected. Excludes root logs and replays."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/RVGL",
+                "files": [
+                  "profiles/*/*.level",
+                  "profiles/*/*.stunt",
+                  "times/*"
+                ],
+                "notice": "RVGL original standalone layout: progress and race records only. Create the same-named local profile before restoring; profile.ini, controls, settings, logs, replays and game content are excluded. Custom -prefpath, -basepath and -chdir launches and RVGL Launcher-managed layouts are unsupported. Restore with matching game content."
+              },
+              "verified": "RVGL 23.1030-era developer documentation and 20.0905a developer release announcement confirm roots and record separation; first-hand official-forum reports identify .level/.stunt progress and same-profile-name requirement. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "profiles/*/*.level",
+                  "profiles/*/*.stunt",
+                  "times/*"
+                ],
+                "notice": "RVGL original standalone layout: progress and race records only. Create the same-named local profile before restoring; profile.ini, controls, settings, logs, replays and game content are excluded. Custom -prefpath, -basepath and -chdir launches and RVGL Launcher-managed layouts are unsupported. Restore with matching game content."
+              },
+              "verified": "RVGL 23.1030-era developer documentation and 20.0905a developer release announcement confirm roots and record separation; first-hand official-forum reports identify .level/.stunt progress and same-profile-name requirement. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sonic-robo-blast-2-kart",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "kartdata.dat"
+                ],
+                "notice": "Backs up progress and records from the standard Windows SRB2Kart v1.6 installation. Settings, replays and custom home directories are separate. Restore with matching game version and content."
+              },
+              "verified": "Developer-source and community-manifest-confirmed v1.6 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "kartdata.dat"
+                ],
+                "notice": "Backs up progress and records from the standard Windows SRB2Kart v1.6 installation. Settings, replays and custom home directories are separate. Restore with matching game version and content."
+              },
+              "verified": "Developer-source and community-manifest-confirmed v1.6 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/srb2kart",
+                "files": [
+                  "kartdata.dat"
+                ],
+                "notice": "SRB2Kart v1.6 progress, unlocks and records only in the standard native home directory. Custom -home arguments, modified HOME, modified game-data filenames, controls, settings, replays and add-on files are excluded. Restore with the same version and compatible content."
+              },
+              "verified": "SRB2Kart v1.6 tagged doomdef.h DEFAULTDIR, d_main.c D_Home and g_game.c G_SaveGameData establish native roots and kartdata.dat contents. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": "%HOME%/.srb2kart",
+                "files": [
+                  "kartdata.dat"
+                ],
+                "notice": "SRB2Kart v1.6 progress, unlocks and records only in the standard native home directory. Custom -home arguments, modified HOME, modified game-data filenames, controls, settings, replays and add-on files are excluded. Restore with the same version and compatible content."
+              },
+              "verified": "SRB2Kart v1.6 tagged doomdef.h DEFAULTDIR, d_main.c D_Home and g_game.c G_SaveGameData establish native roots and kartdata.dat contents. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "capturedAt": "2026-12-08T00:50:13.7849033Z",
+  "publicSnapshots": [
+    {
+      "slug": "core-keeper",
+      "installUrl": "https://playbound.club/api/games/core-keeper/install",
+      "install": {
+        "slug": "core-keeper",
+        "title": "Core Keeper",
+        "blurb": "The cave keeps getting bigger; so does the pile of reasons to go back down.",
+        "kind": "external",
+        "art": [
+          "#7f1d1d",
+          "#f59e0b"
+        ],
+        "approxSize": "~831 MB",
+        "genres": [
+          "Sandbox",
+          "Survival"
+        ],
+        "tags": [
+          "Fantasy"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://images.gog-statics.com/70cb748e507f81bfdf896f95651ebd0a068ef396e6409bd287611efe53c623b1.jpg",
+        "exeHint": "CoreKeeper.exe",
+        "url": "https://www.gog.com/en/game/core_keeper",
+        "knownExePaths": [
+          "CoreKeeper.exe"
+        ],
+        "registryTitles": [
+          "Core Keeper"
+        ],
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "dont-starve-together",
+      "installUrl": "https://playbound.club/api/games/dont-starve-together/install",
+      "install": {
+        "slug": "dont-starve-together",
+        "title": "Don't Starve Together",
+        "blurb": "A campfire, a suspiciously quiet forest, and friends who ate the last berries.",
+        "kind": "external",
+        "art": [
+          "#0e7490",
+          "#67e8f9"
+        ],
+        "approxSize": "~4.1 GB",
+        "genres": [
+          "Survival",
+          "Sandbox"
+        ],
+        "tags": [
+          "Indie"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322330/51e5f44e4e38ce02a985687df4fdc8feb678219b/header.jpg?t=1790287771",
+        "exeHint": "dontstarve_steam_x64.exe",
+        "url": "http://www.dontstarvegame.com",
+        "knownExePaths": [
+          "bin64\\dontstarve_steam_x64.exe",
+          "dontstarve_steam_x64.exe"
+        ],
+        "registryTitles": [
+          "Don't Starve Together"
+        ],
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "risk-of-rain-2",
+      "installUrl": "https://playbound.club/api/games/risk-of-rain-2/install",
+      "install": {
+        "slug": "risk-of-rain-2",
+        "title": "Risk of Rain 2",
+        "blurb": "A small landing party becomes an absurd storm of items, monsters, and bad ideas.",
+        "kind": "external",
+        "art": [
+          "#020617",
+          "#475569"
+        ],
+        "approxSize": "~3.0 GB",
+        "genres": [
+          "Shooter",
+          "Roguelike"
+        ],
+        "tags": [
+          "Indie"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2781620/bc21dbd883483c2d2bc440ca2e89f091f43914be/header.jpg?t=1763508164",
+        "exeHint": "Risk of Rain 2.exe",
+        "url": "https://www.riskofrain.com/",
+        "knownExePaths": [
+          "Risk of Rain 2.exe",
+          "%STEAM%\\steamapps\\common\\Risk of Rain 2\\Risk of Rain 2.exe"
+        ],
+        "registryTitles": [
+          "Risk of Rain 2"
+        ],
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "starbound",
+      "installUrl": "https://playbound.club/api/games/starbound/install",
+      "install": {
+        "slug": "starbound",
+        "title": "Starbound",
+        "blurb": "Fix the ship, beam down, and come back with a story that was not on the mission list.",
+        "kind": "external",
+        "art": [
+          "#1e293b",
+          "#94a3b8"
+        ],
+        "approxSize": "~1.6 GB",
+        "genres": [
+          "Sandbox",
+          "Adventure"
+        ],
+        "tags": [
+          "Indie",
+          "Sci-Fi"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://images.gog-statics.com/4bbee40495f385b3b4a944d958edbf631a27f3ea8cec04d68fd841a4b619cb2c.jpg",
+        "exeHint": "starbound.exe",
+        "url": "https://www.gog.com/en/game/starbound",
+        "knownExePaths": [
+          "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\Starbound\\win64\\starbound.exe",
+          "C:\\GOG Games\\Starbound\\win64\\starbound.exe",
+          "win64\\starbound.exe"
+        ],
+        "registryTitles": [
+          "Starbound"
+        ],
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    }
+  ],
+  "status": "blocked",
+  "scope": "Research-only wave D; no database access, pending-wave edit, deployment, or commit.",
+  "verification": "Source review and local JSON/schema checks only. No game was installed, played, saved, restored, or cloud-synced. No synthetic backup/restore test was run because no recipe passed the evidence gates.",
+  "expectedPolicy": "All four public endpoints returned fixes:null, so fixes.saves is absent. Retain exact snapshots; do not reinterpret absence as saves:false. Re-fetch before a future wave. A future dotted save update must preserve every existing platform and unrelated fix.",
+  "versionPolicy": "None of the four public install responses contains versionLabel. Documentation is not proof of the installed external package version.",
+  "resolverFinding": {
+    "source": "launcher/services/saveLocations.js:savePathCandidates",
+    "finding": "Selectors support explicit roots, first-existing roots, newest matching child and executable-ancestor markers. None binds a directory to the active store account. Newest numeric folder, wildcard accounts and fixed account zero are not safe account selection."
+  },
+  "games": [
+    {
+      "slug": "core-keeper",
+      "status": "blocked",
+      "expected": {
+        "launcherInstall.fixes.saves": null
+      },
+      "expectedMeaning": "absent under public fixes:null; not an apply operation",
+      "sources": [
+        {
+          "url": "https://steamcommunity.com/app/1621690/discussions/0/758430465206037848/",
+          "authority": "Developer-tagged Bridie FAQ",
+          "finding": "Documents Windows LocalLow/Pugstorm/Core Keeper/Steam/<Steam ID> and Linux ~/.config/unity3d/Pugstorm/Core Keeper/Steam/<Steam ID>. DedicatedServer/worlds is separate. Native development is Windows/Linux."
+        }
+      ],
+      "roots": {
+        "win32Steam": "%USERPROFILE%/AppData/LocalLow/Pugstorm/Core Keeper/Steam/<active Steam ID>",
+        "linuxSteam": "%HOME%/.config/unity3d/Pugstorm/Core Keeper/Steam/<active Steam ID>",
+        "gog": "unproven; catalog links GOG, so do not substitute the Steam root",
+        "portableOffline": "unproven; do not assume root-level or GoG/0 saves",
+        "darwin": "no native recipe; compatibility-prefix root unproven"
+      },
+      "progressFilter": null,
+      "blockers": [
+        "No active-account directory binding in the recipe schema.",
+        "Official FAQ does not establish a complete progress-only file allowlist or GOG/offline root precedence.",
+        "External installed version is unknown."
+      ],
+      "excluded": [
+        "prefs.json and settings",
+        "account-wide recursive trees",
+        "dedicated-server data",
+        "other users and store profiles"
+      ],
+      "unblock": "Obtain versioned official save layout or inspect a legitimately owned package with permission; establish GOG/offline precedence and complete progress files, then implement/reuse explicit account binding before proposing a recipe."
+    },
+    {
+      "slug": "dont-starve-together",
+      "status": "blocked",
+      "expected": {
+        "launcherInstall.fixes.saves": null
+      },
+      "expectedMeaning": "absent under public fixes:null; not an apply operation",
+      "sources": [
+        {
+          "url": "https://support.klei.com/hc/en-us/articles/360029881191-Logs-and-Useful-Information-for-Bug-Reports-for-Don-t-Starve-Together",
+          "authority": "Klei support",
+          "finding": "Local clusters live below a numbered owner directory on Windows, macOS and Linux. Steam Cloud uses CloudSaves/<id>/Master.zip and Caves.zip instead. The support request to zip Klei is not a progress-only backup contract."
+        },
+        {
+          "url": "https://support.klei.com/hc/en-us/articles/360029556192-Dedicated-Server-Command-Line-Options-Guide",
+          "authority": "Klei support",
+          "finding": "Documents platform persistence roots and overrides for root, configuration directory, cluster and shard. Server authentication may be supplied through cluster_token.txt or a command-line token."
+        }
+      ],
+      "roots": {
+        "win32": "%DOCUMENTS%/Klei/DoNotStarveTogether/<owner>/<cluster>",
+        "darwin": "%HOME%/Documents/Klei/DoNotStarveTogether/<owner>/<cluster>",
+        "linux": "%HOME%/.klei/DoNotStarveTogether/<owner>/<cluster>",
+        "cloud": "<platform root>/<owner>/CloudSaves/<id> (archive layout differs)",
+        "portableGog": "not established; no licensed portable/GOG package asserted"
+      },
+      "progressFilter": null,
+      "researchOnlySelection": "Investigate Master/save and Caves/save together, plus the minimum save indexes required by the exact version. Not an approved glob: official documents read do not prove the complete file set or restore sufficiency.",
+      "blockers": [
+        "Cannot bind the owner directory to the current account.",
+        "Local and cloud archive layouts differ; copying zip files cannot exclude settings/credentials inside them.",
+        "No version-matched complete progress-only restore contract established."
+      ],
+      "excluded": [
+        "cluster_token.txt",
+        "cluster.ini",
+        "server.ini",
+        "client_save preferences/account data",
+        "logs",
+        "admin/ban lists",
+        "other owner directories"
+      ],
+      "unblock": "Confirm active owner, local versus cloud mode, and exact world/session dependencies; keep both shards consistent and restore only into the same owned cluster with required mods. Do not copy the entire Klei folder."
+    },
+    {
+      "slug": "risk-of-rain-2",
+      "status": "blocked",
+      "expected": {
+        "launcherInstall.fixes.saves": null
+      },
+      "expectedMeaning": "absent under public fixes:null; not an apply operation",
+      "sources": [
+        {
+          "url": "https://www.pcgamingwiki.com/wiki/Risk_of_Rain_2",
+          "authority": "Community reference only; not accepted as official proof",
+          "finding": "Reports Steam userdata/<user-id>/632360/remote/UserProfiles. This is a research lead, not a promotable recipe."
+        }
+      ],
+      "officialResearch": "Searches of riskofrain.com, support.gearboxsoftware.com and support.2k.com did not locate a developer save-path and profile-schema contract. Search absence is not proof that none exists.",
+      "roots": {
+        "steamLead": "<Steam client root>/userdata/<active account>/632360/remote/UserProfiles",
+        "gogPortable": "unproven; no licensed package or emulator layout assumed",
+        "linuxDarwin": "no native root established; do not invent a Proton/Wine prefix"
+      },
+      "progressFilter": null,
+      "blockers": [
+        "No official versioned root/file-schema evidence obtained.",
+        "Steam client userdata root is not necessarily the game Steam library root.",
+        "No active account/profile binding.",
+        "Whole profile XML has not been proven free of player preferences; attribute replacement is not a general progress-only serializer."
+      ],
+      "excluded": [
+        "all-account userdata scan",
+        "settings/configuration",
+        "login data",
+        "unverified emulator/portable paths",
+        "ProperSave or other mod data"
+      ],
+      "unblock": "Obtain developer evidence or authorized inspection of a licensed version, distinguish persistent unlocks from resumable runs, identify mixed profile fields, and bind the selected account/profile. Mod-based run resume requires separate version and license review."
+    },
+    {
+      "slug": "starbound",
+      "status": "blocked",
+      "expected": {
+        "launcherInstall.fixes.saves": null
+      },
+      "expectedMeaning": "absent under public fixes:null; not an apply operation",
+      "sources": [
+        {
+          "url": "https://playstarbound.com/broken-saves/",
+          "authority": "Chucklefish official recovery guide",
+          "finding": "Steam local files contain storage/player; paired UUID.player and UUID.shipworld files have bak1/bak2/bak3 recovery copies."
+        },
+        {
+          "url": "https://playstarbound.com/faq/",
+          "authority": "Chucklefish official FAQ",
+          "finding": "Confirms Steam, GOG and Humble distribution, including direct downloads. Its log paths include install storage on Windows/Linux and an app-bundle path on macOS; it does not prove the current GOG save layout."
+        }
+      ],
+      "roots": {
+        "steamDocumented": "<Steam game root>/storage/player",
+        "gogPortable": "package-relative storage and executable-to-root mapping require versioned proof",
+        "darwin": "FAQ app-bundle layout must not be replaced by a guessed Windows-style root"
+      },
+      "researchOnlySelection": {
+        "relativeToVerifiedStorageRoot": [
+          "player/*.player",
+          "player/*.shipworld"
+        ],
+        "status": "incomplete; do not activate",
+        "missing": "Complete universe progression, required companion files, versioned package-root anchor, and ownership scope."
+      },
+      "progressFilter": null,
+      "blockers": [
+        "Catalog points to GOG and locates win64/starbound.exe; official Steam recovery instructions alone do not prove GOG root selection.",
+        "No verified ancestor marker or configured storage resolver established for portable/GOG packages.",
+        "Player/ship recovery alone is not a complete campaign/universe backup.",
+        "Shared installations may contain multiple players; ownership isolation has not been established."
+      ],
+      "excluded": [
+        "starbound.config",
+        "starbound_server.config",
+        "logs",
+        "mods/assets",
+        "unverified universe-wide recursive globs",
+        "other players in shared installs"
+      ],
+      "unblock": "Verify a licensed package version and boot/storage configuration, establish the storage root from the actual executable, inventory campaign/universe dependencies, and define ownership handling. Then test an exact allowlist preserving settings and credentials."
+    }
+  ],
+  "licensing": "No game binaries, leaked source, mods, emulators or patches were acquired or redistributed. Official store links do not establish a license for an arbitrary portable package. Such packages remain blocked pending provenance.",
+  "futureVerifiedText": "Source review and synthetic fixture backup/restore only for the explicitly named version/store/platform; no gameplay playtest or live cloud restore performed. Use only after those synthetic tests actually pass.",
+  "validation": {
+    "json": "passed: wave and evidence parse; four expected snapshots and blocked proposals",
+    "waveSchema": "passed: imported production parseWave using Node 24 native TypeScript stripping; empty wave accepted",
+    "publicSnapshots": 4,
+    "syntheticBackupRestore": "not run; no approved recipe",
+    "gameplay": "not run",
+    "cloudRoundTrip": "not run",
+    "runnerNote": "tsx failed before validation with uv_os_get_passwd ENOMEM; native Node executed the same production validator successfully"
+  }
+}

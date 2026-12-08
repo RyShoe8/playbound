@@ -140,11 +140,11 @@ test("a mod update can be undone exactly", () => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test("mod rollback ignores paths that leave the folder", () => {
+test("mod rollback without trustworthy metadata refuses changes", () => {
   const { root, write, read } = fixture();
   write("outside.dat", "keep");
   write("target/x.dat", "x");
-  restoreModFiles({ dir: path.join(root, "rb"), saved: [], added: ["../outside.dat", "/etc/passwd"] }, path.join(root, "target"));
+  assert.throws(() => restoreModFiles({ dir: path.join(root, "rb"), saved: [], added: ["../outside.dat", "/etc/passwd"] }, path.join(root, "target")));
   assert.equal(read("outside.dat"), "keep");
   fs.rmSync(root, { recursive: true, force: true });
 });
@@ -169,3 +169,190 @@ test("auto-update never goes backwards, and orders only plain versions", () => {
   assert.equal(compareVersions("release-20250330", "1.5"), null);
   assert.equal(shouldUpdateEdition({ fromVersion: "release-20240101", toVersion: "release-20250330" }), true);
 });
+
+function rollbackFixture(t) {
+  const f = fixture();
+  t.after(() => fs.rmSync(f.root, { recursive: true, force: true }));
+  f.write("target/changed.cfg", "old!");
+  f.write("target/deleted.cfg", "old!");
+  f.write("target/dropped.cfg", "old!");
+  f.write("incoming/changed.cfg", "new!");
+  f.write("incoming/deleted.cfg", "new!");
+  f.write("incoming/added.cfg", "new!");
+  const target = path.join(f.root, "target");
+  const incoming = path.join(f.root, "incoming");
+  const stamps = {};
+  for (const rel of ["changed.cfg", "deleted.cfg", "dropped.cfg"]) {
+    const stat = fs.statSync(path.join(target, rel));
+    stamps[rel] = { size: stat.size, mtimeMs: stat.mtimeMs };
+  }
+  const rollback = { dir: path.join(f.root, "rollback") };
+  Object.assign(rollback, snapshotModFiles(incoming, target, stamps, rollback.dir));
+  return { ...f, target, incoming, stamps, rollback };
+}
+
+test("rollback preserves same-size post-update edits, new files, and player deletions", t => {
+  const f = rollbackFixture(t);
+  mergeModFiles(f.incoming, f.target, f.stamps);
+  const stat = fs.statSync(path.join(f.target, "changed.cfg"));
+  f.write("target/changed.cfg", "edit");
+  fs.utimesSync(path.join(f.target, "changed.cfg"), stat.atime, stat.mtime);
+  f.write("target/added.cfg", "edit");
+  f.write("target/unrelated.sav", "progress");
+  fs.unlinkSync(path.join(f.target, "deleted.cfg"));
+  const result = restoreModFiles(f.rollback, f.target);
+  assert.equal(result.preserved, 3);
+  assert.equal(f.read("target/changed.cfg"), "edit");
+  assert.equal(f.read("target/added.cfg"), "edit");
+  assert.equal(f.has("target/deleted.cfg"), false);
+  assert.equal(f.read("target/dropped.cfg"), "old!");
+  assert.equal(f.read("target/unrelated.sav"), "progress");
+});
+
+for (const damage of ["missing", "corrupt", "metadata", "missing metadata"]) {
+  test(`rollback preflights ${damage} backups before deleting or restoring any target`, t => {
+    const f = rollbackFixture(t);
+    mergeModFiles(f.incoming, f.target, f.stamps);
+    if (damage === "missing") fs.unlinkSync(path.join(f.rollback.dir, "dropped.cfg"));
+    if (damage === "corrupt") f.write("rollback/dropped.cfg", "oops");
+    if (damage === "metadata") f.write("rollback/.playbound-mod-rollback.json", "{}");
+    if (damage === "missing metadata") fs.unlinkSync(path.join(f.rollback.dir, ".playbound-mod-rollback.json"));
+    assert.throws(() => restoreModFiles(f.rollback, f.target));
+    assert.equal(f.read("target/changed.cfg"), "new!");
+    assert.equal(f.read("target/added.cfg"), "new!");
+    assert.equal(f.has("target/dropped.cfg"), false);
+  });
+}
+
+test("rollback supports a partial merge and repeat restore", t => {
+  const f = rollbackFixture(t);
+  f.write("target/changed.cfg", "new!");
+  restoreModFiles(f.rollback, f.target);
+  assert.equal(f.read("target/changed.cfg"), "old!");
+  assert.deepEqual(restoreModFiles(f.rollback, f.target), { restored: 0, preserved: 0 });
+});
+
+for (const rel of ["../outside.cfg", "nested/../../outside.cfg", "C:/outside.cfg", "C:outside.cfg", "file:stream", "dir./file", "dir /file"]) {
+  test(`mod snapshot and merge reject unsafe saved path ${rel}`, t => {
+    const f = rollbackFixture(t);
+    f.write("outside.cfg", "keep");
+    const stamps = { [rel]: { size: 4, mtimeMs: Date.now() } };
+    assert.throws(() => snapshotModFiles(f.incoming, f.target, stamps, path.join(f.root, "bad-backup")));
+    assert.throws(() => mergeModFiles(f.incoming, f.target, stamps));
+    assert.equal(f.read("outside.cfg"), "keep");
+    assert.equal(f.read("target/changed.cfg"), "old!");
+  });
+}
+
+for (const location of ["target", "rollback"]) {
+  test(`rollback rejects a ${location} directory junction before mutation`, t => {
+    const f = rollbackFixture(t);
+    mergeModFiles(f.incoming, f.target, f.stamps);
+    f.write("outside/changed.cfg", "keep");
+    const dir = path.join(f.root, location);
+    fs.renameSync(dir, dir + "-original");
+    fs.symlinkSync(path.join(f.root, "outside"), dir, "junction");
+    assert.throws(() => restoreModFiles(f.rollback, f.target), /Unsafe mod file/);
+    assert.equal(f.read("outside/changed.cfg"), "keep");
+    assert.equal(f.read("target" + (location === "target" ? "-original" : "") + "/added.cfg"), "new!");
+  });
+}
+
+test("merge and snapshot reject nested target junctions", t => {
+  const f = rollbackFixture(t);
+  f.write("outside/file.cfg", "keep");
+  f.write("incoming/nested/file.cfg", "replace");
+  fs.symlinkSync(path.join(f.root, "outside"), path.join(f.target, "nested"), "junction");
+  assert.throws(() => snapshotModFiles(f.incoming, f.target, f.stamps, path.join(f.root, "backup2")), /Unsafe mod file/);
+  assert.throws(() => mergeModFiles(f.incoming, f.target, f.stamps), /Unsafe mod file/);
+  assert.equal(f.read("outside/file.cfg"), "keep");
+  assert.equal(f.read("target/changed.cfg"), "old!");
+});
+
+test("missing files from an old mod record do not invalidate a new snapshot", t => {
+  const f = rollbackFixture(t);
+  f.stamps["already-missing.cfg"] = { size: 4, mtimeMs: Date.now() };
+  Object.assign(f.rollback, snapshotModFiles(f.incoming, f.target, f.stamps, f.rollback.dir));
+  mergeModFiles(f.incoming, f.target, f.stamps);
+  restoreModFiles(f.rollback, f.target);
+  assert.equal(f.read("target/changed.cfg"), "old!");
+  assert.equal(f.has("target/already-missing.cfg"), false);
+});
+
+test("snapshot refuses backup directories that overlap game or incoming files", t => {
+  const f = rollbackFixture(t);
+  for (const dir of [f.target, path.join(f.target, "backup"), f.root, f.incoming]) {
+    assert.throws(() => snapshotModFiles(f.incoming, f.target, f.stamps, dir), /overlap/);
+  }
+  assert.equal(f.read("target/changed.cfg"), "old!");
+});
+
+test("rollback preflights tampered traversal metadata before touching valid entries", t => {
+  const f = rollbackFixture(t);
+  mergeModFiles(f.incoming, f.target, f.stamps);
+  f.write("outside.cfg", "keep");
+  const file = path.join(f.rollback.dir, ".playbound-mod-rollback.json");
+  const manifest = JSON.parse(fs.readFileSync(file));
+  manifest.files["../outside.cfg"] = { before: null, after: "a".repeat(64) };
+  fs.writeFileSync(file, JSON.stringify(manifest));
+  f.rollback.added.push("../outside.cfg");
+  assert.throws(() => restoreModFiles(f.rollback, f.target), /Unsafe mod path/);
+  assert.equal(f.read("outside.cfg"), "keep");
+  assert.equal(f.read("target/changed.cfg"), "new!");
+  assert.equal(f.read("target/added.cfg"), "new!");
+});
+
+
+test("rollback hashes multi-chunk assets with bounded reads and the exact SHA-256 digest", t => {
+  const f = rollbackFixture(t);
+  const data = Buffer.alloc(3 * 64 * 1024 + 17);
+  for (let i = 0; i < data.length; i++) data[i] = i % 251;
+  fs.writeFileSync(path.join(f.target, "large.pak"), data);
+  fs.writeFileSync(path.join(f.incoming, "large.pak"), data);
+  const read = fs.readSync.bind(fs);
+  let calls = 0;
+  let maxLength = 0;
+  t.mock.method(fs, "readSync", (fd, buffer, offset, length, position) => {
+    maxLength = Math.max(maxLength, length);
+    calls++;
+    // Exercise short reads too: these are not EOF.
+    return read(fd, buffer, offset, Math.min(length, 8191), position);
+  });
+  snapshotModFiles(f.incoming, f.target, f.stamps, f.rollback.dir);
+  assert.ok(calls > 6);
+  assert.ok(maxLength <= 64 * 1024);
+  t.mock.restoreAll();
+  const metadata = JSON.parse(fs.readFileSync(path.join(f.rollback.dir, ".playbound-mod-rollback.json")));
+  const expected = require("node:crypto").createHash("sha256").update(data).digest("hex");
+  assert.equal(metadata.files["large.pak"].before, expected);
+  assert.equal(metadata.files["large.pak"].after, expected);
+});
+
+test("rollback hash closes the asset descriptor and propagates a read failure", t => {
+  const f = rollbackFixture(t);
+  const open = fs.openSync.bind(fs);
+  const close = fs.closeSync.bind(fs);
+  const opened = [];
+  const closed = [];
+  t.mock.method(fs, "openSync", (...args) => { const fd = open(...args); opened.push(fd); return fd; });
+  t.mock.method(fs, "closeSync", fd => { closed.push(fd); return close(fd); });
+  t.mock.method(fs, "readSync", () => { throw Object.assign(new Error("injected read failure"), { code: "EIO" }); });
+  assert.throws(() => snapshotModFiles(f.incoming, f.target, f.stamps, f.rollback.dir), /injected read failure/);
+  assert.equal(opened.length, 1);
+  assert.deepEqual(closed, opened);
+  t.mock.restoreAll();
+  assert.equal(f.read("target/changed.cfg"), "old!");
+});
+
+
+for (const downloadKind of ["direct-zip", "github-zip"]) {
+  test(`${downloadKind} mod updates reject numeric downgrades without ordering opaque tags`, () => {
+    const record = downloadKind === "github-zip" ? { version: "v2.12" } : { version: "archive.zip", latestSeen: "v2.12" };
+    assert.equal(modUpdateAction({ downloadKind, record, latestVersion: "2.9" }), "none");
+    assert.equal(modUpdateAction({ downloadKind, record, latestVersion: "2.13" }), "update");
+    assert.equal(modUpdateAction({ downloadKind, record, latestVersion: "release-20240101" }), "update");
+    const opaque = { ...record, latestSeen: "release-20260101" };
+    assert.equal(modUpdateAction({ downloadKind, record: opaque, latestVersion: "release-20240101" }), "update");
+    assert.equal(modUpdateAction({ downloadKind, record: opaque, latestVersion: "1.0" }), "update");
+  });
+}

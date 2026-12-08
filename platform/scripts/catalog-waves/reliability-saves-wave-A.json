@@ -1,0 +1,224 @@
+{
+  "id": "reliability-saves-wave-a-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "triplea",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "darwin": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "%HOME%/Documents/triplea"
+                  ],
+                  "defaultRoot": "%HOME%/triplea",
+                  "child": "savedGames"
+                },
+                "files": [
+                  "**/*.tsvg",
+                  "**/*.svg",
+                  "**/*.tsvg.gz"
+                ],
+                "notice": "Backs up TripleA saved games and autosaves in its standard user folder. Restore with a compatible engine and the same map installed. Custom save-folder settings and files saved elsewhere are outside this profile."
+              },
+              "verified": "Source-confirmed TripleA 2026-11.16.15918 user-root selection and save extensions. Synthetic backup/restore tested; gameplay restore not independently validated. Requires preferred-root selector launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openseek",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/openseek",
+                "files": [
+                  "autosave.json",
+                  "saves/*.json",
+                  "data/highscores.json"
+                ],
+                "notice": "Backs up campaign autosaves, named campaign saves and high scores for openSEEK shareware 2654965. Restore with the same game build and campaign assets. Custom maps, custom-map records/replays, graphics/input settings and screenshots are not included."
+              },
+              "verified": "Shipped Windows Lua save code and LÖVE 11.5 fused-app root verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openseek",
+                "files": [
+                  "autosave.json",
+                  "saves/*.json",
+                  "data/highscores.json"
+                ],
+                "notice": "Backs up campaign autosaves, named campaign saves and high scores for openSEEK shareware 2654965. Restore with the same game build and campaign assets. Custom maps, custom-map records/replays, graphics/input settings and screenshots are not included."
+              },
+              "verified": "Shipped macOS Lua save code and LÖVE 11.5 app-bundle root verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/openseek",
+                "files": [
+                  "autosave.json",
+                  "saves/*.json",
+                  "data/highscores.json"
+                ],
+                "notice": "Backs up campaign autosaves, named campaign saves and high scores for openSEEK shareware 2654965. Restore with the same game build and campaign assets. Custom maps, custom-map records/replays, graphics/input settings and screenshots are not included."
+              },
+              "verified": "Shipped Windows Lua save code and LÖVE 11.5 fused-app root verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openseek",
+                "files": [
+                  "autosave.json",
+                  "saves/*.json",
+                  "data/highscores.json"
+                ],
+                "notice": "Backs up campaign autosaves, named campaign saves and high scores for openSEEK shareware 2654965. Restore with the same game build and campaign assets. Custom maps, custom-map records/replays, graphics/input settings and screenshots are not included."
+              },
+              "verified": "Shipped macOS Lua save code and LÖVE 11.5 app-bundle root verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": "%XDG_DATA_HOME%/love/openseek",
+                "files": [
+                  "autosave.json",
+                  "saves/*.json",
+                  "data/highscores.json"
+                ],
+                "notice": "Backs up campaign autosaves, named campaign saves and high scores for openSEEK shareware 2654965. Restore with the same game build and campaign assets. Custom maps, custom-map records/replays, graphics/input settings and screenshots are not included."
+              },
+              "verified": "Shipped Linux Lua save code, AppImage launcher and LÖVE 11.5 unfused root verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires XDG-default and filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openhv",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/OpenRA/Saves/hv",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up OpenHV saved games. Restore using a compatible OpenHV version."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/OpenRA/Saves/hv",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up OpenHV saved games. Restore using a compatible OpenHV version."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/OpenRA/Saves/hv",
+                "files": [
+                  "**/*.orasav"
+                ],
+                "notice": "Backs up OpenHV saves in version subfolders of the standard macOS OpenRA user folder. Restore with the same OpenHV release and map content. Custom Engine.SupportDir, portable Support folders, settings, maps and replays are excluded."
+              },
+              "verified": "Source-confirmed OpenHV 20250725 (42af8187) with OpenRA release-20250330 (b4f3d8ae): macOS support root and GameSaveBrowserLogic .orasav selection. Gameplay restoration not independently validated."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "widelands",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/.widelands/save",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up Widelands saved games in the standard Windows save folder. Custom user-data locations are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/.widelands/save",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up Widelands saved games in the standard Windows save folder. Custom user-data locations are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.widelands/save",
+                "files": [
+                  "**/*.wgf",
+                  "**/*.wgf/**/*",
+                  "campaigns.conf"
+                ],
+                "notice": "Backs up Widelands 1.3.1 saves and campaign unlocks in the standard user folder. Close the game before restore; use matching version/add-ons. Custom --homedir, temporary backups, replays, maps and general settings are excluded."
+              },
+              "verified": "Source-confirmed Widelands v1.3.1 (1cbe8aa4): macOS disables USE_XDG; HOME/.widelands/save, .wgf containers and campaigns.conf. Gameplay restoration not independently validated."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "%HOME%/.widelands"
+                  ],
+                  "defaultRoot": "%XDG_DATA_HOME%/widelands",
+                  "child": "save"
+                },
+                "files": [
+                  "**/*.wgf",
+                  "**/*.wgf/**/*",
+                  "campaigns.conf"
+                ],
+                "notice": "Backs up Widelands 1.3.1 saves and campaign unlocks. Close before restore; match version/add-ons. Custom --homedir, non-XDG builds, temporary backups, replays, maps and settings excluded. XDG_DATA_HOME must be unset or absolute and nonempty."
+              },
+              "verified": "Source-confirmed Widelands v1.3.1 (1cbe8aa4): legacy .widelands precedence, XDG data root and AppImage default USE_XDG build; .wgf containers and campaigns.conf. Requires preferred-root and XDG-default support (0.3.250 source). Gameplay restoration not independently validated."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

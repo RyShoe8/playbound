@@ -41,3 +41,31 @@ test("INI defaults reject injected lines before writing any settings", async t =
   await assert.rejects(applyHardwareDefaults(rule, ctx), /Invalid INI/);
   assert.equal(fs.existsSync(path.join(dir, "bad.ini")), false);
 });
+
+test("unsafe and unresolved settings paths never create files", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-tuning-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const target of ["relative.json", "{installDir}/../escaped.json", "{unknown}/settings.json"]) {
+    await assert.rejects(applyHardwareDefaults({ path: target, params: { format: "json", profiles } }, { info: { dir }, hardware: { memory: { totalMB: 8000 } } }), /Unsafe/);
+  }
+});
+
+test("linked settings directories are not seeded", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-tuning-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const outside = path.join(dir, "outside");
+  fs.mkdirSync(outside);
+  fs.symlinkSync(outside, path.join(dir, "linked"), process.platform === "win32" ? "junction" : "dir");
+  await assert.rejects(applyHardwareDefaults({ path: "{installDir}/linked/settings.json", params: { format: "json", profiles } }, { info: { dir }, hardware: { memory: { totalMB: 8000 } } }), /Unsafe/);
+  assert.deepEqual(fs.readdirSync(outside), []);
+});
+
+test("concurrent first launches preserve the exclusively created settings", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-tuning-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const rule = { path: "{installDir}/settings.json", params: { format: "json", profiles } };
+  const ctx = { info: { dir }, hardware: { memory: { totalMB: 8000 } } };
+  const outcomes = await Promise.all([applyHardwareDefaults(rule, ctx), applyHardwareDefaults(rule, ctx)]);
+  assert.deepEqual(outcomes.map(o => o.status).sort(), ["created", "preserved"]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "settings.json"))), { quality: "medium" });
+});

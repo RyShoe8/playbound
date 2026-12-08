@@ -1,0 +1,100 @@
+{
+  "id": "reliability-saves-wave-e-20261208",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "privateer-gemini-gold/openprivateer",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "privateer-gemini-gold",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "vegastrike.config",
+                  "child": ".privgold100",
+                  "maxParents": 1
+                },
+                "files": [
+                  "save/*",
+                  "serialized_xml/*/*.csv"
+                ],
+                "notice": "Named Gemini Gold 1.03 campaign saves and matching ship CSVs only. Select restored saves manually. Settings, account fields, last-save pointer, cache and logs excluded. Same version/content required; custom data/configuration and Windows VirtualStore unsupported."
+              },
+              "verified": "Gemini Gold 1.03 official engine source and r257 release data reviewed. Synthetic SaveData backup/restore and safety-snapshot undo passed on Windows host filesystem with platform contexts, using checkout and launcher 0.3.250 modules (61c87509); unrelated preferences/auth preserved and OpenPrivateer opted out. Gameplay restore not tested. Requires filtered-save launcher. Windows ancestor selector confirmed present and exercised in 0.3.250."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.privgold100",
+                "files": [
+                  "save/*",
+                  "serialized_xml/*/*.csv"
+                ],
+                "notice": "Named Gemini Gold 1.03 campaign saves and matching ship CSVs only. Select restored saves manually. Settings, account fields, last-save pointer, cache and logs excluded. Same version/content required; custom data/configuration and Windows VirtualStore unsupported."
+              },
+              "verified": "Gemini Gold 1.03 official engine source and r257 release data reviewed. Synthetic SaveData backup/restore and safety-snapshot undo passed on Windows host filesystem with platform contexts, using checkout and launcher 0.3.250 modules (61c87509); unrelated preferences/auth preserved and OpenPrivateer opted out. Gameplay restore not tested. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": "%HOME%/.privgold100",
+                "files": [
+                  "save/*",
+                  "serialized_xml/*/*.csv"
+                ],
+                "notice": "Named Gemini Gold 1.03 campaign saves and matching ship CSVs only. Select restored saves manually. Settings, account fields, last-save pointer, cache and logs excluded. Same version/content required; custom data/configuration and Windows VirtualStore unsupported."
+              },
+              "verified": "Gemini Gold 1.03 official engine source and r257 release data reviewed. Synthetic SaveData backup/restore and safety-snapshot undo passed on Windows host filesystem with platform contexts, using checkout and launcher 0.3.250 modules (61c87509); unrelated preferences/auth preserved and OpenPrivateer opted out. Gameplay restore not tested. Requires filtered-save launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hurrican",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "linux": {
+              "path": {
+                "directory": "%XDG_DATA_HOME%/hurrican",
+                "files": [
+                  "Savegame0.save",
+                  "Savegame1.save",
+                  "Savegame2.save",
+                  "Savegame3.save",
+                  "Savegame4.save",
+                  "Savegame5.save",
+                  "Savegame6.save",
+                  "Savegame7.save",
+                  "Savegame8.save",
+                  "Savegame9.save"
+                ],
+                "notice": "Campaign slots for the inspected catalog Linux AppImage only. Uses XDG_DATA_HOME/hurrican, normally ~/.local/share/hurrican. Settings/high scores/logs excluded. Custom --pathsave, empty/invalid XDG overrides and permission-failure fallbacks unsupported. Restore with the same build/content."
+              },
+              "verified": "Catalog AppImage SHA256 1d208146e6209aeada2c0bee1eb61ea5742c56e6efa60388e2718d6345e4ed18: read-only extraction and static ELF root/filename review, corroborated by pinned upstream source. Synthetic SaveData backup/restore and safety-snapshot undo passed for default/custom XDG contexts on Windows host with checkout and 0.3.250 (61c87509) modules; unrelated preferences/auth preserved. Gameplay restore not tested. Requires filtered-save launcher and XDG_DATA_HOME support."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

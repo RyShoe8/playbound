@@ -1,0 +1,835 @@
+{
+  "capturedAt": "2026-12-08T00:45:09.193514+00:00",
+  "publicSnapshots": [
+    {
+      "slug": "c-dogs-sdl",
+      "installUrl": "https://playbound.club/api/games/c-dogs-sdl/install",
+      "install": {
+        "slug": "c-dogs-sdl",
+        "title": "C-Dogs SDL",
+        "blurb": "Tiny soldiers, huge arsenals, and couch co-op with no wasted motion.",
+        "kind": "github-zip",
+        "art": [
+          "#1e293b",
+          "#94a3b8"
+        ],
+        "approxSize": "~100 MB",
+        "genres": [
+          "Action",
+          "Shooter"
+        ],
+        "tags": [
+          "2D",
+          "Pixel Art"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/c-dogs-retrarch/shot-05d063c1998b2fc4.webp",
+        "repo": "cxong/cdogs-sdl",
+        "assetPattern": "C-Dogs\\.SDL-.*-win32\\.zip$",
+        "exeHint": "C-DogsSDL",
+        "url": "https://cxong.github.io/cdogs-sdl/",
+        "versionLabel": "2.5.0",
+        "note": "Official portable Windows build from the C-Dogs SDL project.",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/C-Dogs SDL",
+                "files": [
+                  "autosave.json"
+                ],
+                "notice": "Backs up campaign progress in the standard Windows folder. Custom CDOGS_CONFIG_DIR or XDG_CONFIG_HOME paths and custom campaign files are separate. Restore with matching game content."
+              },
+              "verified": "Source-confirmed community rollout: C-Dogs SDL 2.5.0. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "catalogRow": {
+        "slug": "c-dogs-sdl",
+        "kind": "github-zip",
+        "repo": "cxong/cdogs-sdl",
+        "assetPattern": "C-Dogs\\.SDL-.*-win32\\.zip$",
+        "url": "https://cxong.github.io/cdogs-sdl/",
+        "versionLabel": "2.5.0",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/C-Dogs SDL",
+                "files": [
+                  "autosave.json"
+                ],
+                "notice": "Backs up campaign progress in the standard Windows folder. Custom CDOGS_CONFIG_DIR or XDG_CONFIG_HOME paths and custom campaign files are separate. Restore with matching game content."
+              },
+              "verified": "Source-confirmed community rollout: C-Dogs SDL 2.5.0. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "editionsUrl": "https://playbound.club/api/games/c-dogs-sdl/editions",
+      "editions": [
+        {
+          "id": "virtual:c-dogs-sdl",
+          "gameSlug": "c-dogs-sdl",
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "cxong/cdogs-sdl",
+              "assetPattern": "C-Dogs\\.SDL-.*-win32\\.zip$",
+              "exeHint": "C-DogsSDL",
+              "url": "https://cxong.github.io/cdogs-sdl/",
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": null,
+              "versionLabel": null,
+              "knownExePaths": [],
+              "installRoot": null,
+              "connectArgs": [],
+              "note": "Official portable Windows build from the C-Dogs SDL project.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          },
+          "virtual": true
+        }
+      ]
+    },
+    {
+      "slug": "supertuxkart",
+      "installUrl": "https://playbound.club/api/games/supertuxkart/install",
+      "install": {
+        "slug": "supertuxkart",
+        "title": "SuperTuxKart",
+        "blurb": "Kart racing chaos for the whole couch.",
+        "kind": "github-zip",
+        "art": [
+          "#14532d",
+          "#4ade80"
+        ],
+        "approxSize": "~900 MB",
+        "genres": [
+          "Racing",
+          "Arcade"
+        ],
+        "tags": [
+          "Kart Racing",
+          "Split-Screen",
+          "Family Friendly",
+          "Party"
+        ],
+        "launchMethods": [
+          "install",
+          "server"
+        ],
+        "features": [],
+        "multiplayer": true,
+        "hasServerBrowser": true,
+        "isMultiplayer": true,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/supertuxkart/shot-1786820105718.webp",
+        "repo": "supertuxkart/stk-code",
+        "assetPattern": "-win\\.zip$",
+        "exeHint": "supertuxkart",
+        "versionLabel": "1.5",
+        "connectArgs": [
+          "--connect-now={host}:{port}"
+        ],
+        "fixes": {
+          "modsDir": "%APPDATA%/supertuxkart/addons",
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/supertuxkart/config-0.10",
+                "files": [
+                  "players.xml"
+                ],
+                "xml": [
+                  {
+                    "file": "players.xml",
+                    "element": "player",
+                    "attributes": [
+                      {
+                        "name": "saved-token",
+                        "value": ""
+                      },
+                      {
+                        "name": "saved-user",
+                        "value": "0"
+                      },
+                      {
+                        "name": "saved-session",
+                        "value": "false"
+                      },
+                      {
+                        "name": "remember-password",
+                        "value": "false"
+                      },
+                      {
+                        "name": "last-was-online",
+                        "value": "false"
+                      },
+                      {
+                        "name": "last-online-name",
+                        "value": ""
+                      }
+                    ]
+                  }
+                ],
+                "notice": "Your story progress is backed up without your login details. After restoring, sign in to SuperTuxKart again to play online."
+              },
+              "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. SuperTuxKart 1.5 player_manager.cpp/player_profile.cpp. Restored players must sign in again."
+            }
+          }
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "catalogRow": {
+        "slug": "supertuxkart",
+        "kind": "github-zip",
+        "repo": "supertuxkart/stk-code",
+        "assetPattern": "-win\\.zip$",
+        "versionLabel": "1.5",
+        "fixes": {
+          "modsDir": "%APPDATA%/supertuxkart/addons",
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/supertuxkart/config-0.10",
+                "files": [
+                  "players.xml"
+                ],
+                "xml": [
+                  {
+                    "file": "players.xml",
+                    "element": "player",
+                    "attributes": [
+                      {
+                        "name": "saved-token",
+                        "value": ""
+                      },
+                      {
+                        "name": "saved-user",
+                        "value": "0"
+                      },
+                      {
+                        "name": "saved-session",
+                        "value": "false"
+                      },
+                      {
+                        "name": "remember-password",
+                        "value": "false"
+                      },
+                      {
+                        "name": "last-was-online",
+                        "value": "false"
+                      },
+                      {
+                        "name": "last-online-name",
+                        "value": ""
+                      }
+                    ]
+                  }
+                ],
+                "notice": "Your story progress is backed up without your login details. After restoring, sign in to SuperTuxKart again to play online."
+              },
+              "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. SuperTuxKart 1.5 player_manager.cpp/player_profile.cpp. Restored players must sign in again."
+            }
+          }
+        }
+      },
+      "editionsUrl": "https://playbound.club/api/games/supertuxkart/editions",
+      "editions": [
+        {
+          "id": "virtual:supertuxkart",
+          "gameSlug": "supertuxkart",
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "supertuxkart/stk-code",
+              "assetPattern": "-win\\.zip$",
+              "exeHint": "supertuxkart",
+              "url": null,
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": null,
+              "versionLabel": null,
+              "knownExePaths": [],
+              "installRoot": null,
+              "connectArgs": [
+                "--connect-now={host}:{port}"
+              ],
+              "note": null,
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          },
+          "virtual": true
+        }
+      ]
+    },
+    {
+      "slug": "re-volt-rvgl",
+      "installUrl": "https://playbound.club/api/games/re-volt-rvgl/install",
+      "install": {
+        "slug": "re-volt-rvgl",
+        "title": "Re-Volt (RVGL)",
+        "blurb": "Tiny cars, enormous tracks, and twenty-six years of community racing in one ready-to-run package.",
+        "kind": "direct-zip",
+        "art": [
+          "#831843",
+          "#f472b6"
+        ],
+        "approxSize": "~5.0 GB",
+        "genres": [
+          "Arcade",
+          "Racing"
+        ],
+        "tags": [
+          "Indie",
+          "Family Friendly"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://re-volt.io/user/pages/home/showcase4.png",
+        "exeHint": "rvgl",
+        "url": "https://distribute.re-volt.io/releases/rvgl_full_win64_original.zip",
+        "urlMac": "https://distribute.re-volt.io/releases/rvgl_full_macos_original.dmg",
+        "urlLinux": "https://distribute.re-volt.io/releases/rvgl_full_linux_original.zip",
+        "fileName": "rvgl_full_win64_original.zip",
+        "versionLabel": "2023.10.30",
+        "note": "Complete standalone RVGL 64-bit Windows release with original soundtrack and Dreamcast content.",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "profiles/*/profile.ini",
+                  "profiles/*/*.level",
+                  "profiles/*/*.stunt",
+                  "times/*"
+                ]
+              },
+              "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. RVGL docs: Profiles; installed profile layout inspected. Excludes root logs and replays."
+            }
+          }
+        },
+        "hostLaunch": {
+          "port": 2310,
+          "protocol": "udp",
+          "binaryHint": "rvgl"
+        },
+        "status": "published",
+        "testing": false
+      },
+      "catalogRow": {
+        "slug": "re-volt-rvgl",
+        "kind": "direct-zip",
+        "url": "https://distribute.re-volt.io/releases/rvgl_full_win64_original.zip",
+        "urlMac": "https://distribute.re-volt.io/releases/rvgl_full_macos_original.dmg",
+        "urlLinux": "https://distribute.re-volt.io/releases/rvgl_full_linux_original.zip",
+        "versionLabel": "2023.10.30",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "profiles/*/profile.ini",
+                  "profiles/*/*.level",
+                  "profiles/*/*.stunt",
+                  "times/*"
+                ]
+              },
+              "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. RVGL docs: Profiles; installed profile layout inspected. Excludes root logs and replays."
+            }
+          }
+        }
+      },
+      "editionsUrl": "https://playbound.club/api/games/re-volt-rvgl/editions",
+      "editions": [
+        {
+          "id": "6a8e747609c96a7ace90179f",
+          "gameSlug": "re-volt-rvgl",
+          "slug": "rvgl-original",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "exeHint": "rvgl",
+              "url": "https://distribute.re-volt.io/releases/rvgl_full_win64_original.zip",
+              "urlMac": "https://distribute.re-volt.io/releases/rvgl_full_macos_original.dmg",
+              "urlLinux": "https://distribute.re-volt.io/releases/rvgl_full_linux_original.zip",
+              "fileName": "rvgl_full_win64_original.zip",
+              "note": "Complete standalone Re-Volt (RVGL) 64-bit Windows release."
+            }
+          },
+          "virtual": false
+        },
+        {
+          "id": "virtual:re-volt-rvgl",
+          "gameSlug": "re-volt-rvgl",
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "repo": null,
+              "assetPattern": null,
+              "exeHint": "rvgl",
+              "url": "https://distribute.re-volt.io/releases/rvgl_full_win64_original.zip",
+              "urlMac": "https://distribute.re-volt.io/releases/rvgl_full_macos_original.dmg",
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": "https://distribute.re-volt.io/releases/rvgl_full_linux_original.zip",
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "rvgl_full_win64_original.zip",
+              "versionLabel": "2023.10.30",
+              "knownExePaths": [],
+              "installRoot": null,
+              "connectArgs": [],
+              "note": "Complete standalone RVGL 64-bit Windows release with original soundtrack and Dreamcast content.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          },
+          "virtual": true
+        },
+        {
+          "id": "6a8e747609c96a7ace9017a0",
+          "gameSlug": "re-volt-rvgl",
+          "slug": "rvgl-online",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "exeHint": "rvgl",
+              "url": "https://distribute.re-volt.io/releases/rvgl_full_win64_online.zip",
+              "fileName": "rvgl_full_win64_online.zip",
+              "note": "Community expanded Re-Volt (RVGL) 64-bit Windows release."
+            }
+          },
+          "virtual": false
+        }
+      ]
+    },
+    {
+      "slug": "sonic-robo-blast-2-kart",
+      "installUrl": "https://playbound.club/api/games/sonic-robo-blast-2-kart/install",
+      "install": {
+        "slug": "sonic-robo-blast-2-kart",
+        "title": "Sonic Robo Blast 2 Kart",
+        "blurb": "Open-source Sonic kart racing",
+        "kind": "direct-installer",
+        "art": [
+          "#1d4ed8",
+          "#f97316"
+        ],
+        "approxSize": "~200 MB",
+        "genres": [
+          "Racing",
+          "Arcade"
+        ],
+        "tags": [
+          "Kart"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/srb2kart/shot-1790469307117-kouru.webp",
+        "exeHint": "srb2kart",
+        "url": "https://github.com/STJr/Kart-Public/releases/download/v1.6/srb2kart-v16-Installer.exe",
+        "urlMac": "https://github.com/STJr/Kart-Public/releases/download/v1.6/SRB2Kart-1.6-macOS.dmg",
+        "fileName": "srb2kart-v16-Installer.exe",
+        "versionLabel": "v1.6",
+        "knownExePaths": [
+          "%PROGRAMFILES%\\SRB2Kart\\srb2kart.exe",
+          "%PROGRAMFILES(X86)%\\SRB2Kart\\srb2kart.exe",
+          "srb2kart.exe"
+        ],
+        "registryTitles": [
+          "SRB2Kart"
+        ],
+        "connectArgs": [
+          "+connect",
+          "{host}:{port}"
+        ],
+        "note": "Official SRB2Kart v1.6 Windows installer (macOS dmg via urlMac). Linux users: AssetsLinuxOnly.zip from the same GitHub release.",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "kartdata.dat"
+                ],
+                "notice": "Backs up progress and records from the standard Windows SRB2Kart v1.6 installation. Settings, replays and custom home directories are separate. Restore with matching game version and content."
+              },
+              "verified": "Developer-source and community-manifest-confirmed v1.6 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        },
+        "hostLaunch": {
+          "port": 5029,
+          "protocol": "udp",
+          "binaryHint": "srb2kart"
+        },
+        "status": "published",
+        "testing": false
+      },
+      "catalogRow": {
+        "slug": "sonic-robo-blast-2-kart",
+        "kind": "direct-installer",
+        "url": "https://github.com/STJr/Kart-Public/releases/download/v1.6/srb2kart-v16-Installer.exe",
+        "urlMac": "https://github.com/STJr/Kart-Public/releases/download/v1.6/SRB2Kart-1.6-macOS.dmg",
+        "versionLabel": "v1.6",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "kartdata.dat"
+                ],
+                "notice": "Backs up progress and records from the standard Windows SRB2Kart v1.6 installation. Settings, replays and custom home directories are separate. Restore with matching game version and content."
+              },
+              "verified": "Developer-source and community-manifest-confirmed v1.6 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "editionsUrl": "https://playbound.club/api/games/sonic-robo-blast-2-kart/editions",
+      "editions": [
+        {
+          "id": "virtual:sonic-robo-blast-2-kart",
+          "gameSlug": "sonic-robo-blast-2-kart",
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "repo": null,
+              "assetPattern": null,
+              "exeHint": "srb2kart",
+              "url": "https://github.com/STJr/Kart-Public/releases/download/v1.6/srb2kart-v16-Installer.exe",
+              "urlMac": "https://github.com/STJr/Kart-Public/releases/download/v1.6/SRB2Kart-1.6-macOS.dmg",
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "srb2kart-v16-Installer.exe",
+              "versionLabel": "v1.6",
+              "knownExePaths": [
+                "%PROGRAMFILES%\\SRB2Kart\\srb2kart.exe",
+                "%PROGRAMFILES(X86)%\\SRB2Kart\\srb2kart.exe",
+                "srb2kart.exe"
+              ],
+              "installRoot": null,
+              "connectArgs": [
+                "+connect",
+                "{host}:{port}"
+              ],
+              "note": "Official SRB2Kart v1.6 Windows installer (macOS dmg via urlMac). Linux users: AssetsLinuxOnly.zip from the same GitHub release.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          },
+          "virtual": true
+        }
+      ]
+    }
+  ],
+  "waveFile": "reliability-saves-wave-C.json",
+  "catalogUrl": "https://playbound.club/api/launcher/catalog",
+  "scope": "Four game-level fixes objects only. No database connection, pending-file edit, publication or install-recipe edits. Existing Windows recipes are preserved byte-for-byte as JSON values; all non-save fixes are copied unchanged.",
+  "guardContract": "The catalog-wave parser requires expected and set to contain the same changed fields. Each operation guards the complete publicly observed launcherInstall.fixes object, including Windows and unrelated fixes. It does not guard installer version/URL fields. Recheck the captured version and install provenance before promotion; never replace launcherInstall from the flattened public install response.",
+  "rootPolicy": "Profiles target documented default native layouts only, not all upstream overrides. No first-existing arrays or fallbackPath are supplied: those would choose stale default roots when an override points to a not-yet-created directory. Current save selectors cannot express environment-presence precedence or upstream writable-directory fallbacks. Notices disclose unsupported overrides; there is no runtime override-detection guard. Do not use these profiles on custom-root launches.",
+  "platformScope": "Public install data exposes no Mac/Linux asset selection for C-Dogs SDL or SuperTuxKart; these rules describe matching-version manually installed native builds, not proof of one-click native installation. SRB2Kart exposes v1.6 Mac DMG, but no Linux binary URL; Linux source builds need matching v1.6/default build definitions. RVGL original exposes native Mac/Linux URLs; rvgl-online has only a Windows URL. No virtual editions are written and no native installer support is added.",
+  "preferenceOnlyPolicy": "None of these four games is preferences-only: each has separate progress or race records. A preferences-only location must be represented as false, not a whole-directory save profile. SuperTuxKart story/profile sync is deliberately not enabled because players.xml also serializes favorites and cosmetic preferences; the existing XML filter only rewrites attributes and cannot safely select only progress subtrees.",
+  "findings": [
+    {
+      "slug": "c-dogs-sdl",
+      "versionBasis": "Public versionLabel 2.5.0; tag 2.5.0. Public asset selector is Windows-only.",
+      "rootPrecedence": [
+        "GetConfigFilePath first uses XDG_CONFIG_HOME/cdogs-sdl whenever that variable exists, even if empty.",
+        "Without XDG_CONFIG_HOME, GetHomeDirectory chooses nonempty CDOGS_CONFIG_DIR before HOME; CDOGS_CFG_DIR is appended.",
+        "The non-Windows 2.5.0 build sets CDOGS_CFG_DIR to .config/cdogs-sdl/ on both Apple and Linux, producing HOME/.config/cdogs-sdl by default. There is no Apple Application Support or legacy .cdogs fallback in this tag."
+      ],
+      "progressSelection": "autosave.json only; campaign reference, completed missions, next mission, player guns/ammo/lives/HP/score. No config.json or controls.",
+      "limits": [
+        "Custom environment roots are accurately documented but not represented by this default-only recipe.",
+        "Custom campaign content is not copied; absent/mismatched campaign assets prevent a valid resume.",
+        "No live Mac/Linux restore or native package verification."
+      ],
+      "sources": [
+        {
+          "url": "https://github.com/cxong/cdogs-sdl/blob/2.5.0/CMakeLists.txt",
+          "symbolsOrSections": "CDOGS_CFG_DIR",
+          "finding": "WIN32 selects C-Dogs SDL/; all other builds select .config/cdogs-sdl/.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/cxong/cdogs-sdl/2.5.0/CMakeLists.txt",
+            "sha256": "323e94d4aecf545fc4fa2aade122e47ad1457c7580b3c50a6c93d45a43f58e5b",
+            "bytes": 9858
+          }
+        },
+        {
+          "url": "https://github.com/cxong/cdogs-sdl/blob/2.5.0/src/cdogs/files.c",
+          "symbolsOrSections": "GetConfigFilePath; GetHomeDirectory",
+          "finding": "XDG_CONFIG_HOME takes precedence; otherwise CDOGS_CONFIG_DIR overrides HOME before the build suffix is appended.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/cxong/cdogs-sdl/2.5.0/src/cdogs/files.c",
+            "sha256": "56f476d5067438cc640d500e0cfb1cbc42df081607503db685282217b48196f4",
+            "bytes": 18359
+          }
+        },
+        {
+          "url": "https://github.com/cxong/cdogs-sdl/blob/2.5.0/src/cdogs/sys_specifics.h",
+          "symbolsOrSections": "HOME_DIR_ENV",
+          "finding": "Non-Windows home environment name is HOME.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/cxong/cdogs-sdl/2.5.0/src/cdogs/sys_specifics.h",
+            "sha256": "a8d091c5be3e9b47b5d8a25c0dc615f2e59469152df306c2327471e6e00f8bcb",
+            "bytes": 2300
+          }
+        },
+        {
+          "url": "https://github.com/cxong/cdogs-sdl/blob/2.5.0/src/autosave.c",
+          "symbolsOrSections": "CreateMissionNode; AddPlayersNode",
+          "finding": "Serializes campaign advancement and in-session player state, not control bindings.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/cxong/cdogs-sdl/2.5.0/src/autosave.c",
+            "sha256": "a21f14d15ab2cd9359a245922a09ee2aa22dfd81ce3781494ee4aec42aada930",
+            "bytes": 12376
+          }
+        },
+        {
+          "url": "https://github.com/cxong/cdogs-sdl/blob/2.5.0/src/autosave.h",
+          "symbolsOrSections": "AUTOSAVE_FILE",
+          "finding": "Names autosave.json, confirmed by fetching the tagged header.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/cxong/cdogs-sdl/2.5.0/src/autosave.h",
+            "sha256": "6ba3f78748c9349ede8a410bcd88bfab1b11b85ef2e2d6798f311449c0fd4bb3",
+            "bytes": 2662
+          }
+        }
+      ]
+    },
+    {
+      "slug": "supertuxkart",
+      "versionBasis": "Public versionLabel 1.5; tag 1.5. Public installer selects Windows assets.",
+      "rootPrecedence": [
+        "A usable SUPERTUXKART_SAVEDIR overrides the platform root. config-0.10 is appended even to this override.",
+        "Apple default: HOME/Library/Application Support/SuperTuxKart/config-0.10. Linux: XDG_CONFIG_HOME/supertuxkart/config-0.10 when set, otherwise HOME/.config/supertuxkart/config-0.10.",
+        "Linux inability to create .config falls back to HOME/supertuxkart; final directory-creation failure falls back to working directory. These are failure-dependent, not first-existing-directory precedence.",
+        "SUPERTUXKART_HIGHSCOREDIR independently overrides highscore storage, appending highscore.xml directly."
+      ],
+      "progressSelection": "highscore.xml only (singular). Race names, kart names, recorded times and the race parameters describing those results. players.xml is excluded, so no story/achievement sync claim.",
+      "limits": [
+        "players.xml contains saved authentication fields, favorite tracks/karts, icon filename and default kart color alongside story and achievements. Existing Windows sanitization removes login fields but is not a progress-only serializer; it remains unchanged by request.",
+        "config.xml, input.xml, players.xml, replays, screenshots, add-ons and preference-bearing files are excluded.",
+        "Default roots only; environment and permission-failure fallback cases require a separate resolver capability."
+      ],
+      "sources": [
+        {
+          "url": "https://github.com/supertuxkart/stk-code/blob/1.5/src/io/file_manager.cpp",
+          "symbolsOrSections": "checkAndCreateConfigDir",
+          "finding": "Defines platform roots, overrides, config-0.10 suffix and failure-dependent fallback.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/supertuxkart/stk-code/1.5/src/io/file_manager.cpp",
+            "sha256": "e16badb575f5e28df02a7a2d510f1ad9cfb61699af6d1520ca4c0707fa51c168",
+            "bytes": 59795
+          }
+        },
+        {
+          "url": "https://github.com/supertuxkart/stk-code/blob/1.5/src/race/highscore_manager.cpp",
+          "symbolsOrSections": "setFilename; saveHighscores",
+          "finding": "Actual file is highscore.xml, despite plural wording in comments; SUPERTUXKART_HIGHSCOREDIR overrides the config root.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/supertuxkart/stk-code/1.5/src/race/highscore_manager.cpp",
+            "sha256": "01b36904ca3aa2e74e43a050ca0ebd2b9a7129fcf210a8a1e22c4886cd24e93d",
+            "bytes": 8327
+          }
+        },
+        {
+          "url": "https://github.com/supertuxkart/stk-code/blob/1.5/src/race/highscores.cpp",
+          "symbolsOrSections": "writeEntry",
+          "finding": "Writes recorded result context and time/name/kart entries, not device or input settings.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/supertuxkart/stk-code/1.5/src/race/highscores.cpp",
+            "sha256": "5481cc942125436edc70ad74de0f4c62e435c7d131fc7268f5a9060aeec5ea08",
+            "bytes": 13237
+          }
+        },
+        {
+          "url": "https://github.com/supertuxkart/stk-code/blob/1.5/src/config/player_profile.cpp",
+          "symbolsOrSections": "PlayerProfile::save",
+          "finding": "Story/achievements share players.xml with login details, cosmetics and favorite lists; exclude entire file under this progress-only scope.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/supertuxkart/stk-code/1.5/src/config/player_profile.cpp",
+            "sha256": "69c49d600bcf86015c72da9eabefa2f2a147b93cb07aedd9cab9c1f7465fcca5",
+            "bytes": 12813
+          }
+        }
+      ]
+    },
+    {
+      "slug": "re-volt-rvgl",
+      "versionBasis": "Public versionLabel 2023.10.30, rolling original-package URLs; official changelog identifies 23.1030a1. Download bytes/version not independently inspected.",
+      "rootPrecedence": [
+        "Official Mac app data/save root: HOME/Library/Application Support/RVGL. Bundle resources are copied there, not used as the writable save root.",
+        "Linux original portable layout uses the game working directory; the profile targets installDir. It must not fall back to HOME/.local/share/RVGL merely because that directory exists.",
+        "Developer release 20.0905a describes separate base/pref paths as opt-in. -prefpath with no argument chooses the system default (usually HOME/.local/share/RVGL on Linux); an argument chooses that root. -chdir also changes the working directory."
+      ],
+      "progressSelection": "profiles/*/*.level, profiles/*/*.stunt, times/*; exclude every INI and controller database. Exact progress extensions corroborated by first-hand reports on the official forum; not claimed as engine-source inspection.",
+      "limits": [
+        "Create/select a matching local profile name before restore: settings file profile.ini is intentionally omitted. A fresh restore is not guaranteed to recreate profile selection automatically.",
+        "Existing Windows recipe includes profile.ini and can copy key bindings. Preserved unchanged; correcting it is separate scope.",
+        "Linux script/cwd packaging has not been executed or inspected; enable only for the documented original portable installDir layout. External RVGL Launcher directories and custom flags are unsupported.",
+        "RVGL-online has no native asset URLs; do not infer native installation support from inherited game-level save rules."
+      ],
+      "sources": [
+        {
+          "url": "https://re-volt.gitlab.io/rvgl-docs/os-specifics.html",
+          "symbolsOrSections": "macOS Data path; GNU/Linux",
+          "finding": "Mac writable data lives in Application Support/RVGL; Linux uses the packaged setup/launch scripts."
+        },
+        {
+          "url": "https://re-volt.gitlab.io/rvgl-docs/general.html",
+          "symbolsOrSections": "Profiles; Advanced Options; Launch Parameters",
+          "finding": "Separates preferences in profile.ini from progress and times; documents -prefpath/-basepath/-chdir and controller mappings."
+        },
+        {
+          "url": "https://forum.rvgl.org/viewtopic.php?t=1319",
+          "symbolsOrSections": "Developer Huki: Base and Pref Path",
+          "finding": "Separate preferences path is opt-in; no-argument -prefpath chooses system default rather than portable root."
+        },
+        {
+          "url": "https://forum.rvgl.org/viewtopic.php?t=1260",
+          "symbolsOrSections": "VaidX47 advice and Nightcrawler first-hand confirmation",
+          "finding": "Progress uses .level/.stunt with identical profile names; profile.ini includes key bindings. Community primary report, not developer code."
+        },
+        {
+          "url": "https://rvgl.org/downloads/rvgl_changelog.txt",
+          "symbolsOrSections": "23.1030a1; 20.0905-era path changes",
+          "finding": "Version-family corroboration; rolling full packages remain unverified."
+        }
+      ]
+    },
+    {
+      "slug": "sonic-robo-blast-2-kart",
+      "versionBasis": "Public v1.6 and exact v1.6 Mac DMG URL; upstream v1.6 source. Linux release supplies assets, not a catalog Linux binary.",
+      "rootPrecedence": [
+        "D_Home chooses -home argument, otherwise HOME on Unix/Apple. The config-file-in-current-directory shortcut is excluded on these platforms.",
+        "DEFAULTDIR is .srb2kart on Unix excluding Apple, and srb2kart on Apple. D_SRB2Main appends DEFAULTDIR to the selected home.",
+        "Therefore standard Mac root is HOME/srb2kart and Linux is HOME/.srb2kart. Do not substitute SRB2/Ring Racers/modern SDL Application Support paths.",
+        "The tagged Mac SDL entry point sets SRB2WADDIR to bundle resources when unset; this is asset discovery, not a save-root override."
+      ],
+      "progressSelection": "kartdata.dat only. G_SaveGameData serializes progress/unlocks/playtime/record data separately from configuration.",
+      "limits": [
+        "Custom -home, HOME, compile-time DEFAULTDIR or modified gamedatafilename are excluded.",
+        "kartconfig.cfg, kartexec.cfg, kartserv.cfg, replays, screenshots, luafiles and downloads are not synced.",
+        "Official DMG was not unpacked/executed; root is tag-source-confirmed, not binary/runtime-verified. Linux native build/install remains separate."
+      ],
+      "sources": [
+        {
+          "url": "https://github.com/STJr/Kart-Public/blob/v1.6/src/doomdef.h",
+          "symbolsOrSections": "DEFAULTDIR",
+          "finding": "Unix non-Apple uses .srb2kart; Apple uses srb2kart.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/STJr/Kart-Public/v1.6/src/doomdef.h",
+            "sha256": "8f03a6732711133b9e38f355edb85f7b4891772957205a69e1452a4b49ac90b5",
+            "bytes": 18517
+          }
+        },
+        {
+          "url": "https://github.com/STJr/Kart-Public/blob/v1.6/src/d_main.c",
+          "symbolsOrSections": "D_Home; D_SRB2Main",
+          "finding": "-home precedes HOME; platform suffix appended to srb2home.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/STJr/Kart-Public/v1.6/src/d_main.c",
+            "sha256": "a843d431e0d946ab0f9f30a970d2e6cd07294b7aea25e20a11c384da261f44a4",
+            "bytes": 42847
+          }
+        },
+        {
+          "url": "https://github.com/STJr/Kart-Public/blob/v1.6/src/g_game.c",
+          "symbolsOrSections": "gamedatafilename; G_LoadGameData; G_SaveGameData",
+          "finding": "Default kartdata.dat is read/written beneath srb2home; separate progress serializer.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/STJr/Kart-Public/v1.6/src/g_game.c",
+            "sha256": "2bc3e0308c4b1e17dcf0a1352eb3922aeb01fd9f03b4ee2864b62c3cff03366b",
+            "bytes": 223574
+          }
+        },
+        {
+          "url": "https://github.com/STJr/Kart-Public/blob/v1.6/src/sdl/SDL_main/SDL_macosx_main.m",
+          "symbolsOrSections": "applicationDidFinishLaunching",
+          "finding": "Sets SRB2WADDIR for bundled assets, not HOME.",
+          "retrieval": {
+            "retrievedUrl": "https://raw.githubusercontent.com/STJr/Kart-Public/v1.6/src/sdl/SDL_main/SDL_macosx_main.m",
+            "sha256": "7b2fae1a39eb326cd5567eb5595ed64a2cc79062e47488d96ed52ad7ad1e551f",
+            "bytes": 10628
+          }
+        },
+        {
+          "url": "https://github.com/STJr/Kart-Public/releases/tag/v1.6",
+          "symbolsOrSections": "Assets",
+          "finding": "Catalog Mac DMG is an official v1.6 asset; AssetsLinuxOnly.zip is not proof of a Linux executable."
+        }
+      ]
+    }
+  ],
+  "validation": {
+    "checkedAt": "2026-12-08T00:50:39.300385+00:00",
+    "waveParser": "PASS: parseWave imported from insert-catalog-wave.ts; 4 operations",
+    "modelValidation": "PASS: validateWaveValues, offline schema field/type validation for all four operations; database apply entry point not invoked",
+    "preservation": "PASS: deep equality of all four win32 recipes and every non-save fixes key before/after",
+    "filterFixtures": "PASS: eight platform filters selected only expected progress/record fixtures; controls, preferences, logs and replay fixtures excluded",
+    "publicRecheck": "PASS: all four current public fixes and version labels still match captured guard values",
+    "primarySourceFiles": "13 tagged upstream files retrieved with SHA-256 evidence",
+    "diffCheck": "PASS: scoped git diff --check",
+    "gameplayRestore": "NOT RUN: no Mac/Linux game launches, native package unpacking or real save restore",
+    "rootOverrideSupport": "NOT IMPLEMENTED: default-only recipes cannot detect custom environment variables/launch arguments; these cases remain outside support",
+    "databaseWrites": false,
+    "pendingFileTouched": false,
+    "validationInvocation": "tsx -e imports parseWave and validateWaveValues only; --apply and the pending-file CLI were not used",
+    "environmentNote": "Initial sandbox tsx invocation failed at uv_os_get_passwd ENOMEM. Same offline validation passed outside sandbox.",
+    "defaultRootResolution": "PASS: all eight default native paths resolve to their intended destination before game/save directories exist; exercised through saveDirFor with synthetic home/install roots."
+  }
+}

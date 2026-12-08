@@ -24,7 +24,8 @@ function isEnabled(settings, slug, editionSlug) {
 }
 
 function recipe(fixes, platform = process.platform) {
-  const value = forPlatform(fixes?.graphics, platform);
+  const graphics = fixes?.graphics;
+  const value = graphics && Object.hasOwn(graphics, platform) ? graphics[platform] : forPlatform(graphics, platform);
   if (!value || !DLLS[value.wrapper]?.[value.api]) return null;
   if (value.wrapper === "dgvoodoo" && (platform !== "win32" || value.arch !== "x86")) return null;
   if (value.wrapper === "dxvk" && platform !== "linux") return null;
@@ -45,11 +46,12 @@ function peArchitecture(exe) {
 
 function readManifest(dir) {
   const file = path.join(dir, MANIFEST);
-  if (!fs.existsSync(file)) return { files: {} };
-  if (fs.lstatSync(file).isSymbolicLink()) throw new Error("The graphics record must be a regular file.");
+  const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (!stat) return { files: {} };
+  if (!stat.isFile() || stat.isSymbolicLink()) throw new Error("The graphics record must be a regular file.");
   const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
   const allowed = new Set(Object.values(DLLS).flatMap(v => Object.values(v).flat()));
-  if (!manifest.files || typeof manifest.files !== "object" || Array.isArray(manifest.files) ||
+  if (!manifest || !manifest.files || typeof manifest.files !== "object" || Array.isArray(manifest.files) ||
       Object.entries(manifest.files).some(([name, digest]) => !allowed.has(name) ||
         !(Array.isArray(digest) ? digest.length > 0 && digest.length <= 2 && digest.every(d => /^[a-f0-9]{64}$/.test(d)) : /^[a-f0-9]{64}$/.test(digest)))) {
     throw new Error("The graphics backup record is invalid. No game files were changed.");
@@ -60,34 +62,72 @@ function matches(bytes, digest) {
   return (Array.isArray(digest) ? digest : [digest]).includes(hash(bytes));
 }
 
+// Reject linked ancestors before reading ownership or writing beside an executable.
+function assertDirectory(dir, allowMissing = false) {
+  if (!path.isAbsolute(dir)) throw new Error("Unsafe graphics directory");
+  for (let current = dir; ; current = path.dirname(current)) {
+    const stat = fs.lstatSync(current, { throwIfNoEntry: !allowMissing });
+    if (stat && (!stat.isDirectory() || stat.isSymbolicLink())) throw new Error("Unsafe graphics directory");
+    if (path.dirname(current) === current) break;
+  }
+}
+
+function atomicWrite(file, bytes) {
+  const temp = `${file}.${crypto.randomUUID()}.tmp`;
+  try {
+    fs.writeFileSync(temp, bytes, { flag: "wx" });
+    fs.renameSync(temp, file);
+  } finally {
+    if (fs.existsSync(temp)) fs.unlinkSync(temp);
+  }
+}
+
 /** Never replace game-supplied DLLs. Remove only files whose bytes still match our record. */
 function reconcile(dir, desired) {
+  assertDirectory(dir);
+  const allowed = new Set(Object.values(DLLS).flatMap(v => Object.values(v).flat()));
+  if (!desired || typeof desired !== "object" || Array.isArray(desired) ||
+      Object.entries(desired).some(([name, bytes]) => !allowed.has(name) || !Buffer.isBuffer(bytes) || !bytes.length) ||
+      new Set(Object.keys(desired).map(n => n.toLowerCase())).size !== Object.keys(desired).length) {
+    throw new Error("Invalid graphics package");
+  }
   const previous = readManifest(dir);
   const namesOnDisk = fs.readdirSync(dir);
-  for (const [name, bytes] of Object.entries(desired)) {
-    const actual = namesOnDisk.find(n => n.toLowerCase() === name.toLowerCase());
-    if (!actual) continue;
-    const full = path.join(dir, actual);
-    const ownedName = Object.keys(previous.files).find(n => n.toLowerCase() === actual.toLowerCase());
-    if (!fs.lstatSync(full).isFile() || !ownedName || !matches(fs.readFileSync(full), previous.files[ownedName])) {
-      throw new Error(`This game already has ${actual}. PlayBound kept it unchanged; remove your other graphics wrapper before enabling this one.`);
+  const actualName = name => {
+    const found = namesOnDisk.filter(n => n.toLowerCase() === name.toLowerCase());
+    if (found.length > 1) throw new Error("Ambiguous graphics DLL names. No game files were changed.");
+    return found[0];
+  };
+  const owned = name => Object.keys(previous.files).find(n => n.toLowerCase() === name.toLowerCase());
+  const targets = Object.fromEntries(Object.entries(desired).map(([name, bytes]) => [actualName(name) || name, bytes]));
+  for (const name of Object.keys(previous.files)) actualName(name);
+  for (const name of Object.keys(targets)) {
+    const full = path.join(dir, name);
+    const stat = fs.lstatSync(full, { throwIfNoEntry: false });
+    if (stat && (!stat.isFile() || stat.isSymbolicLink() || !owned(name) || !matches(fs.readFileSync(full), previous.files[owned(name)]))) {
+      throw new Error(`This game already has ${name}. PlayBound kept it unchanged; remove your other graphics wrapper before enabling this one.`);
     }
-    if (!Buffer.isBuffer(bytes)) throw new Error("Invalid graphics package");
   }
-  // Persist ownership before changing files, making an interrupted apply recoverable.
+  // Persist both hashes first so an interrupted replacement remains removable.
+  // Keep catalog-approved spelling in the record, even if the on-disk case changed.
   const files = { ...previous.files };
   for (const [name, bytes] of Object.entries(desired)) {
-    const file = path.join(dir, name);
-    files[name] = [...new Set([...(fs.existsSync(file) ? [hash(fs.readFileSync(file))] : []), hash(bytes)])];
+    const old = owned(name);
+    if (old) delete files[old];
+    const actual = actualName(name);
+    files[name] = [...new Set([...(actual ? [hash(fs.readFileSync(path.join(dir, actual)))] : []), hash(bytes)])];
   }
-  fs.writeFileSync(path.join(dir, MANIFEST), JSON.stringify({ files }));
+  atomicWrite(path.join(dir, MANIFEST), JSON.stringify({ files }));
   for (const [name, digest] of Object.entries(previous.files)) {
-    if (Object.hasOwn(desired, name)) continue;
-    const file = path.join(dir, name);
-    if (fs.existsSync(file) && fs.lstatSync(file).isFile() && matches(fs.readFileSync(file), digest)) fs.unlinkSync(file);
+    if (Object.keys(desired).some(n => n.toLowerCase() === name.toLowerCase())) continue;
+    const actual = actualName(name);
+    if (!actual) continue;
+    const file = path.join(dir, actual);
+    const stat = fs.lstatSync(file);
+    if (stat.isFile() && !stat.isSymbolicLink() && matches(fs.readFileSync(file), digest)) fs.unlinkSync(file);
   }
-  for (const [name, bytes] of Object.entries(desired)) fs.writeFileSync(path.join(dir, name), bytes);
-  fs.writeFileSync(path.join(dir, MANIFEST), JSON.stringify({ files: Object.fromEntries(Object.entries(desired).map(([n, b]) => [n, hash(b)])) }));
+  for (const [name, bytes] of Object.entries(targets)) atomicWrite(path.join(dir, name), bytes);
+  atomicWrite(path.join(dir, MANIFEST), JSON.stringify({ files: Object.fromEntries(Object.entries(desired).map(([n, b]) => [n, hash(b)])) }));
 }
 
 async function packageFiles(value, { resourceRoots, cacheDir }) {
@@ -98,15 +138,19 @@ async function packageFiles(value, { resourceRoots, cacheDir }) {
     return Object.fromEntries(names.map(n => [n, fs.readFileSync(path.join(root, n))]));
   }
   const root = path.join(cacheDir, "dxvk", DXVK.version);
+  assertDirectory(root, true);
   fs.mkdirSync(root, { recursive: true });
   const archive = path.join(root, "package.tar.gz");
-  let bytes = fs.existsSync(archive) ? fs.readFileSync(archive) : null;
+  const archiveStat = fs.lstatSync(archive, { throwIfNoEntry: false });
+  if (archiveStat && (!archiveStat.isFile() || archiveStat.isSymbolicLink())) throw new Error("Unsafe graphics cache archive");
+  let bytes = archiveStat ? fs.readFileSync(archive) : null;
   if (!bytes || hash(bytes) !== DXVK.sha256) {
     const response = await fetch(DXVK.url, { signal: AbortSignal.timeout(120000) });
     if (!response.ok) throw new Error(`DXVK download failed (${response.status}).`);
     bytes = Buffer.from(await response.arrayBuffer());
     if (hash(bytes) !== DXVK.sha256) throw new Error("DXVK package verification failed. No game files were changed.");
-    fs.writeFileSync(archive, bytes);
+    assertDirectory(root);
+    atomicWrite(archive, bytes);
   }
   // Extract only exact known members from a verified archive, never arbitrary paths.
   return Object.fromEntries(names.map(n => [n, execFileSync("tar", ["-xOf", archive, `dxvk-${DXVK.version}/${value.arch === "x86" ? "x32" : "x64"}/${n}`], { maxBuffer: 32 * 1024 * 1024, timeout: 30000, windowsHide: true })]));
@@ -116,11 +160,15 @@ async function prepare({ fixes, enabled, exe, platform = process.platform, resou
   const dir = path.dirname(exe);
   const value = recipe(fixes, platform);
   if (!enabled || !value) {
-    if (fs.existsSync(path.join(dir, MANIFEST))) reconcile(dir, {});
+    if (fs.lstatSync(path.join(dir, MANIFEST), { throwIfNoEntry: false })) reconcile(dir, {});
     return {};
   }
+  assertDirectory(dir);
+  if (!fs.lstatSync(exe).isFile()) throw new Error("The game executable must be a regular file.");
   if (peArchitecture(exe) !== value.arch) throw new Error("The catalog graphics preset does not match this game executable. Disable the enhancement to play normally.");
   const files = await loadPackage(value, { resourceRoots, cacheDir });
+  const expected = DLLS[value.wrapper][value.api];
+  if (!files || Object.keys(files).length !== expected.length || expected.some(n => !Object.hasOwn(files, n))) throw new Error("Invalid graphics package");
   reconcile(dir, files);
   return value.wrapper === "dxvk" ? { WINEDLLOVERRIDES: DLLS.dxvk[value.api].map(n => `${n.replace(/\.dll$/, "")}=n,b`).join(";") } : {};
 }

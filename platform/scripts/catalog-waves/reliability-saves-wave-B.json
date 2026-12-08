@@ -1,0 +1,157 @@
+{
+  "id": "reliability-saves-wave-b-2026-12-07",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "factorio",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Factorio/saves",
+                "files": [
+                  "*.zip"
+                ],
+                "notice": "Backs up saved worlds in the standard Windows save folder. Custom or portable save locations are not included. Restore with the same game version and mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://wiki.factorio.com/Application_directory"
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Factorio/saves",
+                "files": [
+                  "*.zip"
+                ],
+                "notice": "Backs up saved worlds in the standard Windows save folder. Custom or portable save locations are not included. Restore with the same game version and mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://wiki.factorio.com/Application_directory"
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/factorio/saves",
+                "files": [
+                  "*.zip"
+                ],
+                "notice": "Standard native macOS world saves only. Custom, portable and sandboxed locations, blueprints, mods and settings are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://wiki.factorio.com/Application_directory"
+            },
+            "linux": {
+              "path": {
+                "directory": "%HOME%/.factorio/saves",
+                "files": [
+                  "*.zip"
+                ],
+                "notice": "Standard native Linux world saves only. Custom write-data, portable and Flatpak locations, blueprints, mods and settings are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://wiki.factorio.com/Application_directory"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stardew-valley",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.config/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native macOS farm save folders, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods and custom or sandboxed locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "terraria",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/Terraria",
+                "files": [
+                  "Players/**/*",
+                  "Worlds/**/*"
+                ],
+                "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/Terraria",
+                "files": [
+                  "Players/**/*",
+                  "Worlds/**/*"
+                ],
+                "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/Terraria",
+                "files": [
+                  "Players/*.plr",
+                  "Players/*/*.map",
+                  "Worlds/*.wld"
+                ],
+                "notice": "Native macOS local characters, explored maps and worlds only. Steam Cloud, tModLoader, custom save directories, backup copies, preferences, favorites and resource packs are excluded. Close the game before backup or restore; use a compatible game version."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://forums.terraria.org/index.php?threads/the-ultimate-guide-to-content-creation-and-use-for-the-terraria-workshop.100652/ and https://terraria.wiki.gg/wiki/Character and https://terraria.wiki.gg/wiki/Minimap and https://terraria.wiki.gg/wiki/World"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

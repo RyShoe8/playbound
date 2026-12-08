@@ -319,3 +319,71 @@ test("allowlisted saves round-trip without removing game assets and count only s
   assert.equal(fs.existsSync(path.join(dir, "slot3.sav")), false);
   assert.equal(fs.existsSync(path.join(dir, "game.exe")), true);
 });
+
+
+test("XDG_CONFIG_HOME honors unset/empty defaults and absolute overrides before creation", t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-xdg-config-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const previous = process.env.XDG_CONFIG_HOME;
+  t.after(() => { if (previous === undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME = previous; });
+  const fallback = path.join(home, "old-default");
+  fs.mkdirSync(fallback);
+  const resolve = (xdgConfigHome, filtered = true) => locations.saveDirFor("fixture", {
+    home, xdgConfigHome, platform: "linux", fixes: { saves: { linux: {
+      path: filtered ? { directory: "%XDG_CONFIG_HOME%/StardewValley/Saves", files: ["*/*"] } : "%XDG_CONFIG_HOME%/StardewValley/Saves",
+      fallbackPath: fallback, verified: "Synthetic fixture",
+    } } },
+  });
+  delete process.env.XDG_CONFIG_HOME;
+  const defaultDir = path.join(home, ".config", "StardewValley", "Saves");
+  assert.equal(resolve(undefined), defaultDir);
+  assert.equal(fs.existsSync(defaultDir), false);
+  process.env.XDG_CONFIG_HOME = "";
+  assert.equal(resolve(undefined), defaultDir);
+  const custom = path.join(home, "custom-config");
+  process.env.XDG_CONFIG_HOME = custom;
+  fs.mkdirSync(defaultDir, { recursive: true });
+  assert.equal(resolve(undefined), path.join(custom, "StardewValley", "Saves"));
+  assert.equal(fs.existsSync(custom), false);
+  assert.equal(resolve(""), defaultDir, "explicit empty context overrides the environment with the default");
+  const injected = path.join(home, "injected-config");
+  assert.equal(resolve(injected), path.join(injected, "StardewValley", "Saves"));
+  fs.mkdirSync(path.join(injected, "StardewValley", "Saves"), { recursive: true });
+  assert.equal(resolve(injected), path.join(injected, "StardewValley", "Saves"));
+  for (const invalid of ["relative", ".", "../elsewhere", "C:relative", " ", 123, {}, custom + "\0bad"]) {
+    assert.equal(resolve(invalid), null);
+    assert.equal(resolve(invalid, false), null, "string paths must not escape through fallbackPath");
+  }
+  process.env.XDG_CONFIG_HOME = "relative-env";
+  assert.equal(resolve(undefined), null);
+});
+
+test("prepared Stardew Linux draft restores farms using the XDG config root only", async t => {
+  const wave = require("../../platform/scripts/catalog-waves/reliability-saves-wave-B-xdg-config.deferred.json");
+  const op = wave.operations.find(op => op.key === "stardew-valley");
+  const fixes = op.set["launcherInstall.fixes"];
+  assert.deepEqual(fixes.saves.win32, op.expected["launcherInstall.fixes"].saves.win32);
+  assert.match(fixes.saves.linux.verified, /not.*validated|not.*tested/i);
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-stardew-xdg-"));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const ctx = { home, xdgConfigHome: path.join(home, "custom"), platform: "linux", fixes };
+  const dir = locations.saveDirFor("stardew-valley", ctx);
+  assert.equal(dir, path.join(home, "custom", "StardewValley", "Saves"));
+  fs.mkdirSync(path.join(dir, "Farm_123"), { recursive: true });
+  const files = ["Farm_123", "SaveGameInfo", "Farm_123_old", "SaveGameInfo_old"];
+  for (const file of files) fs.writeFileSync(path.join(dir, "Farm_123", file), "old farm");
+  const settings = path.join(path.dirname(dir), "startup_preferences");
+  fs.writeFileSync(settings, "private settings");
+  const saves = createSaveData({ snapshotRoot: path.join(home, "snapshots") });
+  const policy = locations.policyFor("stardew-valley", ctx);
+  const snap = await saves.snapshot("stardew-valley", "fixture", dir, { filter: policy.filter });
+  assert.equal(snap.files, 4);
+  fs.writeFileSync(path.join(dir, "Farm_123", "Farm_123"), "new farm");
+  const restored = await saves.restore("stardew-valley", "fixture", dir, snap.id, { filter: policy.filter });
+  assert.ok(restored.safetySnapshot);
+  for (const file of files) assert.equal(fs.readFileSync(path.join(dir, "Farm_123", file), "utf8"), "old farm");
+  assert.equal(fs.readFileSync(settings, "utf8"), "private settings");
+  assert.equal(locations.saveDirFor("stardew-valley", { ...ctx, fixes: {} }), null);
+  const { mergeFixes } = require("./launchFixes/catalogFixes");
+  assert.equal(locations.saveDirFor("stardew-valley", { ...ctx, fixes: mergeFixes(fixes, { saves: false }) }), null);
+});

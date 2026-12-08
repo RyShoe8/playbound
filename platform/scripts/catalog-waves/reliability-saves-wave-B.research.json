@@ -1,0 +1,445 @@
+{
+  "task": "reliability-saves-wave-B",
+  "status": "compatible-wave-prepared-deferred-xdg-wave-separated-not-applied",
+  "physicalTestingPerformed": false,
+  "publicInstallObservations": [
+    {
+      "slug": "factorio",
+      "url": "https://playbound.club/api/games/factorio/install",
+      "fetchedAtUtc": "2026-12-08T00:50:11.9882845Z",
+      "httpStatus": 200,
+      "expectedSaves": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/Factorio/saves",
+            "files": [
+              "*.zip"
+            ],
+            "notice": "Backs up saved worlds in the standard Windows save folder. Custom or portable save locations are not included. Restore with the same game version and mods, after closing the game."
+          },
+          "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://wiki.factorio.com/Application_directory"
+        }
+      },
+      "expectedFixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "%APPDATA%/Factorio/saves",
+              "files": [
+                "*.zip"
+              ],
+              "notice": "Backs up saved worlds in the standard Windows save folder. Custom or portable save locations are not included. Restore with the same game version and mods, after closing the game."
+            },
+            "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://wiki.factorio.com/Application_directory"
+          }
+        }
+      }
+    },
+    {
+      "slug": "stardew-valley",
+      "url": "https://playbound.club/api/games/stardew-valley/install",
+      "fetchedAtUtc": "2026-12-08T00:50:12.2371137Z",
+      "httpStatus": 200,
+      "expectedSaves": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/StardewValley/Saves",
+            "files": [
+              "*/*"
+            ],
+            "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+          },
+          "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+        }
+      },
+      "expectedFixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "%APPDATA%/StardewValley/Saves",
+              "files": [
+                "*/*"
+              ],
+              "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+            },
+            "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+          }
+        }
+      }
+    },
+    {
+      "slug": "terraria",
+      "url": "https://playbound.club/api/games/terraria/install",
+      "fetchedAtUtc": "2026-12-08T00:50:12.4432537Z",
+      "httpStatus": 200,
+      "expectedSaves": {
+        "win32": {
+          "path": {
+            "directory": "%DOCUMENTS%/My Games/Terraria",
+            "files": [
+              "Players/**/*",
+              "Worlds/**/*"
+            ],
+            "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+          },
+          "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+        }
+      },
+      "expectedFixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "%DOCUMENTS%/My Games/Terraria",
+              "files": [
+                "Players/**/*",
+                "Worlds/**/*"
+              ],
+              "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+            },
+            "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+          }
+        }
+      }
+    },
+    {
+      "slug": "rimworld",
+      "url": "https://playbound.club/api/games/rimworld/install",
+      "fetchedAtUtc": "2026-12-08T00:50:12.7300785Z",
+      "httpStatus": 200,
+      "expectedSaves": {
+        "win32": {
+          "path": {
+            "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+            "files": [
+              "RimWorld/Saves/*.rws",
+              "RimWorld by Ludeon Studios/Saves/*.rws"
+            ],
+            "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+          },
+          "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+        }
+      },
+      "expectedFixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+              "files": [
+                "RimWorld/Saves/*.rws",
+                "RimWorld by Ludeon Studios/Saves/*.rws"
+              ],
+              "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+            },
+            "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+          }
+        }
+      }
+    },
+    {
+      "slug": "vintage-story",
+      "url": "https://playbound.club/api/games/vintage-story/install",
+      "fetchedAtUtc": "2026-12-08T00:50:12.9629094Z",
+      "httpStatus": 200,
+      "expectedSaves": {
+        "win32": {
+          "path": {
+            "directory": "%APPDATA%/VintagestoryData/Saves",
+            "files": [
+              "**/*"
+            ],
+            "notice": "Backs up local Vintage Story worlds. Server worlds, mods and custom data locations are separate; restore with compatible mods and game version."
+          },
+          "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+        }
+      },
+      "expectedFixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "%APPDATA%/VintagestoryData/Saves",
+              "files": [
+                "**/*"
+              ],
+              "notice": "Backs up local Vintage Story worlds. Server worlds, mods and custom data locations are separate; restore with compatible mods and game version."
+            },
+            "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+          }
+        }
+      }
+    }
+  ],
+  "verificationGate": "Four existing-capability profiles have truthful official-source and synthetic backup/restore verification under explicit community-rollout authorization. No physical gameplay claim. Stardew Linux is in reliability-saves-wave-B-xdg-config.deferred.json and must await a released signed XDG_CONFIG_HOME-capable client. No pending edits or apply.",
+  "guardContract": "Guard and replace the entire launcherInstall.fixes Mixed schema field using the exact complete public fixes observation. Preserve every existing fix and Windows save profile. Only add new platform save rules. The wave validator rejects nested launcherInstall.fixes.saves as an unknown schema field.",
+  "sources": [
+    {
+      "id": "factorio-directory",
+      "url": "https://wiki.factorio.com/Application_directory",
+      "authority": "Official Factorio Wiki",
+      "finding": "User saves occupy saves under the macOS factorio Application Support directory or Linux .factorio directory. Save games are ZIP files; config, mods and player-data are separate. write-data and config-path can relocate data.",
+      "supports": [
+        "factorio/darwin",
+        "factorio/linux"
+      ]
+    },
+    {
+      "id": "stardew-developer",
+      "url": "https://www.stardewvalley.net/stardew-valley-v1-3-beta/",
+      "authority": "Developer website, multiplayer beta announcement",
+      "finding": "The developer identifies ~/.config/StardewValley/Saves for Mac and Linux; error logs live separately.",
+      "supports": [
+        "stardew-valley/darwin"
+      ]
+    },
+    {
+      "id": "stardew-save-format",
+      "url": "https://stardewvalleywiki.com/Saves",
+      "authority": "Official wiki linked by developer website",
+      "finding": "Each farm folder has the same-named XML campaign file and SaveGameInfo; both are needed. Previous-day files remain inside that folder. Linux honors XDG_CONFIG_HOME with ~/.config default.",
+      "supports": [
+        "stardew-valley/darwin",
+        "stardew-valley/linux blocker"
+      ]
+    },
+    {
+      "id": "terraria-root",
+      "url": "https://forums.terraria.org/index.php?threads/the-ultimate-guide-to-content-creation-and-use-for-the-terraria-workshop.100652/",
+      "authority": "Re-Logic official Workshop guide, Leinfors",
+      "finding": "Documents the macOS Terraria folder in Library/Application support, and native Linux ~/.local/share/Terraria. World files are in Worlds. Read successfully through public HTTP; web renderer could not open this page.",
+      "supports": [
+        "terraria/darwin",
+        "terraria/linux default root only"
+      ]
+    },
+    {
+      "id": "terraria-character",
+      "url": "https://terraria.wiki.gg/wiki/Character",
+      "authority": "Official Terraria Wiki; indexed text",
+      "finding": "Characters are individual .plr files in Players; a character-named subfolder contains minimap data.",
+      "supports": [
+        "terraria/darwin file selection"
+      ]
+    },
+    {
+      "id": "terraria-minimap",
+      "url": "https://terraria.wiki.gg/wiki/Minimap",
+      "authority": "Official Terraria Wiki; indexed text",
+      "finding": "Exploration is character-specific .map data under the character subfolder, not part of the world file.",
+      "supports": [
+        "terraria/darwin file selection"
+      ]
+    },
+    {
+      "id": "terraria-world",
+      "url": "https://terraria.wiki.gg/wiki/World",
+      "authority": "Official Terraria Wiki; indexed text",
+      "finding": "Worlds are individual .wld files; only local world files are selected.",
+      "supports": [
+        "terraria/darwin file selection"
+      ]
+    },
+    {
+      "id": "terraria-xdg",
+      "url": "https://terraria.wiki.gg/wiki/Resource_packs",
+      "authority": "Official Terraria Wiki; indexed text",
+      "finding": "Documents XDG_DATA_HOME for ResourcePacks. This is evidence of configurable Terraria data roots, but alone does not prove override semantics for campaign files.",
+      "supports": [
+        "terraria/linux blocker"
+      ]
+    },
+    {
+      "id": "rimworld-developer",
+      "url": "https://ludeon.com/forums/index.php?topic=28479.0",
+      "authority": "Developer Tynan posts in official support forum; indexed text",
+      "finding": "Developer explains Unity migration and legacy-folder compatibility; the proposed cloud paths were followed by a Linux regression report. This historical thread does not prove current root-selection semantics.",
+      "supports": [
+        "rimworld blocker"
+      ]
+    },
+    {
+      "id": "rimworld-support",
+      "url": "https://ludeon.com/forums/index.php?topic=58548.0",
+      "authority": "Official forum bug-report instructions; search-index excerpt only, direct HTTP returned 403",
+      "finding": "Mentions macOS Library/Application Support/RimWorld, but does not establish current Linux save-root precedence. Log-file paths are not accepted as save-path proof.",
+      "supports": [
+        "rimworld blocker"
+      ]
+    },
+    {
+      "id": "vintage-data",
+      "url": "https://wiki.vintagestory.at/VintagestoryData_folder",
+      "authority": "Official Vintage Story Wiki",
+      "finding": "Linux uses XDG_CONFIG_HOME/VintagestoryData. macOS changes from .config to Library/Application Support at 1.21.0, with automatic migration starting 1.21.0-pre.2. Saves holds .vcdbs SQLite databases and possible -wal/-shm sidecars; Maps holds separate minimap databases.",
+      "supports": [
+        "vintage-story blockers"
+      ]
+    }
+  ],
+  "preparedProfiles": [
+    {
+      "slug": "factorio",
+      "platform": "darwin",
+      "recipe": {
+        "path": {
+          "directory": "%HOME%/Library/Application Support/factorio/saves",
+          "files": [
+            "*.zip"
+          ],
+          "notice": "Standard native macOS world saves only. Custom, portable and sandboxed locations, blueprints, mods and settings are excluded. Close the game before backup or restore; use compatible game and mod versions."
+        },
+        "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://wiki.factorio.com/Application_directory"
+      },
+      "status": "source-and-synthetic-reviewed-authorized-compatible-wave",
+      "waveFile": "reliability-saves-wave-B.json"
+    },
+    {
+      "slug": "factorio",
+      "platform": "linux",
+      "recipe": {
+        "path": {
+          "directory": "%HOME%/.factorio/saves",
+          "files": [
+            "*.zip"
+          ],
+          "notice": "Standard native Linux world saves only. Custom write-data, portable and Flatpak locations, blueprints, mods and settings are excluded. Close the game before backup or restore; use compatible game and mod versions."
+        },
+        "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://wiki.factorio.com/Application_directory"
+      },
+      "status": "source-and-synthetic-reviewed-authorized-compatible-wave",
+      "waveFile": "reliability-saves-wave-B.json"
+    },
+    {
+      "slug": "stardew-valley",
+      "platform": "darwin",
+      "recipe": {
+        "path": {
+          "directory": "%HOME%/.config/StardewValley/Saves",
+          "files": [
+            "*/*"
+          ],
+          "notice": "Native macOS farm save folders, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods and custom or sandboxed locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+        },
+        "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+      },
+      "status": "source-and-synthetic-reviewed-authorized-compatible-wave",
+      "waveFile": "reliability-saves-wave-B.json"
+    },
+    {
+      "slug": "terraria",
+      "platform": "darwin",
+      "recipe": {
+        "path": {
+          "directory": "%HOME%/Library/Application Support/Terraria",
+          "files": [
+            "Players/*.plr",
+            "Players/*/*.map",
+            "Worlds/*.wld"
+          ],
+          "notice": "Native macOS local characters, explored maps and worlds only. Steam Cloud, tModLoader, custom save directories, backup copies, preferences, favorites and resource packs are excluded. Close the game before backup or restore; use a compatible game version."
+        },
+        "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://forums.terraria.org/index.php?threads/the-ultimate-guide-to-content-creation-and-use-for-the-terraria-workshop.100652/ and https://terraria.wiki.gg/wiki/Character and https://terraria.wiki.gg/wiki/Minimap and https://terraria.wiki.gg/wiki/World"
+      },
+      "status": "source-and-synthetic-reviewed-authorized-compatible-wave",
+      "waveFile": "reliability-saves-wave-B.json"
+    },
+    {
+      "slug": "stardew-valley",
+      "platform": "linux",
+      "recipe": {
+        "path": {
+          "directory": "%XDG_CONFIG_HOME%/StardewValley/Saves",
+          "files": [
+            "*/*"
+          ],
+          "notice": "Native Linux farm saves, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods, Proton and sandboxed Steam/Heroic locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+        },
+        "verified": "Official-source review and synthetic backup/restore checks; gameplay restore not independently validated. DRAFT: requires a released launcher with XDG_CONFIG_HOME default/override support and filtered saves. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+      },
+      "status": "deferred-until-client-release",
+      "releaseGate": "Release signed launcher containing XDG_CONFIG_HOME resolver and tests before placing operation in pending wave. Older clients do not support this root; do not advertise this draft as live support.",
+      "waveFile": "reliability-saves-wave-B-xdg-config.deferred.json",
+      "guardBasis": "Expected fixes equal the Stardew operation output in compatible wave B. Apply only after B and released client; reread live endpoint and re-review if other fixes changed."
+    }
+  ],
+  "heldProfiles": [
+    {
+      "slug": "terraria",
+      "platform": "linux",
+      "pathSemantics": "Default ~/.local/share/Terraria; official material also names XDG_DATA_HOME for sibling data.",
+      "files": [
+        "Players/*.plr",
+        "Players/*/*.map",
+        "Worlds/*.wld"
+      ],
+      "reason": "Did not verify primary-source XDG override semantics specifically for campaign paths. Do not infer campaign routing from the ResourcePacks path or tModLoader behavior.",
+      "requiredCapability": "No new token needed if campaign XDG semantics are confirmed: existing XDG_DATA_HOME implementation supports absolute overrides and default root. Obtain developer documentation or shipped native code proving save-root selection, then validate the exact recipe."
+    },
+    {
+      "slug": "rimworld",
+      "platform": "darwin",
+      "pathSemantics": "Historical official support identifies ~/Library/Application Support/RimWorld; developer describes legacy-directory migration.",
+      "files": [
+        "*.rws"
+      ],
+      "reason": "Current, version-specific root selection and complete save directory were not proven from official primary material. Community wiki and community logs were not promoted to primary evidence.",
+      "requiredCapability": "First verify native game save-root semantics and .rws payload from current developer documentation/shipped readme or official code. If version/legacy-root dependent, add an explicit installed-version/root selector or validated chosen save root; never pick newest directory by guess."
+    },
+    {
+      "slug": "rimworld",
+      "platform": "linux",
+      "pathSemantics": "Not established from current official primary sources; historical cloud and log paths conflict.",
+      "files": [
+        "*.rws"
+      ],
+      "reason": "No precise current campaign-root proof.",
+      "requiredCapability": "Obtain current developer-owned path/format evidence, including XDG behavior and legacy precedence. Add XDG_CONFIG_HOME only if the game actually honors it; do not assume Unity conventions alone."
+    },
+    {
+      "slug": "vintage-story",
+      "platform": "linux",
+      "pathSemantics": "$XDG_CONFIG_HOME/VintagestoryData/Saves, default $HOME/.config/VintagestoryData/Saves",
+      "files": [
+        "*.vcdbs",
+        "*.vcdbs-wal",
+        "*.vcdbs-shm"
+      ],
+      "reason": "XDG_CONFIG_HOME capability is implemented locally but unreleased. Raw SQLite main-file-only copies can miss uncheckpointed campaign changes; the separate consistent-snapshot requirement remains.",
+      "requiredCapability": "Release XDG_CONFIG_HOME resolver first. Snapshot only a quiescent game including independently launched processes, or implement a coherent SQLite backup API; preserve necessary WAL consistency. Custom --dataPath and Flatpak need separately established roots."
+    },
+    {
+      "slug": "vintage-story",
+      "platform": "darwin",
+      "pathSemantics": "Before 1.21: ~/.config/VintagestoryData/Saves; >=1.21: ~/Library/Application Support/VintagestoryData/Saves; migration from 1.21.0-pre.2.",
+      "files": [
+        "*.vcdbs",
+        "*.vcdbs-wal",
+        "*.vcdbs-shm"
+      ],
+      "reason": "A platform-only rule cannot distinguish installed versions when both old and new roots exist. A first-existing directory list can choose another installation\u2019s saves. SQLite snapshot consistency also needs a closed-game guarantee.",
+      "requiredCapability": "Installed-version-aware or validated active-data-root selection honoring --dataPath and migration. Do not use newest mtime. Add coherent SQLite snapshot/closed-process enforcement as above. Maps/*.db is separate explored-map data and is not claimed by a world-only profile."
+    }
+  ],
+  "localCapabilityEvidence": [
+    "launcher/services/saveLocations.js: XDG_CONFIG_HOME now supports injected xdgConfigHome or process environment, HOME/.config for unset/empty, absolute overrides before creation, and fail-closed invalid overrides even with fallbackPath. Local code only; not released.",
+    "launcher/services/filteredSaves.js: relative glob selection, no linked traversal, transactional filtered restore.",
+    "docs/launch-fixes.md: filtered-save and XDG release gates; gameplay verification requirement; tracked-process guard does not cover independently started games.",
+    "platform/scripts/insert-catalog-wave.ts: exact expected/set field equality, stale-value guard, offline parseWave/validateWaveValues exports."
+  ],
+  "validation": {
+    "exactGuardsAndWindowsPreservation": "PASS: all 3 operations match the saved endpoint observations; Windows objects deep-equal before and after.",
+    "syntheticProfiles": "PASS: 4 profiles exercised intended path expansion, precise file selection, snapshot, restore, safety snapshot, and excluded-file preservation in temporary directories on the Windows host. Only synthetic copies of rules received a fixture verified label.",
+    "inactiveGate": "Superseded by explicit authorized community rollout: four compatible profiles now have source/synthetic verified strings, with no gameplay claim. Stardew Linux is separated into a deferred file, not compatible B. Uncertain profiles remain held.",
+    "physicalGameplay": "NOT PERFORMED. No Mac/Linux gameplay, real saves, accounts or cloud service were used.",
+    "schema": "PASS: parseWave and validateWaveValues imported and executed offline for all 3 final full-fixes operations; no main/check/apply command or database connection. Full-fixes guards, Windows invariants and unrelated-fix preservation passed.",
+    "stardewLinuxFollowup": "PASS: node --test launcher/services/catalogSaves.test.js launcher/services/filteredSaves.test.js: 20 passed, 0 failed. Covers XDG_CONFIG_HOME unset/empty/default, context/environment precedence, absolute overrides before/after creation, invalid override/fallback refusal, synthetic farm snapshot/restore, settings preservation, recipe removal and edition opt-out. Offline parseWave/validateWaveValues passes for 3 final operations; exact expected fixes and Windows values unchanged. No physical gameplay testing.",
+    "finalSplit": "PASS: compatible B contains exactly 3 operations/4 source-and-synthetic-reviewed profiles and no XDG_CONFIG_HOME dependency. Deferred file contains 1 Stardew Linux operation whose expected fixes exactly equal compatible B output. Both pass offline parseWave/validateWaveValues; original endpoint guards and Windows profiles unchanged. Combined autoUpdate/catalogSaves/filteredSaves suites: 52 passed, 0 failed. Uncertain profiles not promoted."
+  },
+  "deferredWave": {
+    "file": "reliability-saves-wave-B-xdg-config.deferred.json",
+    "requires": [
+      "Compatible wave B applied",
+      "Signed XDG_CONFIG_HOME-capable launcher released",
+      "Recheck live fixes against exact post-B guard"
+    ],
+    "mergeIntoCurrentRollout": false
+  }
+}

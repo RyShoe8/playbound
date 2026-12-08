@@ -169,6 +169,17 @@ activate recipes relying on that default until compatible clients are available.
 The prepared openSEEK Linux rule uses the unfused LÖVE `love/openseek` subfolder;
 its Windows and macOS fused bundles use different roots.
 
+Linux save recipes can also use `%XDG_CONFIG_HOME%` with the config-root-capable
+launcher. It reads the absolute `XDG_CONFIG_HOME` environment override (or the
+injected `xdgConfigHome` context), defaulting to `$HOME/.config` only when unset
+or empty. An override wins before directories exist; invalid/relative overrides
+fail closed even when `fallbackPath` exists. These rules also apply inside a
+filtered rule's `directory`. The prepared Stardew Valley Linux profile in
+`scripts/catalog-waves/reliability-saves-wave-B-xdg-config.deferred.json` under `platform/` is a
+source-reviewed draft, not gameplay-tested or activated. Release this capability
+in a signed launcher before promoting the recipe to the pending catalog wave.
+Proton and sandbox-specific roots need separate evidence and recipes.
+
 The complete catalog audit is in `cloud-save-rollout-inventory.json`. It includes
 external games, edition inheritance and existing legacy exclusions. Pending
 entries require their own source/path analysis; never infer a save path from a

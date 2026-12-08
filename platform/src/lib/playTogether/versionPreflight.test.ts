@@ -21,7 +21,13 @@ describe("party version preflight", () => {
 
   it("orders dotted versions by number", () => {
     expect(compareVersionLabels("0.2.12", "0.2.9")).toBe(1);
-    expect(compareVersionLabels("1.0-beta", "1.0")).toBe(0);
+    expect(compareVersionLabels("1.0-beta", "1.0")).toBeNull();
+  });
+
+  it("does not collapse distinct prerelease or build identifiers", () => {
+    expect(versionGap("1.0-beta", "1.0")).toEqual({ theirs: "1.0-beta", host: "1.0", behind: null });
+    expect(versionGap("1.0+build1", "1.0+build2")).toEqual({ theirs: "1.0+build1", host: "1.0+build2", behind: null });
+    expect(versionGap("v1.0-beta", "1.0-beta")).toBeNull();
   });
 
   it("checks the game build and each shared mod", () => {

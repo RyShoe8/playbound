@@ -32,7 +32,9 @@ function comparable(value: string): boolean {
 /** -1, 0 or 1 for two plain dotted versions, null when either is not one. */
 export function compareVersionLabels(a: unknown, b: unknown): -1 | 0 | 1 | null {
   const parse = (v: unknown) => {
-    const m = normalizeVersionLabel(v).match(/^(\d+(?:\.\d+)*)(?:[-+].*)?$/);
+    // A beta or build suffix can identify incompatible networking code. Do not
+    // erase it and tell a party that the prerelease matches the stable build.
+    const m = normalizeVersionLabel(v).match(/^(\d+(?:\.\d+)*)$/);
     return m ? m[1].split(".").map(Number) : null;
   };
   const x = parse(a);

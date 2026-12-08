@@ -402,12 +402,24 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
       // root wins even before it exists; old default saves must not override it.
       pathContext.roots.XDG_DATA_HOME = path.isAbsolute(dataHome) ? dataHome : null;
     }
+    const usesXdgConfig = JSON.stringify(rule.path).includes("%XDG_CONFIG_HOME%");
+    if (usesXdgConfig || JSON.stringify(rule.fallbackPath || "").includes("%XDG_CONFIG_HOME%")) {
+      const configured = c.xdgConfigHome ?? process.env.XDG_CONFIG_HOME;
+      const configHome = configured === undefined || configured === ""
+        ? path.join(c.home, ".config") : configured;
+      // An invalid override must not redirect a restore into an old default or fallback.
+      if (typeof configHome !== "string" || !path.isAbsolute(configHome) || configHome.includes("\0")) return null;
+      pathContext.roots.XDG_CONFIG_HOME = configHome;
+    }
     if (JSON.stringify(rule.path).includes("%SAVEDGAMES%")) {
       pathContext.roots.SAVEDGAMES = c.savedGames || require("./windowsSavedGames").windowsSavedGames();
     }
     const paths = savePathCandidates(rule.path, pathContext);
     const existing = paths.find(isDirectory);
     if (existing) return existing;
+    // XDG configuration chooses the destination before any saves exist. Do not
+    // let an existing fallback steal a restore from a configured absolute root.
+    if (usesXdgConfig) return paths[0] || null;
     // These selectors identify the destination even before a game's first save.
     const selector = rule.path?.directory || rule.path;
     if (selector?.ancestor || selector?.preferExisting) return paths[0] || null;

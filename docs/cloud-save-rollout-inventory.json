@@ -1,11 +1,16 @@
 {
-  "reviewedOn": "2026-12-04",
-  "note": "Coverage audit, not a deployment manifest. Catalog-configured does not establish gameplay restore testing. Provider-managed-progress records canonical account progression handled by the game service; local settings, caches and replays are outside this campaign-save rollout. No-local-save-rule records the existing exclusion and still needs review when game identity changes. Outside-launcher-sync identifies currently browser-only or mobile-only catalog launch routes; those games are not claimed to have PlayBound cloud backups.",
+  "reviewedOn": "2026-12-07",
+  "note": "Coverage audit, not a deployment manifest. Catalog-configured does not establish gameplay restore testing. Provider-managed-progress records canonical account progression handled by the game service; local settings, caches and replays are outside this campaign-save rollout. No-local-save-rule records the existing exclusion and still needs review when game identity changes. Outside-launcher-sync identifies currently browser-only or mobile-only catalog launch routes; those games are not claimed to have PlayBound cloud backups. Edition catalog-configured means an explicit save override exists; inherited-recipe-unverified means a parent recipe may apply but edition-specific path/content compatibility remains unverified. Explicit opt-outs do not establish absence of progression. no-local-save-rule includes documented research exclusions, not only NO_LOCAL_SAVES runtime entries.",
   "games": [
     {
       "gameSlug": "0ad",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32",
+        "darwin",
+        "linux"
+      ]
     },
     {
       "gameSlug": "2045-drone-aces",
@@ -37,7 +42,18 @@
       "editions": [
         {
           "slug": "alien-swarm-reactive-drop",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "lambda-wars",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -80,7 +96,10 @@
     {
       "gameSlug": "barotrauma",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "baseball-stars-2",
@@ -118,7 +137,18 @@
     {
       "gameSlug": "brawlhalla",
       "status": "provider-managed-progress",
-      "editions": [],
+      "editions": [
+        {
+          "slug": "brawlhalla-steam",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "brawlhalla-competitive",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        }
+      ],
       "sources": [
         "https://cms.brawlhalla.com/news/cross-progression/"
       ],
@@ -128,7 +158,10 @@
     {
       "gameSlug": "c-dogs-sdl",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "call-of-duty-mobile",
@@ -185,7 +218,10 @@
     {
       "gameSlug": "cry-of-fear",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "dc-universe-online",
@@ -208,12 +244,32 @@
       "editions": [
         {
           "slug": "gmdx",
-          "status": "inherits-parent-or-needs-research"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/deus-ex-goty-edition/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
         },
         {
           "slug": "playbound-hx-coop",
-          "status": "inherits-parent-or-needs-research"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/deus-ex-goty-edition/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
@@ -222,7 +278,21 @@
       "editions": [
         {
           "slug": "devilutionx",
-          "status": "catalog-configured"
+          "status": "catalog-configured",
+          "catalogStatus": "active",
+          "configuredPlatforms": [
+            "win32"
+          ],
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/diablo-hellfire/editions"
+          ],
+          "reviewNote": "Explicit edition recipe observed in the public catalog. Configuration only; gameplay restore not tested by this audit."
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -237,7 +307,13 @@
       "editions": [
         {
           "slug": "dota-2-workshop",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -252,7 +328,18 @@
       "editions": [
         {
           "slug": "legacyddon",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "dogma-rising",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -267,12 +354,23 @@
       "editions": [
         {
           "slug": "playbound-edition",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "dunecity",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "path",
+        "verified"
       ]
     },
     {
@@ -281,11 +379,26 @@
       "editions": [
         {
           "slug": "keeperfx",
-          "status": "catalog-configured"
+          "status": "catalog-configured",
+          "catalogStatus": "active",
+          "configuredPlatforms": [
+            "win32"
+          ],
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/dungeon-keeper-gold/editions"
+          ],
+          "reviewNote": "Explicit edition recipe observed in the public catalog. Configuration only; gameplay restore not tested by this audit."
         },
         {
           "slug": "classic-dos",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -302,7 +415,11 @@
     {
       "gameSlug": "endless-sky",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "enlisted",
@@ -320,11 +437,18 @@
       "editions": [
         {
           "slug": "project-quarm",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "project-99",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -334,7 +458,13 @@
       "editions": [
         {
           "slug": "fear-evo-combat-evolved",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -346,7 +476,10 @@
     {
       "gameSlug": "factorio",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "final-fantasy-xi",
@@ -355,7 +488,8 @@
         {
           "slug": "horizon",
           "status": "provider-managed-progress",
-          "reviewNote": "Current catalog route points to HorizonXI; local macro/addon backups are not included."
+          "reviewNote": "Current catalog route points to HorizonXI; local macro/addon backups are not included.",
+          "catalogStatus": "active"
         },
         {
           "slug": "official",
@@ -364,13 +498,14 @@
             "https://support.na.square-enix.com/faqarticle.php?id=20&kid=11888&la=1"
           ],
           "reviewedOn": "2026-12-04",
-          "reviewNote": "Current catalog route points to HorizonXI; local macro/addon backups are not included."
+          "reviewNote": "No explicit playbound_installer override was returned for this edition. Retain existing provider-managed classification; do not infer a separately verified retail install route from the edition name.",
+          "catalogStatus": "active"
         }
       ],
       "sources": [
         "https://support.na.square-enix.com/faqarticle.php?id=20&kid=11888&la=1"
       ],
-      "researchNote": "Square Enix confirms official character levels, items and missions are server-side; local PlayOnline data includes credentials, mail and settings and must not be backed up wholesale. The catalog defaults to HorizonXI, so retain base research status until that separate service is verified.",
+      "researchNote": "Square Enix evidence concerns the retail service only. The existing HorizonXI review separately supports provider-managed progression for the base/Horizon route; local credentials, mail, macros and settings are not campaign backups.",
       "reviewNote": "The live base and Horizon edition target HorizonXI, not the retail Square Enix service. HorizonXI’s own development update explains that character data live in its server SQL database. Canonical character progression therefore belongs to the Horizon account/server; local macros, addons, UI settings and logs are outside this campaign-save rollout. This does not promise account recovery or server availability.",
       "reviewSources": [
         "https://horizonxi.com/news/2025-06-13_q2-2025-update",
@@ -396,7 +531,11 @@
     {
       "gameSlug": "freeciv",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "freedoom",
@@ -404,34 +543,55 @@
       "editions": [
         {
           "slug": "gzdoom",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "ashes-2063-standalone",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "zandronum",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "dsda-doom",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "ashes-2063",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "pirate-doom",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "path",
+        "verified"
       ]
     },
     {
       "gameSlug": "gamebuddies-io",
       "status": "no-local-save-rule",
-      "editions": []
+      "editions": [
+        {
+          "slug": "browser",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        }
+      ]
     },
     {
       "gameSlug": "genshin-impact",
@@ -459,7 +619,13 @@
       "editions": [
         {
           "slug": "playbound-essentials",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ],
       "researchNote": "Pinned Ludusavi manifest lists profiles/[profile number]/*.gciisave and sibling [profile number].profile (tagged config). Catalog base and Essentials edition both use root gcii.exe. Verify whether .profile is required to enumerate/load restored slots before enabling a save-only rule; preserve per-edition installs.",
@@ -470,7 +636,21 @@
     {
       "gameSlug": "ground-control-anthology",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [
+        {
+          "slug": "playbound-connect",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        }
+      ],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "guild-wars-2",
@@ -499,7 +679,11 @@
     {
       "gameSlug": "hedgewars",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "heroes-of-might-and-magic-3-complete",
@@ -507,16 +691,37 @@
       "editions": [
         {
           "slug": "playbound-hd-multiplayer",
-          "status": "explicit-opt-out"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/heroes-of-might-and-magic-3-complete/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
         },
         {
           "slug": "hota",
-          "status": "explicit-opt-out"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/heroes-of-might-and-magic-3-complete/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
         },
         {
           "slug": "wog",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
@@ -525,8 +730,18 @@
       "editions": [
         {
           "slug": "playbound",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "path",
+        "verified"
       ]
     },
     {
@@ -599,23 +814,33 @@
       "editions": [
         {
           "slug": "voxelibre",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "mineclonia",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "nodecore",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "exile",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "asuna",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -635,12 +860,24 @@
       "editions": [
         {
           "slug": "marathon-1",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "marathon-infinity",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32",
+        "darwin",
+        "linux"
       ]
     },
     {
@@ -654,14 +891,34 @@
       "editions": [
         {
           "slug": "openmohaa",
-          "status": "prepared-filtered-rollout"
+          "status": "catalog-configured",
+          "catalogStatus": "active",
+          "configuredPlatforms": [
+            "win32"
+          ],
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/medal-of-honor-allied-assault/editions"
+          ],
+          "reviewNote": "Explicit edition recipe observed in the public catalog. Configuration only; gameplay restore not tested by this audit."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
       "gameSlug": "mega-man-unlimited",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "metal-slug-awakening",
@@ -671,12 +928,19 @@
     {
       "gameSlug": "meteorite",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "mindustry",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "mrboom",
@@ -684,19 +948,37 @@
       "editions": [
         {
           "slug": "retroarch",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "standalone",
+          "status": "archived-edition",
+          "catalogStatus": "archived"
         }
       ]
     },
     {
       "gameSlug": "naev",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "necesse",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "next-gen-chess",
@@ -714,11 +996,18 @@
       "editions": [
         {
           "slug": "runelite",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "official",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "steam",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -749,7 +1038,13 @@
       "editions": [
         {
           "slug": "omega",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -769,12 +1064,18 @@
     {
       "gameSlug": "openclonk",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "openhv",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "openra",
@@ -782,26 +1083,42 @@
       "editions": [
         {
           "slug": "combined-arms",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "crystallized-nexus",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "tiberian-dawn-hd",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "ra2",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "path",
+        "verified"
       ]
     },
     {
       "gameSlug": "opents",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "openttd",
@@ -809,14 +1126,29 @@
       "editions": [
         {
           "slug": "jgrpp",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "path",
+        "verified"
       ]
     },
     {
       "gameSlug": "opentyrian-2000",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified",
+        "include"
+      ]
     },
     {
       "gameSlug": "outrun",
@@ -862,7 +1194,13 @@
     {
       "gameSlug": "pixreveal",
       "status": "no-local-save-rule",
-      "editions": []
+      "editions": [
+        {
+          "slug": "browser",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        }
+      ]
     },
     {
       "gameSlug": "planetside-2",
@@ -889,7 +1227,13 @@
       "editions": [
         {
           "slug": "windows-32",
-          "status": "provider-managed-progress"
+          "status": "provider-managed-progress",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ],
       "sources": [
@@ -915,7 +1259,13 @@
       "editions": [
         {
           "slug": "openprivateer",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ],
       "sources": [
@@ -946,12 +1296,38 @@
       "editions": [
         {
           "slug": "quake-ii-rtx",
-          "status": "catalog-configured"
+          "status": "catalog-configured",
+          "catalogStatus": "active",
+          "configuredPlatforms": [
+            "win32"
+          ],
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/quake-ii-enhanced/editions"
+          ],
+          "reviewNote": "Explicit edition recipe observed in the public catalog. Configuration only; gameplay restore not tested by this audit."
         },
         {
           "slug": "original",
-          "status": "catalog-configured"
+          "status": "catalog-configured",
+          "catalogStatus": "active",
+          "configuredPlatforms": [
+            "win32"
+          ],
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/quake-ii-enhanced/editions"
+          ],
+          "reviewNote": "Explicit edition recipe observed in the public catalog. Configuration only; gameplay restore not tested by this audit."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
@@ -960,12 +1336,22 @@
       "editions": [
         {
           "slug": "rvgl-original",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "rvgl-online",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
@@ -998,14 +1384,34 @@
       "editions": [
         {
           "slug": "rimworld-together",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
       "gameSlug": "risk-of-rain-2",
       "status": "needs-research",
-      "editions": []
+      "editions": [
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "alloyed-collective",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        }
+      ]
     },
     {
       "gameSlug": "rollercoaster-tycoon",
@@ -1013,8 +1419,25 @@
       "editions": [
         {
           "slug": "openrct2",
-          "status": "catalog-configured"
+          "status": "catalog-configured",
+          "catalogStatus": "active",
+          "configuredPlatforms": [
+            "win32"
+          ],
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/rollercoaster-tycoon/editions"
+          ],
+          "reviewNote": "Explicit edition recipe observed in the public catalog. Configuration only; gameplay restore not tested by this audit."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
@@ -1035,8 +1458,22 @@
       "editions": [
         {
           "slug": "gamma",
-          "status": "explicit-opt-out-pending-research"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/stalker-anomaly/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
@@ -1047,17 +1484,58 @@
     {
       "gameSlug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "tslrcm",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "m4-78-enhancement-project",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        }
+      ],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "star-wars-knights-of-the-old-republic",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "brotherhood-of-shadow",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "k1-community-patch",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        }
+      ],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "seven-kingdoms-ancient-adversaries",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "shadow-warrior-classic-complete",
@@ -1070,12 +1548,23 @@
       "editions": [
         {
           "slug": "rat-king-adventure",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "rkpd2",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "path",
+        "verified"
       ]
     },
     {
@@ -1114,14 +1603,31 @@
       "editions": [
         {
           "slug": "openmerc",
-          "status": "inherits-parent-or-needs-research"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/soldier-of-fortune-platinum-edition/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
       "gameSlug": "sonic-robo-blast-2-kart",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "space-station-14",
@@ -1129,7 +1635,13 @@
       "editions": [
         {
           "slug": "frontier-station",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -1155,15 +1667,23 @@
       "editions": [
         {
           "slug": "infinity",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "legends",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "restoration",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -1178,7 +1698,13 @@
       "editions": [
         {
           "slug": "expanding-fronts",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -1198,7 +1724,18 @@
       "editions": [
         {
           "slug": "jk2mv",
-          "status": "explicit-opt-out"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/star-wars-jedi-knight-ii/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
       ],
       "researchNote": "Raven-released original code (preserved mirror) builds saves/<name>.sav under fs_basepath/base; Windows default base is working directory and PlayBound uses the executable directory. GOG-matched manifest id 1428935917 maps GameData/base/saves. Marker jk2sp.exe identifies GameData and fails closed for unknown executable roots. Does not cover custom fs_game/fs_basepath, other source ports or UAC-virtualized legacy installs. JK2MV is explicitly opted out. Source and synthetic validation only.",
@@ -1207,12 +1744,19 @@
         "https://github.com/grayj/Jedi-Outcast/blob/85f58467344d3ccbc6e2501a9af573ff4488a898/code/qcommon/files.cpp",
         "https://github.com/grayj/Jedi-Outcast/blob/85f58467344d3ccbc6e2501a9af573ff4488a898/code/win32/win_main.cpp",
         "https://github.com/mtkennerly/ludusavi-manifest/blob/f2b893441ff3f7ce6077dd59031e251d95aa737c/data/manifest.yaml"
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
       "gameSlug": "starcraft",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "starbound",
@@ -1220,25 +1764,44 @@
       "editions": [],
       "sources": [
         "https://playstarbound.com/broken-saves/",
-        "https://starbounder.org/mediawiki/index.php?title=Modding:Save&oldid=197287"
+        "https://starbounder.org/mediawiki/index.php?title=Modding:Save&oldid=197287",
+        "https://playstarbound.com/broken-saves/"
       ],
-      "researchNote": "Official recovery guide confirms storage/player contains characters and ships; the official site's linked wiki documents storage/universe world and outpost data. Need a verified root selector for the catalog's external win64 executable and bounded large-universe handling. Do not back up player/metadata indiscriminately: it contains chat history. Custom storage paths and remote-server worlds require separate handling.",
-      "reviewedOn": "2026-12-04"
+      "researchNote": "Publisher recovery guide confirms Steam storage/player character and ship files (.player, .shipworld and .bak1/.bak2/.bak3). Current catalog points to GOG with win64/starbound.exe; executable directory is not the game root. Verify GOG storage root, custom sbinit.config overrides and universe progress before an activation-ready recipe. No recipe activated.",
+      "reviewedOn": "2026-12-07"
     },
     {
       "gameSlug": "stardew-valley",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "streets-of-rage-remake",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "strikers-club",
       "status": "needs-research",
-      "editions": []
+      "editions": [
+        {
+          "slug": "strikers-club-steam",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "strikers-club-pro",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        }
+      ]
     },
     {
       "gameSlug": "stronghold-crusader-hd",
@@ -1247,12 +1810,29 @@
         {
           "slug": "ucp3-playbound",
           "status": "explicit-save-opt-out",
-          "researchNote": "Live saves:false prevents inheritance of the original HD save-slot rule until separately validated."
+          "researchNote": "Live saves:false prevents inheritance of the original HD save-slot rule until separately validated.",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/stronghold-crusader-hd/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
         },
         {
           "slug": "stronghold-europe",
           "status": "explicit-save-opt-out",
-          "researchNote": "Live saves:false prevents inheritance of the original HD save-slot rule until separately validated."
+          "researchNote": "Live saves:false prevents inheritance of the original HD save-slot rule until separately validated.",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/stronghold-crusader-hd/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
       ],
       "researchNote": "Windows HD .sav-slot-only catalog rule deployed in PR 83; Apply catalog wave 47362819414 succeeded and public endpoints verified. Trail completion, preferences, custom maps and configpath overrides remain excluded. No gameplay restore claim.",
@@ -1261,7 +1841,10 @@
         "https://firefly-studios.helpshift.com/hc/en/9-stronghold-crusader-legacy-hd/faq/279-cannot-load-or-save/",
         "https://support.fireflyops.com/hc/articles/367/the-skip-current-mission-chicken-button-has-stopped-working-in-the-skirmish-trail"
       ],
-      "reviewedOn": "2026-12-04"
+      "reviewedOn": "2026-12-04",
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "sudden-strike-2-gold",
@@ -1282,12 +1865,19 @@
     {
       "gameSlug": "supertux",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "supertuxkart",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "the-finals",
@@ -1305,18 +1895,29 @@
       "editions": [
         {
           "slug": "tf2-classified",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "open-fortress",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
     {
       "gameSlug": "tmnt-rescue-palooza",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "teeworlds",
@@ -1324,7 +1925,13 @@
       "editions": [
         {
           "slug": "ddnet",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ],
       "sources": [
@@ -1338,7 +1945,10 @@
     {
       "gameSlug": "terraria",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "battle-for-wesnoth",
@@ -1355,7 +1965,10 @@
         "https://github.com/stgatilov/darkmod_src/blob/c8ce738360c0ca5d94275d3b63d32a30dfde1622/framework/Session.cpp",
         "https://github.com/stgatilov/darkmod_src/blob/c8ce738360c0ca5d94275d3b63d32a30dfde1622/sys/win32/win_main.cpp"
       ],
-      "researchNote": "Official installer runs the executable in its installation folder. Windows default fs_basepath is the executable folder and fs_modSavePath appends fms. Each mission saves .save plus .txt and .jpg/.tga preview sidecars under its savegames folder. Only Windows standard writable installs are covered; custom paths, UAC-virtualized installs, mission completion history and Linux root overrides are excluded. No mission packages downloaded or game run."
+      "researchNote": "Official installer runs the executable in its installation folder. Windows default fs_basepath is the executable folder and fs_modSavePath appends fms. Each mission saves .save plus .txt and .jpg/.tga preview sidecars under its savegames folder. Only Windows standard writable installs are covered; custom paths, UAC-virtualized installs, mission completion history and Linux root overrides are excluded. No mission packages downloaded or game run.",
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "daggerfall",
@@ -1363,12 +1976,23 @@
       "editions": [
         {
           "slug": "daggerfall-online",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "daggerfall-unity",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "path",
+        "verified"
       ]
     },
     {
@@ -1377,20 +2001,52 @@
       "editions": [
         {
           "slug": "openmw",
-          "status": "catalog-configured"
+          "status": "catalog-configured",
+          "catalogStatus": "active",
+          "configuredPlatforms": [
+            "win32",
+            "darwin"
+          ],
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/morrowind/editions"
+          ],
+          "reviewNote": "Explicit edition recipe observed in the public catalog. Configuration only; gameplay restore not tested by this audit."
         },
         {
           "slug": "tes3mp",
-          "status": "explicit-opt-out"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/morrowind/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
         },
         {
           "slug": "rebirth",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "classic-goty",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "tamriel-rebuilt",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32",
+        "darwin"
       ]
     },
     {
@@ -1399,8 +2055,18 @@
       "editions": [
         {
           "slug": "opentesarena",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "path",
+        "verified"
       ]
     },
     {
@@ -1412,13 +2078,19 @@
       "gameSlug": "the-legend-of-zelda-xd2-mercuris-chess",
       "status": "catalog-configured",
       "editions": [],
-      "rolloutEvidence": "PR 69 merged; Apply catalog wave run 47333353545 successfully patched launcherInstall.fixes for both quests. Synthetic restore validated; gameplay restore not independently tested."
+      "rolloutEvidence": "PR 69 merged; Apply catalog wave run 47333353545 successfully patched launcherInstall.fixes for both quests. Synthetic restore validated; gameplay restore not independently tested.",
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "the-legend-of-zelda-book-of-mudora",
       "status": "catalog-configured",
       "editions": [],
-      "rolloutEvidence": "PR 69 merged; Apply catalog wave run 47333353545 successfully patched launcherInstall.fixes for both quests. Synthetic restore validated; gameplay restore not independently tested."
+      "rolloutEvidence": "PR 69 merged; Apply catalog wave run 47333353545 successfully patched launcherInstall.fixes for both quests. Synthetic restore validated; gameplay restore not independently tested.",
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "lord-of-the-rings-online",
@@ -1441,16 +2113,27 @@
       "editions": [
         {
           "slug": "uqm-playbound-edition",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "uqm-hd",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         },
         {
           "slug": "uqm-classic",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
@@ -1459,7 +2142,21 @@
       "editions": [
         {
           "slug": "corsixth",
-          "status": "catalog-configured"
+          "status": "catalog-configured",
+          "catalogStatus": "active",
+          "configuredPlatforms": [
+            "win32"
+          ],
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/theme-hospital/editions"
+          ],
+          "reviewNote": "Explicit edition recipe observed in the public catalog. Configuration only; gameplay restore not tested by this audit."
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -1469,8 +2166,22 @@
       "editions": [
         {
           "slug": "t2x-shadows-of-the-metal-age",
-          "status": "inherits-parent-or-needs-research"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/thief-2-the-metal-age/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
@@ -1479,8 +2190,22 @@
       "editions": [
         {
           "slug": "the-black-parade",
-          "status": "explicit-opt-out-pending-research"
+          "status": "explicit-save-opt-out",
+          "catalogStatus": "active",
+          "reviewedOn": "2026-12-07",
+          "reviewSources": [
+            "https://playbound.club/api/games/thief-gold/editions"
+          ],
+          "reviewNote": "Live edition explicitly sets fixes.saves=false. No parent or legacy fallback should be treated as coverage. Determine edition-specific progression before proposing a replacement."
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
+      ],
+      "configuredPlatforms": [
+        "win32"
       ]
     },
     {
@@ -1510,7 +2235,13 @@
       "editions": [
         {
           "slug": "desktop-native",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -1527,7 +2258,10 @@
         "https://svn.code.sf.net/p/trigger-rally/code/!svn/bc/943/src/Trigger/main.cpp",
         "https://raw.githubusercontent.com/icculus/physfs/release-3.0.1/src/physfs_platform_windows.c"
       ],
-      "reviewNote": "PR 76 merged; Apply catalog wave run 47346087093 successfully patched launcherInstall.fixes and cleared the pending wave. Both live install and launcher catalog endpoints verified. Source and synthetic restore verified; gameplay restoration not independently tested."
+      "reviewNote": "PR 76 merged; Apply catalog wave run 47346087093 successfully patched launcherInstall.fixes and cleared the pending wave. Both live install and launcher catalog endpoints verified. Source and synthetic restore verified; gameplay restoration not independently tested.",
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "triplea",
@@ -1535,7 +2269,13 @@
       "editions": [
         {
           "slug": "triplea-portable",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ],
       "reviewNote": "Source-pinned default Windows/macOS profiles and synthetic round trips are prepared in cloud-save-candidates.json. Activation waits for the preferred-root selector in a distributed launcher; custom save folder settings remain outside scope."
@@ -1543,7 +2283,10 @@
     {
       "gameSlug": "unknown-horizons",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "unturned",
@@ -1560,7 +2303,10 @@
         "https://github.com/SmartlyDressedGames/U3-SDK/blob/c8f74c43e229e0510f246b17c0650c050ae0d203/Assets/Runtime/Assembly-CSharp/Unturned/Player/PlayerInventory.cs"
       ],
       "researchNote": "Standard Windows single-player DAT saves only; same Steam identity and character slot required. Separate difficulty and input settings preserved. No game installed or run. Existing size limits and sync diagnostics remain in force.",
-      "rolloutEvidence": "PR 72 merged; Apply catalog wave run 47337726201 successfully patched launcherInstall.fixes. Source and synthetic restore verified; gameplay restore not independently tested."
+      "rolloutEvidence": "PR 72 merged; Apply catalog wave run 47337726201 successfully patched launcherInstall.fixes. Source and synthetic restore verified; gameplay restore not independently tested.",
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "unvanquished",
@@ -1570,7 +2316,18 @@
     {
       "gameSlug": "valorant",
       "status": "no-local-save-rule",
-      "editions": []
+      "editions": [
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "epic",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        }
+      ]
     },
     {
       "gameSlug": "vector-pinball",
@@ -1606,7 +2363,10 @@
     {
       "gameSlug": "vintage-story",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "visual-pinball-x",
@@ -1619,7 +2379,13 @@
       "editions": [
         {
           "slug": "gaijin-client",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -1657,7 +2423,10 @@
     {
       "gameSlug": "widelands",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "wings-of-dawn",
@@ -1667,7 +2436,10 @@
     {
       "gameSlug": "wolfenstein",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "wolfenstein-enemy-territory",
@@ -1675,11 +2447,18 @@
       "editions": [
         {
           "slug": "et-legacy",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         },
         {
           "slug": "truecombat-elite",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherits-parent-or-needs-research",
+          "catalogStatus": "active"
         }
       ]
     },
@@ -1696,7 +2475,11 @@
     {
       "gameSlug": "x-men-arcade-remake",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "path",
+        "verified"
+      ]
     },
     {
       "gameSlug": "xonotic",
@@ -1709,7 +2492,13 @@
       "editions": [
         {
           "slug": "ysoccer-tournament",
-          "status": "inherits-parent-or-needs-research"
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
+        },
+        {
+          "slug": "official",
+          "status": "inherited-recipe-unverified",
+          "catalogStatus": "active"
         }
       ],
       "sources": [
@@ -1719,12 +2508,18 @@
         "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/competitions/Competition.java",
         "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download"
       ],
-      "researchNote": "Release branch ysoccer19 at 689d8b5cb162e5f270a4d6df44b5eeb82b6170d7 writes local data/saves/competitions/savegame.json and DIY/PRESET named JSON files. Windows ZIP central directory places ysoccer.exe next to data; config.json selects DesktopLauncher with no user.dir override. PlayBound launches from the executable directory. Preferences and team/tactics assets excluded. Source and synthetic filesystem validation only; no game installed or run. PR 74 merged; Apply catalog wave run 47342144711 successfully patched launcherInstall.fixes and cleared the pending wave. Source and synthetic restore verified; gameplay restoration not independently tested."
+      "researchNote": "Release branch ysoccer19 at 689d8b5cb162e5f270a4d6df44b5eeb82b6170d7 writes local data/saves/competitions/savegame.json and DIY/PRESET named JSON files. Windows ZIP central directory places ysoccer.exe next to data; config.json selects DesktopLauncher with no user.dir override. PlayBound launches from the executable directory. Preferences and team/tactics assets excluded. Source and synthetic filesystem validation only; no game installed or run. PR 74 merged; Apply catalog wave run 47342144711 successfully patched launcherInstall.fixes and cleared the pending wave. Source and synthetic restore verified; gameplay restoration not independently tested.",
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "yarntown",
       "status": "catalog-configured",
-      "editions": []
+      "editions": [],
+      "configuredPlatforms": [
+        "win32"
+      ]
     },
     {
       "gameSlug": "ye-guild-clerk",
@@ -1746,7 +2541,21 @@
       "status": "catalog-configured",
       "editions": [],
       "rolloutEvidence": "PR 78 merged; Apply catalog wave run 47351945683 succeeded. Live install endpoint verified Windows/macOS recipes. Source and synthetic restore verified; gameplay restoration not independently tested. Linux remains prepared pending compatible launcher distribution.",
-      "reviewedOn": "2026-12-04"
+      "reviewedOn": "2026-12-04",
+      "configuredPlatforms": [
+        "win32",
+        "darwin"
+      ]
     }
-  ]
+  ],
+  "audit": {
+    "observedAt": "2026-12-08T00:41:03.787Z",
+    "catalogSource": "https://playbound.club/api/launcher/catalog",
+    "editionSourcePattern": "https://playbound.club/api/games/{gameSlug}/editions",
+    "gameCount": 196,
+    "activeEditionCount": 155,
+    "archivedEditionCount": 1,
+    "scope": "Read-only live catalog and public edition configurations compared with bundled launcher/catalog.js and implemented launcher/services/saveLocations.js. Configuration is not gameplay restore validation.",
+    "report": "docs/game-reliability-save-gaps.md"
+  }
 }

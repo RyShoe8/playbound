@@ -65,6 +65,9 @@ contextBridge.exposeInMainWorld("playbound", {
   getCloudLibrary: () => ipcRenderer.invoke("get-cloud-library"),
   setLibrarySaved: (payload) => ipcRenderer.invoke("library-set-saved", payload),
   uninstallMod: (slug) => ipcRenderer.invoke("uninstall-mod", slug),
+  getModRollbackStatus: (slug) => ipcRenderer.invoke("get-mod-rollback-status", slug),
+  rollbackMod: (slug) => ipcRenderer.invoke("rollback-mod", slug),
+  openModRollbackBackup: (slug) => ipcRenderer.invoke("open-mod-rollback-backup", slug),
   createShortcut: (slug) => ipcRenderer.invoke("create-shortcut", slug),
   // Save backups. Local and versioned; see services/SaveData.js.
   savesList: (slug, editionSlug) => ipcRenderer.invoke("saves-list", slug, editionSlug || null),

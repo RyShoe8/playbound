@@ -1,4 +1,5 @@
 import { brandedConfirm } from "../installPrompt.js";
+import { mountModRollback } from "../modRollback.js";
 import { mountGraphicsEnhancement, mountHardwareDefaults, mountLaunchOptions } from "../graphicsEnhancement.js";
 import { bindGamePartyButton } from "../gamePartyAction.js";
 import { bindLibraryButton, libraryButtonHtml } from "../libraryButton.js";
@@ -2644,6 +2645,24 @@ async function renderModDetailView(slug) {
     });
     document.getElementById("mod-act-base")?.addEventListener("click", () => {
       if (detail.baseGame?.slug) api.openGameDetail(detail.baseGame.slug, "modDetail");
+    });
+  }
+  if (detail.installed) {
+    const recovery = document.createElement("div");
+    recovery.id = "mod-rollback-controls";
+    recovery.className = "detail-section";
+    actions.closest(".detail-hero").after(recovery);
+    mountModRollback(recovery, slug, {
+      api: window.playbound,
+      confirm: brandedConfirm,
+      notify: setStatus,
+      onRestored: () => {
+        cacheInvalidate(`mod:${slug}`);
+        cacheInvalidate("installedMods");
+        if (state.currentView === "modDetail" && state.currentModDetailSlug === slug) {
+          void api.renderModDetailView(slug);
+        }
+      },
     });
   }
   markViewReady(container, slug);

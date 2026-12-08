@@ -1,0 +1,97 @@
+# Game reliability: integrated status and remaining acceptance
+
+Updated 2026-12-07 against the nine-item checklist in “Playbound making games run better.docx” and the integrated checkout. The capabilities below are implemented to the stated scope; **they are not all physically accepted or released**. The combined cloud-save wave contains 14 guarded records from A/B/C/E: 13 games and one OpenPrivateer edition opt-out. Fresh expected guards and schema checks pass. **No DB apply has occurred.** The new launcher changes are not yet released.
+
+## Validation
+
+Integration results: full platform suite **2547 passed across 385 files**; full launcher suite **841 passed before the final manual rollback tests**; full Electron suite **16 passed**, plus **2 recovery checks and 2 real-IPC mod rollback checks**; TypeScript and launcher lint passed. Final targeted checks include **55 updater/save/signal tests and 21 manual rollback/controller/integration tests**. The manual rollback smoke tests exercise real restoration with synthetic files, including cancellation and preserved player edits.
+
+Wave A also passed strict recipe schema, production wave parsing, offline model validation, fresh live guard comparison and five simulated-platform filesystem copy/restore cases. Wave E is integrated after **12 synthetic round trips through the actual SaveData implementation** and verification of its required selector in **0.3.250**. These are synthetic fixtures, not actual game saves loaded in-game. Automated and Electron results do not establish native gameplay, save loading, graphics compatibility or production deployment.
+
+## 1. Launch health loop — integrated; physical acceptance pending
+
+Ops reports ranked launch failures and early exits, with sub-60-second sessions as a separate signal rather than duplicate failures. Repeated qualifying failures offer reversible recovery help. Signal-exit handling and attempted-version identity are now fixed, so recovery bookkeeping uses the failed launch attempt rather than a subsequently changed installation version.
+
+Acceptance: observe real telemetry through Ops and trigger repeated-failure help, decline/reset and edition/version isolation. Verify the chosen recovery action preserves settings. Short sessions are not proof of crashes; the current help does not automatically install an untested compatibility patch.
+
+Evidence: `launchHealth.ts`, `launchHealthShared.ts`, `LaunchHealthCard.tsx`, `launchRecovery.js` and `launcher/main.js`.
+
+## 2. Catalog fix actions — integrated; per-recipe acceptance pending
+
+Allowlisted executable, argument, environment, window and config-writer actions support edition/platform scope, refresh, offline caching and explicit removal. No arbitrary scripts are required. Resize/maximize is not a universal borderless implementation.
+
+Acceptance: exercise changed recipes on fresh/existing installs, edition overrides and offline starts. Confirm removed recipes cannot return from cached/bundled data. Stopping future application does not undo historical edits; reversal needs a corrective operation.
+
+Evidence: [launch-fixes.md](launch-fixes.md), `launchFixes/catalogFixes.js`, config writers and `platform/src/lib/launchFixes.ts`.
+
+## 3. Graphics wrappers — integrated and hardened; per-game acceptance pending
+
+Optional dgVoodoo/DXVK setup validates architecture, package membership, hashes and file ownership. Link/filename protections and atomic writes preserve player-owned DLLs when disabling or replacing managed files.
+
+Acceptance: real eligible games on intended GPU/API/platform combinations must pass enable, disable, removal, offline reuse and interrupted setup. Confirm redistribution rights and anti-cheat eligibility per recipe. Filesystem checks alone do not prove graphics compatibility.
+
+Evidence: `launcher/services/graphicsEnhancements.js` and detail-page controls.
+
+## 4. Tuned first launch — integrated and hardened; measured presets pending
+
+Hardware profiles create missing INI/JSON settings only. Existing or malformed player settings remain untouched; path and exclusive-creation checks protect writes.
+
+Acceptance: verify game-specific settings/thresholds across integrated, dedicated and unknown hardware, redirected paths, first creation and later player edits. A generic writer does not mean every game has a measured resolution/borderless/vsync preset.
+
+Evidence: `launcher/services/hardwareDefaults.js`.
+
+## 5. Cloud saves — 14 guarded records pending activation; catalog coverage incomplete
+
+The combined [pending wave](../platform/scripts/catalog-wave.pending.json) contains TripleA, openSEEK, OpenHV, Widelands, Factorio, Stardew Valley, Terraria, C-Dogs SDL, SuperTuxKart, RVGL and SRB2Kart operations from A/B/C, plus Privateer Gemini Gold and Hurrican game operations and an explicit OpenPrivateer edition opt-out from E. This is **13 game records plus one edition record**, not 14 newly supported games. E passed 12 actual-SaveData synthetic round trips and its 0.3.250 selector check. Fresh guards and schema checks pass. Existing fixes and platform recipes are preserved. **Pending operations are not active support.**
+
+[The audit](game-reliability-save-gaps.md) covers 196 base games and 156 returned edition records. Its pre-activation snapshot includes 66 catalog-configured games, four legacy-configured and 65 needing research. Those are classifications, not restored-game counts; reconcile them after activation. Provider-managed progression, explicit exclusions and edition/platform boundaries remain distinct.
+
+Activation/release gates:
+
+- Apply the reviewed guarded wave; stop on drift, then verify public endpoints and refresh bundled/offline recipes. No DB application is recorded yet.
+- **Stardew Valley Linux requiring new `XDG_CONFIG_HOME` support remains deferred until a compatible launcher is released.** Source implementation is not client distribution.
+- TripleA Windows remains excluded from A: the captured unsigned Windows feed is 0.3.246 without its required selector; signed Windows and macOS/Linux feeds report 0.3.250. Preserve channel separation and verify actual client capability. Release-tag source/feed evidence is not a binary build attestation.
+- OpenHV Linux still needs its exact root/default/precedence contract verified. Native Unknown Horizons remains research-only while the catalog uses the Windows/Wine route. Keep Lost Alpha and unverified account-sensitive roots blocked.
+- Complete native play/save/close/restore/load acceptance with matching content, edition/account isolation, conflict handling, offline behavior and settings preservation. Synthetic restoration does not satisfy this gate.
+
+See [Wave A evidence](reliability-saves-wave-A-research.json). Full-catalog cloud coverage is not complete.
+
+## 6. Mac presets — scoped capability integrated; verified-Mac acceptance pending
+
+Catalog runner preferences and scoped environment/arguments select installed runtimes while respecting explicit player choice. This is not a general winetricks installer or proof of Mac compatibility.
+
+Acceptance: test each proposed game/runner/version on actual supported Mac hardware, including clean prefix, missing runner, player override and offline launch. “Verified on Mac” needs gameplay evidence. Dependency installation remains additional work where required.
+
+Evidence: compatibility runner integration and `fixes.compatibility`.
+
+## 7. Optional enhancements — settings-only capability integrated; binary patches deferred
+
+Opt-in edition/platform INI/JSON switches support on/off rules and default-off behavior. This does not implement a general downloaded ASI/DLL widescreen or FPS patch installer.
+
+Acceptance: verify each game's on/off and removal behavior, player settings preservation and online safety. Historical changes need explicit reversal rules. Binary patches require separate provenance, licensing, reversibility and anti-cheat review.
+
+Evidence: `launcher/services/launchOptions.js` and `fixes.options`.
+
+## 8. Mod updates and manual rollback — enhanced capability integrated; physical acceptance pending
+
+Revision watching, guarded updates, automatic first-launch recovery and **manual rollback UI/main-process handlers are integrated**. Trusted-frame and busy-state guards protect operations. One accepted previous-version backup remains available until the next update replaces it; successful launch no longer immediately discards it. A completed rollback removes its backup. `needsReview` backups are inspection-only, not an automatic/manual overwrite path.
+
+Bounded-memory hashing verifies files without loading large archives into memory. Ownership/path/hash checks preserve post-update player edits; unresolved backups are retained for review. This is one-version recovery, not unlimited history.
+
+Acceptance: perform a real update, successful launch followed by manual rollback, failed launch recovery, player-edit conflict/inspection, corrupt or missing backup, low disk and restart interruption. Confirm busy/untrusted requests cannot mutate files, version metadata matches restored files, and the next update safely replaces only the accepted backup.
+
+Evidence: `autoUpdate.js`, `modRollbackControl.js`, `renderer/modRollback.js`, preload APIs and `launcher/main.js`.
+
+## 9. Party preflight — advisory comparison/actions integrated; multiplayer acceptance pending
+
+Edition/mod version warnings and behind-mod Update actions integrate with config sync. Prerelease/build suffixes are not silently treated as equivalent plain dotted releases. Game-version differences direct players to the game page; ahead-of-host cases may need host action.
+
+Acceptance: two real clients must exercise matching/behind/ahead/unknown/prerelease versions, host changes, stale/offline reporting and successful Join after correction. Updating to latest does not guarantee an exact historical host version. Universal downgrade and arbitrary settings equivalence are not claimed.
+
+Evidence: `versionPreflight.ts`, `partyVersionGaps.js` and Friends/config-sync integration.
+
+## Remaining release and acceptance gates
+
+Review the final integrated revision, complete the pending final manual rollback targeted checks, apply only the compatible 14 guarded records, verify catalog results, refresh offline data and release the required launcher code through the intended channels. Keep the XDG_CONFIG_HOME-dependent Stardew Linux recipe deferred until its client is distributed. Do not promote unsigned Windows artifacts to the public signed channel.
+
+Record physical/native gameplay acceptance separately from passed automated suites. The enhanced capability is integrated; deployment and physical acceptance remain unproven where stated above. The original larger optional ideas—hardware verdicts, crowdsourced presets, remote-play fallback, power-plan changes, PresentMon and checksum-based self-repair—are outside these nine statuses.

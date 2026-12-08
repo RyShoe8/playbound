@@ -1,0 +1,71 @@
+{
+  "id": "reliability-saves-wave-b-xdg-config-deferred-2026-12-07",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "stardew-valley",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.config/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native macOS farm save folders, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods and custom or sandboxed locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.config/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native macOS farm save folders, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods and custom or sandboxed locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            },
+            "linux": {
+              "path": {
+                "directory": "%XDG_CONFIG_HOME%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native Linux farm saves, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods, Proton and sandboxed Steam/Heroic locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks; gameplay restore not independently validated. DRAFT: requires a released launcher with XDG_CONFIG_HOME default/override support and filtered saves. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
