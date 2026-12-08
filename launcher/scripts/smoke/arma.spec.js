@@ -27,6 +27,9 @@ test('ARMA party picker uses the shared dropdown and a missing mod does not rein
     const page = await application.firstWindow();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    // Wait for bootstrap's initial navigation before issuing another route.
+    // The install-path fixture is written before the renderer has finished booting.
+    await expect(page.getByRole('heading', { name: 'Good to see you, Smoke User.' })).toBeVisible();
     await page.locator('[data-view="friends"]').click();
     const picker = page.locator('.premium-select[data-for="party-cwr-content-select"]');
     await expect(picker.locator('.premium-select-btn')).toHaveText(/Remastered — base game/);

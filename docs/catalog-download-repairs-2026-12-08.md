@@ -25,3 +25,8 @@ Transport failures remain inconclusive after bounded retries; genuine 404/410 re
 ## Delivery
 
 Production catalog application and launcher distribution must be verified separately. Source validation and passing tests are not claims that installed launchers already contain the new launch behavior.
+
+- Release `97d9ecbe` deployed successfully; the guarded wave applied all nine records. Fresh public API readback matched every edited field.
+- Live admin Re-check cleared all nine repaired entries. Only the excluded Ryzom outage remains in Version issues.
+- Repository checks and macOS/Linux builds passed. Windows 0.3.253 passed all 19 Electron smoke tests after the ARMA test was made to wait for initial Home navigation before clicking Friends.
+- The bundled catalog includes the repaired Genshin URL. Windows packaging/upload is tracked separately from these verification results; unsigned builds remain on the admin channel.
