@@ -1420,10 +1420,10 @@ function afterUiReady(fn) {
   });
 }
 
-async function fetchModInstall(slug) {
+async function fetchModInstall(slug, timeoutMs) {
   const res = await apiFetch(`${getApiBase()}/api/mods/${encodeURIComponent(slug)}`, {
     headers: launcherApiHeaders({ "user-agent": "playbound-launcher", accept: "application/json" }),
-  });
+  }, timeoutMs);
   if (!res.ok) throw new Error(`Couldn't load mod (${res.status})`);
   const data = await res.json();
   if (!data?.install) throw new Error(data?.installUnavailableReason || "Invalid mod response");
@@ -7413,6 +7413,7 @@ async function resolveModDownloadSigningIn(install) {
 }
 
 async function placeModFiles(slug, install, baseDirOverride) {
+  const modLaunchConfig = require("./services/modLaunchConfig").validateLaunchConfig(install.launchConfig);
   const dl = await resolveModDownloadSigningIn(install);
   let targetDir = resolveModTargetDir(
     install.baseGameSlug,
@@ -7422,7 +7423,7 @@ async function placeModFiles(slug, install, baseDirOverride) {
     fixesForEntry(catalogEntry(install.baseGameSlug))
   );
   // Full portable clients (OpenRA-style) install beside other PlayBound games.
-  const portable = /winportable/i.test(dl.name || "");
+  const portable = !modLaunchConfig && /winportable/i.test(dl.name || "");
   if (portable) {
     targetDir = path.join(gamesRoot(), slug);
   }
@@ -7467,6 +7468,7 @@ async function placeModFiles(slug, install, baseDirOverride) {
         baseGameSlug: install.baseGameSlug, installedAt: new Date().toISOString(),
         installationId: crypto.randomUUID(),
         installerManagedExternally: true,
+        launchConfig: modLaunchConfig,
       };
       saveState(state);
       void reportModInstallTelemetry(slug);
@@ -7570,7 +7572,11 @@ async function placeModFiles(slug, install, baseDirOverride) {
   }
   await removeFileWithRetries(downloadPath);
 
-  const exe = findExecutable(targetDir, null);
+  const exe = modLaunchConfig ? null : findExecutable(targetDir, null);
+  // Validate the installed data before recording a successful install.
+  require("./services/modLaunchConfig").resolveModLaunch({
+    launchConfig: modLaunchConfig, dir: targetDir, baseGameSlug: install.baseGameSlug,
+  });
 
   let installedDir = targetDir;
   if (install.baseGameSlug === "flightgear" && !isFlightGearAircraftMod(install.installRelativePath)) {
@@ -7586,6 +7592,7 @@ async function placeModFiles(slug, install, baseDirOverride) {
   const staleRollback = state.__mods__[slug]?.rollback?.dir;
   if (staleRollback && staleRollback !== modRollback?.dir) fs.rm(staleRollback, { recursive: true, force: true }, () => {});
   state.__mods__[slug] = {
+    launchConfig: modLaunchConfig,
     title: install.title || slug,
     version: dl.version,
     dir: installedDir,
@@ -7648,7 +7655,7 @@ async function installModInner(slug, baseDirOverride) {
   }
 
   // OpenRA-style portable clients ship their own engine — no base game required.
-  const portableAsset = /winportable/i.test(String(install.assetPattern || ""));
+  const portableAsset = !install.launchConfig && /winportable/i.test(String(install.assetPattern || ""));
   if (portableAsset && !baseDirOverride) {
     return placeModFiles(slug, install, null);
   }
@@ -8708,7 +8715,14 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     launchEnv = playboundGameToken.withGameToken(launchEnv, gameToken);
   }
 
+  if (opts?.modLaunch) {
+    args.push(...opts.modLaunch.args);
+    // The verified shared runtime is a launch-only override. Never persist it
+    // over the base game's executable or modify its installed app bundle.
+    if (opts.modLaunch.executable) launchPath = opts.modLaunch.executable;
+  }
   let spawnOpts = { env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch };
+  if (opts?.modLaunch?.executable) spawnOpts.cwd = path.dirname(opts.modLaunch.executable);
 
   const steamRuntime = steamRuntimeForLaunch(
     entry?.kind,
@@ -9889,8 +9903,32 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
 async function playMod(slug) {
   const state = loadState();
   const mods = state.__mods__ && typeof state.__mods__ === "object" ? state.__mods__ : {};
-  const info = mods[slug];
+  let info = mods[slug];
   if (!info || typeof info !== "object") throw new Error("Mod is not installed");
+  let liveInstall;
+  try { liveInstall = await fetchModInstall(slug, 2000); } catch { /* Offline: use installed metadata. */ }
+  const modLaunch = require("./services/modLaunchConfig");
+  if (liveInstall) {
+    info = modLaunch.refreshLaunchConfig(info, liveInstall);
+    // Reload so refreshing recipe metadata never overwrites concurrent settings/state.
+    const fresh = loadState();
+    if (fresh.__mods__?.[slug]) {
+      fresh.__mods__[slug].launchConfig = info.launchConfig;
+      fresh.__mods__[slug].baseGameSlug = info.baseGameSlug;
+      saveState(fresh);
+    }
+  }
+  const configured = modLaunch.resolveModLaunch(info);
+  if (configured) {
+    if (configured.runtime) {
+      configured.executable = await require("./services/managedModRuntime").ensureModRuntime(configured.runtime, {
+        root: path.join(app.getPath("userData"), "runtimes", "mod-engines"),
+        registerDownloadHostFromUrl, downloadTo, verifyChecksumSha256, extractDmg, extractZip, findExecutable,
+      });
+    }
+    const result = await playGame(info.baseGameSlug, null, null, { modLaunch: configured });
+    return { ...result, portable: false, baseGameSlug: info.baseGameSlug, slug, title: info.title || slug };
+  }
   if (info.baseGameSlug === "arma-cold-war-assault-remastered") {
     // Content packs may ship helper EXEs; always launch the actual game.
     const result = await playGame(info.baseGameSlug, null, "official", { cwrModSlugs: [slug] });

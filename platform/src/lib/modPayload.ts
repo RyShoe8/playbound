@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { modLaunchConfigSchema } from "./modLaunchConfig";
 import {
   defaultArtFor,
   slugifyTitle,
@@ -39,6 +40,7 @@ export const modPayloadSchema = z.object({
     .optional()
     .transform((v) => (!v ? null : v)),
   downloadKind: z.enum(DOWNLOAD_KINDS).default("github-zip"),
+  launchConfig: modLaunchConfigSchema.nullable().optional(),
   archiveSha256: z.union([z.string().trim().regex(/^[a-f0-9]{64}$/i, "Enter the 64-character SHA-256 checksum"), z.literal(""), z.null()])
     .transform(v => v ? v.toLowerCase() : null).optional(),
   assetPattern: z

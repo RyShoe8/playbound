@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import type { ModLaunchConfig } from "./modLaunchConfig";
 import type { PipelineStage } from "mongoose";
 import dbConnect from "@/lib/db";
 import CatalogMod from "@/lib/models/CatalogMod";
@@ -21,6 +22,7 @@ function usableSeedMedia(url?: string): string | undefined {
 }
 
 export type CatalogModPublic = ModSourceReview & {
+  launchConfig?: ModLaunchConfig | null;
   slug: string;
   title: string;
   tagline: string;
@@ -103,6 +105,7 @@ export function toModCard(mod: ModCardMod): ModCardMod {
 }
 
 export type ModInstallMeta = {
+  launchConfig?: ModLaunchConfig | null;
   /** What the daily version check last saw; the launcher updates installs from it. */
   latestVersion?: string | null;
   slug: string;
@@ -125,6 +128,7 @@ type LeanMod = Record<string, unknown>;
 function toMod(doc: LeanMod): CatalogModPublic {
   const seed = seedBySlug.get(String(doc.slug));
   return {
+    launchConfig: (doc.launchConfig as ModLaunchConfig) ?? null,
     slug: String(doc.slug),
     title: String(doc.title),
     tagline: String(doc.tagline),
@@ -191,6 +195,7 @@ function sizeLabel(sizeMB: number): string | null {
 export function toInstallMeta(mod: CatalogModPublic): ModInstallMeta | null {
   if (modSourceUnavailable(mod)) return null;
   return {
+    launchConfig: mod.launchConfig ?? null,
     slug: mod.slug,
     title: mod.title,
     baseGameSlug: mod.baseGameSlug,

@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "alephone-eternal-x",
+    "url": "https://eternal.bungie.org/files/_releases/EternalXv121.zip",
+    "bytes": 444342594,
+    "sha256": "f2c99574bec261bac8cc2aaeddeaa4e8a41e9a928b5ae109f6a592b5d5a4616a",
+    "crc": "passed",
+    "roots": [
+      "Eternal 1.2.1",
+      "__MACOSX"
+    ]
+  },
+  {
+    "slug": "alephone-phoenix",
+    "url": "https://slackware.uk/~urchlay/src/Marathon_Phoenix_1.4.2.3.zip",
+    "bytes": 284895668,
+    "sha256": "2e14da0965332796079d4c42f5dad338ebb2431f814b45dd2a62e14cc9403141",
+    "crc": "passed",
+    "roots": [
+      "Marathon Phoenix 1.4.2"
+    ]
+  },
+  {
+    "slug": "alephone-rubicon-x",
+    "url": "https://files5.bungie.org/marathon/marathonRubiconX_20240421.zip",
+    "bytes": 130400388,
+    "sha256": "4c7821cf490b0236b20935da1d1a2e57d34abee818f0bbf01e77719a3ac73d70",
+    "crc": "passed",
+    "roots": [
+      "Rubicon X",
+      "__MACOSX"
+    ]
+  },
+  {
+    "slug": "alephone-tempus-irae",
+    "url": "https://nardo.bungie.org/files/Tempus_Irae_Redux.zip",
+    "bytes": 970521051,
+    "sha256": "3c91013b3511b22ca25567aa3bf9afd84c01debba320e7727cc7f8bfe8c3efc9",
+    "crc": "passed",
+    "roots": [
+      "Tempus Irae Redux"
+    ]
+  }
+]

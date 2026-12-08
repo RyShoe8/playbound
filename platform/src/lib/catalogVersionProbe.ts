@@ -139,6 +139,7 @@ export async function probeGithubZip(opts: {
       // Match launcher resolveModDownload: no matching upload → use release zipball.
       const zipball = `https://github.com/${repo}/archive/refs/tags/${encodeURIComponent(release.tag)}.zip`;
       const reach = await probeDirectUrl(zipball, release.tag);
+      if (reach.status === "skipped") return { ...reach, detectedVersion: currentVersion || null };
       if (reach.status !== "broken") {
         const newer = currentVersion && currentVersion !== release.tag;
         return {
@@ -186,7 +187,7 @@ export async function probeGithubZip(opts: {
  */
 const PROBE_UA = "playbound-launcher";
 
-/** Attempts before a connection failure is believed. */
+/** Bounded retries for transport failures; exhaustion is still inconclusive. */
 const PROBE_ATTEMPTS = 3;
 
 async function reachOnce(url: string): Promise<{ ok: boolean; status?: number; threw?: boolean; detail?: string }> {
@@ -205,6 +206,9 @@ async function reachOnce(url: string): Promise<{ ok: boolean; status?: number; t
       redirect: "follow",
       signal: AbortSignal.timeout(8_000),
     });
+    // Some hosts ignore Range and begin a full multi-GB package response.
+    // A reachability probe needs only headers; release the body immediately.
+    await get.body?.cancel().catch(() => undefined);
     if (get.ok || get.status === 206) return { ok: true };
     return { ok: false, status: get.status, detail: `HTTP ${get.status}` };
   } catch (err) {
@@ -213,6 +217,16 @@ async function reachOnce(url: string): Promise<{ ok: boolean; status?: number; t
 }
 
 export async function probeDirectUrl(url: string, currentVersion?: string | null): Promise<ProbeResult> {
+  // Invalid recipes are deterministic failures, unlike an unreachable host.
+  try {
+    const parsed = new URL(url);
+    if (!["https:", "http:"].includes(parsed.protocol) || parsed.username || parsed.password) {
+      throw new Error("Expected an HTTP(S) download URL without embedded credentials");
+    }
+  } catch (err) {
+    return { status: "broken", detectedVersion: currentVersion || null,
+      note: `Invalid download URL: ${err instanceof Error ? err.message : String(err)}` };
+  }
   try {
     let last = await reachOnce(url);
     /*
@@ -234,6 +248,13 @@ export async function probeDirectUrl(url: string, currentVersion?: string | null
       };
     }
 
+    // No HTTP response means no evidence that the file is missing. Repeated
+    // timeouts/DNS/TLS/socket failures can all originate in the probe's network.
+    if (last.threw) {
+      return { status: "skipped", detectedVersion: currentVersion || null,
+        note: `URL check inconclusive after ${PROBE_ATTEMPTS} attempts: ${last.detail}` };
+    }
+
     /*
      * 429 and 5xx mean "ask again later". Marking them broken would pull a
      * working game's install button over someone else's bad afternoon.
@@ -248,7 +269,7 @@ export async function probeDirectUrl(url: string, currentVersion?: string | null
      * serve the vhost — not evidence our RetroArch/buildbot install is broken.
      */
     const status = last.status ?? 0;
-    if (status === 429 || status === 406 || status === 403 || status === 421 || status >= 500) {
+    if (status === 408 || status === 429 || status === 406 || status === 403 || status === 421 || status >= 500) {
       return { status: "skipped", detectedVersion: currentVersion || null, note: last.detail };
     }
 

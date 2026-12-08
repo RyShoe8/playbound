@@ -1,0 +1,744 @@
+{
+  "alephone-excalibur": {
+    "mod": {
+      "slug": "alephone-excalibur",
+      "title": "Excalibur: Morgana's Revenge",
+      "tagline": "Time-traveling adventure across medieval, prehistoric, and futuristic eras.",
+      "description": "Excalibur: Morgana's Revenge (EMR) is a legendary total conversion spanning three distinct eras: medieval Britain, dinosaur-inhabited prehistory, and sci-fi future.",
+      "baseGameSlug": "alephone",
+      "editionSlug": null,
+      "developerSlug": "aleph-one-team",
+      "developerName": "Aleph One Project",
+      "sourceReviewStatus": null,
+      "sourceReviewNote": null,
+      "license": "Freeware / Community",
+      "releaseYear": 2023,
+      "sizeMB": 180,
+      "website": "https://github.com/Aleph-One-Marathon/emr",
+      "githubRepo": "Aleph-One-Marathon/emr",
+      "downloadKind": "github-zip",
+      "assetPattern": "\\.zip$",
+      "installRelativePath": "Scenarios/EMR",
+      "art": {
+        "from": "#1e293b",
+        "to": "#64748b",
+        "icon": "Package"
+      },
+      "managedBy": "admin",
+      "status": "published",
+      "lastVersionCheckAt": "2026-12-08T08:22:14.096Z",
+      "versionCheckStatus": "broken",
+      "versionCheckNote": "GitHub repo 404 for Aleph-One-Marathon/emr",
+      "autoUpdatePinned": true,
+      "longDescription": "Excalibur: Morgana's Revenge is a community add-on for Marathon 2: Durandal. An expansive time-travel adventure with 37 levels across different historical periods. Use the PlayBound launcher to drop the archive into the correct Marathon 2: Durandal content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game \u2014 match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+      "whatItChanges": "37 levels across 3 time eras, medieval swords and magic alongside futuristic plasma cannons, orchestral score.",
+      "platforms": [],
+      "hardwareRequirements": null,
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install alephone first if you have not already \u2014 Excalibur: Morgana's Revenge is an add-on and needs the base game.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "The quickest route is the PlayBound Launcher: open alephone, find Excalibur: Morgana's Revenge in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "To install it by hand, download the latest release archive from github.com/Aleph-One-Marathon/emr/releases.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Extract the archive into the \"Scenarios/EMR\" folder inside your alephone installation directory.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Start alephone and enable Excalibur: Morgana's Revenge from the in-game mods or add-ons menu. The download is roughly 180 MB.",
+          "command": null
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is Excalibur: Morgana's Revenge free?",
+          "a": "Yes. Excalibur: Morgana's Revenge is released under Freeware / Community and costs nothing. Neither it nor alephone has any paid content."
+        },
+        {
+          "q": "What do I need to run Excalibur: Morgana's Revenge?",
+          "a": "alephone, which is itself free. Excalibur: Morgana's Revenge is an add-on and will not run standalone."
+        },
+        {
+          "q": "How do I install Excalibur: Morgana's Revenge?",
+          "a": "The PlayBound Launcher installs it in one click from alephone's mods list. You can also install it by hand \u2014 full steps are on this page."
+        },
+        {
+          "q": "How big is Excalibur: Morgana's Revenge?",
+          "a": "Roughly 180 MB, on top of the base alephone installation."
+        },
+        {
+          "q": "Is Excalibur: Morgana's Revenge open source?",
+          "a": "Yes. The source is published at github.com/Aleph-One-Marathon/emr under Freeware / Community."
+        }
+      ],
+      "createdAt": "2026-08-22T00:34:18.511Z",
+      "updatedAt": "2026-12-08T08:22:14.097Z",
+      "classificationIds": []
+    },
+    "install": {
+      "slug": "alephone-excalibur",
+      "title": "Excalibur: Morgana's Revenge",
+      "baseGameSlug": "alephone",
+      "downloadKind": "github-zip",
+      "repo": "Aleph-One-Marathon/emr",
+      "assetPattern": "\\.zip$",
+      "url": null,
+      "installRelativePath": "Scenarios/EMR",
+      "latestVersion": null,
+      "approxSize": "~180 MB",
+      "art": [
+        "#1e293b",
+        "#64748b"
+      ]
+    },
+    "installUnavailableReason": null
+  },
+  "alephone-eternal-x": {
+    "mod": {
+      "slug": "alephone-eternal-x",
+      "title": "Marathon Eternal X",
+      "tagline": "A 52-level time travel odyssey across multiple timelines.",
+      "description": "Eternal X is a massive time-travel scenario spanning 52 handcrafted levels, original music, intricate terminals, and reimagined Pfhor alien species.",
+      "baseGameSlug": "alephone",
+      "editionSlug": null,
+      "developerSlug": "eternal-team",
+      "developerName": "Eternal Project Team",
+      "sourceReviewStatus": null,
+      "sourceReviewNote": null,
+      "license": "Freeware / Community",
+      "releaseYear": 2023,
+      "sizeMB": 200,
+      "website": "https://github.com/Aleph-One-Marathon/eternal",
+      "githubRepo": "Aleph-One-Marathon/eternal",
+      "downloadKind": "github-zip",
+      "assetPattern": ".*\\.zip$",
+      "installRelativePath": "Scenarios/Eternal",
+      "art": {
+        "from": "#1e293b",
+        "to": "#64748b",
+        "icon": "Package"
+      },
+      "managedBy": "admin",
+      "status": "published",
+      "lastVersionCheckAt": "2026-12-07T18:10:03.540Z",
+      "versionCheckStatus": "broken",
+      "versionCheckNote": "GitHub repo 404 for Aleph-One-Marathon/eternal",
+      "autoUpdatePinned": true,
+      "longDescription": "Marathon Eternal X is a community add-on for Marathon 2: Durandal. Takes the player through alternate timelines with extensive story terminals and atmospheric music. Place into your Aleph One Scenarios directory. Mods are versioned separately from the base game \u2014 match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+      "whatItChanges": "52 levels across multiple chapters, remastered high-res textures, atmospheric audio, alternate endings.",
+      "platforms": [],
+      "hardwareRequirements": null,
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install alephone first if you have not already \u2014 Marathon Eternal X is an add-on and needs the base game.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "The quickest route is the PlayBound Launcher: open alephone, find Marathon Eternal X in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "To install it by hand, download the latest release archive from github.com/Aleph-One-Marathon/eternal/releases.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Extract the archive into the \"Scenarios/Eternal\" folder inside your alephone installation directory.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Start alephone and enable Marathon Eternal X from the in-game mods or add-ons menu. The download is roughly 200 MB.",
+          "command": null
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is Marathon Eternal X free?",
+          "a": "Yes. Marathon Eternal X is released under Freeware / Community and costs nothing. Neither it nor alephone has any paid content."
+        },
+        {
+          "q": "What do I need to run Marathon Eternal X?",
+          "a": "alephone, which is itself free. Marathon Eternal X is an add-on and will not run standalone."
+        },
+        {
+          "q": "How do I install Marathon Eternal X?",
+          "a": "The PlayBound Launcher installs it in one click from alephone's mods list. You can also install it by hand \u2014 full steps are on this page."
+        },
+        {
+          "q": "How big is Marathon Eternal X?",
+          "a": "Roughly 200 MB, on top of the base alephone installation."
+        },
+        {
+          "q": "Is Marathon Eternal X open source?",
+          "a": "Yes. The source is published at github.com/Aleph-One-Marathon/eternal under Freeware / Community."
+        }
+      ],
+      "createdAt": "2026-08-22T00:34:18.412Z",
+      "updatedAt": "2026-12-07T18:10:03.541Z",
+      "classificationIds": []
+    },
+    "install": {
+      "slug": "alephone-eternal-x",
+      "title": "Marathon Eternal X",
+      "baseGameSlug": "alephone",
+      "downloadKind": "github-zip",
+      "repo": "Aleph-One-Marathon/eternal",
+      "assetPattern": ".*\\.zip$",
+      "url": null,
+      "installRelativePath": "Scenarios/Eternal",
+      "latestVersion": null,
+      "approxSize": "~200 MB",
+      "art": [
+        "#1e293b",
+        "#64748b"
+      ]
+    },
+    "installUnavailableReason": null
+  },
+  "alephone-phoenix": {
+    "mod": {
+      "slug": "alephone-phoenix",
+      "title": "Marathon Phoenix",
+      "tagline": "High-intensity tactical scenario with custom weapon behavior.",
+      "description": "Marathon Phoenix is a modern, high-difficulty scenario crafted for veteran players, featuring tight corridors, aggressive AI encounters, and custom weapon tuning.",
+      "baseGameSlug": "alephone",
+      "editionSlug": null,
+      "developerSlug": "aleph-one-team",
+      "developerName": "Aleph One Project",
+      "sourceReviewStatus": null,
+      "sourceReviewNote": null,
+      "license": "Freeware / Community",
+      "releaseYear": 2022,
+      "sizeMB": 80,
+      "website": "https://github.com/Aleph-One-Marathon/phoenix",
+      "githubRepo": "Aleph-One-Marathon/phoenix",
+      "downloadKind": "github-zip",
+      "assetPattern": "\\.zip$",
+      "installRelativePath": "Scenarios/Phoenix",
+      "art": {
+        "from": "#1e293b",
+        "to": "#64748b",
+        "icon": "Package"
+      },
+      "managedBy": "admin",
+      "status": "published",
+      "lastVersionCheckAt": "2026-12-08T08:22:20.279Z",
+      "versionCheckStatus": "broken",
+      "versionCheckNote": "GitHub repo 404 for Aleph-One-Marathon/phoenix",
+      "autoUpdatePinned": true,
+      "longDescription": "Marathon Phoenix is a community add-on for Marathon 2: Durandal. A challenging tactical campaign designed for seasoned Marathon operatives. Use the PlayBound launcher to drop the archive into the correct Marathon 2: Durandal content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game \u2014 match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+      "whatItChanges": "25+ challenging combat levels, custom weapon balance, dynamic encounter design.",
+      "platforms": [],
+      "hardwareRequirements": null,
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install alephone first if you have not already \u2014 Marathon Phoenix is an add-on and needs the base game.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "The quickest route is the PlayBound Launcher: open alephone, find Marathon Phoenix in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "To install it by hand, download the latest release archive from github.com/Aleph-One-Marathon/phoenix/releases.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Extract the archive into the \"Scenarios/Phoenix\" folder inside your alephone installation directory.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Start alephone and enable Marathon Phoenix from the in-game mods or add-ons menu. The download is roughly 80 MB.",
+          "command": null
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is Marathon Phoenix free?",
+          "a": "Yes. Marathon Phoenix is released under Freeware / Community and costs nothing. Neither it nor alephone has any paid content."
+        },
+        {
+          "q": "What do I need to run Marathon Phoenix?",
+          "a": "alephone, which is itself free. Marathon Phoenix is an add-on and will not run standalone."
+        },
+        {
+          "q": "How do I install Marathon Phoenix?",
+          "a": "The PlayBound Launcher installs it in one click from alephone's mods list. You can also install it by hand \u2014 full steps are on this page."
+        },
+        {
+          "q": "How big is Marathon Phoenix?",
+          "a": "Roughly 80 MB, on top of the base alephone installation."
+        },
+        {
+          "q": "Is Marathon Phoenix open source?",
+          "a": "Yes. The source is published at github.com/Aleph-One-Marathon/phoenix under Freeware / Community."
+        }
+      ],
+      "createdAt": "2026-08-22T00:34:18.461Z",
+      "updatedAt": "2026-12-08T08:22:20.280Z",
+      "classificationIds": []
+    },
+    "install": {
+      "slug": "alephone-phoenix",
+      "title": "Marathon Phoenix",
+      "baseGameSlug": "alephone",
+      "downloadKind": "github-zip",
+      "repo": "Aleph-One-Marathon/phoenix",
+      "assetPattern": "\\.zip$",
+      "url": null,
+      "installRelativePath": "Scenarios/Phoenix",
+      "latestVersion": null,
+      "approxSize": "~80 MB",
+      "art": [
+        "#1e293b",
+        "#64748b"
+      ]
+    },
+    "installUnavailableReason": null
+  },
+  "alephone-marathon-red": {
+    "mod": {
+      "slug": "alephone-marathon-red",
+      "title": "Marathon RED",
+      "tagline": "Gritty cyberpunk combat scenario with custom urban environments.",
+      "description": "Marathon RED is a dark, industrial conversion focusing on fast-paced gunplay through neon-drenched cityscapes and subterranean complexes.",
+      "baseGameSlug": "alephone",
+      "editionSlug": null,
+      "developerSlug": "aleph-one-team",
+      "developerName": "Aleph One Project",
+      "sourceReviewStatus": null,
+      "sourceReviewNote": null,
+      "license": "Freeware / Community",
+      "releaseYear": 2021,
+      "sizeMB": 70,
+      "website": "https://github.com/Aleph-One-Marathon/red",
+      "githubRepo": "Aleph-One-Marathon/red",
+      "downloadKind": "github-zip",
+      "assetPattern": "\\.zip$",
+      "installRelativePath": "Scenarios/MarathonRED",
+      "art": {
+        "from": "#1e293b",
+        "to": "#64748b",
+        "icon": "Package"
+      },
+      "managedBy": "admin",
+      "status": "published",
+      "lastVersionCheckAt": "2026-12-08T08:22:22.486Z",
+      "versionCheckStatus": "broken",
+      "versionCheckNote": "GitHub repo 404 for Aleph-One-Marathon/red",
+      "autoUpdatePinned": true,
+      "longDescription": "Marathon RED is a community add-on for Marathon 2: Durandal. Brings gritty cyberpunk aesthetic and relentless action to the Aleph One engine. Use the PlayBound launcher to drop the archive into the correct Marathon 2: Durandal content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game \u2014 match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+      "whatItChanges": "Custom city and facility textures, electronic soundtrack, tuned assault weapons.",
+      "platforms": [],
+      "hardwareRequirements": null,
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install alephone first if you have not already \u2014 Marathon RED is an add-on and needs the base game.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "The quickest route is the PlayBound Launcher: open alephone, find Marathon RED in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "To install it by hand, download the latest release archive from github.com/Aleph-One-Marathon/red/releases.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Extract the archive into the \"Scenarios/MarathonRED\" folder inside your alephone installation directory.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Start alephone and enable Marathon RED from the in-game mods or add-ons menu. The download is roughly 70 MB.",
+          "command": null
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is Marathon RED free?",
+          "a": "Yes. Marathon RED is released under Freeware / Community and costs nothing. Neither it nor alephone has any paid content."
+        },
+        {
+          "q": "What do I need to run Marathon RED?",
+          "a": "alephone, which is itself free. Marathon RED is an add-on and will not run standalone."
+        },
+        {
+          "q": "How do I install Marathon RED?",
+          "a": "The PlayBound Launcher installs it in one click from alephone's mods list. You can also install it by hand \u2014 full steps are on this page."
+        },
+        {
+          "q": "How big is Marathon RED?",
+          "a": "Roughly 70 MB, on top of the base alephone installation."
+        },
+        {
+          "q": "Is Marathon RED open source?",
+          "a": "Yes. The source is published at github.com/Aleph-One-Marathon/red under Freeware / Community."
+        }
+      ],
+      "createdAt": "2026-08-22T00:34:18.485Z",
+      "updatedAt": "2026-12-08T08:22:22.488Z",
+      "classificationIds": []
+    },
+    "install": {
+      "slug": "alephone-marathon-red",
+      "title": "Marathon RED",
+      "baseGameSlug": "alephone",
+      "downloadKind": "github-zip",
+      "repo": "Aleph-One-Marathon/red",
+      "assetPattern": "\\.zip$",
+      "url": null,
+      "installRelativePath": "Scenarios/MarathonRED",
+      "latestVersion": null,
+      "approxSize": "~70 MB",
+      "art": [
+        "#1e293b",
+        "#64748b"
+      ]
+    },
+    "installUnavailableReason": null
+  },
+  "alephone-rubicon-x": {
+    "mod": {
+      "slug": "alephone-rubicon-x",
+      "title": "Marathon Rubicon X",
+      "tagline": "The celebrated story continuation with branching paths and voice acting.",
+      "description": "Rubicon X is one of the premier total conversions for Marathon, continuing the narrative with custom textures, high-definition sprites, full voice acting, and 30+ campaign levels.",
+      "baseGameSlug": "alephone",
+      "editionSlug": null,
+      "developerSlug": "rubicon-team",
+      "developerName": "Rubicon Development Team",
+      "sourceReviewStatus": null,
+      "sourceReviewNote": null,
+      "license": "Freeware / Community",
+      "releaseYear": 2023,
+      "sizeMB": 150,
+      "website": "https://github.com/Aleph-One-Marathon/rubicon",
+      "githubRepo": "Aleph-One-Marathon/rubicon",
+      "downloadKind": "github-zip",
+      "assetPattern": ".*\\.zip$",
+      "installRelativePath": "Scenarios/Rubicon",
+      "art": {
+        "from": "#1e293b",
+        "to": "#64748b",
+        "icon": "Package"
+      },
+      "managedBy": "admin",
+      "status": "published",
+      "lastVersionCheckAt": "2026-12-08T08:22:24.091Z",
+      "versionCheckStatus": "broken",
+      "versionCheckNote": "GitHub repo 404 for Aleph-One-Marathon/rubicon",
+      "autoUpdatePinned": true,
+      "longDescription": "Marathon Rubicon X is a community add-on for Marathon 2: Durandal. Expands the Marathon trilogy with an epic standalone campaign set in a fractured AI network. Extract the scenario into your Aleph One Scenarios folder and choose Rubicon X from the scenario selector. Mods are versioned separately from the base game \u2014 match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+      "whatItChanges": "30+ levels, new high-res textures, branching mission paths, custom terminal art, original voice acting.",
+      "platforms": [],
+      "hardwareRequirements": null,
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install alephone first if you have not already \u2014 Marathon Rubicon X is an add-on and needs the base game.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "The quickest route is the PlayBound Launcher: open alephone, find Marathon Rubicon X in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "To install it by hand, download the latest release archive from github.com/Aleph-One-Marathon/rubicon/releases.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Extract the archive into the \"Scenarios/Rubicon\" folder inside your alephone installation directory.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Start alephone and enable Marathon Rubicon X from the in-game mods or add-ons menu. The download is roughly 150 MB.",
+          "command": null
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is Marathon Rubicon X free?",
+          "a": "Yes. Marathon Rubicon X is released under Freeware / Community and costs nothing. Neither it nor alephone has any paid content."
+        },
+        {
+          "q": "What do I need to run Marathon Rubicon X?",
+          "a": "alephone, which is itself free. Marathon Rubicon X is an add-on and will not run standalone."
+        },
+        {
+          "q": "How do I install Marathon Rubicon X?",
+          "a": "The PlayBound Launcher installs it in one click from alephone's mods list. You can also install it by hand \u2014 full steps are on this page."
+        },
+        {
+          "q": "How big is Marathon Rubicon X?",
+          "a": "Roughly 150 MB, on top of the base alephone installation."
+        },
+        {
+          "q": "Is Marathon Rubicon X open source?",
+          "a": "Yes. The source is published at github.com/Aleph-One-Marathon/rubicon under Freeware / Community."
+        }
+      ],
+      "createdAt": "2026-08-22T00:34:18.386Z",
+      "updatedAt": "2026-12-08T08:22:24.092Z",
+      "classificationIds": []
+    },
+    "install": {
+      "slug": "alephone-rubicon-x",
+      "title": "Marathon Rubicon X",
+      "baseGameSlug": "alephone",
+      "downloadKind": "github-zip",
+      "repo": "Aleph-One-Marathon/rubicon",
+      "assetPattern": ".*\\.zip$",
+      "url": null,
+      "installRelativePath": "Scenarios/Rubicon",
+      "latestVersion": null,
+      "approxSize": "~150 MB",
+      "art": [
+        "#1e293b",
+        "#64748b"
+      ]
+    },
+    "installUnavailableReason": null
+  },
+  "alephone-tempus-irae": {
+    "mod": {
+      "slug": "alephone-tempus-irae",
+      "title": "Marathon: Tempus Irae",
+      "tagline": "Renaissance Italy total conversion scenario for Aleph One.",
+      "description": "Tempus Irae transports the player from deep space to Renaissance Italy, featuring meticulously crafted brickwork textures, custom period weaponry, and atmospheric sound design.",
+      "baseGameSlug": "alephone",
+      "editionSlug": null,
+      "developerSlug": "aleph-one-team",
+      "developerName": "Aleph One Project",
+      "sourceReviewStatus": null,
+      "sourceReviewNote": null,
+      "license": "Freeware / Community",
+      "releaseYear": 2022,
+      "sizeMB": 90,
+      "website": "https://github.com/Aleph-One-Marathon/tempus-irae",
+      "githubRepo": "Aleph-One-Marathon/tempus-irae",
+      "downloadKind": "github-zip",
+      "assetPattern": "\\.zip$",
+      "installRelativePath": "Scenarios/TempusIrae",
+      "art": {
+        "from": "#1e293b",
+        "to": "#64748b",
+        "icon": "Package"
+      },
+      "managedBy": "admin",
+      "status": "published",
+      "lastVersionCheckAt": "2026-12-08T08:22:25.899Z",
+      "versionCheckStatus": "broken",
+      "versionCheckNote": "GitHub repo 404 for Aleph-One-Marathon/tempus-irae",
+      "autoUpdatePinned": true,
+      "longDescription": "Marathon: Tempus Irae is a community add-on for Marathon 2: Durandal. One of the most visually distinctive Marathon total conversions, set entirely in Renaissance Europe. Use the PlayBound launcher to drop the archive into the correct Marathon 2: Durandal content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game \u2014 match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+      "whatItChanges": "Complete thematic texture replacement, architectural level design, period sound effects.",
+      "platforms": [],
+      "hardwareRequirements": null,
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install alephone first if you have not already \u2014 Marathon: Tempus Irae is an add-on and needs the base game.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "The quickest route is the PlayBound Launcher: open alephone, find Marathon: Tempus Irae in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "To install it by hand, download the latest release archive from github.com/Aleph-One-Marathon/tempus-irae/releases.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Extract the archive into the \"Scenarios/TempusIrae\" folder inside your alephone installation directory.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Start alephone and enable Marathon: Tempus Irae from the in-game mods or add-ons menu. The download is roughly 90 MB.",
+          "command": null
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is Marathon: Tempus Irae free?",
+          "a": "Yes. Marathon: Tempus Irae is released under Freeware / Community and costs nothing. Neither it nor alephone has any paid content."
+        },
+        {
+          "q": "What do I need to run Marathon: Tempus Irae?",
+          "a": "alephone, which is itself free. Marathon: Tempus Irae is an add-on and will not run standalone."
+        },
+        {
+          "q": "How do I install Marathon: Tempus Irae?",
+          "a": "The PlayBound Launcher installs it in one click from alephone's mods list. You can also install it by hand \u2014 full steps are on this page."
+        },
+        {
+          "q": "How big is Marathon: Tempus Irae?",
+          "a": "Roughly 90 MB, on top of the base alephone installation."
+        },
+        {
+          "q": "Is Marathon: Tempus Irae open source?",
+          "a": "Yes. The source is published at github.com/Aleph-One-Marathon/tempus-irae under Freeware / Community."
+        }
+      ],
+      "createdAt": "2026-08-22T00:34:18.437Z",
+      "updatedAt": "2026-12-08T08:22:25.901Z",
+      "classificationIds": []
+    },
+    "install": {
+      "slug": "alephone-tempus-irae",
+      "title": "Marathon: Tempus Irae",
+      "baseGameSlug": "alephone",
+      "downloadKind": "github-zip",
+      "repo": "Aleph-One-Marathon/tempus-irae",
+      "assetPattern": "\\.zip$",
+      "url": null,
+      "installRelativePath": "Scenarios/TempusIrae",
+      "latestVersion": null,
+      "approxSize": "~90 MB",
+      "art": [
+        "#1e293b",
+        "#64748b"
+      ]
+    },
+    "installUnavailableReason": null
+  },
+  "alephone-pathways-into-darkness": {
+    "mod": {
+      "slug": "alephone-pathways-into-darkness",
+      "title": "Pathways into Darkness (Aleph One)",
+      "tagline": "Bungie's 1993 dungeon shooter ported to the modern Aleph One engine.",
+      "description": "The complete recreation of Bungie's 1993 classic Pathways into Darkness, running natively in Aleph One with modern resolution and mouselook controls.",
+      "baseGameSlug": "alephone",
+      "editionSlug": null,
+      "developerSlug": "aleph-one-team",
+      "developerName": "Aleph One Project",
+      "sourceReviewStatus": null,
+      "sourceReviewNote": null,
+      "license": "Freeware / Community",
+      "releaseYear": 2023,
+      "sizeMB": 60,
+      "website": "https://github.com/Aleph-One-Marathon/pathways-into-darkness",
+      "githubRepo": "Aleph-One-Marathon/pathways-into-darkness",
+      "downloadKind": "github-zip",
+      "assetPattern": "\\.zip$",
+      "installRelativePath": "Scenarios/Pathways",
+      "art": {
+        "from": "#1e293b",
+        "to": "#64748b",
+        "icon": "Package"
+      },
+      "managedBy": "admin",
+      "status": "published",
+      "lastVersionCheckAt": "2026-12-08T08:22:27.143Z",
+      "versionCheckStatus": "broken",
+      "versionCheckNote": "GitHub repo 404 for Aleph-One-Marathon/pathways-into-darkness",
+      "autoUpdatePinned": true,
+      "longDescription": "Pathways into Darkness (Aleph One) is a community add-on for Marathon 2: Durandal. Experience Bungie's first landmark FPS with modern controls, widescreen rendering, and gamepad support. Use the PlayBound launcher to drop the archive into the correct Marathon 2: Durandal content folder, then enable the mod from the game's mod or content menu. Mods are versioned separately from the base game \u2014 match the recommended engine or client release before joining multiplayer, and keep a clean backup of your settings if you experiment with several packs at once. PlayBound only lists projects that publish redistributable archives or clear external download pages. Always read the upstream README for credits, required assets, and known incompatibilities.",
+      "whatItChanges": "Full original pyramid levels, dialogue system, inventory management, modernized rendering.",
+      "platforms": [],
+      "hardwareRequirements": null,
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install alephone first if you have not already \u2014 Pathways into Darkness (Aleph One) is an add-on and needs the base game.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "The quickest route is the PlayBound Launcher: open alephone, find Pathways into Darkness (Aleph One) in its mods list and press Install. The launcher downloads the official release and places it in the right folder for you.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "To install it by hand, download the latest release archive from github.com/Aleph-One-Marathon/pathways-into-darkness/releases.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Extract the archive into the \"Scenarios/Pathways\" folder inside your alephone installation directory.",
+          "command": null
+        },
+        {
+          "platform": "all",
+          "text": "Start alephone and enable Pathways into Darkness (Aleph One) from the in-game mods or add-ons menu. The download is roughly 60 MB.",
+          "command": null
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is Pathways into Darkness (Aleph One) free?",
+          "a": "Yes. Pathways into Darkness (Aleph One) is released under Freeware / Community and costs nothing. Neither it nor alephone has any paid content."
+        },
+        {
+          "q": "What do I need to run Pathways into Darkness (Aleph One)?",
+          "a": "alephone, which is itself free. Pathways into Darkness (Aleph One) is an add-on and will not run standalone."
+        },
+        {
+          "q": "How do I install Pathways into Darkness (Aleph One)?",
+          "a": "The PlayBound Launcher installs it in one click from alephone's mods list. You can also install it by hand \u2014 full steps are on this page."
+        },
+        {
+          "q": "How big is Pathways into Darkness (Aleph One)?",
+          "a": "Roughly 60 MB, on top of the base alephone installation."
+        },
+        {
+          "q": "Is Pathways into Darkness (Aleph One) open source?",
+          "a": "Yes. The source is published at github.com/Aleph-One-Marathon/pathways-into-darkness under Freeware / Community."
+        }
+      ],
+      "createdAt": "2026-08-22T00:34:18.562Z",
+      "updatedAt": "2026-12-08T08:22:27.145Z",
+      "classificationIds": []
+    },
+    "install": {
+      "slug": "alephone-pathways-into-darkness",
+      "title": "Pathways into Darkness (Aleph One)",
+      "baseGameSlug": "alephone",
+      "downloadKind": "github-zip",
+      "repo": "Aleph-One-Marathon/pathways-into-darkness",
+      "assetPattern": "\\.zip$",
+      "url": null,
+      "installRelativePath": "Scenarios/Pathways",
+      "latestVersion": null,
+      "approxSize": "~60 MB",
+      "art": [
+        "#1e293b",
+        "#64748b"
+      ]
+    },
+    "installUnavailableReason": null
+  }
+}

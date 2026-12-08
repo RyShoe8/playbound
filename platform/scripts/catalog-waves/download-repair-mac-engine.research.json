@@ -1,0 +1,15 @@
+{
+  "release": "release-20260930",
+  "engineVersion": "1.11.1",
+  "url": "https://github.com/Aleph-One-Marathon/alephone/releases/download/release-20260930/AlephOne-20260930-Mac.dmg",
+  "bytes": 14285064,
+  "sha256": "5029dd771344a76a9897b17e4726c071292c8168d655c6a7fda10076b618f464",
+  "verification": "Full downloaded DMG SHA-256 matches GitHub release digest; official 7-Zip listing inspected",
+  "executable": "Aleph One.app/Contents/MacOS/Aleph One",
+  "reason": "Marathon 2 Mac all-in-one places DataFiles with Map.sceA, Shapes.shpA and Sounds.sndA ahead of explicit scenario directories. Standalone Aleph One bundle has themes but no bundled scenario.",
+  "sourceFiles": [
+    "https://raw.githubusercontent.com/Aleph-One-Marathon/alephone/release-20260930/Source_Files/shell.cpp",
+    "https://raw.githubusercontent.com/Aleph-One-Marathon/alephone/release-20260930/Source_Files/CSeries/cspaths.mm"
+  ],
+  "gameplayTested": false
+}

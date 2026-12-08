@@ -1,0 +1,12 @@
+{
+  "slug": "alephone-excalibur",
+  "website": "https://emr.gatocasa.com/",
+  "url": "https://emr.gatocasa.com/EMR.zip",
+  "sourcePage": "https://simplici7y.com/items/excalibur-morganas-revenge/",
+  "bytes": 254447294,
+  "sha256": "11e73ed7a769e95265dd32ee67c093a632cb34d272ef0ef421086a6c8ab10c5d",
+  "crc": "all entries passed",
+  "scenarioRelativePath": "EMR",
+  "compatibilityPatch": "EMR/Plugins/EMR_LUA/Plugin.xml",
+  "launcherUserAgentRangeStatus": 206
+}

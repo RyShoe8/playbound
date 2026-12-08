@@ -1,0 +1,898 @@
+{
+  "checkedAt": "2026-12-08",
+  "researchOnly": true,
+  "archives": [
+    {
+      "slug": "alephone-eternal-x",
+      "url": "https://eternal.bungie.org/files/_releases/EternalXv121.zip",
+      "archiveBytes": 444342594,
+      "entryCount": 3350,
+      "roots": [
+        "Eternal 1.2.1",
+        "__MACOSX"
+      ],
+      "sampleEntries": [
+        "Eternal 1.2.1/",
+        "Eternal 1.2.1/Eternal-Physics.phyA",
+        "Eternal 1.2.1/Plugins/",
+        "Eternal 1.2.1/Eternal 1.2.1 Info & Credits.pdf",
+        "Eternal 1.2.1/Eternal-Music.ogg",
+        "Eternal 1.2.1/Scripts/",
+        "Eternal 1.2.1/Eternal-Data/",
+        "Eternal 1.2.1/Eternal-Shapes.shpA",
+        "Eternal 1.2.1/Eternal-Sounds.sndA",
+        "Eternal 1.2.1/Eternal-Maps.sceA",
+        "Eternal 1.2.1/Eternal-Images.imgA",
+        "Eternal 1.2.1/Plugins/Eternal-Monsters/",
+        "Eternal 1.2.1/Plugins/Eternal-Guns/",
+        "Eternal 1.2.1/Plugins/Eternal-GUI/",
+        "Eternal 1.2.1/Plugins/Eternal-Walls/",
+        "Eternal 1.2.1/Plugins/Eternal-Landscapes/",
+        "Eternal 1.2.1/Plugins/Eternal-HUD/",
+        "Eternal 1.2.1/Plugins/Eternal-Effects/",
+        "Eternal 1.2.1/Scripts/xhd-interface.mml",
+        "Eternal 1.2.1/Scripts/monsters.mml",
+        "Eternal 1.2.1/Scripts/interface.mml",
+        "Eternal 1.2.1/Scripts/weapons.mml",
+        "Eternal 1.2.1/Scripts/scenery.mml",
+        "Eternal 1.2.1/Scripts/xhd-media.mml",
+        "Eternal 1.2.1/Scripts/xhd-effects.mml",
+        "Eternal 1.2.1/Scripts/general.mml",
+        "Eternal 1.2.1/Scripts/media.mml",
+        "Eternal 1.2.1/Scripts/landscapes.mml",
+        "Eternal 1.2.1/Eternal-Data/Music/",
+        "Eternal 1.2.1/Eternal-Data/Images/",
+        "Eternal 1.2.1/Eternal-Data/Shapes/",
+        "Eternal 1.2.1/Plugins/Eternal-Monsters/monsters.mml",
+        "Eternal 1.2.1/Plugins/Eternal-Monsters/Plugin.xml",
+        "Eternal 1.2.1/Plugins/Eternal-Monsters/Monsters/",
+        "Eternal 1.2.1/Plugins/Eternal-Guns/images/",
+        "Eternal 1.2.1/Plugins/Eternal-Guns/Plugin.xml",
+        "Eternal 1.2.1/Plugins/Eternal-Guns/Casings/",
+        "Eternal 1.2.1/Plugins/Eternal-Guns/misc.mml",
+        "Eternal 1.2.1/Plugins/Eternal-Guns/Items/",
+        "Eternal 1.2.1/Plugins/Eternal-Guns/mml.mml",
+        "Eternal 1.2.1/Plugins/Eternal-GUI/Plugin.xml",
+        "Eternal 1.2.1/Plugins/Eternal-GUI/GUI/",
+        "Eternal 1.2.1/Plugins/Eternal-Walls/Walls/",
+        "Eternal 1.2.1/Plugins/Eternal-Walls/walls1forerunner.mml",
+        "Eternal 1.2.1/Plugins/Eternal-Walls/Plugin.xml"
+      ],
+      "smallFilesReadWithCRC": [],
+      "method": "HTTP byte ranges; complete ZIP central directory parsed; only listed small members decompressed and CRC checked; no disk extraction or full CRC test",
+      "requests": 4,
+      "website": "https://eternal.bungie.org/",
+      "sourceChain": [
+        "https://alephone.lhowon.org/scenarios.html",
+        "https://eternal.bungie.org/"
+      ],
+      "installRelativePath": "Scenarios/Eternal",
+      "actualScenarioRelativePath": "Scenarios/Eternal/Eternal 1.2.1",
+      "flatteningCompatible": false,
+      "archiveLayoutStatus": "Complete central directory revalidated over trusted HTTPS; wrapper folder is retained by mod installer; no filesystem install or gameplay test.",
+      "recommendedDirectUrl": "https://eternal.bungie.org/files/_releases/EternalXv121.zip",
+      "status": "secure-download-and-archive-layout-verified-launch-not-tested",
+      "httpStatus": 206,
+      "version": "1.2.1 stable",
+      "alternativeNotSelected": {
+        "url": "https://eternal.bungie.org/files/_releases/EternalXv130Preview6hotfix.zip",
+        "reason": "Official development build, requires Aleph One 1.7; not downloaded; same host TLS issue."
+      },
+      "secureRevalidation": {
+        "url": "https://eternal.bungie.org/files/_releases/EternalXv121.zip",
+        "tlsBypassUsed": false,
+        "transport": "curl 8.13.0 Schannel; --fail --proto =https --proto-redir =https; default certificate validation",
+        "httpStatus": 206,
+        "archiveBytes": 444342594,
+        "entryCount": 3350,
+        "roots": [
+          "Eternal 1.2.1",
+          "__MACOSX"
+        ],
+        "scenarioPayloadEntries": [
+          "Eternal 1.2.1/Eternal-Physics.phyA",
+          "Eternal 1.2.1/Eternal-Shapes.shpA",
+          "Eternal 1.2.1/Eternal-Sounds.sndA",
+          "Eternal 1.2.1/Eternal-Maps.sceA",
+          "Eternal 1.2.1/Eternal-Images.imgA"
+        ],
+        "unsafePathEntries": [],
+        "executables": [],
+        "smallMembersCrcChecked": [
+          {
+            "path": "Eternal 1.2.1/Scripts/xhd-interface.mml",
+            "decompressedBytes": 1655,
+            "crc": "passed",
+            "sha256": "388cd104a2fd8944db881eab1d2c2ade31f6dfc9bdcded292f09158292c591a6"
+          },
+          {
+            "path": "__MACOSX/Eternal 1.2.1/Scripts/._xhd-interface.mml",
+            "decompressedBytes": 213,
+            "crc": "passed",
+            "sha256": "d4302d277b6cc0ebb4e835e8a87a328d6b36f9e37979df83168072dfef85d95c"
+          }
+        ],
+        "fullArchiveCRCChecked": false,
+        "validation": "Complete central directory parsed over TLS-validated range requests; selected small members decompressed with CRC checks, no files extracted to disk.",
+        "nodeHttps": {
+          "url": "https://eternal.bungie.org/files/_releases/EternalXv121.zip",
+          "node": "v24.15.0",
+          "rejectUnauthorized": true,
+          "socketAuthorized": true,
+          "authorizationError": null,
+          "certificateSubject": {
+            "CN": "eternal.bungie.org"
+          },
+          "certificateIssuer": {
+            "C": "US",
+            "O": "Let's Encrypt",
+            "CN": "YE1"
+          },
+          "validFrom": "Nov 21 12:25:57 2026 GMT",
+          "validTo": "Feb 19 12:25:56 2027 GMT",
+          "fingerprint256": "FF:24:13:E5:F0:3D:E8:34:87:86:62:A7:94:97:3B:DC:22:B0:72:C2:60:33:2F:D6:78:5C:DF:C1:DC:E4:82:BF",
+          "magic": "504b0304",
+          "httpStatus": 206
+        },
+        "nodeFetch": {
+          "version": "v24.15.0",
+          "status": 206,
+          "magic": "504b0304",
+          "defaultCertificateValidation": true
+        },
+        "exactNestedScenarioPath": "Scenarios/Eternal/Eternal 1.2.1",
+        "requiresWrapperFlatteningForRootPlacement": true
+      },
+      "tlsAssessment": "Secure Windows Schannel and Node HTTPS requests succeeded. Node rejectUnauthorized:true, socketAuthorized:true, no authorization error, current leaf certificate. Earlier Python certificate error is client-specific; it does not establish an expired server leaf certificate.",
+      "priorPythonTlsCheck": {
+        "url": "https://eternal.bungie.org/files/_releases/EternalXv121.zip",
+        "verifiedTLS": false,
+        "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+      },
+      "tls": {
+        "verified": true,
+        "evidence": "secureRevalidation.nodeHttps",
+        "bypassUsed": false
+      },
+      "productionTlsBypassRequired": false
+    },
+    {
+      "slug": "alephone-excalibur",
+      "status": "unresolved-download-and-layout-not-verified",
+      "recommendedDirectUrl": null,
+      "website": "https://sourceforge.net/projects/emr3/",
+      "installRelativePath": "Scenarios/EMR",
+      "flatteningCompatible": null,
+      "sourceChain": [
+        "https://alephone.lhowon.org/scenarios.html",
+        "https://lochnits.com/marathon/scenarios/",
+        "https://sourceforge.net/projects/emr3/files/"
+      ],
+      "publisherDownloadPage": "https://sourceforge.net/projects/emr3/files/complete-scenario3%20%28windows%29/EMR%203.0%202007-06-08%20%28Windows%29/emr3-win-0608.zip/download",
+      "observedFileEndpoint": "https://sourceforge.net/projects/emr3/files/complete-scenario3%20%28windows%29/EMR%203.0%202007-06-08%20%28Windows%29/emr3-win-0608.zip/",
+      "publisherSha256": "be811d43d5eed64cc4b49e478ce994b5aa19d8b39cd7732f08a248bc8b084867",
+      "publisherSize": "225.5 MB",
+      "notes": [
+        "SourceForge lists complete Windows scenario dated 2007-06-08; latest/download misleadingly points to emr-contest.zip, not full scenario.",
+        "The /download path and downloads.sourceforge.net target returned 403. File endpoint with trailing slash reached master.dl.sourceforge.net with HTTP 200 using diagnostic certificate bypass; initial bytes were read but not preserved.",
+        "Complete download was interrupted at user request to finish; no central directory, full hash, CRC, layout, or secure-TLS success verified.",
+        "Do not use an expiring signed SourceForge mirror URL as catalog directUrl. Windows complete package may include its historical engine; contents and compatibility remain unverified."
+      ]
+    },
+    {
+      "slug": "alephone-marathon-red",
+      "url": "https://github.com/treellama/scenario-utilities/releases/download/converted-scenarios/MarathonRED.zip",
+      "archiveBytes": 32490178,
+      "entryCount": 59,
+      "roots": [
+        "Marathon RED"
+      ],
+      "sampleEntries": [
+        "Marathon RED/",
+        "Marathon RED/RED Physics.phyA",
+        "Marathon RED/RED Sounds.sndA",
+        "Marathon RED/RED Music.aif",
+        "Marathon RED/NET Physics.phyA",
+        "Marathon RED/Plugins/",
+        "Marathon RED/Plugins/Marathon Infinity Theme/",
+        "Marathon RED/Plugins/Marathon Infinity Theme/Readme.txt",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/theme2.mml",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/SquarishSansCT.README",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/tiny_button_c.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/frame_bl.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/frame_b.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/list_tl.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/DejaVuLGCSansCondensed-BoldBold.ttf",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/list_tr.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/slider_r.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/frame_r.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/list_br.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/DejaVuLGCSansCondensed-BoldOblique.ttf",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/button_c_p.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/slider_c.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/thumb_bc.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/Squarish_Sans_CT_Medium.ttf",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/list_t.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/thumb_c.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/frame_tr.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/list_r.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/slider.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/DejaVuLGCSansCondensed-Bold.ttf",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/button_r_p.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/button_r.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/frame_tl.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/frame_br.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/list_b.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/frame_l.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/button_l.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/tiny_button_r.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/thumb_tc.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/list_l.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/tiny_button_l.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/LICENSE-DejaVu",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/thumb_t.bmp",
+        "Marathon RED/Plugins/Marathon Infinity Theme/resources/thumb_b.bmp"
+      ],
+      "smallFilesReadWithCRC": [
+        {
+          "file": "Marathon RED/Plugins/Marathon Infinity Theme/Readme.txt",
+          "bytes": 486
+        },
+        {
+          "file": "Marathon RED/Plugins/Marathon Infinity Theme/resources/SquarishSansCT.README",
+          "bytes": 1579
+        }
+      ],
+      "method": "HTTP byte ranges; complete ZIP central directory parsed; only listed small members decompressed and CRC checked; no disk extraction or full CRC test",
+      "requests": 10,
+      "website": "https://citadel.lhowon.org/scenarios/marathon-red",
+      "sourceChain": [
+        "https://alephone.lhowon.org/scenarios.html",
+        "https://citadel.lhowon.org/scenarios/marathon-red"
+      ],
+      "installRelativePath": "Scenarios/MarathonRED",
+      "actualScenarioRelativePath": "Scenarios/MarathonRED/Marathon RED",
+      "flatteningCompatible": false,
+      "archiveLayoutStatus": "ZIP central directory verified; wrapper retained by launcher; no filesystem extraction or game launch tested",
+      "tls": {
+        "url": "https://github.com/treellama/scenario-utilities/releases/download/converted-scenarios/MarathonRED.zip",
+        "verifiedTLS": true,
+        "status": 206
+      },
+      "recommendedDirectUrl": "https://github.com/treellama/scenario-utilities/releases/download/converted-scenarios/MarathonRED.zip",
+      "status": "secure-download-verified-layout-and-launch-followup-required",
+      "httpStatus": 206,
+      "downloadDiscovery": "Citadel links this exact treellama/scenario-utilities release asset (a real repository, not the fictitious catalog repository). GitHub redirects to its own release-assets CDN; normal TLS GET range succeeded."
+    },
+    {
+      "slug": "alephone-pathways-into-darkness",
+      "url": "https://simplici7y.s3.amazonaws.com/static/versions/item-7101/06de0635-0375-49c8-9cc2-bba1ebe26259/AOPID_v1.4.zip",
+      "archiveBytes": 28923208,
+      "entryCount": 133,
+      "roots": [
+        "AOPID_v1.4"
+      ],
+      "sampleEntries": [
+        "AOPID_v1.4/",
+        "AOPID_v1.4/IMPORTANT_README.html",
+        "AOPID_v1.4/Images.imgA",
+        "AOPID_v1.4/Map.sceA",
+        "AOPID_v1.4/Pathways_Manual.pdf",
+        "AOPID_v1.4/Plugins/",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/Plugin.xml",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud.lua",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/arrows/",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/arrows/sw.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/end_animation/",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/end_animation/end_animation_1.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/end_animation/end_animation_2.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/end_animation/end_animation_3.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/end_animation/end_animation_4.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/end_animation/end_animation_5.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/end_animation/end_animation_6.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/frog_from_left.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/frog_from_right.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/1.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/10.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/11.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/12.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/13.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/14.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/15.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/16.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/17.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/18.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/19.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/2.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/20.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/21.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/22.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/23.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/24.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/25.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/26.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/27.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/28.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/29.png",
+        "AOPID_v1.4/Plugins/PiD Essential - HUD/hud_files/items/3.png"
+      ],
+      "smallFilesReadWithCRC": [],
+      "method": "HTTP byte ranges; complete ZIP central directory parsed; only listed small members decompressed and CRC checked; no disk extraction or full CRC test",
+      "requests": 4,
+      "website": "https://simplici7y.com/items/aleph-one-pathways-into-darkness/",
+      "sourceChain": [
+        "https://alephone.lhowon.org/scenarios.html",
+        "https://lochnits.com/marathon/scenarios/",
+        "https://simplici7y.com/items/aleph-one-pathways-into-darkness/"
+      ],
+      "installRelativePath": "Scenarios/Pathways",
+      "actualScenarioRelativePath": "Scenarios/Pathways/AOPID_v1.4",
+      "flatteningCompatible": false,
+      "archiveLayoutStatus": "ZIP central directory verified; wrapper retained by launcher; no filesystem extraction or game launch tested",
+      "tls": {
+        "url": "https://simplici7y.s3.amazonaws.com/static/versions/item-7101/06de0635-0375-49c8-9cc2-bba1ebe26259/AOPID_v1.4.zip",
+        "verifiedTLS": true,
+        "status": 206
+      },
+      "recommendedDirectUrl": "https://simplici7y.s3.amazonaws.com/static/versions/item-7101/06de0635-0375-49c8-9cc2-bba1ebe26259/AOPID_v1.4.zip",
+      "status": "secure-download-verified-layout-and-launch-followup-required",
+      "httpStatus": 206,
+      "version": "1.4",
+      "requirements": "Aleph One 1.7 or newer per publisher page",
+      "downloadDiscovery": "Observed redirect from https://simplici7y.com/items/aleph-one-pathways-into-darkness/downloads/new to exact permanent S3 URL; no signed query."
+    },
+    {
+      "slug": "alephone-phoenix",
+      "status": "secure-download-and-archive-layout-verified-launch-not-tested",
+      "recommendedDirectUrl": "https://slackware.uk/~urchlay/src/Marathon_Phoenix_1.4.2.3.zip",
+      "website": "https://simplici7y.com/items/marathon-phoenix-2/",
+      "installRelativePath": "Scenarios/Phoenix",
+      "actualScenarioRelativePath": "Scenarios/Phoenix/Marathon Phoenix 1.4.2",
+      "flatteningCompatible": false,
+      "sourceChain": [
+        "https://alephone.lhowon.org/scenarios.html",
+        "https://simplici7y.com/items/marathon-phoenix-2/",
+        "https://www.moddb.com/mods/marathon-phoenix",
+        "https://www.moddb.com/mods/marathon-phoenix/downloads/marathon-phoenix-1-4-2"
+      ],
+      "publisherFilePage": "https://www.moddb.com/mods/marathon-phoenix/downloads/marathon-phoenix-1-4-2",
+      "publisherFilename": "Marathon_Phoenix_1.4.2.3.zip",
+      "publisherMD5": "77ebc2883415bdfe668764e2f9805115",
+      "archiveBytes": 284895668,
+      "entryCount": 195,
+      "roots": [
+        "Marathon Phoenix 1.4.2"
+      ],
+      "executableEntries": [],
+      "sampleEntries": [
+        "Marathon Phoenix 1.4.2/Fonts",
+        "Marathon Phoenix 1.4.2/Phoenix Map.sceA",
+        "Marathon Phoenix 1.4.2/Phoenix Shapes.shpA",
+        "Marathon Phoenix 1.4.2/Phoenix Sounds.sndA",
+        "Marathon Phoenix 1.4.2/Plugins/"
+      ],
+      "inspectedMirror": {
+        "url": "https://slackware.uk/~urchlay/src/Marathon_Phoenix_1.4.2.3.zip",
+        "publishedBy": "https://slackbuilds.org/repository/15.0/games/marathon-phoenix-data/",
+        "tlsVerified": false,
+        "tlsError": "CERTIFICATE_VERIFY_FAILED: certificate has expired",
+        "httpStatusWithDiagnosticTlsBypass": 200,
+        "fullDownloadAndEveryMemberCRC": "passed, in memory only",
+        "md5": "77ebc2883415bdfe668764e2f9805115",
+        "matchesPublisherMD5": true,
+        "sha256": "2e14da0965332796079d4c42f5dad338ebb2431f814b45dd2a62e14cc9403141"
+      },
+      "secureRevalidation": {
+        "url": "https://slackware.uk/~urchlay/src/Marathon_Phoenix_1.4.2.3.zip",
+        "tlsBypassUsed": false,
+        "transport": "curl 8.13.0 Schannel; --fail --proto =https --proto-redir =https; default certificate validation",
+        "httpStatus": 206,
+        "archiveBytes": 284895668,
+        "entryCount": 195,
+        "roots": [
+          "Marathon Phoenix 1.4.2"
+        ],
+        "scenarioPayloadEntries": [
+          "Marathon Phoenix 1.4.2/Phoenix Images.imgA",
+          "Marathon Phoenix 1.4.2/Phoenix Map.sceA",
+          "Marathon Phoenix 1.4.2/Phoenix Physics.phyA",
+          "Marathon Phoenix 1.4.2/Phoenix Shapes.shpA",
+          "Marathon Phoenix 1.4.2/Phoenix Sounds.sndA"
+        ],
+        "unsafePathEntries": [],
+        "executables": [],
+        "smallMembersCrcChecked": [
+          {
+            "path": "Marathon Phoenix 1.4.2/Plugins/Landscapes/landscapes.mml",
+            "decompressedBytes": 970,
+            "crc": "passed",
+            "sha256": "4eccd8ffe352e6d8ca76e25d3bb1f5197e42dede7b7acce55c21039bd8184dbf"
+          },
+          {
+            "path": "Marathon Phoenix 1.4.2/Plugins/Landscapes/Plugin.xml",
+            "decompressedBytes": 115,
+            "crc": "passed",
+            "sha256": "50d81209a5e32c090fb1ccb56a9273ed1149b47d1c4c9f3206b36a4b8b82d8bb"
+          }
+        ],
+        "fullArchiveCRCChecked": false,
+        "validation": "Complete central directory parsed over TLS-validated range requests; selected small members decompressed with CRC checks, no files extracted to disk.",
+        "nodeHttps": {
+          "url": "https://slackware.uk/~urchlay/src/Marathon_Phoenix_1.4.2.3.zip",
+          "node": "v24.15.0",
+          "rejectUnauthorized": true,
+          "socketAuthorized": true,
+          "authorizationError": null,
+          "certificateSubject": {
+            "CN": "slackware.uk"
+          },
+          "certificateIssuer": {
+            "C": "US",
+            "O": "Let's Encrypt",
+            "CN": "YE1"
+          },
+          "validFrom": "Oct 22 15:53:19 2026 GMT",
+          "validTo": "Jan 20 15:53:18 2027 GMT",
+          "fingerprint256": "78:D7:26:8F:66:29:7F:87:3E:C3:F7:56:C6:3F:E0:6C:61:55:0E:38:48:85:6B:69:12:EC:BE:65:48:16:1D:B6",
+          "magic": "504b0304",
+          "httpStatus": 206
+        },
+        "nodeFetch": {
+          "version": "v24.15.0",
+          "status": 206,
+          "magic": "504b0304",
+          "defaultCertificateValidation": true
+        },
+        "exactNestedScenarioPath": "Scenarios/Phoenix/Marathon Phoenix 1.4.2",
+        "requiresWrapperFlatteningForRootPlacement": true
+      },
+      "url": "https://slackware.uk/~urchlay/src/Marathon_Phoenix_1.4.2.3.zip",
+      "tlsAssessment": "Secure Windows Schannel and Node HTTPS requests succeeded. Node rejectUnauthorized:true, socketAuthorized:true, no authorization error, current leaf certificate. Earlier Python certificate error is client-specific; it does not establish an expired server leaf certificate.",
+      "tls": {
+        "verified": true,
+        "evidence": "secureRevalidation.nodeHttps",
+        "bypassUsed": false
+      },
+      "archiveLayoutStatus": "Complete central directory revalidated over trusted HTTPS; wrapper folder is retained by mod installer; no filesystem install or gameplay test.",
+      "sourceKind": "Distribution maintainer mirror explicitly linked by SlackBuilds; archive matches ModDB publisher MD5.",
+      "mirrorProvenance": "https://slackbuilds.org/repository/15.0/games/marathon-phoenix-data/",
+      "archiveSha256Candidate": "2e14da0965332796079d4c42f5dad338ebb2431f814b45dd2a62e14cc9403141",
+      "verificationLimit": "Prior full archive download with Python diagnostic TLS bypass matched publisher MD5 and passed every member CRC. Follow-up secure Schannel central-directory/sample-member checks and explicit Node TLS/magic checks passed. A redundant full hash download over Node secure HTTPS was not executed because automatic approval review hit its usage limit. Do not describe a secure full-download hash test as completed.",
+      "upstreamAlternative": {
+        "url": "https://www.moddb.com/mods/marathon-phoenix/downloads/marathon-phoenix-1-4-2",
+        "kind": "ModDB file page, not static ZIP",
+        "status": "Page readable through curl; launcher ModDB resolver exists but full resolution/download not tested."
+      },
+      "productionTlsBypassRequired": false
+    },
+    {
+      "slug": "alephone-rubicon-x",
+      "url": "https://files5.bungie.org/marathon/marathonRubiconX_20240421.zip",
+      "archiveBytes": 130400388,
+      "entryCount": 2174,
+      "roots": [
+        "Rubicon X",
+        "__MACOSX"
+      ],
+      "sampleEntries": [
+        "Rubicon X/",
+        "Rubicon X/.DS_Store",
+        "Rubicon X/Scripts/",
+        "Rubicon X/Rubicon Data/",
+        "Rubicon X/Rubicon X Preferences",
+        "Rubicon X/Scripts/Walls_3.mml",
+        "Rubicon X/Scripts/Walls_2.mml",
+        "Rubicon X/Scripts/Walls_1.mml",
+        "Rubicon X/Scripts/Walls_5.mml",
+        "Rubicon X/Scripts/.DS_Store",
+        "Rubicon X/Scripts/Walls_4.mml",
+        "Rubicon X/Scripts/Interface.mml",
+        "Rubicon X/Scripts/Files.mml",
+        "Rubicon X/Scripts/Contrails.mml",
+        "Rubicon X/Scripts/Items.mml",
+        "Rubicon X/Scripts/Weapons.mml",
+        "Rubicon X/Scripts/Automap.mml",
+        "Rubicon X/Scripts/monsterlimits.mml",
+        "Rubicon X/Scripts/HUD.mml",
+        "Rubicon X/Scripts/Scenario_ID.mml",
+        "Rubicon X/Scripts/Player.mml",
+        "Rubicon X/Scripts/Map Colours.mml",
+        "Rubicon X/Scripts/Liquids.mml",
+        "Rubicon X/Scripts/Sounds.mml",
+        "Rubicon X/Scripts/Terminals.mml",
+        "Rubicon X/Scripts/Scenery_2.mml",
+        "Rubicon X/Scripts/Explosion Effects.mml",
+        "Rubicon X/Scripts/Scenery_3.mml",
+        "Rubicon X/Scripts/Scenery_1.mml",
+        "Rubicon X/Scripts/Scenery_4.mml",
+        "Rubicon X/Scripts/Strings.mml",
+        "Rubicon X/Scripts/Scenery_5.mml",
+        "Rubicon X/Scripts/Duckie.mml",
+        "Rubicon X/Scripts/Landscapes.mml",
+        "Rubicon X/Rubicon Data/.DS_Store",
+        "Rubicon X/Rubicon Data/Rubicon Music.aif",
+        "Rubicon X/Rubicon Data/Rubicon Sounds.sndA",
+        "Rubicon X/Rubicon Data/Rubicon Images.imgA",
+        "Rubicon X/Rubicon Data/Rubicon Map.sceA",
+        "Rubicon X/Rubicon Data/Graphics/",
+        "Rubicon X/Rubicon Data/Rubicon Shapes.shpA",
+        "Rubicon X/Rubicon Data/Graphics/Textures/",
+        "Rubicon X/Rubicon Data/Graphics/Landscapes/",
+        "Rubicon X/Rubicon Data/Graphics/.DS_Store",
+        "Rubicon X/Rubicon Data/Graphics/Scenery/"
+      ],
+      "smallFilesReadWithCRC": [],
+      "method": "HTTP byte ranges; complete ZIP central directory parsed; only listed small members decompressed and CRC checked; no disk extraction or full CRC test",
+      "requests": 4,
+      "website": "https://www.marathonrubicon.com/",
+      "sourceChain": [
+        "https://alephone.lhowon.org/scenarios.html",
+        "https://www.marathonrubicon.com/"
+      ],
+      "installRelativePath": "Scenarios/Rubicon",
+      "actualScenarioRelativePath": "Scenarios/Rubicon/Rubicon X",
+      "flatteningCompatible": false,
+      "archiveLayoutStatus": "Complete central directory revalidated over trusted HTTPS; wrapper folder is retained by mod installer; no filesystem install or gameplay test.",
+      "recommendedDirectUrl": "https://files5.bungie.org/marathon/marathonRubiconX_20240421.zip",
+      "status": "secure-download-and-archive-layout-verified-launch-not-tested",
+      "httpStatus": 206,
+      "secureRevalidation": {
+        "url": "https://files5.bungie.org/marathon/marathonRubiconX_20240421.zip",
+        "tlsBypassUsed": false,
+        "transport": "curl 8.13.0 Schannel; --fail --proto =https --proto-redir =https; default certificate validation",
+        "httpStatus": 206,
+        "archiveBytes": 130400388,
+        "entryCount": 2174,
+        "roots": [
+          "Rubicon X",
+          "__MACOSX"
+        ],
+        "scenarioPayloadEntries": [
+          "Rubicon X/Rubicon Data/Rubicon Sounds.sndA",
+          "Rubicon X/Rubicon Data/Rubicon Images.imgA",
+          "Rubicon X/Rubicon Data/Rubicon Map.sceA",
+          "Rubicon X/Rubicon Data/Rubicon Shapes.shpA"
+        ],
+        "unsafePathEntries": [],
+        "executables": [],
+        "smallMembersCrcChecked": [
+          {
+            "path": "__MACOSX/Rubicon X/Scripts/._Walls_3.mml",
+            "decompressedBytes": 212,
+            "crc": "passed",
+            "sha256": "5f82cb763d1dff08b4cd3f7b4fc284feda760698f279ef628d65343012baa1ea"
+          },
+          {
+            "path": "__MACOSX/Rubicon X/Scripts/._Walls_2.mml",
+            "decompressedBytes": 212,
+            "crc": "passed",
+            "sha256": "5f82cb763d1dff08b4cd3f7b4fc284feda760698f279ef628d65343012baa1ea"
+          }
+        ],
+        "fullArchiveCRCChecked": false,
+        "validation": "Complete central directory parsed over TLS-validated range requests; selected small members decompressed with CRC checks, no files extracted to disk.",
+        "nodeHttps": {
+          "url": "https://files5.bungie.org/marathon/marathonRubiconX_20240421.zip",
+          "node": "v24.15.0",
+          "rejectUnauthorized": true,
+          "socketAuthorized": true,
+          "authorizationError": null,
+          "certificateSubject": {
+            "CN": "files5.bungie.org"
+          },
+          "certificateIssuer": {
+            "C": "US",
+            "O": "Let's Encrypt",
+            "CN": "YE1"
+          },
+          "validFrom": "Nov 20 00:31:38 2026 GMT",
+          "validTo": "Feb 18 00:31:37 2027 GMT",
+          "fingerprint256": "A6:04:81:9B:6E:35:2F:B1:79:E7:A3:AD:34:3A:09:06:F0:FD:0E:92:30:F7:F4:11:A0:6B:E2:48:8A:0B:B5:AD",
+          "magic": "504b0304",
+          "httpStatus": 206
+        },
+        "nodeFetch": {
+          "version": "v24.15.0",
+          "status": 206,
+          "magic": "504b0304",
+          "defaultCertificateValidation": true
+        },
+        "exactNestedScenarioPath": "Scenarios/Rubicon/Rubicon X",
+        "requiresWrapperFlatteningForRootPlacement": true
+      },
+      "tlsAssessment": "Secure Windows Schannel and Node HTTPS requests succeeded. Node rejectUnauthorized:true, socketAuthorized:true, no authorization error, current leaf certificate. Earlier Python certificate error is client-specific; it does not establish an expired server leaf certificate.",
+      "priorPythonTlsCheck": {
+        "url": "https://files5.bungie.org/marathon/marathonRubiconX_20240421.zip",
+        "verifiedTLS": false,
+        "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+      },
+      "tls": {
+        "verified": true,
+        "evidence": "secureRevalidation.nodeHttps",
+        "bypassUsed": false
+      },
+      "productionTlsBypassRequired": false
+    },
+    {
+      "slug": "alephone-tempus-irae",
+      "url": "https://nardo.bungie.org/files/Tempus_Irae_Redux.zip",
+      "archiveBytes": 970521051,
+      "entryCount": 1132,
+      "roots": [
+        "Tempus Irae Redux"
+      ],
+      "sampleEntries": [
+        "Tempus Irae Redux/",
+        "Tempus Irae Redux/Music.aif",
+        "Tempus Irae Redux/Images.imgA",
+        "Tempus Irae Redux/The Lost Levels Spoiler Guide.pdf",
+        "Tempus Irae Redux/Map.sceA",
+        "Tempus Irae Redux/Shapes.shpA",
+        "Tempus Irae Redux/Tempus Irae Spoiler Guide.pdf",
+        "Tempus Irae Redux/Scripts/",
+        "Tempus Irae Redux/Scripts/Scenery.mml",
+        "Tempus Irae Redux/Scripts/Scenario.mml",
+        "Tempus Irae Redux/Scripts/Filenames.mml",
+        "Tempus Irae Redux/Scripts/Animated Textures.mml",
+        "Tempus Irae Redux/Scripts/Default Preferences.xml",
+        "Tempus Irae Redux/Scripts/Monster Assignments.mml",
+        "Tempus Irae Redux/Scripts/Items.mml",
+        "Tempus Irae Redux/Scripts/Dynamic Limits.mml",
+        "Tempus Irae Redux/Scripts/Miscellaneous.mml",
+        "Tempus Irae Redux/Scripts/Landscapes.mml",
+        "Tempus Irae Redux/Scripts/Transparency.mml",
+        "Tempus Irae Redux/Download Aleph One Application.url",
+        "Tempus Irae Redux/Sounds.sndA",
+        "Tempus Irae Redux/Tempus Irae Redux Read Me.pdf",
+        "Tempus Irae Redux/Standard.phyA",
+        "Tempus Irae Redux/Soundtrack/",
+        "Tempus Irae Redux/Soundtrack/Rafael/",
+        "Tempus Irae Redux/Soundtrack/Rafael/BeginningOfConflict.opus",
+        "Tempus Irae Redux/Soundtrack/Rafael/BigEyes.opus",
+        "Tempus Irae Redux/Soundtrack/Rafael/TravelersNotebook.opus",
+        "Tempus Irae Redux/Soundtrack/Neonbane/",
+        "Tempus Irae Redux/Soundtrack/Neonbane/VictoryRhythmsOfMotivation.opus",
+        "Tempus Irae Redux/Soundtrack/MutualTides/",
+        "Tempus Irae Redux/Soundtrack/MutualTides/Mase.opus",
+        "Tempus Irae Redux/Soundtrack/MutualTides/Trespasser.opus",
+        "Tempus Irae Redux/Soundtrack/MutualTides/Schlap.opus",
+        "Tempus Irae Redux/Soundtrack/MutualTides/MGTSOTR.opus",
+        "Tempus Irae Redux/Soundtrack/Scott/",
+        "Tempus Irae Redux/Soundtrack/Scott/Pariah.opus",
+        "Tempus Irae Redux/Soundtrack/Scott/TheEncounter.opus",
+        "Tempus Irae Redux/Soundtrack/Scott/Goliath.opus",
+        "Tempus Irae Redux/Soundtrack/Scott/EscapeVelocity.opus",
+        "Tempus Irae Redux/Soundtrack/Scott/Resonance.opus",
+        "Tempus Irae Redux/Soundtrack/Scott/Intervention.opus",
+        "Tempus Irae Redux/Soundtrack/Bryan/",
+        "Tempus Irae Redux/Soundtrack/Bryan/MysteriousLights.opus",
+        "Tempus Irae Redux/Soundtrack/Bryan/ReleaseTheHybrids.opus"
+      ],
+      "smallFilesReadWithCRC": [
+        {
+          "file": "Tempus Irae Redux/Scripts/Scenario.mml",
+          "bytes": 102
+        }
+      ],
+      "method": "HTTP byte ranges; complete ZIP central directory parsed; only listed small members decompressed and CRC checked; no disk extraction or full CRC test",
+      "requests": 7,
+      "website": "https://nardo.bungie.org/tir/",
+      "sourceChain": [
+        "https://alephone.lhowon.org/scenarios.html",
+        "https://nardo.bungie.org/tir/"
+      ],
+      "installRelativePath": "Scenarios/TempusIrae",
+      "actualScenarioRelativePath": "Scenarios/TempusIrae/Tempus Irae Redux",
+      "flatteningCompatible": false,
+      "archiveLayoutStatus": "Complete central directory revalidated over trusted HTTPS; wrapper folder is retained by mod installer; no filesystem install or gameplay test.",
+      "recommendedDirectUrl": "https://nardo.bungie.org/files/Tempus_Irae_Redux.zip",
+      "status": "secure-download-and-archive-layout-verified-launch-not-tested",
+      "httpStatus": 206,
+      "version": "Redux 1.0",
+      "requirements": "Official page requires Aleph One 1.10.1 or newer. Redux is remastered expanded edition; parent must decide whether replacing classic Tempus Irae is in scope.",
+      "secureRevalidation": {
+        "url": "https://nardo.bungie.org/files/Tempus_Irae_Redux.zip",
+        "tlsBypassUsed": false,
+        "transport": "curl 8.13.0 Schannel; --fail --proto =https --proto-redir =https; default certificate validation",
+        "httpStatus": 206,
+        "archiveBytes": 970521051,
+        "entryCount": 1132,
+        "roots": [
+          "Tempus Irae Redux"
+        ],
+        "scenarioPayloadEntries": [
+          "Tempus Irae Redux/Images.imgA",
+          "Tempus Irae Redux/Map.sceA",
+          "Tempus Irae Redux/Shapes.shpA",
+          "Tempus Irae Redux/Sounds.sndA",
+          "Tempus Irae Redux/Standard.phyA",
+          "Tempus Irae Redux/Plugins/Freeverse - Weapons in Hand/XBLA Weapons in Hand.ShPa"
+        ],
+        "unsafePathEntries": [],
+        "executables": [],
+        "smallMembersCrcChecked": [
+          {
+            "path": "Tempus Irae Redux/Scripts/Scenery.mml",
+            "decompressedBytes": 582,
+            "crc": "passed",
+            "sha256": "52ad28d92a0ea84a2ae6563c39c04280c25cbbd2ad55df1a12f6667882512fdb"
+          },
+          {
+            "path": "Tempus Irae Redux/Scripts/Scenario.mml",
+            "decompressedBytes": 102,
+            "crc": "passed",
+            "sha256": "bf319d23d1239100874aeaa950f54450882c36f58879dfe6f3f72573f7198382"
+          }
+        ],
+        "fullArchiveCRCChecked": false,
+        "validation": "Complete central directory parsed over TLS-validated range requests; selected small members decompressed with CRC checks, no files extracted to disk.",
+        "nodeHttps": {
+          "url": "https://nardo.bungie.org/files/Tempus_Irae_Redux.zip",
+          "node": "v24.15.0",
+          "rejectUnauthorized": true,
+          "socketAuthorized": true,
+          "authorizationError": null,
+          "certificateSubject": {
+            "CN": "nardo.bungie.org"
+          },
+          "certificateIssuer": {
+            "C": "US",
+            "O": "Let's Encrypt",
+            "CN": "YE2"
+          },
+          "validFrom": "Nov 20 00:32:29 2026 GMT",
+          "validTo": "Feb 18 00:32:28 2027 GMT",
+          "fingerprint256": "E0:0B:3F:8E:91:72:6B:D7:BF:EC:12:EC:BD:54:61:BA:93:AC:F2:A1:89:0D:26:F8:34:CE:D4:AA:D0:03:74:84",
+          "magic": "504b0304",
+          "httpStatus": 206
+        },
+        "nodeFetch": {
+          "version": "v24.15.0",
+          "status": 206,
+          "magic": "504b0304",
+          "defaultCertificateValidation": true
+        },
+        "exactNestedScenarioPath": "Scenarios/TempusIrae/Tempus Irae Redux",
+        "requiresWrapperFlatteningForRootPlacement": true
+      },
+      "tlsAssessment": "Secure Windows Schannel and Node HTTPS requests succeeded. Node rejectUnauthorized:true, socketAuthorized:true, no authorization error, current leaf certificate. Earlier Python certificate error is client-specific; it does not establish an expired server leaf certificate.",
+      "priorPythonTlsCheck": {
+        "url": "https://nardo.bungie.org/files/Tempus_Irae_Redux.zip",
+        "verifiedTLS": false,
+        "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+      },
+      "tls": {
+        "verified": true,
+        "evidence": "secureRevalidation.nodeHttps",
+        "bypassUsed": false
+      },
+      "additionalPublisherEvidence": "https://tempusirae.org/ independently links the exact nardo.bungie.org Redux archive.",
+      "productionTlsBypassRequired": false
+    }
+  ],
+  "scope": {
+    "worktree": "C:/Users/rysho/.codex/worktrees/atlas-memory-reduction/Site/.task-worktrees/game-reliability",
+    "catalogChanges": "None; parent-owned",
+    "writes": "Only this research JSON",
+    "uploads": "None; no Blob or other uploads",
+    "downloads": "Inspection in memory only; no packages saved",
+    "liveFieldsSource": "User verified all seven are github-zip with incorrect Aleph-One-Marathon repositories and websites; directUrl blank; preserve installRelativePath."
+  },
+  "summary": {
+    "secureArchiveUrlsVerified": 6,
+    "archiveLayoutsVerified": 6,
+    "ownedFollowupSlugsSecurelyVerified": 4,
+    "unresolvedForSecureRecipeInOwnedFollowup": [],
+    "excalibur": "Parent-owned; separately solved per user, not independently reverified here.",
+    "readyForCompleteInstallAndLaunch": false,
+    "critical": "All four follow-up sources passed secure Node HTTPS and Schannel range checks. Wrapper directories remain nested because current mod extraction does not flatten. playMod data-only fallback does not pass scenario directory."
+  },
+  "launcherSemantics": [
+    {
+      "source": "platform/src/lib/mods.ts:191",
+      "finding": "toInstallMeta sends directUrl as url for direct-zip, falling back to website only when nullish; directUrl must be explicitly populated."
+    },
+    {
+      "source": "launcher/services/main/core.js:1244",
+      "finding": "direct-zip accepts url/directUrl; derives filename from URL path, falls back to <slug>.zip when not a supported extension. GitHub fields are unused in this branch. ModDB file pages have an explicit resolver."
+    },
+    {
+      "source": "launcher/services/main/gameFixes.js:117",
+      "finding": "Target is base installation directory plus unchanged installRelativePath unless catalog fixes.modsDir overrides it."
+    },
+    {
+      "source": "launcher/main.js:7415",
+      "finding": "placeModFiles downloads, optionally checks archiveSha256, extracts ZIP to staging, then merges relative paths into target."
+    },
+    {
+      "source": "launcher/main.js:2912",
+      "finding": "extractArchive uses 7z or platform ZIP extractor; does not call unwrapSingleRootDirectory. Nested-archive helpers do not flatten a wrapper directory."
+    },
+    {
+      "source": "launcher/services/autoUpdate.js:170",
+      "finding": "mergeModFiles preserves all relative paths. No strip-components or automatic wrapper promotion."
+    },
+    {
+      "source": "launcher/services/main/core.js:1859",
+      "finding": "unwrapSingleRootDirectory exists and ignores __MACOSX/.DS_Store, but the call at launcher/main.js:6091 belongs to game installation when entry.unwrapSingleRoot is set; it is not called by mod installation."
+    },
+    {
+      "source": "launcher/main.js:9889",
+      "finding": "playMod launches a discovered executable, otherwise calls playGame(base) without selecting the mod directory. Data-only archives are not proven playable by merely changing download URL."
+    },
+    {
+      "source": "launcher/services/moddbDownload.js:1",
+      "finding": "ModDB file URL can be stored for direct-zip; runtime resolves fresh CDN URL with Electron networking and checks published MD5. Phoenix resolver was not verified end-to-end; raw requests returned 403."
+    }
+  ],
+  "securityConclusion": "Supersedes earlier blanket expired-TLS conclusion: Windows curl Schannel and Node v24.15.0 HTTPS successfully validate all four sources without bypass. Explicit rejectUnauthorized:true produced authorized sockets and current leaf certificates. Python still reports a certificate-chain error; its root cause was not diagnosed. No production bypass, environment changes, package uploads or Blob use.",
+  "guardedWaveHandoff": {
+    "scope": "Parent-owned catalog changes. Six download URLs now have secure transport and ZIP-layout evidence in this report, including the four follow-up targets. Excalibur handled independently by parent.",
+    "perRowGuards": "Use exact live old values for downloadKind=github-zip, githubRepo, website, blank directUrl representation, assetPattern and installRelativePath. Do not infer null versus empty string from this research.",
+    "candidateFields": "downloadKind=direct-zip; directUrl=recommendedDirectUrl; website=publisher page. Preserve existing installRelativePath. githubRepo/assetPattern are unused in direct-zip resolution; cleanup parent-owned.",
+    "phoenixChecksum": "archiveSha256 candidate 2e14da0965332796079d4c42f5dad338ebb2431f814b45dd2a62e14cc9403141, from full prior archive matching publisher MD5; see explicit validation limit.",
+    "notCertified": "Download repair only. No scenario installed/launched. All four wrappers retain another path level beneath installRelativePath. Tempus Irae candidate is Redux 1.0 (requires Aleph One >=1.10.1), not the original classic release."
+  },
+  "followupScope": {
+    "ownedSlugs": [
+      "alephone-eternal-x",
+      "alephone-rubicon-x",
+      "alephone-tempus-irae",
+      "alephone-phoenix"
+    ],
+    "excalibur": "Parent solved separately; prior Excalibur record is historical and not a current blocker assessment. No duplicate verification performed."
+  },
+  "tlsChecksHistorical": [
+    {
+      "url": "https://eternal.bungie.org/files/_releases/EternalXv121.zip",
+      "verifiedTLS": false,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+    },
+    {
+      "url": "https://nardo.bungie.org/files/Tempus_Irae_Redux.zip",
+      "verifiedTLS": false,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+    },
+    {
+      "url": "https://files5.bungie.org/marathon/marathonRubiconX_20240421.zip",
+      "verifiedTLS": false,
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired (_ssl.c:1010)>"
+    },
+    {
+      "url": "https://github.com/treellama/scenario-utilities/releases/download/converted-scenarios/MarathonRED.zip",
+      "verifiedTLS": true,
+      "status": 206
+    },
+    {
+      "url": "https://simplici7y.s3.amazonaws.com/static/versions/item-7101/06de0635-0375-49c8-9cc2-bba1ebe26259/AOPID_v1.4.zip",
+      "verifiedTLS": true,
+      "status": 206
+    }
+  ],
+  "followupAttempts": [
+    {
+      "source": "https://bungie.org/",
+      "result": "HTTPS connection timed out; no alternate archive path inferred."
+    },
+    {
+      "source": "https://tempusirae.org/",
+      "result": "Secure publisher page links exact same Redux archive, independently confirming provenance."
+    },
+    {
+      "source": "https://slackbuilds.org/repository/15.0/games/marathon-eternal-data/",
+      "result": "Links exact EternalXv121.zip; publishes MD5 7422240da8984e6cdc1006ba8c4680a3."
+    },
+    {
+      "source": "https://slackbuilds.org/repository/15.0/games/marathon-rubicon-data/",
+      "result": "Links older marathonRubiconX.zip. Not selected over current official 20240421 package."
+    },
+    {
+      "source": "https://www.moddb.com/mods/marathon-phoenix/downloads/marathon-phoenix-1-4-2",
+      "result": "Secure curl request returned 200. Static SlackBuilds mirror independently verified with normal TLS; no need to store expiring ModDB CDN token."
+    }
+  ]
+}

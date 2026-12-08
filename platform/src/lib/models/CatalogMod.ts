@@ -1,4 +1,5 @@
 import { Schema, model, models } from "mongoose";
+import { modLaunchConfigSchema } from "../modLaunchConfig";
 import { ModHardwareRequirementsSchema } from "@/lib/models/hardwareRequirementsSchema";
 
 const GameArtSchema = new Schema(
@@ -68,6 +69,16 @@ const CatalogModSchema = new Schema(
     directUrlLinux: { type: String, default: null },
     /** Path under the base game install dir (e.g. "mods"). Empty = game root. */
     installRelativePath: { type: String, default: "mods" },
+    launchConfig: { type: new Schema({
+      kind: { type: String, enum: ["base-game"], required: true },
+      dataPath: { type: String, required: true },
+      args: { type: [String], required: true },
+      runtimeByPlatform: { type: Schema.Types.Mixed, default: undefined },
+    }, { _id: false }), default: null, validate: {
+      validator: (value: { toObject?: () => unknown } | null) => value == null ||
+        modLaunchConfigSchema.safeParse(value.toObject ? value.toObject() : value).success,
+      message: "Invalid mod launchConfig",
+    } },
     art: { type: GameArtSchema, required: true },
     coverImage: { type: String, default: null },
     screenshots: { type: [String], default: [] },

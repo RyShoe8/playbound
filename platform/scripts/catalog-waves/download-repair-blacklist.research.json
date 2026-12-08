@@ -1,0 +1,16 @@
+{
+  "slug": "flightgear-addon-blacklist",
+  "upstream": "https://gitlab.com/JohanG/blacklist/-/archive/master/blacklist-master.zip",
+  "verifiedMirror": "https://mirror.playbound.club/games/flightgear/addon-blacklist/blacklist-master.zip",
+  "bytes": 19759,
+  "sha256": "7c8429ff255988045c779e1d1a64f97d64b03641e77698d48f3d172572f3e69f",
+  "identical": true,
+  "archiveVerified": true,
+  "license": "GPL-3.0 (COPYING and LICENSE included)",
+  "currentDirectUrl": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/mods/flightgear-addon-blacklist/blacklist-master.zip",
+  "changeScope": [
+    "directUrl",
+    "archiveSha256"
+  ],
+  "installRelativePathPreserved": true
+}

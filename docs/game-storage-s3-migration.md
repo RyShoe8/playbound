@@ -1,5 +1,18 @@
 # Game archive migration to Ceph S3
 
+## Package storage policy
+
+Game, mod and edition download packages must use verified upstream sources or
+the private S3 archive, served through `mirror.playbound.club`. Do not create
+permanent Vercel Blob package copies. The legacy `mirror:asset`,
+`upload:artifact`, and `upload-game-assets.ts` Blob upload scripts are retired.
+Launcher application releases and catalog images/video are separate assets.
+
+The existing browser package-upload route still uses temporary Blob staging
+before S3 verification and cleanup. This is a remaining migration task, not
+evidence that the entire upload pipeline is Blob-free. Do not delete an old
+package until its replacement and catalog URL have been verified.
+
 ## Automatic archive updates
 
 The daily catalog version sweep queues concrete upstream release packages for

@@ -27,10 +27,22 @@ vi.mock("@/lib/models/ModClassification", () => ({
   },
 }));
 
-import { listMods, getMod, modCountsByGame } from "./mods";
+import { listMods, getMod, modCountsByGame, toInstallMeta } from "./mods";
 import { mods as seedMods } from "@/lib/data/mods";
 
 describe("mods visibility and seed fallback integrity", () => {
+  it("serializes mod launch configuration from database to install response, including removal", async () => {
+    const launchConfig = { kind: "base-game" as const, dataPath: "Nested/Data", args: ["{dataDir}"], runtimeByPlatform: {
+      darwin: { url: "https://example.test/engine.dmg", archive: "dmg" as const, sha256: "a".repeat(64), exeHint: "Engine.app" },
+    } };
+    const doc = { ...seedMods[0], status: "published", published: true, launchConfig };
+    mockFindOne.mockReturnValue({ lean: async () => doc });
+    const mod = await getMod(doc.slug);
+    expect(mod?.launchConfig).toEqual(launchConfig);
+    expect(toInstallMeta(mod!)?.launchConfig).toEqual(launchConfig);
+    mockFindOne.mockReturnValue({ lean: async () => ({ ...doc, launchConfig: null }) });
+    expect(toInstallMeta((await getMod(doc.slug))!)?.launchConfig).toBeNull();
+  });
   beforeEach(() => {
     mockFind.mockReset();
     mockFindOne.mockReset();

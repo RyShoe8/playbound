@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "alephone-marathon-red",
+    "url": "https://github.com/treellama/scenario-utilities/releases/download/converted-scenarios/MarathonRED.zip",
+    "bytes": 32490178,
+    "sha256": "a9f90c512cc89bb515fd8f82cbb5668d27c8a31656ecfa0c20bcc5d2b3e85de7",
+    "crc": "passed",
+    "roots": [
+      "Marathon RED"
+    ]
+  },
+  {
+    "slug": "alephone-pathways-into-darkness",
+    "url": "https://simplici7y.s3.amazonaws.com/static/versions/item-7101/06de0635-0375-49c8-9cc2-bba1ebe26259/AOPID_v1.4.zip",
+    "bytes": 28923208,
+    "sha256": "98bb1566d3bd38e2438376c512b2198eb8147afabe82a5e249cf6d13e9622f69",
+    "crc": "passed",
+    "roots": [
+      "AOPID_v1.4"
+    ]
+  }
+]

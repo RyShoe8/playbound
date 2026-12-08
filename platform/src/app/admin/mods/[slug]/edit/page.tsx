@@ -44,6 +44,7 @@ export default async function AdminEditModPage({ params }: { params: Promise<{ s
     directUrl: doc.directUrl ? String(doc.directUrl) : null,
     archiveSha256: doc.archiveSha256 ? String(doc.archiveSha256) : null,
     installRelativePath: String(doc.installRelativePath ?? "mods"),
+    launchConfig: (doc.launchConfig as ModPayload["launchConfig"]) ?? null,
     platforms: Array.isArray(doc.platforms)
       ? (doc.platforms as ModPayload["platforms"])
       : [],

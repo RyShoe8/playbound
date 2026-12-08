@@ -835,6 +835,25 @@ export function ModEditorForm({
       </div>
 
       <div>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={Boolean(form.launchConfig)} onChange={e => patch("launchConfig",
+            e.target.checked ? { kind: "base-game", dataPath: ".", args: ["{dataDir}"] } : null)} />
+          Launch this mod&apos;s data with the base game
+        </label>
+        {form.launchConfig && <div className="mt-3 space-y-3">
+          <label className={label}>Data folder inside the installed mod
+            <input className={field} value={form.launchConfig.dataPath} placeholder="Scenario/Data"
+              onChange={e => patch("launchConfig", { ...form.launchConfig!, dataPath: e.target.value })} />
+          </label>
+          <label className={label}>Additional arguments (one per line)
+            <textarea className={area} value={form.launchConfig.args.join("\n")} rows={3}
+              onChange={e => patch("launchConfig", { ...form.launchConfig!, args: e.target.value.split("\n") })} />
+          </label>
+          <p className="text-xs text-muted-foreground">Use . for the mod folder itself. Include {"{dataDir}"} on its own line for the resolved data folder. Helper executables in this mod will not be launched.</p>
+        </div>}
+      </div>
+
+      <div>
         <label className={label}>Desktop platforms</label>
         <p className="mt-1 text-[11px] text-muted-foreground">
           Leave all unchecked for every OS. Check only the host OS when the add-on is Windows- or Linux-specific.
