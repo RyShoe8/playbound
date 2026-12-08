@@ -9,6 +9,10 @@ let setupUntil = 0;
 export function creativeScope(input: Record<string, unknown>) {
   const { organizationId: org, companyId: company, assetId: asset } = input;
   if (![org, company, asset].every(id => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id))) throw Error('Invalid creative scope');
+  if (input.kind === 'three-d') {
+    if (input.extension !== 'glb') throw Error('Unsupported 3D file');
+    return { staging: `${CREATIVE_PREFIX}staging/${org}/${company}/${asset}.glb`, source: `${CREATIVE_PREFIX}organizations/${org}/companies/${company}/three-d/${asset}/source.glb` };
+  }
   if (input.kind === 'video') {
     if (typeof input.extension !== 'string' || !['fcproj','ecproj','mp4','webm','mov','wav','mp3','ogg','m4a','png','jpg','jpeg','webp','gif','srt','vtt'].includes(input.extension)) throw Error('Unsupported video file');
     return { staging: `${CREATIVE_PREFIX}staging/${org}/${company}/${asset}.${input.extension}`, source: `${CREATIVE_PREFIX}organizations/${org}/companies/${company}/videos/${asset}/source.${input.extension}` };
@@ -51,7 +55,7 @@ export async function nucleasCreativeAction(input: Record<string, unknown>) {
       return { url };
     }
     if (input.action === 'download') {
-      const filename = input.kind === 'video' ? `source.${input.extension}` : 'animation.rigby';
+      const filename = ['video', 'three-d'].includes(String(input.kind)) ? `source.${input.extension}` : 'animation.rigby';
       const url = await getSignedUrl(s3, new GetObjectCommand({ ...base, Key: input.staging === true ? keys.staging : keys.source, ResponseContentDisposition: `attachment; filename="${filename}"` }), { expiresIn: 300 });
       return { url };
     }
@@ -66,7 +70,7 @@ export async function nucleasCreativeAction(input: Record<string, unknown>) {
     }
     // Only the authenticated Nucleas retention service selects these private video objects.
     // Never accepts a raw object key, game path, animation key or bucket.
-    if (input.action === 'remove-video' && input.kind === 'video') {
+    if ((input.action === 'remove-video' && input.kind === 'video') || (input.action === 'remove-three-d' && input.kind === 'three-d')) {
       await s3.send(new DeleteObjectCommand({ ...base, Key: keys.source }));
       return { completed: true };
     }

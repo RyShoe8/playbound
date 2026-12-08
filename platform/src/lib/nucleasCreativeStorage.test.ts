@@ -9,6 +9,13 @@ function configure() {
 }
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllEnvs();});
 describe('Nucleas creative access on existing game storage',()=>{
+  it('isolates 3D files and rejects unsupported formats and game paths',()=>{
+    const model={...scope,kind:'three-d',extension:'glb'};
+    expect(creativeScope(model).source).toBe(`nucleas/creative/organizations/${scope.organizationId}/companies/${scope.companyId}/three-d/${scope.assetId}/source.glb`);
+    expect(creativeScope(model).staging).toBe(`nucleas/creative/staging/${scope.organizationId}/${scope.companyId}/${scope.assetId}.glb`);
+    for(const extension of ['mp4','rigby','../../game.zip','exe'])expect(()=>creativeScope({...model,extension})).toThrow();
+    expect(()=>creativeScope({...model,assetId:'../../game'})).toThrow();
+  });
   it('isolates video uploads and cleanup from games and animation sources',async()=>{
     configure();const commands:{type:string;input:Record<string,unknown>}[]=[];
     vi.spyOn(S3Client.prototype,'send').mockImplementation((async(command:{constructor:{name:string};input:Record<string,unknown>})=>{commands.push({type:command.constructor.name,input:command.input});return {};}) as never);
@@ -17,6 +24,12 @@ describe('Nucleas creative access on existing game storage',()=>{
     await nucleasCreativeAction({...video,action:'remove-video'});
     expect(commands).toEqual([{type:'DeleteObjectCommand',input:{Bucket:'playbound',Key:creativeScope(video).source}}]);
     await expect(nucleasCreativeAction({...scope,action:'remove-video'})).rejects.toThrow();
+    commands.length=0;
+    const model={...scope,kind:'three-d',extension:'glb'};
+    await nucleasCreativeAction({...model,action:'remove-three-d'});
+    expect(commands).toEqual([{type:'DeleteObjectCommand',input:{Bucket:'playbound',Key:creativeScope(model).source}}]);
+    await expect(nucleasCreativeAction({...video,action:'remove-three-d'})).rejects.toThrow();
+    await expect(nucleasCreativeAction({...scope,action:'remove-three-d'})).rejects.toThrow();
     for(const extension of ['../../game.zip','exe','rigby','js'])expect(()=>creativeScope({...video,extension})).toThrow();
     await expect(nucleasCreativeAction({...video,action:'upload',size:501*1024*1024})).rejects.toThrow();
   });
