@@ -8,12 +8,57 @@
   },
   "sourcePrecedence": "Previous TR set policies followed by cloud-followup-Release.json as the sole canonical follow-up operation set. Individual wave/research artifacts are provenance only, not additional operations. All eight follow-up policies are integrated in source; matching launcher release remains pending. Historical deferred/requires-launcher filenames do not indicate missing source integration.",
   "releaseStatus": {
-    "followupCatalogApplied": false,
-    "productionReceipt": null,
+    "followupCatalogApplied": true,
+    "productionReceipt": {
+      "commit": "f2a3e555",
+      "applyRun": "https://github.com/RyShoe8/playbound/actions/runs/47988087600",
+      "applyResult": "success",
+      "repositoryChecks": "https://github.com/RyShoe8/playbound/actions/runs/47988087588",
+      "repositoryChecksResult": "success",
+      "liveVerification": {
+        "baseInstallResponses": 4,
+        "publicEditionResponses": 4,
+        "mismatches": 0,
+        "statusesPreserved": true,
+        "method": "Authenticated built-in browser DOM readback; sorted-key FNV policy fingerprints. Initial stale edition cache refreshed before final verification.",
+        "fingerprints": {
+          "blastlane-racers": "38bcc6de",
+          "bombanana": "4833c122",
+          "sephiria": "d57fb774",
+          "the-legend-of-zelda-mystery-of-solarus-dx": "fcf4d5c7",
+          "wing-commander-35th-anniversary-edition/wing-commander-rtx": "cd10a488",
+          "caesar-3/julius": "b74305e1",
+          "resident-evil/bio-crisis": "aabf7f1a",
+          "syndicate-wars/syndwarsfx": "ddd03504"
+        }
+      },
+      "validation": {
+        "launcherTestsPassed": 1295,
+        "launcherTestsFailed": 0,
+        "schemaTestsPassed": 28,
+        "typecheck": "passed",
+        "changedFileLint": "passed"
+      },
+      "launcherDelivery": {
+        "version": "0.3.250",
+        "versionBumped": false,
+        "windowsBuildPending": true,
+        "macBuildRun": 47988087595,
+        "linuxBuildRun": 47988087608,
+        "macLinuxBuildResult": "success",
+        "channelPublishRuns": [
+          47988138425,
+          47988115342
+        ],
+        "channelPublishResult": "success",
+        "feedsAndInstalledClientsVerified": false
+      },
+      "gameplayTested": false
+    },
     "matchingLauncherReleasePending": true,
     "capabilitiesShippedByThisReview": false,
     "gameplayTested": false,
-    "note": "Parent will append verified rollout receipt. Existing TR deployment is historical; native follow-ups require matching source capabilities in a released launcher build. Source/static/synthetic review does not establish physical save/load acceptance.",
+    "note": "All eight follow-up policies applied and verified live. Repository checks passed. Matching Windows launcher build/release remains pending. Automatic Mac/Linux build and publish jobs succeeded, but feeds and installed clients were not independently verified. No physical save/load acceptance claimed.",
     "sourceCapabilitiesIntegrated": true
   },
   "previousTRDeployment": {
@@ -869,7 +914,7 @@
         "previousTRPolicyApplied": true,
         "followupPrepared": true,
         "inCurrentFollowupAssembly": true,
-        "followupApplied": false,
+        "followupApplied": true,
         "sourceCapabilitiesIntegrated": true
       },
       "capabilityRelease": "matching-launcher-release-pending",
@@ -1761,7 +1806,7 @@
         "previousTRPolicyApplied": true,
         "followupPrepared": true,
         "inCurrentFollowupAssembly": true,
-        "followupApplied": false,
+        "followupApplied": true,
         "sourceCapabilitiesIntegrated": true
       },
       "capabilityRelease": "matching-launcher-release-pending",
@@ -2174,7 +2219,7 @@
         "previousTRPolicyApplied": true,
         "followupPrepared": true,
         "inCurrentFollowupAssembly": true,
-        "followupApplied": false,
+        "followupApplied": true,
         "sourceCapabilitiesIntegrated": true
       },
       "capabilityRelease": "matching-launcher-release-pending",
@@ -2542,7 +2587,7 @@
         "previousTRPolicyApplied": true,
         "followupPrepared": true,
         "inCurrentFollowupAssembly": true,
-        "followupApplied": false,
+        "followupApplied": true,
         "sourceCapabilitiesIntegrated": true
       },
       "capabilityRelease": "matching-launcher-release-pending",
@@ -2661,7 +2706,7 @@
         "previousTRPolicyApplied": true,
         "followupPrepared": true,
         "inCurrentFollowupAssembly": true,
-        "followupApplied": false,
+        "followupApplied": true,
         "sourceCapabilitiesIntegrated": true
       },
       "capabilityRelease": "matching-launcher-release-pending",
@@ -2718,7 +2763,7 @@
         "previousTRPolicyApplied": true,
         "followupPrepared": true,
         "inCurrentFollowupAssembly": true,
-        "followupApplied": false,
+        "followupApplied": true,
         "sourceCapabilitiesIntegrated": true
       },
       "capabilityRelease": "matching-launcher-release-pending",
@@ -2847,7 +2892,7 @@
         "previousTRPolicyApplied": true,
         "followupPrepared": true,
         "inCurrentFollowupAssembly": true,
-        "followupApplied": false,
+        "followupApplied": true,
         "sourceCapabilitiesIntegrated": true
       },
       "capabilityRelease": "matching-launcher-release-pending",
@@ -3047,7 +3092,7 @@
         "previousTRPolicyApplied": true,
         "followupPrepared": true,
         "inCurrentFollowupAssembly": true,
-        "followupApplied": false,
+        "followupApplied": true,
         "sourceCapabilitiesIntegrated": true
       },
       "capabilityRelease": "matching-launcher-release-pending",
