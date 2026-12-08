@@ -8,7 +8,9 @@ const { snapshotModFiles } = require('../../services/autoUpdate');
 // opening are substituted. Files are synthetic, not a gameplay compatibility test.
 for (const edited of [false, true]) {
   test(`manual mod rollback ${edited ? 'preserves edits for inspection' : 'restores accepted backup'}`, async ({}, testInfo) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'playbound-mod-smoke-'));
+    // macOS exposes its temp folder through /var -> /private/var. Canonicalize
+    // the fixture, not production inputs: rollback still rejects symlink paths.
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'playbound-mod-smoke-')));
     const target = path.join(root, 'games', 'fixture');
     const incoming = path.join(root, 'incoming');
     const dir = path.join(root, 'mod-rollbacks', 'fixture-mod');

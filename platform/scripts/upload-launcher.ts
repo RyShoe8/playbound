@@ -261,6 +261,10 @@ async function registerLauncherArtifact(input: {
   /** Only a signed Windows release is eligible for automatic VPS archival. */
   archiveToVps: boolean;
 }) {
+  if (!process.env.MONGODB_URI?.match(/^mongodb(?:\+srv)?:\/\//)) {
+    console.log("  Mirror registration deferred to the scheduled Register launcher artifacts workflow; Blob release is complete.");
+    return;
+  }
   try {
     const version = input.setupName.match(/(\d+\.\d+\.\d+)/)?.[1] || "unknown";
     const bytes = readFileSync(input.setupPath);

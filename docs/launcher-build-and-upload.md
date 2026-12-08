@@ -176,3 +176,7 @@ Site + updater prefer R2/VPS via `/api/launcher/download[/PlayBound-Setup-<ver>.
 - [ ] Update feed URL ends with `.exe`
 - [ ] Unsigned admin upload used default channel (no `--prod`) when asked for admin-only
 - [ ] Unsigned public promote used `--promote-prod --i-know-its-unsigned` and the SmartScreen / auto-update caveat was stated
+
+## Mirror registration after Blob uploads
+
+The **Register launcher artifacts** GitHub workflow reconciles the three admin feeds hourly and can also be run manually. It uses the existing CI MongoDB secret; local release machines need only the Blob credential. New artifacts are streamed from the fixed PlayBound Blob origin and checked against the feed size and SHA-512 before registration. Already verified versions skip the download. Existing conflicting hashes or sizes stop registration for that platform, and existing VPS/R2 state is preserved. This bookkeeping job does not publish feeds, change channels, or archive unsigned Windows releases. A local upload without MongoDB configuration reports registration as deferred.

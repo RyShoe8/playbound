@@ -1,0 +1,33 @@
+name: Register launcher artifacts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - platform/scripts/register-launcher-artifacts.ts
+      - .github/workflows/register-launcher-artifacts.yml
+permissions:
+  contents: read
+concurrency:
+  group: register-launcher-artifacts
+  cancel-in-progress: false
+jobs:
+  register:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - run: npm ci
+        working-directory: platform
+      - name: Verify published artifacts and register exact versions
+        run: npx tsx scripts/register-launcher-artifacts.ts
+        working-directory: platform
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
