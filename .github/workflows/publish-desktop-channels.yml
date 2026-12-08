@@ -32,6 +32,9 @@ jobs:
           node-version: 22
       - name: Verify and stage existing artifact
         id: stage
+        # A completed Linux build says nothing about the parallel Mac build.
+        # Each build completion promotes only its own verified platform.
+        if: github.event_name != 'workflow_run' || (matrix.platform == 'mac' && github.event.workflow_run.name == 'Build macOS Launcher') || (matrix.platform == 'linux' && github.event.workflow_run.name == 'Build Linux Launcher')
         run: node scripts/stage-desktop-channel.mjs ${{ matrix.platform }}
         working-directory: platform
       - name: Install upload dependencies
