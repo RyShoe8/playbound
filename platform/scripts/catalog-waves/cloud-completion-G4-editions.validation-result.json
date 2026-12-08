@@ -1,0 +1,33 @@
+{
+  "verifiedAt": "2026-12-08T02:39:30.435Z",
+  "editionTests": {
+    "pass": 30,
+    "fail": 0,
+    "profiles": 17,
+    "snapshots": 17,
+    "restores": 34
+  },
+  "luantiTests": {
+    "pass": 41,
+    "fail": 0,
+    "independentSafetyRegressions": 5,
+    "editionIsolationTests": 4,
+    "actualLocalCloudIpcPass": true
+  },
+  "editionStrictSchema": "passed",
+  "luantiStrictSchema": "passed all six operations",
+  "publicGuards": {
+    "matched": 16,
+    "total": 16,
+    "receipt": "cloud-completion-G4-editions.public-guards.json"
+  },
+  "gameplayTested": false,
+  "dbApplied": false,
+  "integrationBlocker": null,
+  "parentReportedFullLauncher": {
+    "pass": 1114,
+    "fail": 0,
+    "scope": "Reported before new G controller integration test; not rerun here"
+  },
+  "luantiEditionIsolation": "Bound launch --gameid enforced for snapshots/safety/uploads/restore; foreign archives rejected before live writes."
+}

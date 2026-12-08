@@ -1,0 +1,1588 @@
+{
+  "capturedAt": "2026-12-08T02:13:23.625Z",
+  "verification": "Source-reviewed and synthetic only; not gameplay tested. No DB apply or launcher release performed.",
+  "sourceReceipts": [
+    {
+      "name": "dfu-Assets-Scripts-Game-Serialization-SaveLoadManager.cs",
+      "url": "https://raw.githubusercontent.com/Interkarma/daggerfall-unity/fb2627082fabe473bf108c816263b71c6e26ace6/Assets/Scripts/Game/Serialization/SaveLoadManager.cs",
+      "status": 200,
+      "sha256": "e53ae9cf963895b0a0bfa0700d7aae16d14ffe75cd1c3e7a0116a509217ce2d2"
+    },
+    {
+      "name": "dfu-Assets-Scripts-SettingsManager.cs",
+      "url": "https://raw.githubusercontent.com/Interkarma/daggerfall-unity/fb2627082fabe473bf108c816263b71c6e26ace6/Assets/Scripts/SettingsManager.cs",
+      "status": 200,
+      "sha256": "6096301e0ff2b333d292f4bc691749fed2d9e498a3e3a04fed0cefad239f7de2"
+    },
+    {
+      "name": "dfu-ProjectSettings-ProjectSettings.asset",
+      "url": "https://raw.githubusercontent.com/Interkarma/daggerfall-unity/fb2627082fabe473bf108c816263b71c6e26ace6/ProjectSettings/ProjectSettings.asset",
+      "status": 200,
+      "sha256": "d28d2a776bec5ee9361a0b68b7ec219a2e624d54735bc2f7645f289ed4ffbf79"
+    },
+    {
+      "name": "dfo-app-lib-fileStorage.cjs",
+      "url": "https://raw.githubusercontent.com/Lattymoy/daggerfall-js-source/a3eb1605ea1dc391b691fe314377458a7e63e483/app/lib/fileStorage.cjs",
+      "status": 200,
+      "sha256": "73d0a9f0e7a9b88dc175cafff4df2da3b3970ac0c8b2f06f5b5cca7df7bb3652"
+    },
+    {
+      "name": "dfo-src-systems-save-saveSlots.js",
+      "url": "https://raw.githubusercontent.com/Lattymoy/daggerfall-js-source/a3eb1605ea1dc391b691fe314377458a7e63e483/src/systems/save/saveSlots.js",
+      "status": 200,
+      "sha256": "65500b607622dc81e632c45c9ab0ab9f091b6b3be701155aeb4e8a4cbb86c58a"
+    },
+    {
+      "name": "dfo-src-systems-cloudSaves.js",
+      "url": "https://raw.githubusercontent.com/Lattymoy/daggerfall-js-source/a3eb1605ea1dc391b691fe314377458a7e63e483/src/systems/cloudSaves.js",
+      "status": 200,
+      "sha256": "3ae93b8b57b0090a3e7b9c15f5d2eaa380728dbea4a58ed010c20176fc1ed6dd"
+    },
+    {
+      "name": "dfo-src-systems-realmSaves.js",
+      "url": "https://raw.githubusercontent.com/Lattymoy/daggerfall-js-source/a3eb1605ea1dc391b691fe314377458a7e63e483/src/systems/realmSaves.js",
+      "status": 200,
+      "sha256": "1ac7dec93d84e900f06981ff983e340de4d520b9de459c9d634e478e029c961e"
+    },
+    {
+      "name": "dfo-app-main.cjs",
+      "url": "https://raw.githubusercontent.com/Lattymoy/daggerfall-js-source/a3eb1605ea1dc391b691fe314377458a7e63e483/app/main.cjs",
+      "status": 200,
+      "sha256": "fe8eac1b29e0b562ffedfb9623f5ad4efd366190f8795d2b394c02eb7ed096f4"
+    },
+    {
+      "name": "dfo-README.md",
+      "url": "https://raw.githubusercontent.com/Lattymoy/daggerfall-js-source/a3eb1605ea1dc391b691fe314377458a7e63e483/README.md",
+      "status": 200,
+      "sha256": "2c4b76723c0b8e5a6221dccde1b86df033d4883d8c8d23e5f63e150e3c3801ab"
+    },
+    {
+      "name": "arena-README.md",
+      "url": "https://raw.githubusercontent.com/afritz1/OpenTESArena/dda65caa2864537b0755a597fdbf5d643cfa8d51/README.md",
+      "status": 200,
+      "sha256": "97ce1311994b91c503ce968d6e5b1710e9cc5559d91719351c1d25badfeabbb7"
+    },
+    {
+      "name": "arena-OpenTESArena-src-Interface-LoadSaveUiMVC.cpp",
+      "url": "https://raw.githubusercontent.com/afritz1/OpenTESArena/dda65caa2864537b0755a597fdbf5d643cfa8d51/OpenTESArena/src/Interface/LoadSaveUiMVC.cpp",
+      "status": 200,
+      "sha256": "87ce666261f5c038cf0c185a50ed740957d6e6fd406c84b6a05dde1957a77ea7"
+    },
+    {
+      "name": "dfuApp",
+      "url": "https://raw.githubusercontent.com/Interkarma/daggerfall-unity/fb2627082fabe473bf108c816263b71c6e26ace6/Assets/Scripts/DaggerfallUnityApplication.cs",
+      "status": 200,
+      "bytes": 4191,
+      "sha256": "4a4adb31191cf800c44f32268e78be89c14534da008e7786966d6ee642cef586"
+    },
+    {
+      "name": "tripleRoot",
+      "url": "https://raw.githubusercontent.com/triplea-game/triplea/61c6128871542fb9b8ca63970f9e631a02afc463/game-app/game-core/src/main/java/games/strategy/engine/ClientFileSystemHelper.java",
+      "status": 200,
+      "bytes": 5834,
+      "sha256": "b5d2ad80fc10ecab26b554db0f637a2794126b8605dde1faaa67b97883774e72"
+    },
+    {
+      "name": "tripleSetting",
+      "url": "https://raw.githubusercontent.com/triplea-game/triplea/61c6128871542fb9b8ca63970f9e631a02afc463/game-app/game-core/src/main/java/games/strategy/triplea/settings/ClientSetting.java",
+      "status": 200,
+      "bytes": 19478,
+      "sha256": "be76332cdac997acaed13adbe6fcba3943de3ab4a90b21c3f0d7b3c2cd513865"
+    },
+    {
+      "name": "uqmHd",
+      "url": "https://downloads.sourceforge.net/project/urquanmastershd/Beta%201/uqm-hd_0.2.src.tar.gz",
+      "status": 200,
+      "bytes": 60736559,
+      "sha256": "9a94cce18e039a0447a758abed52e72694b279279d7a7eea19a93dfe667f0e73"
+    },
+    {
+      "name": "uqmSource.tgz",
+      "url": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8.0-src.tgz",
+      "sha256": "24f2f7db9cf7faf53b95f9e2580e6f596205a98ed0c335cfe834c64785ad4f5a",
+      "inspection": "Read-only tar source extraction; no execution"
+    },
+    {
+      "name": "uqmHd.tar.gz",
+      "url": "https://downloads.sourceforge.net/project/urquanmastershd/Beta%201/uqm-hd_0.2.src.tar.gz",
+      "sha256": "9a94cce18e039a0447a758abed52e72694b279279d7a7eea19a93dfe667f0e73",
+      "inspection": "Read-only tar source extraction; no execution"
+    }
+  ],
+  "publicConfigReceipts": [
+    {
+      "slug": "luanti",
+      "installUrl": "https://playbound.club/api/games/luanti/install",
+      "editionsUrl": "https://playbound.club/api/games/luanti/editions",
+      "install": {
+        "slug": "luanti",
+        "title": "Luanti",
+        "blurb": "An infinite voxel sandbox — and an engine for a thousand games.",
+        "kind": "github-zip",
+        "art": [
+          "#14532d",
+          "#a3e635"
+        ],
+        "approxSize": "~150 MB",
+        "genres": [
+          "Sandbox",
+          "Simulation"
+        ],
+        "tags": [
+          "Voxel",
+          "Building",
+          "Survival",
+          "Game Platform"
+        ],
+        "launchMethods": [
+          "install",
+          "server"
+        ],
+        "features": [],
+        "multiplayer": true,
+        "hasServerBrowser": true,
+        "isMultiplayer": true,
+        "coverImage": "https://playbound.club/games/luanti/cover.webp",
+        "repo": "luanti-org/luanti",
+        "assetPattern": "-win64\\.zip$",
+        "exeHint": "luanti|minetest",
+        "versionLabel": "5.18.1",
+        "connectArgs": [
+          "--go",
+          "--address",
+          "{host}",
+          "--port",
+          "{port}"
+        ],
+        "fixes": {
+          "modsDir": {
+            "paths": [
+              "%APPDATA%/Luanti"
+            ],
+            "fallback": "%APPDATA%/Minetest"
+          }
+        },
+        "hostLaunch": {
+          "port": 30000,
+          "protocol": "udp",
+          "binaryHint": "luantiserver",
+          "argsTemplate": [
+            "--port",
+            "{port}"
+          ]
+        },
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "luanti-org/luanti",
+              "assetPattern": "-win64\\.zip$",
+              "exeHint": "luanti|minetest",
+              "url": null,
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": null,
+              "versionLabel": null,
+              "knownExePaths": [],
+              "installRoot": null,
+              "connectArgs": [
+                "--go",
+                "--address",
+                "{host}",
+                "--port",
+                "{port}"
+              ],
+              "note": null,
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          }
+        },
+        {
+          "slug": "voxelibre",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "luanti-org/luanti",
+              "assetPattern": "-win64\\.zip$",
+              "exeHint": "luanti|minetest",
+              "launchArgs": [
+                "--gameid",
+                "mineclone2"
+              ],
+              "connectArgs": [
+                "--go",
+                "--address",
+                "{host}",
+                "--port",
+                "{port}"
+              ],
+              "note": "Luanti 64-bit Windows plus VoxeLibre from ContentDB into games/. Launches mineclone2.",
+              "overlayUrl": "https://content.luanti.org/packages/Wuzzy/mineclone2/download/",
+              "overlayFileName": "mineclone2.zip",
+              "overlayDest": "games",
+              "versionLabel": "5.18.1"
+            }
+          }
+        },
+        {
+          "slug": "mineclonia",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "luanti-org/luanti",
+              "assetPattern": "-win64\\.zip$",
+              "exeHint": "luanti|minetest",
+              "launchArgs": [
+                "--gameid",
+                "mineclonia"
+              ],
+              "connectArgs": [
+                "--go",
+                "--address",
+                "{host}",
+                "--port",
+                "{port}"
+              ],
+              "note": "Luanti win64 with Mineclonia survival game overlaid.",
+              "overlayUrl": "https://content.luanti.org/packages/ryvnf/mineclonia/download/",
+              "overlayFileName": "mineclonia.zip",
+              "overlayDest": "games",
+              "versionLabel": "5.18.1"
+            }
+          }
+        },
+        {
+          "slug": "nodecore",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "luanti-org/luanti",
+              "assetPattern": "-win64\\.zip$",
+              "exeHint": "luanti|minetest",
+              "launchArgs": [
+                "--gameid",
+                "nodecore"
+              ],
+              "note": "Luanti win64 with NodeCore game package overlaid.",
+              "overlayUrl": "https://content.luanti.org/packages/Warr1024/nodecore/download/",
+              "overlayFileName": "nodecore.zip",
+              "overlayDest": "games",
+              "versionLabel": "5.18.1"
+            }
+          }
+        },
+        {
+          "slug": "exile",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "luanti-org/luanti",
+              "assetPattern": "-win64\\.zip$",
+              "exeHint": "luanti|minetest",
+              "launchArgs": [
+                "--gameid",
+                "exile"
+              ],
+              "note": "Luanti win64 with Exile survival game package overlaid.",
+              "overlayUrl": "https://content.luanti.org/packages/Mantar/exile/download/",
+              "overlayFileName": "exile.zip",
+              "overlayDest": "games",
+              "versionLabel": "5.18.1"
+            }
+          }
+        },
+        {
+          "slug": "asuna",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "luanti-org/luanti",
+              "assetPattern": "-win64\\.zip$",
+              "exeHint": "luanti|minetest",
+              "launchArgs": [
+                "--gameid",
+                "asuna"
+              ],
+              "note": "Luanti win64 with Asuna game package overlaid.",
+              "overlayUrl": "https://content.luanti.org/packages/EmptyStar/asuna/download/",
+              "overlayFileName": "asuna.zip",
+              "overlayDest": "games",
+              "versionLabel": "5.18.1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "daggerfall",
+      "installUrl": "https://playbound.club/api/games/daggerfall/install",
+      "editionsUrl": "https://playbound.club/api/games/daggerfall/editions",
+      "install": {
+        "slug": "daggerfall",
+        "title": "The Elder Scrolls II: Daggerfall",
+        "blurb": "A kingdom-sized RPG rebuilt for modern adventurers.",
+        "kind": "direct-zip",
+        "art": [
+          "#1e1b4b",
+          "#a78bfa"
+        ],
+        "approxSize": "~500 MB",
+        "genres": [
+          "RPG",
+          "Sandbox"
+        ],
+        "tags": [
+          "Open World",
+          "Classic",
+          "Fantasy",
+          "Mods"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/daggerfall/cover-3df9e7053f4f76fb.webp",
+        "exeHint": "FALL.EXE",
+        "url": "https://cdnstatic.bethsoft.com/elderscrolls.com/assets/files/tes/extras/DFInstall.zip",
+        "fileName": "DFInstall.zip",
+        "versionLabel": "1.0 (Bethesda freeware release)",
+        "knownExePaths": [
+          "DFCD/DAGGER/FALL.EXE",
+          "DAGGER/FALL.EXE",
+          "FALL.EXE"
+        ],
+        "launchArgs": [
+          "Z.CFG"
+        ],
+        "note": "Bethesda's freeware Classic DOS release, configured automatically and launched through PlayBound-managed DOSBox Staging. Daggerfall Unity is available as its own edition.",
+        "needsDosBox": true,
+        "fixes": {
+          "saves": {
+            "path": "%APPDATA%\\Daggerfall Unity\\Saves",
+            "verified": "documented — Daggerfall Unity saves directory in AppData"
+          }
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "repo": null,
+              "assetPattern": null,
+              "exeHint": "FALL.EXE",
+              "url": "https://cdnstatic.bethsoft.com/elderscrolls.com/assets/files/tes/extras/DFInstall.zip",
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "DFInstall.zip",
+              "versionLabel": "1.0 (Bethesda freeware release)",
+              "knownExePaths": [
+                "DFCD/DAGGER/FALL.EXE",
+                "DAGGER/FALL.EXE",
+                "FALL.EXE"
+              ],
+              "installRoot": null,
+              "connectArgs": [],
+              "note": "Bethesda's freeware Classic DOS release, configured automatically and launched through PlayBound-managed DOSBox Staging. Daggerfall Unity is available as its own edition.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null,
+              "needsDosBox": true
+            }
+          }
+        },
+        {
+          "slug": "daggerfall-online",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-installer",
+              "repo": "Lattymoy/daggerfall-js-source",
+              "assetPattern": "^DFO-Online-win-x64-setup\\.exe$",
+              "assetPatternMac": "^DFO-Online-mac-arm64\\.dmg$",
+              "assetPatternLinux": "^DFO-Online-linux-x86_64\\.AppImage$",
+              "exeHint": "DFO Online|Daggerfall Online|DaggerfallOnline",
+              "note": "Installs the DFO Online desktop app. PlayBound downloads Bethesda's freeware Daggerfall data from Bethesda's server and sets it up for you.",
+              "postInstallDaggerfallData": true,
+              "versionLabel": "app-v0.1.14669"
+            }
+          }
+        },
+        {
+          "slug": "daggerfall-unity",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "Interkarma/daggerfall-unity",
+              "assetPattern": "^dfu_windows_64bit-.*\\.zip$",
+              "assetPatternMac": "^dfu_mac_universal-.*\\.zip$",
+              "assetPatternLinux": "^dfu_linux_64bit-.*\\.zip$",
+              "exeHint": "DaggerfallUnity",
+              "knownExePaths": [
+                "DaggerfallUnity.exe",
+                "DaggerfallUnity.x86_64",
+                "DaggerfallUnity.app"
+              ],
+              "note": "Installs the current Daggerfall Unity release for your operating system, then sets up Daggerfall's free game data from Bethesda's freeware release.",
+              "versionLabel": "v1.1.1-cve-2025"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "morrowind",
+      "installUrl": "https://playbound.club/api/games/morrowind/install",
+      "editionsUrl": "https://playbound.club/api/games/morrowind/editions",
+      "install": {
+        "slug": "morrowind",
+        "title": "The Elder Scrolls III: Morrowind",
+        "blurb": "Get off the boat, ignore the prophecy, and get wonderfully lost.",
+        "kind": "github-installer",
+        "art": [
+          "#312e81",
+          "#a78bfa"
+        ],
+        "approxSize": "~1.0 GB",
+        "genres": [
+          "RPG",
+          "Adventure"
+        ],
+        "tags": [
+          "Classic",
+          "Mods",
+          "Open World",
+          "Fantasy",
+          "Multiplayer"
+        ],
+        "launchMethods": [
+          "install",
+          "server"
+        ],
+        "features": [],
+        "multiplayer": true,
+        "hasServerBrowser": true,
+        "isMultiplayer": true,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/morrowind/cover-1787352017549.webp",
+        "repo": "OpenMW/openmw",
+        "assetPattern": "OpenMW-.*-Windows-x64\\.exe$",
+        "exeHint": "openmw.exe",
+        "assetPatternMac": "OpenMW-.*-macOS-.*\\.dmg$",
+        "versionLabel": "openmw-0.51.0",
+        "knownExePaths": [
+          "openmw.exe",
+          "openmw-launcher.exe"
+        ],
+        "note": "Install OpenMW, then point it at your legal Morrowind GOTY data folder.",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        },
+        "hostLaunch": {
+          "port": 25565,
+          "protocol": "udp",
+          "binaryHint": "tes3mp-server",
+          "argsTemplate": [],
+          "configFile": "tes3mp-server-default.cfg",
+          "configKeys": [
+            "port",
+            "hostname",
+            "maximumPlayers",
+            "password"
+          ],
+          "scriptConfigFile": "server/scripts/config.lua",
+          "scriptConfigKeys": [
+            "gameMode"
+          ]
+        },
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "openmw",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-installer",
+              "repo": "OpenMW/openmw",
+              "assetPattern": "OpenMW-.*-Windows-x64\\.exe$",
+              "assetPatternMac": "OpenMW-.*-macOS-.*\\.dmg$",
+              "exeHint": "openmw.exe",
+              "knownExePaths": [
+                "openmw.exe",
+                "openmw-launcher.exe"
+              ],
+              "note": "Standalone OpenMW 64-bit engine installer. Point to your legal Morrowind GOTY data folder.",
+              "fixes": {
+                "saves": {
+                  "win32": {
+                    "path": {
+                      "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                      "files": [
+                        "**/*.omwsave"
+                      ],
+                      "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+                    },
+                    "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+                  },
+                  "darwin": {
+                    "path": {
+                      "directory": "%HOME%/Library/Application Support/openmw/saves",
+                      "files": [
+                        "**/*.omwsave"
+                      ],
+                      "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+                    },
+                    "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+                  }
+                }
+              },
+              "versionLabel": "openmw-0.51.0"
+            }
+          }
+        },
+        {
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-installer",
+              "repo": "OpenMW/openmw",
+              "assetPattern": "OpenMW-.*-Windows-x64\\.exe$",
+              "exeHint": "openmw.exe",
+              "url": null,
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": "OpenMW-.*-macOS-.*\\.dmg$",
+              "assetPatternLinux": null,
+              "fileName": null,
+              "versionLabel": "OpenMW 0.51",
+              "knownExePaths": [
+                "openmw.exe",
+                "openmw-launcher.exe"
+              ],
+              "installRoot": null,
+              "connectArgs": [],
+              "note": "Install OpenMW, then point it at your legal Morrowind GOTY data folder.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          }
+        },
+        {
+          "slug": "tes3mp",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-release",
+              "repo": "TES3MP/TES3MP",
+              "assetPattern": "^tes3mp\\.Win64\\.release\\.[0-9.]+\\.zip$",
+              "exeHint": "tes3mp.exe",
+              "knownExePaths": [
+                "tes3mp.exe",
+                "tes3mp-browser.exe",
+                "tes3mp-server.exe"
+              ],
+              "note": "TES3MP multiplayer client. Connect to public PlayBound servers or host a party.",
+              "fixes": {
+                "saves": false
+              },
+              "versionLabel": "tes3mp-0.8.1-vr"
+            }
+          }
+        },
+        {
+          "slug": "rebirth",
+          "installConfig": {
+            "external_installer": {
+              "url": "https://www.moddb.com/mods/morrowind-rebirth"
+            }
+          }
+        },
+        {
+          "slug": "classic-goty",
+          "installConfig": {
+            "official_download": {
+              "url": "https://www.gog.com/en/game/the_elder_scrolls_iii_morrowind_goty_edition"
+            }
+          }
+        },
+        {
+          "slug": "tamriel-rebuilt",
+          "installConfig": {
+            "gog": {
+              "productUrl": "https://www.gog.com/en/game/tamriel_rebuilt"
+            },
+            "browser": {
+              "playUrl": "https://www.gog.com/en/game/tamriel_rebuilt"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "tes-arena",
+      "installUrl": "https://playbound.club/api/games/tes-arena/install",
+      "editionsUrl": "https://playbound.club/api/games/tes-arena/editions",
+      "install": {
+        "slug": "tes-arena",
+        "title": "The Elder Scrolls: Arena",
+        "blurb": "Walk into Tamriel before the roads had guardrails.",
+        "kind": "direct-zip",
+        "art": [
+          "#422006",
+          "#fbbf24"
+        ],
+        "approxSize": "~40 MB",
+        "genres": [
+          "RPG"
+        ],
+        "tags": [
+          "Classic",
+          "Fantasy",
+          "Open World"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/tes-arena/cover-27bb70dd655a0afe.webp",
+        "exeHint": "A.EXE",
+        "url": "https://mirror.playbound.club/games/tes-arena/1.06/Arena-1.06-GameFiles.zip",
+        "fileName": "Arena-1.06-GameFiles.zip",
+        "versionLabel": "1.06 (Bethesda freeware release)",
+        "knownExePaths": [
+          "ARENA/A.EXE",
+          "A.EXE"
+        ],
+        "note": "Bethesda's official freeware release, free since 2004. A DOS game — run it through DOSBox for sane speed and windowing. OpenTESArena (listed as an edition) is the modern engine and pulls these same files in automatically.",
+        "needsDosBox": true,
+        "fixes": {
+          "saves": {
+            "path": "{installDir}\\SAVE",
+            "verified": "documented — Arena save games directory"
+          }
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "repo": null,
+              "assetPattern": null,
+              "exeHint": "A.EXE",
+              "url": "https://mirror.playbound.club/games/tes-arena/1.06/Arena-1.06-GameFiles.zip",
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "Arena-1.06-GameFiles.zip",
+              "versionLabel": "1.06 (Bethesda freeware release)",
+              "knownExePaths": [
+                "ARENA/A.EXE",
+                "A.EXE"
+              ],
+              "installRoot": null,
+              "connectArgs": [],
+              "note": "Bethesda's official freeware release, free since 2004. A DOS game — run it through DOSBox for sane speed and windowing. OpenTESArena (listed as an edition) is the modern engine and pulls these same files in automatically.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null,
+              "needsDosBox": true
+            }
+          }
+        },
+        {
+          "slug": "opentesarena",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "url": "https://mirror.playbound.club/launcher-packages/games/tes-arena/1786989627126-OpenTESArena-PlayBound-0.18.0.zip",
+              "fileName": "OpenTESArena-PlayBound-0.18.0.zip",
+              "versionLabel": "0.18.0",
+              "exeHint": "otesa.exe",
+              "knownExePaths": [
+                "otesa.exe"
+              ],
+              "note": "Verified portable OpenTESArena 0.18.0 package with Bethesda's freeware Arena 1.06 data already in data/ARENA."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "the-ur-quan-masters",
+      "installUrl": "https://playbound.club/api/games/the-ur-quan-masters/install",
+      "editionsUrl": "https://playbound.club/api/games/the-ur-quan-masters/editions",
+      "install": {
+        "slug": "the-ur-quan-masters",
+        "title": "The Ur-Quan Masters",
+        "blurb": "A galaxy-sized adventure with a two-player grudge match hidden in its pocket.",
+        "kind": "direct-installer",
+        "art": [
+          "#831843",
+          "#f472b6"
+        ],
+        "approxSize": "~762 MB",
+        "genres": [
+          "Space",
+          "RPG"
+        ],
+        "tags": [
+          "Indie",
+          "Classic",
+          "Sci-Fi"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/the-ur-quan-masters/shot-1788827232355-elrzg.jpg",
+        "url": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-win32.exe",
+        "urlMac": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-macos.dmg",
+        "fileName": "uqm-0.8-win32.exe",
+        "versionLabel": "0.8.0",
+        "knownExePaths": [
+          "uqm.exe"
+        ],
+        "overlayUrl": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8.0-content.uqm",
+        "overlayFileName": "uqm-0.8.0-content.uqm",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/uqm/save",
+                "files": [
+                  "*"
+                ],
+                "notice": "Backs up saved games in the standard Windows UQM save folder. Custom save directories and modified game versions are separate; restore with compatible game content."
+              },
+              "verified": "Save location confirmed by the UQM technical FAQ. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "uqm-playbound-edition",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "exeHint": "uqm",
+              "url": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-win32.exe",
+              "urlMac": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-macos.dmg",
+              "fileName": "uqm-0.8-win32.exe",
+              "versionLabel": "0.8 Remaster",
+              "note": "Includes full game content package, 3DO voice acting, and remastered music."
+            }
+          }
+        },
+        {
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "repo": null,
+              "assetPattern": null,
+              "exeHint": null,
+              "url": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-win32.exe",
+              "urlMac": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-macos.dmg",
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "uqm-0.8-win32.exe",
+              "versionLabel": "0.8.0",
+              "knownExePaths": [
+                "uqm.exe"
+              ],
+              "installRoot": null,
+              "connectArgs": [],
+              "note": null,
+              "overlayUrl": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8.0-content.uqm",
+              "overlayFileName": "uqm-0.8.0-content.uqm",
+              "overlayDest": null
+            }
+          }
+        },
+        {
+          "slug": "uqm-hd",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "url": "https://downloads.sourceforge.net/project/urquanmastershd/Beta%201/Ur-Quan_Masters_HD-Beta1-Win-Full.exe",
+              "fileName": "Ur-Quan_Masters_HD-Beta1-Win-Full.exe",
+              "versionLabel": "Beta 1",
+              "checksumMd5": "2055c084a87e5ffbfa50bebb056c2884"
+            },
+            "manual": {
+              "steps": [
+                {
+                  "platform": "all",
+                  "text": "Run the HD installer. It is self-contained — the 4x art and the 3DO voice and music are bundled, so nothing else needs downloading.",
+                  "command": null
+                }
+              ]
+            }
+          }
+        },
+        {
+          "slug": "uqm-classic",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "exeHint": "uqm",
+              "url": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-win32.exe",
+              "urlMac": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8-macos.dmg",
+              "fileName": "uqm-0.8-win32.exe",
+              "versionLabel": "0.8 Classic",
+              "note": "Classic 1992 Star Control II presentation."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "triplea",
+      "installUrl": "https://playbound.club/api/games/triplea/install",
+      "editionsUrl": "https://playbound.club/api/games/triplea/editions",
+      "install": {
+        "slug": "triplea",
+        "title": "TripleA",
+        "blurb": "Grand-scale WW2 warfare engineered for purist strategy minds",
+        "kind": "github-installer",
+        "art": [
+          "#831843",
+          "#f472b6"
+        ],
+        "approxSize": "~150 MB",
+        "genres": [
+          "Strategy"
+        ],
+        "tags": [
+          "Indie"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://triplea-game.org/images/triplea_promo.png",
+        "repo": "triplea-game/triplea",
+        "assetPattern": "_windows-64bit\\.exe$",
+        "exeHint": "triplea",
+        "assetPatternMac": "^TripleA_.*_macos\\.dmg$",
+        "versionLabel": "2026-11.16.15918",
+        "knownExePaths": [
+          "%LOCALAPPDATA%\\Programs\\TripleA\\TripleA.exe",
+          "%PROGRAMFILES%\\TripleA\\TripleA.exe",
+          "%PROGRAMFILES(X86)%\\TripleA\\TripleA.exe",
+          "%USERPROFILE%\\TripleA\\TripleA.exe"
+        ],
+        "note": "Official 64-bit Windows installer with bundled Java runtime.",
+        "fixes": {
+          "saves": {
+            "darwin": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "%HOME%/Documents/triplea"
+                  ],
+                  "defaultRoot": "%HOME%/triplea",
+                  "child": "savedGames"
+                },
+                "files": [
+                  "**/*.tsvg",
+                  "**/*.svg",
+                  "**/*.tsvg.gz"
+                ],
+                "notice": "Backs up TripleA saved games and autosaves in its standard user folder. Restore with a compatible engine and the same map installed. Custom save-folder settings and files saved elsewhere are outside this profile."
+              },
+              "verified": "Source-confirmed TripleA 2026-11.16.15918 user-root selection and save extensions. Synthetic backup/restore tested; gameplay restore not independently validated. Requires preferred-root selector launcher."
+            }
+          }
+        },
+        "hostLaunch": {
+          "port": 3303,
+          "protocol": "tcp",
+          "binaryHint": "triplea.jar"
+        },
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-installer",
+              "repo": "triplea-game/triplea",
+              "assetPattern": "_windows-64bit\\.exe$",
+              "exeHint": "triplea",
+              "url": null,
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": "^TripleA_.*_macos\\.dmg$",
+              "assetPatternLinux": null,
+              "fileName": null,
+              "versionLabel": "v2.6.14688",
+              "knownExePaths": [
+                "%LOCALAPPDATA%\\Programs\\TripleA\\TripleA.exe",
+                "%PROGRAMFILES%\\TripleA\\TripleA.exe",
+                "%PROGRAMFILES(X86)%\\TripleA\\TripleA.exe",
+                "%USERPROFILE%\\TripleA\\TripleA.exe"
+              ],
+              "installRoot": null,
+              "connectArgs": [],
+              "note": "Official 64-bit Windows installer with bundled Java runtime.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          }
+        },
+        {
+          "slug": "triplea-portable",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "triplea-game/triplea",
+              "assetPattern": "^game-headed\\.zip$",
+              "exeHint": "game-headed",
+              "note": "Portable multi-platform build. Runs the bundled jar; PlayBound supplies Java if missing.",
+              "versionLabel": "2026-11.16.15918"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "valorant",
+      "installUrl": "https://playbound.club/api/games/valorant/install",
+      "editionsUrl": "https://playbound.club/api/games/valorant/editions",
+      "install": {
+        "slug": "valorant",
+        "title": "VALORANT",
+        "blurb": "Perfect aim meets abilities built to break the plan.",
+        "kind": "external",
+        "art": [
+          "#881337",
+          "#fda4af"
+        ],
+        "approxSize": "~30.0 GB",
+        "genres": [
+          "FPS"
+        ],
+        "tags": [
+          "Tactical",
+          "Esports",
+          "Hero Shooter"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/valorant/cover-1786824080444.webp",
+        "url": "https://playvalorant.com",
+        "note": "Riot Client + Vanguard required.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "official",
+          "installConfig": {
+            "external_installer": {
+              "url": "https://playvalorant.com",
+              "instructions": "Riot Client + Vanguard required."
+            }
+          }
+        },
+        {
+          "slug": "epic",
+          "installConfig": {
+            "epic": {
+              "productSlug": "valorant",
+              "launchUrl": "com.epicgames.launcher://apps/Valorant?action=launch&silent=true"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "war-thunder",
+      "installUrl": "https://playbound.club/api/games/war-thunder/install",
+      "editionsUrl": "https://playbound.club/api/games/war-thunder/editions",
+      "install": {
+        "slug": "war-thunder",
+        "title": "War Thunder",
+        "blurb": "Take the same war from cockpit to turret to bridge.",
+        "kind": "external",
+        "art": [
+          "#0c4a6e",
+          "#7dd3fc"
+        ],
+        "approxSize": "~45.0 GB",
+        "genres": [
+          "Simulation",
+          "FPS"
+        ],
+        "tags": [
+          "Vehicles",
+          "PvP",
+          "Historical",
+          "MMO"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": true,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/war-thunder/cover-e9ffc19c6dd1be75.webp",
+        "url": "https://store.steampowered.com/app/236390/War_Thunder/",
+        "note": "Steam or Gaijin launcher.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "gaijin-client",
+          "installConfig": {
+            "official_download": {
+              "url": "https://warthunder.com",
+              "fileName": "wt_launcher.exe",
+              "sizeMB": 35
+            }
+          }
+        },
+        {
+          "slug": "official",
+          "installConfig": {
+            "steam": {
+              "appId": "236390"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "wolfenstein-enemy-territory",
+      "installUrl": "https://playbound.club/api/games/wolfenstein-enemy-territory/install",
+      "editionsUrl": "https://playbound.club/api/games/wolfenstein-enemy-territory/editions",
+      "install": {
+        "slug": "wolfenstein-enemy-territory",
+        "title": "Wolfenstein: Enemy Territory",
+        "blurb": "The ultimate squad-based multiplayer combat experience",
+        "kind": "direct-zip",
+        "art": [
+          "#450a0a",
+          "#f87171"
+        ],
+        "approxSize": "~300 MB",
+        "genres": [
+          "FPS",
+          "Action"
+        ],
+        "tags": [
+          "Class-Based",
+          "Objective",
+          "Classic",
+          "World War II",
+          "Open Source"
+        ],
+        "launchMethods": [
+          "install",
+          "server"
+        ],
+        "features": [],
+        "multiplayer": true,
+        "hasServerBrowser": true,
+        "isMultiplayer": true,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wolfenstein-enemy-territory/cover-d4717022a54b3082.webp",
+        "repo": "etlegacy/etlegacy",
+        "assetPattern": "etlegacy-.*-x86_64\\.zip$|etlegacy-.*-win32\\.zip$|\\.zip$",
+        "exeHint": "etl.exe",
+        "url": "https://www.etlegacy.com/download/file/720",
+        "fileName": "etlegacy-v2.84.0-x86.zip",
+        "versionLabel": "v2.84.0",
+        "knownExePaths": [
+          "etl.exe",
+          "ETL.exe"
+        ],
+        "note": "Installs the modern ET: Legacy client with 64-bit performance, widescreen rendering, and automatic server mod/map downloading.",
+        "overlayUrl": "https://mirror.playbound.club/games/wolfenstein-enemy-territory/2.60b/ET-260b-Base-Data.zip",
+        "overlayFileName": "ET-260b-Base-Data.zip",
+        "overlayDest": "etmain",
+        "unwrapSingleRoot": true,
+        "fixes": null,
+        "hostLaunch": {
+          "port": 27950,
+          "protocol": "udp",
+          "binaryHint": "etlded",
+          "argsTemplate": [
+            "+set",
+            "dedicated",
+            "2",
+            "+set",
+            "net_port",
+            "{port}",
+            "+set",
+            "sv_hostname",
+            "{name}"
+          ]
+        },
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "et-legacy",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "url": "https://www.etlegacy.com/download/file/734",
+              "fileName": "etlegacy-v2.85.0-x86.zip",
+              "checksumMd5": "c03038ed28ff3a05e6aec0c5eeb45be1",
+              "exeHint": "etl",
+              "knownExePaths": [
+                "etl.exe",
+                "ETL.exe"
+              ],
+              "unwrapSingleRoot": true,
+              "overlayUrl": "https://mirror.playbound.club/games/wolfenstein-enemy-territory/2.60b/ET-260b-Base-Data.zip",
+              "overlayFileName": "ET-260b-Base-Data.zip",
+              "overlayDest": "etmain",
+              "note": "Installs ET: Legacy plus official free Enemy Territory etmain data (2.60b)."
+            }
+          }
+        },
+        {
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "repo": "etlegacy/etlegacy",
+              "assetPattern": "etlegacy-.*-x86_64\\.zip$|etlegacy-.*-win32\\.zip$|\\.zip$",
+              "exeHint": "etl.exe",
+              "url": "https://www.etlegacy.com/download/file/720",
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "etlegacy-v2.84.0-x86.zip",
+              "versionLabel": "v2.84.0",
+              "knownExePaths": [
+                "etl.exe",
+                "ETL.exe"
+              ],
+              "installRoot": null,
+              "connectArgs": [],
+              "note": "Installs the modern ET: Legacy client with 64-bit performance, widescreen rendering, and automatic server mod/map downloading.",
+              "overlayUrl": "https://mirror.playbound.club/games/wolfenstein-enemy-territory/2.60b/ET-260b-Base-Data.zip",
+              "overlayFileName": "ET-260b-Base-Data.zip",
+              "overlayDest": "etmain",
+              "unwrapSingleRoot": true
+            }
+          }
+        },
+        {
+          "slug": "truecombat-elite",
+          "installConfig": {
+            "official_download": {
+              "url": "https://tc.oneladgames.com/",
+              "fileName": "ETL-TCE-installer.exe",
+              "sizeMB": 823
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "ysoccer",
+      "installUrl": "https://playbound.club/api/games/ysoccer/install",
+      "editionsUrl": "https://playbound.club/api/games/ysoccer/editions",
+      "install": {
+        "slug": "ysoccer",
+        "title": "YSoccer",
+        "blurb": "Sensible Soccer spirit, made for today.",
+        "kind": "direct-zip",
+        "art": [
+          "#15803d",
+          "#84cc16"
+        ],
+        "approxSize": "~80 MB",
+        "genres": [
+          "Sports",
+          "Action"
+        ],
+        "tags": [
+          "Sports",
+          "Soccer",
+          "Retro",
+          "Pixel Art",
+          "Top-Down",
+          "2D",
+          "Open Source",
+          "Controller Support",
+          "Local Multiplayer"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": true,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/ysoccer/shot-1786843964449.webp",
+        "exeHint": "ysoccer|ysoccer19",
+        "url": "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download",
+        "fileName": "ysoccer19_windows64.zip",
+        "versionLabel": "v19",
+        "connectArgs": [
+          "--connect={host}",
+          "--tcp-port={port}",
+          "--udp-port={port}"
+        ],
+        "note": "Standalone portable Windows 64-bit package with bundled runtime and team databases.",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/data/saves/competitions",
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
+              },
+              "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        },
+        "hostLaunch": {
+          "port": 54555,
+          "protocol": "both"
+        },
+        "status": "published",
+        "testing": false
+      },
+      "editions": [
+        {
+          "slug": "official",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "repo": null,
+              "assetPattern": null,
+              "exeHint": "ysoccer|ysoccer19",
+              "url": "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download",
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "ysoccer19_windows64.zip",
+              "versionLabel": "v19",
+              "knownExePaths": [],
+              "installRoot": null,
+              "connectArgs": [
+                "--connect={host}",
+                "--tcp-port={port}",
+                "--udp-port={port}"
+              ],
+              "note": "Standalone portable Windows 64-bit package with bundled runtime and team databases.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          }
+        },
+        {
+          "slug": "ysoccer-tournament",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "exeHint": "ysoccer|ysoccer19",
+              "url": "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download",
+              "note": "Standalone tournament preset package."
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "target": "luanti/voxelibre",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and positive installed dependency ownership. Other mapgens, older missing backend declarations, external databases, arbitrary mod files, unknown mod payload ownership and Unix routes are not covered. Requires H/I integration; see separate Luanti contract/wave.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    },
+    {
+      "target": "luanti/mineclonia",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and positive installed dependency ownership. Other mapgens, older missing backend declarations, external databases, arbitrary mod files, unknown mod payload ownership and Unix routes are not covered. Requires H/I integration; see separate Luanti contract/wave.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    },
+    {
+      "target": "luanti/nodecore",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and positive installed dependency ownership. Other mapgens, older missing backend declarations, external databases, arbitrary mod files, unknown mod payload ownership and Unix routes are not covered. Requires H/I integration; see separate Luanti contract/wave.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    },
+    {
+      "target": "luanti/exile",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and positive installed dependency ownership. Other mapgens, older missing backend declarations, external databases, arbitrary mod files, unknown mod payload ownership and Unix routes are not covered. Requires H/I integration; see separate Luanti contract/wave.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    },
+    {
+      "target": "luanti/asuna",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and positive installed dependency ownership. Other mapgens, older missing backend declarations, external databases, arbitrary mod files, unknown mod payload ownership and Unix routes are not covered. Requires H/I integration; see separate Luanti contract/wave.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    },
+    {
+      "target": "daggerfall/daggerfall-online",
+      "status": "recipe",
+      "scope": "Windows/macOS/Linux offline disk slots. Prefs/tokens and account-managed realm state excluded. DAGGER_USER_DATA/custom roots and browser-only saves excluded.",
+      "sources": [
+        "https://github.com/Lattymoy/daggerfall-js-source/tree/a3eb1605ea1dc391b691fe314377458a7e63e483",
+        "https://www.electronjs.org/docs/latest/api/app#appgetpathname"
+      ]
+    },
+    {
+      "target": "daggerfall/daggerfall-unity",
+      "status": "recipe",
+      "scope": "Windows/macOS/Linux standard Unity profile, vanilla slots. Portable.txt, custom MyDaggerfallUnitySavePath, older alternate Mac Unity roots and mod-specific save payloads excluded.",
+      "sources": [
+        "https://github.com/Interkarma/daggerfall-unity/tree/fb2627082fabe473bf108c816263b71c6e26ace6",
+        "https://www.dfworkshop.net/static_files/daggerfallunity/Daggerfall%20Unity%20Manual.pdf"
+      ]
+    },
+    {
+      "target": "morrowind/classic-goty",
+      "status": "recipe",
+      "scope": "Windows only actual executable ancestor marker Morrowind.exe/Saves/*.ess. Standard non-virtualized writable installation. VirtualStore, Wine and mod-manager redirect ownership unresolved; no OpenMW inheritance.",
+      "sources": [
+        "https://help.bethesda.net/app/answers/detail/a_id/18483/"
+      ]
+    },
+    {
+      "target": "morrowind/rebirth",
+      "status": "explicit safety opt-out",
+      "scope": "Current edition is an external mod/content route, not a trusted launched engine. Must bind actual Morrowind.exe vs OpenMW, effective data/save root including UAC VirtualStore/MO2, and matching content. Current wave sets saves:false to stop incorrect base OpenMW inheritance; this is a technical blocker, not provider-managed/no progression.",
+      "sources": [
+        "https://help.bethesda.net/app/answers/detail/a_id/18483/",
+        "https://www.tamriel-rebuilt.org/recommended-mods"
+      ]
+    },
+    {
+      "target": "morrowind/tamriel-rebuilt",
+      "status": "explicit safety opt-out",
+      "scope": "Current edition is an external mod/content route, not a trusted launched engine. Must bind actual Morrowind.exe vs OpenMW, effective data/save root including UAC VirtualStore/MO2, and matching content. Current wave sets saves:false to stop incorrect base OpenMW inheritance; this is a technical blocker, not provider-managed/no progression.",
+      "sources": [
+        "https://help.bethesda.net/app/answers/detail/a_id/18483/",
+        "https://www.tamriel-rebuilt.org/recommended-mods"
+      ]
+    },
+    {
+      "target": "tes-arena/opentesarena",
+      "status": "no durable progression",
+      "scope": "Pinned 0.18.0 README lists load/save as unimplemented. Explicit saves:false prevents original DOS Arena inheritance. Re-evaluate a later engine release.",
+      "sources": [
+        "https://github.com/afritz1/OpenTESArena/blob/dda65caa2864537b0755a597fdbf5d643cfa8d51/README.md"
+      ]
+    },
+    {
+      "target": "the-ur-quan-masters/uqm-playbound-edition",
+      "status": "recipe",
+      "scope": "UQM0.8 standard Win profile preserved exactly; new native Mac/Linux ~/.uqm/save/uqmsave.??. Current install endpoints expose Win/Mac; Linux recipe only applies to an actual native executable. Custom UQM_SAVE_DIR/config roots excluded.",
+      "sources": [
+        "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8.0-src.tgz",
+        "https://wiki.uqm.stack.nl/The_Ur-Quan_Masters_Technical_FAQ"
+      ]
+    },
+    {
+      "target": "the-ur-quan-masters/uqm-classic",
+      "status": "recipe",
+      "scope": "UQM0.8 standard Win profile preserved exactly; new native Mac/Linux ~/.uqm/save/uqmsave.??. Current install endpoints expose Win/Mac; Linux recipe only applies to an actual native executable. Custom UQM_SAVE_DIR/config roots excluded.",
+      "sources": [
+        "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8.0-src.tgz",
+        "https://wiki.uqm.stack.nl/The_Ur-Quan_Masters_Technical_FAQ"
+      ]
+    },
+    {
+      "target": "the-ur-quan-masters/uqm-hd",
+      "status": "recipe",
+      "scope": "Current Beta1 Windows route: APPDATA/uqmhd/save/starcon2.??. Does not inherit classic uqm directory or uqmsave filenames. No Unix profile activated for this Windows installer route.",
+      "sources": [
+        "https://downloads.sourceforge.net/project/urquanmastershd/Beta%201/uqm-hd_0.2.src.tar.gz"
+      ]
+    },
+    {
+      "target": "triplea/triplea-portable",
+      "status": "recipe",
+      "scope": "Java native host Windows/macOS/Linux: literal HOME/Documents/triplea if present, otherwise HOME/triplea, child savedGames. Portable binary archive does not make saves install-relative. Custom save-folder and Java user.home override excluded.",
+      "sources": [
+        "https://github.com/triplea-game/triplea/blob/61c6128871542fb9b8ca63970f9e631a02afc463/game-app/game-core/src/main/java/games/strategy/engine/ClientFileSystemHelper.java"
+      ]
+    },
+    {
+      "target": "valorant/epic",
+      "status": "provider managed; no operation",
+      "scope": "Epic launches Riot client; Riot account owns progression. Existing no-save profile remains. Do not back up account tokens/local settings as progression.",
+      "sources": [
+        "https://support.riotgames.com/en-us/valorant/gameplay/valorant-console-guide",
+        "https://www.epicgames.com/help/c-32735058/c-41306195/a16024943?lang=en-US"
+      ]
+    },
+    {
+      "target": "war-thunder/gaijin-client",
+      "status": "provider managed; no operation",
+      "scope": "Gaijin account/server progression; local profile/cache is not the durable account save. Existing no-save status retained.",
+      "sources": [
+        "https://support.gaijin.net/hc/en-us/articles/200069951-Will-My-Game-Progress-Be-Cancelled-After-OBT"
+      ]
+    },
+    {
+      "target": "wolfenstein-enemy-territory/et-legacy",
+      "status": "server/session managed; no operation",
+      "scope": "Multiplayer XP belongs to server/session policy, not a local single-player campaign. Do not copy etkey credentials or server-hosting files. Existing no-save status retained.",
+      "sources": [
+        "https://www.etlegacy.com/blog/no-more-xp-save-lets-measure-your-skill-instead"
+      ]
+    },
+    {
+      "target": "wolfenstein-enemy-territory/truecombat-elite",
+      "status": "server/session managed; no operation",
+      "scope": "Configured site distributes multiplayer ET mod and server modes. No local campaign recipe; no etkey/config copy. Dedicated-server persistence is separate ownership.",
+      "sources": [
+        "https://tc.oneladgames.com/",
+        "https://www.etlegacy.com/blog/no-more-xp-save-lets-measure-your-skill-instead"
+      ]
+    },
+    {
+      "target": "ysoccer/ysoccer-tournament",
+      "status": "safe inheritance; no operation",
+      "scope": "Public edition installs the identical YSoccer19 Windows ZIP. Inherits reviewed base Windows saves; G2 native Linux profile remains conditional on actual native executable. No additional edition root.",
+      "sources": []
+    }
+  ],
+  "supplementalSources": {
+    "dfu": "https://github.com/Interkarma/daggerfall-unity/tree/fb2627082fabe473bf108c816263b71c6e26ace6",
+    "dfo": "https://github.com/Lattymoy/daggerfall-js-source/tree/a3eb1605ea1dc391b691fe314377458a7e63e483",
+    "arena": "https://github.com/afritz1/OpenTESArena/blob/dda65caa2864537b0755a597fdbf5d643cfa8d51/README.md",
+    "uqm": "https://downloads.sourceforge.net/project/sc2/UQM/0.8/uqm-0.8.0-src.tgz",
+    "hd": "https://downloads.sourceforge.net/project/urquanmastershd/Beta%201/uqm-hd_0.2.src.tar.gz",
+    "triple": "https://github.com/triplea-game/triplea/blob/61c6128871542fb9b8ca63970f9e631a02afc463/game-app/game-core/src/main/java/games/strategy/engine/ClientFileSystemHelper.java",
+    "morrowind": "https://help.bethesda.net/app/answers/detail/a_id/18483/",
+    "tr": "https://www.tamriel-rebuilt.org/recommended-mods",
+    "riot": "https://support.riotgames.com/en-us/valorant/gameplay/valorant-console-guide",
+    "gaijin": "https://support.gaijin.net/hc/en-us/articles/200069951-Will-My-Game-Progress-Be-Cancelled-After-OBT",
+    "et": "https://www.etlegacy.com/blog/no-more-xp-save-lets-measure-your-skill-instead",
+    "tce": "https://tc.oneladgames.com/"
+  },
+  "validation": {
+    "tests": 30,
+    "profiles": 17,
+    "realSaveDataSnapshots": 17,
+    "realSaveDataRestores": 34,
+    "strictLaunchFixesSchema": "passed",
+    "gameplayTested": false
+  }
+}

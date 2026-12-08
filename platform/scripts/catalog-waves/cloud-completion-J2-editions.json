@@ -1,0 +1,642 @@
+{
+  "id": "cloud-completion-j2-editions-20261208",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "shattered-pixel-dungeon/rat-king-adventure",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-jar",
+            "repo": "TrashboxBobylev/Rat-King-Adventure",
+            "assetPattern": "^desktop-[\\d.]+\\.jar$",
+            "exeHint": "Rat-King-Adventure|desktop",
+            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
+            "versionLabel": "2.3.6"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-jar",
+            "repo": "TrashboxBobylev/Rat-King-Adventure",
+            "assetPattern": "^desktop-[\\d.]+\\.jar$",
+            "exeHint": "Rat-King-Adventure|desktop",
+            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
+            "versionLabel": "2.3.6",
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": "%HOME%/AppData/Roaming/.zrp200/Rat King Adventures",
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Windows desktop JAR only; custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                },
+                "darwin": {
+                  "path": {
+                    "directory": {
+                      "requires": "native-runtime",
+                      "path": "%HOME%/Library/Application Support/Rat King Adventures"
+                    },
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native macOS, next launcher required. Wine and custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                },
+                "linux": {
+                  "path": {
+                    "directory": {
+                      "requires": "native-runtime",
+                      "path": "%XDG_DATA_HOME%/.zrp200/rat-king-adventures"
+                    },
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native Linux, next launcher required. XDG_DATA_HOME must be unset or absolute/nonempty; Wine and custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "shattered-pixel-dungeon/rkpd2",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-jar",
+            "repo": "Zrp200/rkpd2",
+            "assetPattern": "^rkpd2-[\\d.]+\\.jar$",
+            "exeHint": "rkpd2",
+            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
+            "versionLabel": "v3.0.0"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-jar",
+            "repo": "Zrp200/rkpd2",
+            "assetPattern": "^rkpd2-[\\d.]+\\.jar$",
+            "exeHint": "rkpd2",
+            "note": "Java desktop build. PlayBound installs a Java runtime if needed.",
+            "versionLabel": "v3.0.0",
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": "%HOME%/AppData/Roaming/.zrp200/RKPD2",
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Windows desktop JAR only; custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                },
+                "darwin": {
+                  "path": {
+                    "directory": {
+                      "requires": "native-runtime",
+                      "path": "%HOME%/Library/Application Support/RKPD2"
+                    },
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native macOS, next launcher required. Wine and custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                },
+                "linux": {
+                  "path": {
+                    "directory": {
+                      "requires": "native-runtime",
+                      "path": "%XDG_DATA_HOME%/.zrp200/rkpd2"
+                    },
+                    "files": [
+                      "game*/game.dat",
+                      "game*/depth*.dat",
+                      "badges.dat",
+                      "rankings.dat",
+                      "journal.dat",
+                      "bones.dat"
+                    ],
+                    "notice": "Run slots, badges, rankings, journal and bones only; settings/auth excluded. Match fork/version; default JVM user.home required. Native Linux, next launcher required. XDG_DATA_HOME must be unset or absolute/nonempty; Wine and custom JVM roots excluded."
+                  },
+                  "verified": "Release source and exact catalog-matching JAR manifest/bytecode reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "space-station-14/frontier-station",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-zip",
+            "repo": "space-wizards/SS14.Launcher",
+            "assetPattern": "SS14.Launcher_Windows\\.zip$",
+            "assetPatternMac": "^SS14\\.Launcher_macOS\\.zip$",
+            "assetPatternLinux": "^SS14\\.Launcher_Linux\\.zip$",
+            "exeHint": "SS14.Launcher.exe",
+            "versionLabel": "v0.40.4"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-zip",
+            "repo": "space-wizards/SS14.Launcher",
+            "assetPattern": "SS14.Launcher_Windows\\.zip$",
+            "assetPatternMac": "^SS14\\.Launcher_macOS\\.zip$",
+            "assetPatternLinux": "^SS14\\.Launcher_Linux\\.zip$",
+            "exeHint": "SS14.Launcher.exe",
+            "versionLabel": "v0.40.4",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galaxies/infinity",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "Infinity Launcher",
+            "url": "https://updater.swginfinity.com/api/v2/launcher/download",
+            "fileName": "Infinity-Launcher-Setup.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\Infinity Launcher\\Infinity Launcher.exe",
+              "%PROGRAMFILES%\\Infinity Launcher\\Infinity Launcher.exe"
+            ],
+            "note": "Downloads the official Infinity Launcher. Sign in there and let it download the game client."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "Infinity Launcher",
+            "url": "https://updater.swginfinity.com/api/v2/launcher/download",
+            "fileName": "Infinity-Launcher-Setup.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\Infinity Launcher\\Infinity Launcher.exe",
+              "%PROGRAMFILES%\\Infinity Launcher\\Infinity Launcher.exe"
+            ],
+            "note": "Downloads the official Infinity Launcher. Sign in there and let it download the game client.",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galaxies/legends",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "SWGLegendsLauncher|SwgClient_r",
+            "url": "https://swglegends.com/SWGLegendsSetup.exe",
+            "fileName": "SWGLegendsSetup.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\SWG Legends\\SWGLegendsLauncher.exe",
+              "%PROGRAMFILES%\\SWG Legends\\SWGLegendsLauncher.exe",
+              "%PROGRAMFILES%\\StarWarsGalaxiesLegends\\SWGLegendsLauncher.exe"
+            ],
+            "note": "Downloads the official SWG Legends launcher. Sign in there and use Update to download the client."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "SWGLegendsLauncher|SwgClient_r",
+            "url": "https://swglegends.com/SWGLegendsSetup.exe",
+            "fileName": "SWGLegendsSetup.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\SWG Legends\\SWGLegendsLauncher.exe",
+              "%PROGRAMFILES%\\SWG Legends\\SWGLegendsLauncher.exe",
+              "%PROGRAMFILES%\\StarWarsGalaxiesLegends\\SWGLegendsLauncher.exe"
+            ],
+            "note": "Downloads the official SWG Legends launcher. Sign in there and use Update to download the client.",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galaxies/restoration",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "SWG Restoration",
+            "url": "https://patch.swgr.org/patch/launcher/SWG%20Restoration%20Install.exe",
+            "fileName": "SWG-Restoration-Install.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES%\\SWG Restoration\\SWG Restoration.exe",
+              "%PROGRAMFILES(X86)%\\SWG Restoration\\SWG Restoration.exe",
+              "%SYSTEMDRIVE%\\SWG Restoration\\SWG Restoration.exe"
+            ],
+            "note": "Downloads the official SWG Restoration installer. Sign in to the official launcher and let it patch the client."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-installer",
+            "exeHint": "SWG Restoration",
+            "url": "https://patch.swgr.org/patch/launcher/SWG%20Restoration%20Install.exe",
+            "fileName": "SWG-Restoration-Install.exe",
+            "versionLabel": "current",
+            "knownExePaths": [
+              "%PROGRAMFILES%\\SWG Restoration\\SWG Restoration.exe",
+              "%PROGRAMFILES(X86)%\\SWG Restoration\\SWG Restoration.exe",
+              "%SYSTEMDRIVE%\\SWG Restoration\\SWG Restoration.exe"
+            ],
+            "note": "Downloads the official SWG Restoration installer. Sign in to the official launcher and let it patch the client.",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/tslrcm",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install the GOG master, run the verified TSLRCM 1.8.6 installer, and select a clean separate KOTOR II folder.",
+                "command": null
+              }
+            ]
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install the GOG master, run the verified TSLRCM 1.8.6 installer, and select a clean separate KOTOR II folder.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "swkotor2.exe",
+                      "child": "Saves",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*/SAVEGAME.sav",
+                      "*/GLOBALVARS.res",
+                      "*/PARTYTABLE.res",
+                      "*/savenfo.res",
+                      "*/Screen.tga"
+                    ],
+                    "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+                  },
+                  "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/m4-78-enhancement-project",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install TSLRCM 1.8.6 first, then run the M4-78 Enhancement Project installer against that separate PlayBound edition folder.",
+                "command": null
+              }
+            ]
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install TSLRCM 1.8.6 first, then run the M4-78 Enhancement Project installer against that separate PlayBound edition folder.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "swkotor2.exe",
+                      "child": "Saves",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*/SAVEGAME.sav",
+                      "*/GLOBALVARS.res",
+                      "*/PARTYTABLE.res",
+                      "*/savenfo.res",
+                      "*/Screen.tga"
+                    ],
+                    "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+                  },
+                  "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic/brotherhood-of-shadow",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Start from a clean KOTOR copy with the official patch, then run the Brotherhood of Shadow installer against a separate PlayBound edition folder.",
+                "command": null
+              }
+            ]
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Start from a clean KOTOR copy with the official patch, then run the Brotherhood of Shadow installer against a separate PlayBound edition folder.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "swkotor.exe",
+                      "child": "saves",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*/SAVEGAME.sav",
+                      "*/GLOBALVARS.res",
+                      "*/PARTYTABLE.res",
+                      "*/savenfo.res",
+                      "*/Screen.tga"
+                    ],
+                    "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+                  },
+                  "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-knights-of-the-old-republic/k1-community-patch",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install the DRM-free GOG master, download K1 Community Patch from Deadly Stream, and run its TSLPatcher against a separate PlayBound copy.",
+                "command": null
+              }
+            ]
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install the DRM-free GOG master, download K1 Community Patch from Deadly Stream, and run its TSLPatcher against a separate PlayBound copy.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "swkotor.exe",
+                      "child": "saves",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*/SAVEGAME.sav",
+                      "*/GLOBALVARS.res",
+                      "*/PARTYTABLE.res",
+                      "*/savenfo.res",
+                      "*/Screen.tga"
+                    ],
+                    "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+                  },
+                  "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "team-fortress-2/tf2-classified",
+      "expected": {
+        "installConfig": {
+          "external_installer": {
+            "url": "steam://run/3545060",
+            "instructions": "Install and launch Team Fortress 2 Classified for free on Steam. Team Fortress 2 must be installed too."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "external_installer": {
+            "url": "steam://run/3545060",
+            "instructions": "Install and launch Team Fortress 2 Classified for free on Steam. Team Fortress 2 must be installed too."
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "team-fortress-2/open-fortress",
+      "expected": {
+        "installConfig": {
+          "external_installer": {
+            "url": "https://openfortress.fun",
+            "instructions": "Download the Open Fortress installer and launch via Steam / Source SDK 2013 Multiplayer."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "external_installer": {
+            "url": "https://openfortress.fun",
+            "instructions": "Download the Open Fortress installer and launch via Steam / Source SDK 2013 Multiplayer."
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "teeworlds/ddnet",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "DDNet.exe",
+            "url": "https://ddnet.org/downloads/DDNet-19.9-win64.zip",
+            "urlMac": "https://ddnet.org/downloads/DDNet-19.9-macos.dmg",
+            "urlLinux": "https://ddnet.org/downloads/DDNet-19.9-linux_x86_64.tar.xz",
+            "fileName": "DDNet-19.9-win64.zip",
+            "versionLabel": "19.9"
+          },
+          "browser": {
+            "playUrl": "https://ddnet.org/"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "DDNet.exe",
+            "url": "https://ddnet.org/downloads/DDNet-19.9-win64.zip",
+            "urlMac": "https://ddnet.org/downloads/DDNet-19.9-macos.dmg",
+            "urlLinux": "https://ddnet.org/downloads/DDNet-19.9-linux_x86_64.tar.xz",
+            "fileName": "DDNet-19.9-win64.zip",
+            "versionLabel": "19.9",
+            "fixes": {
+              "saves": false
+            }
+          },
+          "browser": {
+            "playUrl": "https://ddnet.org/"
+          }
+        }
+      }
+    }
+  ]
+}

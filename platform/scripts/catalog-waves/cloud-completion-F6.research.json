@@ -1,0 +1,133 @@
+{
+  "id": "cloud-completion-F6-edition-audit",
+  "checkedAt": "2026-12-08T02:47:26.226178+00:00",
+  "status": "All three source reviews complete; no safe client recipe activated.",
+  "entries": [
+    {
+      "key": "deus-ex-goty-edition/gmdx",
+      "classification": "blocked-effective-unreal-save-root",
+      "sourceConclusion": "AE 1.2 tagged INI specifies SavePath=../GMDX_AE/Save and SaveExt=dxs. Author manual identifies Documents/Deus Ex/GMDX_AE with Kentie and permits alternative launchers. Wrapper forwards extra arguments. Kentie supports -localdata, per-file fallback and combined enumeration of install and Documents roots.",
+      "blocker": "Fixed Documents root omits still-readable install-local slots; preferExisting chooses one whole root rather than per-file precedence. Current launcher does not bind inner DeusEx.exe, effective INI/SavePath, wrapper arguments and Kentie file-manager policy. Blindly merging roots can override newer slots.",
+      "requiredCapability": "Capture actual inner Unreal launch/config and file-manager policy; resolve a verified single root or per-slot overlay with explicit precedence; reject unknown wrappers/custom roots/collisions and synchronously revalidate ownership. Alternatively prove a Documents-only contract with no local fallback slots.",
+      "platformLimits": "Selected Windows GMDX AE 1.2 Lite only; no other GMDX versions, native Unix or Wine inheritance.",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "locate-then-nsis",
+            "requiresBaseDir": true,
+            "versionLabel": "GMDX AE 1.2 Lite",
+            "exeHint": "^GMDX_AE\\.exe$",
+            "baseExeHint": "DeusEx",
+            "knownExePaths": [
+              "System/GMDX_AE.exe",
+              "System\\GMDX_AE.exe"
+            ],
+            "note": "Requires a legal Deus Ex: Game of the Year Edition install (GOG or Steam). PlayBound verifies the official GMDX AE 1.2 Lite installer, copies your base game to a dedicated folder, and installs GMDX there. Your original stays untouched.",
+            "steps": [
+              {
+                "platform": "windows",
+                "text": "Install Deus Ex: Game of the Year Edition from GOG or Steam on your system."
+              },
+              {
+                "platform": "windows",
+                "text": "Click Install with PlayBound. PlayBound detects your base game, copies it into a separate edition folder, downloads the official GMDX installer, and applies it to that copy."
+              },
+              {
+                "platform": "windows",
+                "text": "Click Play to start GMDX_AE.exe from the separate edition folder."
+              }
+            ],
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      },
+      "decision": "Retain existing saves:false; no catalog mutation."
+    },
+    {
+      "key": "deus-ex-goty-edition/playbound-hx-coop",
+      "classification": "server-managed-coop-state",
+      "sourceConclusion": "Selected HX 0.9.89.4 has separate CoopSave configuration and HCC hxserver commandlet. Author changelog confirms server map-save handling; community guide corroborates dedicated-server payload. Earlier wiki claim that saves never exist is stale and is not used for this build.",
+      "blocker": "HX.exe is the joining client route. Authority may reside in local HCC or PlayBound VPS; client root does not identify or quiesce that server. These are not portable client campaign files.",
+      "requiredCapability": "Separate hosting backup contract bound to actual server instance/run and effective HX config, with stop/flush lifecycle and exact save.ini/map payload validation. Do not copy whole HX.ini/User.ini network settings/password fields. No hosting changes in this wave.",
+      "platformLimits": "Selected Windows 0.9.89.4 only; newer HXFix/HXCoop Steam-relay forks are different routes. Local hosting data remains separate from client saves.",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "locate-then-zip",
+            "requiresBaseDir": true,
+            "overlayUrl": "https://builds.hx.hanfling.de/testing/HX-0.9.89.4.zip",
+            "overlayFileName": "HX-0.9.89.4.zip",
+            "versionLabel": "HX 0.9.89.4",
+            "exeHint": "^HX\\.exe$",
+            "baseExeHint": "DeusEx",
+            "knownExePaths": [
+              "System/HX.exe",
+              "System\\HX.exe"
+            ],
+            "note": "Requires your own Deus Ex GOTY 1.112fm installation. PlayBound copies it to a separate edition folder, applies HX, and launches System/HX.exe.",
+            "steps": [
+              {
+                "platform": "windows",
+                "text": "Install Deus Ex GOTY from GOG or Steam. Each player needs their own copy."
+              },
+              {
+                "platform": "windows",
+                "text": "Click Install with PlayBound. Your base game is copied into a separate HX edition folder and the official HX archive is applied."
+              },
+              {
+                "platform": "windows",
+                "text": "Join the same PlayBound party. Choose My computer for a server on the leader's PC, or PlayBound server for an HX host on our VPS. Start the HX edition and connect through HX \u2192 Net Game \u2192 IP Address using the address and port shown in the party."
+              }
+            ],
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      },
+      "decision": "Retain existing saves:false; no catalog mutation."
+    },
+    {
+      "key": "stalker-anomaly/gamma",
+      "classification": "blocked-active-mo2-anomaly-binding",
+      "sourceConclusion": "Official FAQ names Anomaly/appdata/savedgames. Install guide creates separate GAMMA/Anomaly folders; MO2 asks which Anomaly to manage and launches Anomaly DX11. ModOrganizer.ini is rebuilt when folders move. Major-version save compatibility is not guaranteed.",
+      "blocker": "External route accepts Anomaly launcher, DX9/DX11 binaries or GAMMA installer launcher. Its dirname/installDir does not bind active Anomaly directory, MO2 instance/profile or VFS redirects. verified-launch-root accepts only XR_3DA, not these routes.",
+      "requiredCapability": "Bind launched MO2 instance/profile to actual Anomaly engine, cwd/args and effective fsgame aliases; reject unknown VFS save redirects; select only validated savedgames payload with synchronous profile/config revalidation. A strict unchanged-package Anomaly contract could be narrower. Ancestor search from GAMMA installer is not proof.",
+      "platformLimits": "No native Mac/Linux route inferred from Windows/Wine. No GOG or standalone Anomaly inheritance. Matching GAMMA content/mod version required.",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "external",
+            "url": "https://github.com/Grokitach/Stalker_GAMMA/wiki/Installing-GAMMA",
+            "exeHint": "AnomalyLauncher|AnomalyDX11EXE|AnomalyDX9EXE|G.A.M.M.A. Launcher",
+            "knownExePaths": [
+              "bin\\AnomalyDX11EXE.exe",
+              "bin\\AnomalyDX9EXE.exe",
+              "AnomalyLauncher.exe",
+              ".Grok's Modpack Installer\\G.A.M.M.A. Launcher.exe"
+            ],
+            "note": "Requires a working Anomaly 1.5.x install first (PlayBound Anomaly \u2014 Standalone edition). Then open the official Grokitach/Stalker_GAMMA Installing-GAMMA wiki and run the G.A.M.M.A. launcher \u2014 it pulls addons from ModDB/GitHub automatically. Large download; SSD recommended.",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      },
+      "decision": "Retain existing saves:false; no catalog mutation."
+    }
+  ],
+  "validation": {
+    "testFile": "launcher/services/cloudCompletionF6.test.js",
+    "gameplayTested": false,
+    "syntheticRestoreClaim": false,
+    "command": "node --test --test-reporter=tap launcher/services/cloudCompletionF6.test.js",
+    "host": "Windows",
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "nativeUnixExecution": false
+  },
+  "scope": "No DB/pending/inventory/runtime/hosting edits or commit. Downloaded source moved to TEMP and verified; compact receipts only."
+}

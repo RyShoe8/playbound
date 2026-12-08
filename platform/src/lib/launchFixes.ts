@@ -43,8 +43,9 @@ const pathOrPaths = z.union([shortText, z.array(shortText).min(1).max(10)]);
 const filteredRelative = z.string().min(1).max(250).refine(v => !/[\\:\0]/.test(v) && v.split("/").every(p => p && p !== "." && p !== ".."), "Use relative save paths without traversal");
 const ancestorSavePath = z.object({
   ancestor: z.literal("{exeDir}"),
-  marker: z.string().min(1).max(250).refine(v => !/[\\/:*?\0]/.test(v) && v !== "." && v !== "..", "Use an exact marker filename"),
-  child: filteredRelative.refine(v => !/[*?]/.test(v), "Use an exact child directory"),
+  marker: z.string().min(1).max(250).refine(v => !/[:*?\[\]{}\0]/.test(v) &&
+    v.split(/[\\/]/).every(p => p && p !== "." && p !== ".." && !/[. ]$/.test(p)), "Use an exact relative marker path"),
+  child: z.union([z.literal("."), filteredRelative.refine(v => !/[*?]/.test(v), "Use an exact child directory")]),
   maxParents: z.number().int().min(0).max(4).optional(),
 }).strict();
 const preferredRootSavePath = z.object({
@@ -52,8 +53,54 @@ const preferredRootSavePath = z.object({
   defaultRoot: shortText,
   child: filteredRelative.refine(v => !/[*?]/.test(v), "Use an exact child directory"),
 }).strict();
+// Unknown selector objects fail closed in older launchers. Keep this wrapper
+// non-nested, matching saveLocations.savePathCandidates.
+const steamAccountSavePath = z.object({
+  steamAccount: z.object({
+    appId: z.string().regex(/^[1-9]\d{0,9}$/).refine(v => Number(v) <= 0xffffffff, "Use a uint32 Steam app ID"),
+    child: z.string().min(1).max(250).refine(v => v.split("/").every(p => /^[A-Za-z0-9_-]+$/.test(p)), "Use exact Steam save directory segments"),
+  }).strict(),
+}).strict();
+const verifiedRootRelative = z.string().min(1).max(250).refine(v => !/[:*?\[\]{}\0]/.test(v) &&
+  v.split(/[\\/]/).every(p => p && p !== "." && p !== ".." && !/[. ]$/.test(p)), "Use exact relative path segments");
+const verifiedLaunchRootSavePath = z.object({
+  requires: z.literal("verified-launch-root"),
+  path: z.object({
+    marker: verifiedRootRelative,
+    config: verifiedRootRelative,
+    sha256: z.string().regex(/^[a-f0-9]{64}$/),
+    child: verifiedRootRelative,
+    maxParents: z.number().int().min(0).max(4),
+    launchContract: z.literal("xr-engine-default"),
+  }).strict(),
+}).strict();
+const capabilitySavePath = z.object({
+  requires: z.enum(["native-runtime", "quake-cvars", "json-fields"]),
+  path: z.union([pathOrPaths, ancestorSavePath, preferredRootSavePath]),
+}).strict();
+// The managed runtime derives the exact save filenames from the launched ROM.
+// Catalog recipes select an identity only, never a directory or wildcard.
+const effectiveRetroArchSavePath = z.object({
+  requires: z.literal("effective-retroarch"),
+  path: z.discriminatedUnion("core", [
+    z.object({ core: z.literal("gambatte") }).strict(),
+    z.object({ core: z.literal("fbneo"), driverName: z.string().min(1).max(64).regex(/^[a-z0-9_]+$/) }).strict(),
+  ]),
+}).strict();
+// Luanti owns its projection; no catalog file glob or transform may bypass it.
+const luantiWorldSaveSelector = z.object({
+  requires: z.literal("luanti-worlds"),
+  path: z.object({
+    version: z.literal(1),
+    distribution: z.literal("luanti-5.18.1-win64-zip"),
+  }).strict(),
+}).strict();
+const luantiWorldSavePath = z.object({
+  directory: luantiWorldSaveSelector,
+  notice: z.string().trim().max(300).optional(),
+}).strict();
 const filteredSavePath = z.object({
-  directory: z.union([pathOrPaths, ancestorSavePath, preferredRootSavePath]),
+  directory: z.union([pathOrPaths, ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, verifiedLaunchRootSavePath]),
   notice: z.string().trim().max(300).optional(),
   files: z.array(filteredRelative).min(1).max(50),
   xml: z.array(z.object({
@@ -61,12 +108,58 @@ const filteredSavePath = z.object({
     element: z.string().regex(/^[A-Za-z_][\w.-]*$/),
     attributes: z.array(z.object({ name: z.string().regex(/^[A-Za-z_][\w.-]*$/), value: z.string().max(100) }).strict()).min(1).max(30),
   }).strict()).max(10).optional(),
-}).strict();
+  quakeCvars: z.array(z.object({
+    file: filteredRelative.refine(v => !/[*?]/.test(v), "Quake config file must be exact"),
+    names: z.array(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/)).min(1).max(50)
+      .refine(names => new Set(names.map(n => n.toLowerCase())).size === names.length, "Quake cvars must be unique"),
+  }).strict()).min(1).max(10).optional(),
+  jsonFields: z.array(z.object({
+    file: filteredRelative.refine(v => !/[*?]/.test(v), "JSON file must be exact"),
+    fields: z.array(z.object({
+      path: z.array(z.string().min(1).max(160).refine(k => !/[\x00-\x1f*?]/.test(k) &&
+        !["__proto__", "prototype", "constructor"].includes(k), "Use literal JSON keys")).min(1).max(8),
+      type: z.enum(["boolean", "number", "string"]),
+    }).strict()).min(1).max(256).superRefine((fields, ctx) => {
+      for (let i = 0; i < fields.length; i++) {
+        for (let j = i + 1; j < fields.length; j++) {
+          const a = fields[i].path, b = fields[j].path;
+          if (a.slice(0, Math.min(a.length, b.length)).every((key, index) => key === b[index])) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, message: "JSON fields must not overlap or repeat" });
+          }
+        }
+      }
+    }),
+  }).strict()).min(1).max(10).optional(),
+}).strict().superRefine((filter, ctx) => {
+  if (filter.quakeCvars?.length && (typeof filter.directory !== "object" || Array.isArray(filter.directory) ||
+      !("requires" in filter.directory) || filter.directory.requires !== "quake-cvars")) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Quake cvar filters require the quake-cvars capability selector" });
+  }
+  const transformed = new Set((filter.xml || []).map(r => r.file.toLowerCase()));
+  for (const rule of filter.quakeCvars || []) {
+    const file = rule.file.toLowerCase();
+    if (transformed.has(file) || !filter.files.some(f => f.toLowerCase() === file)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Quake config must be explicitly selected with exactly one transform" });
+    }
+    transformed.add(file);
+  }
+  if (filter.jsonFields?.length && (typeof filter.directory !== "object" || Array.isArray(filter.directory) ||
+      !("requires" in filter.directory) || filter.directory.requires !== "json-fields")) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: "JSON fields require the json-fields capability selector" });
+  }
+  for (const rule of filter.jsonFields || []) {
+    const file = rule.file.toLowerCase();
+    if (transformed.has(file) || !filter.files.some(f => f.toLowerCase() === file)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "JSON file must be explicitly selected with exactly one transform" });
+    }
+    transformed.add(file);
+  }
+});
 const savePath = z.union([pathOrPaths, z.object({
   parents: pathOrPaths,
   child: shortText.refine(v => !/[:\0]/.test(v) && v.split(/[\\/]/).every(part => part && part !== "." && part !== ".."), "Use a relative child directory without traversal"),
   newestChildMatching: regexText.refine(v => v.length > 0, "A directory pattern is required").optional(),
-}).strict(), ancestorSavePath, preferredRootSavePath, filteredSavePath]);
+}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, filteredSavePath]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [
@@ -149,6 +242,7 @@ export const launchFixesSchema = z
       path: savePath,
       fallbackPath: savePath.optional(),
       verified: z.string().trim().min(10).max(1000),
+      notice: z.string().trim().max(300).optional(),
       include: z.array(z.string().min(1).max(200).refine(v => v !== "." && v !== ".." && !/[\\/:\0]/.test(v), "Use top-level save file or folder names")).min(1).max(50).optional(),
     }).strict()])).optional(),
     graphics: perPlatform(z.object({

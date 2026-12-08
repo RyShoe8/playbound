@@ -1,0 +1,1433 @@
+{
+  "capturedAt": "2026-12-08T01:19:43.527543+00:00",
+  "publicSnapshots": [
+    {
+      "slug": "hawken-hawkening",
+      "install": {
+        "url": "https://playbound.club/api/games/hawken-hawkening/install",
+        "data": {
+          "slug": "hawken-hawkening",
+          "title": "Hawken: Hawkening",
+          "blurb": "The community-led resurrection of the premier high-mobility dystopian mech combat shooter.",
+          "kind": "direct-installer",
+          "art": [
+            "#0f172a",
+            "#0284c7"
+          ],
+          "approxSize": "~3.7 GB",
+          "genres": [
+            "FPS",
+            "Action"
+          ],
+          "tags": [
+            "Mechs",
+            "Sci-Fi",
+            "PvP",
+            "First-Person",
+            "Arena Shooter"
+          ],
+          "launchMethods": [
+            "install",
+            "server"
+          ],
+          "features": [],
+          "multiplayer": true,
+          "hasServerBrowser": true,
+          "isMultiplayer": true,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/hawken-hawkening/shot-1790825337772-j73ol.webp",
+          "exeHint": "Hawkening|Hawken|Hawken-Win32-Shipping",
+          "url": "https://hawakening.com/downloads/Hawkening-Setup.msi",
+          "fileName": "Hawkening-Setup.msi",
+          "versionLabel": "Hawkening Client",
+          "knownExePaths": [
+            "%GAMES%\\hawken-hawkening\\Hawken.exe",
+            "%LOCALAPPDATA%\\Hawkening\\Hawken.exe",
+            "Hawken.exe",
+            "Hawken-Win32-Shipping.exe"
+          ],
+          "registryTitles": [
+            "Hawkening",
+            "HAWKEN"
+          ],
+          "note": "Installs the official Hawkening community client. Enlist your pilot callsign at hawakening.com before initial launch.",
+          "fixes": null,
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/hawken-hawkening/editions",
+        "data": [
+          {
+            "id": "virtual:hawken-hawkening",
+            "gameSlug": "hawken-hawkening",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://hawakening.com/"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-installer",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "Hawkening|Hawken|Hawken-Win32-Shipping",
+                "url": "https://hawakening.com/downloads/Hawkening-Setup.msi",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "Hawkening-Setup.msi",
+                "versionLabel": "Hawkening Client",
+                "knownExePaths": [
+                  "%GAMES%\\hawken-hawkening\\Hawken.exe",
+                  "%LOCALAPPDATA%\\Hawkening\\Hawken.exe",
+                  "Hawken.exe",
+                  "Hawken-Win32-Shipping.exe"
+                ],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Installs the official Hawkening community client. Enlist your pilot callsign at hawakening.com before initial launch.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "hurry-curry",
+      "install": {
+        "url": "https://playbound.club/api/games/hurry-curry/install",
+        "data": {
+          "slug": "hurry-curry",
+          "title": "Hurry Curry!",
+          "blurb": "Run the kitchen together: chop, bake, sear, serve, and keep twenty-six recipes from becoming smoke.",
+          "kind": "direct-exe",
+          "art": [
+            "#831843",
+            "#f472b6"
+          ],
+          "approxSize": "~500 MB",
+          "genres": [
+            "Party Game",
+            "Arcade"
+          ],
+          "tags": [
+            "Indie",
+            "Family Friendly",
+            "Co-op"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": true,
+          "coverImage": "https://hurrycurry.org/assets/images/cover-centered.webp",
+          "exeHint": "hurrycurry|HurryCurry",
+          "url": "https://hurrycurry-download.metamuffin.org/client-x86_64-pc-windows-gnu.exe",
+          "urlMac": "https://hurrycurry-download.metamuffin.org/client-all-apple-darwin.zip",
+          "urlLinux": "https://hurrycurry-download.metamuffin.org/client-x86_64-unknown-linux-gnu",
+          "fileName": "hurrycurry-client.exe",
+          "versionLabel": "v3.1.1",
+          "note": "Portable clients for Windows, macOS, and Linux. Also playable in the browser.",
+          "fixes": null,
+          "hostLaunch": {
+            "port": 27032,
+            "protocol": "tcp",
+            "binaryHint": "hurrycurry-server"
+          },
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/hurry-curry/editions",
+        "data": [
+          {
+            "id": "virtual:hurry-curry",
+            "gameSlug": "hurry-curry",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://hurrycurry.org/"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-exe",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "hurrycurry|HurryCurry",
+                "url": "https://hurrycurry-download.metamuffin.org/client-x86_64-pc-windows-gnu.exe",
+                "urlMac": "https://hurrycurry-download.metamuffin.org/client-all-apple-darwin.zip",
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": "https://hurrycurry-download.metamuffin.org/client-x86_64-unknown-linux-gnu",
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "hurrycurry-client.exe",
+                "versionLabel": "v3.1.1",
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Portable clients for Windows, macOS, and Linux. Also playable in the browser.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux",
+              "Web"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "hydorah",
+      "install": {
+        "url": "https://playbound.club/api/games/hydorah/install",
+        "data": {
+          "slug": "hydorah",
+          "title": "Hydorah",
+          "blurb": "Locomalito's free 2010 side-scrolling shooter: 16 levels, 30 bosses and Gradius-meets-Giger biomechanics in a 50-minute run.",
+          "kind": "direct-zip",
+          "art": [
+            "#312e81",
+            "#a78bfa"
+          ],
+          "approxSize": "~86 MB",
+          "genres": [
+            "Space",
+            "Shooter"
+          ],
+          "tags": [
+            "Shmup",
+            "Retro",
+            "Pixel Art",
+            "Indie",
+            "Side-Scroller"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": false,
+          "coverImage": "https://locomalito.com/images/covers/hydorah.jpg",
+          "exeHint": "Hydorah",
+          "url": "https://locomalito.com/files/hydorah.zip",
+          "fileName": "hydorah.zip",
+          "knownExePaths": [
+            "Hydorah.exe"
+          ],
+          "note": "Official freeware zip from locomalito.com (86 MB). Contains Hydorah.exe and a music folder; no installer.",
+          "fixes": null,
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/hydorah/editions",
+        "data": [
+          {
+            "id": "virtual:hydorah",
+            "gameSlug": "hydorah",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://locomalito.com/games/hydorah"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "Hydorah",
+                "url": "https://locomalito.com/files/hydorah.zip",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "hydorah.zip",
+                "versionLabel": null,
+                "knownExePaths": [
+                  "Hydorah.exe"
+                ],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Official freeware zip from locomalito.com (86 MB). Contains Hydorah.exe and a music folder; no installer.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "hypersomnia",
+      "install": {
+        "url": "https://playbound.club/api/games/hypersomnia/install",
+        "data": {
+          "slug": "hypersomnia",
+          "title": "Hypersomnia",
+          "blurb": "Counter-Strike's bomb-defusal rounds seen from above, in pixel art, with netcode that sends only inputs \u2014 free, open source and a 120 MB download.",
+          "kind": "direct-zip",
+          "art": [
+            "#831843",
+            "#f472b6"
+          ],
+          "approxSize": "~120 MB",
+          "genres": [
+            "Arcade",
+            "Shooter"
+          ],
+          "tags": [
+            "Indie"
+          ],
+          "launchMethods": [
+            "install",
+            "server"
+          ],
+          "features": [],
+          "multiplayer": true,
+          "hasServerBrowser": true,
+          "isMultiplayer": true,
+          "coverImage": "https://hypersomnia.io/assets/images/og-default.png",
+          "exeHint": "Hypersomnia",
+          "url": "https://hypersomnia.io/builds/latest/Hypersomnia-for-Windows.zip",
+          "urlMac": "https://hypersomnia.io/builds/latest/Hypersomnia-for-MacOS.dmg",
+          "urlLinux": "https://hypersomnia.io/builds/latest/Hypersomnia.AppImage",
+          "fileName": "Hypersomnia-for-Windows.zip",
+          "knownExePaths": [
+            "Hypersomnia.exe"
+          ],
+          "note": "Official always-latest build endpoints. The client self-updates on launch, so the pinned URL never goes stale.",
+          "fixes": null,
+          "hostLaunch": {
+            "port": 8412,
+            "protocol": "udp",
+            "binaryHint": "Hypersomnia-Headless.AppImage",
+            "argsTemplate": [
+              "--dedicated-server",
+              "--server-port",
+              "{port}"
+            ],
+            "configFile": "conf.d/playbound.json",
+            "configKeys": [
+              "server.server_name",
+              "server_start.slots",
+              "server.arena"
+            ]
+          },
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/hypersomnia/editions",
+        "data": [
+          {
+            "id": "virtual:hypersomnia",
+            "gameSlug": "hypersomnia",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://hypersomnia.io/",
+              "github": "https://github.com/TeamHypersomnia/Hypersomnia"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "Hypersomnia",
+                "url": "https://hypersomnia.io/builds/latest/Hypersomnia-for-Windows.zip",
+                "urlMac": "https://hypersomnia.io/builds/latest/Hypersomnia-for-MacOS.dmg",
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": "https://hypersomnia.io/builds/latest/Hypersomnia.AppImage",
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "Hypersomnia-for-Windows.zip",
+                "versionLabel": null,
+                "knownExePaths": [
+                  "Hypersomnia.exe"
+                ],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Official always-latest build endpoints. The client self-updates on launch, so the pinned URL never goes stale.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "Linux",
+              "macOS"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "marvel-snap",
+      "install": {
+        "url": "https://playbound.club/api/games/marvel-snap/install",
+        "data": {
+          "slug": "marvel-snap",
+          "title": "MARVEL SNAP",
+          "blurb": "Six turns, twelve cards and one last-second bluff that can steal two locations.",
+          "kind": "external",
+          "art": [
+            "#7f1d1d",
+            "#facc15"
+          ],
+          "approxSize": "~8.0 GB",
+          "genres": [
+            "Strategy",
+            "Deck Builder"
+          ],
+          "tags": [
+            "Quick Matches",
+            "Competitive"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": false,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/marvel-snap/cover-764490fcf039be45.webp",
+          "url": "https://store.steampowered.com/app/1997040/",
+          "note": "Free to play on Steam \u2014 Steam handles the download and install. Also available on Google Play and the App Store, sharing progress via account login.",
+          "fixes": null,
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/marvel-snap/editions",
+        "data": [
+          {
+            "id": "virtual:marvel-snap",
+            "gameSlug": "marvel-snap",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://marvelsnap.com"
+            },
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "https://store.steampowered.com/app/1997040/",
+                "instructions": "Free to play on Steam \u2014 Steam handles the download and install. Also available on Google Play and the App Store, sharing progress via account login."
+              }
+            },
+            "platforms": [
+              "Windows",
+              "Android",
+              "iOS"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "medal-of-honor-retro-remake",
+      "install": {
+        "url": "https://playbound.club/api/games/medal-of-honor-retro-remake/install",
+        "data": {
+          "slug": "medal-of-honor-retro-remake",
+          "title": "Medal of Honor Retro Remake",
+          "blurb": "One modder rebuilt the whole 1999 PlayStation Medal of Honor in Unreal Engine 4, dug up a cut level, and charged nothing.",
+          "kind": "direct-installer",
+          "art": [
+            "#312e81",
+            "#a78bfa"
+          ],
+          "approxSize": "~1.0 GB",
+          "genres": [
+            "FPS",
+            "Shooter"
+          ],
+          "tags": [
+            "Retro",
+            "Fangame",
+            "Historical"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": false,
+          "coverImage": "https://media.moddb.com/cache/images/downloads/1/311/310153/thumb_620x2000/Logo2.jpg",
+          "url": "https://mirror.playbound.club/launcher-packages/games/medal-of-honor-retro-remake/1791133029594-MOHRR_v11.1.exe",
+          "fileName": "MOHRR_v11.1.exe",
+          "versionLabel": "1.1",
+          "fixes": null,
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/medal-of-honor-retro-remake/editions",
+        "data": [
+          {
+            "id": "virtual:medal-of-honor-retro-remake",
+            "gameSlug": "medal-of-honor-retro-remake",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://www.moddb.com/games/medal-of-honor-retro-remake/downloads/medal-of-honor-retro-remake-final-release"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-installer",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": null,
+                "url": "https://mirror.playbound.club/launcher-packages/games/medal-of-honor-retro-remake/1791133029594-MOHRR_v11.1.exe",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "MOHRR_v11.1.exe",
+                "versionLabel": "1.1",
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": null,
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "metal-slug-awakening",
+      "install": {
+        "url": "https://playbound.club/api/games/metal-slug-awakening/install",
+        "data": {
+          "slug": "metal-slug-awakening",
+          "title": "Metal Slug: Awakening",
+          "blurb": "Metal Slug traded arcade credits for a live-service map\u2014and somehow kept the explosions loud enough to hear over the menus.",
+          "kind": "direct-installer",
+          "art": [
+            "#0f172a",
+            "#6366f1"
+          ],
+          "approxSize": "~10.2 GB",
+          "genres": [
+            "Arcade",
+            "Shooter"
+          ],
+          "tags": [
+            "Run and Gun",
+            "Arcade",
+            "Side Scroller",
+            "Competitive"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": false,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/metal-slug-awakening/shot-1788860069446-hy371.jpg",
+          "url": "https://dl.haoplay.com/metalslug/MSAWminiloader0.0.8.241.exe",
+          "fileName": "MSAWminiloader0.0.8.241.exe",
+          "versionLabel": "0.0.8.241",
+          "fixes": null,
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/metal-slug-awakening/editions",
+        "data": [
+          {
+            "id": "virtual:metal-slug-awakening",
+            "gameSlug": "metal-slug-awakening",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://msawk.haoplay.com/",
+              "github": "https://github.com/ahmadraza2730/Metal-Slug-Remake"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-installer",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": null,
+                "url": "https://dl.haoplay.com/metalslug/MSAWminiloader0.0.8.241.exe",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "MSAWminiloader0.0.8.241.exe",
+                "versionLabel": "0.0.8.241",
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": null,
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "Android",
+              "iOS"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "once-human",
+      "install": {
+        "url": "https://playbound.club/api/games/once-human/install",
+        "data": {
+          "slug": "once-human",
+          "title": "Once Human",
+          "blurb": "A strange survival sandbox where the apocalypse is equal parts cosmic horror, house project and loot chase.",
+          "kind": "external",
+          "art": [
+            "#164e63",
+            "#a3e635"
+          ],
+          "approxSize": "~100.0 GB",
+          "genres": [
+            "Survival",
+            "MMO"
+          ],
+          "tags": [
+            "Survival",
+            "Crafting",
+            "Open World",
+            "Co-op",
+            "Sci-Fi"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": true,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/once-human/cover-9d5facd445c8cf89.webp",
+          "url": "https://store.steampowered.com/app/2139460/",
+          "note": "Free to play on Steam \u2014 Steam handles the download and install.",
+          "fixes": null,
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/once-human/editions",
+        "data": [
+          {
+            "id": "virtual:once-human",
+            "gameSlug": "once-human",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://www.oncehuman.game/"
+            },
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "https://store.steampowered.com/app/2139460/",
+                "instructions": "Free to play on Steam \u2014 Steam handles the download and install."
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "openarena",
+      "install": {
+        "url": "https://playbound.club/api/games/openarena/install",
+        "data": {
+          "slug": "openarena",
+          "title": "OpenArena",
+          "blurb": "Rocket jumps, railgun duels, and nothing between you and the arena.",
+          "kind": "direct-zip",
+          "art": [
+            "#7c2d12",
+            "#fdba74"
+          ],
+          "approxSize": "~405 MB",
+          "genres": [
+            "FPS",
+            "Shooter"
+          ],
+          "tags": [
+            "Arena Shooter",
+            "Competitive",
+            "Classic",
+            "Open Source",
+            "Deathmatch",
+            "CTF",
+            "LAN"
+          ],
+          "launchMethods": [
+            "install",
+            "server"
+          ],
+          "features": [],
+          "multiplayer": true,
+          "hasServerBrowser": true,
+          "isMultiplayer": true,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openarena/shot-1786831985947.webp",
+          "exeHint": "openarena",
+          "url": "https://sourceforge.net/projects/oarena/files/openarena-0.8.8.zip/download",
+          "fileName": "openarena-0.8.8.zip",
+          "versionLabel": "0.8.8",
+          "knownExePaths": [
+            "openarena-0.8.8/openarena.exe",
+            "openarena-0.8.8/oa_ded.exe",
+            "openarena.exe"
+          ],
+          "installRoot": "openarena-0.8.8",
+          "connectArgs": [
+            "+connect {host}:{port}"
+          ],
+          "note": "0.8.8 is the last stable release (2012) and is what every public server runs. It is a complete game \u2014 no original Quake III files needed.",
+          "fixes": null,
+          "hostLaunch": {
+            "port": 27960,
+            "protocol": "udp",
+            "binaryHint": "openarena-server",
+            "argsTemplate": [
+              "+set",
+              "dedicated",
+              "1",
+              "+set",
+              "net_port",
+              "{port}"
+            ]
+          },
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/openarena/editions",
+        "data": [
+          {
+            "id": "virtual:openarena",
+            "gameSlug": "openarena",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://openarena.ws"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "openarena",
+                "url": "https://sourceforge.net/projects/oarena/files/openarena-0.8.8.zip/download",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "openarena-0.8.8.zip",
+                "versionLabel": "0.8.8",
+                "knownExePaths": [
+                  "openarena-0.8.8/openarena.exe",
+                  "openarena-0.8.8/oa_ded.exe",
+                  "openarena.exe"
+                ],
+                "installRoot": "openarena-0.8.8",
+                "connectArgs": [
+                  "+connect {host}:{port}"
+                ],
+                "note": "0.8.8 is the last stable release (2012) and is what every public server runs. It is a complete game \u2014 no original Quake III files needed.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "virtual": true
+          },
+          {
+            "id": "6ac9241793670bafe7f6e357",
+            "gameSlug": "openarena",
+            "slug": "omega",
+            "name": "OmegA",
+            "links": {
+              "website": "https://www.moddb.com/mods/openarena-omega"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "exeHint": "omega.exe",
+                "url": "https://www.moddb.com/mods/openarena-omega/downloads/omega-341",
+                "fileName": "openarena-omega_3.4.1.2.zip",
+                "versionLabel": "moddb-316641-732ec260d0f09f7b80a78a3dd5dd97ea",
+                "knownExePaths": [
+                  "omega.exe"
+                ],
+                "note": "Downloads about 460 MB from ModDB and installs OmegA as its own copy of the game.",
+                "unwrapSingleRoot": true
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": false
+          }
+        ]
+      }
+    },
+    {
+      "slug": "openciv3",
+      "install": {
+        "url": "https://playbound.club/api/games/openciv3/install",
+        "data": {
+          "slug": "openciv3",
+          "title": "OpenCiv3",
+          "blurb": "Civilization III rebuilt for modern modders and platforms.",
+          "kind": "github-zip",
+          "art": [
+            "#1e3a5f",
+            "#f59e0b"
+          ],
+          "approxSize": "~150 MB",
+          "genres": [
+            "Strategy",
+            "Simulation"
+          ],
+          "tags": [
+            "4X",
+            "Turn-Based",
+            "Mods",
+            "Sandbox"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": false,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openciv3/cover-ab9ef491806b900a.webp",
+          "repo": "C7-Game/OpenCiv3",
+          "assetPattern": "OpenCiv3_.*-Windows\\.zip$",
+          "exeHint": "OpenCiv3",
+          "versionLabel": "v0.3-dutch-2",
+          "note": "Runs standalone with placeholder art. PlayBound sets windowed 1920\u00d71080 (Library \u2192 Display to change). Optional: install Civilization III Complete (Steam/GOG) for original graphics \u2014 OpenCiv3 auto-detects it.",
+          "fixes": {
+            "configs": [
+              {
+                "writer": "openciv3-display"
+              }
+            ]
+          },
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/openciv3/editions",
+        "data": [
+          {
+            "id": "virtual:openciv3",
+            "gameSlug": "openciv3",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://openciv3.org",
+              "github": "https://github.com/C7-Game/OpenCiv3"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "C7-Game/OpenCiv3",
+                "assetPattern": "OpenCiv3_.*-Windows\\.zip$",
+                "exeHint": "OpenCiv3",
+                "url": null,
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": null,
+                "versionLabel": null,
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Runs standalone with placeholder art. PlayBound sets windowed 1920\u00d71080 (Library \u2192 Display to change). Optional: install Civilization III Complete (Steam/GOG) for original graphics \u2014 OpenCiv3 auto-detects it.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "outrun",
+      "install": {
+        "url": "https://playbound.club/api/games/outrun/install",
+        "data": {
+          "slug": "outrun",
+          "title": "OutRun",
+          "blurb": "Pick a fork, hold the gear, and let the radio do the rest.",
+          "kind": "external",
+          "art": [
+            "#831843",
+            "#f472b6"
+          ],
+          "approxSize": "~95 MB",
+          "genres": [
+            "Arcade",
+            "Racing"
+          ],
+          "tags": [
+            "Retro",
+            "Classic",
+            "Fangame",
+            "Indie"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": false,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/outrun/shot-1790142288268-g4mi9.png",
+          "url": "https://github.com/ZgzInfinity/OutRun",
+          "urlLinux": "https://github.com/ZgzInfinity/OutRun/releases/download/v5.0-Linux/outrun-5.0-linux.zip",
+          "fixes": {
+            "configs": [
+              {
+                "writer": "outrun-window-size"
+              }
+            ]
+          },
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/outrun/editions",
+        "data": [
+          {
+            "id": "virtual:outrun",
+            "gameSlug": "outrun",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://github.com/ZgzInfinity/OutRun",
+              "github": "https://github.com/ZgzInfinity/OutRun"
+            },
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "https://github.com/ZgzInfinity/OutRun"
+              }
+            },
+            "platforms": [
+              "Windows",
+              "Linux"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "palia",
+      "install": {
+        "url": "https://playbound.club/api/games/palia/install",
+        "data": {
+          "slug": "palia",
+          "title": "Palia",
+          "blurb": "A friendly shared world where the evening can disappear into gardening, furniture making and one more fishing spot.",
+          "kind": "external",
+          "art": [
+            "#166534",
+            "#fef08a"
+          ],
+          "approxSize": "~22.0 GB",
+          "genres": [
+            "Simulation",
+            "MMO"
+          ],
+          "tags": [
+            "Cozy",
+            "Life Sim",
+            "Co-op",
+            "Crafting",
+            "Open World"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": true,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/palia/cover-3d00ca354c190c27.webp",
+          "url": "https://store.steampowered.com/app/2707930/",
+          "note": "Free to play on Steam (also available on Epic Games) \u2014 the storefront handles the download and install.",
+          "fixes": null,
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/palia/editions",
+        "data": [
+          {
+            "id": "virtual:palia",
+            "gameSlug": "palia",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://www.palia.com/"
+            },
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "https://store.steampowered.com/app/2707930/",
+                "instructions": "Free to play on Steam (also available on Epic Games) \u2014 the storefront handles the download and install."
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    },
+    {
+      "slug": "pinball-fx",
+      "install": {
+        "url": "https://playbound.club/api/games/pinball-fx/install",
+        "data": {
+          "slug": "pinball-fx",
+          "title": "Pinball FX",
+          "blurb": "Zen's pinball platform, with three tables free to play forever.",
+          "kind": "external",
+          "art": [
+            "#3f0d4a",
+            "#f59e0b"
+          ],
+          "approxSize": "~43.0 GB",
+          "genres": [
+            "Pinball",
+            "Arcade"
+          ],
+          "tags": [
+            "Pinball",
+            "Licensed Tables",
+            "Williams",
+            "Leaderboards"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": false,
+          "coverImage": "https://cdn2.unrealengine.com/egs-pinballfx-zenstudios-g1a-01-1920x1080-902aa1d3c527.jpg",
+          "url": "https://store.steampowered.com/app/2328760/Pinball_FX/",
+          "registryTitles": [
+            "Pinball FX"
+          ],
+          "note": "Install through Steam. PlayBound opens the Steam installation prompt when Steam is installed. Extra tables are optional purchases.",
+          "fixes": null,
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/pinball-fx/editions",
+        "data": [
+          {
+            "id": "virtual:pinball-fx",
+            "gameSlug": "pinball-fx",
+            "slug": "official",
+            "name": "Official",
+            "links": {
+              "website": "https://store.epicgames.com/p/pinball-fx"
+            },
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "https://store.steampowered.com/app/2328760/Pinball_FX/",
+                "instructions": "Install through Steam. PlayBound opens the Steam installation prompt when Steam is installed. Extra tables are optional purchases."
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "slug": "hawken-hawkening",
+      "status": "provider-managed",
+      "installedPlatformScope": "Windows MSI; no native macOS/Linux route",
+      "outcome": "Current Hawakening is the community multiplayer service, distinct from the earlier offline revival. Official custom server infrastructure plus independent GamesRadar reporting of provider-controlled progression/wipes support provider-managed classification. Installed launcher contains bearer-auth API integration; local credentials, logs and configs are deliberately excluded.",
+      "sources": [
+        "https://hawakening.com/",
+        "https://www.gamesradar.com/games/fps/after-the-official-revival-of-a-cult-classic-mech-fps-spent-a-year-getting-skewered-by-mostly-negative-steam-reviews-fans-have-relaunched-the-old-game-themselves/"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Official site accessible with PowerShell OS trust; installed public executable strings/package layout inspected. No credentials read; not gameplay tested."
+    },
+    {
+      "slug": "hurry-curry",
+      "status": "recipe",
+      "installedPlatformScope": "Native Windows, macOS, Linux URLs; browser outside desktop scope",
+      "outcome": "Tagged client profile stores tutorial ingredient completion together with appearance, last server and onboarding flags. Sync only profile; separate settings.json is excluded. URL input regex accepts only host/port and ws/wss, not userinfo/query tokens. Server scoreboards are not client progress.",
+      "sources": [
+        "https://codeberg.org/hurrycurry/hurrycurry/src/tag/v3.1.1/client/system/profile.gd",
+        "https://codeberg.org/hurrycurry/hurrycurry/src/tag/v3.1.1/client/gui/menus/entry.gd",
+        "https://codeberg.org/hurrycurry/hurrycurry/src/tag/v3.1.1/client/gui/menus/main/play.gd",
+        "https://codeberg.org/hurrycurry/hurrycurry/src/tag/v3.1.1/server/src/scoreboard.rs",
+        "https://raw.githubusercontent.com/godotengine/godot/4.6-stable/platform/windows/os_windows.cpp",
+        "https://raw.githubusercontent.com/godotengine/godot/4.6-stable/platform/macos/os_macos.mm",
+        "https://raw.githubusercontent.com/godotengine/godot/4.6-stable/platform/linuxbsd/os_linuxbsd.cpp"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Git clone with normal TLS succeeded at v3.1.1 commit 520bb97c094fba5c5a943443d9edb8a13c7acded. Synthetic transport tested, not gameplay tested.",
+      "rootPrecedence": "Godot OS.get_data_dir, not user://. Windows APPDATA; macOS HOME/Library/Application Support; Linux absolute XDG_DATA_HOME else HOME/.local/share. No existing-directory probe. No HOME/APPDATA-less current-directory fallback."
+    },
+    {
+      "slug": "hydorah",
+      "status": "recipe",
+      "installedPlatformScope": "Windows original freeware ZIP only; no native paths",
+      "outcome": "Exact official ZIP and installed executable SHA256 agree: 23ebda873c3d001c00449bedfb201ad68000b9c5c8004c9156ceaafe1345994e. Static GM8.1 resource extraction identifies savegame (campaign) and key_config.ini (achievements/secrets plus coupled controls/display). Sync these two exact files only; no Super Hydorah path.",
+      "sources": [
+        "https://locomalito.com/games/hydorah",
+        "https://locomalito.com/files/hydorah.zip",
+        "https://github.com/OpenGMK/GM8Decompiler/releases/tag/v2.2.0"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Read-only static decompilation, no game execution. Synthetic transport tested, not gameplay tested.",
+      "staticEvidence": {
+        "zipSha256": "0d1e76dd40e07a7dadb5014a7d02ce08577cbb2d5c51c6828df67dc7a94bc456",
+        "objects": {
+          "obj_menu_resume": "action_load_game savegame",
+          "obj_save_yes": "action_save_game savegame",
+          "scr_valores_iniciales": "reads achievement and secrets sections of key_config.ini",
+          "obj_key_config": "writes keyboard and joystick section",
+          "obj_old_tv": "writes display section"
+        },
+        "root": "Relative persistence filenames, standard executable working directory; no set_working_directory found in extracted game resources. Installed key_config.ini observed beside matching Hydorah.exe.",
+        "limits": "Campaign save contains runtime state; coupled preferences intentionally disclosed. No standalone engine highscore file path invented."
+      }
+    },
+    {
+      "slug": "hypersomnia",
+      "status": "provider-managed",
+      "installedPlatformScope": "Native Windows ZIP, macOS DMG, Linux AppImage",
+      "outcome": "Ranked results/MMR are reported to the official service. Explicit saves:false avoids syncing private keys, settings, demos and editor projects as progression. User-created maps/projects are excluded from this progress-only task.",
+      "sources": [
+        "https://hypersomnia.io/privacy",
+        "https://raw.githubusercontent.com/TeamHypersomnia/Hypersomnia/master/src/all_paths.h"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Source review; not gameplay tested."
+    },
+    {
+      "slug": "marvel-snap",
+      "status": "provider-managed",
+      "installedPlatformScope": "Windows Steam route; mobile outside desktop scope",
+      "outcome": "Account progress is recovered/linked through publisher service; no account tokens, caches or preferences copied. Guest recovery still requires publisher support; this is not a local guest-account backup.",
+      "sources": [
+        "https://marvelsnap.helpshift.com/hc/en/3-marvel-snap/faq/382-things-to-watch-out-for-this-june-10th/?p=ios"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Source review; not gameplay tested."
+    },
+    {
+      "slug": "medal-of-honor-retro-remake",
+      "status": "recipe",
+      "installedPlatformScope": "Windows installer 1.1 / MOHRR_v11.1.exe only",
+      "outcome": "Installed MOH pak identifies SG_Base mission-state class and SG_Stats aggregate progression class. Existing save metadata confirms MSN1LVL1.sav=SG_Base_C and Stats.sav=SG_Stats_C under LOCALAPPDATA/MOH/Saved/SaveGames; Settings.sav=SG_Settings_C is excluded. Shipped mission assets use MSN digit/LVL digit names. No installed files modified.",
+      "sources": [
+        "https://www.moddb.com/games/medal-of-honor-retro-remake/downloads/medal-of-honor-retro-remake-final-release"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Pak index and selected shipped blueprint resources inspected read-only; existing save class metadata inspected without copying player values. Synthetic transport tested, not gameplay tested.",
+      "staticEvidence": {
+        "pak": "D:/Games/MOHRR/MOH/Content/Paks/MOH-WindowsNoEditor.pak",
+        "pakVersion": 9,
+        "pakBytes": 2705303028,
+        "resources": [
+          "MOH/Content/MOH/Blueprints/SaveGame/SG_Base.uasset",
+          "MOH/Content/MOH/Blueprints/SaveGame/SG_Stats.uasset",
+          "MOH/Content/MOH/Blueprints/SaveGame/SG_Settings.uasset",
+          "MOH/Content/MOH/Blueprints/GameInstance/BP_MOHGameInstance.uexp"
+        ],
+        "progressFields": [
+          "ActualLevel",
+          "PreviousLevel",
+          "GottenMedals",
+          "MissionPoints",
+          "Evaluations",
+          "Level",
+          "LevelName",
+          "MissionName",
+          "EndMissionStats"
+        ],
+        "limits": "Only shipped MSN?LVL? mission slots plus Stats; unknown future/custom slot schemes excluded. Publisher warns v1.0/v1.1 state incompatibility. Windows runtime only.",
+        "shippingExeSha256": "21c0fc8176fce1d865125a3d36c79bc995e135f11a901598aa64f2e4d700fc95",
+        "classMetadataOnly": {
+          "Stats.sav": "GVAS / SG_Stats_C",
+          "MSN1LVL1.sav": "GVAS / SG_Base_C",
+          "Settings.sav": "GVAS / SG_Settings_C; excluded"
+        }
+      }
+    },
+    {
+      "slug": "metal-slug-awakening",
+      "status": "provider-managed",
+      "installedPlatformScope": "HaoPlay Windows miniloader; Android/iOS outside desktop scope",
+      "outcome": "Publisher requires third-party account and region/server registration for the live service. Disable launcher file syncing; do not copy authentication or anti-cheat data. No promise of account transfer between regions/providers. Unrelated Metal-Slug-Remake GitHub link is not evidence.",
+      "sources": [
+        "https://store.steampowered.com/app/2963870/Metal_Slug_Awakening/",
+        "https://store.steampowered.com/news/posts/?enddate=1720861257&feed=steam_community_announcements"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Source review; not gameplay tested."
+    },
+    {
+      "slug": "once-human",
+      "status": "provider-managed",
+      "installedPlatformScope": "Windows Steam route only",
+      "outcome": "Publisher consolidates progression/assets on server accounts and handles asset recovery. Local caches and controls are excluded. Account/region/character restrictions continue to apply.",
+      "sources": [
+        "https://www.oncehuman.game/news/update/20250321/40780_1221215.html"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Source review; not gameplay tested."
+    },
+    {
+      "slug": "openarena",
+      "status": "blocked",
+      "installedPlatformScope": "0.8.8 Windows-selected ZIP; native marketing labels do not prove selected runtime",
+      "outcome": "Progress cvars confirmed; standard Windows community root is APPDATA/OpenArena/baseoa/q3config.cfg. Do not synchronize the full executable config with arbitrary archived data. Native labels do not establish the selected runtime; Windows/Wine guard is release-gated.",
+      "sources": [
+        "https://raw.githubusercontent.com/OpenArena/gamecode/main/code/q3_ui/ui_gameinfo.c",
+        "https://raw.githubusercontent.com/OpenArena/gamecode/main/code/q3_ui/ui_main.c",
+        "https://www.moddb.com/mods/openarena-omega/downloads/omega-341",
+        "https://openarena.fandom.com/wiki/Command_console",
+        "https://openarena.fandom.com/wiki/FAQ"
+      ],
+      "blocker": "Actual ownership blocker: archived single-player cvars share q3config.cfg with executable binds and arbitrary archived user variables (including player-added passwords). A whole-config transfer cannot guarantee credential exclusion. Need allowlisted g_spScores1..5/g_spAwards/g_spVideos projection plus merge restore; settings coupling alone is no longer a blocker. OmegA has its own engine/config identity and remains explicitly excluded until independently verified.",
+      "editionScope": "Official virtual inherits unchanged parent; persisted openarena/omega receives guarded saves:false. Windows omega.exe route only; no native root inferred.",
+      "validation": "Source review; not gameplay tested."
+    },
+    {
+      "slug": "openciv3",
+      "status": "blocked",
+      "installedPlatformScope": "v0.3-dutch-2 Windows asset selector; native labels not sufficient",
+      "outcome": "Tagged Civ3FileDialog saves user-selected .json files via filesystem dialog rooted at Util.Civ3Root plus caller-relative path. GamePaths writable config directory is not evidence for save directory. Preserve openciv3-display.",
+      "sources": [
+        "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/C7/UIElements/Civ3FileDialog.cs",
+        "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/C7/GamePaths.cs",
+        "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/C7Engine/SaveManager.cs",
+        "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/C7/Util.cs",
+        "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/C7/Game.cs",
+        "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/QueryCiv3/Civ3Location.cs"
+      ],
+      "blocker": "Exact root precedence is C7.ini [locations] civ3InstallDir, then CIV3_HOME, then Windows HKLM Civ3 install_path, then first Steam common child containing civ3id.mb, then /civ3/path/not/found. Dialog defaults to that root/Conquests/Saves but permits arbitrary destinations. Existing save resolver cannot parse this external installation ownership or a chosen directory; a fixed OpenCiv3-relative path would silently miss real saves. Need configured-root or user-selected-folder capability with confinement; no whole-home JSON search.",
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Source review; not gameplay tested."
+    },
+    {
+      "slug": "outrun",
+      "status": "recipe",
+      "installedPlatformScope": "Native Windows installed package and native Linux v5.0-Linux; macOS disabled",
+      "outcome": "Windows installed Outrun.exe uses nine flat Resources/Score/scores{Easy,Normal,Hard}{Low,Medium,High}.txt files; Linux v5.0-Linux uses 27 files beneath mode directories. Both exact layouts verified independently. Preserve outrun-window-size and exclude Resources/Settings/Settings.txt. Not Cannonball.",
+      "sources": [
+        "https://github.com/ZgzInfinity/OutRun/releases/tag/v5.0-Linux",
+        "https://raw.githubusercontent.com/ZgzInfinity/OutRun/v5.0-Linux/src/Score/Score.cpp",
+        "https://github.com/ZgzInfinity/OutRun/releases/download/v5.0-Linux/outrun-5.0-linux.zip"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Tagged Linux source/archive plus installed Windows executable strings and layout; synthetic transport tested, not gameplay tested.",
+      "staticEvidence": {
+        "exeSha256": "7596b8e870d525784f2e95841c8d220e287b78d693a4fa3df96976c9a7d582e2",
+        "sourceSymbols": [
+          "Resources/Score/scoresEasy",
+          "Resources/Score/scoresNormal",
+          "Resources/Score/scoresHard"
+        ],
+        "limits": "External Windows route can install other versions; this recipe selects only the observed flat score names. Future Windows mode-directory builds need review. Runtime guard must ship before rollout."
+      }
+    },
+    {
+      "slug": "palia",
+      "status": "provider-managed",
+      "installedPlatformScope": "Windows Steam route only",
+      "outcome": "Official support ties progress to linked account. Explicit saves:false avoids syncing settings/authentication. Unlinked accounts require official linking/support; not a local-account recovery feature.",
+      "sources": [
+        "https://support.palia.com/hc/en-us/articles/38110295672724-How-to-Utilize-Cross-Platform-Play-in-Palia"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Source review; not gameplay tested."
+    },
+    {
+      "slug": "pinball-fx",
+      "status": "provider-managed",
+      "installedPlatformScope": "Windows Steam app 2328760 only",
+      "outcome": "Official store declares Steam Cloud. Defer to Steam rather than duplicate account-keyed saves or mixed preferences. Does not cover other storefronts, disabled Steam Cloud or guarantee provider conflict recovery.",
+      "sources": [
+        "https://store.steampowered.com/app/2328760/Pinball_FX/"
+      ],
+      "blocker": null,
+      "editionScope": "Virtual official inherits parent; no synthetic edition row is written.",
+      "validation": "Source review; not gameplay tested."
+    }
+  ],
+  "rollout": {
+    "status": "Prepared only; no DB or pending writes",
+    "gate": "Before activation release filtered saves, executable-marker selector and parent Windows.exe-on-non-Windows runtime guard. Hurry Curry native paths rely on explicit native install URLs, not marketing labels. No Windows/Wine prefix mapping is claimed.",
+    "validation": "Not gameplay tested. Source and synthetic community rollout only."
+  },
+  "actualValidation": {
+    "syntheticCommand": "node --test launcher/services/cloudCompletionH.test.js",
+    "passed": 11,
+    "failed": 0,
+    "schema": "parseWave + validateWaveValues: 12 operations passed; no apply or DB connection",
+    "coverage": [
+      "OutRun Linux all 27 exact score files",
+      "OutRun Windows all 9 exact flat score files",
+      "Hurry Curry native Windows/macOS/Linux profile and XDG precedence",
+      "Hydorah exact campaign+coupled progress/preferences files",
+      "MOHRR mission/stat slots exclude Settings.sav",
+      "symlink/missing-marker failures",
+      "provider opt-outs and OmegA inheritance barrier",
+      "expected-value and unrelated-field preservation"
+    ],
+    "limits": "Synthetic bytes exercise transport and filtering, not game serializers or gameplay compatibility. No native gameplay, Windows/Wine mapping or account recovery exercised."
+  },
+  "researchMethods": {
+    "trustedTransports": [
+      "Git CLI clone with normal TLS for Hurry Curry v3.1.1 and OpenCiv3 v0.3-dutch-2",
+      "PowerShell Invoke-WebRequest with OS trust succeeded for Hawakening website and MOHRR mirror (HTTP 200), superseding initial Python failures"
+    ],
+    "hydorah": "GM8Decompiler v2.2.0 static data extraction only, then standard zlib decompression of GM81 resources to inspect persistence action names/arguments. Game never run. Installed executable matches official ZIP member SHA256. Decompiled project stays in temp, not redistributed.",
+    "moh": "Read installed PAK v9 index; extracted only selected unencrypted blueprint/config resources into temp. Checked GVAS class-name markers on existing save files, no player values copied. No game or installer run.",
+    "communityEvidence": "GamesRadar reports provider-controlled Hawakening progression/wipes; OpenArena community documentation corroborates default homepath and arbitrary archived configuration. Provenance disclosed; no primary-only gate."
+  }
+}

@@ -1,0 +1,1030 @@
+{
+  "marathon-2": {
+    "install": {
+      "url": "https://playbound.club/api/games/marathon-2/install",
+      "data": {
+        "slug": "marathon-2",
+        "title": "Marathon 2",
+        "kind": "github-zip",
+        "approxSize": "~25 MB",
+        "launchMethods": [
+          "install"
+        ],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "repo": "Aleph-One-Marathon/alephone",
+        "assetPattern": "^Marathon2-\\d{8}-Win\\.zip$",
+        "exeHint": "Marathon2.exe",
+        "url": "https://alephone.lhowon.org/",
+        "assetPatternMac": "^Marathon2-\\d{8}-Mac\\.dmg$",
+        "versionLabel": "release-20260930",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": "%LOCALAPPDATA%\\AlephOne\\Saved Games",
+              "verified": "documented \u2014 Aleph One user saved games directory"
+            },
+            "darwin": {
+              "path": "%APPDATA%\\AlephOne\\Saved Games",
+              "verified": "documented \u2014 Aleph One user saved games directory"
+            },
+            "linux": {
+              "path": "%LOCALAPPDATA%\\AlephOne\\Saved Games",
+              "verified": "documented \u2014 Aleph One user saved games directory"
+            }
+          }
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/marathon-2/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "virtual:marathon-2",
+            "gameSlug": "marathon-2",
+            "slug": "official",
+            "status": "active",
+            "links": {
+              "website": "https://alephone.lhowon.org/",
+              "discord": "https://discord.gg/vK2eQ9h",
+              "github": "https://github.com/Aleph-One-Marathon/alephone"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "Aleph-One-Marathon/alephone",
+                "assetPattern": "^Marathon2-\\d{8}-Win\\.zip$",
+                "exeHint": "Marathon2.exe",
+                "url": "https://alephone.lhowon.org/",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": "^Marathon2-\\d{8}-Mac\\.dmg$",
+                "assetPatternLinux": null,
+                "fileName": null,
+                "versionLabel": null,
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": null,
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "virtual": true
+          },
+          {
+            "id": "6a88ee86c93b4739f9227667",
+            "gameSlug": "marathon-2",
+            "slug": "marathon-1",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://alephone.lhowon.org/",
+              "github": "https://github.com/Aleph-One-Marathon/alephone"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "Aleph-One-Marathon/alephone",
+                "assetPattern": "^Marathon-\\d{8}-Win\\.zip$",
+                "assetPatternMac": "^Marathon-\\d{8}-Mac\\.dmg$",
+                "exeHint": "Marathon.exe",
+                "versionLabel": "release-20260930"
+              }
+            },
+            "virtual": false
+          },
+          {
+            "id": "6a88ee86c93b4739f9227668",
+            "gameSlug": "marathon-2",
+            "slug": "marathon-infinity",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://alephone.lhowon.org/",
+              "github": "https://github.com/Aleph-One-Marathon/alephone"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "Aleph-One-Marathon/alephone",
+                "assetPattern": "^MarathonInfinity-\\d{8}-Win\\.zip$",
+                "assetPatternMac": "^MarathonInfinity-\\d{8}-Mac\\.dmg$",
+                "exeHint": "MarathonInfinity.exe",
+                "versionLabel": "release-20260930"
+              }
+            },
+            "virtual": false
+          }
+        ]
+      }
+    }
+  },
+  "mrboom": {
+    "install": {
+      "url": "https://playbound.club/api/games/mrboom/install",
+      "data": {
+        "slug": "mrboom",
+        "title": "Mr. Boom",
+        "kind": "direct-zip",
+        "approxSize": "~50 MB",
+        "launchMethods": [
+          "install"
+        ],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "exeHint": "mrboom",
+        "url": "http://mrboom.mumble.info/",
+        "fileName": "mrboom_win64.zip",
+        "versionLabel": "v5.5",
+        "note": "Installs Mr. Boom standalone or via Steam with full 8-player controller support.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/mrboom/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "6a88ee86c93b4739f9227684",
+            "gameSlug": "mrboom",
+            "slug": "retroarch",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://github.com/Javanaise/mrboom-libretro",
+              "github": "https://github.com/Javanaise/mrboom-libretro"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-7z",
+                "exeHint": "retroarch",
+                "url": "https://buildbot.libretro.com/stable/1.19.1/windows/x86_64/RetroArch.7z",
+                "modLoader": {
+                  "kind": "files",
+                  "files": [
+                    {
+                      "url": "https://buildbot.libretro.com/nightly/windows/x86_64/latest/mrboom_libretro.dll.zip",
+                      "fileName": "mrboom_libretro.dll.zip",
+                      "dest": "RetroArch-Win64/cores",
+                      "extract": true,
+                      "extractedMarker": "mrboom_libretro.dll"
+                    }
+                  ]
+                },
+                "fileName": "RetroArch.7z",
+                "versionLabel": "1.19.1",
+                "installRoot": "RetroArch-Win64",
+                "connectArgs": [
+                  "-L",
+                  "cores/mrboom_libretro.dll",
+                  "-f"
+                ],
+                "note": "Installs RetroArch plus the Mr. Boom core, both from their official builds."
+              }
+            },
+            "virtual": false
+          },
+          {
+            "id": "virtual:mrboom",
+            "gameSlug": "mrboom",
+            "slug": "official",
+            "status": "active",
+            "links": {
+              "website": "https://mrboom.mumblecore.org/",
+              "github": "https://github.com/Javanaise/mrboom-libretro"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "mrboom",
+                "url": "http://mrboom.mumble.info/",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "mrboom_win64.zip",
+                "versionLabel": "v5.5",
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Installs Mr. Boom standalone or via Steam with full 8-player controller support.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "virtual": true
+          },
+          {
+            "id": "6a88ee85c93b4739f922765b",
+            "gameSlug": "mrboom",
+            "slug": "standalone",
+            "status": "archived",
+            "isStandalone": false,
+            "links": {
+              "website": "http://mrboom.mumble.info/",
+              "github": "https://github.com/Javanaise/mrboom-libretro"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "url": "http://mrboom.mumble.info/",
+                "fileName": "mrboom_win64.zip",
+                "exeHint": "mrboom",
+                "note": "Standalone open-source portable 8-player Bomberman package."
+              }
+            },
+            "virtual": false
+          }
+        ]
+      }
+    }
+  },
+  "old-school-runescape": {
+    "install": {
+      "url": "https://playbound.club/api/games/old-school-runescape/install",
+      "data": {
+        "slug": "old-school-runescape",
+        "title": "Old School RuneScape",
+        "kind": "direct-installer",
+        "approxSize": "~2.0 GB",
+        "launchMethods": [
+          "install"
+        ],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "exeHint": "OldSchool|JagexLauncher",
+        "url": "https://www.runescape.com/downloads/oldschool.msi",
+        "urlMac": "https://www.runescape.com/downloads/oldschool.dmg",
+        "fileName": "OldSchool.msi",
+        "knownExePaths": [
+          "%PROGRAMFILES(X86)%\\Jagex\\Old School RuneScape\\OldSchool.exe",
+          "%PROGRAMFILES%\\Jagex\\Old School RuneScape\\OldSchool.exe",
+          "%PROGRAMFILES(X86)%\\Jagex Launcher\\JagexLauncher.exe",
+          "%LOCALAPPDATA%\\Jagex Launcher\\JagexLauncher.exe"
+        ],
+        "registryTitles": [
+          "Old School RuneScape",
+          "Jagex Launcher"
+        ],
+        "note": "Small client \u2014 the game itself streams, so there is no large download. Jagex ship a Mac client at the same path.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/old-school-runescape/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "6a88ee85c93b4739f9227657",
+            "gameSlug": "old-school-runescape",
+            "slug": "runelite",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://runelite.net/",
+              "discord": "https://discord.gg/runelite",
+              "github": "https://github.com/runelite/runelite"
+            },
+            "installMethod": "official_download",
+            "installConfig": {
+              "official_download": {
+                "url": "https://github.com/runelite/launcher/releases/download/2.7.3/RuneLiteSetup.exe",
+                "fileName": "RuneLiteSetup.exe",
+                "sizeMB": 35
+              }
+            },
+            "virtual": false
+          },
+          {
+            "id": "6a88ee85c93b4739f9227658",
+            "gameSlug": "old-school-runescape",
+            "slug": "official",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://www.jagex.com/launcher"
+            },
+            "installMethod": "official_download",
+            "installConfig": {
+              "official_download": {
+                "url": "https://www.jagex.com/launcher",
+                "fileName": "JagexLauncherInstaller.exe",
+                "sizeMB": 25
+              }
+            },
+            "virtual": false
+          },
+          {
+            "id": "6a88ee85c93b4739f9227659",
+            "gameSlug": "old-school-runescape",
+            "slug": "steam",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://oldschool.runescape.com"
+            },
+            "installMethod": "steam",
+            "installConfig": {
+              "steam": {
+                "appId": "1343370"
+              }
+            },
+            "virtual": false
+          }
+        ]
+      }
+    }
+  },
+  "openra": {
+    "install": {
+      "url": "https://playbound.club/api/games/openra/install",
+      "data": {
+        "slug": "openra",
+        "title": "OpenRA",
+        "kind": "github-zip",
+        "approxSize": "~350 MB",
+        "launchMethods": [
+          "install",
+          "server"
+        ],
+        "multiplayer": true,
+        "hasServerBrowser": true,
+        "isMultiplayer": true,
+        "repo": "OpenRA/OpenRA",
+        "assetPattern": "x64-winportable\\.zip$",
+        "exeHint": "RedAlert|OpenRA",
+        "versionLabel": "release-20250330",
+        "connectArgs": [
+          "Game.Connect={host}:{port}"
+        ],
+        "fixes": {
+          "saves": {
+            "path": "%DOCUMENTS%\\OpenRA\\Saves",
+            "verified": "documented \u2014 OpenRA support directory"
+          }
+        },
+        "hostLaunch": {
+          "port": 1234,
+          "protocol": "tcp",
+          "binaryHint": "OpenRA.Server",
+          "argsTemplate": [
+            "Server.ListenPort={port}"
+          ]
+        },
+        "status": "published",
+        "testing": false
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/openra/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "virtual:openra",
+            "gameSlug": "openra",
+            "slug": "official",
+            "status": "active",
+            "links": {
+              "website": "https://www.openra.net",
+              "discord": "https://discord.openra.net/",
+              "github": "https://github.com/OpenRA/OpenRA"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "OpenRA/OpenRA",
+                "assetPattern": "x64-winportable\\.zip$",
+                "exeHint": "RedAlert|OpenRA",
+                "url": null,
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": null,
+                "versionLabel": null,
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [
+                  "Game.Connect={host}:{port}"
+                ],
+                "note": null,
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "virtual": true
+          },
+          {
+            "id": "6a85f310d820a85ba902b61e",
+            "gameSlug": "openra",
+            "slug": "combined-arms",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://www.moddb.com/mods/command-conquer-combined-arms",
+              "github": "https://github.com/Inq8/CAmod"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "Inq8/CAmod",
+                "assetPattern": "CombinedArms-.*-x64-winportable\\.zip$",
+                "assetPatternMac": "^CombinedArms-.*\\.dmg$",
+                "assetPatternLinux": "^CombinedArms-.*-x86_64\\.AppImage$",
+                "exeHint": "CombinedArms|OpenRA",
+                "note": "Combined Arms Windows portable. Does not need stock OpenRA.",
+                "versionLabel": "1.09"
+              }
+            },
+            "virtual": false
+          },
+          {
+            "id": "6aca3f7b167c7c01948148c5",
+            "gameSlug": "openra",
+            "slug": "crystallized-nexus",
+            "status": "active",
+            "isStandalone": true,
+            "links": {
+              "website": "https://github.com/DoGyAUT/crystallized-nexus",
+              "github": "https://github.com/DoGyAUT/crystallized-nexus"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "exeHint": "CrystallizedNexus.exe",
+                "url": "https://github.com/DoGyAUT/crystallized-nexus/releases/download/playtest-20260820/CrystallizedNexus-playtest-20260820-x64-winportable.zip",
+                "fileName": "CrystallizedNexus-playtest-20260820-x64-winportable.zip",
+                "versionLabel": "playtest-20260820",
+                "knownExePaths": [
+                  "CrystallizedNexus.exe"
+                ],
+                "note": "Downloads about 400 MB from the project's GitHub release and installs Crystallized Nexus as its own copy of OpenRA."
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": false
+          },
+          {
+            "id": "6a88ee87c93b4739f9227685",
+            "gameSlug": "openra",
+            "slug": "tiberian-dawn-hd",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://github.com/OpenRA/TiberianDawnHD",
+              "github": "https://github.com/OpenRA/TiberianDawnHD"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "OpenRA/TiberianDawnHD",
+                "assetPattern": "x64-winportable\\.zip$",
+                "assetPatternMac": "^TiberianDawnHD-.*\\.dmg$",
+                "assetPatternLinux": "^TiberianDawnHD-.*-x86_64\\.AppImage$",
+                "exeHint": "TiberianDawnHD|OpenRA",
+                "note": "Standalone OpenRA Tiberian Dawn HD portable client.",
+                "versionLabel": "release-20250330-v4"
+              }
+            },
+            "virtual": false
+          },
+          {
+            "id": "6a88ee87c93b4739f9227688",
+            "gameSlug": "openra",
+            "slug": "ra2",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://github.com/MustaphaTR/Romanovs-Vengeance",
+              "github": "https://github.com/MustaphaTR/Romanovs-Vengeance"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "MustaphaTR/Romanovs-Vengeance",
+                "assetPattern": "Romanovs\\.Vengeance-.*-x64-winportable\\.zip$",
+                "assetPatternMac": "^Romanovs\\.Vengeance-.*\\.dmg$",
+                "assetPatternLinux": "^Romanovs\\.Vengeance-.*-x86_64\\.AppImage$",
+                "exeHint": "Romanovs Vengeance|OpenRA",
+                "note": "Red Alert 2 community OpenRA client.",
+                "versionLabel": "playtest-20241215"
+              }
+            },
+            "virtual": false
+          }
+        ]
+      }
+    }
+  },
+  "openttd": {
+    "install": {
+      "url": "https://playbound.club/api/games/openttd/install",
+      "data": {
+        "slug": "openttd",
+        "title": "OpenTTD",
+        "kind": "openttd-zip",
+        "approxSize": "~200 MB",
+        "launchMethods": [
+          "install",
+          "server"
+        ],
+        "multiplayer": true,
+        "hasServerBrowser": true,
+        "isMultiplayer": true,
+        "exeHint": "openttd",
+        "connectArgs": [
+          "-n",
+          "{host}:{port}"
+        ],
+        "fixes": {
+          "modsDir": "%APPDATA%/OpenTTD",
+          "saves": {
+            "path": "%APPDATA%\\OpenTTD\\save",
+            "verified": "same user-data root the launcher writes OpenTTD content into"
+          }
+        },
+        "hostLaunch": {
+          "port": 3979,
+          "protocol": "both",
+          "binaryHint": "openttd",
+          "argsTemplate": [
+            "-D",
+            "0.0.0.0:{port}"
+          ]
+        },
+        "status": "published",
+        "testing": false
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/openttd/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "virtual:openttd",
+            "gameSlug": "openttd",
+            "slug": "official",
+            "status": "active",
+            "links": {
+              "website": "https://www.openttd.org",
+              "discord": "https://discord.gg/openttd",
+              "github": "https://github.com/OpenTTD/OpenTTD"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "openttd-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "openttd",
+                "url": null,
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": null,
+                "versionLabel": null,
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [
+                  "-n",
+                  "{host}:{port}"
+                ],
+                "note": null,
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "virtual": true
+          },
+          {
+            "id": "6a85f310d820a85ba902b61b",
+            "gameSlug": "openttd",
+            "slug": "jgrpp",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://github.com/JGRennison/OpenTTD-patches",
+              "github": "https://github.com/JGRennison/OpenTTD-patches",
+              "forum": "https://www.tt-forums.net/viewtopic.php?f=33&t=73469"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "github-zip",
+                "repo": "JGRennison/OpenTTD-patches",
+                "assetPattern": "openttd-jgrpp-.*-windows-win64\\.zip$",
+                "assetPatternMac": "^openttd-jgrpp-.*-macos-universal\\.dmg$",
+                "assetPatternLinux": "^openttd-jgrpp-.*-linux-generic-amd64\\.tar\\.xz$",
+                "exeHint": "openttd",
+                "note": "JGR's Patchpack 64-bit Windows build. Keep vanilla OpenTTD installed separately if you still play standard servers.",
+                "versionLabel": "jgrpp-0.74.0"
+              }
+            },
+            "virtual": false
+          }
+        ]
+      }
+    }
+  },
+  "re-volt-rvgl": {
+    "install": {
+      "url": "https://playbound.club/api/games/re-volt-rvgl/install",
+      "data": {
+        "slug": "re-volt-rvgl",
+        "title": "Re-Volt (RVGL)",
+        "kind": "direct-zip",
+        "approxSize": "~5.0 GB",
+        "launchMethods": [
+          "install"
+        ],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "exeHint": "rvgl",
+        "url": "https://distribute.re-volt.io/releases/rvgl_full_win64_original.zip",
+        "urlMac": "https://distribute.re-volt.io/releases/rvgl_full_macos_original.dmg",
+        "urlLinux": "https://distribute.re-volt.io/releases/rvgl_full_linux_original.zip",
+        "fileName": "rvgl_full_win64_original.zip",
+        "versionLabel": "2023.10.30",
+        "note": "Complete standalone RVGL 64-bit Windows release with original soundtrack and Dreamcast content.",
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "profiles/*/profile.ini",
+                  "profiles/*/*.level",
+                  "profiles/*/*.stunt",
+                  "times/*"
+                ]
+              },
+              "verified": "Source-confirmed community rollout; synthetic backup/restore checks passed. Gameplay restore not independently validated. Requires filtered-save launcher. RVGL docs: Profiles; installed profile layout inspected. Excludes root logs and replays."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/RVGL",
+                "files": [
+                  "profiles/*/*.level",
+                  "profiles/*/*.stunt",
+                  "times/*"
+                ],
+                "notice": "RVGL original standalone layout: progress and race records only. Create the same-named local profile before restoring; profile.ini, controls, settings, logs, replays and game content are excluded. Custom -prefpath, -basepath and -chdir launches and RVGL Launcher-managed layouts are unsupported. Restore with matching game content."
+              },
+              "verified": "RVGL 23.1030-era developer documentation and 20.0905a developer release announcement confirm roots and record separation; first-hand official-forum reports identify .level/.stunt progress and same-profile-name requirement. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": "{installDir}",
+                "files": [
+                  "profiles/*/*.level",
+                  "profiles/*/*.stunt",
+                  "times/*"
+                ],
+                "notice": "RVGL original standalone layout: progress and race records only. Create the same-named local profile before restoring; profile.ini, controls, settings, logs, replays and game content are excluded. Custom -prefpath, -basepath and -chdir launches and RVGL Launcher-managed layouts are unsupported. Restore with matching game content."
+              },
+              "verified": "RVGL 23.1030-era developer documentation and 20.0905a developer release announcement confirm roots and record separation; first-hand official-forum reports identify .level/.stunt progress and same-profile-name requirement. Source review only; native gameplay backup/restore has not been exercised. Requires filtered-save launcher."
+            }
+          }
+        },
+        "hostLaunch": {
+          "port": 2310,
+          "protocol": "udp",
+          "binaryHint": "rvgl"
+        },
+        "status": "published",
+        "testing": false
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/re-volt-rvgl/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "6a8e747609c96a7ace90179f",
+            "gameSlug": "re-volt-rvgl",
+            "slug": "rvgl-original",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://re-volt.io"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "exeHint": "rvgl",
+                "url": "https://distribute.re-volt.io/releases/rvgl_full_win64_original.zip",
+                "urlMac": "https://distribute.re-volt.io/releases/rvgl_full_macos_original.dmg",
+                "urlLinux": "https://distribute.re-volt.io/releases/rvgl_full_linux_original.zip",
+                "fileName": "rvgl_full_win64_original.zip",
+                "note": "Complete standalone Re-Volt (RVGL) 64-bit Windows release."
+              }
+            },
+            "virtual": false
+          },
+          {
+            "id": "virtual:re-volt-rvgl",
+            "gameSlug": "re-volt-rvgl",
+            "slug": "official",
+            "status": "active",
+            "links": {
+              "website": "https://re-volt.io/"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "rvgl",
+                "url": "https://distribute.re-volt.io/releases/rvgl_full_win64_original.zip",
+                "urlMac": "https://distribute.re-volt.io/releases/rvgl_full_macos_original.dmg",
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": "https://distribute.re-volt.io/releases/rvgl_full_linux_original.zip",
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "rvgl_full_win64_original.zip",
+                "versionLabel": "2023.10.30",
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Complete standalone RVGL 64-bit Windows release with original soundtrack and Dreamcast content.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux",
+              "Android"
+            ],
+            "virtual": true
+          },
+          {
+            "id": "6a8e747609c96a7ace9017a0",
+            "gameSlug": "re-volt-rvgl",
+            "slug": "rvgl-online",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://re-volt.io"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "exeHint": "rvgl",
+                "url": "https://distribute.re-volt.io/releases/rvgl_full_win64_online.zip",
+                "fileName": "rvgl_full_win64_online.zip",
+                "note": "Community expanded Re-Volt (RVGL) 64-bit Windows release."
+              }
+            },
+            "virtual": false
+          }
+        ]
+      }
+    }
+  },
+  "rimworld": {
+    "install": {
+      "url": "https://playbound.club/api/games/rimworld/install",
+      "data": {
+        "slug": "rimworld",
+        "title": "RimWorld",
+        "kind": "external",
+        "approxSize": "~1.0 GB",
+        "launchMethods": [
+          "install"
+        ],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "exeHint": "RimWorldWin64|RimWorldLinux|RimWorld.app",
+        "url": "https://www.gog.com/en/game/rimworld",
+        "knownExePaths": [
+          "RimWorldWin64.exe"
+        ],
+        "registryTitles": [
+          "RimWorld"
+        ],
+        "fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+                "files": [
+                  "RimWorld/Saves/*.rws",
+                  "RimWorld by Ludeon Studios/Saves/*.rws"
+                ],
+                "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/rimworld/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "virtual:rimworld",
+            "gameSlug": "rimworld",
+            "slug": "official",
+            "status": "active",
+            "links": {
+              "website": "https://www.gog.com/en/game/rimworld"
+            },
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "https://www.gog.com/en/game/rimworld"
+              }
+            },
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "virtual": true
+          },
+          {
+            "id": "6abcb982645bdc8ce742a173",
+            "gameSlug": "rimworld",
+            "slug": "rimworld-together",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://steamcommunity.com/sharedfiles/filedetails/?id=3005289691",
+              "github": "https://github.com/RimWorld-Together/Rimworld-Together"
+            },
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "locate-then-zip",
+                "repo": "RimWorld-Together/Rimworld-Together",
+                "assetPattern": "^3005289691\\.zip$",
+                "exeHint": "RimWorldWin64|RimWorldLinux|RimWorld.app",
+                "overlayDest": "Mods/Rimworld-Together",
+                "requiresBaseDir": true,
+                "baseExeHint": "RimWorldWin64|RimWorldLinux|RimWorld.app"
+              }
+            },
+            "virtual": false
+          }
+        ]
+      }
+    }
+  },
+  "risk-of-rain-2": {
+    "install": {
+      "url": "https://playbound.club/api/games/risk-of-rain-2/install",
+      "data": {
+        "slug": "risk-of-rain-2",
+        "title": "Risk of Rain 2",
+        "kind": "external",
+        "approxSize": "~3.0 GB",
+        "launchMethods": [
+          "install"
+        ],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "exeHint": "Risk of Rain 2.exe",
+        "url": "https://www.riskofrain.com/",
+        "knownExePaths": [
+          "Risk of Rain 2.exe",
+          "%STEAM%\\steamapps\\common\\Risk of Rain 2\\Risk of Rain 2.exe"
+        ],
+        "registryTitles": [
+          "Risk of Rain 2"
+        ],
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/risk-of-rain-2/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "virtual:risk-of-rain-2",
+            "gameSlug": "risk-of-rain-2",
+            "slug": "official",
+            "status": "active",
+            "links": {
+              "website": "https://www.riskofrain.com/"
+            },
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "https://www.riskofrain.com/"
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          },
+          {
+            "id": "6abdb89ed5c5f8f6afc702bc",
+            "gameSlug": "risk-of-rain-2",
+            "slug": "alloyed-collective",
+            "status": "active",
+            "isStandalone": false,
+            "links": {
+              "website": "https://store.steampowered.com/app/2781620/Risk_of_Rain_2_Alloyed_Collective/"
+            },
+            "installMethod": "steam",
+            "installConfig": {
+              "steam": {
+                "appId": "2781620"
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": false
+          }
+        ]
+      }
+    }
+  }
+}

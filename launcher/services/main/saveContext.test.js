@@ -31,6 +31,7 @@ test("save operations resolve catalog paths under the OS Documents folder", () =
   assert.equal(context.documents, documents);
   assert.equal(context.editionFixes, fixes);
   assert.equal(context.exeDir, path.resolve("game/bins"));
+  assert.equal(context.executable, path.resolve("game/bins/game.exe"));
   assert.equal(saveContextFor("example", "missing").exeDir, null);
   assert.equal(saveLocations.saveDirFor("example", { ...context, platform: "win32" }), path.join(documents, "My Games", "Example", "saves"));
 });

@@ -1,0 +1,294 @@
+{
+  "id": "cloud-completion-j-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "strikers-club",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-spike-cross",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "theme-hospital/corsixth",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/CorsixTH/Saves",
+                "files": [
+                  "**/*.sav"
+                ],
+                "notice": "Backs up saved hospitals and autosaves in the standard Windows folder. Custom save folders and downloaded campaigns are separate. Restore with a compatible CorsixTH version."
+              },
+              "verified": "Developer-source-confirmed CorsixTH v0.70.1 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/CorsixTH/Saves",
+                "files": [
+                  "**/*.sav"
+                ],
+                "notice": "Backs up saved hospitals and autosaves in the standard Windows folder. Custom save folders and downloaded campaigns are separate. Restore with a compatible CorsixTH version."
+              },
+              "verified": "Developer-source-confirmed CorsixTH v0.70.1 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/CorsixTH/Saves"
+                },
+                "files": [
+                  "**/*.sav",
+                  "quicksave.qs"
+                ],
+                "notice": "CorsixTH 0.70.1 native build: saved hospitals, autosaves and quicksave only. Custom config.path.txt/savegames paths and permission-failure fallback unsupported. Match game version and installed content. Preferences, authentication, logs and downloaded campaigns excluded."
+              },
+              "verified": "Official source reviewed; synthetic SaveData snapshot, restore, safety undo, exclusions and edition isolation passed on a Windows host using platform contexts. Not gameplay tested. Requires filtered-save launcher and confirmed native runtime selection. XDG_CONFIG_HOME capability required; not present in launcher 0.3.250. Requires next launcher release with native-runtime gate; 0.3.250 resolves this profile to null."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/CorsixTH/Saves"
+                },
+                "files": [
+                  "**/*.sav",
+                  "quicksave.qs"
+                ],
+                "notice": "CorsixTH 0.70.1 native build: saved hospitals, autosaves and quicksave only. Custom config.path.txt/savegames paths and permission-failure fallback unsupported. Match game version and installed content. Preferences, authentication, logs and downloaded campaigns excluded."
+              },
+              "verified": "Official source reviewed; synthetic SaveData snapshot, restore, safety undo, exclusions and edition isolation passed on a Windows host using platform contexts. Not gameplay tested. Requires filtered-save launcher and confirmed native runtime selection. XDG_CONFIG_HOME capability required; not present in launcher 0.3.250. Requires next launcher release with native-runtime gate; 0.3.250 resolves this profile to null."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "tomb-raider-123/desktop-native",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/OpenLara",
+                "files": [
+                  "savegame.dat"
+                ],
+                "notice": "OpenLara official Windows release only; OLS2 campaign slots/checkpoints. Settings and cache excluded. Restore with matching build and game data. Original GOG trilogy and Windows/Wine on other hosts unsupported."
+              },
+              "verified": "Official source reviewed; synthetic SaveData snapshot, restore, safety undo, exclusions and edition isolation passed on a Windows host using platform contexts. Not gameplay tested. Requires filtered-save launcher and confirmed native runtime selection. Official latest release tag and downloaded OpenLara_win.zip inspected without execution."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sudden-strike-2-gold",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "sudtest.ini",
+                  "child": "plr/savegames",
+                  "maxParents": 0
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "GOG Sudden Strike 2 component campaign saves only, beside GAME_EXE.EXE. Recreate/select the same player name to load. Global options and ratings excluded. Custom Saves/BaseSaves, VirtualStore, separate Resource War/Total Victory installs and mods not covered."
+              },
+              "verified": "Licensed GOG build 50364933495991234 metadata and shipped BaseSaves=plr/savegames reviewed; Steam 612520 cloud configuration corroborates plr. PCGamingWiki/Ludusavi root *.plr claim not used. Source-reviewed community rollout; synthetic actual SaveData backup/restore, safety undo and unrelated preferences/auth exclusion passed on Windows host. Not gameplay tested. Requires filtered-save launcher; Windows only, no Wine/native-host inference."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "visual-pinball-x",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/user",
+                "files": [
+                  "VPReg.stg"
+                ],
+                "notice": "Visual Pinball X 10.8.0-2051 script-persisted table values only. Includes table preferences packed with scores in VPReg.stg. Global VPinballX.ini, ROMs, VPinMAME NVRAM, separate custom table files and credentials excluded. Match table scripts and engine version."
+              },
+              "verified": "Official tagged SaveValue implementation and local matching 10.8.0.2051.28dd6c3 executable reviewed; current releases/latest still matches. Bundled UltraDMD script confirms mixed table preferences, disclosed rather than omitted. Source-reviewed community rollout; synthetic actual SaveData backup/restore, safety undo and unrelated preferences/auth exclusion passed on Windows host. Not gameplay tested. Requires filtered-save launcher; Windows only, no Wine/native-host inference."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.vpinball"
+                },
+                "files": [
+                  "VPReg.ini"
+                ],
+                "notice": "Native standalone 10.8.0-2052-5a81d4e only. Script table scores and packed table preferences; not Windows VPReg.stg. Custom VPRegPath and per-table ./ overrides unsupported. Global settings, VPinMAME NVRAM and credentials excluded."
+              },
+              "verified": "Catalog native release asset identity and official 5a81d4e source archive reviewed: standalone SaveValue writes VPReg.ini in HOME/.vpinball by default. Synthetic SaveData roundtrip, safety undo and unrelated preferences/auth preservation passed using platform contexts on Windows host. Not gameplay tested. Requires native-runtime selection guard; Windows/Wine route unsupported. Requires next launcher release with native-runtime gate; 0.3.250 resolves this profile to null."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.vpinball"
+                },
+                "files": [
+                  "VPReg.ini"
+                ],
+                "notice": "Native standalone 10.8.0-2052-5a81d4e only. Script table scores and packed table preferences; not Windows VPReg.stg. Custom VPRegPath and per-table ./ overrides unsupported. Global settings, VPinMAME NVRAM and credentials excluded."
+              },
+              "verified": "Catalog native release asset identity and official 5a81d4e source archive reviewed: standalone SaveValue writes VPReg.ini in HOME/.vpinball by default. Synthetic SaveData roundtrip, safety undo and unrelated preferences/auth preservation passed using platform contexts on Windows host. Not gameplay tested. Requires native-runtime selection guard; Windows/Wine route unsupported. Requires next launcher release with native-runtime gate; 0.3.250 resolves this profile to null."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wreckage",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "system.cfg",
+                  "child": "Game/Libs/UI/Chapters",
+                  "maxParents": 1
+                },
+                "files": [
+                  "Profile.xml"
+                ],
+                "notice": "Wreckage standalone 1.0.0 chapter-unlock progress only; NOT an in-level checkpoint or inventory backup. Native Windows Bin32/Bin64 layout. Match release/content. Crysis/Crysis Wars user profiles, settings and online credentials excluded."
+              },
+              "verified": "Developer chapter-unlock instructions corroborated by local CryGameWreckage.dll path string and shipped chapter directory; actual player save contents not opened. Source-reviewed community rollout; synthetic actual SaveData backup/restore, safety undo and unrelated preferences/auth exclusion passed on Windows host. Not gameplay tested. Requires filtered-save launcher; Windows only, no Wine/native-host inference."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "super-sidekicks",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "NeoGeo.exe",
+                  "child": "Data",
+                  "maxParents": 0
+                },
+                "files": [
+                  "~savegame.bin",
+                  "~localsav.bin"
+                ],
+                "notice": "Native GOG NeoGeo.exe build 57050390248486844 only. Opaque native progress/local-save payloads may include packed game options. Data/~options.bin and account/client files excluded. Default executable working directory required. Managed RetroArch/FBNeo is a different runtime and is not covered."
+              },
+              "verified": "Licensed GOG metadata plus static x86 file-read call review: save filenames reference loader 0x42bc70, formatting %sdata/%s before fopen. No actual save contents opened. Synthetic SaveData roundtrip, safety undo and unrelated preferences/auth preservation passed. Not gameplay tested. Native NeoGeo.exe marker fails closed for managed RetroArch; requires filtered-save launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starbound",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "assets/packed.pak",
+                  "child": "storage",
+                  "maxParents": 1
+                },
+                "files": [
+                  "player/*.player",
+                  "player/*.shipworld",
+                  "universe/*.world",
+                  "universe/*.system",
+                  "universe/*.clientcontext",
+                  "universe/universe.dat",
+                  "universe/universe.chunks"
+                ],
+                "notice": "GOG Windows player/ship/local universe only; assets/packed.pak marks root. Custom storage, settings/auth and remote worlds excluded. Close client and any server sharing the universe; match game/mod versions. Requires next launcher nested-marker support."
+              },
+              "verified": "Chucklefish recovery guide, PCGamingWiki, Ludusavi and Starbounder source review. Bounded assets/packed.pak marker identifies actual install root from root/win32/win64 executable directories. Synthetic SaveData backup/restore, safety undo, exclusions and edition isolation passed. Not gameplay tested. Requires next launcher release with nested ancestor marker support; launcher 0.3.250 fails closed."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

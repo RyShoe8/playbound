@@ -1,0 +1,697 @@
+{
+  "verified": "Source reviewed and synthetic restore verified where fixtures exist; not gameplay tested",
+  "publicEvidence": "cloud-completion-F5-editions.public.json",
+  "wave": "cloud-completion-F5-editions.json",
+  "syntheticFixtures": [
+    {
+      "key": "marathon-2",
+      "platform": "win32",
+      "positive": [
+        "Quick Saves/Marathon 2/1700000000.sgaA"
+      ],
+      "negative": [
+        "Quick Saves/Other scenario/1700000000.sgaA",
+        "preferences.xml",
+        "Recordings/match.filA",
+        "Saved Games/unowned.txt",
+        "Saved Games/shared-manual.sgaA"
+      ]
+    },
+    {
+      "key": "marathon-2",
+      "platform": "darwin",
+      "positive": [
+        "Quick Saves/Marathon 2/1700000000.sgaA",
+        "Saved Games/export.sgaA"
+      ],
+      "negative": [
+        "Quick Saves/Other scenario/1700000000.sgaA",
+        "preferences.xml",
+        "Recordings/match.filA",
+        "Saved Games/unowned.txt"
+      ]
+    },
+    {
+      "key": "marathon-2",
+      "platform": "linux",
+      "positive": [
+        "Quick Saves/Marathon 2/1700000000.sgaA"
+      ],
+      "negative": [
+        "Quick Saves/Other scenario/1700000000.sgaA",
+        "preferences.xml",
+        "Recordings/match.filA",
+        "Saved Games/unowned.txt",
+        "Saved Games/shared-manual.sgaA"
+      ]
+    },
+    {
+      "key": "marathon-2/marathon-1",
+      "platform": "win32",
+      "positive": [
+        "Quick Saves/Marathon/1700000000.sgaA"
+      ],
+      "negative": [
+        "Quick Saves/Other scenario/1700000000.sgaA",
+        "preferences.xml",
+        "Recordings/match.filA",
+        "Saved Games/unowned.txt",
+        "Saved Games/shared-manual.sgaA"
+      ]
+    },
+    {
+      "key": "marathon-2/marathon-1",
+      "platform": "darwin",
+      "positive": [
+        "Quick Saves/Marathon/1700000000.sgaA",
+        "Saved Games/export.sgaA"
+      ],
+      "negative": [
+        "Quick Saves/Other scenario/1700000000.sgaA",
+        "preferences.xml",
+        "Recordings/match.filA",
+        "Saved Games/unowned.txt"
+      ]
+    },
+    {
+      "key": "marathon-2/marathon-1",
+      "platform": "linux",
+      "positive": [
+        "Quick Saves/Marathon/1700000000.sgaA"
+      ],
+      "negative": [
+        "Quick Saves/Other scenario/1700000000.sgaA",
+        "preferences.xml",
+        "Recordings/match.filA",
+        "Saved Games/unowned.txt",
+        "Saved Games/shared-manual.sgaA"
+      ]
+    },
+    {
+      "key": "marathon-2/marathon-infinity",
+      "platform": "win32",
+      "positive": [
+        "Quick Saves/Marathon Infinity/1700000000.sgaA"
+      ],
+      "negative": [
+        "Quick Saves/Other scenario/1700000000.sgaA",
+        "preferences.xml",
+        "Recordings/match.filA",
+        "Saved Games/unowned.txt",
+        "Saved Games/shared-manual.sgaA"
+      ]
+    },
+    {
+      "key": "marathon-2/marathon-infinity",
+      "platform": "darwin",
+      "positive": [
+        "Quick Saves/Marathon Infinity/1700000000.sgaA",
+        "Saved Games/export.sgaA"
+      ],
+      "negative": [
+        "Quick Saves/Other scenario/1700000000.sgaA",
+        "preferences.xml",
+        "Recordings/match.filA",
+        "Saved Games/unowned.txt"
+      ]
+    },
+    {
+      "key": "marathon-2/marathon-infinity",
+      "platform": "linux",
+      "positive": [
+        "Quick Saves/Marathon Infinity/1700000000.sgaA"
+      ],
+      "negative": [
+        "Quick Saves/Other scenario/1700000000.sgaA",
+        "preferences.xml",
+        "Recordings/match.filA",
+        "Saved Games/unowned.txt",
+        "Saved Games/shared-manual.sgaA"
+      ]
+    },
+    {
+      "key": "openra",
+      "platform": "win32",
+      "positive": [
+        "ra/release-fixture/campaign.orasav",
+        "ra/release-fixture/nested/autosave.orasav"
+      ],
+      "negative": [
+        "othermod/release-fixture/campaign.orasav",
+        "settings.yaml",
+        "player.auth",
+        "ra/release-fixture/replay.orarep"
+      ]
+    },
+    {
+      "key": "openra/combined-arms",
+      "platform": "win32",
+      "positive": [
+        "ca/release-fixture/campaign.orasav",
+        "ca/release-fixture/nested/autosave.orasav"
+      ],
+      "negative": [
+        "othermod/release-fixture/campaign.orasav",
+        "settings.yaml",
+        "player.auth",
+        "ca/release-fixture/replay.orarep"
+      ]
+    },
+    {
+      "key": "openra/crystallized-nexus",
+      "platform": "win32",
+      "positive": [
+        "cn/release-fixture/campaign.orasav",
+        "cn/release-fixture/nested/autosave.orasav"
+      ],
+      "negative": [
+        "othermod/release-fixture/campaign.orasav",
+        "settings.yaml",
+        "player.auth",
+        "cn/release-fixture/replay.orarep"
+      ]
+    },
+    {
+      "key": "openra/tiberian-dawn-hd",
+      "platform": "win32",
+      "positive": [
+        "cnc/release-fixture/campaign.orasav",
+        "cnc/release-fixture/nested/autosave.orasav"
+      ],
+      "negative": [
+        "othermod/release-fixture/campaign.orasav",
+        "settings.yaml",
+        "player.auth",
+        "cnc/release-fixture/replay.orarep"
+      ]
+    },
+    {
+      "key": "openra/ra2",
+      "platform": "win32",
+      "positive": [
+        "rv/release-fixture/campaign.orasav",
+        "rv/release-fixture/nested/autosave.orasav"
+      ],
+      "negative": [
+        "othermod/release-fixture/campaign.orasav",
+        "settings.yaml",
+        "player.auth",
+        "rv/release-fixture/replay.orarep"
+      ]
+    }
+  ],
+  "games": [
+    {
+      "game": "marathon-2",
+      "editions": [
+        "official",
+        "marathon-1",
+        "marathon-infinity"
+      ],
+      "status": "prepared-edition-specific-recipes",
+      "evidence": "Pinned engine fc4c274359088614b58c91af5daa541504cb50cf (release-20260930): cspaths_sdl.cpp uses CSIDL_PERSONAL/AlephOne on Windows and HOME/.alephone on Linux; shell.cpp appends sanitized Scenario name to Quick Saves; QuickSave.cpp writes timestamp.sgaA. Mac all-in-one build enables PREFER_APP_NAME_TO_BUNDLE_ID; localized bundle names are Marathon, Marathon 2, Marathon Infinity. Pinned data scripts establish exact scenario names.",
+      "limitations": "Windows/Linux manual exports share one save directory and lack filename scenario identity: excluded. Existing Windows LocalAppData recipe was preferences-root based and is corrected. Mac uses actual native all-in-one application root. Linux located native builds only; no catalog Linux asset. Steam/Flatpak/custom roots excluded.",
+      "sources": [
+        "https://github.com/Aleph-One-Marathon/alephone/tree/fc4c274359088614b58c91af5daa541504cb50cf",
+        "https://github.com/Aleph-One-Marathon/data-marathon/blob/0174c095b43a168cac2259e9c7ae17b6e5652816/Scripts/Marathon.mml",
+        "https://github.com/Aleph-One-Marathon/data-marathon-2/blob/794167c7ae686a567ef70c2f1444b5f2fcd0c046/Scripts/Marathon%202.mml",
+        "https://github.com/Aleph-One-Marathon/data-marathon-infinity/blob/13eefa8979e3a248248f9abea72771f31268bbcf/Scripts/Marathon%20Infinity.mml"
+      ]
+    },
+    {
+      "game": "mrboom",
+      "editions": [
+        "official",
+        "retroarch",
+        "standalone (archived)"
+      ],
+      "status": "no-durable-campaign-or-battery-save",
+      "evidence": "Official source 92d4edc59cfb2ee184c34bc7ebbe97eb3dbbefd2 libretro/retro.cpp returns NULL/0 for retro_get_memory_data/size. Standalone and RetroArch run the same round-based Bomberman game; core serialization supplies runtime states, not a battery/campaign payload.",
+      "limitations": "Optional emulator state slots are excluded, not claimed nonexistent. Standalone archived edition is not reactivated. No settings/controls or emulator config backup.",
+      "sources": [
+        "https://github.com/Javanaise/mrboom-libretro/blob/92d4edc59cfb2ee184c34bc7ebbe97eb3dbbefd2/libretro/retro.cpp",
+        "https://github.com/Javanaise/mrboom-libretro/blob/92d4edc59cfb2ee184c34bc7ebbe97eb3dbbefd2/README.md"
+      ]
+    },
+    {
+      "game": "old-school-runescape",
+      "editions": [
+        "official",
+        "runelite",
+        "steam"
+      ],
+      "status": "provider-managed-progress",
+      "evidence": "Actual editions are Jagex launcher, RuneLite client and Steam app 1343370. RuneLite identifies itself as a client of the same Old School RuneScape service; Jagex account linking retains character progression independent of client.",
+      "limitations": "Do not copy .runelite or Jagex profiles: settings/plugin logs/auth are not canonical campaign saves. Client-only loot logs/screenshots are outside scope. No local recipe needed on any route.",
+      "sources": [
+        "https://runelite.net/",
+        "https://support.runescape.com/hc/en-gb/articles/34153372787857-Jagex-Accounts-FAQ",
+        "https://store.steampowered.com/app/1343370/Old_School_RuneScape/"
+      ]
+    },
+    {
+      "game": "openra",
+      "editions": [
+        "official",
+        "combined-arms",
+        "crystallized-nexus",
+        "tiberian-dawn-hd",
+        "ra2"
+      ],
+      "status": "prepared-Windows-mod-scoped-recipes",
+      "evidence": "Actual edition configs identify ca, cn, cnc and rv. Their catalog-tagged mod.config selects Inq8/OpenRA ca-engine/1.09, DoGyAUT/crystallized-nexus-engine cn-20260820, pchote/OpenRA 1eb83f35d4, MustaphaTR/OpenRA 14eaaf061de8741395f25ef43d297b37a5d9a9b4. Inspected Platform.cs and GameSaveBrowserLogic.cs in all four: Support root precedence and Saves/<mod>/<version>/*.orasav agree.",
+      "limitations": "Only standard Windows EngineDir equal to selected executable directory. Native Mac bundle/AppImage EngineDir versus launcher selected executable requires package-aware runtime root binding; no marketing-platform inference. Custom Engine.SupportDir must be captured by a future effective-root binding; standard profiles explicitly exclude it. Version directories preserved, never merged or relabeled.",
+      "sources": [
+        "https://github.com/OpenRA/OpenRA/blob/b70cab2b43d831039b21528ac88f46180ae02b88/OpenRA.Game/Platform.cs",
+        "https://github.com/Inq8/CAmod/blob/1.09/mod.config",
+        "https://github.com/DoGyAUT/crystallized-nexus/blob/playtest-20260820/.modsdk/mod.config",
+        "https://github.com/OpenRA/TiberianDawnHD/blob/release-20250330-v4/mod.config",
+        "https://github.com/MustaphaTR/Romanovs-Vengeance/blob/playtest-20241215/mod.config"
+      ]
+    },
+    {
+      "game": "openttd",
+      "editions": [
+        "official",
+        "jgrpp"
+      ],
+      "status": "effective-config-root-capability-required; jgrpp unsafe inheritance blocked",
+      "evidence": "JGRPP jgrpp-0.74.0 fileio.cpp DeterminePaths chooses personal/save root from effective config discovery, working directory, -c/-x handling and XDG data/config split. Windows personal search uses Documents; plain directory existence is insufficient to choose where openttd.cfg was found. Existing APPDATA/OpenTTD/save inheritance is not verified for this fork. Official OpenTTD 15.3 (GitHub latest) independently has the same effective-config selection in src/fileio.cpp and Documents personal directory in win32.cpp. Launcher resolves the stable CDN dynamically; the CDN latest.yaml request returned 403 during review, so no claim that every installed runtime is 15.3.",
+      "limitations": "Need actual cwd/executable/argv plus bounded config existence/discovery binding matching FioFindFullPath search order, honoring XDG_DATA_HOME/XDG_CONFIG_HOME and explicit -c semantics; select only save/**/*.sav, excluding private.cfg/secrets.cfg. Preserve existing configs/data, no guessed migration. JGRPP saves need compatible patchpack, not vanilla conversion. Official virtual parent is not independently newly verified by the existing recipe; requires the same verified runtime/config binding, not a false provider-managed claim.",
+      "sources": [
+        "https://github.com/JGRennison/OpenTTD-patches/blob/jgrpp-0.74.0/src/fileio.cpp",
+        "https://github.com/JGRennison/OpenTTD-patches/blob/jgrpp-0.74.0/src/os/windows/win32.cpp",
+        "https://github.com/OpenTTD/OpenTTD/blob/15.3/src/fileio.cpp",
+        "https://github.com/OpenTTD/OpenTTD/blob/15.3/src/os/windows/win32.cpp"
+      ]
+    },
+    {
+      "game": "re-volt-rvgl",
+      "editions": [
+        "official",
+        "rvgl-original",
+        "rvgl-online"
+      ],
+      "status": "safe-inheritance-with-platform-and-content-limits",
+      "evidence": "Original edition URLs equal parent Windows/Mac/Linux packages. Online Windows package is the same RVGL 23.1030a1 engine plus I/O cars/tracks/music; official download documentation and installer package lists establish a content variant, not a different save engine. Existing profile progress/time selectors therefore remain applicable.",
+      "limitations": "Online edition provides only a Windows URL; native original packages remain separately verified parent routes, not proof of an online Mac/Linux package. Windows profile.ini includes inseparable profile preferences (disclosed existing policy). Native recipes omit it and require same-named profile. Launcher-managed roots/custom -prefpath/-basepath/-chdir and other content versions remain excluded. No unrelated recipe changes.",
+      "sources": [
+        "https://re-volt.io/downloads/game",
+        "https://gitlab.com/re-volt/rvgl-installer/-/blob/master/install_rvgl.py",
+        "https://re-volt.gitlab.io/rvgl-docs/"
+      ]
+    },
+    {
+      "game": "rimworld",
+      "editions": [
+        "official",
+        "rimworld-together"
+      ],
+      "status": "safe-inheritance-local-colony-only; server-authority-separate",
+      "evidence": "Together actual install overlays Mods/Rimworld-Together on located base executable. Existing Windows *.rws colony-only filter remains valid for ordinary local exports. Hosting documentation explicitly distinguishes client LocalLow Saves from server rimworld-together/Saves; upstream README exposes separate server data volume.",
+      "limitations": "Client snapshots are not authoritative shared-server recovery. Server may reject locally rolled-back progress depending SyncLocalSave policy; no server config change or account/token backup. Use matching game/DLC/mod versions. Native parent K/L additions remain separately gated; no claim multiplayer server data follows local paths.",
+      "sources": [
+        "https://github.com/RimWorld-Together/Rimworld-Together/blob/2971a7ad6ed99f22fcb3df9613bd2b92e43e80cb/README.md",
+        "https://rimworldtogether.wiki.gg/wiki/Server_Configuration",
+        "https://zap-hosting.com/en/help/articles/rimworld-together-managing-savegames"
+      ]
+    },
+    {
+      "game": "risk-of-rain-2",
+      "editions": [
+        "official",
+        "alloyed-collective"
+      ],
+      "status": "I2-prepared-binding-required; no duplicate operation",
+      "evidence": "Reviewed I-owned cloud-completion-I2.json and I2 research. Fresh public Alloyed Collective config is Steam DLC app 2781620 requiring base app 632360, with no separate executable/profile namespace. I2 selects owned base-app remote/UserProfiles/*.xml.",
+      "limitations": "Coordinate through parent integration with I2; preserve account-bound snapshot metadata and synchronous assertCurrent ownership checks. Windows Steam only, not external other stores or Unix routes. No second conflicting wave; no physical gameplay test.",
+      "sources": [
+        "https://store.steampowered.com/app/2781620/Risk_of_Rain_2_Alloyed_Collective/",
+        "https://store.steampowered.com/app/632360/Risk_of_Rain_2/",
+        "cloud-completion-I2.research.json",
+        "cloud-completion-I.steam-handoff.md"
+      ]
+    }
+  ],
+  "sourceFiles": [
+    {
+      "file": "Aleph-One-Marathon_alephone-tree.json",
+      "bytes": 289087,
+      "sha256": "01a455479a2761f0ca7e5e9df8389cce94cb0ae0eb01fe447bd2cf0c54883523"
+    },
+    {
+      "file": "alephone-catalog-tree.json",
+      "bytes": 285494,
+      "sha256": "f8a3c8034572938dc114c72e11bb8754e53caa2c4c3bf16fd7bef373cd49ac25"
+    },
+    {
+      "file": "alephone_catalog_.gitmodules",
+      "bytes": 327,
+      "sha256": "d52c604e7bad73919e463f0bc14818eb6cc4d37f4b05acabeb72c25ebe4f6642"
+    },
+    {
+      "file": "alephone_catalog_PBProjects_AppStore_Marathon 2_en.lproj_InfoPlist.strings",
+      "bytes": 136,
+      "sha256": "af7f829fdefacce89896678f6cf9b024cd53ba49c8efc4ce1f632e25c147d644"
+    },
+    {
+      "file": "alephone_catalog_PBProjects_AppStore_Marathon 2_Info.plist",
+      "bytes": 14080,
+      "sha256": "95655e81b7e57d4636f3c11b0144db317ae2b9e8841acf0545e97d11819d08a4"
+    },
+    {
+      "file": "alephone_catalog_PBProjects_AppStore_Marathon Infinity_en.lproj_InfoPlist.strings",
+      "bytes": 143,
+      "sha256": "99a548d1f1f0848549e44ce10ff26e7dba609f0e27a6e8465d866190a977e4fe"
+    },
+    {
+      "file": "alephone_catalog_PBProjects_AppStore_Marathon Infinity_Info.plist",
+      "bytes": 14101,
+      "sha256": "112ed94c33632cd6226592f1cc63b739b1fe8175ed7df56aedb9158abec2697b"
+    },
+    {
+      "file": "alephone_catalog_PBProjects_AppStore_Marathon_en.lproj_InfoPlist.strings",
+      "bytes": 134,
+      "sha256": "ce7b452f2f63488aa92389275f9cd037ce87136aff7936ba88de9586b3f87b6f"
+    },
+    {
+      "file": "alephone_catalog_PBProjects_AppStore_Marathon_Info.plist",
+      "bytes": 14074,
+      "sha256": "50f7ea229b636d4025edc4486a37d22529d824057c03266e4e6ba706fdfd8a14"
+    },
+    {
+      "file": "alephone_catalog_Source_Files_CSeries_cspaths.mm",
+      "bytes": 4575,
+      "sha256": "fdc851bed1dab2e9569bb44992a858f5916e367910124e77ef6b6451c22d77a9"
+    },
+    {
+      "file": "alephone_catalog_Source_Files_CSeries_cspaths_sdl.cpp",
+      "bytes": 5043,
+      "sha256": "0d51fc3aaa8dda742830434ab4aadf74cefcb31047f014e42482eef185a5ea31"
+    },
+    {
+      "file": "alephone_PBProjects_AlephOne.xcodeproj_project.pbxproj",
+      "bytes": 816033,
+      "sha256": "e0b4f11edf5cc723961771366b18998ae3b144e475f01c116839227863d2245a"
+    },
+    {
+      "file": "alephone_Source_Files_CSeries_cspaths.mm",
+      "bytes": 4971,
+      "sha256": "31b27ae4e331f628112b6822ce1af5ac5166ca5ca04b76c3e241def175df5754"
+    },
+    {
+      "file": "alephone_Source_Files_CSeries_cspaths_sdl.cpp",
+      "bytes": 5043,
+      "sha256": "0d51fc3aaa8dda742830434ab4aadf74cefcb31047f014e42482eef185a5ea31"
+    },
+    {
+      "file": "alephone_Source_Files_Files_FileHandler.cpp",
+      "bytes": 42181,
+      "sha256": "2423f046c3660b8252a4af08393000e5c12c818b94c1f814e8e09ce0275588ad"
+    },
+    {
+      "file": "alephone_Source_Files_Misc_Scenario.cpp",
+      "bytes": 2143,
+      "sha256": "868721590770282b4bddedd568c16645967c67e021ed045b31cb0138e5f84c47"
+    },
+    {
+      "file": "alephone_Source_Files_shell.cpp",
+      "bytes": 45060,
+      "sha256": "3774dc6e3d20244e6fdbdc487a78ab52650c3f9d782d2ff60f5b7f63387e7eeb"
+    },
+    {
+      "file": "alephone_Source_Files_XML_QuickSave.cpp",
+      "bytes": 24975,
+      "sha256": "c85d422810dfb769fa59067157264201c18261611e3b6cc921029d6acc7913b4"
+    },
+    {
+      "file": "alephone_Xcode_App_Resources_Marathon1_Info.plist",
+      "bytes": 14135,
+      "sha256": "35505d33342913515f8cd6dfff777901075f4e21851884867cd071d364da75a9"
+    },
+    {
+      "file": "alephone_Xcode_App_Resources_Marathon2_Info.plist",
+      "bytes": 14141,
+      "sha256": "5b400f8cc16db935c60c1efc09ffbb03ba6a765e6a2b1a8fae2b4b42f2bd3ce6"
+    },
+    {
+      "file": "alephone_Xcode_App_Resources_Marathon3_Info.plist",
+      "bytes": 14162,
+      "sha256": "38237fc0744866a8cd982e3d0ce9409b5d6e1203283be3e68aa67c7ab67a1eb5"
+    },
+    {
+      "file": "CAmod_catalog_mod.config",
+      "bytes": 4385,
+      "sha256": "f359ffc91ac4c91562d7bf5394a6f57e509e0be5a0cfe289ac9a08ee3dc9a79a"
+    },
+    {
+      "file": "CAmod_mod.config",
+      "bytes": 4385,
+      "sha256": "f359ffc91ac4c91562d7bf5394a6f57e509e0be5a0cfe289ac9a08ee3dc9a79a"
+    },
+    {
+      "file": "CAmod_mods_ca_mod.yaml",
+      "bytes": 4143,
+      "sha256": "dd7a1bb7d0e0c3849669f3a97c1f10cb1cf72439f0d8c56655cc14b5c5818fe8"
+    },
+    {
+      "file": "crystallized-nexus_.modsdk_mod.config",
+      "bytes": 4432,
+      "sha256": "8d914e782184d110dbf53e6a31a58f4b08dda0835ab0997553a4e82cd3eef56a"
+    },
+    {
+      "file": "crystallized-nexus_.modsdk_mods_cn_mod.yaml",
+      "bytes": 9154,
+      "sha256": "e10149e452a4dd81d214863152f91a6e2599689b1b685652a2b61ea5b1fda463"
+    },
+    {
+      "file": "crystallized-nexus_catalog_.modsdk_mod.config",
+      "bytes": 4432,
+      "sha256": "8d914e782184d110dbf53e6a31a58f4b08dda0835ab0997553a4e82cd3eef56a"
+    },
+    {
+      "file": "data-marathon-2_Scripts_Marathon 2.mml",
+      "bytes": 394,
+      "sha256": "fe59d3ca40da01cad91141dfbdabcea8db89b37f6e359b88c6873080e019e6bb"
+    },
+    {
+      "file": "data-marathon-infinity_Scripts_Marathon Infinity.mml",
+      "bytes": 161,
+      "sha256": "e52f2c192dda339d0ed2bdcc14bdf0a2e84a7070c99a9671e1d2198d7ccd9b23"
+    },
+    {
+      "file": "data-marathon_Scripts_Marathon.mml",
+      "bytes": 37529,
+      "sha256": "2d5df38c93f3961354651996c568bce55e747410ec593a9959774006fdec0024"
+    },
+    {
+      "file": "DoGyAUT_crystallized-nexus-engine_OpenRA.Game_Platform.cs",
+      "bytes": 9838,
+      "sha256": "ec5200d8f4086729a2899810a4c79e39053e102a64b5542b5f7d1acfc9091128"
+    },
+    {
+      "file": "DoGyAUT_crystallized-nexus-engine_OpenRA.Mods.Common_Widgets_Logic_GameSaveBrowserLogic.cs",
+      "bytes": 18021,
+      "sha256": "78578824c56e779ef7f6e2f2b3e2f22f822cea71888e3aed64d1bb6377aba164"
+    },
+    {
+      "file": "DoGyAUT_crystallized-nexus-tree.json",
+      "bytes": 1963972,
+      "sha256": "ea4055f3313a5322a18854c3045bacce4c5499a4adb63af935b58b8cff23a5d4"
+    },
+    {
+      "file": "Inq8_CAmod-tree.json",
+      "bytes": 2290277,
+      "sha256": "88988bd6a45db01f23ab8b4ac1f619b4a66dd659957878f5a535ec3b5c09c996"
+    },
+    {
+      "file": "Inq8_OpenRA_OpenRA.Game_Platform.cs",
+      "bytes": 10140,
+      "sha256": "9bff79fa04cc151f2fcd1a26584a69b841fb5e028bc65b1a89183da9cd6721ba"
+    },
+    {
+      "file": "Inq8_OpenRA_OpenRA.Mods.Common_Widgets_Logic_GameSaveBrowserLogic.cs",
+      "bytes": 11236,
+      "sha256": "5b952b253fbc1be0648226e3b4d00692ca723935f12b23989e12e08ddbf39974"
+    },
+    {
+      "file": "Javanaise_mrboom-libretro-tree.json",
+      "bytes": 67921,
+      "sha256": "5af75c1f79aea728d58c04c17cd805948890337008e3d18e85267c33ca568d00"
+    },
+    {
+      "file": "JGRennison_OpenTTD-patches-tree.json",
+      "bytes": 589185,
+      "sha256": "0a1ed27f715aa3c6fef9dd897ed73c270c7dcea8139dd22280c02dfda2f91c78"
+    },
+    {
+      "file": "mrboom-libretro_libretro_retro.cpp",
+      "bytes": 18104,
+      "sha256": "45a7157af6a7541286a6bc0d37647a447449aef60970291b2d71780de2b152b9"
+    },
+    {
+      "file": "mrboom-libretro_README.md",
+      "bytes": 3200,
+      "sha256": "0d5f0abacae42cf1d90f4a45ebc4719e41929a6ae871b210031b7a194436e9e3"
+    },
+    {
+      "file": "MustaphaTR_OpenRA_OpenRA.Game_Platform.cs",
+      "bytes": 10140,
+      "sha256": "9bff79fa04cc151f2fcd1a26584a69b841fb5e028bc65b1a89183da9cd6721ba"
+    },
+    {
+      "file": "MustaphaTR_OpenRA_OpenRA.Mods.Common_Widgets_Logic_GameSaveBrowserLogic.cs",
+      "bytes": 11236,
+      "sha256": "5b952b253fbc1be0648226e3b4d00692ca723935f12b23989e12e08ddbf39974"
+    },
+    {
+      "file": "MustaphaTR_Romanovs-Vengeance-tree.json",
+      "bytes": 610869,
+      "sha256": "c8329f3792844e16d3bdb55f37a459167510076d43fe8f9343c293fa6e981f20"
+    },
+    {
+      "file": "OpenRA_OpenRA-tree.json",
+      "bytes": 1158395,
+      "sha256": "f4007bc15e4dbcb1c9687c316bf78b33a8e72725768432c81b862ada8ca10abd"
+    },
+    {
+      "file": "OpenRA_OpenRA.Game_Game.cs",
+      "bytes": 32670,
+      "sha256": "dce67dbf9731bf9fea708850ce0eb7d3e3faed0db285a7c04d0b26bbce7ce870"
+    },
+    {
+      "file": "OpenRA_OpenRA.Game_Network_GameSave.cs",
+      "bytes": 10932,
+      "sha256": "de41c0b1cd9910af1db7875b9dd37801c99602f4bf0c4048553f72505f558467"
+    },
+    {
+      "file": "OpenRA_OpenRA.Game_Platform.cs",
+      "bytes": 9838,
+      "sha256": "ec5200d8f4086729a2899810a4c79e39053e102a64b5542b5f7d1acfc9091128"
+    },
+    {
+      "file": "OpenRA_OpenRA.Mods.Common_Widgets_Logic_GameSaveBrowserLogic.cs",
+      "bytes": 18020,
+      "sha256": "45c9fd4398b4a62a133e679f4b43bc1514a362281b33664b6b28fb8a2173ab97"
+    },
+    {
+      "file": "OpenRA_OpenRA.Mods.Common_Widgets_Logic_GameSaveUtils.cs",
+      "bytes": 2575,
+      "sha256": "9e932c28eb8eaebb4bd402455b1caa3ae28626a294260b2bb3eaa04b6f39038a"
+    },
+    {
+      "file": "OpenRA_TiberianDawnHD-tree.json",
+      "bytes": 153339,
+      "sha256": "918cf024d70436a0cb5f1f53bd7bee23bbe2a7b4bf512ca39634566671e4a4ea"
+    },
+    {
+      "file": "OpenTTD-patches_catalog_src_fileio.cpp",
+      "bytes": 41561,
+      "sha256": "9422bb68acb671f1e187c52feb553d8576655a5eb9069bd473cb5bc0d4966fe0"
+    },
+    {
+      "file": "OpenTTD-patches_catalog_src_os_windows_win32.cpp",
+      "bytes": 26192,
+      "sha256": "efa20908d6efdde88f771b199183ae2a422dbd5b137eff62f7b38cba2feacacd"
+    },
+    {
+      "file": "OpenTTD-patches_CMakeLists.txt",
+      "bytes": 19565,
+      "sha256": "33dc4290c542847d71a349c804f689273bc5667f7e40ac43ad78823a3ffe49f2"
+    },
+    {
+      "file": "OpenTTD-patches_src_fileio.cpp",
+      "bytes": 41561,
+      "sha256": "9422bb68acb671f1e187c52feb553d8576655a5eb9069bd473cb5bc0d4966fe0"
+    },
+    {
+      "file": "OpenTTD-patches_src_os_unix_unix.cpp",
+      "bytes": 9406,
+      "sha256": "8f2f4f8a44a90de45ae93b0b01a7444ff0381e1c7eb5f762be10cabf9364d5d2"
+    },
+    {
+      "file": "OpenTTD-patches_src_os_windows_win32.cpp",
+      "bytes": 26192,
+      "sha256": "efa20908d6efdde88f771b199183ae2a422dbd5b137eff62f7b38cba2feacacd"
+    },
+    {
+      "file": "pchote_OpenRA_OpenRA.Game_Platform.cs",
+      "bytes": 10140,
+      "sha256": "9bff79fa04cc151f2fcd1a26584a69b841fb5e028bc65b1a89183da9cd6721ba"
+    },
+    {
+      "file": "pchote_OpenRA_OpenRA.Mods.Common_Widgets_Logic_GameSaveBrowserLogic.cs",
+      "bytes": 11236,
+      "sha256": "5b952b253fbc1be0648226e3b4d00692ca723935f12b23989e12e08ddbf39974"
+    },
+    {
+      "file": "Rimworld-Together_README.md",
+      "bytes": 2486,
+      "sha256": "e3615945772083dab3357839f8503c4db347ae0ee307c2c0be12d388320ef5ce"
+    },
+    {
+      "file": "RimWorld-Together_Rimworld-Together-tree.json",
+      "bytes": 135459,
+      "sha256": "878f3f8f570717b6f9d34262ac40b870af083f33f112f38fd06208a5a7fc6857"
+    },
+    {
+      "file": "Romanovs-Vengeance_catalog_mod.config",
+      "bytes": 4806,
+      "sha256": "3b577931fbee4939381619e80a207905cab48396d6170cc870fae059496a6cf4"
+    },
+    {
+      "file": "Romanovs-Vengeance_mod.config",
+      "bytes": 4806,
+      "sha256": "52c3193f1dfe48fca31167b4739c13b9880fa32ced99caa8975c1647b75e79d7"
+    },
+    {
+      "file": "Romanovs-Vengeance_mods_rv_mod.yaml",
+      "bytes": 9777,
+      "sha256": "f17e5bb4c351bc5139bdbd8233aeefce750d55fb10bb794c478fc27663b6ed18"
+    },
+    {
+      "file": "RWT-source-tree.json",
+      "bytes": 135459,
+      "sha256": "878f3f8f570717b6f9d34262ac40b870af083f33f112f38fd06208a5a7fc6857"
+    },
+    {
+      "file": "TiberianDawnHD_catalog_mod.config",
+      "bytes": 4368,
+      "sha256": "2612193f002dae2bc75d0de3e9d7f2b636e136617d709f5a07277e6aff3e0140"
+    },
+    {
+      "file": "TiberianDawnHD_mod.config",
+      "bytes": 4375,
+      "sha256": "3000a13b0aeae9826d825a5dfe337ebb0a0838654c336f1ea6c057fc65b85c72"
+    },
+    {
+      "file": "TiberianDawnHD_mods_cnc_mod.yaml",
+      "bytes": 12066,
+      "sha256": "79bc9192c60e419524b1b34c13e7b21ead47afdd7657e255feba05e024fb1792"
+    },
+    {
+      "file": "OpenTTD-stable_src_fileio.cpp",
+      "bytes": 36553,
+      "sha256": "a3df42face23690b8043fca8a04c06ac213d2a2e44b455d1728e7c2e5a111ae1"
+    },
+    {
+      "file": "OpenTTD-stable_src_os_windows_win32.cpp",
+      "bytes": 17390,
+      "sha256": "3132a2ac44dc60620c6bc84cfe6a04cd89d04f13274ba8e1cff0eceb5529de4c"
+    }
+  ],
+  "validation": {
+    "recipeRoundtrips": 14,
+    "F5TestsPassed": 16,
+    "combinedTestsPassed": 46,
+    "combinedTestsFailed": 0,
+    "strictWaveValidator": "F, F2, F4, F5 and H: 37 exact-field operations passed, strict launchFixesSchema plus model validation; no DB access",
+    "gameplayTested": false
+  },
+  "coordination": {
+    "riskOfRain2": "I-owned I2 proposal reviewed, no duplicate game operation. Parent combines with I2 and account-safe integration.",
+    "inventory": "J-owned inventory untouched; use games[] outcomes for handoff.",
+    "nativeWrappers": "Every new Marathon Mac/Linux directory selector requires native-runtime; existing RVGL/RimWorld platform recipes untouched.",
+    "retroarch": "Reconciled to I-owned managedRetroArchSaveLaunch.js; alternate binding implementation deleted. Catalog uses driverName."
+  }
+}

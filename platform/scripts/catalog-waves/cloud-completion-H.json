@@ -1,0 +1,312 @@
+{
+  "id": "cloud-completion-h-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "hypersomnia",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "marvel-snap",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metal-slug-awakening",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "once-human",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "palia",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pinball-fx",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "outrun",
+      "expected": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "outrun-window-size"
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "outrun-window-size"
+            }
+          ],
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "Outrun.exe",
+                  "maxParents": 0,
+                  "child": "Resources/Score"
+                },
+                "files": [
+                  "scoresEasyLow.txt",
+                  "scoresEasyMedium.txt",
+                  "scoresEasyHigh.txt",
+                  "scoresNormalLow.txt",
+                  "scoresNormalMedium.txt",
+                  "scoresNormalHigh.txt",
+                  "scoresHardLow.txt",
+                  "scoresHardMedium.txt",
+                  "scoresHardHigh.txt"
+                ],
+                "notice": "Installed Windows OutRun high scores only. This build uses a flat score directory; Linux v5 mode directories are separate. Controls/settings/logs excluded. Standard executable working directory required."
+              },
+              "verified": "Installed Windows executable strings and nine shipped score filenames confirmed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "darwin": false,
+            "linux": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "OutRun",
+                  "maxParents": 0,
+                  "child": "Resources/Score"
+                },
+                "files": [
+                  "OriginalMode/scoresEasyLow.txt",
+                  "OriginalMode/scoresEasyMedium.txt",
+                  "OriginalMode/scoresEasyHigh.txt",
+                  "OriginalMode/scoresNormalLow.txt",
+                  "OriginalMode/scoresNormalMedium.txt",
+                  "OriginalMode/scoresNormalHigh.txt",
+                  "OriginalMode/scoresHardLow.txt",
+                  "OriginalMode/scoresHardMedium.txt",
+                  "OriginalMode/scoresHardHigh.txt",
+                  "ContinuousMode/scoresEasyLow.txt",
+                  "ContinuousMode/scoresEasyMedium.txt",
+                  "ContinuousMode/scoresEasyHigh.txt",
+                  "ContinuousMode/scoresNormalLow.txt",
+                  "ContinuousMode/scoresNormalMedium.txt",
+                  "ContinuousMode/scoresNormalHigh.txt",
+                  "ContinuousMode/scoresHardLow.txt",
+                  "ContinuousMode/scoresHardMedium.txt",
+                  "ContinuousMode/scoresHardHigh.txt",
+                  "SurvivalMode/scoresEasyLow.txt",
+                  "SurvivalMode/scoresEasyMedium.txt",
+                  "SurvivalMode/scoresEasyHigh.txt",
+                  "SurvivalMode/scoresNormalLow.txt",
+                  "SurvivalMode/scoresNormalMedium.txt",
+                  "SurvivalMode/scoresNormalHigh.txt",
+                  "SurvivalMode/scoresHardLow.txt",
+                  "SurvivalMode/scoresHardMedium.txt",
+                  "SurvivalMode/scoresHardHigh.txt"
+                ],
+                "notice": "Native OutRun 5.0 Linux high scores only. Controls, settings and logs are excluded. Requires the standard executable working directory. Other versions, forks and Windows/Wine installs are not covered."
+              },
+              "verified": "Tagged v5.0-Linux Score.cpp and shipped archive layout confirmed; synthetic SaveData snapshot/restore tested; not gameplay tested. Requires filtered saves and executable-marker resolver in released launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openarena/omega",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "omega.exe",
+            "url": "https://www.moddb.com/mods/openarena-omega/downloads/omega-341",
+            "fileName": "openarena-omega_3.4.1.2.zip",
+            "versionLabel": "moddb-316641-732ec260d0f09f7b80a78a3dd5dd97ea",
+            "knownExePaths": [
+              "omega.exe"
+            ],
+            "note": "Downloads about 460 MB from ModDB and installs OmegA as its own copy of the game.",
+            "unwrapSingleRoot": true
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "omega.exe",
+            "url": "https://www.moddb.com/mods/openarena-omega/downloads/omega-341",
+            "fileName": "openarena-omega_3.4.1.2.zip",
+            "versionLabel": "moddb-316641-732ec260d0f09f7b80a78a3dd5dd97ea",
+            "knownExePaths": [
+              "omega.exe"
+            ],
+            "note": "Downloads about 460 MB from ModDB and installs OmegA as its own copy of the game.",
+            "unwrapSingleRoot": true,
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hurry-curry",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/hurrycurry",
+                "files": [
+                  "profile"
+                ],
+                "notice": "Tutorial progress only, with inseparable appearance, last-server address and onboarding preferences. Separate settings.json (controls/audio/display) and server scoreboards are excluded. Native builds only; no browser or Windows/Wine profile mapping."
+              },
+              "verified": "Hurry Curry v3.1.1 commit 520bb97c094fba5c5a943443d9edb8a13c7acded profile.gd/entry.gd and Godot 4.6 platform data paths reviewed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/hurrycurry",
+                "files": [
+                  "profile"
+                ],
+                "notice": "Tutorial progress only, with inseparable appearance, last-server address and onboarding preferences. Separate settings.json (controls/audio/display) and server scoreboards are excluded. Native builds only; no browser or Windows/Wine profile mapping."
+              },
+              "verified": "Hurry Curry v3.1.1 commit 520bb97c094fba5c5a943443d9edb8a13c7acded profile.gd/entry.gd and Godot 4.6 platform data paths reviewed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "linux": {
+              "path": {
+                "directory": "%XDG_DATA_HOME%/hurrycurry",
+                "files": [
+                  "profile"
+                ],
+                "notice": "Tutorial progress only, with inseparable appearance, last-server address and onboarding preferences. Separate settings.json (controls/audio/display) and server scoreboards are excluded. Native builds only; no browser or Windows/Wine profile mapping."
+              },
+              "verified": "Hurry Curry v3.1.1 commit 520bb97c094fba5c5a943443d9edb8a13c7acded profile.gd/entry.gd and Godot 4.6 platform data paths reviewed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hydorah",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}",
+                "files": [
+                  "savegame",
+                  "key_config.ini"
+                ],
+                "notice": "Original freeware Hydorah campaign, secrets and achievements. key_config.ini includes keyboard/joystick/display preferences, which also restore. Standard executable working directory only; custom cwd and protected-install virtualization excluded."
+              },
+              "verified": "Exact official ZIP executable statically extracted with GM8Decompiler 2.2.0; save/load actions and achievement/secret INI writers confirmed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "medal-of-honor-retro-remake",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/MOH/Saved/SaveGames",
+                "files": [
+                  "Stats.sav",
+                  "MSN?LVL?.sav"
+                ],
+                "notice": "MOHRR v1.1 progress and mission records only. Settings.sav and Unreal Config are excluded. Restore with the same game version; v1.0 saves are not promised compatible."
+              },
+              "verified": "Installed MOH pak v9 SG_Base/SG_Stats classes and actual GVAS class metadata confirm progress slots and root; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hawken-hawkening",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    }
+  ]
+}

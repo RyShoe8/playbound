@@ -1,0 +1,660 @@
+{
+  "reviewedOn": "2026-12-07",
+  "capturedAtUtc": "2026-12-08T02:50:14.557262+00:00",
+  "applied": false,
+  "gameplayTested": false,
+  "wave": "cloud-completion-J3-editions.json",
+  "operationCount": 0,
+  "noOperationReason": "All three current explicit saves:false policies already enforce the reviewed outcome. No redundant writes or invented recipe; empty null-id wave is valid. Three complete source decisions replace prior unreviewed classifications.",
+  "publicObservations": [
+    {
+      "key": "morrowind/tes3mp",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/morrowind/editions",
+      "publicInstallEndpoint": "https://playbound.club/api/games/morrowind/install",
+      "expectedRetainedPolicy": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      },
+      "installConfig": {
+        "playbound_installer": {
+          "kind": "github-release",
+          "repo": "TES3MP/TES3MP",
+          "assetPattern": "^tes3mp\\.Win64\\.release\\.[0-9.]+\\.zip$",
+          "exeHint": "tes3mp.exe",
+          "knownExePaths": [
+            "tes3mp.exe",
+            "tes3mp-browser.exe",
+            "tes3mp-server.exe"
+          ],
+          "note": "TES3MP multiplayer client. Connect to public PlayBound servers or host a party.",
+          "fixes": {
+            "saves": false
+          },
+          "versionLabel": "tes3mp-0.8.1-vr"
+        }
+      }
+    },
+    {
+      "key": "star-wars-jedi-knight-ii/jk2mv",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/star-wars-jedi-knight-ii/editions",
+      "publicInstallEndpoint": "https://playbound.club/api/games/star-wars-jedi-knight-ii/install",
+      "expectedRetainedPolicy": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      },
+      "installConfig": {
+        "official_download": {
+          "url": "https://github.com/mvdevs/jk2mv/releases/download/1.4.1/jk2mv-v1.4.1-win32-x64-portable.zip",
+          "sizeMB": 17
+        },
+        "playbound_installer": {
+          "kind": "direct-zip",
+          "url": "https://github.com/mvdevs/jk2mv/releases/download/1.4.1/jk2mv-v1.4.1-win32-x64-portable.zip",
+          "urlMac": "https://github.com/mvdevs/jk2mv/releases/download/1.4.1/jk2mv-v1.4.1-macosx-x86_64.dmg",
+          "urlLinux": "https://github.com/mvdevs/jk2mv/releases/download/1.4.1/jk2mv-v1.4.1-linux-amd64.deb",
+          "versionLabel": "1.4.1",
+          "note": "Requires owned Jedi Outcast assets0, assets1, assets2 and assets5 PK3 files in base. The Mac release is Intel x86_64; the Linux release is amd64.",
+          "fixes": {
+            "saves": false
+          }
+        },
+        "browser": {
+          "playUrl": "https://jk2mv.org/"
+        }
+      }
+    },
+    {
+      "key": "soldier-of-fortune-platinum-edition/openmerc",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/soldier-of-fortune-platinum-edition/editions",
+      "publicInstallEndpoint": "https://playbound.club/api/games/soldier-of-fortune-platinum-edition/install",
+      "expectedRetainedPolicy": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      },
+      "installConfig": {
+        "playbound_installer": {
+          "kind": "locate-then-zip",
+          "repo": "sidreshot/openMERC",
+          "assetPattern": "openMERC-.*-win32\\.zip$",
+          "assetPatternLinux": "openMERC-.*-linux-x86_64\\.tar\\.gz$",
+          "exeHint": "openMerc.exe",
+          "versionLabel": "openMERC 0.2.2",
+          "knownExePaths": [
+            "openMerc.exe",
+            "openMerc"
+          ],
+          "note": "Requires your own installed Soldier of Fortune data. PlayBound locates a legal copy, copies it into this edition's separate folder, then adds the matching openMERC release. The GOG copy is untested upstream; the Linux build is experimental.",
+          "requiresBaseDir": true,
+          "baseExeHint": "SoF.exe",
+          "steps": [
+            {
+              "platform": "all",
+              "text": "Own and install Soldier of Fortune first. The base folder must contain SoF.exe and base/pak0.pak; openMERC includes no original game assets."
+            },
+            {
+              "platform": "windows",
+              "text": "Choose Install in PlayBound. It finds or asks for your Soldier of Fortune folder, copies the game into a separate openMERC edition folder, adds the Windows engine release, and launches openMerc.exe."
+            },
+            {
+              "platform": "linux",
+              "text": "Copy a legally installed Soldier of Fortune folder from Windows to a case-sensitive Linux filesystem, then choose Install and locate that folder. PlayBound adds the experimental x86_64 engine build; it requires glibc 2.38+."
+            }
+          ],
+          "fixes": {
+            "saves": false
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "key": "morrowind/tes3mp",
+      "classification": "reviewed-server-managed-progress",
+      "decision": "Retain existing saves:false; no catalog operation needed.",
+      "sourceReviewComplete": true,
+      "scope": "Catalog Windows desktop 0.8.1 client/browser route; server-hosting is a separate role, even when tes3mp-server.exe is present in the package. No Unix route inferred from parent OpenMW.",
+      "findings": [
+        "Current versionLabel is tes3mp-0.8.1-vr, but asset regex excludes the VR client. resolveDownload in launcher/services/main/core.js searches older releases for a matching asset, selecting tes3mp.Win64.release.0.8.1.zip. Label is not installed identity.",
+        "Exact official desktop ZIP was listed and only server Lua source extracted. server/scripts/player/json.lua saves self.data to player/<account>.json through jsonInterface under config.dataPath; world/json.lua separately persists world/coreVariables.json and world/world.json.",
+        "Player base.lua contains login.passwordSalt/passwordHash and legacy password migration in the same player data that SaveToDrive serializes. Do not copy server/data/player JSON as a client campaign payload.",
+        "Pinned client StateManager disables multiplayer quicksave/quickload. Upstream README describes state persistence controlled by server-side Lua. OpenMW single-player save directories do not represent the authoritative multiplayer world."
+      ],
+      "sources": [
+        "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/README.md",
+        "https://github.com/TES3MP/TES3MP/blob/68954091c54d0596037c4fb54d2812313b7582a1/apps/openmw/mwstate/statemanagerimp.cpp",
+        "https://github.com/TES3MP/TES3MP/releases/download/tes3mp-0.8.1/tes3mp.Win64.release.0.8.1.zip",
+        "https://github.com/TES3MP/TES3MP/wiki/Quickstart-guide"
+      ],
+      "remainingRequirement": null,
+      "excluded": "Client settings, cached credentials, server passwords/player verifiers, hosting worlds and third-party server databases. Hosting recovery requires a separate server-owned credential-aware policy; no provider backup guarantee."
+    },
+    {
+      "key": "star-wars-jedi-knight-ii/jk2mv",
+      "classification": "reviewed-no-local-campaign-progression",
+      "decision": "Retain existing saves:false; no catalog operation needed.",
+      "sourceReviewComplete": true,
+      "scope": "Exact 1.4.1 portable Windows, Intel macOS and amd64 Linux release routes. Multiplayer client/dedicated server only; do not inherit Jedi Outcast single-player campaign saves.",
+      "findings": [
+        "Current configs name official mvdevs/jk2mv 1.4.1 assets for each desktop platform. Tagged README builds jk2mvmp/jk2mvmenu and jk2mvded; the official download instructions explicitly require running JK2 multiplayer.",
+        "Pinned sv_ccmds.cpp registers match/map/admin commands, including bot-oriented spmap, but not a single-player campaign save/load subsystem. spmap is not evidence of original story-campaign save ownership.",
+        "Maps/models/mod downloads, demos, configuration and server/admin credentials are not resumable local campaign progression. Any mod/server persistent ranks or accounts belong to that server and are outside stock-client save sync."
+      ],
+      "sources": [
+        "https://jk2mv.org/downloads/",
+        "https://github.com/mvdevs/jk2mv/blob/e18a1e280f641b9cca3970851f4208c77efafab0/README.md",
+        "https://github.com/mvdevs/jk2mv/blob/e18a1e280f641b9cca3970851f4208c77efafab0/src/server/sv_ccmds.cpp"
+      ],
+      "remainingRequirement": null
+    },
+    {
+      "key": "soldier-of-fortune-platinum-edition/openmerc",
+      "classification": "reviewed-opt-out-embedded-credentials",
+      "decision": "Retain existing saves:false; exact local progress exists, but raw payload is not credential-free. No catalog operation needed.",
+      "sourceReviewComplete": true,
+      "scope": "Catalog separate-copy locate-then-zip Windows/Linux openMERC route. Label 0.2.2 and current latest matching 0.2.5 both reviewed; no native macOS profile inferred.",
+      "findings": [
+        "Both official Windows and Linux archives were downloaded/listed read-only. Shipped readmes and filesystem.c bind default FS_Userdir to executable/openmerc/user when the shipped openmerc directory exists. Save container path is FS_Userdir()/save/<name>.sof; custom -user/+set user changes it. Root discovery is complete, not an access blocker.",
+        "Campaign container contains auto.sof, quick0..3.sof, save00..99.sof and console-named slots. current.sof is staging. Settings are partly inseparable in saved cvars and can be disclosed; that alone is not the blocker.",
+        "sof_save.c saves only CVAR_SAVEMASK cvars; password/spectator_password (0x0002) and rcon_password (0) do not enter through that cvar chunk loop. Checking that loop alone would miss the actual credential path.",
+        "In BOTH v0.2.2 and v0.2.5, password and spectator_password are USERINFO fields; cl_network.c sends Cvar_Userinfo; p_client.cpp ClientUserinfoChanged retains the raw string in pers.userinfo. save_records.cpp WriteClientGame copies its 512 bytes into CLNT at offset 204; WriteClientLevel also copies the entire gclient_t into OMCL. The raw .sof file can therefore contain a retained connection password. Autosaves also use the game/client section; choosing auto.sof does not establish secret exclusion.",
+        "The safety blocker applies to the open-source module mode B itself, not just unknown retail mode A. Upstream readmes also reject A/B interchange. Newer version supports architecture-specific layout conversion, so a blind byte deletion/regex or generic JSON projection cannot safely sanitize this binary container."
+      ],
+      "sources": [
+        "https://github.com/sidreshot/openMERC/blob/b54c135a16bcf95a33da8e18662a46940ff5fa28/engine/src/common/filesystem.c",
+        "https://github.com/sidreshot/openMERC/blob/b54c135a16bcf95a33da8e18662a46940ff5fa28/engine/src/common/sof_save.c",
+        "https://github.com/sidreshot/openMERC/blob/b54c135a16bcf95a33da8e18662a46940ff5fa28/engine/src/common/header/shared.h",
+        "https://github.com/sidreshot/openMERC/blob/b54c135a16bcf95a33da8e18662a46940ff5fa28/engine/src/common/sof_cvartable.h",
+        "https://github.com/sidreshot/openMERC/blob/b54c135a16bcf95a33da8e18662a46940ff5fa28/engine/src/client/cl_network.c",
+        "https://github.com/sidreshot/openMERC/blob/b54c135a16bcf95a33da8e18662a46940ff5fa28/game/src/p_client.cpp",
+        "https://github.com/sidreshot/openMERC/blob/b54c135a16bcf95a33da8e18662a46940ff5fa28/game/src/save/save_records.cpp",
+        "https://github.com/sidreshot/openMERC/blob/57c1f42f5bd418c16dcf4717ce669a8339f8c12c/engine/src/common/filesystem.c",
+        "https://github.com/sidreshot/openMERC/blob/57c1f42f5bd418c16dcf4717ce669a8339f8c12c/engine/src/common/sof_save.c",
+        "https://github.com/sidreshot/openMERC/blob/57c1f42f5bd418c16dcf4717ce669a8339f8c12c/engine/src/common/header/shared.h",
+        "https://github.com/sidreshot/openMERC/blob/57c1f42f5bd418c16dcf4717ce669a8339f8c12c/engine/src/common/sof_cvartable.h",
+        "https://github.com/sidreshot/openMERC/blob/57c1f42f5bd418c16dcf4717ce669a8339f8c12c/engine/src/client/cl_network.c",
+        "https://github.com/sidreshot/openMERC/blob/57c1f42f5bd418c16dcf4717ce669a8339f8c12c/game/src/p_client.cpp",
+        "https://github.com/sidreshot/openMERC/blob/57c1f42f5bd418c16dcf4717ce669a8339f8c12c/game/src/save/save_records.cpp",
+        "https://github.com/sidreshot/openMERC/releases/tag/v0.2.2",
+        "https://github.com/sidreshot/openMERC/releases/tag/v0.2.5"
+      ],
+      "remainingRequirement": "Upstream credential-free campaign export/save change, or a version/mode/architecture-aware .sof projection that validates/rebuilds chunk lengths/checksums, strips credential keys from every serialized userinfo copy (CLNT and OMCL), preserves current local credentials on restore, and proves game-load compatibility. No such capability is added in this task."
+    }
+  ],
+  "sourcePins": {
+    "tes3mpDesktop081": "68954091c54d0596037c4fb54d2812313b7582a1",
+    "jk2mv141": "e18a1e280f641b9cca3970851f4208c77efafab0",
+    "openmerc022": "b54c135a16bcf95a33da8e18662a46940ff5fa28",
+    "openmerc025": "57c1f42f5bd418c16dcf4717ce669a8339f8c12c"
+  },
+  "staticReceipts": [
+    {
+      "file": "jk2mv.README.md",
+      "bytes": 4427,
+      "sha256": "a4b7cb49aec228f5d25865150d81662db81b5d2544aff00e395201724a8bd0f4"
+    },
+    {
+      "file": "jk2mv.src_server_sv_ccmds.cpp",
+      "bytes": 21228,
+      "sha256": "1631dcddf07f49537104bbd0ec2409fb667db3995f1a8013a8781a2847ba9876"
+    },
+    {
+      "file": "jk2mv.tag.json",
+      "bytes": 327,
+      "sha256": "ccd8880fdb06002bc6625cd9493a25a4b088f0ec84635427e6850529bead7526"
+    },
+    {
+      "file": "jk2mv.tree.json",
+      "bytes": 164415,
+      "sha256": "17af41f1f74abd52177d54e9f1c91d12d3d261d08128ede75e71c8b70154a080"
+    },
+    {
+      "file": "morrowind.editions.json",
+      "bytes": 69930,
+      "sha256": "cf74a7b958b4961c4c85ad7a1ded65c23533ffad416d90d9bc96ff4ce4b9c40c"
+    },
+    {
+      "file": "morrowind.install.json",
+      "bytes": 2187,
+      "sha256": "f97d723d0b1152c1a722b9546e067e7ad1c44570a4d31f10b511a11c1e37f014"
+    },
+    {
+      "file": "openmerc-022.docs_specs_SPEC-300-filesystem.md",
+      "bytes": 10987,
+      "sha256": "2db897aa0f69a040853c11b44f80a53793d9dbd611dff944a77a8d0d5f0c8a6e"
+    },
+    {
+      "file": "openmerc-022.docs_specs_SPEC-303-savegames.md",
+      "bytes": 10903,
+      "sha256": "81bd61eef7200553e00246844e549d9605d30b1f96a3fe802b063a325e25aa2e"
+    },
+    {
+      "file": "openmerc-022.engine_src_backends_unix_system.c",
+      "bytes": 15441,
+      "sha256": "e556e842d0e0242a4e5b847c684e7f7e5cd1b8a819d46afe6277cb91a89ae7e9"
+    },
+    {
+      "file": "openmerc-022.engine_src_backends_windows_system.c",
+      "bytes": 22408,
+      "sha256": "20e090fa04c681cdce029780e7f08329ab6c186d0f0fc97c88c077ce26f6c2a1"
+    },
+    {
+      "file": "openmerc-022.engine_src_client_cl_network.c",
+      "bytes": 19135,
+      "sha256": "6391a0256ec0aa6b4e5ed09a8305c00506d7a36a26c9746d9a880af9d6cdb7cb"
+    },
+    {
+      "file": "openmerc-022.engine_src_common_filesystem.c",
+      "bytes": 43186,
+      "sha256": "4f86671b3c0d66466a2f217367baba46f54c7282595dd806b9c199956bf2495f"
+    },
+    {
+      "file": "openmerc-022.engine_src_common_frame.c",
+      "bytes": 23832,
+      "sha256": "ee065e01a43357e743e85afda8401d526ee124d59956c629334800fed7212bee"
+    },
+    {
+      "file": "openmerc-022.engine_src_common_sof_cvarreg.c",
+      "bytes": 3456,
+      "sha256": "a40c7f9c35646178e021c10be35022dae5119ed1f3e94eeed086cf67b2feb8d9"
+    },
+    {
+      "file": "openmerc-022.engine_src_common_sof_cvartable.h",
+      "bytes": 12978,
+      "sha256": "73f79238aed012b627c6377298045abbd615e298c569048ec7752c222e15d088"
+    },
+    {
+      "file": "openmerc-022.engine_src_common_sof_engine.c",
+      "bytes": 15183,
+      "sha256": "75ec230d423b8fdfe4a11ad25e9a0defa6a7e52f0d66223996fa69f134e5e819"
+    },
+    {
+      "file": "openmerc-022.engine_src_common_sof_save.c",
+      "bytes": 31479,
+      "sha256": "362aa59f9f12cdbf7a65f0546dcc981cd02c8c8d9555d3a5c88e8b8a3d12be6d"
+    },
+    {
+      "file": "openmerc-022.engine_src_server_sv_save.c",
+      "bytes": 11411,
+      "sha256": "45557604840f3d5fabfb450e901124936a3e1d21a9ede629e918d762c7a05144"
+    },
+    {
+      "file": "openmerc-022.game_src_p_client.cpp",
+      "bytes": 48144,
+      "sha256": "486eeef9a64c6597e8b2ce804967a715c5814b5e15ad364431cc72f8de6fce3b"
+    },
+    {
+      "file": "openmerc-022.game_src_save_save_api.h",
+      "bytes": 4132,
+      "sha256": "0dc5e2f9f6b3b341d46a05f3d1e9efcc1977eafce5242edf6fb33a61d63d0c82"
+    },
+    {
+      "file": "openmerc-022.game_src_save_save_fallbacks.cpp",
+      "bytes": 1255,
+      "sha256": "d4f74b1b9115a152fc7e1ed925c831454a211abdf4af1f68144e662842e9fc94"
+    },
+    {
+      "file": "openmerc-022.game_src_save_save_image.cpp",
+      "bytes": 3778,
+      "sha256": "3405d1bb00dafc2a93a73fc9c7bbea9a9aaa900ece5a6a9d6eff32942bd83064"
+    },
+    {
+      "file": "openmerc-022.game_src_save_save_io.cpp",
+      "bytes": 5921,
+      "sha256": "d0f076687c2591422d966516aa4bf0f53ddae74a65c1cfffcaf461cf8b8a4d42"
+    },
+    {
+      "file": "openmerc-022.game_src_save_save_level.cpp",
+      "bytes": 17490,
+      "sha256": "3da861971a83da328eac89566f9de69e1482c4191347b13d5066459fd3615a43"
+    },
+    {
+      "file": "openmerc-022.game_src_save_save_local.h",
+      "bytes": 3269,
+      "sha256": "a841061b7e3f4b2037254d121cbb5f3006f4991cac5d8a7b67d5f424b9c11fa3"
+    },
+    {
+      "file": "openmerc-022.game_src_save_save_records.cpp",
+      "bytes": 18702,
+      "sha256": "0700e79e497e9a1aab52292c93ce10bb1ed7a5b17ac3b4d22f2478accb01bf02"
+    },
+    {
+      "file": "openmerc-022.game_src_save_test_g10proxy.cpp",
+      "bytes": 6687,
+      "sha256": "ff2711cc77edfc13ac2e6a08a23055550a105d8f6401f6a7ee75d4a925e72298"
+    },
+    {
+      "file": "openmerc-022.linux.openMERC.sh",
+      "bytes": 1596,
+      "sha256": "5cb90049ec62bcd411065d28c67e0044edca8c21346d59a8b10e2b04944b84ff"
+    },
+    {
+      "file": "openmerc-022.linux.openmerc_README.txt",
+      "bytes": 2776,
+      "sha256": "d0b108075475abe9b293c9ed3b9fe2b36d6ef0ec2da48a520026e200ad931640"
+    },
+    {
+      "file": "openmerc-022.linux.tar.gz",
+      "bytes": 5293089,
+      "sha256": "880e3186e25007d51934261b89e1204f18c082c70c4ea484f8a3156e0446c8da"
+    },
+    {
+      "file": "openmerc-022.linux.tar.gz.listing.json",
+      "bytes": 418,
+      "sha256": "50a490bb25fd7c3fe3725b06fb59953d71fca67ed73dd2275ec0d48996d7d790"
+    },
+    {
+      "file": "openmerc-022.README.md",
+      "bytes": 11511,
+      "sha256": "3e99b034f06bf82fffe65fd7af3e4ef082972ed5e987b863a08028d280621c3a"
+    },
+    {
+      "file": "openmerc-022.shared.h",
+      "bytes": 49480,
+      "sha256": "1f7ad4a1bd7ef953317bdd738928690c13afb410a2baa630dc85987661498f2e"
+    },
+    {
+      "file": "openmerc-022.shipped.openMERC-README.txt",
+      "bytes": 7897,
+      "sha256": "21e7a5200a4f076a3ae7a92a0d3125006cd1613bb4f6bcf865513e89ca5ff2b1"
+    },
+    {
+      "file": "openmerc-022.shipped.openmerc_openmerc-portable.txt",
+      "bytes": 94,
+      "sha256": "9ecbb461456c71f24f4430fe069a7a2a3815b9c9af1722bb053fffcc1d2082c0"
+    },
+    {
+      "file": "openmerc-022.tree.json",
+      "bytes": 338378,
+      "sha256": "5a9ac91759dbab2badecf8aecb6a669c4f7d4780563fe52351d0ae6984327200"
+    },
+    {
+      "file": "openmerc-022.zip",
+      "bytes": 4543032,
+      "sha256": "d6fdef84ca1bafa7b0d2d038ff6feb2e93b725d243fd3ec4f298e983be66d41a"
+    },
+    {
+      "file": "openmerc-022.zip.listing.json",
+      "bytes": 704,
+      "sha256": "427938034870099905d6fe2b16cd0e4468552294bea6eb481455e7dd8f6648f0"
+    },
+    {
+      "file": "openmerc-025.docs_specs_SPEC-303-savegames.md",
+      "bytes": 10903,
+      "sha256": "81bd61eef7200553e00246844e549d9605d30b1f96a3fe802b063a325e25aa2e"
+    },
+    {
+      "file": "openmerc-025.engine_src_backends_unix_system.c",
+      "bytes": 17994,
+      "sha256": "488fd98402cf20df2156c86a3e6dba8d5f81d587a5fbb3c6ce7bfd646fcbccf2"
+    },
+    {
+      "file": "openmerc-025.engine_src_backends_windows_system.c",
+      "bytes": 23145,
+      "sha256": "8f8af401faea6aafacd20a33cf8d97aa330071f1e1a964a16b1335c64cc8ed24"
+    },
+    {
+      "file": "openmerc-025.engine_src_client_cl_network.c",
+      "bytes": 19660,
+      "sha256": "982bc7b3984562c24e96930a889998a86b2274b297be95076a5c5e292b781e85"
+    },
+    {
+      "file": "openmerc-025.engine_src_common_filesystem.c",
+      "bytes": 57010,
+      "sha256": "72aef8bee8b3dd35e619dcdf6d0ba857e1bf919abfa22e170ae51019bc6a7c6b"
+    },
+    {
+      "file": "openmerc-025.engine_src_common_frame.c",
+      "bytes": 24889,
+      "sha256": "ba44d712f99d7b53ec39a6cee02ed8beeaf757d35e3c343c8a38121967f7b4de"
+    },
+    {
+      "file": "openmerc-025.engine_src_common_sof_cvarreg.c",
+      "bytes": 3456,
+      "sha256": "a40c7f9c35646178e021c10be35022dae5119ed1f3e94eeed086cf67b2feb8d9"
+    },
+    {
+      "file": "openmerc-025.engine_src_common_sof_cvartable.h",
+      "bytes": 13115,
+      "sha256": "4d841ef583cc6db7cb7bbbe6ed77724a2eecef62407e585a20ce121f296d462e"
+    },
+    {
+      "file": "openmerc-025.engine_src_common_sof_engine.c",
+      "bytes": 16228,
+      "sha256": "34596b15944285bdec8eede6431e373ef2a79abfd50e41d6a751b88a58e154f5"
+    },
+    {
+      "file": "openmerc-025.engine_src_common_sof_save.c",
+      "bytes": 31785,
+      "sha256": "9f958dab21dc72ea545495e11406431804f7f218e1d6573618d3f9625181017d"
+    },
+    {
+      "file": "openmerc-025.engine_src_server_sv_save.c",
+      "bytes": 12025,
+      "sha256": "8cac69d0d81b2abc16a9ed248051b1846343836040098ad9d7a615b8aac830ed"
+    },
+    {
+      "file": "openmerc-025.game_src_p_client.cpp",
+      "bytes": 51352,
+      "sha256": "b79e4470b21e4a52d47a57d676191014da171db3fa06a48fcd08ea4785eb77ae"
+    },
+    {
+      "file": "openmerc-025.game_src_save_save_api.h",
+      "bytes": 4256,
+      "sha256": "0e43d7cc4058db1cf218e84dc838e2f4307c2b7b6bf5c664ed45c3e3d103660e"
+    },
+    {
+      "file": "openmerc-025.game_src_save_save_fallbacks.cpp",
+      "bytes": 1255,
+      "sha256": "d4f74b1b9115a152fc7e1ed925c831454a211abdf4af1f68144e662842e9fc94"
+    },
+    {
+      "file": "openmerc-025.game_src_save_save_i386_layout.h",
+      "bytes": 18071,
+      "sha256": "32892fe6d627eeacff91846a31399dc375e74ebbdae81934b24515046cb350dd"
+    },
+    {
+      "file": "openmerc-025.game_src_save_save_image.cpp",
+      "bytes": 3778,
+      "sha256": "3405d1bb00dafc2a93a73fc9c7bbea9a9aaa900ece5a6a9d6eff32942bd83064"
+    },
+    {
+      "file": "openmerc-025.game_src_save_save_io.cpp",
+      "bytes": 5934,
+      "sha256": "466f450135cca0f386c6f266173a134525a8d244306294ed11aba527b579452b"
+    },
+    {
+      "file": "openmerc-025.game_src_save_save_level.cpp",
+      "bytes": 18478,
+      "sha256": "4a89ad2070bd19a5eb734683213bae6c238f680bf9e09a04fef645302c8e3aab"
+    },
+    {
+      "file": "openmerc-025.game_src_save_save_local.h",
+      "bytes": 3722,
+      "sha256": "5fb197470b72337a9e1ec21b4b929e6c0cf3fc032275a8ddf84bec58e12d9972"
+    },
+    {
+      "file": "openmerc-025.game_src_save_save_records.cpp",
+      "bytes": 22762,
+      "sha256": "b0348368b405aaf87f8bf4ea08a5243065e57186b9c690edb307456e1e6631ad"
+    },
+    {
+      "file": "openmerc-025.game_src_save_save_symtab.cpp",
+      "bytes": 10852,
+      "sha256": "46eacfb8febdcd681f0af1928b7d57606d3152ec099a16f509394c257c753bc6"
+    },
+    {
+      "file": "openmerc-025.game_src_save_test_g10proxy.cpp",
+      "bytes": 6687,
+      "sha256": "ff2711cc77edfc13ac2e6a08a23055550a105d8f6401f6a7ee75d4a925e72298"
+    },
+    {
+      "file": "openmerc-025.linux.openMERC.sh",
+      "bytes": 1596,
+      "sha256": "5cb90049ec62bcd411065d28c67e0044edca8c21346d59a8b10e2b04944b84ff"
+    },
+    {
+      "file": "openmerc-025.linux.openmerc_README.txt",
+      "bytes": 4244,
+      "sha256": "e73f7a52fac807e4ec07ec9d6ae60be595530fc6b17ab85e0d2675b21cbb5c0a"
+    },
+    {
+      "file": "openmerc-025.linux.tar.gz",
+      "bytes": 6548767,
+      "sha256": "7b3784cf4440223115be4a293c8a7b8eb7afe88bfeeee7ae4829e9903745f204"
+    },
+    {
+      "file": "openmerc-025.linux.tar.gz.listing.json",
+      "bytes": 654,
+      "sha256": "799fd6bf4183251e603f723e11aa16d45fe376d2c1f8bd8e5714d27366a8b29a"
+    },
+    {
+      "file": "openmerc-025.README.md",
+      "bytes": 22671,
+      "sha256": "e7b4988b91d7d3366f456d7add848f6ab717f7273ab712ae796a560507ce0c12"
+    },
+    {
+      "file": "openmerc-025.shared.h",
+      "bytes": 49480,
+      "sha256": "1f7ad4a1bd7ef953317bdd738928690c13afb410a2baa630dc85987661498f2e"
+    },
+    {
+      "file": "openmerc-025.shipped.openMERC-README.txt",
+      "bytes": 10629,
+      "sha256": "a96406b74f8175a08d11a1a65d6855addd56c9b83795266c559d6467cf709987"
+    },
+    {
+      "file": "openmerc-025.shipped.openmerc_openmerc-portable.txt",
+      "bytes": 94,
+      "sha256": "9ecbb461456c71f24f4430fe069a7a2a3815b9c9af1722bb053fffcc1d2082c0"
+    },
+    {
+      "file": "openmerc-025.tree.json",
+      "bytes": 388451,
+      "sha256": "b42c9eac5082eec67c7b995903469edeb940a7ab6c967d3879e5fedfc0a95730"
+    },
+    {
+      "file": "openmerc-025.zip",
+      "bytes": 6553130,
+      "sha256": "a980153ddc9a2f78cd7f5df4b30438603020c5f8ca8256a2321c61e8b46104d2"
+    },
+    {
+      "file": "openmerc-025.zip.listing.json",
+      "bytes": 831,
+      "sha256": "0b329a8be90ac422743fd7c46f23b7d831bb84bec86190d24779d414ff8399e4"
+    },
+    {
+      "file": "openmerc.releases.json",
+      "bytes": 141486,
+      "sha256": "7885e1f3812aa92d01a3f54b2fb6e014c2baac8cbb184f32e7096cb0c15287ad"
+    },
+    {
+      "file": "soldier-of-fortune-platinum-edition.editions.json",
+      "bytes": 30115,
+      "sha256": "190c136f3ea4f889b1de38089820462cc68a24ef22a3ec7564b54303d690dfde"
+    },
+    {
+      "file": "soldier-of-fortune-platinum-edition.install.json",
+      "bytes": 1607,
+      "sha256": "6565016bf8ea56d35c58dd8dd2c2e3d04fb2d946e0226c435f4fc9a2f07cebe7"
+    },
+    {
+      "file": "star-wars-jedi-knight-ii.editions.json",
+      "bytes": 20447,
+      "sha256": "c328687e2ea006bb4841bce2ae106f1ef91ee29506716e6b6b5262a795678381"
+    },
+    {
+      "file": "star-wars-jedi-knight-ii.install.json",
+      "bytes": 1284,
+      "sha256": "0fedca4ef999556b8848eed9338809a07b29833ff951100d21df7479ec938afc"
+    },
+    {
+      "file": "tes3mp-081.zip",
+      "bytes": 64798924,
+      "sha256": "72d35d574689e698196855c80e27bf79a86a591c2a7d42dddd03de0c597e2bad"
+    },
+    {
+      "file": "tes3mp-081.zip.listing.json",
+      "bytes": 12789,
+      "sha256": "d472a0046a3492d384bed912c182c8369676d4a9dbae2707a80091a2a0fbf189"
+    },
+    {
+      "file": "tes3mp..gitmodules",
+      "bytes": 113,
+      "sha256": "ec4a67aca7649f54c08e450969119f9a874cec9fb3315f98f3018645516c8ac2"
+    },
+    {
+      "file": "tes3mp.apps_openmw_mwgui_savegamedialog.cpp",
+      "bytes": 17727,
+      "sha256": "585ecf32b78bfe954050da9d9d295ef75add45c2157a8feec00613387e39b78d"
+    },
+    {
+      "file": "tes3mp.apps_openmw_mwstate_statemanagerimp.cpp",
+      "bytes": 24819,
+      "sha256": "9f8dc79dcd57fcf0aa6653163e364f01d3a3b94f23f6ffeadfb61aaeebb0d94a"
+    },
+    {
+      "file": "tes3mp.README.md",
+      "bytes": 2657,
+      "sha256": "2f99d65ee547b3c35d80441a9ef2b9ed7389af6272d544ff23eab63e2656a002"
+    },
+    {
+      "file": "tes3mp.releases.json",
+      "bytes": 88748,
+      "sha256": "3090652627f392eb53de6ab52790d890aad5a58ab68cba545aa3e4f561dc7e56"
+    },
+    {
+      "file": "tes3mp.shipped.server_lib_lua_jsonInterface.lua",
+      "bytes": 3772,
+      "sha256": "e3d655889977ca3cc2286b32334923957a2ca70c67169950aa9f15a311267642"
+    },
+    {
+      "file": "tes3mp.shipped.server_scripts_player_base.lua",
+      "bytes": 59198,
+      "sha256": "4514a706505f2138ca2219ff7dc5964bf1a944b21e308be52dd15f71a3d5df7d"
+    },
+    {
+      "file": "tes3mp.shipped.server_scripts_player_json.lua",
+      "bytes": 2395,
+      "sha256": "de4efeb64638a275efb18143abc04f70e06c8d6c19a47b6eaaf7ec1dead83076"
+    },
+    {
+      "file": "tes3mp.shipped.server_scripts_player_sql.lua",
+      "bytes": 1085,
+      "sha256": "22fe6f4a791a067a554a9b167507f0c46f8fdfa20053b8ce78c5444aabb4d3de"
+    },
+    {
+      "file": "tes3mp.shipped.server_scripts_world_base.lua",
+      "bytes": 10314,
+      "sha256": "4df34b8659cf83fea72447dfbe17bf7e41077c7c43ae45e055ec2be4bb4ebcbf"
+    },
+    {
+      "file": "tes3mp.shipped.server_scripts_world_json.lua",
+      "bytes": 2149,
+      "sha256": "b77ced5879a8328c0fafcf378af8c31c06623081abd058a0b18f0a54b5a15ed9"
+    },
+    {
+      "file": "tes3mp.shipped.server_scripts_world_sql.lua",
+      "bytes": 660,
+      "sha256": "fa1a4740735fe18eb84f224a661897ec6dc5bc330cb7234c0eccd2c6be6db52b"
+    },
+    {
+      "file": "tes3mp.tree.json",
+      "bytes": 851438,
+      "sha256": "c802c12ff6093fd1b7232817bed9b2170e7dd3a0cbe6b79351e3477c4fed6651"
+    }
+  ],
+  "inspectionBoundary": "Official/public source and release archives only. No game or installer executed; no actual player saves read. Only source/readme files extracted, not installed.",
+  "validation": {
+    "status": "passed",
+    "tests": 4,
+    "failed": 0,
+    "strictEmptyWavePassed": true,
+    "allThreeRetainedPoliciesRejectParentPathsOnAllHosts": true,
+    "gameplayTested": false,
+    "actualSaveDataRoundtrip": "Not applicable: no file recipe enabled; no game restore claim."
+  }
+}

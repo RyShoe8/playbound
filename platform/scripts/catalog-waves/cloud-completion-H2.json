@@ -1,0 +1,86 @@
+{
+  "id": "cloud-completion-h2-quake-cvars-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "openarena",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "quake-cvars",
+                  "path": "%APPDATA%/OpenArena/baseoa"
+                },
+                "files": [
+                  "q3config.cfg"
+                ],
+                "quakeCvars": [
+                  {
+                    "file": "q3config.cfg",
+                    "names": [
+                      "g_spScores1",
+                      "g_spScores2",
+                      "g_spScores3",
+                      "g_spScores4",
+                      "g_spScores5",
+                      "g_spAwards",
+                      "g_spVideos"
+                    ]
+                  }
+                ],
+                "notice": "Single-player scores, awards and unlocked videos only. Controls, passwords and other settings stay local. Default OpenArena Windows homepath only; custom fs_homepath, mods, OmegA and Windows/Wine on other hosts are excluded."
+              },
+              "verified": "Pinned OpenArena gamecode and documented 0.8.8 homepath reviewed; synthetic projection and merge restore tested; not gameplay tested. Requires quake-cvars capable launcher; older clients resolve no path."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openarena/omega",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "omega.exe",
+            "url": "https://www.moddb.com/mods/openarena-omega/downloads/omega-341",
+            "fileName": "openarena-omega_3.4.1.2.zip",
+            "versionLabel": "moddb-316641-732ec260d0f09f7b80a78a3dd5dd97ea",
+            "knownExePaths": [
+              "omega.exe"
+            ],
+            "note": "Downloads about 460 MB from ModDB and installs OmegA as its own copy of the game.",
+            "unwrapSingleRoot": true
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "omega.exe",
+            "url": "https://www.moddb.com/mods/openarena-omega/downloads/omega-341",
+            "fileName": "openarena-omega_3.4.1.2.zip",
+            "versionLabel": "moddb-316641-732ec260d0f09f7b80a78a3dd5dd97ea",
+            "knownExePaths": [
+              "omega.exe"
+            ],
+            "note": "Downloads about 460 MB from ModDB and installs OmegA as its own copy of the game.",
+            "unwrapSingleRoot": true,
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    }
+  ]
+}

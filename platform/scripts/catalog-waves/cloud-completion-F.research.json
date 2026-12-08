@@ -1,0 +1,1239 @@
+{
+  "wave": "cloud-completion-F",
+  "physicalTestingPerformed": false,
+  "observations": [
+    {
+      "slug": "2045-drone-aces",
+      "fetchedAtUtc": "2026-12-08T01:19:37.3890722Z",
+      "install": {
+        "url": "https://playbound.club/api/games/2045-drone-aces/install",
+        "status": 200,
+        "data": {
+          "slug": "2045-drone-aces",
+          "kind": "itch-zip",
+          "url": "https://caveia.itch.io/2045-drone-aces",
+          "fileName": "2045-drone-aces-windows.zip",
+          "versionLabel": "0.1.0.548",
+          "knownExePaths": [
+            "DroneAces2045Demo.exe"
+          ],
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/2045-drone-aces/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "2045-drone-aces",
+            "title": "2045: Drone Aces"
+          },
+          "editions": [
+            {
+              "id": "virtual:2045-drone-aces",
+              "gameSlug": "2045-drone-aces",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "itch-zip",
+                  "repo": null,
+                  "assetPattern": null,
+                  "exeHint": null,
+                  "url": "https://caveia.itch.io/2045-drone-aces",
+                  "urlMac": null,
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": null,
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": "2045-drone-aces-windows.zip",
+                  "versionLabel": "0.1.0.548",
+                  "knownExePaths": [
+                    "DroneAces2045Demo.exe"
+                  ],
+                  "installRoot": null,
+                  "connectArgs": [],
+                  "note": null,
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "8bit-killer",
+      "fetchedAtUtc": "2026-12-08T01:19:38.2440879Z",
+      "install": {
+        "url": "https://playbound.club/api/games/8bit-killer/install",
+        "status": 200,
+        "data": {
+          "slug": "8bit-killer",
+          "kind": "direct-zip",
+          "exeHint": "^8bit_killer\\.exe$",
+          "url": "https://locomalito.com/files/8bit-killer.zip",
+          "fileName": "8bit-killer.zip",
+          "versionLabel": "1.0",
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/8bit-killer/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "8bit-killer",
+            "title": "8Bit Killer"
+          },
+          "editions": [
+            {
+              "id": "virtual:8bit-killer",
+              "gameSlug": "8bit-killer",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "direct-zip",
+                  "repo": null,
+                  "assetPattern": null,
+                  "exeHint": "^8bit_killer\\.exe$",
+                  "url": "https://locomalito.com/files/8bit-killer.zip",
+                  "urlMac": null,
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": null,
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": "8bit-killer.zip",
+                  "versionLabel": "1.0",
+                  "knownExePaths": [],
+                  "installRoot": null,
+                  "connectArgs": [],
+                  "note": null,
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "aneurism-iv",
+      "fetchedAtUtc": "2026-12-08T01:19:39.0528133Z",
+      "install": {
+        "url": "https://playbound.club/api/games/aneurism-iv/install",
+        "status": 200,
+        "data": {
+          "slug": "aneurism-iv",
+          "kind": "external",
+          "exeHint": "ANEURISM IV.exe",
+          "url": "steam://store/2773280",
+          "knownExePaths": [
+            "ANEURISM IV.exe"
+          ],
+          "steamAppId": "2773280",
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/aneurism-iv/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "aneurism-iv",
+            "title": "ANEURISM IV"
+          },
+          "editions": [
+            {
+              "id": "virtual:aneurism-iv",
+              "gameSlug": "aneurism-iv",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "external_installer",
+              "installConfig": {
+                "external_installer": {
+                  "url": "steam://store/2773280"
+                }
+              },
+              "platforms": [
+                "Windows",
+                "macOS"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "alien-swarm",
+      "fetchedAtUtc": "2026-12-08T01:19:39.6718599Z",
+      "install": {
+        "url": "https://playbound.club/api/games/alien-swarm/install",
+        "status": 200,
+        "data": {
+          "slug": "alien-swarm",
+          "kind": "external",
+          "url": "steam://install/630",
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/alien-swarm/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "alien-swarm",
+            "title": "Alien Swarm"
+          },
+          "editions": [
+            {
+              "id": "6a972d247e840e51e544838f",
+              "gameSlug": "alien-swarm",
+              "slug": "alien-swarm-reactive-drop",
+              "name": "Alien Swarm: Reactive Drop",
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "steam": {
+                  "appId": "563560"
+                },
+                "external_installer": {
+                  "url": "steam://install/563560",
+                  "instructions": "Free community continuation on Steam with official full controller support and active multiplayer."
+                },
+                "playbound_installer": {
+                  "kind": "external",
+                  "url": "steam://install/563560",
+                  "steamAppId": "563560",
+                  "exeHint": "^reactivedrop\\.exe$",
+                  "knownExePaths": [
+                    "%PROGRAMFILES(X86)%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+                    "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+                    "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\swarm.exe",
+                    "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\AlienSwarmReactiveDrop.exe",
+                    "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop_x64.exe"
+                  ],
+                  "connectArgs": [
+                    "+connect",
+                    "{host}:{port}"
+                  ],
+                  "note": "Free community continuation on Steam with official full controller support and active multiplayer."
+                }
+              }
+            },
+            {
+              "id": "virtual:alien-swarm",
+              "gameSlug": "alien-swarm",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "external_installer",
+              "installConfig": {
+                "external_installer": {
+                  "url": "steam://install/630",
+                  "instructions": "Opens Steam to install this game"
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            },
+            {
+              "id": "6aca3f7b167c7c01948148c6",
+              "gameSlug": "alien-swarm",
+              "slug": "lambda-wars",
+              "name": "Lambda Wars",
+              "installMethod": "steam",
+              "installConfig": {
+                "steam": {
+                  "appId": "270370"
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "among-us",
+      "fetchedAtUtc": "2026-12-08T01:19:40.2527778Z",
+      "install": {
+        "url": "https://playbound.club/api/games/among-us/install",
+        "status": 200,
+        "data": {
+          "slug": "among-us",
+          "kind": "external",
+          "url": "steam://install/945360",
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/among-us/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "among-us",
+            "title": "Among Us"
+          },
+          "editions": [
+            {
+              "id": "virtual:among-us",
+              "gameSlug": "among-us",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "external_installer",
+              "installConfig": {
+                "external_installer": {
+                  "url": "steam://install/945360",
+                  "instructions": "Opens Steam to install this game"
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            },
+            {
+              "id": "6a8c8382d54b9698e8f8b460",
+              "gameSlug": "among-us",
+              "slug": "town-of-us-mira",
+              "name": "Town of Us: Mira",
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "github-zip",
+                  "repo": "AU-Avengers/TOU-Mira",
+                  "assetPattern": "TouMira.*x64-epic-msstore\\.zip$"
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "battlefield-1942-anthology",
+      "fetchedAtUtc": "2026-12-08T01:19:40.7642615Z",
+      "install": {
+        "url": "https://playbound.club/api/games/battlefield-1942-anthology/install",
+        "status": 200,
+        "data": {
+          "slug": "battlefield-1942-anthology",
+          "kind": "direct-zip",
+          "exeHint": "BF1942.exe",
+          "url": "https://mirror.playbound.club/launcher-packages/games/battlefield-1942-the-complete-collection/1790816888876-Battlefield_1942_World_War_II_Anthology_Win_Setup_EN.7z.zip",
+          "fileName": "Battlefield_1942_World_War_II_Anthology_Win_Setup_EN.7z.zip",
+          "knownExePaths": [
+            "BF1942.exe",
+            "C:\\Program Files (x86)\\EA GAMES\\Battlefield 1942\\BF1942.exe",
+            "C:\\Program Files (x86)\\EA GAMES\\Battlefield 1942 WWII Anthology\\BF1942.exe"
+          ],
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/battlefield-1942-anthology/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "battlefield-1942-anthology",
+            "title": "Battlefield 1942 Anthology"
+          },
+          "editions": [
+            {
+              "id": "virtual:battlefield-1942-anthology",
+              "gameSlug": "battlefield-1942-anthology",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "direct-zip",
+                  "repo": null,
+                  "assetPattern": null,
+                  "exeHint": "BF1942.exe",
+                  "url": "https://mirror.playbound.club/launcher-packages/games/battlefield-1942-the-complete-collection/1790816888876-Battlefield_1942_World_War_II_Anthology_Win_Setup_EN.7z.zip",
+                  "urlMac": null,
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": null,
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": "Battlefield_1942_World_War_II_Anthology_Win_Setup_EN.7z.zip",
+                  "versionLabel": null,
+                  "knownExePaths": [
+                    "BF1942.exe",
+                    "C:\\Program Files (x86)\\EA GAMES\\Battlefield 1942\\BF1942.exe",
+                    "C:\\Program Files (x86)\\EA GAMES\\Battlefield 1942 WWII Anthology\\BF1942.exe"
+                  ],
+                  "installRoot": null,
+                  "connectArgs": [],
+                  "note": null,
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "boll-deluxe",
+      "fetchedAtUtc": "2026-12-08T01:19:41.3605908Z",
+      "install": {
+        "url": "https://playbound.club/api/games/boll-deluxe/install",
+        "status": 200,
+        "data": {
+          "slug": "boll-deluxe",
+          "kind": "itch-zip",
+          "exeHint": "Boll Deluxe.exe",
+          "url": "https://boll-team.itch.io/boll-deluxe",
+          "fileName": "Boll Deluxe 2.1.5.2 Old Engine.zip",
+          "versionLabel": "2.1.5.2",
+          "knownExePaths": [
+            "Boll Deluxe.exe"
+          ],
+          "unwrapSingleRoot": true,
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/boll-deluxe/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "boll-deluxe",
+            "title": "Boll Deluxe"
+          },
+          "editions": [
+            {
+              "id": "virtual:boll-deluxe",
+              "gameSlug": "boll-deluxe",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "itch-zip",
+                  "repo": null,
+                  "assetPattern": null,
+                  "exeHint": "Boll Deluxe.exe",
+                  "url": "https://boll-team.itch.io/boll-deluxe",
+                  "urlMac": null,
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": null,
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": "Boll Deluxe 2.1.5.2 Old Engine.zip",
+                  "versionLabel": "2.1.5.2",
+                  "knownExePaths": [
+                    "Boll Deluxe.exe"
+                  ],
+                  "installRoot": null,
+                  "connectArgs": [],
+                  "note": "Official itch.io zip: Boll Deluxe 2.1.5.2 Old Engine (268 MB download, 301 MB installed), upload 14616497. PlayBound downloads it through itch.io, extracts it and launches Boll Deluxe.exe. Launcher 0.3.203+ also places Microsoft's d3dx9_43.dll beside the game when Windows lacks it.",
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null,
+                  "unwrapSingleRoot": true
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "bombsquad",
+      "fetchedAtUtc": "2026-12-08T01:19:41.9093366Z",
+      "install": {
+        "url": "https://playbound.club/api/games/bombsquad/install",
+        "status": 200,
+        "data": {
+          "slug": "bombsquad",
+          "kind": "direct-zip",
+          "exeHint": "BombSquad",
+          "url": "https://files.ballistica.net/bombsquad/builds/BombSquad_Windows_1.8.11.zip",
+          "urlMac": "https://files.ballistica.net/bombsquad/builds/BombSquad_Mac_1.8.11.dmg",
+          "urlLinux": "https://files.ballistica.net/bombsquad/builds/BombSquad_Linux_x86_64_1.8.11.tar.gz",
+          "fileName": "BombSquad_Windows.zip",
+          "versionLabel": "1.8.11",
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/bombsquad/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "bombsquad",
+            "title": "BombSquad"
+          },
+          "editions": [
+            {
+              "id": "virtual:bombsquad",
+              "gameSlug": "bombsquad",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "direct-zip",
+                  "repo": null,
+                  "assetPattern": null,
+                  "exeHint": "BombSquad",
+                  "url": "https://files.ballistica.net/bombsquad/builds/BombSquad_Windows_1.8.11.zip",
+                  "urlMac": "https://files.ballistica.net/bombsquad/builds/BombSquad_Mac_1.8.11.dmg",
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": "https://files.ballistica.net/bombsquad/builds/BombSquad_Linux_x86_64_1.8.11.tar.gz",
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": "BombSquad_Windows.zip",
+                  "versionLabel": "1.8.11",
+                  "knownExePaths": [],
+                  "installRoot": null,
+                  "connectArgs": [],
+                  "note": "Official BombSquad desktop package (Windows zip, Mac DMG, Linux tar.gz) with gamepad and LAN party support.",
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null
+                }
+              },
+              "platforms": [
+                "Windows",
+                "macOS",
+                "Linux",
+                "Android"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "castlevania-revamped",
+      "fetchedAtUtc": "2026-12-08T01:19:42.4907154Z",
+      "install": {
+        "url": "https://playbound.club/api/games/castlevania-revamped/install",
+        "status": 200,
+        "data": {
+          "slug": "castlevania-revamped",
+          "kind": "direct-zip",
+          "exeHint": "Castlevania ReVamped|CastlevaniaReVamped|Castlevania_ReVamped|Castlevania",
+          "url": "https://archive.org/download/castlevania-revamped/Castlevania%20ReVamped%20%28Windows%29.zip",
+          "urlLinux": "https://archive.org/download/castlevania-revamped/Castlevania%20ReVamped%20%28Ubuntu%29.zip",
+          "fileName": "Castlevania ReVamped (Windows).zip",
+          "versionLabel": "v1.1.1 Standalone",
+          "knownExePaths": [
+            "%GAMES%\\castlevania-revamped\\Castlevania ReVamped.exe",
+            "%GAMES%\\castlevania-revamped\\CastlevaniaReVamped.exe",
+            "Castlevania ReVamped.exe",
+            "CastlevaniaReVamped.exe"
+          ],
+          "fixes": {
+            "window": {
+              "resize": {
+                "processName": "Castlevania ReVamped",
+                "width": 1280,
+                "height": 720
+              }
+            }
+          }
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/castlevania-revamped/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "castlevania-revamped",
+            "title": "Castlevania ReVamped"
+          },
+          "editions": [
+            {
+              "id": "virtual:castlevania-revamped",
+              "gameSlug": "castlevania-revamped",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "direct-zip",
+                  "repo": null,
+                  "assetPattern": null,
+                  "exeHint": "Castlevania ReVamped|CastlevaniaReVamped|Castlevania_ReVamped|Castlevania",
+                  "url": "https://archive.org/download/castlevania-revamped/Castlevania%20ReVamped%20%28Windows%29.zip",
+                  "urlMac": null,
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": "https://archive.org/download/castlevania-revamped/Castlevania%20ReVamped%20%28Ubuntu%29.zip",
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": "Castlevania ReVamped (Windows).zip",
+                  "versionLabel": "v1.1.1 Standalone",
+                  "knownExePaths": [
+                    "%GAMES%\\castlevania-revamped\\Castlevania ReVamped.exe",
+                    "%GAMES%\\castlevania-revamped\\CastlevaniaReVamped.exe",
+                    "Castlevania ReVamped.exe",
+                    "CastlevaniaReVamped.exe"
+                  ],
+                  "installRoot": null,
+                  "connectArgs": [],
+                  "note": "Extracts standalone Metroidvania engine. Native XInput and DirectInput gamepad support out of the box.",
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null
+                }
+              },
+              "platforms": [
+                "Windows",
+                "Linux"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "citadel-remonstered",
+      "fetchedAtUtc": "2026-12-08T01:19:43.0435534Z",
+      "install": {
+        "url": "https://playbound.club/api/games/citadel-remonstered/install",
+        "status": 200,
+        "data": {
+          "slug": "citadel-remonstered",
+          "kind": "external",
+          "exeHint": "citadel",
+          "url": "goggalaxy://openGameView/1786501441",
+          "knownExePaths": [
+            "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\Citadel Remonstered\\citadel.exe",
+            "%PROGRAMFILES%\\GOG Galaxy\\Games\\Citadel Remonstered\\citadel.exe",
+            "C:\\GOG Games\\Citadel Remonstered\\citadel.exe",
+            "%GAMES%\\Citadel Remonstered\\citadel.exe",
+            "citadel.exe"
+          ],
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/citadel-remonstered/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "citadel-remonstered",
+            "title": "Citadel Remonstered"
+          },
+          "editions": [
+            {
+              "id": "virtual:citadel-remonstered",
+              "gameSlug": "citadel-remonstered",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "external_installer",
+              "installConfig": {
+                "external_installer": {
+                  "url": "goggalaxy://openGameView/1786501441",
+                  "instructions": "Free on GOG under the Preservation Program. Opens GOG Galaxy directly to the game page (goggalaxy://) \u2014 claim it for free and install with one click. A free GOG account is required, no payment involved."
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "core-keeper",
+      "fetchedAtUtc": "2026-12-08T01:19:43.6391558Z",
+      "install": {
+        "url": "https://playbound.club/api/games/core-keeper/install",
+        "status": 200,
+        "data": {
+          "slug": "core-keeper",
+          "kind": "external",
+          "exeHint": "CoreKeeper.exe",
+          "url": "https://www.gog.com/en/game/core_keeper",
+          "knownExePaths": [
+            "CoreKeeper.exe"
+          ],
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/core-keeper/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "core-keeper",
+            "title": "Core Keeper"
+          },
+          "editions": [
+            {
+              "id": "virtual:core-keeper",
+              "gameSlug": "core-keeper",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "external_installer",
+              "installConfig": {
+                "external_installer": {
+                  "url": "https://www.gog.com/en/game/core_keeper"
+                }
+              },
+              "platforms": [
+                "Windows",
+                "Linux"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "counter-strike-source",
+      "fetchedAtUtc": "2026-12-08T01:19:44.2278094Z",
+      "install": {
+        "url": "https://playbound.club/api/games/counter-strike-source/install",
+        "status": 200,
+        "data": {
+          "slug": "counter-strike-source",
+          "kind": "external",
+          "exeHint": "hl2.exe",
+          "url": "https://store.steampowered.com/app/240",
+          "knownExePaths": [
+            "%STEAM%\\steamapps\\common\\Counter-Strike Source\\hl2.exe"
+          ],
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/counter-strike-source/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "counter-strike-source",
+            "title": "Counter-Strike: Source"
+          },
+          "editions": [
+            {
+              "id": "virtual:counter-strike-source",
+              "gameSlug": "counter-strike-source",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "external_installer",
+              "installConfig": {
+                "external_installer": {
+                  "url": "https://store.steampowered.com/app/240"
+                }
+              },
+              "platforms": [
+                "Windows",
+                "Linux"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "deadeus",
+      "fetchedAtUtc": "2026-12-08T01:19:44.7904852Z",
+      "install": {
+        "url": "https://playbound.club/api/games/deadeus/install",
+        "status": 200,
+        "data": {
+          "slug": "deadeus",
+          "kind": "direct-zip",
+          "url": "https://mirror.playbound.club/launcher-packages/games/daedus-homebrew-retroarch/1787060240630-Deadeus-Regular-Edition.zip",
+          "fileName": "Deadeus - Regular Edition.zip",
+          "fixes": null
+        }
+      },
+      "editions": {
+        "url": "https://playbound.club/api/games/deadeus/editions",
+        "status": 200,
+        "data": {
+          "game": {
+            "slug": "deadeus",
+            "title": "Deadeus"
+          },
+          "editions": [
+            {
+              "id": "virtual:deadeus",
+              "gameSlug": "deadeus",
+              "slug": "official",
+              "name": "Official",
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "direct-zip",
+                  "repo": null,
+                  "assetPattern": null,
+                  "exeHint": null,
+                  "url": "https://mirror.playbound.club/launcher-packages/games/daedus-homebrew-retroarch/1787060240630-Deadeus-Regular-Edition.zip",
+                  "urlMac": null,
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": null,
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": "Deadeus - Regular Edition.zip",
+                  "versionLabel": null,
+                  "knownExePaths": [],
+                  "installRoot": null,
+                  "connectArgs": [],
+                  "note": null,
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null
+                }
+              },
+              "platforms": [
+                "Windows"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "syntheticFixtures": [
+    {
+      "key": "alien-swarm",
+      "platform": "win32",
+      "marker": "swarm.exe",
+      "positive": [
+        "jacob.campaignsave"
+      ],
+      "negative": [
+        "settings.cfg",
+        "log.txt"
+      ]
+    },
+    {
+      "key": "alien-swarm/alien-swarm-reactive-drop",
+      "platform": "win32",
+      "marker": "reactivedrop.exe",
+      "positive": [
+        "jacob.campaignsave"
+      ],
+      "negative": [
+        "settings.cfg",
+        "clientc_123.dat"
+      ]
+    },
+    {
+      "key": "alien-swarm/lambda-wars",
+      "platform": "win32",
+      "marker": "lambdawars.exe",
+      "positive": [
+        "quick.sav",
+        "slot/world.hl1"
+      ],
+      "negative": []
+    },
+    {
+      "key": "boll-deluxe",
+      "platform": "win32",
+      "marker": "Boll Deluxe.exe",
+      "positive": [
+        "times.cfg",
+        "Boll Deluxe.cfg"
+      ],
+      "negative": [
+        "cache/private.cfg",
+        "log.txt"
+      ]
+    },
+    {
+      "key": "battlefield-1942-anthology",
+      "platform": "win32",
+      "marker": "BF1942.exe",
+      "positive": [
+        "Player/Allied.sav"
+      ],
+      "negative": []
+    },
+    {
+      "key": "among-us",
+      "platform": "win32",
+      "marker": null,
+      "positive": [
+        "playerStats3"
+      ],
+      "negative": [
+        "player.amogus",
+        "settings.amogus",
+        "accountToken",
+        "playerStats3_TOUMira"
+      ]
+    },
+    {
+      "key": "citadel-remonstered",
+      "platform": "win32",
+      "marker": null,
+      "positive": [
+        "citadelGameState",
+        "citadelGameState_S0",
+        "citadelGameState_S4",
+        "citadelGameState_QS"
+      ],
+      "negative": [
+        "Cookies",
+        "config.json",
+        "citadelGameState_S5",
+        "secret.token"
+      ]
+    },
+    {
+      "key": "core-keeper",
+      "platform": "win32",
+      "marker": null,
+      "positive": [
+        "saves/0.json",
+        "worlds/0.world.gzip",
+        "worldinfos/0.worldinfo",
+        "maps/0/0.mapparts.gzip",
+        "servermaps/0.mapparts.gzip"
+      ],
+      "negative": [
+        "prefs.json",
+        "accounts.json",
+        "saves/0.json.pugbackup",
+        "cloudconflicts/0.json"
+      ]
+    },
+    {
+      "key": "2045-drone-aces",
+      "platform": "win32",
+      "marker": null,
+      "positive": [
+        "SteamDemo_DroneAces2045Campaign.sav",
+        "SteamDemo_DroneAces2045SectorZero_1.sav",
+        "DroneAces2045SectorZero.sav"
+      ],
+      "negative": [
+        "DroneAces_FlightLab_Account_v1.sav",
+        "DroneAces_UserLevels_v1.sav",
+        "GameUserSettings.ini",
+        "account.sav",
+        "Replays/Last.da2045replay"
+      ]
+    }
+  ],
+  "platformPolicy": "Active file recipes target Windows install routes only. Host process.platform is not evidence of native runtime. No inferred macOS/Linux home paths for Wine/Proton. Edition recipes replace base game payloads.",
+  "outcomes": [
+    {
+      "slug": "2045-drone-aces",
+      "status": "recipe-partial",
+      "summary": "Windows campaign and Sector 00 save slots; explicit slot-family allowlist excludes Flight Lab account, user-level library, replays and settings. Static shipping executable contains progression fields, save-slot literals, project name and Unreal SaveGames writer format. Known default campaign path existence was checked without opening any personal save.",
+      "platformEditionLimits": "Catalog demo Windows only; no Linux/macOS/Wine path inference. Public catalog .548 and current itch .559 differ; compatibility was not gameplay tested. Custom userdir, legacy Unity saves, editor levels and replay export are outside this recipe.",
+      "sources": [
+        "https://caveia.itch.io/2045-drone-aces",
+        "https://dev.epicgames.com/documentation/en-us/unreal-engine/saving-and-loading-your-game-in-unreal-engine",
+        "https://forums.unrealengine.com/t/save-and-loading-doesnt-work-in-packaged-build/614014",
+        "installed: DroneAces2045/Binaries/Win64/DroneAces2045Demo-Win64-Shipping.exe"
+      ],
+      "technicalBlocker": null
+    },
+    {
+      "slug": "8bit-killer",
+      "status": "no-durable-progression",
+      "summary": "No run-save feature; explicit saves:false. PCGamingWiki documents no save feature; current official archive contains executable, music and control readme, no documented persistence interface. The shipped readme alone does not prove absence, so provenance explicitly includes the community finding.",
+      "platformEditionLimits": "Official Windows game only; not similarly named sequels or ports.",
+      "sources": [
+        "https://www.pcgamingwiki.com/wiki/8Bit_Killer",
+        "https://locomalito.com/games/8bit-killer",
+        "https://locomalito.com/files/8bit-killer.zip"
+      ],
+      "technicalBlocker": null
+    },
+    {
+      "slug": "aneurism-iv",
+      "status": "server-managed-client-progression",
+      "summary": "Client progression is owned by the connected server; no client campaign files should be synchronized. Dedicated/listen-server live.db and live-identity backup is a separate hosting concern, not a cloud-save catalog blocker.",
+      "platformEditionLimits": "Catalog Steam Windows/macOS official edition. No native paths inferred from marketing platforms. Player client does not own remote-server worlds.",
+      "sources": [
+        "https://developer.vellocetsoftware.com/wiki/ANEURISM_IV/Server_configuration",
+        "https://developer.vellocetsoftware.com/wiki/ANEURISM_IV/Backups_and_updates",
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+      ],
+      "technicalBlocker": null
+    },
+    {
+      "slug": "alien-swarm",
+      "status": "recipes-with-edition-overrides",
+      "summary": "Windows original: swarm/save/*.campaignsave. Reactive Drop: reactivedrop/save/*.campaignsave. Lambda Wars: lambdawars/save/**. Each requires its own actual executable marker; no cfg copying. Source campaign writer stores mission completion, marine progression and player roster. Medals/XP are Steam RemoteStorage PersistentMarines.dat and are deliberately left to Steam.",
+      "platformEditionLimits": "Windows only; custom -game roots and dedicated-server installs excluded. Reactive Drop recipe recognizes reactivedrop.exe only, not alternate x64/executable aliases. Original, Reactive Drop and Lambda Wars use separate game roots and cloud edition namespaces. Real editions receive full saves overrides; virtual official receives no row write.",
+      "sources": [
+        "https://github.com/ReactiveDrop/reactivedrop_public_src/blob/af3be02c1d7db2cd07c41105e7519cf8edd66ce3/src/game/server/swarm/asw_campaign_save.cpp",
+        "https://github.com/ReactiveDrop/reactivedrop_public_src/blob/af3be02c1d7db2cd07c41105e7519cf8edd66ce3/src/game/client/swarm/asw_medal_store.cpp",
+        "https://github.com/ReactiveDrop/reactivedrop_public_src/blob/af3be02c1d7db2cd07c41105e7519cf8edd66ce3/README.md",
+        "https://github.com/ReactiveDrop/reactivedrop_public_src/blob/master/src/game/server/swarm/asw_campaign_save.cpp",
+        "https://github.com/Sandern/lambdawars-game/blob/master/lambdawars/GameInfo.txt",
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+      ],
+      "technicalBlocker": null
+    },
+    {
+      "slug": "among-us",
+      "status": "recipe-partial-with-edition-block",
+      "summary": "Official Windows desktop: only playerStats3 local statistics. Cosmetics/currencies/XP use Innersloth linked accounts. Town of Us Mira explicitly disables inherited base stats recipe because its player/settings names and persistent achievement integration differ.",
+      "platformEditionLimits": "Official Windows desktop Steam route only; no Microsoft Store WGS or Mac inference. Town of Us Mira Windows mod is not incorrectly labeled provider-managed/no progression.",
+      "sources": [
+        "https://www.innersloth.com/account-linking-on-among-us/",
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml",
+        "https://github.com/AU-Avengers/TOU-Mira/blob/main/TownOfUs/Patches/Misc/SaveFilePatches.cs",
+        "https://github.com/AU-Avengers/TOU-Mira/blob/main/TownOfUs/Achievements/SharedAchievements.cs",
+        "https://github.com/AU-Avengers/TOU-Mira/releases"
+      ],
+      "technicalBlocker": "Town of Us: released AchievementsAPI dependency owns persistent achievement serialization; TOU source delegates to it and appends _TOUMira to PlayerData/SettingsData filenames. Need exact installed dependency save-root and credential-free payload contract before selecting files. A dependency-aware file recipe may suffice; no new resolver is yet proven necessary."
+    },
+    {
+      "slug": "battlefield-1942-anthology",
+      "status": "recipe-partial",
+      "summary": "Windows Mods/bf1942/save subtree, preserving local profile names. Ludusavi separates campaign saves from Mods/bf1942/Settings; EA manual confirms profile-based saved campaigns. Installed package confirms BF1942.exe and Mods/bf1942 plus XPack1/XPack2 roots.",
+      "platformEditionLimits": "Original campaign only; expansion roots are present but their init.con mounts are not proof of expansion save destinations. No Settings directory, key material or multiplayer config copied. Recipe requires the actual BF1942.exe directory; nested setup payload alone cannot resolve.",
+      "sources": [
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml",
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/battlefield-1942-manual_PC.pdf",
+        "installed: Mods/XPack1/init.con",
+        "installed: Mods/XPack2/init.con"
+      ],
+      "technicalBlocker": "Expansion campaign coverage requires the engine save writer/archive menu scripts to establish whether saves use bf1942/save or per-mod roots. Do not infer payload paths merely from addModPath mounts. Existing filtered selector can express the resulting paths; no generic capability gap."
+    },
+    {
+      "slug": "boll-deluxe",
+      "status": "recipe",
+      "summary": "Windows Old Engine SBDX_save/*.cfg contains time records and the serialized options/statistics map with unlock progress. Settings inseparable from unlocks are knowingly restored too, as authorized. Cache and custom assets are excluded.",
+      "platformEditionLimits": "Official 2.1.5 family, catalog 2.1.5.2 Windows only. Source system_start derives modded filenames from a user-folder checksum; filenames are preserved but not remapped across users. No claims for New Engine.",
+      "sources": [
+        "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE/blob/c760c60cb308702a09be2e56859db173d7788b1b/scripts/system_start.gml",
+        "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE/blob/c760c60cb308702a09be2e56859db173d7788b1b/scripts/saveopt.gml",
+        "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE/blob/c760c60cb308702a09be2e56859db173d7788b1b/scripts/ta_save.gml",
+        "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE/blob/c760c60cb308702a09be2e56859db173d7788b1b/scripts/ta_load.gml",
+        "https://github.com/nekonesse/Sonic-Boll-Deluxe-OE/blob/c760c60cb308702a09be2e56859db173d7788b1b/_README%20AND%20DOCUMENTATION.txt"
+      ],
+      "technicalBlocker": null
+    },
+    {
+      "slug": "bombsquad",
+      "status": "gated-recipe-prepared-F2",
+      "summary": "F2 now prepares 74 exact JSON scalar selectors for built-in campaign completion and ratings, verified against the shipped Windows 1.8.11 package. The new pure helper projects these fields and merges them into the destination without replacing settings/credentials.",
+      "platformEditionLimits": "Catalog native Windows 1.8.11, macOS DMG and Linux tarball. Newer official source was read; exact old Windows artifact download failed expired TLS certificate verification, not bypassed. Android marketing tag is not a desktop install route.",
+      "sources": [
+        "https://github.com/efroemling/ballistica/blob/bcae85b01721355c525d3db7478d2a905cfaed6e/src/assets/ba_data/python/bascenev1/_campaign.py",
+        "https://github.com/efroemling/ballistica/blob/bcae85b01721355c525d3db7478d2a905cfaed6e/src/assets/ba_data/python/bascenev1/_level.py",
+        "https://github.com/efroemling/ballistica/blob/bcae85b01721355c525d3db7478d2a905cfaed6e/src/assets/ba_data/python/babase/_appconfig.py",
+        "https://github.com/MeliodasBS/Meliodas_Official_1.4-BombSquad-Server-Scripts/blob/main/bombsquad_server",
+        "https://www.ballistica.net/downloads?display=changelog"
+      ],
+      "technicalBlocker": "Parent/Hagent must integrate saveJsonFields into filteredSaves staging/safety snapshots, schema and json-fields resolver gate, run end-to-end SaveData tests and release the client before F2 activation. See cloud-completion-F2.research.md."
+    },
+    {
+      "slug": "castlevania-revamped",
+      "status": "blocked-device-bound-save",
+      "summary": "Official source saves campaign data with ds_map_secure_save and loads it with ds_map_secure_load; GameMaker documentation binds these saves to the creating device. Copying encrypted files would advertise cross-device recovery that does not work. Existing window resize fix remains unchanged and this game has no wave operation.",
+      "platformEditionLimits": "Windows and native Ubuntu catalog archives. Not the separate Performance Edition or another Castlevania engine.",
+      "sources": [
+        "https://github.com/LSDonkeyKong/Castlevania-ReVamped-Open-Source-Edition/blob/b6097c4ffe1e356224bd1239df67515839b89db6/objects/objSavePoint/Alarm_0.gml",
+        "https://github.com/LSDonkeyKong/Castlevania-ReVamped-Open-Source-Edition/blob/b6097c4ffe1e356224bd1239df67515839b89db6/scripts/save_functions/save_functions.gml",
+        "https://manual.gamemaker.io/monthly/en/GameMaker_Language/GML_Reference/Data_Structures/DS_Maps/ds_map_secure_save.htm"
+      ],
+      "technicalBlocker": "Requires in-game export/import on the original device into a portable format or an upstream save-format change. A generic path resolver or synthetic file-copy test cannot fix device-bound encryption.",
+      "localFollowup": "cloud-completion-F3-local.research.json"
+    },
+    {
+      "slug": "citadel-remonstered",
+      "status": "recipe",
+      "summary": "Installed PC 1.0.8 package resolves NW.js dataPath/Citadel and explicitly documents the Windows default %LOCALAPPDATA%/Citadel/User Data/Default/Citadel. Allowlist contains citadelGameState, S0-S4 and QS. Main state holds slot labels and settings, so both restore together. Browser database, cookies, logs and credentials are excluded.",
+      "platformEditionLimits": "Catalog GOG Windows route only. Official PC wrapper uses the WebGL JS engine, not old Amiga assembly or Cytadela. Browser/localStorage fallback, custom NW user-data paths and upstream Linux builds are excluded. No personal save contents inspected.",
+      "sources": [
+        "https://www.citadel-universe.com/versions.html",
+        "installed: package.json",
+        "installed: run.html",
+        "installed: game/citadel.bundle.min.js"
+      ],
+      "technicalBlocker": null
+    },
+    {
+      "slug": "core-keeper",
+      "status": "recipe-partial",
+      "summary": "Windows GOG offline profile GoG/0: allowlisted character JSON, world gzip, worldinfo and map files. Exact offline root is corroborated by independent community reports; schema from Core Keeper wiki. Does not copy prefs, accounts, backups or infer an online account ID.",
+      "platformEditionLimits": "Public route is GOG, not Steam. Galaxy cloud ownership is provider-managed; linked/other-account local roots are not remapped. Linux marketing support does not establish native installation through this Windows-targeting external route, so Linux and macOS explicitly disabled.",
+      "sources": [
+        "https://corekeeper.atma.gg/en/Save_data",
+        "https://www.reddit.com/r/CoreKeeperGame/comments/1f7zi0k/",
+        "https://www.reddit.com/r/CoreKeeperGame/comments/1f7omil/",
+        "https://www.gog.com/forum/core_keeper/problem_with_savegame_and_galaxy",
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+      ],
+      "technicalBlocker": "Full offline/online equivalence would need effective store/account identity and an explicit supported migration contract. Current recipe intentionally covers only stable offline profile 0. Ludusavi Steam paths are not blindly applied to the catalog GOG route."
+    },
+    {
+      "slug": "counter-strike-source",
+      "status": "provider-managed-no-campaign",
+      "summary": "Explicit saves:false. Standard game is match-based; durable lifetime stats/achievements are Steam-owned. Community manifest categorizes cstrike/cfg and Steam userdata as configuration rather than campaign saves.",
+      "platformEditionLimits": "Catalog Windows/Linux Steam route. No custom server-plugin databases, demos or user configuration copied. No installed Mac route inferred from historical marketing.",
+      "sources": [
+        "https://store.steampowered.com/oldnews/3976?l=english",
+        "https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+      ],
+      "technicalBlocker": null
+    },
+    {
+      "slug": "deadeus",
+      "status": "blocked-emulator-effective-path",
+      "summary": "Game Boy ROM is launched using shared managed RetroArch. Local launcher launch configuration sets system/config roots but does not pin savefile_directory or savestate_directory. Content/core overrides can redirect both. Copying the shared runtime would capture other games and account settings.",
+      "platformEditionLimits": "Catalog Windows wrapper only; no native paths guessed for other hosts. Archive public download returned 403, but the concrete blocker is shared emulator save ownership, not missing web documentation.",
+      "sources": [
+        "https://docs.libretro.com/guides/overrides/",
+        "https://docs.libretro.com/guides/directory-config/",
+        "launcher/services/retroArchLaunchConfig.js"
+      ],
+      "technicalBlocker": "Feasible parent capability: resolve effective RetroArch save/state root after base/core/content overrides, sort-by-core/content settings and actual ROM basename; or pin per-game directories with migration. Then select only that ROM battery save and compatible core states; never copy the entire emulator profile.",
+      "localFollowup": "cloud-completion-F3-local.research.json"
+    }
+  ],
+  "testCommand": "node --test launcher/services/cloudCompletionF.test.js",
+  "syntheticTestStatus": "11 tests passed; nine active file recipes plus preservation and edition-inheritance checks.",
+  "scope": "Only fixes.saves semantic changes. Full containing Mixed-schema fields use exact expected guards; all unrelated fixes/config values retained. No DB or pending writes, game execution, personal-save content reads or gameplay claims.",
+  "sourceArtifacts": [
+    {
+      "name": "boll",
+      "url": "https://codeload.github.com/nekonesse/Sonic-Boll-Deluxe-OE/zip/c760c60cb308702a09be2e56859db173d7788b1b",
+      "commit": "c760c60cb308702a09be2e56859db173d7788b1b",
+      "sha256": "ce00a6ac3fa7c8105a0be716b5f3377a55b6e548a568928d8d1334390ad7eb8c",
+      "bytes": 497727245,
+      "files": 10953
+    },
+    {
+      "name": "castlevania",
+      "url": "https://codeload.github.com/LSDonkeyKong/Castlevania-ReVamped-Open-Source-Edition/zip/b6097c4ffe1e356224bd1239df67515839b89db6",
+      "commit": "b6097c4ffe1e356224bd1239df67515839b89db6",
+      "sha256": "3e06b19d8b4abe7b654719672d6ff0922e2f2a660f09a1c6a1e0d7adb67f98ae",
+      "bytes": 119361872,
+      "files": 11937
+    },
+    {
+      "name": "reactivedrop",
+      "url": "https://codeload.github.com/ReactiveDrop/reactivedrop_public_src/zip/af3be02c1d7db2cd07c41105e7519cf8edd66ce3",
+      "commit": "af3be02c1d7db2cd07c41105e7519cf8edd66ce3",
+      "sha256": "ae8307a67eb61a69056a208254eceba7a87755d0d0694ed403838387c94097a7",
+      "bytes": 168329980,
+      "files": 6772
+    },
+    {
+      "name": "8bit",
+      "url": "https://locomalito.com/files/8bit-killer.zip",
+      "commit": null,
+      "sha256": "f4560202d9b4b19500765f287153e0e474fd353d084a3d36377443fe3ccc6fdd",
+      "bytes": 16322902,
+      "files": 13
+    },
+    {
+      "name": "deadeus",
+      "url": "https://mirror.playbound.club/launcher-packages/games/daedus-homebrew-retroarch/1787060240630-Deadeus-Regular-Edition.zip",
+      "error": "HTTP Error 403: Forbidden"
+    }
+  ],
+  "staticEvidenceArtifacts": [
+    {
+      "label": "Citadel 1.0.8 package manifest",
+      "file": "package.json",
+      "bytes": 502,
+      "sha256": "8b99e2b15c6238e2dd97fce2dffb3a2cbc10d0559037aa6869023b23b7fc33cc"
+    },
+    {
+      "label": "Citadel shipped save implementation",
+      "file": "citadel.bundle.min.js",
+      "bytes": 871829,
+      "sha256": "c9d2e280c6f3976c0e08c962d20b5733878800a1d0811c9ca3d572c41be16209"
+    },
+    {
+      "label": "Citadel executable entry document",
+      "file": "run.html",
+      "bytes": 782,
+      "sha256": "1bf2610b056528fbfd20773d5ddc35cd694b686f338ec0c52742b4938d56ec9e"
+    },
+    {
+      "label": "Drone Aces shipping executable",
+      "file": "DroneAces2045Demo-Win64-Shipping.exe",
+      "bytes": 170473472,
+      "sha256": "1bf3cad1bdc0600a0cb2c6cf2a2aa698173e7ca75402444f04803a296f0d970e"
+    },
+    {
+      "label": "BF1942 expansion 1 shipped mount config",
+      "file": "init.con",
+      "bytes": 512,
+      "sha256": "33614896c6310c6345035ed2a1ef809ae99a1db7d2bda0f0ce23b8a9d120bf48"
+    },
+    {
+      "label": "BF1942 expansion 2 shipped mount config",
+      "file": "init.con",
+      "bytes": 264,
+      "sha256": "8f251c6424a0b1d47bc4f9bd411d0664d211d18bb004af7dd7d6aaea7ca5b3b6"
+    },
+    {
+      "label": "Ludusavi community manifest",
+      "file": "ludusavi.yaml",
+      "bytes": 17850662,
+      "sha256": "b2d157247323cfb2cf3c047a468883d8b67948d8ac5f81ce45148276d729eb8c"
+    }
+  ],
+  "staticInspectionNotes": {
+    "citadel": "Wh._initStorage joins nw.App.dataPath with Citadel; explicit logged default Windows path. saveState/saveGame/saveQuicksave write storageKey=citadelGameState with S0-S4/QS suffixes. package version 1.0.8. No game code executed.",
+    "droneAces": "Shipping binary UTF16 literals: campaign at 0x85ee200; SectorZero at 0x85ee230; SteamDemo_ at 0x86075c8; SaveGameSystem format at 0x7f6bb10; FlightLab account slot at 0x85f4600. Reflected progress payload fields include completed stages, talent ranks, achievements and scores. Known default SteamDemo_DroneAces2045Campaign.sav existence true; no save bytes or directories enumerated. The install-relative alternative was absent.",
+    "battlefield": "Static package mounts identify bf1942 and XPack1/XPack2, but cannot alone prove expansion save roots. No personal configuration/save contents opened."
+  },
+  "validation": {
+    "syntheticTests": {
+      "command": "node --test launcher/services/cloudCompletionF.test.js",
+      "passed": 11,
+      "failed": 0,
+      "fileRecipes": 9
+    },
+    "catalogSchema": {
+      "operations": 12,
+      "passed": true,
+      "offlineOnly": true
+    },
+    "nativeRuntimeGate": "No new native macOS/Linux profiles in F; all active file recipes are win32. Unix entries are false, so no requires:native-runtime wrapper is applicable. Existing Windows capability only."
+  }
+}

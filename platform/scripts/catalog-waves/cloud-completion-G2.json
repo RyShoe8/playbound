@@ -1,0 +1,278 @@
+{
+  "id": "cloud-completion-g2-native-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "seven-kingdoms-ancient-adversaries",
+      "expected": {
+        "launcherInstall.fixes": {
+          "extraExePaths": {
+            "win32": [
+              "%ProgramFiles(x86)%\\7kaa\\7kaa.exe",
+              "%ProgramFiles%\\7kaa\\7kaa.exe"
+            ]
+          },
+          "uninstallSettleMs": 4000,
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/7kfans.com/7kaa",
+                "files": [
+                  "*.sav",
+                  "*.svm"
+                ],
+                "notice": "Backs up single-player and multiplayer saves in the standard 7kaa Windows folder. Custom configuration directories and older commercial releases are separate."
+              },
+              "verified": "Source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "extraExePaths": {
+            "win32": [
+              "%ProgramFiles(x86)%\\7kaa\\7kaa.exe",
+              "%ProgramFiles%\\7kaa\\7kaa.exe"
+            ]
+          },
+          "uninstallSettleMs": 4000,
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/7kfans.com/7kaa",
+                "files": [
+                  "*.sav",
+                  "*.svm"
+                ],
+                "notice": "Backs up single-player and multiplayer saves in the standard 7kaa Windows folder. Custom configuration directories and older commercial releases are separate."
+              },
+              "verified": "Source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/7kfans.com/7kaa"
+                },
+                "files": [
+                  "*.sav",
+                  "*.svm"
+                ],
+                "notice": "Native 7kaa standard SDL user directory only; custom SKCONFIG and commercial engines are excluded. Restore with a compatible game version."
+              },
+              "verified": "7kaa v2.15.6 GAMEDEF.h/OSYS.cpp and SDL2 Unix source confirm the namespace and XDG fallback. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "meteorite",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Meteorite",
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up Meteorite's saved player progress in its standard Windows user folder. Restore with the same game version. Custom XDG data-folder overrides are not covered; settings and game assets are excluded."
+              },
+              "verified": "Meteorite v1.0.1 source identifies user://savegame.save and project name Meteorite; Godot 3.0 source confirms the default Windows user-data folder. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/godot/app_userdata/Meteorite"
+                },
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up savegame.save for the native Linux Meteorite release. Honors XDG_DATA_HOME. Settings and game assets are excluded. Restore using the same game version."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Meteorite",
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up Meteorite's saved player progress in its standard Windows user folder. Restore with the same game version. Custom XDG data-folder overrides are not covered; settings and game assets are excluded."
+              },
+              "verified": "Meteorite v1.0.1 source identifies user://savegame.save and project name Meteorite; Godot 3.0 source confirms the default Windows user-data folder. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/godot/app_userdata/Meteorite"
+                },
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up savegame.save for the native Linux Meteorite release. Honors XDG_DATA_HOME. Settings and game assets are excluded. Restore using the same game version."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Godot/app_userdata/Meteorite"
+                },
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Native macOS default user directory only. Custom XDG_DATA_HOME or XDG_CONFIG_HOME overrides and custom-user-dir builds are not covered. Restore with the same game version."
+              },
+              "verified": "Meteorite v1.0.1 project/Saver and Godot 3.0 macOS/Unix source confirm standard user data. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "terraria",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/Terraria",
+                "files": [
+                  "Players/**/*",
+                  "Worlds/**/*"
+                ],
+                "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/Terraria",
+                "files": [
+                  "Players/*.plr",
+                  "Players/*/*.map",
+                  "Worlds/*.wld"
+                ],
+                "notice": "Native macOS local characters, explored maps and worlds only. Steam Cloud, tModLoader, custom save directories, backup copies, preferences, favorites and resource packs are excluded. Close the game before backup or restore; use a compatible game version."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://forums.terraria.org/index.php?threads/the-ultimate-guide-to-content-creation-and-use-for-the-terraria-workshop.100652/ and https://terraria.wiki.gg/wiki/Character and https://terraria.wiki.gg/wiki/Minimap and https://terraria.wiki.gg/wiki/World"
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/Terraria",
+                "files": [
+                  "Players/**/*",
+                  "Worlds/**/*"
+                ],
+                "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/Terraria",
+                "files": [
+                  "Players/*.plr",
+                  "Players/*/*.map",
+                  "Worlds/*.wld"
+                ],
+                "notice": "Native macOS local characters, explored maps and worlds only. Steam Cloud, tModLoader, custom save directories, backup copies, preferences, favorites and resource packs are excluded. Close the game before backup or restore; use a compatible game version."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://forums.terraria.org/index.php?threads/the-ultimate-guide-to-content-creation-and-use-for-the-terraria-workshop.100652/ and https://terraria.wiki.gg/wiki/Character and https://terraria.wiki.gg/wiki/Minimap and https://terraria.wiki.gg/wiki/World"
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/Terraria"
+                },
+                "files": [
+                  "Players/*.plr",
+                  "Players/*/*.map",
+                  "Worlds/*.wld"
+                ],
+                "notice": "Native Linux local characters, explored maps and worlds only. Steam Cloud, tModLoader, Proton/Wine, custom save directories, backups and settings are excluded. Close the game before restore; use a compatible version."
+              },
+              "verified": "Official Terraria wiki plus pinned Ludusavi manifest and Terrasavr documentation establish the local Linux XDG root and payload. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ysoccer",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/data/saves/competitions",
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
+              },
+              "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/data/saves/competitions",
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
+              },
+              "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "{exeDir}/data/saves/competitions"
+                },
+                "files": [
+                  "savegame.json",
+                  "DIY/*.json",
+                  "PRESET/*.json"
+                ],
+                "notice": "Native YSoccer 19 package launched from its executable directory only. Restore with the same game version and team databases. Preferences, edited teams, tactics and artwork excluded."
+              },
+              "verified": "Pinned YSoccer 19 save-writing source and official Linux ELF package layout statically inspected. Source/community review and synthetic SaveData backup/restore tested; not gameplay tested. Requires next launcher release with native-runtime selector."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

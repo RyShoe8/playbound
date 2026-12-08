@@ -1,0 +1,94 @@
+{
+  "pin": "d4692a50d06084b2ad422a8c6b050693563225af",
+  "verification": "Source-reviewed and synthetic; not gameplay tested",
+  "scope": "Windows5.18.1 portable ZIP; closed explicit SQLite worlds, reviewed v7 metadata; installed dependencies required",
+  "sourceReceipts": [
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/src/database/database-sqlite3.cpp",
+      "sha256": "c420f2b025b7c51d325e084eb55756c9901fab978fef714523081596c8a2ec79"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/src/mapgen/mapgen.cpp",
+      "sha256": "817ba375dcf9956151aa417e4fa5963f996b92c34af0a930d7b2355929670683"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/src/mapgen/mapgen_v7.cpp",
+      "sha256": "800f49ec979debe5e468db6d768c4c6e41acab02734910471a616623e6bb7ebb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/src/mapgen/mg_biome.cpp",
+      "sha256": "737c76f6e2d7664a6eb5f0530bb9c3a5b0bc82d96efde173868fdb50e8d82868"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/src/map_settings_manager.cpp",
+      "sha256": "05d0886ad349899dbe49d063b9d4eaa18430aa9bebcac0b00d178dc64f4884db"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/src/serverenvironment.cpp",
+      "sha256": "8df60626bcdb8236f4119c2b134eb8de78b659dc85afc632fe17b9e0df0c2f41"
+    },
+    {
+      "url": "https://github.com/luanti-org/luanti/releases/download/5.18.1/luanti-5.18.1-win64.zip",
+      "sha256": "f83e985f3cad0ea69bc121086a15f2fdb726f282ff5e429fe998df91fa33d2fc",
+      "githubDigestMatched": true,
+      "executable": "luanti-5.18.1-win64/bin/luanti.exe",
+      "executableSha256": "cdba4ab2ba76cb860de62f6be33c5ab017f22f9c78138b391f5eb32477605ba9",
+      "productionVerifierPassed": true,
+      "executed": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/src/settings.cpp",
+      "sha256": "10c3f66d1188478b1e95b0d6962d207b3b13fffd2cca679f3ed2218824863e22"
+    }
+  ],
+  "tests": 41,
+  "activation": "Prepared, not applied here. Focused runtime release blocker resolved; final broader integration/release and physical acceptance remain.",
+  "outcomes": [
+    {
+      "target": "luanti/voxelibre",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and matching installed game/mod closure. Auth DBs and world.mt connection metadata excluded. World mod storage included; arbitrary mod-owned SQLite values are not reviewed or sanitized and may contain secrets. Other mapgens, missing backend declarations, external DBs, arbitrary loose mod files and Unix routes excluded.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    },
+    {
+      "target": "luanti/mineclonia",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and matching installed game/mod closure. Auth DBs and world.mt connection metadata excluded. World mod storage included; arbitrary mod-owned SQLite values are not reviewed or sanitized and may contain secrets. Other mapgens, missing backend declarations, external DBs, arbitrary loose mod files and Unix routes excluded.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    },
+    {
+      "target": "luanti/nodecore",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and matching installed game/mod closure. Auth DBs and world.mt connection metadata excluded. World mod storage included; arbitrary mod-owned SQLite values are not reviewed or sanitized and may contain secrets. Other mapgens, missing backend declarations, external DBs, arbitrary loose mod files and Unix routes excluded.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    },
+    {
+      "target": "luanti/exile",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and matching installed game/mod closure. Auth DBs and world.mt connection metadata excluded. World mod storage included; arbitrary mod-owned SQLite values are not reviewed or sanitized and may contain secrets. Other mapgens, missing backend declarations, external DBs, arbitrary loose mod files and Unix routes excluded.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    },
+    {
+      "target": "luanti/asuna",
+      "status": "gated adapter recipe",
+      "scope": "Reviewed 5.18.1 Windows ZIP only; v7 SQLite worlds with explicit backends and matching installed game/mod closure. Auth DBs and world.mt connection metadata excluded. World mod storage included; arbitrary mod-owned SQLite values are not reviewed or sanitized and may contain secrets. Other mapgens, missing backend declarations, external DBs, arbitrary loose mod files and Unix routes excluded.",
+      "sources": [
+        "https://github.com/luanti-org/luanti/tree/d4692a50d06084b2ad422a8c6b050693563225af"
+      ]
+    }
+  ],
+  "safetyReview": "All five independent H regressions pass, including the four originally failing cases. Positive dependency-removal fixture explicitly mocks reviewed-build proof; unverified-build rejection remains real.",
+  "strictSchema": "passed, all six operations",
+  "integrationGate": "Resolved: actual local/cloud IPC and two-game transport test passes, including remote exclusion, foreign archive rejection and both live worlds preserved.",
+  "editionIsolation": "selectedGameId derived from normalized bound --gameid; only matching live worlds selected, incoming nonmatching gameid rejects before live writes; base without gameid intentionally all eligible worlds. No catalog/schema change.",
+  "validationCommand": "node --test launcher/services/main/luantiIpcIntegration.test.js launcher/services/luantiEditionIsolation.test.js launcher/services/luantiWorldSaves.test.js launcher/services/luantiRuntimeBinding.test.js launcher/services/luantiSafetyReview.test.js launcher/services/luantiRoutingIntegration.test.js",
+  "payloadPrivacy": "Installed dependency closure is validated, not arbitrary mod-owned SQLite contents. Auth DBs and world.mt connection metadata excluded; world mod storage included, matching games/mods required, mod-owned secrets may remain in that payload."
+}

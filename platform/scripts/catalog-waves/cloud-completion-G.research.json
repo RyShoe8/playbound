@@ -1,0 +1,2388 @@
+{
+  "id": "cloud-completion-g-20261207",
+  "reviewedAt": "2026-12-08T01:40:42.765Z",
+  "status": "prepared-not-applied",
+  "scope": [
+    "diablo-hellfire",
+    "dont-starve-together",
+    "dota-2",
+    "double-dragon-trilogy",
+    "dragons-dogma-online",
+    "drift-legends-2",
+    "dungeon-keeper-gold",
+    "f-e-a-r-platinum",
+    "fountains",
+    "flightgear",
+    "goldeneye-source",
+    "goose-goose-duck",
+    "ground-control-2-operation-exodus"
+  ],
+  "summary": {
+    "assignedGames": 13,
+    "publicEditions": 21,
+    "operations": 13,
+    "filesystemRecipeRecords": 9,
+    "providerManagedOptOutRecords": 3,
+    "engineIsolationOptOutRecords": 1,
+    "blockedGames": [
+      "dont-starve-together",
+      "drift-legends-2"
+    ],
+    "syntheticTestsPassed": 26,
+    "actualSaveDataRoundTripCases": 21,
+    "restoreInvocations": 42,
+    "gameplayTested": false
+  },
+  "rolloutGates": [
+    "Refresh all expected guards before integration. Only fixes.saves changes; all existing other fixes/settings retained.",
+    "All six newly added macOS/Linux rules wrap path.directory with {requires:native-runtime,path:...}. Current source requires ctx.executable and rejects .exe/.com on Unix. 0.3.250 does not recognize this selector and resolves null; next launcher release required. Existing DevilutionX Windows recipe is unchanged.",
+    "Source/community/static plus synthetic validation only. Physical game-load/reinstall acceptance is outstanding. No DB apply or launcher release performed."
+  ],
+  "games": [
+    {
+      "slug": "diablo-hellfire",
+      "status": "recipe",
+      "outcome": "Original/official GOG Windows: single_*.sv, multi_*.sv and single_*.hsv beside selected executable; bundled dx and hellfire subfolders retain relative names. Installed GOG launch tasks identify all three working directories and shipped Hellfire readme documents single-player filenames; both Diablo executables contain single_%d.sv and multi_%d.sv, Hellfire contains single_%d.hsv. Do not convert save formats or promise multiplayer portability. DevilutionX edition replaces base recipe, retaining Windows and adding native macOS/Linux defaults; portable/custom/unpacked-save variants excluded.",
+      "sources": [
+        "https://support.gog.com/hc/en-us/articles/360019425753-Diablo-Hellfire",
+        "https://github.com/diasurgical/DevilutionX/blob/7223eeac9e8274fbf665b4de86fda26d3b22c52f/Source/pfile.cpp",
+        "https://github.com/diasurgical/DevilutionX/blob/7223eeac9e8274fbf665b4de86fda26d3b22c52f/Source/utils/paths.cpp",
+        "https://github.com/diasurgical/DevilutionX/blob/7223eeac9e8274fbf665b4de86fda26d3b22c52f/docs/installing.md",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "https://www.gog.com/en/game/diablo"
+            }
+          },
+          "disposition": "inherits original Windows recipe"
+        },
+        {
+          "slug": "devilutionx",
+          "virtual": false,
+          "platforms": null,
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "diasurgical/devilutionx",
+              "assetPattern": "^devilutionx-windows-x86_64\\.zip$",
+              "assetPatternMac": "^devilutionx-macOS-universal\\.dmg$",
+              "assetPatternLinux": "^devilutionx-linux-x86_64\\.appimage$",
+              "note": "Requires your own Diablo game data. Copy DIABDAT.MPQ from your purchased game and add your Hellfire expansion files to play Hellfire.",
+              "fixes": {
+                "saves": {
+                  "win32": {
+                    "path": {
+                      "directory": "%APPDATA%/diasurgical/devilution",
+                      "files": [
+                        "single_*.sv",
+                        "single_*.hsv",
+                        "multi_*.sv",
+                        "multi_*.hsv",
+                        "spawn_*.sv",
+                        "spawn_*.hsv",
+                        "share_*.sv",
+                        "share_*.hsv",
+                        "stash.sv",
+                        "stash.hsv",
+                        "stash_spawn.sv",
+                        "stash_spawn.hsv"
+                      ],
+                      "notice": "Backs up DevilutionX characters and shared stashes in its standard Windows user folder. Restore with a compatible DevilutionX version and matching Diablo or Hellfire data. Portable diablo.ini, custom --save-dir and unpacked-save builds are outside this profile."
+                    },
+                    "verified": "Source-confirmed standard Windows profile from DevilutionX 1.5.5 pfile.cpp, utils/paths.cpp and Windows README. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+                  }
+                }
+              },
+              "versionLabel": "1.5.5"
+            }
+          },
+          "disposition": "Windows unchanged, native macOS/Linux extension; replaces original recipe"
+        }
+      ],
+      "install": {
+        "slug": "diablo-hellfire",
+        "title": "Diablo + Hellfire",
+        "blurb": "The cathedral stairs are only a few steps from town. Coming back up is the hard part.",
+        "kind": "external",
+        "art": [
+          "#3b0764",
+          "#e879f9"
+        ],
+        "approxSize": "~1.0 GB",
+        "genres": [
+          "RPG",
+          "Fantasy"
+        ],
+        "tags": [],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://images.gog-statics.com/2a351ec2315d2b082c120a1499434480758e56603d2cf21a93e544300c0f3829.jpg",
+        "url": "https://www.gog.com/en/game/diablo",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "dont-starve-together",
+      "status": "blocked",
+      "outcome": "Official client-hosted saves: Windows/macOS Documents/Klei/DoNotStarveTogether and Linux ~/.klei/DoNotStarveTogether have numbered owners, Cluster_# and distinct CloudSaves archives. Must bind the signed-in Klei/Steam owner, establish session/index allowlist and paired Master/Caves consistency. No newest-directory or all-owner wildcard. Cloud archives include logs and are not a proved credential-free save scope. Windows exe route under Wine is not native Linux. Dedicated server --persistent_storage_root/--conf_dir defaults cannot substitute for client paths.",
+      "sources": [
+        "https://support.klei.com/hc/en-us/articles/360029881191-Logs-and-Useful-Information-for-Bug-Reports-for-Don-t-Starve-Together",
+        "https://support.klei.com/hc/en-us/articles/360060509731-Missing-Servers-Server-Suddenly-Disappeared",
+        "https://support.klei.com/hc/en-us/articles/360029556192-Dedicated-Server-Command-Line-Options-Guide",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows",
+            "macOS",
+            "Linux"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "http://www.dontstarvegame.com"
+            }
+          },
+          "disposition": "blocked"
+        }
+      ],
+      "install": {
+        "slug": "dont-starve-together",
+        "title": "Don't Starve Together",
+        "blurb": "A campfire, a suspiciously quiet forest, and friends who ate the last berries.",
+        "kind": "external",
+        "art": [
+          "#0e7490",
+          "#67e8f9"
+        ],
+        "approxSize": "~4.1 GB",
+        "genres": [
+          "Survival",
+          "Sandbox"
+        ],
+        "tags": [
+          "Indie"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/322330/51e5f44e4e38ce02a985687df4fdc8feb678219b/header.jpg?t=1790287771",
+        "exeHint": "dontstarve_steam_x64.exe",
+        "url": "http://www.dontstarvegame.com",
+        "knownExePaths": [
+          "bin64\\dontstarve_steam_x64.exe",
+          "dontstarve_steam_x64.exe"
+        ],
+        "registryTitles": [
+          "Don't Starve Together"
+        ],
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "dota-2",
+      "status": "provider-managed-with-addon-blocker",
+      "outcome": "Official Dota match/hero progression and inventory are Valve account service state, not a restorable campaign directory. Set saves:false, inherited by official and workshop entry. Workshop is a directory of arbitrary custom games, not one save schema: any future custom-game coverage requires addon identity/version, its own storage contract and account binding; no blanket claim that every workshop addon lacks durable progress. Replays, downloaded workshop content, preferences and Steam credentials are excluded. No Windows/macOS/Linux native file recipe is inferred from marketing labels.",
+      "sources": [
+        "https://www.dota2.com/plus",
+        "https://steamcommunity.com/app/570/workshop/",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows",
+            "macOS",
+            "Linux"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "https://store.steampowered.com/app/570/Dota_2/",
+              "instructions": "Free on Steam."
+            }
+          },
+          "disposition": "provider-managed-with-addon-blocker"
+        },
+        {
+          "slug": "dota-2-workshop",
+          "virtual": false,
+          "platforms": null,
+          "installConfig": {
+            "official_download": {
+              "url": "https://steamcommunity.com/app/570/workshop/"
+            }
+          },
+          "disposition": "inherits opt-out; arbitrary addon persistence remains unresolved"
+        }
+      ],
+      "install": {
+        "slug": "dota-2",
+        "title": "Dota 2",
+        "blurb": "Every hero is broken. Somehow, the match still works.",
+        "kind": "external",
+        "art": [
+          "#1e3a5f",
+          "#93c5fd"
+        ],
+        "approxSize": "~60.0 GB",
+        "genres": [
+          "Strategy"
+        ],
+        "tags": [
+          "MOBA",
+          "Esports",
+          "Workshop"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://cdn.cloudflare.steamstatic.com/steam/apps/570/header.jpg",
+        "url": "https://store.steampowered.com/app/570/Dota_2/",
+        "note": "Free on Steam.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "double-dragon-trilogy",
+      "status": "recipe",
+      "outcome": "Installed licensed GOG 1.10 Windows ddtrilogy.exe and libcocos2d.dll statically establish %LOCALAPPDATA%/ddtrilogy. Exact payload: UserDefault.xml plus dd1/dd2/dd3_missionunlock and each game highscores_arcade/highscores_story (nine extensionless progress files). Stage files use 16-byte reads/writes; high-score reads use 32 bytes. UserDefault XML includes settings and lobby name; game setStringForKey calls observed only for LobbyName. No arbitrary folder copy or Steam account guessing. Renamed executables, LocalAppData API-failure fallback and Steam userdata route are outside this GOG recipe. Official edition inherits.",
+      "sources": [
+        "https://www.gog.com/en/game/double_dragon_trilogy",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml",
+        "https://raw.githubusercontent.com/cocos2d/cocos2d-x/cocos2d-x-2.2.6/cocos2dx/platform/win32/CCFileUtilsWin32.cpp"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "https://www.gog.com/en/game/double_dragon_trilogy",
+              "instructions": "A paid GOG game, so there is no unattended download. Opens the DRM-free GOG purchase and offline-installer page; GOG Galaxy is optional. After installing, use Locate in PlayBound to add it."
+            }
+          },
+          "disposition": "inherits base recipe with stated platform limitations"
+        }
+      ],
+      "install": {
+        "slug": "double-dragon-trilogy",
+        "title": "Double Dragon Trilogy",
+        "blurb": "Three arcade brawlers, two players, one DRM-free installer — Billy and Jimmy Lee's whole 1987–1990 run for the price of a gas-station snack.",
+        "kind": "external",
+        "art": [
+          "#14532d",
+          "#84cc16"
+        ],
+        "approxSize": "~130 MB",
+        "genres": [
+          "Action",
+          "Arcade"
+        ],
+        "tags": [
+          "Beat 'Em Up",
+          "Retro",
+          "Arcade Classic",
+          "Compilation",
+          "DRM-Free",
+          "Couch Co-Op"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": true,
+        "coverImage": "https://images.gog-statics.com/d7f9057727bf25e3ea670154b614017f9534e85c6edd5b3e4e5727e5113460a9.jpg",
+        "url": "https://www.gog.com/en/game/double_dragon_trilogy",
+        "versionLabel": "GOG 1.10",
+        "registryTitles": [
+          "Double Dragon Trilogy"
+        ],
+        "note": "A paid GOG game, so there is no unattended download. Opens the DRM-free GOG purchase and offline-installer page; GOG Galaxy is optional. After installing, use Locate in PlayBound to add it.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "dragons-dogma-online",
+      "status": "provider-managed",
+      "outcome": "Official points to LegacyDDON; legacyddon and dogma-rising require separate provider accounts and lobby endpoints. Character state belongs to the selected service. Source packet handler writes character binary data to the server database, not a launcher save directory. Set base saves:false and inherit into all three editions. Never copy launcher credentials or server databases. Arrowgene source explains the protocol architecture, not an attestation of either deployed private-server revision; provider backup/transfer policies remain with each provider.",
+      "sources": [
+        "https://legacyddon.com/",
+        "https://play.dogmarising.org/howtoplay",
+        "https://github.com/sebastian-heinz/Arrowgene.DragonsDogmaOnline/blob/730f439bd57ab18bcf6c786183025be94cc1a12f/Arrowgene.Ddon.GameServer/Handler/BinarySaveSetCharacterBinSavedataHandler.cs",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml"
+      ],
+      "editions": [
+        {
+          "slug": "legacyddon",
+          "virtual": false,
+          "platforms": null,
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-exe",
+              "exeHint": "DDO_Launcher",
+              "url": "https://legacyddon.com/files/DDO_Launcher.exe",
+              "fileName": "DDO_Launcher.exe",
+              "versionLabel": "current",
+              "knownExePaths": [
+                "DDO_Launcher.exe"
+              ],
+              "note": "Downloads LegacyDDON's own launcher (about 163 MB). Run it, register an account, let it download the game client, then apply the English translation patch. PlayBound never downloads or hosts the client itself.",
+              "steps": [
+                {
+                  "platform": "windows",
+                  "text": "Press Install in PlayBound. It downloads LegacyDDON's official DDO_Launcher.exe (about 163 MB) from legacyddon.com into PlayBound's library.",
+                  "command": null
+                },
+                {
+                  "platform": "windows",
+                  "text": "Press Play to open the launcher. Choose a client folder on the C: drive outside your user folders (for example C:\\DDON or C:\\Games\\Dragon's Dogma Online); the server warns that Desktop, Downloads and Documents do not work. If antivirus is active, add an exception for that folder first.",
+                  "command": null
+                },
+                {
+                  "platform": "windows",
+                  "text": "In the launcher click Register, enter a username and password and an email (it is not verified), then let it download the game client, which is a large download — Dogma Rising's compressed client is 15 GB and community guides put the installed client near 36 GB.",
+                  "command": null
+                },
+                {
+                  "platform": "windows",
+                  "text": "When the download finishes, click the translation button (an A with a Japanese character), pick English and press Update, then Login and play.",
+                  "command": null
+                }
+              ]
+            }
+          },
+          "disposition": "provider-managed"
+        },
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "https://legacyddon.com/download",
+              "instructions": "The game is installed through one of its two community servers, which are editions on this page. LegacyDDON has a one-click launcher install; Dogma Rising has a guided manual install. PlayBound hosts no Capcom files."
+            }
+          },
+          "disposition": "provider-managed"
+        },
+        {
+          "slug": "dogma-rising",
+          "virtual": false,
+          "platforms": null,
+          "installConfig": {
+            "manual": {
+              "steps": [
+                {
+                  "platform": "windows",
+                  "text": "Open the server's How To Play page (https://play.dogmarising.org/howtoplay). The complete client is a 15 GB compressed archive hosted on four Google Drive mirrors; all of them contain the same client and the latest launcher. PlayBound cannot one-click this because the client is only distributed as that archive.",
+                  "command": null
+                },
+                {
+                  "platform": "windows",
+                  "text": "Extract the archive with 7-Zip or WinRAR; Windows' built-in extractor causes errors. Leave plenty of space for the extracted client.",
+                  "command": null
+                },
+                {
+                  "platform": "windows",
+                  "text": "Open the extracted folder and run DDO_Launcher.exe as Administrator. Install .NET and DirectX if it asks. The launcher should already point at the Dogma Rising lobby (dogmarising.org, port 52100) and download server (port 52099).",
+                  "command": null
+                },
+                {
+                  "platform": "windows",
+                  "text": "Register an account inside the launcher (any account ID and password; no email) and save the details somewhere safe. Click the translation icon to install the English patch, then Login.",
+                  "command": null
+                },
+                {
+                  "platform": "windows",
+                  "text": "Afterwards use Locate in PlayBound and point it at the extracted folder so the launcher adds DDO_Launcher.exe to your library. A launcher-only build is on GitHub (D00MK1D/DDON-Launcher-WPF) but must sit beside the client's DDO.exe.",
+                  "command": null
+                }
+              ]
+            }
+          },
+          "disposition": "provider-managed"
+        }
+      ],
+      "install": {
+        "slug": "dragons-dogma-online",
+        "title": "Dragon's Dogma Online",
+        "blurb": "Capcom's Japan-only Dragon's Dogma MMO, dead since 2019, rebuilt questline by questline by people who refused to let it go.",
+        "kind": "external",
+        "art": [
+          "#312e81",
+          "#a78bfa"
+        ],
+        "approxSize": "~36.9 GB",
+        "genres": [
+          "MMO",
+          "Action"
+        ],
+        "tags": [
+          "MMORPG",
+          "Fan Revival",
+          "Fantasy",
+          "Boss Climbing"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": true,
+        "coverImage": "https://upload.wikimedia.org/wikipedia/en/9/95/DD_Online_screenshot.jpg",
+        "url": "https://legacyddon.com/download",
+        "note": "The game is installed through one of its two community servers, which are editions on this page. LegacyDDON has a one-click launcher install; Dogma Rising has a guided manual install. PlayBound hosts no Capcom files.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "drift-legends-2",
+      "status": "blocked",
+      "outcome": "Steam Windows career and macOS App Store app are distinct install routes. Developer storefront confirms career/unlocks, but public player save-location thread supplies no developer file contract. Need Windows career filename/registry schema and exact company/product identifier; separately need signed macOS bundle/container identifier and whether career state is local or account-managed. Do not extrapolate Unity PlayerPrefs, mobile sandbox paths or Nintendo cloud support. Official edition only has Steam URL; do not assume base urlMac routing survives edition selection. Mobile platforms are outside desktop SaveData.",
+      "sources": [
+        "https://store.steampowered.com/app/3664010/",
+        "https://steamcommunity.com/app/3664010/discussions/0/684118412578856366/",
+        "https://apps.apple.com/us/app/drift-legends-2-car-racing/id1475466375?platform=mac",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows",
+            "Android",
+            "iOS",
+            "macOS"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "https://store.steampowered.com/app/3664010/"
+            }
+          },
+          "disposition": "blocked"
+        }
+      ],
+      "install": {
+        "slug": "drift-legends-2",
+        "title": "Drift Legends 2",
+        "blurb": "A clean transition between two corners can matter more than raw speed.",
+        "kind": "external",
+        "art": [
+          "#4c1d95",
+          "#c084fc"
+        ],
+        "approxSize": "~1.8 GB",
+        "genres": [
+          "Racing"
+        ],
+        "tags": [],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://store-images.s-microsoft.com/image/apps.34714.14181845846856949.f533f380-ee0f-4b0b-a5ff-d3bf6321e378.94d5ae6e-2395-4892-a24e-005a7e6ffc8a",
+        "url": "https://store.steampowered.com/app/3664010/",
+        "urlMac": "https://apps.apple.com/us/app/drift-legends-2-car-racing/id1475466375?platform=mac",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "dungeon-keeper-gold",
+      "status": "recipe",
+      "outcome": "Original/official/classic-dos Windows: original SAVE subtree found via KEEPER.CFG at actual exeDir or up to two parents, covering a nested DOSBOX executable. Community manifest identifies GOG game 1207658934 and distinguishes KEEPER.CFG preferences from SAVE. Nonstandard external DOS mounts and non-Windows host routes excluded. KeeperFX v1.4.0 keeps its existing Windows installDir/save override unchanged; original and port saves are not interchangeable.",
+      "sources": [
+        "https://github.com/dkfans/keeperfx/blob/v1.4.0/src/game_saves.c",
+        "https://github.com/dkfans/keeperfx/blob/v1.4.0/README.md",
+        "https://www.gog.com/en/game/dungeon_keeper",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml",
+        "https://www.pcgamingwiki.com/wiki/Dungeon_Keeper"
+      ],
+      "editions": [
+        {
+          "slug": "keeperfx",
+          "virtual": false,
+          "platforms": null,
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "github-zip",
+              "repo": "dkfans/keeperfx",
+              "assetPattern": "keeperfx_.*_complete\\.7z$",
+              "exeHint": "keeperfx.exe",
+              "note": "Requires legal Dungeon Keeper files.",
+              "fixes": {
+                "saves": {
+                  "win32": {
+                    "path": {
+                      "directory": "{installDir}/save",
+                      "files": [
+                        "**/*"
+                      ],
+                      "notice": "Backs up this KeeperFX installation’s saves and campaign progress. Restore using the same KeeperFX version; saves may be incompatible between releases."
+                    },
+                    "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. KeeperFX official wiki: Download and Play an Alpha version; save folder."
+                  }
+                }
+              },
+              "versionLabel": "v1.4.0"
+            }
+          },
+          "disposition": "existing Windows port override unchanged"
+        },
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "https://www.gog.com/en/game/dungeon_keeper"
+            }
+          },
+          "disposition": "inherits original Windows recipe"
+        },
+        {
+          "slug": "classic-dos",
+          "virtual": false,
+          "platforms": null,
+          "installConfig": {
+            "official_download": {
+              "url": "https://www.gog.com/en/game/dungeon_keeper"
+            }
+          },
+          "disposition": "inherits original Windows recipe"
+        }
+      ],
+      "install": {
+        "slug": "dungeon-keeper-gold",
+        "title": "Dungeon Keeper Gold",
+        "blurb": "It's Good to Be Bad",
+        "kind": "external",
+        "art": [
+          "#831843",
+          "#f472b6"
+        ],
+        "approxSize": "~2.0 GB",
+        "genres": [
+          "RTS",
+          "Tower Defense"
+        ],
+        "tags": [
+          "Evil"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/dungeon-keeper-gold/store-media-repair-cover.webp",
+        "url": "https://www.gog.com/en/game/dungeon_keeper",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "f-e-a-r-platinum",
+      "status": "recipe-with-edition-opt-out",
+      "outcome": "Original/official GOG Windows: only default Profile000/SinglePlayer trees beneath standard %PUBLIC%/Documents/Monolith Productions/FEAR and TimeGate Studios/FEARXP, FEARXP2. Community manifest proves these separate campaign roots. Companion slot metadata inside SinglePlayer is included; settings.cfg and other profiles excluded. Redirection of Public Documents needs an actual Known Folder binding; no guessed C:/Users/Public. EVO explicitly sets saves:false to prevent original campaign inheritance; this is engine isolation, not proof of no EVO achievements. Preserve storeFolderNames.",
+      "sources": [
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/21090/manuals/FEAR_combined.pdf?t=1681232225",
+        "https://www.gog.com/en/game/fear_platinum",
+        "https://github.com/motka0rast/FEAR-COMBAT-RTXMOD/releases/tag/RTXmod",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "https://www.gog.com/en/game/fear_platinum",
+              "instructions": "Buy and install the GOG offline Windows release, then use Locate to select FEAR.exe. The original internet service is offline; PlayBound parties use LAN."
+            }
+          },
+          "disposition": "inherits base recipe with stated platform limitations"
+        },
+        {
+          "slug": "fear-evo-combat-evolved",
+          "virtual": false,
+          "platforms": null,
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "locate-then-zip",
+              "exeHint": "FEAR-EVO.exe",
+              "url": "https://github.com/motka0rast/FEAR-COMBAT-RTXMOD/releases/download/RTXmod/Evomod1.zip",
+              "fileName": "Evomod1.zip",
+              "versionLabel": "FEAR EVO mod-only 2026-10-19",
+              "knownExePaths": [
+                "FEAR-EVO.exe",
+                "FEARMP.exe"
+              ],
+              "connectArgs": [
+                "+join",
+                "{host}:{port}"
+              ],
+              "note": "Requires a legal Windows copy of F.E.A.R. Platinum. PlayBound copies the installed game into a separate edition folder, verifies the creator’s mod-only ZIP, and adds FEAR EVO without changing the original GOG files.",
+              "checksumMd5": "f162f08d0a74fac532cb9a3ffbd011a4",
+              "overlayUrl": "https://github.com/motka0rast/FEAR-COMBAT-RTXMOD/releases/download/RTXmod/Evomod1.zip",
+              "overlayFileName": "Evomod1.zip",
+              "requiresBaseDir": true,
+              "baseExeHint": "FEAR.exe"
+            },
+            "browser": {
+              "playUrl": ""
+            }
+          },
+          "disposition": "explicit saves:false; isolate multiplayer engine from campaign profile"
+        }
+      ],
+      "install": {
+        "slug": "f-e-a-r-platinum",
+        "title": "F.E.A.R. Platinum",
+        "blurb": "Every corridor is a crossfire waiting to happen.",
+        "kind": "external",
+        "art": [
+          "#3b0764",
+          "#c084fc"
+        ],
+        "approxSize": "~15.6 GB",
+        "genres": [
+          "FPS",
+          "Action"
+        ],
+        "tags": [
+          "Sci-Fi",
+          "PvP",
+          "Tactical"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": true,
+        "coverImage": "https://images.gog-statics.com/e3e7689d4d4c5ff69aeb41dba25a0b0e3586cfdfe51319040d313c3d991321b7.jpg",
+        "url": "https://www.gog.com/en/game/fear_platinum",
+        "versionLabel": "GOG Platinum collection",
+        "knownExePaths": [
+          "FEAR.exe"
+        ],
+        "note": "Buy and install the GOG offline Windows release, then use Locate to select FEAR.exe. The original internet service is offline; PlayBound parties use LAN.",
+        "fixes": {
+          "storeFolderNames": [
+            "fearplatinumcollection"
+          ]
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "fountains",
+      "status": "community-recipe",
+      "outcome": "Windows plus native macOS/Linux release-save roots; **/*.fsave only. Steam Auto-Cloud metadata, pinned community manifest and Godot 3.6 userdata/XDG documentation establish exact identity/case and payload; developer announcement confirms cross-platform cloud saves. The community manifest is partly derived from store metadata, not an independent installed test. Its malformed Linux <home>.local form is corrected using Godot and the store override. Community rollout includes advertised GOG builds with package equivalence disclosed as untested. No logs, other Godot projects or account directories. Native-versus-Wine guard is a release gate. Official inherits.",
+      "sources": [
+        "https://www.gog.com/en/game/fountains",
+        "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1841240&count=100&maxlength=0",
+        "https://steamdb.info/app/1841240/ufs/",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml",
+        "https://docs.godotengine.org/en/3.6/tutorials/io/data_paths.html"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows",
+            "macOS",
+            "Linux"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "https://www.gog.com/en/game/fountains",
+              "instructions": "Paid. GOG first (DRM-free offline installers for Windows, macOS and Linux), Steam as the alternative. Player installs, then PlayBound detects or Locates it."
+            }
+          },
+          "disposition": "inherits base recipe with stated platform limitations"
+        }
+      ],
+      "install": {
+        "slug": "fountains",
+        "title": "FOUNTAINS",
+        "blurb": "Master high-skilled combat to uncover the secrets of an ancient, interconnected world.",
+        "kind": "external",
+        "art": [
+          "#3b0764",
+          "#c084fc"
+        ],
+        "approxSize": "~349 MB",
+        "genres": [
+          "Action",
+          "RPG"
+        ],
+        "tags": [
+          "Dungeon Crawler",
+          "Achievements"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://cdn1.epicgames.com/spt-assets/c8c5921ed7c34178809f34905758e1ce/fountains-3wvpd.png",
+        "url": "https://www.gog.com/en/game/fountains",
+        "registryTitles": [
+          "FOUNTAINS"
+        ],
+        "note": "Paid. GOG first (DRM-free offline installers for Windows, macOS and Linux), Steam as the alternative. Player installs, then PlayBound detects or Locates it.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "flightgear",
+      "status": "partial-recipe",
+      "outcome": "All three actual native 2024.1.6 asset routes: default FG_HOME/aircraft-data/*.xml only. Pinned core fg_init/CocoaHelpers proves Windows APPDATA/flightgear.org, macOS Application Support/FlightGear, Linux ~/.fgfs; pinned fgdata aircraft.nas proves per-aircraft XML writes and accumulated aircraft data/timers. Aircraft settings travel with aircraft state; versions/content must match. Whole FG_HOME is excluded. Custom FG_HOME, arbitrary exported flights, recordings and aircraft-specific nested persistence remain outside this narrow profile. Official inherits. Generic effective FG_HOME binding would enable custom roots without stale-default fallback.",
+      "sources": [
+        "https://www.flightgear.org/download/releases/2024-1-6/",
+        "https://raw.githubusercontent.com/FlightGear/flightgear/release/2024.1/src/Main/fg_commands.cxx",
+        "https://raw.githubusercontent.com/FlightGear/flightgear/release/2024.1/src/Main/fg_init.cxx",
+        "https://wiki.flightgear.org/%24FG_HOME",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml",
+        "https://gitlab.com/flightgear/flightgear/-/raw/f1de173ce7b9ee42e20c42779d7cbcc83c45a13e/src/Main/fg_init.cxx",
+        "https://gitlab.com/flightgear/flightgear/-/raw/f1de173ce7b9ee42e20c42779d7cbcc83c45a13e/src/GUI/CocoaHelpers.mm",
+        "https://gitlab.com/flightgear/fgdata/-/raw/29d4a84e674cb9e15583958ceed6443c10b3ad5f/Nasal/aircraft.nas"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows",
+            "macOS",
+            "Linux"
+          ],
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "repo": null,
+              "assetPattern": null,
+              "exeHint": "fgfs",
+              "url": "https://download.flightgear.org/release-2024.1/flightgear-2024.1.6-windows-amd64.exe",
+              "urlMac": "https://download.flightgear.org/release-2024.1/flightgear-2024.1.6-macos-universal.dmg",
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": "https://download.flightgear.org/release-2024.1/flightgear-2024.1.6-linux-amd64.AppImage",
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "flightgear-2024.1.6-windows-amd64.exe",
+              "versionLabel": "2024.1.6",
+              "knownExePaths": [
+                "%PROGRAMFILES%\\FlightGear 2024.1.6\\bin\\fgfs.exe",
+                "%PROGRAMFILES(X86)%\\FlightGear 2024.1.6\\bin\\fgfs.exe",
+                "%PROGRAMFILES%\\FlightGear\\bin\\fgfs.exe",
+                "%PROGRAMFILES(X86)%\\FlightGear\\bin\\fgfs.exe",
+                "%LOCALAPPDATA%\\Programs\\FlightGear 2024.1.6\\bin\\fgfs.exe",
+                "%LOCALAPPDATA%\\Programs\\FlightGear\\bin\\fgfs.exe"
+              ],
+              "installRoot": null,
+              "connectArgs": [
+                "--multiplay=out,10,{host},{port}"
+              ],
+              "note": "Opens the official FlightGear Windows setup — finish the wizard, then Play.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          },
+          "disposition": "inherits base recipe with stated platform limitations"
+        }
+      ],
+      "install": {
+        "slug": "flightgear",
+        "title": "FlightGear",
+        "blurb": "The whole planet is your free, open-source flight school.",
+        "kind": "direct-installer",
+        "art": [
+          "#0c4a6e",
+          "#7dd3fc"
+        ],
+        "approxSize": "~2.0 GB",
+        "genres": [
+          "Simulation"
+        ],
+        "tags": [
+          "Flight",
+          "Open World",
+          "Realistic"
+        ],
+        "launchMethods": [
+          "install",
+          "server"
+        ],
+        "features": [],
+        "multiplayer": true,
+        "hasServerBrowser": true,
+        "isMultiplayer": true,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/flightgear/cover-16fc21781c469aeb.webp",
+        "exeHint": "fgfs",
+        "url": "https://download.flightgear.org/release-2024.1/flightgear-2024.1.6-windows-amd64.exe",
+        "urlMac": "https://download.flightgear.org/release-2024.1/flightgear-2024.1.6-macos-universal.dmg",
+        "urlLinux": "https://download.flightgear.org/release-2024.1/flightgear-2024.1.6-linux-amd64.AppImage",
+        "fileName": "flightgear-2024.1.6-windows-amd64.exe",
+        "versionLabel": "2024.1.6",
+        "knownExePaths": [
+          "%PROGRAMFILES%\\FlightGear 2024.1.6\\bin\\fgfs.exe",
+          "%PROGRAMFILES(X86)%\\FlightGear 2024.1.6\\bin\\fgfs.exe",
+          "%PROGRAMFILES%\\FlightGear\\bin\\fgfs.exe",
+          "%PROGRAMFILES(X86)%\\FlightGear\\bin\\fgfs.exe",
+          "%LOCALAPPDATA%\\Programs\\FlightGear 2024.1.6\\bin\\fgfs.exe",
+          "%LOCALAPPDATA%\\Programs\\FlightGear\\bin\\fgfs.exe"
+        ],
+        "registryTitles": [
+          "FlightGear"
+        ],
+        "connectArgs": [
+          "--multiplay=out,10,{host},{port}"
+        ],
+        "note": "Opens the official FlightGear Windows setup — finish the wizard, then Play.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "goldeneye-source",
+      "status": "partial-recipe",
+      "outcome": "Windows base/official: gamestate.txt and gesdata.txt achievements only. Find regular gesource_uninstall.exe in actual exeDir or its immediate parent, then fixed child gesource. Official backup guide proves files and uninstaller placement. Uninstaller marker avoids the catalog alternative gesource/gesource_run.exe being mistaken for its parent. Missing marker, SDK-only hl2.exe records and non-Windows host routes fail closed. A trusted installed mod root binding is needed for SDK-only records. Existing extraExePaths preserved.",
+      "sources": [
+        "https://docs.geshl2.com/guides/manual-uninstall/",
+        "https://docs.geshl2.com/achievements/",
+        "https://www.geshl2.com/faq/",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows"
+          ],
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "repo": null,
+              "assetPattern": null,
+              "exeHint": "hl2|gesource_run",
+              "url": "https://mirror.playbound.club/games/goldeneye-source/5.0.6/GoldenEye_Source_v5.0.6_full.exe",
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "GoldenEye_Source_v5.0.6_full.exe",
+              "versionLabel": "5.0.6",
+              "knownExePaths": [
+                "%PROGRAMFILES(X86)%\\Steam\\steamapps\\sourcemods\\gesource_run.exe"
+              ],
+              "installRoot": null,
+              "connectArgs": [
+                "+connect",
+                "{host}:{port}"
+              ],
+              "note": "Requires Steam. PlayBound installs Source SDK Base 2007, then the official GoldenEye: Source setup into Steam's sourcemods folder. There is no standalone non-Steam install — Play launches via Steam (-applaunch 218).",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          },
+          "disposition": "inherits base recipe with stated platform limitations"
+        }
+      ],
+      "install": {
+        "slug": "goldeneye-source",
+        "title": "GoldenEye: Source",
+        "blurb": "The N64 split-screen classic, rebuilt for 16 players online.",
+        "kind": "direct-installer",
+        "art": [
+          "#312e81",
+          "#a78bfa"
+        ],
+        "approxSize": "~2.6 GB",
+        "genres": [
+          "FPS",
+          "Shooter"
+        ],
+        "tags": [
+          "Classic",
+          "Competitive",
+          "LAN",
+          "Mods",
+          "Arena Shooter"
+        ],
+        "launchMethods": [
+          "install",
+          "server"
+        ],
+        "features": [],
+        "multiplayer": true,
+        "hasServerBrowser": true,
+        "isMultiplayer": true,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/goldeneye-source/cover-1787552367433-0rdke.png",
+        "exeHint": "hl2|gesource_run",
+        "url": "https://mirror.playbound.club/games/goldeneye-source/5.0.6/GoldenEye_Source_v5.0.6_full.exe",
+        "fileName": "GoldenEye_Source_v5.0.6_full.exe",
+        "versionLabel": "5.0.6",
+        "knownExePaths": [
+          "%PROGRAMFILES(X86)%\\Steam\\steamapps\\sourcemods\\gesource_run.exe"
+        ],
+        "steamPrerequisites": [
+          {
+            "appId": "218",
+            "name": "Source SDK Base 2007"
+          }
+        ],
+        "connectArgs": [
+          "+connect",
+          "{host}:{port}"
+        ],
+        "note": "Requires Steam. PlayBound installs Source SDK Base 2007, then the official GoldenEye: Source setup into Steam's sourcemods folder. There is no standalone non-Steam install — Play launches via Steam (-applaunch 218).",
+        "fixes": {
+          "extraExePaths": [
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gameinfo.txt",
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gesource_run.exe",
+            "{steamLibrary}\\steamapps\\common\\Source SDK Base 2007\\hl2.exe"
+          ]
+        },
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "goose-goose-duck",
+      "status": "provider-managed",
+      "outcome": "Windows catalog route and official edition use the Gaggle account service. Developer herbert explicitly confirms another device can sign into the same account with unlocks; newer support responses attribute missing cosmetics to the wrong account. Set saves:false; exclude authentication, Unity preferences and logs. No inferred local career file or Steam-account directory. This classification concerns durable account progress, not user settings.",
+      "sources": [
+        "https://steamcommunity.com/app/1568590/discussions/0/2963922521572379172/",
+        "https://steamcommunity.com/app/1568590/discussions/0/691994366768733593/",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml"
+      ],
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "steam://install/1568590",
+              "instructions": "Opens Steam to install this game"
+            }
+          },
+          "disposition": "provider-managed"
+        }
+      ],
+      "install": {
+        "slug": "goose-goose-duck",
+        "title": "Goose Goose Duck",
+        "blurb": "A louder social deduction game with proximity voice, big lobbies, and enough roles to keep veteran groups guessing.",
+        "kind": "external",
+        "art": [
+          "#831843",
+          "#f472b6"
+        ],
+        "approxSize": "~2.0 GB",
+        "genres": [
+          "Social Deduction"
+        ],
+        "tags": [
+          "Indie"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": false,
+        "coverImage": "https://gaggle.fun/assets/images/ggd/og-image.png",
+        "url": "steam://install/1568590",
+        "note": "Opens Steam to install this game",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    },
+    {
+      "slug": "ground-control-2-operation-exodus",
+      "status": "community-recipe",
+      "outcome": "Windows base/official and copied playbound-essentials: gcii.exe ancestor anchor (at most one parent), profiles/*/*.gciisave plus profiles/*/*.profile. Publisher manual confirms each local profile holds saves, campaign progress and options; community manifest/PCGamingWiki establish the exact relative files, so companion profile settings are intentionally included. No account-directory/registry backup. Original and edition copies resolve independently; Essentials 1.0.0.8 support documented. Non-Windows host routes omitted.",
+      "sources": [
+        "https://raw.githubusercontent.com/Vegasq/gc2patch/fe4c4496cef57281c2c439644d2eba2c78266f1c/README.txt",
+        "https://www.gog.com/en/game/ground_control_2_operation_exodus",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml",
+        "https://www.pcgamingwiki.com/wiki/Ground_Control_2",
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/254840/manuals/Ground_Control_II_Manual.pdf?t=1579791420"
+      ],
+      "editions": [
+        {
+          "slug": "playbound-essentials",
+          "virtual": false,
+          "platforms": null,
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "locate-then-zip",
+              "exeHint": "gcii",
+              "versionLabel": "2026.01.02",
+              "knownExePaths": [
+                "gcii.exe"
+              ],
+              "note": "Requires a legal GOG or Steam 1.0.0.8 install. PlayBound copies it and overlays GC2 Essentials; your original stays untouched.",
+              "checksumMd5": "610b30b6f7f45c016ae47e6fc7ad9bfd",
+              "overlayUrl": "https://github.com/Vegasq/gc2patch/releases/download/2026.01.02/GC2Essentials_2026.01.02.zip",
+              "overlayFileName": "GC2Essentials_2026.01.02.zip",
+              "requiresBaseDir": true
+            },
+            "manual": {
+              "steps": [
+                {
+                  "platform": "all",
+                  "text": "Install a legal GOG copy of Ground Control II; PlayBound will copy it and apply GC2 Essentials.",
+                  "command": null
+                }
+              ]
+            }
+          },
+          "disposition": "inherits base recipe with stated platform limitations"
+        },
+        {
+          "slug": "official",
+          "virtual": true,
+          "platforms": [
+            "Windows"
+          ],
+          "installConfig": {
+            "external_installer": {
+              "url": "https://www.gog.com/en/game/ground_control_2_operation_exodus",
+              "instructions": "Uses GOG’s DRM-free offline installer; Galaxy is optional."
+            }
+          },
+          "disposition": "inherits base recipe with stated platform limitations"
+        }
+      ],
+      "install": {
+        "slug": "ground-control-2-operation-exodus",
+        "title": "Ground Control 2: Operation Exodus",
+        "blurb": "Fast, drop-in real-time tactics with the community network restored.",
+        "kind": "external",
+        "art": [
+          "#831843",
+          "#f472b6"
+        ],
+        "approxSize": "~4.0 GB",
+        "genres": [
+          "Strategy",
+          "RTS"
+        ],
+        "tags": [
+          "Indie",
+          "Classic",
+          "LAN",
+          "Sci-Fi"
+        ],
+        "launchMethods": [
+          "install"
+        ],
+        "features": [],
+        "multiplayer": false,
+        "hasServerBrowser": false,
+        "isMultiplayer": true,
+        "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/ground-control-2-operation-exodus/shot-1792597211563-iya48.webp",
+        "url": "https://www.gog.com/en/game/ground_control_2_operation_exodus",
+        "fileName": "GOG_Galaxy_2.0.exe",
+        "versionLabel": "GOG Special Edition",
+        "knownExePaths": [
+          "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\Ground Control 2\\gcii.exe",
+          "%PROGRAMFILES%\\GOG Galaxy\\Games\\Ground Control 2\\gcii.exe",
+          "C:\\GOG Games\\Ground Control 2\\gcii.exe",
+          "gcii.exe"
+        ],
+        "note": "Uses GOG’s DRM-free offline installer; Galaxy is optional.",
+        "fixes": null,
+        "hostLaunch": null,
+        "status": "published",
+        "testing": false
+      }
+    }
+  ],
+  "catalogCapture": {
+    "capturedAt": "2026-12-08T01:19:36.385Z",
+    "endpoints": [
+      "https://playbound.club/api/games/diablo-hellfire/install",
+      "https://playbound.club/api/games/diablo-hellfire/editions",
+      "https://playbound.club/api/games/dont-starve-together/install",
+      "https://playbound.club/api/games/dont-starve-together/editions",
+      "https://playbound.club/api/games/dota-2/install",
+      "https://playbound.club/api/games/dota-2/editions",
+      "https://playbound.club/api/games/double-dragon-trilogy/install",
+      "https://playbound.club/api/games/double-dragon-trilogy/editions",
+      "https://playbound.club/api/games/dragons-dogma-online/install",
+      "https://playbound.club/api/games/dragons-dogma-online/editions",
+      "https://playbound.club/api/games/drift-legends-2/install",
+      "https://playbound.club/api/games/drift-legends-2/editions",
+      "https://playbound.club/api/games/dungeon-keeper-gold/install",
+      "https://playbound.club/api/games/dungeon-keeper-gold/editions",
+      "https://playbound.club/api/games/f-e-a-r-platinum/install",
+      "https://playbound.club/api/games/f-e-a-r-platinum/editions",
+      "https://playbound.club/api/games/fountains/install",
+      "https://playbound.club/api/games/fountains/editions",
+      "https://playbound.club/api/games/flightgear/install",
+      "https://playbound.club/api/games/flightgear/editions",
+      "https://playbound.club/api/games/goldeneye-source/install",
+      "https://playbound.club/api/games/goldeneye-source/editions",
+      "https://playbound.club/api/games/goose-goose-duck/install",
+      "https://playbound.club/api/games/goose-goose-duck/editions",
+      "https://playbound.club/api/games/ground-control-2-operation-exodus/install",
+      "https://playbound.club/api/games/ground-control-2-operation-exodus/editions"
+    ],
+    "snapshotSha256": "e10766aa8784d5687b1cf5ddf5b6fae0aea63c6d5e8d3c202569bfd70982c313"
+  },
+  "sourceReceipts": [
+    {
+      "id": "devpathsPinned",
+      "url": "https://raw.githubusercontent.com/diasurgical/DevilutionX/7223eeac9e8274fbf665b4de86fda26d3b22c52f/Source/utils/paths.cpp",
+      "status": 200,
+      "bytes": 4070,
+      "sha256": "ecf93bf0ebc43a3cc3afb7a9de5d45d9f26c11e7e5aa3469797dcd04361df864",
+      "retrievedAt": "2026-12-08T01:25:29.211Z"
+    },
+    {
+      "id": "devsavePinned",
+      "url": "https://raw.githubusercontent.com/diasurgical/DevilutionX/7223eeac9e8274fbf665b4de86fda26d3b22c52f/Source/pfile.cpp",
+      "status": 200,
+      "bytes": 23038,
+      "sha256": "646f2952253f20f7d1479b5c8dc0eadf2e9e1331043ece0855939779ae4b78d3",
+      "retrievedAt": "2026-12-08T01:25:29.324Z"
+    },
+    {
+      "id": "devinstallPinned",
+      "url": "https://raw.githubusercontent.com/diasurgical/DevilutionX/7223eeac9e8274fbf665b4de86fda26d3b22c52f/docs/installing.md",
+      "status": 200,
+      "bytes": 11123,
+      "sha256": "4177318abdc6cd408b79dfb8033942ee31a6c0f99090a961090c00f900efb43a",
+      "retrievedAt": "2026-12-08T01:25:29.447Z"
+    },
+    {
+      "id": "gesManual",
+      "url": "https://docs.geshl2.com/guides/manual-uninstall/",
+      "status": 200,
+      "bytes": 64102,
+      "sha256": "8a1ad4e97e2e42fbeb486206350461ca22394c9180570bcf45c328f83597853d",
+      "retrievedAt": "2026-12-08T01:25:29.915Z"
+    },
+    {
+      "id": "gooseAccount",
+      "url": "https://steamcommunity.com/app/1568590/discussions/0/2963922521572379172/",
+      "status": 200,
+      "bytes": 73785,
+      "sha256": "158399858f25f69b6c38dbd8161e29f6e93aaab04113de3f53da002ee4ee085f",
+      "retrievedAt": "2026-12-08T01:25:30.240Z"
+    },
+    {
+      "id": "dotaPlus",
+      "url": "https://www.dota2.com/plus",
+      "status": 200,
+      "bytes": 21524,
+      "sha256": "3c035eb9c53f94471feb254139f24f2e0a22e3120e72d174fc8fc0fbcea61c62",
+      "retrievedAt": "2026-12-08T01:25:30.909Z"
+    },
+    {
+      "id": "driftStore",
+      "url": "https://store.steampowered.com/app/3664010/",
+      "status": 200,
+      "bytes": 134602,
+      "sha256": "94a9aa207e61ae7944e0369f62db76d44943f25ae38af37777e5b20f6625297a",
+      "retrievedAt": "2026-12-08T01:25:31.723Z"
+    },
+    {
+      "id": "fearManual",
+      "url": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/21090/manuals/FEAR_combined.pdf?t=1681232225",
+      "status": 200,
+      "bytes": 307194,
+      "sha256": "b3cc6149837a4c41e2c3e2ec48b2b4e2f63eb4998af4eadedd92b64dac9cf67a",
+      "retrievedAt": "2026-12-08T01:25:32.326Z"
+    },
+    {
+      "id": "fearEvo",
+      "url": "https://raw.githubusercontent.com/motka0rast/FEAR-COMBAT-RTXMOD/main/README.md",
+      "status": 404,
+      "bytes": 14,
+      "sha256": "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed",
+      "retrievedAt": "2026-12-08T01:26:00.833Z"
+    },
+    {
+      "id": "dkReadme",
+      "url": "https://raw.githubusercontent.com/dkfans/keeperfx/v1.4.0/README.md",
+      "status": 200,
+      "bytes": 4830,
+      "sha256": "8f86b5434629b78964d24a98f82f5cc1b8d50d53ce271b30666f3aac8872b409",
+      "retrievedAt": "2026-12-08T01:26:01.057Z"
+    },
+    {
+      "id": "sdlunixPinned",
+      "url": "https://raw.githubusercontent.com/libsdl-org/SDL/79ec168f3c1e2fe27335cb8886439f7ef676fb49/src/filesystem/unix/SDL_sysfilesystem.c",
+      "status": 200,
+      "bytes": 9929,
+      "sha256": "3073bb56cf106a737a6de51735319ba77cc7339ccb7ab1813f4b53372c492744",
+      "retrievedAt": "2026-12-08T01:26:01.193Z"
+    },
+    {
+      "id": "sdlmacPinned",
+      "url": "https://raw.githubusercontent.com/libsdl-org/SDL/79ec168f3c1e2fe27335cb8886439f7ef676fb49/src/filesystem/cocoa/SDL_sysfilesystem.m",
+      "status": 200,
+      "bytes": 4931,
+      "sha256": "f6ceefee6b42a2342f44bc4aa5950e90317b0e65c7870bc638cb0c0e2f9e2bd8",
+      "retrievedAt": "2026-12-08T01:26:01.352Z"
+    },
+    {
+      "id": "dst",
+      "url": "https://support.klei.com/hc/en-us/articles/360029881191-Logs-and-Useful-Information-for-Bug-Reports-for-Don-t-Starve-Together",
+      "status": 403,
+      "bytes": 5488,
+      "sha256": "a7a3d2792b1797ecda6cf5b407da631ef6377354f1658613f109dc3add349bb1",
+      "retrievedAt": "2026-12-08T01:26:01.613Z"
+    },
+    {
+      "id": "ddt",
+      "url": "https://www.gog.com/en/game/double_dragon_trilogy",
+      "status": 200,
+      "bytes": 1077178,
+      "sha256": "dac61c90319cf69edca9d78258ea7fed5db6f727af9d39fa6540a83149eadd9b",
+      "retrievedAt": "2026-12-08T01:26:02.897Z"
+    },
+    {
+      "id": "fountains",
+      "url": "https://www.gog.com/en/game/fountains",
+      "status": 200,
+      "bytes": 1121505,
+      "sha256": "72d8ec22e48e8c7a79d0604323869b4bd6c13add411b08eb7de2339a72533808",
+      "retrievedAt": "2026-12-08T01:26:04.008Z"
+    },
+    {
+      "id": "gcReadme",
+      "url": "https://raw.githubusercontent.com/Vegasq/gc2patch/fe4c4496cef57281c2c439644d2eba2c78266f1c/README.txt",
+      "bytes": 2081,
+      "sha256": "c0c66edae041ddb1fe5ed443dca8c761a279285c9a82fee36ecf172f78739851",
+      "status": 200,
+      "retrievedAt": "2026-12-08T01:23:01.206Z"
+    },
+    {
+      "id": "ddonsave",
+      "url": "https://raw.githubusercontent.com/sebastian-heinz/Arrowgene.DragonsDogmaOnline/730f439bd57ab18bcf6c786183025be94cc1a12f/Arrowgene.Ddon.GameServer/Handler/BinarySaveSetCharacterBinSavedataHandler.cs",
+      "bytes": 982,
+      "sha256": "9d07345b216fc9144186562a57e468f05884de85fcde046545990509b58ef9dd",
+      "status": 200,
+      "retrievedAt": "2026-12-08T01:23:43.546Z"
+    },
+    {
+      "id": "keeper",
+      "url": "https://raw.githubusercontent.com/dkfans/keeperfx/v1.4.0/src/game_saves.c",
+      "bytes": 26522,
+      "sha256": "f67c5994f2c55a57fedf5e8d72a50da84c463c3ad0bb652d2ab428238b95e7d9",
+      "status": 200,
+      "retrievedAt": "2026-12-08T01:23:43.852Z"
+    },
+    {
+      "id": "legacy",
+      "url": "https://legacyddon.com/",
+      "bytes": 23028,
+      "sha256": "b5b5708b3cdc52286e3d11f4d1d6b262488de16e968329586b9df5d9818da088",
+      "status": 200,
+      "retrievedAt": "2026-12-08T01:23:01.852Z"
+    },
+    {
+      "id": "rising",
+      "url": "https://play.dogmarising.org/howtoplay",
+      "bytes": 17352,
+      "sha256": "61ec7ae66b914a555b16db59a2ecd8cae5faa5ab41252d373ea93a9bb81bbb14",
+      "status": 200,
+      "retrievedAt": "2026-12-08T01:23:02.412Z"
+    },
+    {
+      "id": "fgcommands2",
+      "url": "https://raw.githubusercontent.com/FlightGear/flightgear/release/2024.1/src/Main/fg_commands.cxx",
+      "bytes": 36035,
+      "sha256": "13f949aa16e1ffcf146b6fb427d501353a1d96a32169683a8e6cd0a01654c48d",
+      "status": 200,
+      "retrievedAt": "2026-12-08T01:23:43.270Z"
+    },
+    {
+      "id": "fginit",
+      "url": "https://raw.githubusercontent.com/FlightGear/flightgear/release/2024.1/src/Main/fg_init.cxx",
+      "bytes": 53548,
+      "sha256": "cefa70e987dea57dd58b16ba66f7c654605533594a53b56c4225c2b380dd6f16",
+      "status": 200,
+      "retrievedAt": "2026-12-08T01:23:43.404Z"
+    },
+    {
+      "id": "fountainnews",
+      "url": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=1841240&count=100&maxlength=0",
+      "bytes": 34656,
+      "sha256": "f1e0934db26f1e13c9b49e314229e23be34f02dd861d17bb74d3d92dfdbd018b",
+      "status": 200,
+      "retrievedAt": "2026-12-08T01:23:04.529Z"
+    },
+    {
+      "id": "fgPinnedInit",
+      "url": "https://gitlab.com/flightgear/flightgear/-/raw/f1de173ce7b9ee42e20c42779d7cbcc83c45a13e/src/Main/fg_init.cxx",
+      "status": 200,
+      "bytes": 57530,
+      "sha256": "ba189b71e8d4e82b49f952c2fd054cf392d4d7989f42f87b1b1215e74e3de8c0",
+      "retrievedAt": "2026-12-08T01:32:15.822Z"
+    },
+    {
+      "id": "fgCocoa",
+      "url": "https://gitlab.com/flightgear/flightgear/-/raw/f1de173ce7b9ee42e20c42779d7cbcc83c45a13e/src/GUI/CocoaHelpers.mm",
+      "status": 200,
+      "bytes": 6761,
+      "sha256": "18d9faf9844096a467a06a318aab01fc77cb5d99cdd05d0a549c6b3e9aa90304",
+      "retrievedAt": "2026-12-08T01:32:16.096Z"
+    },
+    {
+      "id": "fgAircraftPinned",
+      "url": "https://gitlab.com/flightgear/fgdata/-/raw/29d4a84e674cb9e15583958ceed6443c10b3ad5f/Nasal/aircraft.nas",
+      "status": 200,
+      "bytes": 39963,
+      "sha256": "20b6e545f0f64d88ae6b9c031e4bdc94743142f0769a4cb02cf58f35f3aff327",
+      "retrievedAt": "2026-12-08T01:38:12.640Z"
+    },
+    {
+      "id": "cocosWritable",
+      "url": "https://raw.githubusercontent.com/cocos2d/cocos2d-x/cocos2d-x-2.2.6/cocos2dx/platform/win32/CCFileUtilsWin32.cpp",
+      "status": 200,
+      "bytes": 6160,
+      "sha256": "6a170b22a4accfb5cbadaba9ce0beec83da7de6ac27338728f3a0cb870b1e59b",
+      "retrievedAt": "2026-12-08T01:34:55.992Z"
+    }
+  ],
+  "validation": {
+    "command": "node --test platform/scripts/catalog-waves/cloud-completion-G.synthetic.test.cjs",
+    "result": "26 passed; 21 synthetic production SaveData snapshot cases, each restored over changed data and into a missing directory (42 restores). Filter exclusions, marker/missing-root/link rejection, edition replacement and unrelated-fix preservation tested. Windows-host platform fixtures, not native OS or gameplay tests. New native-runtime directory wrappers reject missing executable and .exe/.com routes on Unix; native executable fixtures resolve.",
+    "initialHarnessCorrections": [
+      "Corrected test relative require path before successful run.",
+      "Native TypeScript model import could not resolve extensionless imports; tsx validation passed."
+    ],
+    "freshGuards": [
+      {
+        "key": "diablo-hellfire/devilutionx",
+        "url": "https://playbound.club/api/games/diablo-hellfire/editions",
+        "checkedAt": "2026-12-08T01:41:05.183Z",
+        "matches": true
+      },
+      {
+        "key": "dota-2",
+        "url": "https://playbound.club/api/games/dota-2/install",
+        "checkedAt": "2026-12-08T01:41:05.482Z",
+        "matches": true
+      },
+      {
+        "key": "dragons-dogma-online",
+        "url": "https://playbound.club/api/games/dragons-dogma-online/install",
+        "checkedAt": "2026-12-08T01:41:05.613Z",
+        "matches": true
+      },
+      {
+        "key": "goose-goose-duck",
+        "url": "https://playbound.club/api/games/goose-goose-duck/install",
+        "checkedAt": "2026-12-08T01:41:05.752Z",
+        "matches": true
+      },
+      {
+        "key": "goldeneye-source",
+        "url": "https://playbound.club/api/games/goldeneye-source/install",
+        "checkedAt": "2026-12-08T01:41:05.890Z",
+        "matches": true
+      },
+      {
+        "key": "diablo-hellfire",
+        "url": "https://playbound.club/api/games/diablo-hellfire/install",
+        "checkedAt": "2026-12-08T01:41:06.025Z",
+        "matches": true
+      },
+      {
+        "key": "double-dragon-trilogy",
+        "url": "https://playbound.club/api/games/double-dragon-trilogy/install",
+        "checkedAt": "2026-12-08T01:41:06.167Z",
+        "matches": true
+      },
+      {
+        "key": "dungeon-keeper-gold",
+        "url": "https://playbound.club/api/games/dungeon-keeper-gold/install",
+        "checkedAt": "2026-12-08T01:41:06.331Z",
+        "matches": true
+      },
+      {
+        "key": "f-e-a-r-platinum",
+        "url": "https://playbound.club/api/games/f-e-a-r-platinum/install",
+        "checkedAt": "2026-12-08T01:41:06.464Z",
+        "matches": true
+      },
+      {
+        "key": "f-e-a-r-platinum/fear-evo-combat-evolved",
+        "url": "https://playbound.club/api/games/f-e-a-r-platinum/editions",
+        "checkedAt": "2026-12-08T01:41:06.603Z",
+        "matches": true
+      },
+      {
+        "key": "fountains",
+        "url": "https://playbound.club/api/games/fountains/install",
+        "checkedAt": "2026-12-08T01:41:06.755Z",
+        "matches": true
+      },
+      {
+        "key": "flightgear",
+        "url": "https://playbound.club/api/games/flightgear/install",
+        "checkedAt": "2026-12-08T01:41:06.900Z",
+        "matches": true
+      },
+      {
+        "key": "ground-control-2-operation-exodus",
+        "url": "https://playbound.club/api/games/ground-control-2-operation-exodus/install",
+        "checkedAt": "2026-12-08T01:41:07.039Z",
+        "matches": true
+      }
+    ],
+    "nativeGate": "Six wrappers applied only to newly added Unix profiles (DevilutionX, Fountains, FlightGear). 26 final tests passed on current implementation. Final wrapped-shape schema validation recorded separately.",
+    "schemasBeforeNativeGate": "All 13 operations passed parseWave, launchFixesSchema and validateWaveValues. Assertions prove every operation changes only saves and preserves all other fix fields. No database connection.",
+    "schemas": "Final native-runtime-wrapped wave: all 13 operations passed production parser, launchFixesSchema and model validation; no DB connection.",
+    "finalWaveSha256": "3ebf01a40888c6d0595705e600d56cdf070a25f4f1a10ae062eaa4d82d2f6d66",
+    "finalAssertions": "13 operations, 13 games, 21 editions; 6 native-runtime wrappers; only save fields differ; original DevilutionX Windows recipe exactly preserved."
+  },
+  "communityManifest": {
+    "url": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml",
+    "sha256": "b2d157247323cfb2cf3c047a468883d8b67948d8ac5f81ce45148276d729eb8c",
+    "entries": {
+      "Diablo": {
+        "files": {
+          "<base>/*.sv": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<base>/dx/*.sv": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<base>/hellfire/*.hsv": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          }
+        },
+        "gog": {
+          "id": 1412601690
+        },
+        "id": {
+          "lutris": "diablo"
+        },
+        "registry": {
+          "HKEY_CURRENT_USER/SOFTWARE/Blizzard Entertainment/Diablo": {
+            "tags": [
+              "config"
+            ]
+          }
+        }
+      },
+      "Don't Starve Together": {
+        "files": {
+          "<home>/.klei/DoNotStarveTogether/<storeUserId>": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "linux"
+              }
+            ]
+          },
+          "<home>/.klei/DoNotStarveTogether/client.ini": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "linux"
+              }
+            ]
+          },
+          "<home>/Documents/Klei/DoNotStarveTogether/<storeUserId>": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "mac"
+              }
+            ]
+          },
+          "<home>/Documents/Klei/DoNotStarveTogether/<storeUserId>/client.ini": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "mac"
+              }
+            ]
+          },
+          "<home>/Documents/Klei/DoNotStarveTogether/backup": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "mac"
+              }
+            ]
+          },
+          "<winDocuments>/Klei/DoNotStarveTogether/<storeUserId>": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winDocuments>/Klei/DoNotStarveTogether/<storeUserId>/client.ini": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winDocuments>/Klei/DoNotStarveTogether/client.ini": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winDocuments>/Klei/DoNotStarveTogether/client_save": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winDocuments>/Klei/DoNotStarveTogether/save": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          }
+        },
+        "id": {
+          "lutris": "dont-starve-together"
+        },
+        "installDir": {
+          "Don't Starve Together": {}
+        },
+        "launch": {
+          "<base>/bin/dontstarve_steam": [
+            {
+              "when": [
+                {
+                  "os": "linux",
+                  "store": "steam"
+                }
+              ],
+              "workingDir": "<base>/bin"
+            }
+          ],
+          "<base>/bin/dontstarve_steam.exe": [
+            {
+              "when": [
+                {
+                  "os": "windows",
+                  "store": "steam"
+                }
+              ],
+              "workingDir": "<base>/bin"
+            }
+          ],
+          "<base>/bin64/dontstarve_steam_x64": [
+            {
+              "when": [
+                {
+                  "bit": 64,
+                  "os": "linux",
+                  "store": "steam"
+                }
+              ],
+              "workingDir": "<base>/bin64"
+            }
+          ],
+          "<base>/bin64/dontstarve_steam_x64.exe": [
+            {
+              "when": [
+                {
+                  "bit": 64,
+                  "os": "windows",
+                  "store": "steam"
+                }
+              ],
+              "workingDir": "<base>/bin64"
+            }
+          ],
+          "<base>/dontstarve_steam.app": [
+            {
+              "when": [
+                {
+                  "os": "mac",
+                  "store": "steam"
+                }
+              ]
+            }
+          ]
+        },
+        "steam": {
+          "id": 322330
+        }
+      },
+      "Dota 2": {
+        "cloud": {
+          "steam": true
+        },
+        "files": {
+          "<base>/dota/cfg": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "store": "steam"
+              }
+            ]
+          }
+        },
+        "id": {
+          "steamExtra": [
+            652720,
+            1241930
+          ]
+        },
+        "installDir": {
+          "dota 2 beta": {}
+        },
+        "launch": {
+          "<base>/game/bin/win64/dota2.exe": [
+            {
+              "arguments": "-steam +voice_fadeouttime 0 -prewarm_panorama +r_legacy_vsync 1",
+              "when": [
+                {
+                  "bit": 64,
+                  "os": "windows",
+                  "store": "steam"
+                }
+              ]
+            }
+          ],
+          "<base>/game/dota.sh": [
+            {
+              "arguments": "+@panorama_min_comp_layer_dimension 0 -prewarm_panorama",
+              "when": [
+                {
+                  "os": "mac",
+                  "store": "steam"
+                },
+                {
+                  "bit": 64,
+                  "os": "linux",
+                  "store": "steam"
+                }
+              ]
+            }
+          ]
+        },
+        "steam": {
+          "id": 570
+        }
+      },
+      "Double Dragon Trilogy": {
+        "cloud": {
+          "steam": true
+        },
+        "files": {
+          "<root>/userdata/<storeUserId>/314150/remote": {
+            "tags": [
+              "config",
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows",
+                "store": "steam"
+              }
+            ]
+          }
+        },
+        "gog": {
+          "id": 1420716694
+        },
+        "installDir": {
+          "Double Dragon Trilogy": {}
+        },
+        "launch": {
+          "<base>/ddtrilogy.exe": [
+            {
+              "when": [
+                {
+                  "os": "windows",
+                  "store": "steam"
+                }
+              ]
+            }
+          ]
+        },
+        "steam": {
+          "id": 314150
+        }
+      },
+      "Dragon's Dogma Online": {
+        "files": {
+          "<winLocalAppData>/CAPCOM/Dragon's Dogma Online": {
+            "tags": [
+              "config",
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          }
+        }
+      },
+      "Dungeon Keeper": {
+        "cloud": {
+          "gog": true,
+          "origin": true,
+          "steam": true
+        },
+        "files": {
+          "<base>/KEEPER.CFG": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "dos"
+              },
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<base>/SAVE": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "dos"
+              },
+              {
+                "os": "windows"
+              }
+            ]
+          }
+        },
+        "gog": {
+          "id": 1207658934
+        },
+        "id": {
+          "lutris": "dungeon-keeper"
+        },
+        "installDir": {
+          "Dungeon Keeper": {}
+        },
+        "launch": {
+          "<base>/DOSBOX/Dungeon Keeper.exe": [
+            {
+              "when": [
+                {
+                  "store": "steam"
+                }
+              ],
+              "workingDir": "<base>/DOSBOX"
+            }
+          ]
+        },
+        "steam": {
+          "id": 1996630
+        }
+      },
+      "F.E.A.R.": {
+        "files": {
+          "<winPublic>/Documents/Monolith Productions/FEAR/Save/Profile000/SinglePlayer": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winPublic>/Documents/Monolith Productions/FEAR/settings.cfg": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winPublic>/Documents/TimeGate Studios/FEARXP/Save/Profile000/SinglePlayer": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winPublic>/Documents/TimeGate Studios/FEARXP/settings.cfg": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winPublic>/Documents/TimeGate Studios/FEARXP2/Save/Profile000/SinglePlayer": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winPublic>/Documents/TimeGate Studios/FEARXP2/settings.cfg": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          }
+        },
+        "gog": {
+          "id": 1423058413
+        },
+        "id": {
+          "lutris": "fear",
+          "steamExtra": [
+            21110
+          ]
+        },
+        "installDir": {
+          "FEAR Ultimate Shooter Edition": {}
+        },
+        "launch": {
+          "<base>/FEAR.exe": [
+            {
+              "when": [
+                {
+                  "store": "steam"
+                }
+              ]
+            }
+          ]
+        },
+        "steam": {
+          "id": 21090
+        }
+      },
+      "F.E.A.R. Perseus Mandate": {
+        "files": {
+          "<winPublic>/Documents/TimeGate Studios/FEARXP2/Save/Profile000/SinglePlayer": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winPublic>/Documents/TimeGate Studios/FEARXP2/settings.cfg": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          }
+        },
+        "gog": {
+          "id": 1423058413
+        },
+        "id": {
+          "lutris": "fear-perseus-mandate"
+        },
+        "installDir": {
+          "FEAR Ultimate Shooter Edition": {}
+        },
+        "launch": {
+          "<base>/FEARXP2/FEARXP2.exe": [
+            {
+              "when": [
+                {
+                  "store": "steam"
+                }
+              ],
+              "workingDir": "<base>/FEARXP2"
+            }
+          ]
+        },
+        "steam": {
+          "id": 21120
+        }
+      },
+      "Fountains": {
+        "cloud": {
+          "steam": true
+        },
+        "files": {
+          "<home>.local/share/godot/app_userdata/Fountains/saves_RELEASE/*.fsave": {
+            "when": [
+              {
+                "os": "linux",
+                "store": "steam"
+              }
+            ]
+          },
+          "<home>/Library/Application Support/Godot/app_userdata/Fountains/saves_RELEASE/*.fsave": {
+            "when": [
+              {
+                "os": "mac",
+                "store": "steam"
+              }
+            ]
+          },
+          "<winAppData>/Godot/app_userdata/Fountains/saves_RELEASE/**/*.fsave": {
+            "when": [
+              {
+                "store": "steam"
+              }
+            ]
+          }
+        },
+        "installDir": {
+          "FOUNTAINS": {}
+        },
+        "launch": {
+          "<base>/FOUNTAINS.app": [
+            {
+              "when": [
+                {
+                  "os": "mac",
+                  "store": "steam"
+                }
+              ]
+            }
+          ],
+          "<base>/FOUNTAINS.exe": [
+            {
+              "when": [
+                {
+                  "bit": 64,
+                  "os": "windows",
+                  "store": "steam"
+                }
+              ]
+            }
+          ],
+          "<base>/FOUNTAINS.x86_64": [
+            {
+              "when": [
+                {
+                  "bit": 64,
+                  "os": "linux",
+                  "store": "steam"
+                }
+              ]
+            }
+          ]
+        },
+        "steam": {
+          "id": 1841240
+        }
+      },
+      "FlightGear Flight Simulator": {
+        "files": {
+          "<home>/.fgfs": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "linux"
+              }
+            ]
+          },
+          "<home>/FlightGear": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<home>/FlightGear/aircraft-data": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<home>/Library/Application Support/FlightGear": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "mac"
+              }
+            ]
+          },
+          "<winAppData>/flightgear.org": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<winDocuments>/FlightGear": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          }
+        },
+        "id": {
+          "lutris": "flightgear/"
+        }
+      },
+      "GoldenEye: Source": {
+        "files": {
+          "<base>/cfg": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          }
+        },
+        "id": {
+          "lutris": "goldeneye-source"
+        }
+      },
+      "Goose Goose Duck": {
+        "installDir": {
+          "Goose Goose Duck": {}
+        },
+        "launch": {
+          "<base>/GGD.app": [
+            {
+              "when": [
+                {
+                  "os": "mac",
+                  "store": "steam"
+                }
+              ]
+            }
+          ],
+          "<base>/GGDLauncher.exe": [
+            {
+              "when": [
+                {
+                  "bit": 64,
+                  "os": "windows",
+                  "store": "steam"
+                }
+              ]
+            }
+          ]
+        },
+        "registry": {
+          "HKEY_CURRENT_USER/Software/Gaggle Studios INC/Goose Goose Duck": {
+            "tags": [
+              "config"
+            ]
+          }
+        },
+        "steam": {
+          "id": 1568590
+        }
+      },
+      "Ground Control II: Operation Exodus": {
+        "files": {
+          "<base>/profiles/[profile number]/*.gciisave": {
+            "tags": [
+              "save"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          },
+          "<base>/profiles/[profile number]/[profile number].profile": {
+            "tags": [
+              "config"
+            ],
+            "when": [
+              {
+                "os": "windows"
+              }
+            ]
+          }
+        },
+        "gog": {
+          "id": 1207658782
+        },
+        "id": {
+          "lutris": "ground-control-2-operation-exodus-special-edition"
+        },
+        "installDir": {
+          "Ground Control II": {}
+        },
+        "launch": {
+          "<base>/Launcher/GC2Launcher.exe": [
+            {
+              "when": [
+                {
+                  "store": "steam"
+                }
+              ]
+            }
+          ]
+        },
+        "steam": {
+          "id": 254840
+        }
+      }
+    },
+    "notes": [
+      "Community evidence, not gameplay validation. Entries may derive from PCGamingWiki/Steam metadata.",
+      "No Drift Legends 2 entry in reviewed manifest. FlightGear old Windows HOME/FlightGear lead is superseded by pinned 2024.1.6 source APPDATA/flightgear.org."
+    ]
+  },
+  "installedEvidence": {
+    "method": "Read-only static layout/readme/PE inspection. No game/installer execution; no private save content opened.",
+    "files": [
+      {
+        "file": "D:/GOG/Diablo/Diablo.exe",
+        "bytes": 765024,
+        "sha256": "66ccafdd6d33925e00645afd56e2999fce3932e198e6dfde66f055ece04f227e"
+      },
+      {
+        "file": "D:/GOG/Diablo/dx/Diablo.exe",
+        "bytes": 758272,
+        "sha256": "d0c18aef911df378eb17f5ef6c37ba1e9a331571d878aa5b0bac492db4d258c7"
+      },
+      {
+        "file": "D:/GOG/Diablo/hellfire/hellfire.exe",
+        "bytes": 859648,
+        "sha256": "cd81486d3c879c5531dc990cbcf79d0d0416fa52549221d24a8267fb83136547"
+      },
+      {
+        "file": "D:/GOG/Diablo/hellfire/readme.txt",
+        "bytes": 12395,
+        "sha256": "1e2fdece7e248c05778d41f9563b29893a068c1a08a122b8e3b44269b79cf7f8"
+      },
+      {
+        "file": "D:/GOG/Diablo/goggame-1412601690.info",
+        "bytes": 1579,
+        "sha256": "8d3ed0f3b9da6dafa42bde2825c32c7149018f1c56512ac5bd916fa75645350e"
+      },
+      {
+        "file": "D:/GOG/Double Dragon Trilogy/ddtrilogy.exe",
+        "bytes": 1617920,
+        "sha256": "ba1e78fff0c91d31bf96f1183733e09428f7b825909b4413adbe8b4726e7fe87"
+      },
+      {
+        "file": "D:/GOG/Double Dragon Trilogy/libcocos2d.dll",
+        "bytes": 1515008,
+        "sha256": "90eb31fc0eb40b69979c2fe68a61dd446a99591d46f61a9aba8519308214e61d"
+      },
+      {
+        "file": "D:/GOG/Double Dragon Trilogy/goggame-1420716694.info",
+        "bytes": 827,
+        "sha256": "e42248e562633c18f2ae4d649f292bf69843dfd303ecd6252f6f99a956282417"
+      }
+    ],
+    "doubleDragonTrace": {
+      "imageBase": "0x400000 (exe), 0x10000000 (libcocos2d.dll)",
+      "root": "libcocos2d.dll getWritablePath export RVA 0xbc2a0: GetModuleFileNameA; SHGetFolderPathA(CSIDL_LOCAL_APPDATA=0x1c); append executable basename; strip extension; append backslash. Matches Cocos2d-x 2.2.6 CCFileUtilsWin32.cpp.",
+      "payload": "exe 0x415720 -> 0x4ce830 -> 0x4ce740 -> CCFileUtils virtual getWritablePath + supplied literal filename. 0x415400/0x4154b0 read/write missionunlock 16 bytes; 0x415530 reads highscores 32 bytes. dd1/2/3 literal strings at VA 0x4ebc14 onward, formatted dd%d variants used by progress calls.",
+      "xml": "DLL CCUserDefault::initXMLFilePath RVA 0xd0eb0 appends UserDefault.xml. Two observed exe setStringForKey calls (0x43341c,0x433b55) use LobbyName. OAuth strings are in the executable bundled network code, not a reason to copy token/config folders; only exact proved payload is selected.",
+      "limitations": "No dynamic verification of file creation/loading. Standard executable name and successful LocalAppData route only."
+    }
+  },
+  "reusableBlockers": [
+    {
+      "game": "dont-starve-together",
+      "requirement": "Trusted active store/Klei owner binding rather than newest numeric folder, plus a token-free session/index allowlist and consistent Master/Caves snapshot. Whole CloudSaves archives have mixed content. Resolver capability alone cannot make an unclassified archive safe."
+    },
+    {
+      "game": "drift-legends-2",
+      "requirement": "Identify actual Windows career payload and exact registry/file namespace and macOS app container/bundle namespace. Current manifest has no entry and the public save-location thread has no developer path. Do not assume first Drift Legends or a mobile namespace. If progress is only registry-backed, a typed credential-free registry value save/restore capability would be needed; this is conditional, not a claimed discovered format."
+    },
+    {
+      "game": "goldeneye-source",
+      "requirement": "Trusted installed mod directory in save context independent of SDK hl2.exe directory, supporting Steam library separation. Current narrow marker recipe deliberately fails closed for SDK-only records."
+    },
+    {
+      "game": "flightgear",
+      "requirement": "Absolute effective FG_HOME override resolution must win before destination exists; never choose stale default based on existence. Required only to extend current default-root scope."
+    },
+    {
+      "game": "f-e-a-r-platinum",
+      "requirement": "Windows Public Documents Known Folder binding for relocated folders; current recipe explicitly covers standard PUBLIC/Documents only."
+    }
+  ]
+}

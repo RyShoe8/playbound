@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "tests": 19,
+  "actualSaveDataProfiles": 10,
+  "explicitOptOuts": 7,
+  "conditionalManualIsolationProfiles": 4,
+  "sharedRootLimitationExplicit": true,
+  "gameplayTested": false,
+  "passed": 19,
+  "failed": 0,
+  "strictSchemaOperations": 13,
+  "backupRestoreSafetyUndoPassed": true,
+  "combinedJ2J3TestsPassed": 23
+}

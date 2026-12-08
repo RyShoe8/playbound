@@ -1,0 +1,204 @@
+{
+  "inspection": "Read-only shipped static binaries/package metadata. No user save contents read; no programs executed.",
+  "files": [
+    {
+      "path": "D:/GOG/Relic Hunters Zero Remix/data.win",
+      "sha256": "56749a4570ce1caad88e4c460c6f542c04217c38f64fbd2ee3455670cf9fcd81",
+      "bytes": 38245884,
+      "saveNameStrings": [
+        "RelicHuntersZero",
+        "achievements.ini",
+        "saveData.ini"
+      ]
+    },
+    {
+      "path": "D:/GOG/Relic Hunters Zero Remix/goggame-1205909172.info",
+      "sha256": "939dda35e12a354c6b7722d6b5064627aa897cec0a922ed23ee0bd59e4385616",
+      "bytes": 562,
+      "packageMetadata": {
+        "buildId": "56624849614190940",
+        "clientId": "56600863395571473",
+        "gameId": "1205909172",
+        "language": "English",
+        "languages": [
+          "en-US"
+        ],
+        "name": "Relic Hunters Zero: Remix",
+        "playTasks": [
+          {
+            "category": "game",
+            "isPrimary": true,
+            "languages": [
+              "en-US"
+            ],
+            "name": "Relic Hunters Zero: Remix",
+            "path": "RelicHuntersZero.exe",
+            "type": "FileTask"
+          }
+        ],
+        "rootGameId": "1205909172",
+        "version": 1
+      }
+    },
+    {
+      "path": "D:/GOG/Star Wars - Galactic Battlegrounds/Game/Battlegrounds.exe",
+      "sha256": "666cbc3ea3d53a3750568410b8f8d1cfc93faf7f0ab508ac78f185f82371329b",
+      "bytes": 2805760,
+      "saveNameStrings": [
+        "%s.gam",
+        "%s.gax",
+        "savegame\\"
+      ]
+    },
+    {
+      "path": "D:/GOG/Star Wars - Galactic Battlegrounds/Game/battlegrounds_x1.exe",
+      "sha256": "30fac6f443391e1e3a8f29887f85f4c5061ca9e12397a4b50db1ffda0d633761",
+      "bytes": 2813952,
+      "saveNameStrings": [
+        "%s.ga1",
+        "savegame\\"
+      ]
+    },
+    {
+      "path": "D:/GOG/Star Wars - Galactic Battlegrounds/goggame-1421404646.info",
+      "sha256": "edb6df46d124a9f62e44e0f9a5abd2958383eb271a96f9ee9f830f38c4bd0df6",
+      "bytes": 974,
+      "packageMetadata": {
+        "version": 1,
+        "gameId": "1421404646",
+        "rootGameId": "1421404646",
+        "standalone": true,
+        "dependencyGameId": "",
+        "language": "english",
+        "name": "STAR WARS\u00ae: Galactic Battlegrounds Saga",
+        "playTasks": [
+          {
+            "isPrimary": true,
+            "type": "FileTask",
+            "path": "Game\\player.exe",
+            "workingDir": "Game",
+            "arguments": "xlogo1.avi xintro.avi battlegrounds_x1.exe"
+          },
+          {
+            "name": "Manual - Clone Campaigns",
+            "type": "FileTask",
+            "path": "ManualCC.pdf",
+            "workingDir": ""
+          },
+          {
+            "name": "Tech Tree",
+            "type": "FileTask",
+            "path": "TechTree.pdf",
+            "workingDir": ""
+          }
+        ],
+        "supportTasks": [
+          {
+            "name": "Support",
+            "type": "URLTask",
+            "link": "http://www.gog.com/en/support/star_wars_galactic_battlegrounds_saga"
+          },
+          {
+            "name": "Manual",
+            "type": "FileTask",
+            "path": "Manual.pdf",
+            "workingDir": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "D:/GOG/Shadow Warrior Complete/SW.DAT",
+      "sha256": "a36be0c4e286de1812e35cfce3248a54c559c60e6d5fd4651adf5e38439148b4",
+      "bytes": 2323389,
+      "saveNameStrings": [
+        "game%d.sav"
+      ]
+    },
+    {
+      "path": "D:/GOG/Shadow Warrior Complete/dosbox_swarrior_single.conf",
+      "sha256": "9ff412319f933c526e690b9804fb1a8959f64f09b12e0b4fcb9d469bf544cd28",
+      "bytes": 1026,
+      "mountCommands": [
+        "mount C \"..\"",
+        "sw.exe",
+        "cd .\\dragon",
+        "sw.exe",
+        "sw.exe"
+      ]
+    },
+    {
+      "path": "D:/GOG/Shadow Warrior Complete/goggame-1207659142.info",
+      "sha256": "04338fd8955b2ba98213b13f32d69963a2c37767579dbb3db54286009f1e6375",
+      "bytes": 1656,
+      "packageMetadata": {
+        "gameId": "1207659142",
+        "rootGameId": "1207659142",
+        "standalone": true,
+        "dependencyGameId": "",
+        "language": "English",
+        "name": "Shadow Warrior Complete",
+        "playTasks": [
+          {
+            "isPrimary": true,
+            "type": "FileTask",
+            "path": "DOSBOX\\dosbox.exe",
+            "workingDir": "DOSBOX",
+            "arguments": "-conf \"..\\dosbox_swarrior.conf\" -conf \"..\\dosbox_swarrior_single.conf\" -noconsole -c \"exit\""
+          },
+          {
+            "name": "Graphic Mode Setup",
+            "type": "FileTask",
+            "path": "DOSBOX\\GOGDOSConfig.exe",
+            "workingDir": "DOSBOX",
+            "arguments": "1207659142"
+          },
+          {
+            "name": "Run Multiplayer Game",
+            "type": "FileTask",
+            "path": "DOSBOX\\GOGDOSConfig.exe",
+            "workingDir": "DOSBOX",
+            "arguments": "1207659142 NET"
+          },
+          {
+            "name": "Settings (Twin Dragon)",
+            "type": "FileTask",
+            "path": "DOSBOX\\dosbox.exe",
+            "workingDir": "DOSBOX",
+            "arguments": "-conf \"..\\dosbox_swarrior.conf\" -conf \"..\\dosbox_swarrior_settingsTD.conf\" -noconsole -c \"exit\""
+          }
+        ],
+        "supportTasks": [
+          {
+            "name": "Support",
+            "type": "URLTask",
+            "link": "http://www.gog.com/en/support/shadow_warrior_complete"
+          },
+          {
+            "name": "Manual",
+            "type": "FileTask",
+            "path": "Manual.pdf",
+            "workingDir": ""
+          }
+        ]
+      }
+    },
+    {
+      "path": "D:/Games/star-wars-fate-of-the-galaxy/kn_portable/Library/FotG_2/FotG_2-2.0.2/mod.json",
+      "sha256": "2f599fbbbd718fa46a113129bd7218220c199f6d70325e1f5a024ad2b55905e3",
+      "bytes": 6127,
+      "packageMetadata": {
+        "id": "FotG_2",
+        "title": "Fate of the Galaxy (2)",
+        "version": "2.0.2",
+        "type": "tc",
+        "mod_flag": [
+          "FotG_2"
+        ],
+        "cmdline": "-aa -soft_particles -deferred_cockpit"
+      }
+    }
+  ],
+  "portableDirectoryPresent": "D:/Games/star-wars-fate-of-the-galaxy/kn_portable/HardLightProductions/FreeSpaceOpen/data",
+  "steamSecondStore": "Named Steam game directory exists but inspected expected executables were absent: not used as binary corroboration."
+}

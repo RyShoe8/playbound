@@ -1,0 +1,332 @@
+{
+  "url": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+  "sha256": "b2d157247323cfb2cf3c047a468883d8b67948d8ac5f81ce45148276d729eb8c",
+  "entries": {
+    "Age of Empires Online": {
+      "files": {
+        "<winDocuments>/Spartan/Users2/NewProfile2.xml": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "windows"
+            }
+          ]
+        }
+      },
+      "id": {
+        "lutris": "age-of-empires-online",
+        "steamExtra": [
+          201953,
+          201954,
+          201958,
+          201962,
+          201964,
+          201965,
+          201966,
+          201969,
+          201970,
+          201971,
+          201972,
+          201973
+        ]
+      },
+      "installDir": {
+        "Age Of Empires Online": {}
+      },
+      "launch": {
+        "<base>/AOEOnline.exe": [
+          {
+            "when": [
+              {
+                "store": "steam"
+              }
+            ]
+          }
+        ]
+      },
+      "steam": {
+        "id": 105430
+      }
+    },
+    "Relic Hunters Zero": {
+      "cloud": {
+        "gog": true,
+        "steam": true
+      },
+      "files": {
+        "<winLocalAppData>/RelicHuntersZero": {
+          "tags": [
+            "config",
+            "save"
+          ],
+          "when": [
+            {
+              "os": "windows"
+            }
+          ]
+        }
+      },
+      "gog": {
+        "id": 1205909172
+      },
+      "id": {
+        "gogExtra": [
+          1157151317
+        ]
+      },
+      "installDir": {
+        "Relic Hunters Zero": {}
+      },
+      "launch": {
+        "<base>/Relic Hunters Zero.app": [
+          {
+            "when": [
+              {
+                "os": "mac",
+                "store": "steam"
+              }
+            ]
+          }
+        ],
+        "<base>/RelicHuntersZero": [
+          {
+            "when": [
+              {
+                "os": "linux",
+                "store": "steam"
+              }
+            ]
+          }
+        ],
+        "<base>/RelicHuntersZero.exe": [
+          {
+            "when": [
+              {
+                "os": "windows",
+                "store": "steam"
+              }
+            ]
+          }
+        ]
+      },
+      "steam": {
+        "id": 382490
+      }
+    },
+    "Risk of Rain 2": {
+      "cloud": {
+        "epic": true,
+        "steam": true
+      },
+      "files": {
+        "<base>/Risk of Rain 2_Data/Config": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "windows"
+            }
+          ]
+        },
+        "<root>/userdata/<storeUserId>/632360/remote/UserProfiles": {
+          "tags": [
+            "save"
+          ],
+          "when": [
+            {
+              "store": "steam"
+            }
+          ]
+        }
+      },
+      "id": {
+        "lutris": "risk-of-rain-2",
+        "steamExtra": [
+          1236890,
+          1607890,
+          1905390
+        ]
+      },
+      "registry": {
+        "HKEY_CURRENT_USER/Software/Hopoo Games, LLC/Risk of Rain 2": {
+          "tags": [
+            "config"
+          ]
+        }
+      },
+      "steam": {
+        "id": 632360
+      }
+    },
+    "Shadow Warrior (1997)": {
+      "files": {
+        "<base>/GAME*.SAV": {
+          "tags": [
+            "save"
+          ],
+          "when": [
+            {
+              "os": "dos"
+            }
+          ]
+        },
+        "<base>/SW.CFG": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "dos"
+            }
+          ]
+        }
+      },
+      "gog": {
+        "id": 1207659142
+      },
+      "id": {
+        "lutris": "shadow-warrior-classic",
+        "steamExtra": [
+          358400
+        ]
+      },
+      "installDir": {
+        "Shadow Warrior Original": {}
+      },
+      "launch": {
+        "<base>/bin/DOSBox.app/Contents/MacOS/DOSBox": [
+          {
+            "arguments": "-conf dosbox_swarrior.conf -conf dosbox_swarrior_single.conf -noconsole -c exit",
+            "when": [
+              {
+                "os": "mac",
+                "store": "steam"
+              }
+            ],
+            "workingDir": "<base>/gameroot"
+          }
+        ],
+        "<base>/bin/DOSBox.exe": [
+          {
+            "arguments": "-conf dosbox_swarrior.conf -conf dosbox_swarrior_single.conf -noconsole -c exit",
+            "when": [
+              {
+                "os": "windows",
+                "store": "steam"
+              }
+            ],
+            "workingDir": "<base>/gameroot"
+          }
+        ]
+      },
+      "steam": {
+        "id": 238070
+      }
+    },
+    "Slapshot: Rebound": {
+      "id": {
+        "steamExtra": [
+          1485570,
+          3636430
+        ]
+      },
+      "installDir": {
+        "SlapshotRebound": {}
+      },
+      "launch": {
+        "<base>/Slapshot.exe": [
+          {
+            "when": [
+              {
+                "os": "windows",
+                "store": "steam"
+              }
+            ]
+          }
+        ]
+      },
+      "registry": {
+        "HKEY_CURRENT_USER/Software/Oddshot Games/Slapshot": {
+          "tags": [
+            "config"
+          ]
+        }
+      },
+      "steam": {
+        "id": 1173370
+      }
+    },
+    "Star Wars: Galactic Battlegrounds": {
+      "cloud": {
+        "steam": true
+      },
+      "files": {
+        "<base>/Game/SaveGame": {
+          "tags": [
+            "save"
+          ],
+          "when": [
+            {
+              "os": "windows"
+            }
+          ]
+        },
+        "<base>/Game/player.nf1": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "windows"
+            }
+          ]
+        },
+        "<base>/Game/player.nfx": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "windows"
+            }
+          ]
+        }
+      },
+      "gog": {
+        "id": 1421404646
+      },
+      "id": {
+        "lutris": "star-wars-galactic-battlegrounds-saga"
+      },
+      "installDir": {
+        "STAR WARS - Galactic Battlegrounds Saga": {}
+      },
+      "launch": {
+        "<base>/Game/player.exe": [
+          {
+            "arguments": "xlogo1.avi xintro.avi battlegrounds_x1.exe",
+            "when": [
+              {
+                "store": "steam"
+              }
+            ],
+            "workingDir": "<base>/Game"
+          }
+        ]
+      },
+      "registry": {
+        "HKEY_CURRENT_USER/Software/LucasArts Entertainment Company LLC/Star Wars Galactic Battlegrounds: Clone Campaigns/1.0": {
+          "tags": [
+            "config"
+          ]
+        }
+      },
+      "steam": {
+        "id": 356500
+      }
+    }
+  }
+}

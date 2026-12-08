@@ -1,0 +1,265 @@
+{
+  "id": "cloud-completion-editions-h-20261208",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "dune-legacy/playbound-edition",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/dunelegacy",
+                "files": [
+                  "save/*.dls",
+                  "mpsave/*.dls"
+                ],
+                "notice": "Default profile saves only. Controls and network preferences stay local. Restore with matching classic Dune Legacy version; custom profile paths excluded."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Dune Legacy"
+                },
+                "files": [
+                  "save/*.dls",
+                  "mpsave/*.dls"
+                ],
+                "notice": "Default profile saves only. Controls and network preferences stay local. Restore with matching classic Dune Legacy version; custom profile paths excluded."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/dunelegacy"
+                },
+                "files": [
+                  "save/*.dls",
+                  "mpsave/*.dls"
+                ],
+                "notice": "Default profile saves only. Controls and network preferences stay local. Restore with matching classic Dune Legacy version; custom profile paths excluded."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "dune-legacy/dunecity",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/dunecity",
+                "files": [
+                  "save/*.dls",
+                  "mpsave/*.dls",
+                  "achievements.ini",
+                  "coop/*.ini",
+                  "coop/*.dls",
+                  "coop/*.ini.bak",
+                  "coop/*.dls.bak"
+                ],
+                "notice": "Default DuneCity profile only; custom DUNECITY_USERDIR excluded. Co-op records couple mission setup and absolute checkpoint paths: automatic checkpoint resume requires the same root; otherwise load the backed-up .dls manually."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/gzdoom",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%SAVEDGAMES%/GZDoom"
+                },
+                "files": [
+                  "doom.freedoom.phase1/*.zds",
+                  "doom.freedoom.phase2/*.zds"
+                ],
+                "notice": "Default nonportable GZDoom Freedoom phase saves only. Portable Save/, custom save_dir/-savedir, other IWADs and external engines excluded. Restore using matching engine, IWAD and mods."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%DOCUMENTS%/GZDoom/Savegames"
+                },
+                "files": [
+                  "doom.freedoom.phase1/*.zds",
+                  "doom.freedoom.phase2/*.zds"
+                ],
+                "notice": "Default nonportable GZDoom Freedoom phase saves only. Portable Save/, custom save_dir/-savedir, other IWADs and external engines excluded. Restore using matching engine, IWAD and mods."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/zandronum",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "zandronum.exe",
+                  "child": ".",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.zds"
+                ],
+                "notice": "Writable launcher-managed Windows extraction only. Read-only known-folder fallback and custom save_dir/-savedir excluded. Savegames require matching Zandronum version and WADs; online accounts/settings stay local."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/dsda-doom",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "dsda-doom.exe",
+                  "child": "dsda_doom_data",
+                  "maxParents": 0
+                },
+                "files": [
+                  "freedoom1/**/*.dsg",
+                  "freedoom2/**/*.dsg"
+                ],
+                "notice": "Default organized Freedoom saves only. Custom -save/-data, DOOMDATADIR/DOOMSAVEDIR and unorganized saves excluded. Restore with matching DSDA-Doom version and WAD stack."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/ashes-2063-standalone",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/ashes-2063",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "freedoom/pirate-doom",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/wog",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "holocure/playbound",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/HoloCure",
+                "files": [
+                  "save_n.dat",
+                  "backup_save_n.dat"
+                ],
+                "notice": "HoloCure 0.7.1746645739 progress and backup only; settings, network adapter, logs and mods stay local. Base and multiplayer build share this profile; restore only with a matching game version."
+              },
+              "verified": "Pinned upstream/shipped source and synthetic snapshot/restore reviewed; not gameplay tested. Default-profile scope only; matching engine and content required."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

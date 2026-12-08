@@ -1,0 +1,1429 @@
+{
+  "id": "cloud-save-catalog-completion-20261207-1",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "alien-swarm",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "swarm.exe",
+                  "child": "swarm/save",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.campaignsave"
+                ],
+                "notice": "Unfinished hosted campaigns only. Steam manages medals/XP. Close the game and local server before restore. Original Windows edition only."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/ReactiveDrop/reactivedrop_public_src and https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "alien-swarm/alien-swarm-reactive-drop",
+      "expected": {
+        "installConfig": {
+          "steam": {
+            "appId": "563560"
+          },
+          "external_installer": {
+            "url": "steam://install/563560",
+            "instructions": "Free community continuation on Steam with official full controller support and active multiplayer."
+          },
+          "playbound_installer": {
+            "kind": "external",
+            "url": "steam://install/563560",
+            "steamAppId": "563560",
+            "exeHint": "^reactivedrop\\.exe$",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\swarm.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\AlienSwarmReactiveDrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop_x64.exe"
+            ],
+            "connectArgs": [
+              "+connect",
+              "{host}:{port}"
+            ],
+            "note": "Free community continuation on Steam with official full controller support and active multiplayer."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "steam": {
+            "appId": "563560"
+          },
+          "external_installer": {
+            "url": "steam://install/563560",
+            "instructions": "Free community continuation on Steam with official full controller support and active multiplayer."
+          },
+          "playbound_installer": {
+            "kind": "external",
+            "url": "steam://install/563560",
+            "steamAppId": "563560",
+            "exeHint": "^reactivedrop\\.exe$",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\swarm.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\AlienSwarmReactiveDrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop_x64.exe"
+            ],
+            "connectArgs": [
+              "+connect",
+              "{host}:{port}"
+            ],
+            "note": "Free community continuation on Steam with official full controller support and active multiplayer.",
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "reactivedrop.exe",
+                      "child": "reactivedrop/save",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*.campaignsave"
+                    ],
+                    "notice": "Reactive Drop unfinished hosted campaigns only; Steam manages medals/XP. Close game and server. Original Alien Swarm saves are not interchangeable. Standard Windows executable only."
+                  },
+                  "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/ReactiveDrop/reactivedrop_public_src"
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "alien-swarm/lambda-wars",
+      "expected": {
+        "installConfig": {
+          "steam": {
+            "appId": "270370"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "steam": {
+            "appId": "270370"
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "lambdawars.exe",
+                      "child": "lambdawars/save",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "**/*"
+                    ],
+                    "notice": "Lambda Wars save directory only. Does not include its cfg directory or Alien Swarm campaign saves. Close the game before restore. Windows edition only."
+                  },
+                  "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "boll-deluxe",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "Boll Deluxe.exe",
+                  "child": "SBDX_save",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.cfg"
+                ],
+                "notice": "Old Engine progress, unlocks and time-attack records. Settings are inseparable from unlocks and are restored too. Modded profile filenames depend on the original user folder and are not remapped. Cache and custom assets excluded. Windows only."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/nekonesse/Sonic-Boll-Deluxe-OE"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battlefield-1942-anthology",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "BF1942.exe",
+                  "child": "Mods/bf1942/save",
+                  "maxParents": 0
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Original Battlefield 1942 campaign saves for local profiles. Configuration and multiplayer credentials are excluded. Expansion-specific campaign locations are not included. Close the game before restore."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "among-us",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Innersloth/Among Us",
+                "files": [
+                  "playerStats3"
+                ],
+                "notice": "Local round statistics only. Account progression and cosmetics remain managed by Innersloth. Excludes accounts, tokens and settings. Windows desktop edition only."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "among-us/town-of-us-mira",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-zip",
+            "repo": "AU-Avengers/TOU-Mira",
+            "assetPattern": "TouMira.*x64-epic-msstore\\.zip$"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-zip",
+            "repo": "AU-Avengers/TOU-Mira",
+            "assetPattern": "TouMira.*x64-epic-msstore\\.zip$",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "counter-strike-source",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "8bit-killer",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "citadel-remonstered",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/Citadel/User Data/Default/Citadel",
+                "files": [
+                  "citadelGameState",
+                  "citadelGameState_S0",
+                  "citadelGameState_S1",
+                  "citadelGameState_S2",
+                  "citadelGameState_S3",
+                  "citadelGameState_S4",
+                  "citadelGameState_QS"
+                ],
+                "notice": "Windows PC 1.0.8 default NW.js file storage: five slots, quicksave and slot index. Slot index also contains game settings, which restore together. Browser/cookie fallback and custom user-data directories excluded. Close game before restore."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. Installed official package.json and game/citadel.bundle.min.js (static source inspection)"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "core-keeper",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Pugstorm/Core Keeper/GoG/0",
+                "files": [
+                  "saves/*.json",
+                  "worlds/*.world.gzip",
+                  "worldinfos/*.worldinfo",
+                  "maps/*/*.mapparts.gzip",
+                  "servermaps/*.mapparts.gzip"
+                ],
+                "notice": "Windows GOG offline profile 0 only: characters, worlds and exploration maps. Close game before backup/restore. Use the same offline profile; Galaxy-linked saves and Linux/Wine paths are not remapped. GOG Galaxy manages its own cloud saves. Preferences, backups and account data excluded."
+              },
+              "verified": "Community-source review and synthetic backup/restore passed; not gameplay tested. GOG offline root corroborated by independent player reports; payload documented at https://corekeeper.atma.gg/en/Save_data and https://www.reddit.com/r/CoreKeeperGame/comments/1f7zi0k/; https://www.reddit.com/r/CoreKeeperGame/comments/1f7omil/"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "2045-drone-aces",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/DroneAces2045/Saved/SaveGames",
+                "files": [
+                  "DroneAces2045Campaign.sav",
+                  "SteamDemo_DroneAces2045Campaign.sav",
+                  "DroneAces2045SectorZero.sav",
+                  "DroneAces2045SectorZero_*.sav",
+                  "SteamDemo_DroneAces2045SectorZero.sav",
+                  "SteamDemo_DroneAces2045SectorZero_*.sav"
+                ],
+                "notice": "Windows demo campaign and Sector 00 progression only. Flight Lab account, editor library, replays and settings are excluded. Close the game before restore; use a compatible demo build. Custom user-directory overrides are not covered."
+              },
+              "verified": "Installed shipping-binary static review, known-path existence check (no personal save contents read), and synthetic backup/restore passed; not gameplay tested. Slot literals and progression payload identified in DroneAces2045Demo-Win64-Shipping.exe; Unreal SaveGameSystem uses SaveGames/*.sav."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "diablo-hellfire/devilutionx",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/diasurgical/devilution",
+                "files": [
+                  "single_*.sv",
+                  "single_*.hsv",
+                  "multi_*.sv",
+                  "multi_*.hsv",
+                  "spawn_*.sv",
+                  "spawn_*.hsv",
+                  "share_*.sv",
+                  "share_*.hsv",
+                  "stash.sv",
+                  "stash.hsv",
+                  "stash_spawn.sv",
+                  "stash_spawn.hsv"
+                ],
+                "notice": "Backs up DevilutionX characters and shared stashes in its standard Windows user folder. Restore with a compatible DevilutionX version and matching Diablo or Hellfire data. Portable diablo.ini, custom --save-dir and unpacked-save builds are outside this profile."
+              },
+              "verified": "Source-confirmed standard Windows profile from DevilutionX 1.5.5 pfile.cpp, utils/paths.cpp and Windows README. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/diasurgical/devilution",
+                "files": [
+                  "single_*.sv",
+                  "single_*.hsv",
+                  "multi_*.sv",
+                  "multi_*.hsv",
+                  "spawn_*.sv",
+                  "spawn_*.hsv",
+                  "share_*.sv",
+                  "share_*.hsv",
+                  "stash.sv",
+                  "stash.hsv",
+                  "stash_spawn.sv",
+                  "stash_spawn.hsv"
+                ],
+                "notice": "Backs up DevilutionX characters and shared stashes in its standard Windows user folder. Restore with a compatible DevilutionX version and matching Diablo or Hellfire data. Portable diablo.ini, custom --save-dir and unpacked-save builds are outside this profile."
+              },
+              "verified": "Source-confirmed standard Windows profile from DevilutionX 1.5.5 pfile.cpp, utils/paths.cpp and Windows README. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/diasurgical/devilution"
+                },
+                "files": [
+                  "single_*.sv",
+                  "single_*.hsv",
+                  "multi_*.sv",
+                  "multi_*.hsv",
+                  "spawn_*.sv",
+                  "spawn_*.hsv",
+                  "share_*.sv",
+                  "share_*.hsv",
+                  "stash.sv",
+                  "stash.hsv",
+                  "stash_spawn.sv",
+                  "stash_spawn.hsv"
+                ],
+                "notice": "Standard native DevilutionX characters and stashes only. Requires compatible engine and Diablo/Hellfire data. Portable diablo.ini, custom --save-dir, unpacked saves and Windows/Wine installs are excluded."
+              },
+              "verified": "DevilutionX 1.5.5 source 7223eeac paths.cpp/pfile.cpp and installing.md; SDL2 preference roots. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/diasurgical/devilution"
+                },
+                "files": [
+                  "single_*.sv",
+                  "single_*.hsv",
+                  "multi_*.sv",
+                  "multi_*.hsv",
+                  "spawn_*.sv",
+                  "spawn_*.hsv",
+                  "share_*.sv",
+                  "share_*.hsv",
+                  "stash.sv",
+                  "stash.hsv",
+                  "stash_spawn.sv",
+                  "stash_spawn.hsv"
+                ],
+                "notice": "Standard native DevilutionX characters and stashes only. Requires compatible engine and Diablo/Hellfire data. Portable diablo.ini, custom --save-dir, unpacked saves and Windows/Wine installs are excluded."
+              },
+              "verified": "DevilutionX 1.5.5 source 7223eeac paths.cpp/pfile.cpp and installing.md; SDL2 preference roots. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dota-2",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dragons-dogma-online",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "goose-goose-duck",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "goldeneye-source",
+      "expected": {
+        "launcherInstall.fixes": {
+          "extraExePaths": [
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gameinfo.txt",
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gesource_run.exe",
+            "{steamLibrary}\\steamapps\\common\\Source SDK Base 2007\\hl2.exe"
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "extraExePaths": [
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gameinfo.txt",
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gesource_run.exe",
+            "{steamLibrary}\\steamapps\\common\\Source SDK Base 2007\\hl2.exe"
+          ],
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "gesource_uninstall.exe",
+                  "child": "gesource",
+                  "maxParents": 1
+                },
+                "files": [
+                  "gamestate.txt",
+                  "gesdata.txt"
+                ],
+                "notice": "GoldenEye achievements only; settings excluded. Requires the standard sourcemods/gesource_uninstall.exe anchor beside gesource. SDK-only executable records, missing uninstall markers and alternate mod layouts are unsupported."
+              },
+              "verified": "Official GoldenEye: Source manual-uninstall guide identifies both achievement files and sourcemods launcher layout. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "diablo-hellfire",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}",
+                "files": [
+                  "single_*.sv",
+                  "multi_*.sv",
+                  "single_*.hsv",
+                  "dx/single_*.sv",
+                  "dx/multi_*.sv",
+                  "hellfire/single_*.hsv"
+                ],
+                "notice": "Original GOG Diablo/Hellfire save files beside the selected executable, plus bundled DX/Hellfire subfolders. Does not convert between engines or modes. Restore to the same layout; multiplayer portability is not guaranteed. DevilutionX has its own recipe."
+              },
+              "verified": "Installed GOG readme, launch tasks and binary filename strings; pinned Ludusavi Diablo manifest. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "double-dragon-trilogy",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/ddtrilogy",
+                "files": [
+                  "UserDefault.xml",
+                  "dd1_missionunlock",
+                  "dd1_highscores_arcade",
+                  "dd1_highscores_story",
+                  "dd2_missionunlock",
+                  "dd2_highscores_arcade",
+                  "dd2_highscores_story",
+                  "dd3_missionunlock",
+                  "dd3_highscores_arcade",
+                  "dd3_highscores_story"
+                ],
+                "notice": "GOG ddtrilogy.exe: stage unlocks, scores and UserDefault.xml (settings/lobby name included). Steam-account storage, renamed executables and failed-LocalAppData fallback installs are outside this profile."
+              },
+              "verified": "Static installed GOG 1.10 exe/DLL trace: Cocos2d LocalAppData executable-stem root; exact progress-file fread/fwrite calls. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dungeon-keeper-gold",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "KEEPER.CFG",
+                  "child": "SAVE",
+                  "maxParents": 2
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Original Dungeon Keeper SAVE directory anchored to KEEPER.CFG near the selected game/DOSBox executable. DOS mounts elsewhere are excluded. KeeperFX retains its separate version-specific save profile."
+              },
+              "verified": "Pinned Ludusavi Dungeon Keeper GOG manifest and PCGamingWiki SAVE/KEEPER.CFG locations. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "f-e-a-r-platinum",
+      "expected": {
+        "launcherInstall.fixes": {
+          "storeFolderNames": [
+            "fearplatinumcollection"
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "storeFolderNames": [
+            "fearplatinumcollection"
+          ],
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%PUBLIC%/Documents",
+                "files": [
+                  "Monolith Productions/FEAR/Save/Profile000/SinglePlayer/**/*",
+                  "TimeGate Studios/FEARXP/Save/Profile000/SinglePlayer/**/*",
+                  "TimeGate Studios/FEARXP2/Save/Profile000/SinglePlayer/**/*"
+                ],
+                "notice": "Default Profile000 campaign saves for FEAR, Extraction Point and Perseus Mandate in standard Public Documents. Other profiles or redirected Public Documents are excluded. Restore compatible campaigns. EVO has no inherited campaign profile."
+              },
+              "verified": "Pinned Ludusavi FEAR/Perseus Mandate manifests and publisher profile/save manual. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "f-e-a-r-platinum/fear-evo-combat-evolved",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fountains",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Fountains/saves_RELEASE",
+                "files": [
+                  "**/*.fsave"
+                ],
+                "notice": "FOUNTAINS release save files only; logs and other Godot data excluded. Native builds only. Community/store-metadata profile; GOG package equivalence and physical restoration are not gameplay tested."
+              },
+              "verified": "Steam Auto-Cloud metadata and pinned Ludusavi Fountains manifest; Godot native userdata roots; developer cross-platform cloud announcement. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Godot/app_userdata/Fountains/saves_RELEASE"
+                },
+                "files": [
+                  "**/*.fsave"
+                ],
+                "notice": "FOUNTAINS release save files only; logs and other Godot data excluded. Native builds only. Community/store-metadata profile; GOG package equivalence and physical restoration are not gameplay tested."
+              },
+              "verified": "Steam Auto-Cloud metadata and pinned Ludusavi Fountains manifest; Godot native userdata roots; developer cross-platform cloud announcement. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/godot/app_userdata/Fountains/saves_RELEASE"
+                },
+                "files": [
+                  "**/*.fsave"
+                ],
+                "notice": "FOUNTAINS release save files only; logs and other Godot data excluded. Native builds only. Community/store-metadata profile; GOG package equivalence and physical restoration are not gameplay tested."
+              },
+              "verified": "Steam Auto-Cloud metadata and pinned Ludusavi Fountains manifest; Godot native userdata roots; developer cross-platform cloud announcement. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "flightgear",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/flightgear.org/aircraft-data",
+                "files": [
+                  "*.xml"
+                ],
+                "notice": "Default FG_HOME aircraft persistence XML only (aircraft state and settings together). Use matching aircraft/version. Custom FG_HOME, arbitrary exported flights, recordings and custom aircraft subdirectories are excluded. Native installs only."
+              },
+              "verified": "FlightGear 2024.1.6 pinned fg_init/CocoaHelpers and fgdata aircraft.nas data class. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/FlightGear/aircraft-data"
+                },
+                "files": [
+                  "*.xml"
+                ],
+                "notice": "Default FG_HOME aircraft persistence XML only (aircraft state and settings together). Use matching aircraft/version. Custom FG_HOME, arbitrary exported flights, recordings and custom aircraft subdirectories are excluded. Native installs only."
+              },
+              "verified": "FlightGear 2024.1.6 pinned fg_init/CocoaHelpers and fgdata aircraft.nas data class. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.fgfs/aircraft-data"
+                },
+                "files": [
+                  "*.xml"
+                ],
+                "notice": "Default FG_HOME aircraft persistence XML only (aircraft state and settings together). Use matching aircraft/version. Custom FG_HOME, arbitrary exported flights, recordings and custom aircraft subdirectories are excluded. Native installs only."
+              },
+              "verified": "FlightGear 2024.1.6 pinned fg_init/CocoaHelpers and fgdata aircraft.nas data class. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ground-control-2-operation-exodus",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "gcii.exe",
+                  "child": "profiles",
+                  "maxParents": 1
+                },
+                "files": [
+                  "*/*.gciisave",
+                  "*/*.profile"
+                ],
+                "notice": "Local campaign saves and companion profiles; profile game options are restored with progression. Separate copies stay isolated by gcii.exe. No Massgate account data, registry, mods or executables. Use compatible 1.0.0.8 content."
+              },
+              "verified": "Pinned Ludusavi/PCGamingWiki profile paths, publisher manual on campaign/profile state, Essentials supported-version README. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hypersomnia",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "marvel-snap",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metal-slug-awakening",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "once-human",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "palia",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pinball-fx",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "outrun",
+      "expected": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "outrun-window-size"
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "outrun-window-size"
+            }
+          ],
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "Outrun.exe",
+                  "maxParents": 0,
+                  "child": "Resources/Score"
+                },
+                "files": [
+                  "scoresEasyLow.txt",
+                  "scoresEasyMedium.txt",
+                  "scoresEasyHigh.txt",
+                  "scoresNormalLow.txt",
+                  "scoresNormalMedium.txt",
+                  "scoresNormalHigh.txt",
+                  "scoresHardLow.txt",
+                  "scoresHardMedium.txt",
+                  "scoresHardHigh.txt"
+                ],
+                "notice": "Installed Windows OutRun high scores only. This build uses a flat score directory; Linux v5 mode directories are separate. Controls/settings/logs excluded. Standard executable working directory required."
+              },
+              "verified": "Installed Windows executable strings and nine shipped score filenames confirmed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "darwin": false,
+            "linux": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "OutRun",
+                  "maxParents": 0,
+                  "child": "Resources/Score"
+                },
+                "files": [
+                  "OriginalMode/scoresEasyLow.txt",
+                  "OriginalMode/scoresEasyMedium.txt",
+                  "OriginalMode/scoresEasyHigh.txt",
+                  "OriginalMode/scoresNormalLow.txt",
+                  "OriginalMode/scoresNormalMedium.txt",
+                  "OriginalMode/scoresNormalHigh.txt",
+                  "OriginalMode/scoresHardLow.txt",
+                  "OriginalMode/scoresHardMedium.txt",
+                  "OriginalMode/scoresHardHigh.txt",
+                  "ContinuousMode/scoresEasyLow.txt",
+                  "ContinuousMode/scoresEasyMedium.txt",
+                  "ContinuousMode/scoresEasyHigh.txt",
+                  "ContinuousMode/scoresNormalLow.txt",
+                  "ContinuousMode/scoresNormalMedium.txt",
+                  "ContinuousMode/scoresNormalHigh.txt",
+                  "ContinuousMode/scoresHardLow.txt",
+                  "ContinuousMode/scoresHardMedium.txt",
+                  "ContinuousMode/scoresHardHigh.txt",
+                  "SurvivalMode/scoresEasyLow.txt",
+                  "SurvivalMode/scoresEasyMedium.txt",
+                  "SurvivalMode/scoresEasyHigh.txt",
+                  "SurvivalMode/scoresNormalLow.txt",
+                  "SurvivalMode/scoresNormalMedium.txt",
+                  "SurvivalMode/scoresNormalHigh.txt",
+                  "SurvivalMode/scoresHardLow.txt",
+                  "SurvivalMode/scoresHardMedium.txt",
+                  "SurvivalMode/scoresHardHigh.txt"
+                ],
+                "notice": "Native OutRun 5.0 Linux high scores only. Controls, settings and logs are excluded. Requires the standard executable working directory. Other versions, forks and Windows/Wine installs are not covered."
+              },
+              "verified": "Tagged v5.0-Linux Score.cpp and shipped archive layout confirmed; synthetic SaveData snapshot/restore tested; not gameplay tested. Requires filtered saves and executable-marker resolver in released launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "openarena/omega",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "omega.exe",
+            "url": "https://www.moddb.com/mods/openarena-omega/downloads/omega-341",
+            "fileName": "openarena-omega_3.4.1.2.zip",
+            "versionLabel": "moddb-316641-732ec260d0f09f7b80a78a3dd5dd97ea",
+            "knownExePaths": [
+              "omega.exe"
+            ],
+            "note": "Downloads about 460 MB from ModDB and installs OmegA as its own copy of the game.",
+            "unwrapSingleRoot": true
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "direct-zip",
+            "exeHint": "omega.exe",
+            "url": "https://www.moddb.com/mods/openarena-omega/downloads/omega-341",
+            "fileName": "openarena-omega_3.4.1.2.zip",
+            "versionLabel": "moddb-316641-732ec260d0f09f7b80a78a3dd5dd97ea",
+            "knownExePaths": [
+              "omega.exe"
+            ],
+            "note": "Downloads about 460 MB from ModDB and installs OmegA as its own copy of the game.",
+            "unwrapSingleRoot": true,
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hurry-curry",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/hurrycurry",
+                "files": [
+                  "profile"
+                ],
+                "notice": "Tutorial progress only, with inseparable appearance, last-server address and onboarding preferences. Separate settings.json (controls/audio/display) and server scoreboards are excluded. Native builds only; no browser or Windows/Wine profile mapping."
+              },
+              "verified": "Hurry Curry v3.1.1 commit 520bb97c094fba5c5a943443d9edb8a13c7acded profile.gd/entry.gd and Godot 4.6 platform data paths reviewed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/hurrycurry",
+                "files": [
+                  "profile"
+                ],
+                "notice": "Tutorial progress only, with inseparable appearance, last-server address and onboarding preferences. Separate settings.json (controls/audio/display) and server scoreboards are excluded. Native builds only; no browser or Windows/Wine profile mapping."
+              },
+              "verified": "Hurry Curry v3.1.1 commit 520bb97c094fba5c5a943443d9edb8a13c7acded profile.gd/entry.gd and Godot 4.6 platform data paths reviewed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "linux": {
+              "path": {
+                "directory": "%XDG_DATA_HOME%/hurrycurry",
+                "files": [
+                  "profile"
+                ],
+                "notice": "Tutorial progress only, with inseparable appearance, last-server address and onboarding preferences. Separate settings.json (controls/audio/display) and server scoreboards are excluded. Native builds only; no browser or Windows/Wine profile mapping."
+              },
+              "verified": "Hurry Curry v3.1.1 commit 520bb97c094fba5c5a943443d9edb8a13c7acded profile.gd/entry.gd and Godot 4.6 platform data paths reviewed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hydorah",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}",
+                "files": [
+                  "savegame",
+                  "key_config.ini"
+                ],
+                "notice": "Original freeware Hydorah campaign, secrets and achievements. key_config.ini includes keyboard/joystick/display preferences, which also restore. Standard executable working directory only; custom cwd and protected-install virtualization excluded."
+              },
+              "verified": "Exact official ZIP executable statically extracted with GM8Decompiler 2.2.0; save/load actions and achievement/secret INI writers confirmed; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "medal-of-honor-retro-remake",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/MOH/Saved/SaveGames",
+                "files": [
+                  "Stats.sav",
+                  "MSN?LVL?.sav"
+                ],
+                "notice": "MOHRR v1.1 progress and mission records only. Settings.sav and Unreal Config are excluded. Restore with the same game version; v1.0 saves are not promised compatible."
+              },
+              "verified": "Installed MOH pak v9 SG_Base/SG_Stats classes and actual GVAS class metadata confirm progress slots and root; synthetic SaveData snapshot/restore validated; not gameplay tested. Requires released filtered-save/runtime-guard capabilities."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hawken-hawkening",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "project-celeste",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "red-eclipse",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "regular-human-basketball",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "relic-hunters-zero-remix",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/RelicHuntersZero",
+                "files": [
+                  "saveData.ini"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows Remix saveData.ini only. Embedded language/input/display preferences return on explicit restore. Achievements, workshop data and credentials excluded. Use compatible content; native macOS and Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "renegade-x",
+      "expected": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "renegade-x-prepare"
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "renegade-x-prepare"
+            }
+          ],
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shadow-warrior-classic-complete",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "dosbox_swarrior_single.conf",
+                  "child": ".",
+                  "maxParents": 1
+                },
+                "files": [
+                  "game?.sav",
+                  "dragon/game?.sav"
+                ]
+              },
+              "verified": "Shipped GOG package/static source reviewed; synthetic matched-root filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows GOG DOSBox base/Wanton and Twin Dragon slots. Restore with matching episode/version. Settings, source ports, custom mounts, VirtualStore and non-Windows runtimes excluded."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sport-animals",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-fate-of-the-galaxy",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "Knossos.NET.exe",
+                  "child": "kn_portable/HardLightProductions/FreeSpaceOpen/data/players",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.csg",
+                  "*.json"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows portable CSG/pilot JSON only. Embedded HUD/controls/preferences return on restore; launcher credentials excluded. Use compatible campaign versions. Generic Knossos, custom/mod roots, macOS and Linux are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-galactic-battlegrounds-saga",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "battlegrounds_x1.exe",
+                  "child": "SaveGame",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.gam",
+                  "*.gax",
+                  "*.ga1"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows original/Clone Campaigns saved matches only. Load restored matches manually with matching version/content. Profile unlocks/settings, multiplayer, replays and VirtualStore excluded. Expanding Fronts uses its separate recipe."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galactic-battlegrounds-saga/expanding-fronts",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "battlegrounds_x2.exe",
+                  "child": "SaveGame",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.ga2"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows Expanding Fronts .ga2 matches only in its own install. Load manually with matching version/content. Base/Clone Campaigns, profile unlocks/settings, multiplayer and replays excluded."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "strikers-club",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-spike-cross",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "theme-hospital/corsixth",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/CorsixTH/Saves",
+                "files": [
+                  "**/*.sav"
+                ],
+                "notice": "Backs up saved hospitals and autosaves in the standard Windows folder. Custom save folders and downloaded campaigns are separate. Restore with a compatible CorsixTH version."
+              },
+              "verified": "Developer-source-confirmed CorsixTH v0.70.1 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/CorsixTH/Saves",
+                "files": [
+                  "**/*.sav"
+                ],
+                "notice": "Backs up saved hospitals and autosaves in the standard Windows folder. Custom save folders and downloaded campaigns are separate. Restore with a compatible CorsixTH version."
+              },
+              "verified": "Developer-source-confirmed CorsixTH v0.70.1 rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/CorsixTH/Saves"
+                },
+                "files": [
+                  "**/*.sav",
+                  "quicksave.qs"
+                ],
+                "notice": "CorsixTH 0.70.1 native build: saved hospitals, autosaves and quicksave only. Custom config.path.txt/savegames paths and permission-failure fallback unsupported. Match game version and installed content. Preferences, authentication, logs and downloaded campaigns excluded."
+              },
+              "verified": "Official source reviewed; synthetic SaveData snapshot, restore, safety undo, exclusions and edition isolation passed on a Windows host using platform contexts. Not gameplay tested. Requires filtered-save launcher and confirmed native runtime selection. XDG_CONFIG_HOME capability required; not present in launcher 0.3.250. Requires next launcher release with native-runtime gate; 0.3.250 resolves this profile to null."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/CorsixTH/Saves"
+                },
+                "files": [
+                  "**/*.sav",
+                  "quicksave.qs"
+                ],
+                "notice": "CorsixTH 0.70.1 native build: saved hospitals, autosaves and quicksave only. Custom config.path.txt/savegames paths and permission-failure fallback unsupported. Match game version and installed content. Preferences, authentication, logs and downloaded campaigns excluded."
+              },
+              "verified": "Official source reviewed; synthetic SaveData snapshot, restore, safety undo, exclusions and edition isolation passed on a Windows host using platform contexts. Not gameplay tested. Requires filtered-save launcher and confirmed native runtime selection. XDG_CONFIG_HOME capability required; not present in launcher 0.3.250. Requires next launcher release with native-runtime gate; 0.3.250 resolves this profile to null."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "status": "prepared-recipe-requires-launcher-not-applied",
+  "reviewedOn": "2026-12-07",
+  "game": "stalker-lost-alpha",
+  "method": "Official innoextract 1.9 list and exact fsgame.ltx extraction only; installer/game never run; TLS verification enabled. No actual save contents read.",
+  "tool": {
+    "source": "https://constexpr.org/innoextract/files/innoextract-1.9/innoextract-1.9-windows.zip",
+    "sha256": "6989342c9b026a00a72a38f23b62a8e6a22cc5de69805cf47d68ac2fec993065"
+  },
+  "installer": {
+    "path": "D:/Games/stalker-lost-alpha.playbound-staging/setup.exe",
+    "sha256": "41072bc36c82edfdded9cdb1f881473ecf6ec6089e3df701e277fe6339ed8c35",
+    "productVersion": "1.4007",
+    "fileVersion": "1.4007",
+    "innoDataVersion": "5.4.2.1",
+    "listedMarkers": [
+      "app/fsgame.ltx",
+      "app/bins/fsgame.ltx"
+    ],
+    "listedSaveDirectory": "app/appdata/savedgames/",
+    "listedExecutable": "app/bins/XR_3DA.exe",
+    "listedVersionDocument": "app/1.4007_changelog_EN.txt",
+    "fullBinChecksumsVerified": false
+  },
+  "extractedFiles": [
+    {
+      "archivePath": "app/fsgame.ltx",
+      "bytes": 1125,
+      "sha256": "698e7904e568d372c293e0cb0c36a8350ce6e49e63ecba2263c7a873af3c2b5f"
+    },
+    {
+      "archivePath": "app/bins/fsgame.ltx",
+      "bytes": 1125,
+      "sha256": "698e7904e568d372c293e0cb0c36a8350ce6e49e63ecba2263c7a873af3c2b5f"
+    }
+  ],
+  "rootMappings": {
+    "$app_data_root$": [
+      "true",
+      "false",
+      "$fs_root$",
+      "appdata\\"
+    ],
+    "$game_saves$": [
+      "true",
+      "false",
+      "$app_data_root$",
+      "savedgames\\"
+    ]
+  },
+  "publicInstall": {
+    "slug": "stalker-lost-alpha",
+    "title": "S.T.A.L.K.E.R. Lost Alpha Directors Cut",
+    "blurb": "A buried version of the Zone brought back as a huge, strange, standalone S.T.A.L.K.E.R. campaign.",
+    "kind": "direct-zip",
+    "art": [
+      "#831843",
+      "#f472b6"
+    ],
+    "approxSize": "~16.0 GB",
+    "genres": [
+      "FPS",
+      "Survival"
+    ],
+    "tags": [
+      "Open World"
+    ],
+    "launchMethods": [
+      "install"
+    ],
+    "features": [],
+    "multiplayer": false,
+    "hasServerBrowser": false,
+    "isMultiplayer": false,
+    "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/stalker-lost-alpha/shot-1789838997563-k7e1a.jpg",
+    "url": "https://mirror.playbound.club/launcher-packages/games/stalker-lost-alpha/1789348443595-lostalphadc14007.zip",
+    "fileName": "lostalphadc14007.zip",
+    "versionLabel": "1.4007",
+    "launchArgs": [
+      "-noprefetch",
+      "-nospawncheck"
+    ],
+    "fixes": {
+      "saves": false
+    },
+    "hostLaunch": null,
+    "status": "published",
+    "testing": false
+  },
+  "publicEditions": [
+    {
+      "slug": "official",
+      "id": "virtual:stalker-lost-alpha",
+      "installMethod": "playbound_installer",
+      "installConfig": {
+        "playbound_installer": {
+          "kind": "direct-zip",
+          "repo": null,
+          "assetPattern": null,
+          "exeHint": null,
+          "url": "https://mirror.playbound.club/launcher-packages/games/stalker-lost-alpha/1789348443595-lostalphadc14007.zip",
+          "urlMac": null,
+          "urlMacX64": null,
+          "urlWinArm64": null,
+          "urlLinuxArm64": null,
+          "urlLinux": null,
+          "assetPatternMac": null,
+          "assetPatternLinux": null,
+          "fileName": "lostalphadc14007.zip",
+          "versionLabel": "1.4007",
+          "knownExePaths": [],
+          "installRoot": null,
+          "connectArgs": [],
+          "note": null,
+          "overlayUrl": null,
+          "overlayFileName": null,
+          "overlayDest": null
+        }
+      }
+    }
+  ],
+  "sourceCorroboration": {
+    "repository": "https://github.com/tsnest/lost-alpha-dc-sources-master",
+    "commit": "fbb61af25da7e722d21492cbaebd6670d84e211c",
+    "provenance": "Community mirror of DC engine; bundled installer source declares 1.4004. Not proved identical to shipped 1.4007 engine. Shipped 1.4007 root evidence is the extracted installer files, independently confirmed by public save-location reports.",
+    "files": [
+      {
+        "name": "alife_space.h",
+        "sha256": "cc8e23bbe8bdc49ba824711bb2cdb08112eb71bb719aef610d494717551320fa"
+      },
+      {
+        "name": "alife_storage_manager.cpp",
+        "sha256": "3c084460f49868d699489de457ced4403e274d02861d16d95f6e34aad17fe6ba"
+      },
+      {
+        "name": "console_commands.cpp",
+        "sha256": "fa2c6f7ed125e022adbea5ca20f387ac68e9f01d046574a4e033372be4175eef"
+      },
+      {
+        "name": "LocatorAPI.cpp",
+        "sha256": "f0b3a487f210eb2ee480fcbd00f339d3f7156ad24ac39cdaee00904ca728e56a"
+      },
+      {
+        "name": "LostAlpha.iss",
+        "sha256": "be2d154a39e29d646600c69a776358887985aeba65d7ef28dbbb94b4222794b9"
+      },
+      {
+        "name": "xrCore.cpp",
+        "sha256": "ab1745990e1356a455db212941918f6be3e39f088fa5fc31942baf0e68e307bb"
+      },
+      {
+        "name": "r__screenshot.cpp",
+        "sha256": "ca726544d0d5bece544823bbb4d29eecb4897b903caf5638e99c52d159b495b4"
+      },
+      {
+        "name": "saved_game_wrapper.cpp",
+        "sha256": "a089a393820cb8e1ac929479300eba9db43f59820a330e6251f72158721b9dfb"
+      },
+      {
+        "name": "saved_game_wrapper.h",
+        "sha256": "4a5abff776a5849253622f1358ff676885aa0c645105ef07a86e9972789a77a4"
+      },
+      {
+        "name": "MainMenu.cpp",
+        "sha256": "d6e2b8b129edd3fa92f0abac1949fe293eeb812d8690de1e88fabbf7a0752a38"
+      }
+    ],
+    "findings": [
+      "alife_space.h:22 defines SAVE_EXTENSION .sav; alife_storage_manager.cpp:73 writes it under $game_saves$.",
+      "console_commands.cpp:691-697 appends .dds to save slot and writes the game-save screenshot under $game_saves$; renderer writes DDS bytes.",
+      "LocatorAPI.cpp:533-555 checks working-folder fsgame first, then application root and parent fallback. Merely finding nearest ancestor marker does not establish active fs_root.",
+      "LocatorAPI.cpp:647 rejects duplicate aliases; custom mappings and command-line filesystem/overlay overrides must not be ignored.",
+      "Existing launcher xrEngineLaunch.js selects package-root cwd for bins/XR_3DA.exe; GameLauncher opts.cwd can override it."
+    ]
+  },
+  "payloadProposal": {
+    "files": [
+      "*.sav",
+      "*.dds"
+    ],
+    "relativeDirectory": "appdata/savedgames",
+    "excludes": [
+      "user.ltx",
+      "logs",
+      "screenshots",
+      "downloads",
+      "shader cache",
+      "game assets"
+    ],
+    "activation": "Ready guarded recipe, NOT applied. Requires next launcher release. Exact shipped config hash and standard Windows launch contract only."
+  },
+  "capabilityRequirement": [
+    "Expose effective launched working directory and filesystem-affecting arguments to SaveContext, or establish an equivalent validated standard launch contract. The package-root cwd is not the executable directory.",
+    "Use a bounded package marker such as bins/XR_3DA.exe plus active fsgame.ltx, checking each path component with lstat and rejecting symlinks. Do not choose bins/fsgame.ltx merely because it is nearer.",
+    "Validate bounded active fsgame text: unique exact app_data_root and game_saves aliases map fs_root -> appdata -> savedgames; reject duplicates, absolute/external/traversal changes, malformed definitions and unsupported aliases/overrides. Exact shipped hash is a conservative alternative if active-file selection is already proved.",
+    "Revalidate before snapshot/restore; check actual runtime. Unknown clients must fail closed behind a new requires capability; do not attach an ignored content-assertion property to a legacy ancestor selector.",
+    "Tests must cover duplicate root/bins markers, custom app-data path, custom game_saves alias, altered cwd/arguments, symlinks, missing files and selective SaveData roundtrip preserving preferences. No schema/shared code changed in this review."
+  ],
+  "validation": {
+    "extractorExitCode": 0,
+    "extractedFilesOnly": 2,
+    "equalMarkerHashes": true,
+    "currentSelectorDiagnosticPassed": true,
+    "diagnosticResult": "bins/appdata/savedgames (wrong for launcher package-root cwd)",
+    "gameplayTested": false,
+    "productionRoundtripTested": true,
+    "focusedTestsPassed": 24,
+    "focusedTestsFailed": 0,
+    "command": "node --test launcher/services/verifiedLaunchRoot.test.js launcher/services/verifiedLaunchSaveIntegration.test.js launcher/services/main/saveContext.test.js launcher/services/GameLauncher.test.js",
+    "offlineSchemaValidationPassed": true,
+    "offlineSchemaCommand": "cd platform; node_modules/.bin/tsx scripts/catalog-waves/cloud-completion-lost-alpha.validate.ts",
+    "actualMainContextWiringVerified": true,
+    "mainSyntaxCheckPassed": true
+  },
+  "sources": [
+    "https://constexpr.org/innoextract/",
+    "https://playbound.club/api/games/stalker-lost-alpha/install",
+    "https://playbound.club/api/games/stalker-lost-alpha/editions",
+    "https://www.pcgamingwiki.com/wiki/S.T.A.L.K.E.R.:_Lost_Alpha",
+    "https://www.computerbase.de/forum/threads/stalker-lost-alpha-developers-cut.1679277/page-70",
+    "https://stalkermod.ru/forum/72-Lost-Alpha/71789-lost-alpha-vylety-i-ustranenie-tekh-problem?start=1540"
+  ],
+  "implementation": {
+    "module": "launcher/services/verifiedLaunchRoot.js",
+    "tests": [
+      "launcher/services/verifiedLaunchRoot.test.js",
+      "launcher/services/verifiedLaunchSaveIntegration.test.js"
+    ],
+    "recipe": "platform/scripts/catalog-waves/cloud-completion-lost-alpha.json",
+    "fixture": "launcher/services/fixtures/lost-alpha-14007-fsgame.ltx",
+    "integrationContract": "platform/scripts/catalog-waves/cloud-completion-lost-alpha.integration.md",
+    "implemented": [
+      "Exact bounded config hash and binary marker",
+      "xrEngineLaunch helper cwd/default args validation; custom args/cwd fail closed",
+      "lstat every marker/config/save ancestor and component; symlink rejection",
+      "saveLocations capability dispatch and fresh root assertion in saveOperations/SaveData boundary (I)",
+      "H schema validation",
+      "0.3.250 fails closed",
+      "Authoritative manual/actual-launch context through saveLaunchContext + main/processes + main (I)",
+      "Manual and after-play operations routed through createSaveOperations (I)"
+    ],
+    "remaining": "No source/root ownership blocker for proven standard launch contract. Parent must apply guarded wave and release launcher; custom configurations and non-Windows runtimes deliberately fail closed."
+  },
+  "strictLaunchFixesZodValidation": {
+    "passed": true,
+    "command": "validate-cloud-completion.ts cloud-completion-J.json cloud-completion-J2-editions.json cloud-completion-lost-alpha.json",
+    "operations": 23,
+    "noticeMaxCharacters": 300,
+    "change": "Notice text only; roots, payload filters, guards and full research limits unchanged.",
+    "applied": false
+  }
+}

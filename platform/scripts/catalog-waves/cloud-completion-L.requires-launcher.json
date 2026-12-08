@@ -1,0 +1,226 @@
+{
+  "id": "cloud-completion-l-xdg-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "necesse",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Necesse/saves",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up local characters and worlds. Remote server progress is controlled by that server. Restore with compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Necesse/saves"
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up native macOS Necesse local characters and worlds in the standard save folder. Remote server progress belongs to the host. Restore after closing the game, using compatible game and mod versions. Custom data paths and Wine/Proton installations are excluded."
+              },
+              "verified": "Developer confirms Mac application-data root; current Steam Auto-Cloud configuration mirrored by SteamDB explicitly selects Necesse/saves recursively under MacAppSupport. Synthetic backup/restore tested; gameplay restore not independently validated."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Necesse/saves",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up local characters and worlds. Remote server progress is controlled by that server. Restore with compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Necesse/saves"
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up native macOS Necesse local characters and worlds in the standard save folder. Remote server progress belongs to the host. Restore after closing the game, using compatible game and mod versions. Custom data paths and Wine/Proton installations are excluded."
+              },
+              "verified": "Developer confirms Mac application-data root; current Steam Auto-Cloud configuration mirrored by SteamDB explicitly selects Necesse/saves recursively under MacAppSupport. Synthetic backup/restore tested; gameplay restore not independently validated."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/Necesse/saves"
+                },
+                "files": [
+                  "**/*"
+                ],
+              "notice": "Native Linux local characters/worlds only; remote progress belongs to the host. Close the game and match game/mod versions before restoring. Custom paths and Wine/Proton are excluded. Honors XDG_CONFIG_HOME; requires the updated launcher."
+              },
+              "verified": "Steam Auto-Cloud publisher configuration mirrored by SteamDB explicitly selects LinuxXdgConfigHome/Necesse/saves recursively. Synthetic backup/restore tested; gameplay restore not independently validated. Requires XDG_CONFIG_HOME capable launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rimworld",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+                "files": [
+                  "RimWorld/Saves/*.rws",
+                  "RimWorld by Ludeon Studios/Saves/*.rws"
+                ],
+                "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/RimWorld/Saves"
+                },
+                "files": [
+                  "*.rws"
+                ],
+                "notice": "Native macOS RimWorld colony saves in the standard folder. Restore with matching game version, DLC and mods after closing the game. Custom -savedatafolder paths, multiplayer server state, scenarios, ideologies, settings and Wine installs are excluded."
+              },
+              "verified": "Licensed RimWorld 1.7.5028 rev893 static assembly inspection: GenFilePaths and Bootstrap.ResolvePersistentDataRoot confirm native macOS standard folder and .rws files. Steam Auto-Cloud configuration agrees. Synthetic backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+                "files": [
+                  "RimWorld/Saves/*.rws",
+                  "RimWorld by Ludeon Studios/Saves/*.rws"
+                ],
+                "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/RimWorld/Saves"
+                },
+                "files": [
+                  "*.rws"
+                ],
+                "notice": "Native macOS RimWorld colony saves in the standard folder. Restore with matching game version, DLC and mods after closing the game. Custom -savedatafolder paths, multiplayer server state, scenarios, ideologies, settings and Wine installs are excluded."
+              },
+              "verified": "Licensed RimWorld 1.7.5028 rev893 static assembly inspection: GenFilePaths and Bootstrap.ResolvePersistentDataRoot confirm native macOS standard folder and .rws files. Steam Auto-Cloud configuration agrees. Synthetic backup/restore tested; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Saves"
+                },
+                "files": [
+                  "*.rws"
+                ],
+              "notice": "Native Linux colony saves only. Close the game and match version, DLC and mods before restoring. Custom -savedatafolder, multiplayer server state, scenarios, ideologies, settings and Wine are excluded. Honors XDG_CONFIG_HOME; requires the updated launcher."
+              },
+              "verified": "Licensed RimWorld 1.7.5028 rev893 Bootstrap Linux branch confirms XDG_CONFIG_HOME with HOME/.config fallback; GenFilePaths confirms Saves/*.rws. Synthetic backup/restore tested; not gameplay tested. Requires XDG_CONFIG_HOME capable launcher."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stardew-valley",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.config/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native macOS farm save folders, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods and custom or sandboxed locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Backs up your farms and their previous-day saves. Multiplayer farms are saved on the host computer. Restore with a compatible game version and the required mods, after closing the game."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. Standard Windows save location: https://stardewvalleywiki.com/Saves"
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/.config/StardewValley/Saves",
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native macOS farm save folders, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods and custom or sandboxed locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_CONFIG_HOME%/StardewValley/Saves"
+                },
+                "files": [
+                  "*/*"
+                ],
+                "notice": "Native Linux farm saves, including SaveGameInfo and previous-day saves. Multiplayer progress belongs to the host. Preferences, logs, mods, Proton and sandboxed Steam/Heroic locations are excluded. Close the game before backup or restore; use compatible game and mod versions."
+              },
+              "verified": "Official-source review and synthetic backup/restore checks; gameplay restore not independently validated. DRAFT: requires a released launcher with XDG_CONFIG_HOME default/override support and filtered saves. Sources: https://www.stardewvalley.net/stardew-valley-v1-3-beta/ and https://stardewvalleywiki.com/Saves"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

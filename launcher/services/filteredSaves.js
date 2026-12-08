@@ -1,6 +1,9 @@
 const fs = require("fs/promises");
+const { constants } = require("fs");
 const path = require("path");
 const { DOMParser, XMLSerializer } = require("@xmldom/xmldom");
+const { MAX_JSON_BYTES, validateJsonFieldRule, projectJsonFields, mergeJsonFields } = require("./saveJsonFields");
+const MAX_QUAKE_BYTES = 1024 * 1024;
 
 function validRelative(value) {
   return typeof value === "string" && value.length > 0 && value.length <= 250 &&
@@ -16,6 +19,25 @@ function validateFilter(filter) {
         rule.attributes.some(a => !/^[A-Za-z_][\w.-]*$/.test(a.name) || typeof a.value !== "string" || a.value.length > 100)) {
       throw new Error("Invalid save XML attributes");
     }
+  }
+  if (filter.quakeCvars !== undefined && (!Array.isArray(filter.quakeCvars) || !filter.quakeCvars.length || filter.quakeCvars.length > 10)) throw new Error("Invalid Quake save rules");
+  if (filter.quakeCvars?.length && filter.directory?.requires !== "quake-cvars") throw new Error("Quake saves require a capability selector");
+  const transformed = new Set((filter.xml || []).map(r => r.file.toLowerCase()));
+  for (const rule of filter.quakeCvars || []) {
+    if (!rule || !validRelative(rule.file) || /[*?]/.test(rule.file) ||
+        !filter.files.some(f => f.toLowerCase() === rule.file.toLowerCase()) ||
+        !Array.isArray(rule.names) || !rule.names.length || rule.names.length > 50 ||
+        rule.names.some(n => typeof n !== "string" || !/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(n)) ||
+        new Set(rule.names.map(n => n.toLowerCase())).size !== rule.names.length ||
+        transformed.has(rule.file.toLowerCase())) throw new Error("Invalid Quake save allowlist");
+    transformed.add(rule.file.toLowerCase());
+  }
+  if (filter.jsonFields !== undefined && (!Array.isArray(filter.jsonFields) || !filter.jsonFields.length || filter.jsonFields.length > 10)) throw new Error("Invalid save JSON rules");
+  if (filter.jsonFields?.length && filter.directory?.requires !== "json-fields") throw new Error("Save JSON fields require a capability selector");
+  for (const rule of filter.jsonFields || []) {
+    validateJsonFieldRule(rule);
+    if (!filter.files.some(f => f.toLowerCase() === rule.file.toLowerCase()) || transformed.has(rule.file.toLowerCase())) throw new Error("Ambiguous save JSON rule");
+    transformed.add(rule.file.toLowerCase());
   }
 }
 function matches(pattern, file) {
@@ -77,6 +99,133 @@ function sanitizeXml(text, rule) {
   return new XMLSerializer().serializeToString(doc);
 }
 
+// Parse generated id Tech 3 configs, never execute them. Quotes do not have
+// C/JSON escape semantics: backslashes in progress info strings are literal.
+// Reject command chains, multiline strings, block comments and custom scripts
+// rather than guessing what the engine would execute. Errors never echo data.
+function quakeTokens(line) {
+  if (/[\x00-\x08\x0b-\x1f\x7f]/.test(line)) throw new Error("Malformed Quake save config");
+  const tokens = [];
+  let i = 0;
+  while (i < line.length) {
+    while (/[ \t]/.test(line[i] || "\n")) i++;
+    if (i === line.length || line.startsWith("//", i)) break;
+    if (line[i] === ";" || line.startsWith("/*", i)) throw new Error("Ambiguous Quake save command");
+    let value;
+    const quoted = line[i] === '"';
+    if (line[i] === '"') {
+      const end = line.indexOf('"', ++i);
+      if (end < 0) throw new Error("Unterminated Quake save string");
+      value = line.slice(i, end);
+      i = end + 1;
+      if (i < line.length && !/[ \t]/.test(line[i]) && !line.startsWith("//", i)) throw new Error("Ambiguous Quake save token");
+    } else {
+      const start = i;
+      while (i < line.length && !/[ \t]/.test(line[i])) {
+        if (/[";]/.test(line[i]) || line.startsWith("/*", i) || line.startsWith("//", i)) throw new Error("Ambiguous Quake save token");
+        i++;
+      }
+      value = line.slice(start, i);
+    }
+    tokens.push({ value, quoted });
+  }
+  return tokens;
+}
+
+function parseQuakeConfig(text, rule) {
+  if (text.length > MAX_QUAKE_BYTES) throw new Error("Quake save config exceeds size limit");
+  const allowed = new Set(rule.names.map(n => n.toLowerCase()));
+  const values = new Map(), lines = [];
+  // Latin-1 preserves arbitrary legacy name/bind bytes in the destination.
+  const bom = text.startsWith("\xef\xbb\xbf") ? "\xef\xbb\xbf" : "";
+  text = text.slice(bom.length);
+  for (const match of text.matchAll(/([^\r\n]*)(\r\n|\n|\r|$)/g)) {
+    if (!match[0]) continue;
+    const [raw, body, eol] = match;
+    const parsed = quakeTokens(body);
+    const tokens = parsed.map(t => t.value);
+    const command = tokens[0]?.toLowerCase();
+    let key = null;
+    if (tokens.length) {
+      if (command === "unbindall" && tokens.length === 1) { /* generated config */ }
+      else if (command === "bind" && tokens.length === 3) { /* preserve locally */ }
+      else if (["seta", "set", "sets", "setu"].includes(command) && tokens.length === 3 && /^[A-Za-z_][A-Za-z0-9_]*$/.test(tokens[1])) {
+        const name = tokens[1].toLowerCase();
+        if (allowed.has(name)) {
+          if (command !== "seta" || !parsed[2].quoted || values.has(name) || /[^\x20-\x7e]/.test(tokens[2])) throw new Error("Ambiguous Quake progression assignment");
+          key = name;
+          values.set(key, tokens[2]);
+        }
+      } else throw new Error("Unsupported Quake save command");
+    }
+    lines.push({ raw, eol, key });
+  }
+  return { bom, lines, values };
+}
+
+function projectQuakeCvars(text, rule) {
+  const { values } = parseQuakeConfig(text, rule);
+  return rule.names.filter(n => values.has(n.toLowerCase()))
+    .map(n => `seta ${n} "${values.get(n.toLowerCase())}"\n`).join("");
+}
+
+function mergeQuakeCvars(destination, incoming, rule) {
+  const source = parseQuakeConfig(incoming, rule);
+  if (!source.values.size) throw new Error("Quake config contains no allowlisted progress");
+  const target = parseQuakeConfig(destination, rule);
+  const names = new Map(rule.names.map(n => [n.toLowerCase(), n]));
+  const remaining = new Map(source.values);
+  const newline = target.lines.find(l => l.eol)?.eol || "\n";
+  let result = target.bom + target.lines.map(line => {
+    if (!line.key || !remaining.has(line.key)) return line.raw;
+    const value = remaining.get(line.key);
+    remaining.delete(line.key);
+    return `seta ${names.get(line.key)} "${value}"${line.eol}`;
+  }).join("");
+  for (const [key, value] of remaining) {
+    if (result && !/[\r\n]$/.test(result)) result += newline;
+    result += `seta ${names.get(key)} "${value}"${newline}`;
+  }
+  if (result.length > MAX_QUAKE_BYTES) throw new Error("Merged Quake save config exceeds size limit");
+  return result;
+}
+
+async function readBoundedSave(file, limit) {
+  const entry = await fs.lstat(file);
+  if (!entry.isFile() || entry.isSymbolicLink()) throw new Error("Invalid projected save file");
+  const handle = await fs.open(file, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+  try {
+    const before = await handle.stat();
+    if (!before.isFile() || before.dev !== entry.dev || before.ino !== entry.ino) throw new Error("Projected save file changed during open");
+    if (before.size > limit) throw new Error("Projected save exceeds size limit");
+    // Never use readFile after a size probe: a growing file could allocate an
+    // unbounded buffer. The extra byte distinguishes exact-limit data from EOF.
+    const buffer = Buffer.allocUnsafe(limit + 1);
+    let length = 0;
+    while (length < buffer.length) {
+      const { bytesRead } = await handle.read(buffer, length, buffer.length - length, length);
+      if (!bytesRead) break;
+      length += bytesRead;
+    }
+    const after = await handle.stat();
+    if (length > limit || after.size > limit) throw new Error("Projected save exceeds size limit");
+    if (!after.isFile() || length !== after.size || before.size !== after.size || before.mtimeMs !== after.mtimeMs) throw new Error("Projected save changed during read");
+    const current = await fs.lstat(file);
+    if (!current.isFile() || current.isSymbolicLink() || current.dev !== after.dev || current.ino !== after.ino) throw new Error("Projected save file changed during read");
+    return buffer.subarray(0, length);
+  } finally {
+    await handle.close();
+  }
+}
+
+async function readQuakeConfig(file) {
+  return (await readBoundedSave(file, MAX_QUAKE_BYTES)).toString("latin1");
+}
+
+async function readSaveJson(file) {
+  return readBoundedSave(file, MAX_JSON_BYTES);
+}
+
 async function measureFiltered(root, filter, limit = Infinity) {
   let bytes = 0;
   for (const rel of await selectedFiles(root, filter)) {
@@ -87,28 +236,45 @@ async function measureFiltered(root, filter, limit = Infinity) {
 }
 
 async function copyFiltered(from, to, filter) {
-  let bytes = 0;
+  let bytes = 0, copied = 0;
   const files = await selectedFiles(from, filter);
+  const transformedFiles = new Set();
   for (const rel of files) {
     const source = path.join(from, rel), dest = path.join(to, rel);
     await fs.mkdir(path.dirname(dest), { recursive: true });
     const rule = filter.xml?.find(r => r.file.toLowerCase() === rel.toLowerCase());
-    if (rule) {
+    const quake = filter.quakeCvars?.find(r => r.file.toLowerCase() === rel.toLowerCase());
+    const json = filter.jsonFields?.find(r => r.file.toLowerCase() === rel.toLowerCase());
+    if (quake || json) {
+      if (transformedFiles.has(rel.toLowerCase())) throw new Error("Ambiguous projected save filenames");
+      transformedFiles.add(rel.toLowerCase());
+    }
+    if (quake) {
+      const projected = projectQuakeCvars(await readQuakeConfig(source), quake);
+      if (!projected) continue; // Fresh configs contain only preferences, not a save.
+      await fs.writeFile(dest, projected, "latin1");
+    } else if (json) {
+      const projected = projectJsonFields(await readSaveJson(source), json, { allowEmpty: true });
+      if (projected === null) continue; // Explicit no-progress result only.
+      await fs.writeFile(dest, projected, "utf8");
+    } else if (rule) {
       if ((await fs.stat(source)).size > 16 * 1024 * 1024) throw new Error("Save XML exceeds size limit");
       await fs.writeFile(dest, sanitizeXml(await fs.readFile(source, "utf8"), rule), "utf8");
     } else await fs.copyFile(source, dest);
     bytes += (await fs.stat(dest)).size;
+    copied++;
   }
-  return { files: files.length, bytes };
+  return { files: copied, bytes };
 }
 
-async function restoreFiltered(from, target, filter) {
+async function restoreFiltered(from, target, filter, assertCurrent = () => {}) {
   // A symlink ancestor could otherwise redirect a write outside the save root.
   for (let current = path.resolve(target); ; current = path.dirname(current)) {
     try { if ((await fs.lstat(current)).isSymbolicLink()) throw new Error("Symlink in save destination"); }
     catch (error) { if (error.code !== "ENOENT") throw error; }
     if (path.dirname(current) === current) break;
   }
+  assertCurrent();
   await fs.mkdir(target, { recursive: true });
   const staging = await fs.mkdtemp(path.join(path.dirname(target), ".pb-filter-stage-"));
   const backup = await fs.mkdtemp(path.join(path.dirname(target), ".pb-filter-backup-"));
@@ -127,16 +293,39 @@ async function restoreFiltered(from, target, filter) {
         catch (error) { if (error.code !== "ENOENT") throw error; }
       }
     }
-    for (const rel of await selectedFiles(target, filter)) {
+    const existing = await selectedFiles(target, filter);
+    // Merge all projected configs before mutating any destination. An absent
+    // incoming config must not delete a settings/credential-bearing local file.
+    for (const rel of incoming) {
+      const quake = filter.quakeCvars?.find(r => r.file.toLowerCase() === rel.toLowerCase());
+      const json = filter.jsonFields?.find(r => r.file.toLowerCase() === rel.toLowerCase());
+      if (!quake && !json) continue;
+      const matches = existing.filter(f => f.toLowerCase() === rel.toLowerCase());
+      if (matches.length > 1 || (matches.length === 1 && matches[0] !== rel)) throw new Error("Ambiguous projected save filenames");
+      const staged = path.join(staging, rel);
+      if (quake) {
+        const destination = matches.length ? await readQuakeConfig(path.join(target, rel)) : "";
+        await fs.writeFile(staged, mergeQuakeCvars(destination, await readQuakeConfig(staged), quake), "latin1");
+      } else {
+        const destination = matches.length ? await readSaveJson(path.join(target, rel)) : null;
+        await fs.writeFile(staged, mergeJsonFields(destination, await readSaveJson(staged), json), "utf8");
+      }
+    }
+    for (const rel of existing) {
+      if ([...(filter.quakeCvars || []), ...(filter.jsonFields || [])].some(r => r.file.toLowerCase() === rel.toLowerCase()) && !incoming.includes(rel)) continue;
       await fs.mkdir(path.dirname(path.join(backup, rel)), { recursive: true });
+      assertCurrent();
       await fs.rename(path.join(target, rel), path.join(backup, rel));
       moved.push(rel);
     }
     for (const rel of incoming) {
+      assertCurrent();
       await fs.mkdir(path.dirname(path.join(target, rel)), { recursive: true });
+      assertCurrent();
       await fs.rename(path.join(staging, rel), path.join(target, rel));
       installed.push(rel);
     }
+    assertCurrent();
     return result.files;
   } catch (error) {
     try {
@@ -150,4 +339,4 @@ async function restoreFiltered(from, target, filter) {
   }
 }
 
-module.exports = { validateFilter, selectedFiles, sanitizeXml, measureFiltered, copyFiltered, restoreFiltered };
+module.exports = { validateFilter, selectedFiles, sanitizeXml, projectQuakeCvars, mergeQuakeCvars, measureFiltered, copyFiltered, restoreFiltered };

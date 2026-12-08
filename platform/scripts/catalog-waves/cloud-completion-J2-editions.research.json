@@ -1,0 +1,538 @@
+{
+  "reviewedOn": "2026-12-07",
+  "wave": "cloud-completion-J2-editions.json",
+  "applied": false,
+  "method": "Fresh public install/edition configuration snapshots; publisher/source review plus reliable independent save manifest. JARs downloaded and statically disassembled only, never executed. No installers executed, no player saves read. Guard entire existing installConfig and add only playbound_installer.fixes.saves; preserve unrelated install configuration.",
+  "editions": [
+    {
+      "key": "shattered-pixel-dungeon/rat-king-adventure",
+      "status": "prepared-recipe-requires-launcher",
+      "applied": false,
+      "sources": [
+        "https://github.com/TrashboxBobylev/Rat-King-Adventure/releases/tag/2.3.6",
+        "https://github.com/TrashboxBobylev/Rat-King-Adventure/blob/e14ac82ddf2959935e82ca06e737cb81aaad36b4/desktop/src/main/java/com/zrp200/rkpd2/desktop/DesktopLauncher.java",
+        "https://github.com/TrashboxBobylev/Rat-King-Adventure/blob/e14ac82ddf2959935e82ca06e737cb81aaad36b4/SPD-classes/src/main/java/com/watabou/utils/FileUtils.java",
+        "https://github.com/TrashboxBobylev/Rat-King-Adventure/blob/e14ac82ddf2959935e82ca06e737cb81aaad36b4/core/src/main/java/com/zrp200/rkpd2/GamesInProgress.java",
+        "https://github.com/TrashboxBobylev/Rat-King-Adventure/blob/e14ac82ddf2959935e82ca06e737cb81aaad36b4/core/src/main/java/com/zrp200/rkpd2/Bones.java"
+      ],
+      "scopeAndLimitations": "Exact catalog-matching desktop JAR root; run slots, badges, rankings, journal and bones only. Preferences and authentication excluded. Default JVM user.home required; custom -Duser.home outside scope. Linux supports unset/default or absolute nonempty XDG_DATA_HOME; explicitly empty XDG_DATA_HOME and relative values outside verified scope. Native macOS/Linux additions require next launcher release; Windows/Wine on Unix is not mapped to a native profile. Match fork and content version.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/shattered-pixel-dungeon/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/shattered-pixel-dungeon/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false
+    },
+    {
+      "key": "shattered-pixel-dungeon/rkpd2",
+      "status": "prepared-recipe-requires-launcher",
+      "applied": false,
+      "sources": [
+        "https://github.com/Zrp200/rkpd2/releases/tag/v3.0.0",
+        "https://github.com/Zrp200/rkpd2/blob/0168bde382d5fd466f4b50094d017ee7566fcbd3/desktop/src/main/java/com/zrp200/rkpd2/desktop/DesktopLauncher.java",
+        "https://github.com/Zrp200/rkpd2/blob/0168bde382d5fd466f4b50094d017ee7566fcbd3/SPD-classes/src/main/java/com/watabou/utils/FileUtils.java",
+        "https://github.com/Zrp200/rkpd2/blob/0168bde382d5fd466f4b50094d017ee7566fcbd3/core/src/main/java/com/zrp200/rkpd2/GamesInProgress.java",
+        "https://github.com/Zrp200/rkpd2/blob/0168bde382d5fd466f4b50094d017ee7566fcbd3/core/src/main/java/com/zrp200/rkpd2/Bones.java"
+      ],
+      "scopeAndLimitations": "Exact catalog-matching desktop JAR root; run slots, badges, rankings, journal and bones only. Preferences and authentication excluded. Default JVM user.home required; custom -Duser.home outside scope. Linux supports unset/default or absolute nonempty XDG_DATA_HOME; explicitly empty XDG_DATA_HOME and relative values outside verified scope. Native macOS/Linux additions require next launcher release; Windows/Wine on Unix is not mapped to a native profile. Match fork and content version. Release v3.0.0 contains matching rkpd2-3.0.1.jar; inspect that artifact, not the nonmatching INDEV asset.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/shattered-pixel-dungeon/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/shattered-pixel-dungeon/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false
+    },
+    {
+      "key": "space-station-14/frontier-station",
+      "status": "prepared-provider-managed-progress",
+      "applied": false,
+      "sources": [
+        "https://github.com/new-frontiers-14/frontier-station-14/blob/e19d81b3b296b67f7f52c22639734aa00f64f372/Content.Server/_NF/Bank/BankSystem.cs",
+        "https://github.com/new-frontiers-14/frontier-station-14/blob/e19d81b3b296b67f7f52c22639734aa00f64f372/Content.Server/Preferences/Managers/ServerPreferencesManager.cs"
+      ],
+      "scopeAndLimitations": "Frontier bank deposits/withdrawals update player profiles through server preferences; SetProfile writes SaveCharacterSlotAsync to server database. Client launcher login/cache is not progression. Applies to the catalog SS14 launcher on Windows/macOS/Linux; hosting databases are outside client sync.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/space-station-14/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/space-station-14/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false
+    },
+    {
+      "key": "star-wars-galaxies/infinity",
+      "status": "prepared-provider-managed-progress",
+      "applied": false,
+      "sources": [
+        "https://www.swginfinity.com/faq"
+      ],
+      "scopeAndLimitations": "Official Windows Infinity launcher connects to account characters and provider backups. No local portable character save. Excludes launcher login credentials and profiles; no cross-server restore.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/star-wars-galaxies/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/star-wars-galaxies/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false
+    },
+    {
+      "key": "star-wars-galaxies/legends",
+      "status": "prepared-provider-managed-progress",
+      "applied": false,
+      "sources": [
+        "https://swglegends.com/support/help/policies/account-policies",
+        "https://swglegends.com/support/kb/faq.php?id=9"
+      ],
+      "scopeAndLimitations": "Official Windows Legends launcher. Provider support restores deleted characters from its database; local launcher files do not own character progression. No cross-server restore or credential backup.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/star-wars-galaxies/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/star-wars-galaxies/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false
+    },
+    {
+      "key": "star-wars-galaxies/restoration",
+      "status": "prepared-provider-managed-progress",
+      "applied": false,
+      "sources": [
+        "https://swgr.org/kb/can-i-change-my-account-username.6/"
+      ],
+      "scopeAndLimitations": "Official Windows Restoration launcher. Account/character transfers require provider database work. Local settings/auth are excluded; no cross-server restore.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/star-wars-galaxies/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/star-wars-galaxies/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/tslrcm",
+      "status": "prepared-recipe-conditional-manual-isolation",
+      "applied": false,
+      "sources": [
+        "https://deadlystream.com/files/file/578-tsl-restored-content-mod/",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+        "https://deadlystream.com/files/file/503-kotor-savegame-editor/?changelog=0"
+      ],
+      "scopeAndLimitations": "Current public manual steps explicitly require a separate KOTOR edition folder. Coverage is conditional on following that manual setup: the selected executable must belong to a genuinely separate copy whose Saves directory is not shared with the base game or another mod. The launcher hand-off does not copy or certify isolation; shared roots are unsupported and not automatically detected. The actual selected executable supplies the bounded root; only the five standard slot filenames are selected. Restore with matching game/language/mod versions. Steam cloudsaves, native Unix, Wine, VirtualStore and custom roots excluded.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/star-wars-knights-of-the-old-republic-ii-the-sith-lords/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/star-wars-knights-of-the-old-republic-ii-the-sith-lords/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false,
+      "manualPrecondition": "Separate edition game copy and unshared Saves folder, as explicitly instructed by current public manual setup."
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/m4-78-enhancement-project",
+      "status": "prepared-recipe-conditional-manual-isolation",
+      "applied": false,
+      "sources": [
+        "https://deadlystream.com/files/file/277-m4-78-enhancement-project/",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+        "https://deadlystream.com/files/file/503-kotor-savegame-editor/?changelog=0"
+      ],
+      "scopeAndLimitations": "Current public manual steps explicitly require a separate KOTOR edition folder. Coverage is conditional on following that manual setup: the selected executable must belong to a genuinely separate copy whose Saves directory is not shared with the base game or another mod. The launcher hand-off does not copy or certify isolation; shared roots are unsupported and not automatically detected. The actual selected executable supplies the bounded root; only the five standard slot filenames are selected. Restore with matching game/language/mod versions. Steam cloudsaves, native Unix, Wine, VirtualStore and custom roots excluded.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/star-wars-knights-of-the-old-republic-ii-the-sith-lords/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/star-wars-knights-of-the-old-republic-ii-the-sith-lords/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false,
+      "manualPrecondition": "Separate edition game copy and unshared Saves folder, as explicitly instructed by current public manual setup."
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic/brotherhood-of-shadow",
+      "status": "prepared-recipe-conditional-manual-isolation",
+      "applied": false,
+      "sources": [
+        "https://www.nexusmods.com/kotor/mods/95?tab=description",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+        "https://deadlystream.com/files/file/503-kotor-savegame-editor/?changelog=0"
+      ],
+      "scopeAndLimitations": "Current public manual steps explicitly require a separate KOTOR edition folder. Coverage is conditional on following that manual setup: the selected executable must belong to a genuinely separate copy whose Saves directory is not shared with the base game or another mod. The launcher hand-off does not copy or certify isolation; shared roots are unsupported and not automatically detected. The actual selected executable supplies the bounded root; only the five standard slot filenames are selected. Restore with matching game/language/mod versions. Steam cloudsaves, native Unix, Wine, VirtualStore and custom roots excluded.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/star-wars-knights-of-the-old-republic/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/star-wars-knights-of-the-old-republic/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false,
+      "manualPrecondition": "Separate edition game copy and unshared Saves folder, as explicitly instructed by current public manual setup."
+    },
+    {
+      "key": "star-wars-knights-of-the-old-republic/k1-community-patch",
+      "status": "prepared-recipe-conditional-manual-isolation",
+      "applied": false,
+      "sources": [
+        "https://deadlystream.com/files/file/1258-kotor-1-community-patch/",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+        "https://deadlystream.com/files/file/503-kotor-savegame-editor/?changelog=0"
+      ],
+      "scopeAndLimitations": "Current public manual steps explicitly require a separate KOTOR edition folder. Coverage is conditional on following that manual setup: the selected executable must belong to a genuinely separate copy whose Saves directory is not shared with the base game or another mod. The launcher hand-off does not copy or certify isolation; shared roots are unsupported and not automatically detected. The actual selected executable supplies the bounded root; only the five standard slot filenames are selected. Restore with matching game/language/mod versions. Steam cloudsaves, native Unix, Wine, VirtualStore and custom roots excluded.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/star-wars-knights-of-the-old-republic/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/star-wars-knights-of-the-old-republic/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false,
+      "manualPrecondition": "Separate edition game copy and unshared Saves folder, as explicitly instructed by current public manual setup."
+    },
+    {
+      "key": "team-fortress-2/tf2-classified",
+      "status": "prepared-provider-managed-progress",
+      "applied": false,
+      "sources": [
+        "https://store.steampowered.com/app/3545060/Team_Fortress_2_Classified/"
+      ],
+      "scopeAndLimitations": "Catalog Steam app 3545060 advertises Steam Cloud, achievements and stats. Delegate this route to Steam/provider services; not a claim that durable progress does not exist or that cloud-disabled local saves are covered. No copying Steam account folders. Windows/Linux Steam route only.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/team-fortress-2/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/team-fortress-2/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false
+    },
+    {
+      "key": "team-fortress-2/open-fortress",
+      "status": "prepared-no-durable-progression",
+      "applied": false,
+      "sources": [
+        "https://openfortress.fun/faq/"
+      ],
+      "scopeAndLimitations": "Current external link is the legacy playable alpha, not the upcoming Steam release. Official FAQ describes multiplayer combat and separate cosmetics, with no TF2 cosmetic carryover. No documented resumable local campaign in this route; explicit local campaign opt-out, not a promise about upcoming narrative/progression. Windows client/Proton only; native Linux server is not client coverage.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/team-fortress-2/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/team-fortress-2/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false
+    },
+    {
+      "key": "teeworlds/ddnet",
+      "status": "prepared-provider-managed-progress",
+      "applied": false,
+      "sources": [
+        "https://ddnet.org/server/",
+        "https://github.com/ddnet/ddnet/blob/e5ebaeaad935abc65cf0470a1701877fa258856b/src/game/server/scoreworker.cpp"
+      ],
+      "scopeAndLimitations": "Catalog DDNet 19.9 client on Windows/macOS/Linux: race results and /save team states are server SQL records (SaveTeam/LoadTeam). Local ddnet-saves.txt contains retrieval codes, not the authoritative save; exclude it along with passwords, rcon/timeout codes, settings, demos and ghosts. Self-hosted/offline server database administration is outside client sync.",
+      "publicInstallEndpoint": "https://playbound.club/api/games/teeworlds/install",
+      "publicEditionsEndpoint": "https://playbound.club/api/games/teeworlds/editions",
+      "sourceReviewed": true,
+      "gameplayTested": false
+    }
+  ],
+  "staticReceipts": [
+    {
+      "file": "ddnet.score.cpp",
+      "bytes": 13389,
+      "sha256": "fdb7afd52bf89b468019be6e8d57129a0eb82bfb51d561caf3d97e7c20fecef4"
+    },
+    {
+      "file": "ddnet.scoreworker.cpp",
+      "bytes": 58474,
+      "sha256": "69e91410f252a639a88c3712d99bca69f40148d1ec757caf9797d0e6764175f2"
+    },
+    {
+      "file": "frontier-station-14.BankSystem.cs",
+      "bytes": 12948,
+      "sha256": "88ab08baa0c2a1b1b8a983aec51b9a8c74eedbce584d16fd22e28b40c21eb58a"
+    },
+    {
+      "file": "frontier-station-14.BankSystem.Ledger.cs",
+      "bytes": 4477,
+      "sha256": "64d4ace61933d8573e0e90a81b449132d5f4dd885c055b5a82106e5551d221cb"
+    },
+    {
+      "file": "frontier.ServerPreferencesManager.cs",
+      "bytes": 18521,
+      "sha256": "ecbb1622de3dea27e4960d6dcee3553b307135cd072327330b5311540d9e7fd5"
+    },
+    {
+      "file": "libgdx-files.javap.txt",
+      "bytes": 13455,
+      "sha256": "0c11665d6d150c860591f4be8618bd8c0502d2cb5e5180d40d0c7aef31e0b13e"
+    },
+    {
+      "file": "Rat-King-Adventure.Badges.java",
+      "bytes": 45013,
+      "sha256": "62dfac45a335f6434166b5630e31dc066b0e0bc533920e25bf6a676cb716aeeb"
+    },
+    {
+      "file": "Rat-King-Adventure.Bones.java",
+      "bytes": 6847,
+      "sha256": "9d1d7ad548cf24d6c3344a87bae010e5f74c30ed87b04ac65e61100281a82a2a"
+    },
+    {
+      "file": "Rat-King-Adventure.DesktopLauncher.java",
+      "bytes": 7667,
+      "sha256": "ec417c4cbdec14348ec9db9950eeece873efb5b038149af3530a31f6b8a99585"
+    },
+    {
+      "file": "Rat-King-Adventure.Dungeon.java",
+      "bytes": 33680,
+      "sha256": "e891cb5677cda76093ce029300596b1600c8b2772f7efc1441154c47e776132a"
+    },
+    {
+      "file": "Rat-King-Adventure.FileUtils.java",
+      "bytes": 6339,
+      "sha256": "a25086578042e0954919d154e3acfb6dfb755e66b6897e28a04260b66c875f41"
+    },
+    {
+      "file": "Rat-King-Adventure.GamesInProgress.java",
+      "bytes": 5834,
+      "sha256": "dcdb4caf0ff8b2076788c621e93b23bd3656b2da8f0f664675fde0ccecbe8de5"
+    },
+    {
+      "file": "Rat-King-Adventure.jar",
+      "bytes": 61698475,
+      "sha256": "c0d9b6c7b956915dc1b954e5616193730a2b8ed7b147a9a34d1f8a549f24ce7e"
+    },
+    {
+      "file": "Rat-King-Adventure.Journal.java",
+      "bytes": 1907,
+      "sha256": "6bb4970a202ce96d4fc30182497b634af2168083faadc13b8dcdbc694d15de3e"
+    },
+    {
+      "file": "Rat-King-Adventure.MANIFEST.MF",
+      "bytes": 234,
+      "sha256": "d88488a762a17ac1464a6d0bab9d9352e2c9e593161a21b92b1c88d3c6191d93"
+    },
+    {
+      "file": "Rat-King-Adventure.Rankings.java",
+      "bytes": 18259,
+      "sha256": "46f8ae4a48fa57f841f132322fc1dcc5d0e198ab349704dc32c41b4a4216e548"
+    },
+    {
+      "file": "Rat-King-Adventure.ShatteredPixelDungeon.java",
+      "bytes": 7036,
+      "sha256": "10ecfc3ea39467f9a8c554eabc53cacfaec14c389eddc99488c2ca2f0c8f04fe"
+    },
+    {
+      "file": "rkpd2.Badges.java",
+      "bytes": 39725,
+      "sha256": "2264f938f3eb8432661f6c1d439e578e4dd1ae1392018edb996d9584985e8c61"
+    },
+    {
+      "file": "rkpd2.Bones.java",
+      "bytes": 6847,
+      "sha256": "9d1d7ad548cf24d6c3344a87bae010e5f74c30ed87b04ac65e61100281a82a2a"
+    },
+    {
+      "file": "rkpd2.catalog.jar",
+      "bytes": 52104246,
+      "sha256": "dc1234c7e0e2e4f5ee6ac6afb708ab397627682310273c368e20cb66008dc550"
+    },
+    {
+      "file": "rkpd2.catalog.MANIFEST.MF",
+      "bytes": 213,
+      "sha256": "2b309a9863a3bc6f2acb8f56917d14020b5d128880fb36893feb6208cf9f909e"
+    },
+    {
+      "file": "rkpd2.DesktopLauncher.java",
+      "bytes": 7768,
+      "sha256": "477ca33609356fa51342cc4f4342c8d3163c28813664b087fcb4ee5c68541c2e"
+    },
+    {
+      "file": "rkpd2.Dungeon.java",
+      "bytes": 30386,
+      "sha256": "5d45034deb6e10f787c3d434caed4265de32c677ec1307e837f01b78b73d0f5a"
+    },
+    {
+      "file": "rkpd2.FileUtils.java",
+      "bytes": 6339,
+      "sha256": "a25086578042e0954919d154e3acfb6dfb755e66b6897e28a04260b66c875f41"
+    },
+    {
+      "file": "rkpd2.GamesInProgress.java",
+      "bytes": 5780,
+      "sha256": "188c0068e50847ca9c393121e888355440940eaba8a8be043a48b88538e25aad"
+    },
+    {
+      "file": "rkpd2.Journal.java",
+      "bytes": 1907,
+      "sha256": "6bb4970a202ce96d4fc30182497b634af2168083faadc13b8dcdbc694d15de3e"
+    },
+    {
+      "file": "rkpd2.Rankings.java",
+      "bytes": 16971,
+      "sha256": "754ff06878dec4a4e3e2beb09ed28cfad5f3977f61ec484b15726ada8a17ac7f"
+    },
+    {
+      "file": "rkpd2.ShatteredPixelDungeon.java",
+      "bytes": 6104,
+      "sha256": "2a6042dac9a007b2d1531f5ea87097ce1301da48f7053b57570eb540063c96eb"
+    },
+    {
+      "file": "Rat-King-Adventure.javap.txt",
+      "bytes": 316252,
+      "sha256": "47f2eed4721d3171d4e2c60f79b6e65515df527d2cefe70f20b31d4e013ed070"
+    },
+    {
+      "file": "rkpd2.javap.txt",
+      "bytes": 308963,
+      "sha256": "51f375c46f50358f1a7cb92d4a76881598cddf52422ea1917f16ce7c3d5fde05"
+    },
+    {
+      "file": "manifest.yaml",
+      "bytes": 17850662,
+      "sha256": "b2d157247323cfb2cf3c047a468883d8b67948d8ac5f81ce45148276d729eb8c"
+    }
+  ],
+  "shippedArtifactNotes": {
+    "ratKingAdventure": "2.3.6 desktop JAR, Specification-Title Rat King Adventures, Implementation-Title com.zrp200.rkpd2abyssal; vendor zrp200.",
+    "rkpd2": "v3.0.0 release asset matching public regex is rkpd2-3.0.1.jar; manifest title RKPD2, implementation com.zrp200.rkpd2. Nonmatching INDEV artifact not used.",
+    "fileOwnership": "Both shipped DesktopLauncher bytecode and source select the listed platform roots. libGDX Lwjgl3Files externalPath is user.home, not redirected APPDATA. GamesInProgress/FileUtils and Dungeon select game%d/game.dat and depth*.dat; Badges/Rankings/Journal/Bones select their named dat files. No whole-profile backup.",
+    "kotorPayload": "KSE 3.3.7a author readme applies to KotOR and TSL: executable markers swkotor.exe/swkotor2.exe, install/saves, one subfolder per save containing savegame.sav, partytable.res, savenfo.res, GLOBALVARS.res. Brotherhood author packaged save also contains Screen.tga. Windows case-insensitive exact five-name filters preserve unrelated settings/auth even within slot folders."
+  },
+  "validation": {
+    "status": "passed",
+    "tests": 19,
+    "actualSaveDataProfiles": 10,
+    "explicitOptOuts": 7,
+    "conditionalManualIsolationProfiles": 4,
+    "sharedRootLimitationExplicit": true,
+    "gameplayTested": false,
+    "passed": 19,
+    "failed": 0,
+    "strictSchemaOperations": 13,
+    "backupRestoreSafetyUndoPassed": true,
+    "combinedJ2J3TestsPassed": 23
+  },
+  "publicGuardCheck": {
+    "checkedAt": "2026-12-08T02:28:30.318212+00:00",
+    "checked": 13,
+    "mismatches": 0,
+    "method": "Unauthenticated public GET edition endpoints; expected installConfig guards compared exactly; no writes."
+  },
+  "strictLaunchFixesZodValidation": {
+    "passed": true,
+    "operations": 13,
+    "noticeMaxCharacters": 300,
+    "applied": false
+  },
+  "kotorIsolationCorrection": {
+    "reviewedOn": "2026-12-07",
+    "decision": "Final decision under explicit user direction: retain four conditional Windows recipes for the documented manually separate-copy contract. No automatic copy or runtime-enforced isolation is claimed. Shared installs are unsupported and not automatically detected.",
+    "publicManualInstructions": "All four instructions explicitly request a separate KOTOR copy; that is user guidance, not an enforced runtime ownership check.",
+    "launcherEvidence": [
+      {
+        "file": "launcher/main.js",
+        "function": "installGameInner",
+        "finding": "For requested edition installMethod manual, opens installAction.href/website and returns external. Separate managed game-copy path is not reached."
+      },
+      {
+        "file": "launcher/services/main/core.js",
+        "function": "catalogEntryFromEdition",
+        "finding": "Returns installable entry only when installConfig.playbound_installer.kind exists; manual-only configs have no kind. Adding fixes alone does not create a copy recipe."
+      },
+      {
+        "file": "launcher/services/main/core.js",
+        "function": "editionInstallDir",
+        "finding": "Per-edition managed directory helper exists, but it does not certify that externally installed/manual selected executables are distinct."
+      },
+      {
+        "file": "launcher/services/main/processes.js",
+        "function": "saveContextFor",
+        "finding": "Uses selected edition exe directory, but no assertion rejects another edition using that same executable/root."
+      }
+    ],
+    "sameRootRisk": "Bounded executable marker establishes a KOTOR root but cannot establish which content mod owns a slot. Snapshot edition IDs do not partition the shared on-disk Saves folder. Consistent with H WoG safety decision.",
+    "localSourceReceipts": [
+      {
+        "file": "launcher/main.js",
+        "sha256": "6f015ddf917884115bdd8399e47c386e863be72c0a5f743d203e71ad2823a62e"
+      },
+      {
+        "file": "launcher/services/main/core.js",
+        "sha256": "3c90c6bf9619640c7fc91c3687d6cf1563d067e468b930a79ed0888b7df2a35a"
+      },
+      {
+        "file": "launcher/services/main/processes.js",
+        "sha256": "c0255fa7ce4295b77473dae61b7a949fcc1bdfb155eaebd01cebbfbaa03a307d"
+      }
+    ],
+    "withdrawnProposals": [
+      {
+        "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/tslrcm",
+        "withdrawnProfile": {
+          "win32": {
+            "path": {
+              "directory": {
+                "ancestor": "{exeDir}",
+                "marker": "swkotor2.exe",
+                "child": "Saves",
+                "maxParents": 0
+              },
+              "files": [
+                "*/SAVEGAME.sav",
+                "*/GLOBALVARS.res",
+                "*/PARTYTABLE.res",
+                "*/savenfo.res",
+                "*/Screen.tga"
+              ],
+              "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+            },
+            "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+          },
+          "darwin": false,
+          "linux": false
+        }
+      },
+      {
+        "key": "star-wars-knights-of-the-old-republic-ii-the-sith-lords/m4-78-enhancement-project",
+        "withdrawnProfile": {
+          "win32": {
+            "path": {
+              "directory": {
+                "ancestor": "{exeDir}",
+                "marker": "swkotor2.exe",
+                "child": "Saves",
+                "maxParents": 0
+              },
+              "files": [
+                "*/SAVEGAME.sav",
+                "*/GLOBALVARS.res",
+                "*/PARTYTABLE.res",
+                "*/savenfo.res",
+                "*/Screen.tga"
+              ],
+              "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+            },
+            "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+          },
+          "darwin": false,
+          "linux": false
+        }
+      },
+      {
+        "key": "star-wars-knights-of-the-old-republic/brotherhood-of-shadow",
+        "withdrawnProfile": {
+          "win32": {
+            "path": {
+              "directory": {
+                "ancestor": "{exeDir}",
+                "marker": "swkotor.exe",
+                "child": "saves",
+                "maxParents": 0
+              },
+              "files": [
+                "*/SAVEGAME.sav",
+                "*/GLOBALVARS.res",
+                "*/PARTYTABLE.res",
+                "*/savenfo.res",
+                "*/Screen.tga"
+              ],
+              "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+            },
+            "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+          },
+          "darwin": false,
+          "linux": false
+        }
+      },
+      {
+        "key": "star-wars-knights-of-the-old-republic/k1-community-patch",
+        "withdrawnProfile": {
+          "win32": {
+            "path": {
+              "directory": {
+                "ancestor": "{exeDir}",
+                "marker": "swkotor.exe",
+                "child": "saves",
+                "maxParents": 0
+              },
+              "files": [
+                "*/SAVEGAME.sav",
+                "*/GLOBALVARS.res",
+                "*/PARTYTABLE.res",
+                "*/savenfo.res",
+                "*/Screen.tga"
+              ],
+              "notice": "Only a manually isolated edition copy; Saves must not be shared with base/other mods. Shared folders are not detected automatically and are unsupported. Match game/language/mod versions. Five standard slot files only; Steam cloudsaves, Unix/Wine, VirtualStore and custom roots excluded."
+            },
+            "verified": "Publisher manual separate-copy contract and save format reviewed; synthetic actual SaveData backup/restore passed; not gameplay tested. Requires a manually isolated Windows install; shared roots are unsupported, not automatically detected."
+          },
+          "darwin": false,
+          "linux": false
+        }
+      }
+    ],
+    "historicalProposalNote": "Stored profiles preserve the prior root/filter shape for the shared-root regression; they are not evidence of enforced isolation."
+  }
+}

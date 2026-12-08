@@ -1,0 +1,1882 @@
+{
+  "capturedAt": "2026-12-08T02:01:24.140Z",
+  "status": "prepared-not-applied",
+  "gameplayTested": false,
+  "publicCatalog": {
+    "capturedAt": "2026-12-08T01:57:14.402Z",
+    "games": [
+      {
+        "slug": "luanti",
+        "install": {
+          "slug": "luanti",
+          "title": "Luanti",
+          "blurb": "An infinite voxel sandbox — and an engine for a thousand games.",
+          "kind": "github-zip",
+          "art": [
+            "#14532d",
+            "#a3e635"
+          ],
+          "approxSize": "~150 MB",
+          "genres": [
+            "Sandbox",
+            "Simulation"
+          ],
+          "tags": [
+            "Voxel",
+            "Building",
+            "Survival",
+            "Game Platform"
+          ],
+          "launchMethods": [
+            "install",
+            "server"
+          ],
+          "features": [],
+          "multiplayer": true,
+          "hasServerBrowser": true,
+          "isMultiplayer": true,
+          "coverImage": "https://playbound.club/games/luanti/cover.webp",
+          "repo": "luanti-org/luanti",
+          "assetPattern": "-win64\\.zip$",
+          "exeHint": "luanti|minetest",
+          "versionLabel": "5.18.1",
+          "connectArgs": [
+            "--go",
+            "--address",
+            "{host}",
+            "--port",
+            "{port}"
+          ],
+          "fixes": {
+            "modsDir": {
+              "paths": [
+                "%APPDATA%/Luanti"
+              ],
+              "fallback": "%APPDATA%/Minetest"
+            }
+          },
+          "hostLaunch": {
+            "port": 30000,
+            "protocol": "udp",
+            "binaryHint": "luantiserver",
+            "argsTemplate": [
+              "--port",
+              "{port}"
+            ]
+          },
+          "status": "published",
+          "testing": false
+        },
+        "editions": {
+          "game": {
+            "slug": "luanti",
+            "title": "Luanti"
+          },
+          "editions": [
+            {
+              "id": "virtual:luanti",
+              "gameSlug": "luanti",
+              "slug": "official",
+              "name": "Official",
+              "shortDescription": "An infinite voxel sandbox — and an engine for a thousand games.",
+              "description": "A blocky landscape does not tell you what kind of game you have entered. It might contain familiar survival crafting, a demanding wilderness simulation, or a puzzle world where even making a useful tool requires an experiment. Luanti makes that ambiguity a virtue. Formerly called Minetest, this free, open-source platform supplies the engine for community-created voxel games rather than insisting that every world follow one set of rules. Choosing the game that runs on it is the first meaningful decision, and it changes much more than the scenery.\n\nThe project began in 2010 and adopted the Luanti name in 2024. That change helped distinguish the broader engine from Minetest Game, the older sandbox that was once bundled with it. The name combines the project's Lua scripting foundation with a Finnish word associated with creation, which is a fair description of its priorities. Luanti is built to be altered. A player can settle into an existing game, add compatible modifications, join someone else's server, or start constructing an entirely different experience from the same basic machinery.\n\nIts worlds are enormous without being literally infinite. The engine supports dimensions reaching roughly sixty-two thousand blocks across each axis, with unusually generous room above and below the surface. That vertical scope makes deep excavation and ambitious structures feel like real possibilities rather than small variations on a shallow map. Procedural terrain supplies the raw setting, but a game's design determines what the landscape means. A cavern can be a source of material, a dangerous expedition, a place to build, or simply an invitation to see how far it continues.\n\nVoxeLibre is one of the clearest starting points for players who want recognizable survival play. Developed from the MineClone2 lineage, it combines gathering, mining, crafting, building, exploration, and encounters with creatures. The familiar sequence of finding resources and improving your tools gives construction a practical context: your home is something you made possible through activity in the world. It is an independent free-software game, with its own development direction, rather than Minecraft running inside another launcher. That distinction becomes useful once you start exploring what its creators have changed or extended.\n\nMineclonia shares that ancestry but identifies stability, multiplayer performance, and feature work as particular priorities. Its resemblance to familiar block-building survival is therefore intentional, while its implementation belongs to Luanti's ecosystem. Comparing it with VoxeLibre is more interesting than treating one as a different texture pack for the other. They are separate projects with different choices about development. For a group building a lasting shared world, those choices can matter just as much as whether the opening minutes contain a recognizable tree, crafting recipe, or ore deposit.\n\nNodeCore is where familiar instincts become wonderfully unreliable. Warr1024's game places crafting into the world itself, with minimal interface between you and the materials. Progress depends on recognizing patterns and discovering interactions rather than selecting a known recipe from a comfortable menu. Its technology can grow into optical logic and machinery assembled from physical parts. The setting looks simple because the components are blocks; the relationships between those components are where the complexity lives. It rewards the player who sees an unexplained object and wants to investigate rather than immediately consult a shopping list.\n\nExile, developed by the Exile Team and maintained through Mantar's project, makes the world more hostile in another way. Food, water, shelter, and temperature become pressing concerns, with exhaustion and exposure turning the environment into an active opponent. Primitive technology has a practical purpose because a kiln, a fire, or a weatherproof shelter can change your ability to endure the next stretch of life. Building is still creative, but it begins with necessity. A modest structure that keeps its inhabitant alive can feel more significant than an ornamental tower in a gentler game.\n\nAsuna offers a more scenic invitation. EmptyStar's project brings together community biome and decoration work into an expansive landscape of varied forests, meadows, deserts, wetlands, and other environments. Plants, animals, crops, and decorative stone give exploration plenty to notice and builders plenty to work with. Its credits are part of its identity: much of that richness comes from gathering compatible contributions into a coherent world. It is a good example of how Luanti's openness can produce a distinct atmosphere through thoughtful selection, not only through inventing every system from scratch.\n\nContentDB ties this variety together. Available through the client and the web, it organizes games, mods, and texture packs so the ecosystem is something players can browse rather than a pile of unrelated downloads. Those categories do different jobs. A game defines the main rules and content; a mod extends or changes a compatible game; a texture pack alters presentation. Compatibility matters because a mod written around one game's objects cannot automatically understand another game's entirely different vocabulary. The interesting part is choosing a combination with a purpose rather than adding everything that has an appealing name.\n\nMultiplayer is built into the platform, with local play, hosted worlds, and public servers offering different social arrangements. Joining a server can introduce its own game, modifications, and community expectations. That gives the same engine room for quiet cooperative construction and more structured public experiences. The world belongs to a particular setup, so the server's rules help define what you are actually playing. A familiar-looking block is not a guarantee that the surrounding economy, protections, or objectives work exactly as they did in your previous world.\n\nFor creators, Lua scripting and public documentation provide a route from small changes to complete games. The same openness that permits a new decorative object can support new crafting systems or an unfamiliar model of survival. You do not need to write code to benefit from that work; the differing games already demonstrate the possibilities. But being able to inspect and extend the rules gives Luanti a particular character. It invites curiosity about how a world works and leaves the door open when curiosity becomes an idea worth building.\n\nPlayBound handles the setup. PlayBound installs Luanti for you in one click. Plug in a controller and the launcher writes its bindings into the game's own settings the first time, then leaves them alone if you rebind anything yourself. Cloud saves come built in: the launcher backs up your progress after every session, and a free PlayBound account restores it after a reinstall or on a new PC. For multiplayer, PlayBound Connect lets you join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Start a party and everyone launches straight into the same game.\n\nThe tradeoff is unevenness. Games and mods have different levels of polish, different development rhythms, and different ambitions, so there is no single universal Luanti experience to recommend to everyone. That is also its strongest reason to exist. It offers a broad, modifiable foundation on which one group can build a cozy village, another can argue with NodeCore's materials, and another can discover that surviving the weather is quite enough adventure for today.",
+              "type": "official",
+              "status": "active",
+              "visibility": "public",
+              "sortOrder": -1,
+              "isDefault": true,
+              "branding": {
+                "heroImage": "/games/luanti/cover.webp",
+                "screenshots": [
+                  "https://www.luanti.org/media/gallery/1.jpg",
+                  "https://www.luanti.org/media/gallery/2.jpg"
+                ],
+                "videos": []
+              },
+              "links": {
+                "website": "https://www.luanti.org",
+                "discord": "https://discord.gg/minetest",
+                "github": "https://github.com/luanti-org/luanti"
+              },
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "github-zip",
+                  "repo": "luanti-org/luanti",
+                  "assetPattern": "-win64\\.zip$",
+                  "exeHint": "luanti|minetest",
+                  "url": null,
+                  "urlMac": null,
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": null,
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": null,
+                  "versionLabel": null,
+                  "knownExePaths": [],
+                  "installRoot": null,
+                  "connectArgs": [
+                    "--go",
+                    "--address",
+                    "{host}",
+                    "--port",
+                    "{port}"
+                  ],
+                  "note": null,
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null
+                }
+              },
+              "requirements": {
+                "min": "1.5 GHz CPU · 2 GB RAM · OpenGL 2.0 GPU · 500 MB storage",
+                "recommended": "2.5 GHz CPU · 4 GB RAM · Any modern GPU · 1 GB storage"
+              },
+              "platforms": [
+                "Windows",
+                "macOS",
+                "Linux",
+                "Android"
+              ],
+              "features": [
+                "Multiplayer",
+                "Dedicated Servers",
+                "Mod Support",
+                "Family Friendly",
+                "Cross-play"
+              ],
+              "tags": [
+                "Voxel",
+                "Building",
+                "Survival",
+                "Game Platform"
+              ],
+              "aliases": [],
+              "languages": [],
+              "patchNotes": [],
+              "faq": [
+                {
+                  "q": "Is Luanti free?",
+                  "a": "Yes, entirely. Luanti is open-source under LGPL-2.1 with no purchase, subscription, account requirement or advertising. Every game mode in the content browser is also free."
+                },
+                {
+                  "q": "Is Luanti the same as Minetest?",
+                  "a": "Yes. Minetest was renamed to Luanti in 2024. It is the same project with the same engine and content ecosystem."
+                },
+                {
+                  "q": "Is Luanti a good Minecraft alternative?",
+                  "a": "It is the strongest free one, with important caveats. It is smaller, faster, runs on far weaker hardware, has first-class Lua modding, and cannot be shut down. But it is an engine with hundreds of community game modes rather than one curated game, so the default experience is sparse — install a game mode before judging it."
+                },
+                {
+                  "q": "Why does Luanti feel empty when I start it?",
+                  "a": "Because vanilla Luanti is a platform, not a finished game. Open the content browser, install a game mode such as MineClone or a survival pack, and start a world with that instead. The default sandbox is not representative."
+                },
+                {
+                  "q": "Can Luanti run on a Raspberry Pi?",
+                  "a": "Yes. Luanti runs on Raspberry Pi and other low-powered hardware, which is one of its clearest practical advantages over Minecraft."
+                },
+                {
+                  "q": "Does Luanti have multiplayer?",
+                  "a": "Yes. Luanti has multiplayer. You can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host a game on your own PC. PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher, with the dedicated server started for you if you choose one. It also supports cross-play. There is no subscription and no paid multiplayer tier."
+                }
+              ],
+              "verified": true,
+              "verificationLevel": "official",
+              "population": null,
+              "virtual": true,
+              "installAction": {
+                "kind": "launcher",
+                "label": "Install with PlayBound",
+                "href": "playbound://install/luanti?edition=official",
+                "method": "playbound_installer",
+                "platforms": [
+                  "Windows",
+                  "macOS",
+                  "Linux",
+                  "Android"
+                ]
+              }
+            },
+            {
+              "id": "6a85f310d820a85ba902b620",
+              "gameId": "6a6512ab42d7305fe3b7aba5",
+              "gameSlug": "luanti",
+              "slug": "voxelibre",
+              "name": "VoxeLibre",
+              "shortDescription": "Luanti engine plus the VoxeLibre (MineClone2) survival game. One-click, no ContentDB browsing.",
+              "description": "VoxeLibre is the MineClone2 successor: a Minecraft-inspired survival sandbox on Luanti, GPL/CC-BY-SA, with no storefront monetisation. PlayBound installs the official Luanti win64 build, then overlays the ContentDB game package into games/mineclone2 and launches with --gameid mineclone2.\n\nStock Luanti stays the default edition. The VoxeLibre row on the Mods tab still one-clicks the same ContentDB zip into an existing Luanti install.",
+              "type": "community",
+              "status": "active",
+              "visibility": "public",
+              "sortOrder": 20,
+              "isDefault": false,
+              "isStandalone": false,
+              "branding": {
+                "heroImage": "https://content.luanti.org/uploads/55ab4fc1b5.png.png",
+                "screenshots": [
+                  "https://content.luanti.org/uploads/55ab4fc1b5.png.png",
+                  "https://content.luanti.org/uploads/tgbH5CwlAZ.jpg.png",
+                  "https://content.luanti.org/uploads/4z6ZKfwnXa.jpg.png",
+                  "https://content.luanti.org/uploads/I20joj30gs.jpg.png"
+                ],
+                "videos": []
+              },
+              "links": {
+                "website": "https://content.luanti.org/packages/Wuzzy/mineclone2/",
+                "github": "https://github.com/VoxeLibre/VoxeLibre"
+              },
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "github-zip",
+                  "repo": "luanti-org/luanti",
+                  "assetPattern": "-win64\\.zip$",
+                  "exeHint": "luanti|minetest",
+                  "launchArgs": [
+                    "--gameid",
+                    "mineclone2"
+                  ],
+                  "connectArgs": [
+                    "--go",
+                    "--address",
+                    "{host}",
+                    "--port",
+                    "{port}"
+                  ],
+                  "note": "Luanti 64-bit Windows plus VoxeLibre from ContentDB into games/. Launches mineclone2.",
+                  "overlayUrl": "https://content.luanti.org/packages/Wuzzy/mineclone2/download/",
+                  "overlayFileName": "mineclone2.zip",
+                  "overlayDest": "games",
+                  "versionLabel": "5.18.1"
+                }
+              },
+              "hardwareRequirements": null,
+              "features": [
+                "Singleplayer",
+                "Multiplayer",
+                "Survival",
+                "Crafting"
+              ],
+              "tags": [
+                "Luanti",
+                "VoxeLibre",
+                "MineClone2",
+                "Sandbox"
+              ],
+              "aliases": [
+                "MineClone2",
+                "MineClone 2",
+                "Voxe Libre"
+              ],
+              "languages": [],
+              "developerName": "VoxeLibre contributors",
+              "credits": [
+                {
+                  "name": "VoxeLibre contributors",
+                  "role": "Game development",
+                  "url": "https://content.luanti.org/packages/Wuzzy/mineclone2/"
+                },
+                {
+                  "name": "Luanti Team",
+                  "role": "Engine",
+                  "url": "https://www.luanti.org/"
+                }
+              ],
+              "license": "GPL-3.0-or-later (code), CC-BY-SA-4.0 (media)",
+              "soundtrack": {
+                "composers": [
+                  "Dark Reaven Music",
+                  "Jester",
+                  "Exhale",
+                  "Tim Unwin",
+                  "Diminixed",
+                  "Herowl"
+                ],
+                "summary": "VoxeLibre's credited music includes Dark Reaven Music's Calmed Cube menu theme and numerous in-game pieces, plus contributions by Jester, Exhale and Tim Unwin, Diminixed, and Herowl.",
+                "includedWithGame": null,
+                "includedNote": null,
+                "links": []
+              },
+              "longDescription": "VoxeLibre starts with a very familiar act of questionable forestry: punching a tree until you have enough wood to make something useful. Give it time, though, and this free survival sandbox shows a personality beyond its Minecraft inspiration. A villager can be tempted with a hamburger. A Nether portal need not be a sensible rectangle. Your railway has ambitions, and its minecarts have the capacity to derail them. There is room here for both the comforting routine of building a first home and the pleasure of discovering where the rules have wandered off in their own direction.\n\nThis is a complete game for the Luanti engine, rather than a texture pack or an expansion for Minecraft. Its history runs through davedevils' MineClone and the project formerly called MineClone 2, with a broad community of contributors developing what became VoxeLibre. Luanti supplies the engine; VoxeLibre supplies this particular world's blocks, creatures, recipes and survival systems. You do not need to own Minecraft. The game is free and open source, with its own development direction rather than a promise to reproduce every detail of another game's latest update.\n\nThe opening progression is pleasantly tangible. Trunks become planks, planks become a crafting table, and the little two-by-two inventory grid gives way to a larger workspace. A wooden pickaxe gets you into stone, while axes, shovels, hoes and swords give different jobs their proper tools. Better materials expand what your equipment can accomplish. It is a satisfying chain because the improvements alter your relationship with the landscape: a hillside becomes a possible mine, a patch of dirt becomes farmland, and a rough shelter starts acquiring rooms with actual purposes.\n\nA crafting guide and inventory-accessible help keep that chain from becoming a memory test. The guide can reveal recipes progressively as materials pass through your inventory, giving discoveries a practical payoff without displaying the whole workshop immediately. Players who prefer an open reference can change that setting. This is a useful middle ground between being handed a checklist and needing another screen permanently open. Finding an unfamiliar material can lead directly to a new project, with the explanation available in the same place as the objects you are handling.\n\nFood production is more than decorative gardening. Cultivated ground supports crops, nearby water helps growth, and a furnace turns raw ingredients into something more useful. Potatoes make a neat little example of the system's overlapping uses: they can be planted, eaten, cooked or fed to pigs. Harvesting too early forfeits the benefit of waiting for a mature crop; baking the result makes it more filling. A field therefore connects shelter, food and animal keeping instead of existing solely to make the house look wholesome.\n\nSweet berries have a different rhythm. You can pick fruit from a developed bush and leave it to produce again, but walking through thorny growth hurts. A pleasant border around the garden can become an unexpectedly argumentative hedge. Wheat, carrots, beetroot, pumpkins and melons broaden the farming side further. These are small systems, but their differences give a settlement texture: the kitchen, crop beds and paths through them become things you have arranged for a reason, rather than scenery placed around a chest.\n\nThe furnace also connects domestic life to mining. Fuel goes in one slot, a cookable or smeltable material in another, and the output gives you a reason to maintain supplies of both. Specialized equipment separates those jobs further: smokers handle food, while blast furnaces handle metal. That distinction makes a growing base feel like a collection of working spaces. An expedition brings home raw material; the workshop turns it into the next expedition's equipment. Experience and enchanting add another layer of improvement beyond simply replacing a tool with a better material.\n\nVoxeLibre's departures become especially appealing when construction stops being purely practical. Extra decorative blocks and stair and slab variants provide more ways to finish a building. Its portals can use enclosed shapes beyond the usual frame, making the entrance to another dimension part of the architecture. A heart-shaped gateway is an excellent way to make a deeply questionable destination look welcoming. Hammers and throwable spears broaden the equipment selection, while the hamburger's ability to lure villagers is exactly the sort of unnecessary, memorable detail that gives a community project its flavour.\n\nRedstone circuits and minecarts open a more mechanical side of play. A railway can be useful transport, a building project in its own right, or an excuse to construct something extravagant across the landscape. More involved cart physics, including derailment, mean the moving parts deserve attention alongside the station facade. Circuit building offers another reason to think about how blocks interact rather than only how they look. These systems suit players who want their world to do something once they have finished admiring it.\n\nThe tone is adjustable. Survival gives hunger and hostile creatures a role in shaping the day; creative mode removes resource scarcity so building can take centre stage. World settings can also change such things as destructive fire, explosion damage and whether death drops your inventory. Those choices matter in a shared world where one person's exciting disaster is another person's ruined roof. Solo and multiplayer play are both part of the game, while Luanti's modding framework gives developers room to extend it. Compatibility still depends on the particular mod; sharing an engine does not make every add-on interchangeable.\n\nPlayBound brings a few upgrades of its own. VoxeLibre installs from the PlayBound launcher in one click. Controllers are set up for you: the first time you plug one in, the launcher writes its bindings into the game's own settings, and it never overrides your own rebinds. Cloud saves come built in: the launcher backs up your progress after every session, and a free PlayBound account restores it after a reinstall or on a new PC. With PlayBound Connect you can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Start a party and everyone launches straight into the same game.\n\nVoxeLibre remains in beta, and world upgrades can bring rough edges. It is already a substantial playable sandbox, but exact Minecraft parity is not its destination, and a treasured build deserves a backup before changing versions. Its strongest invitation is more interesting than a checklist of copied features anyway: take a familiar survival language, let a community embellish it, and see what kind of place you end up making. Somewhere between the workshop, the crooked railway and the suspiciously cheerful portal, it becomes your world.",
+              "whyWePickedIt": "The most complete free Minecraft-style game for Luanti.",
+              "bestFor": [
+                "Players who want a free Minecraft-like experience"
+              ],
+              "notFor": [
+                "Players who want exact Minecraft parity"
+              ],
+              "firstPlaySteps": [],
+              "multiplayerGamingSteps": [],
+              "patchNotes": [],
+              "faq": [
+                {
+                  "q": "Why mineclone2 in the launch args?",
+                  "a": "That is still the ContentDB technical name. The player-facing title is VoxeLibre."
+                }
+              ],
+              "verified": true,
+              "verificationLevel": "playbound_verified",
+              "verificationNote": "Installed and played end to end by the PlayBound team.",
+              "population": null,
+              "virtual": false,
+              "createdAt": "2026-08-19T18:16:48.796Z",
+              "updatedAt": "2026-12-07T19:10:03.698Z",
+              "installAction": {
+                "kind": "launcher",
+                "label": "Install with PlayBound",
+                "href": "playbound://install/luanti?edition=voxelibre",
+                "method": "playbound_installer",
+                "note": "Luanti 64-bit Windows plus VoxeLibre from ContentDB into games/. Launches mineclone2."
+              }
+            },
+            {
+              "id": "6a88ee87c93b4739f9227689",
+              "gameId": "6a6512ab42d7305fe3b7aba5",
+              "gameSlug": "luanti",
+              "slug": "mineclonia",
+              "name": "Mineclonia",
+              "shortDescription": "Lightweight, feature-rich voxel survival total conversion on the Luanti platform.",
+              "description": "Mineclonia is a high-performance survival game built for Luanti featuring survival mechanics, mob AI, farming, mining, and enchanting with low hardware requirements.",
+              "type": "community",
+              "status": "active",
+              "visibility": "public",
+              "sortOrder": 30,
+              "isDefault": false,
+              "isStandalone": false,
+              "branding": {
+                "heroImage": "https://content.luanti.org/uploads/864a6133e4.png.png",
+                "screenshots": [
+                  "https://content.luanti.org/uploads/864a6133e4.png.png",
+                  "https://content.luanti.org/uploads/23bc4b8e04.png.png",
+                  "https://content.luanti.org/uploads/bc05fcceae.png.png",
+                  "https://content.luanti.org/uploads/3be91c521f.png.png"
+                ],
+                "videos": []
+              },
+              "links": {
+                "website": "https://content.luanti.org/packages/ryvnf/mineclonia/",
+                "github": "https://github.com/ryvnf/mineclonia"
+              },
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "github-zip",
+                  "repo": "luanti-org/luanti",
+                  "assetPattern": "-win64\\.zip$",
+                  "exeHint": "luanti|minetest",
+                  "launchArgs": [
+                    "--gameid",
+                    "mineclonia"
+                  ],
+                  "connectArgs": [
+                    "--go",
+                    "--address",
+                    "{host}",
+                    "--port",
+                    "{port}"
+                  ],
+                  "note": "Luanti win64 with Mineclonia survival game overlaid.",
+                  "overlayUrl": "https://content.luanti.org/packages/ryvnf/mineclonia/download/",
+                  "overlayFileName": "mineclonia.zip",
+                  "overlayDest": "games",
+                  "versionLabel": "5.18.1"
+                }
+              },
+              "hardwareRequirements": null,
+              "features": [
+                "Singleplayer",
+                "Multiplayer",
+                "Survival",
+                "Low-End PC Friendly"
+              ],
+              "tags": [
+                "Luanti",
+                "Mineclonia",
+                "Survival",
+                "Sandbox"
+              ],
+              "aliases": [
+                "Mineclonia Luanti"
+              ],
+              "languages": [],
+              "developerName": "ryvnf and contributors",
+              "credits": [
+                {
+                  "name": "ryvnf and contributors",
+                  "role": "Mineclonia development",
+                  "url": "https://content.luanti.org/packages/ryvnf/mineclonia/"
+                },
+                {
+                  "name": "Luanti Team",
+                  "role": "Engine",
+                  "url": "https://www.luanti.org/"
+                }
+              ],
+              "license": "Free software",
+              "soundtrack": {
+                "composers": [
+                  "SoundHelix",
+                  "Jordach",
+                  "mactonite",
+                  "Tom Peter",
+                  "HeroOfTheWinds"
+                ],
+                "summary": "Mineclonia includes a jukebox repertoire with music credited to SoundHelix, Jordach, mactonite, Tom Peter and HeroOfTheWinds. Some tracks are explicitly Jordach mixes.",
+                "includedWithGame": null,
+                "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+                "links": [
+                  {
+                    "kind": "free",
+                    "label": "Tom Peter — Winter Feeling (credited source)",
+                    "url": "https://opengameart.org/content/winter-feeling",
+                    "price": null
+                  }
+                ]
+              },
+              "longDescription": "Mineclonia is a free block-world survival game with a clear ambition: make the familiar systems behave convincingly, then keep the world dependable enough to build something worth returning to. It runs on Luanti, the engine formerly called Minetest, and grew from the MineClone2 lineage now known as VoxeLibre. Ryvnf and the Mineclonia contributors have taken that inheritance in a focused direction, prioritising faithful Minecraft-like gameplay, stability and multiplayer performance.\n\nThat makes it a particular choice within Luanti's catalogue, not simply another name for the engine. Luanti supplies the platform; Mineclonia supplies the creatures, crafting, terrain rules and progression. It is also an independent community game rather than a Mojang release or an add-on requiring a Minecraft purchase. Familiar ideas arrive through different graphics, sounds and code, with the project's own priorities determining where effort goes.\n\nThe opening is deliberately recognisable. Wood becomes planks, planks become a crafting table, and the larger crafting grid opens more complicated recipes. Tools lead into stone and ore, a furnace converts materials, and food gives exploration a practical limit. That familiarity is useful: players can begin making plans quickly. Mineclonia's interest lies less in surprising you with the existence of a pickaxe than in making the wider collection of systems fit together.\n\nThe terrain offers more than a stage for that opening. Mineclonia extends the Overworld downward to 128 nodes below its reference level, giving underground exploration more room than its older relative's shallower arrangement. Lush caves, cherry groves and the deep dark add different settings to discover. A custom Lua map generator also offers terrain and biome generation designed to follow Minecraft closely, including compatibility with its seeds. That is an optional generation route, not a claim that every Luanti map generator produces identical worlds.\n\nBuilding gets a different kind of freedom from Luanti's enormous vertical space. A tower or mountain project has a great deal of headroom, while the horizontal world still has finite boundaries. The combination encourages thinking in three dimensions. Underground rooms, bridges, elevated settlements and long routes can all become part of the same project. The game gives you a world to organise, rather than a sequence of construction missions with a required final shape.\n\nRedstone is central to the more technical side. Mineclonia uses its own redstone implementation with an emphasis on accurate behaviour, rather than treating circuits as loosely similar magic wires. That focus matters when a machine depends on how components interact. A working contraption is satisfying because it is an arrangement of understandable parts, and improving it becomes a problem you can reason about. Some redstone features remain incomplete, so an imported design is still an experiment rather than a guaranteed blueprint.\n\nThe same philosophy extends to creatures. Improvements to pathfinding, physics and AI are part of the project's stated focus, alongside villages and wandering traders. Those details affect the everyday feel of a world: whether movement makes sense, whether encounters behave consistently and whether a settlement seems worth incorporating into your plans. The best evidence of a faithful recreation is often something unobtrusive working the way you expected.\n\nMineclonia also keeps useful conveniences inherited from its lineage. The inventory includes a crafting guide and a broader help system, so discovering an unfamiliar object does not always require leaving the game. Basic and advanced help entries are available from the start, while other entries appear as you encounter their associated content. That gives the reference a mild sense of discovery. Your growing knowledge of the world is reflected in the information available about it.\n\nThe Lookup Tool makes that idea particularly tangible. Shaped like a magnifying glass, it opens the help entry for the block you point at, with separate solid and liquid modes. It is a small addition, but a thoughtful one in a game where identifying materials is part of learning. Instead of memorising every texture before you can ask a useful question, you can inspect the world itself. The tool turns curiosity into an action.\n\nThere are other modest departures from the inspiration. Bookshelves can actually store books, and Nether portals can use custom shapes. Extra slabs, stairs and fences broaden the building palette. These do not overturn the survival structure, but they give players room to solve practical and decorative problems differently. A portal can become part of a designed space, and a library can be something more than a wall covered in book-shaped texture.\n\nThe screwdriver is another Luanti-flavoured convenience, allowing blocks to be rotated. It is still labelled a work in progress, which suits an item that can interact with many kinds of placed object. Its purpose is easy to appreciate if you have ever built something nearly right and then discovered that one component faces the wrong direction. Small tools like this help make the world feel editable without requiring every correction to become a demolition job.\n\nEven liquids can reflect the engine underneath. With the Valleys generator, river water is a separate, shorter-flowing variety that cannot form the ordinary endlessly renewable source arrangement. It can still be collected and stored. That is a useful example of why Mineclonia should be approached as its own implementation: much is familiar, but the particular world settings and systems can change how a local problem works.\n\nSurvival and Creative provide the main ways to approach all of this, while multiplayer makes a settlement or engineering project something to share. Luanti handles server connections and content delivery; Mineclonia's free software model also leaves room for compatible community mods. Compatibility is specific to the game, though. A mod made for another Luanti title does not automatically understand Mineclonia's items and rules.\n\nPlayBound takes care of the fiddly parts. Mineclonia installs from the PlayBound launcher in one click. Controllers are set up for you: the first time you plug one in, the launcher writes its bindings into the game's own settings, and it never overrides your own rebinds. Cloud saves come built in: the launcher backs up your progress after every session, and a free PlayBound account restores it after a reinstall or on a new PC. Playing with friends goes through PlayBound Connect: you can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Start a party and everyone launches straight into the same game.\n\nThe project remains in beta, with missing features and no blanket guarantee that updates preserve every existing world's behaviour. Its interface and presentation also follow their own path rather than duplicating every detail of Minecraft. Those are real limits, but they do not obscure the attraction. Mineclonia offers a substantial, freely available survival world whose developers care about the machinery beneath familiar actions. For builders who want their next ambitious home to grow out of a coherent set of systems, that is a strong foundation.",
+              "whyWePickedIt": "A smoother, more performant take on the genre.",
+              "bestFor": [
+                "Players on lower-spec PCs"
+              ],
+              "notFor": [
+                "Players who prefer the VoxeLibre feature set"
+              ],
+              "firstPlaySteps": [],
+              "multiplayerGamingSteps": [],
+              "patchNotes": [],
+              "faq": [
+                {
+                  "q": "How is it different from VoxeLibre?",
+                  "a": "Mineclonia forked from VoxeLibre in 2023 to focus on stability, multiplayer performance and matching Minecraft's behaviour closely, including redstone, mob AI and a deeper Overworld."
+                },
+                {
+                  "q": "Is it finished?",
+                  "a": "It is in beta. It is playable but not feature-complete, and an update can break an existing world, so keep backups."
+                },
+                {
+                  "q": "Can I add mods?",
+                  "a": "Yes. It is fully moddable through Luanti's Lua API."
+                }
+              ],
+              "verified": true,
+              "verificationLevel": "playbound_verified",
+              "verificationNote": "Installed and played end to end by the PlayBound team.",
+              "population": null,
+              "virtual": false,
+              "createdAt": "2026-08-22T00:34:15.150Z",
+              "updatedAt": "2026-12-07T15:15:04.848Z",
+              "installAction": {
+                "kind": "launcher",
+                "label": "Install with PlayBound",
+                "href": "playbound://install/luanti?edition=mineclonia",
+                "method": "playbound_installer",
+                "note": "Luanti win64 with Mineclonia survival game overlaid."
+              }
+            },
+            {
+              "id": "6a88ee87c93b4739f922768a",
+              "gameId": "6a6512ab42d7305fe3b7aba5",
+              "gameSlug": "luanti",
+              "slug": "nodecore",
+              "name": "NodeCore",
+              "shortDescription": "Abstract discovery-focused voxel crafting total conversion with zero GUI crafting tables.",
+              "description": "NodeCore is a deeply unique puzzle-survival game on Luanti. With zero text prompts, inventory crafting menus, or GUI windows, crafting happens purely through direct in-world physical interactions.",
+              "type": "community",
+              "status": "active",
+              "visibility": "public",
+              "sortOrder": 40,
+              "isDefault": false,
+              "isStandalone": false,
+              "branding": {
+                "heroImage": "https://content.luanti.org/uploads/8078c595ae.webp.png",
+                "screenshots": [
+                  "https://content.luanti.org/uploads/8078c595ae.webp.png",
+                  "https://content.luanti.org/uploads/616215337e.webp.png",
+                  "https://content.luanti.org/uploads/faacc06188.webp.png",
+                  "https://content.luanti.org/uploads/b2b060d496.webp.png"
+                ],
+                "videos": []
+              },
+              "links": {
+                "website": "https://content.luanti.org/packages/Warr1024/nodecore/",
+                "github": "https://github.com/nodecore-mt/nodecore"
+              },
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "github-zip",
+                  "repo": "luanti-org/luanti",
+                  "assetPattern": "-win64\\.zip$",
+                  "exeHint": "luanti|minetest",
+                  "launchArgs": [
+                    "--gameid",
+                    "nodecore"
+                  ],
+                  "note": "Luanti win64 with NodeCore game package overlaid.",
+                  "overlayUrl": "https://content.luanti.org/packages/Warr1024/nodecore/download/",
+                  "overlayFileName": "nodecore.zip",
+                  "overlayDest": "games",
+                  "versionLabel": "5.18.1"
+                }
+              },
+              "hardwareRequirements": null,
+              "features": [
+                "Singleplayer",
+                "Multiplayer",
+                "Puzzle Crafting",
+                "Abstract Voxel"
+              ],
+              "tags": [
+                "Luanti",
+                "NodeCore",
+                "Puzzle",
+                "Unique"
+              ],
+              "aliases": [
+                "NodeCore"
+              ],
+              "languages": [],
+              "developerName": "Warr1024",
+              "credits": [
+                {
+                  "name": "Warr1024",
+                  "role": "Creator of NodeCore",
+                  "url": "https://content.luanti.org/packages/Warr1024/nodecore/"
+                },
+                {
+                  "name": "Luanti Team",
+                  "role": "Engine",
+                  "url": "https://www.luanti.org/"
+                }
+              ],
+              "license": "MIT",
+              "longDescription": "NodeCore begins with a world that looks as though it ought to be familiar, then quietly removes your usual shortcuts. There is no crafting grid waiting to convert a few ingredients into a finished tool. Warr1024's free game for Luanti asks you to arrange, strike, heat and examine things in the world itself. It is a sandbox built around discovery, with the stubborn personality of a puzzle box that has somehow grown trees.\n\nThat is the important distinction from other Luanti games. The engine provides the voxel space, but NodeCore supplies its own rules about what objects are and how they interact. Familiar block-game habits are not always useful. You progress by learning a physical vocabulary: which arrangement matters, what a material can become and which action produces a meaningful response. The first successful experiment can feel more substantial than an entire recipe-book page in a more conventional crafting game.\n\nCrafting is spatial. Objects must occupy the appropriate relationship in the world, and some transformations require a particular action rather than simple placement. Early wood and stone work establishes that principle on a manageable scale. Later systems reuse it in more elaborate ways. Instead of learning a disconnected series of menu recipes, you are gradually discovering how this peculiar place operates.\n\nPummelling is one of its characteristic actions. Repeatedly striking an object under the right conditions can transform it without simply breaking it. The held tool, the targeted face, surrounding objects and even the quantity in a stack can matter. Particle feedback tells you when the action is valid. The game is giving you evidence to interpret, which makes the difference between a promising experiment and pointless hammering something you can learn to recognise.\n\nThe inventory is equally opinionated. Your carried space is largely the hotbar, with eight slots rather than a vast hidden backpack. Other materials must be dropped or stored in the world. That makes a workspace legible: supplies are physically present, and moving them becomes part of the job. A pile is not merely untidiness. It can be an unfinished process, a reserve of useful material or a practical obstacle you created yourself.\n\nLater tools can improve that situation without abandoning the physical approach. A Tote Handle can carry attached cases, giving transport its own constructed solution. You gain convenience through an object that belongs to the world rather than through an abstract inventory upgrade. The idea fits NodeCore beautifully: even carrying more things can be a small engineering problem with a visible answer.\n\nHeat introduces another set of relationships. Smelting happens around arrangements of fire instead of inside a universal furnace menu, allowing materials to transform or metal to become workable. The placement of the process is therefore part of understanding it. A workshop needs to do more than contain the correct named station. It needs to bring the relevant conditions together, and its layout becomes a record of what you have figured out.\n\nLode is the game's metal, and its behaviour adds some welcome texture to that learning. It can exist as prills, bars, rods, tool heads and other forms. Cooling affects whether it becomes annealed or tempered: the former is softer and more workable, the latter harder. That difference gives a material a history. Two objects associated with the same metal can serve different purposes because of what happened to them.\n\nConcrete offers another revealing example. Water changes mixtures into wet forms, exposure to air lets them set, and an intermediate pliant stage allows a stylus to make patterns. Timing and material state enter the building process. The decorative result is connected to manufacture, rather than being selected from an enormous menu of finished wall textures. NodeCore can be austere, but it is not indifferent to what you make.\n\nOptics is where the game's abstract side becomes especially intriguing. Lenses focus scattered light into directed output, while receiving focused light can make a lens emit scattered light again. Prisms redirect and divide beams. These are parts for reasoning with light, and they can become elements in automated systems. A bright object is no longer only something that makes a cave easier to see; it can carry an instruction through a machine.\n\nThe appeal of that machinery is the continuity with the opening. You begin by discovering that nearby objects can interact in a useful way, then eventually apply the same habit to more complicated arrangements. Hinged and rotary mechanisms, optical logic and automated crafting extend the vocabulary. There is no sudden switch from a world you manipulate to a separate factory interface. The contraption remains a thing occupying the same space as your early experiments.\n\nEven movement has its own little surprise. Scaling lets an empty-handed player create temporary climbing points on a surface, turning sheer faces into something navigable. That encourages attention to the world immediately around you rather than treating every cliff as a demand for another stack of stairs. It is a good example of NodeCore's approach: a small interaction rule can change how you read a much larger landscape.\n\nPeaceful does not mean consequence-free. Falls, heat, suffocation and other hazards can injure the player. Instead of relying only on a familiar health-bar presentation, injuries can temporarily make inventory slots unusable and cause carried items to drop. That connects personal safety to the practical problem of handling objects. A bad fall can leave you considering both what happened to you and what happened to the things you were carrying.\n\nThe Player Guide provides basic explanations and a hint system in place of the usual inventory-and-crafting menu. Hints become relevant as you encounter materials, helping expose possibilities without replacing every discovery with a complete walkthrough. The balance is important. NodeCore wants experimentation, but it also needs to give players enough feedback to form an idea worth testing.\n\nThis edition is the stable NodeCore game, distinct from its more experimental Alpha package. It is a complete experience without requiring a pile of extra mods, and multiplayer gives friends a way to share discoveries and inventions. Its main barrier is the uncertainty itself. Players who want immediate recipes and a clear equipment ladder may find the opening frustrating.\n\nPlayBound handles the setup. PlayBound installs NodeCore for you in one click. Plug in a controller and the launcher writes its bindings into the game's own settings the first time, then leaves them alone if you rebind anything yourself. Your saves are backed up after every session, and with a free PlayBound account they come back after a reinstall or on another PC. For multiplayer, PlayBound Connect lets you join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Start a party and everyone launches straight into the same game.\n\nFor the right kind of curious mind, that resistance is the reward. NodeCore lets understanding become progress: a material makes sense, a transformation works, a machine finally responds. The world has not become less strange. You have become better at asking it questions.",
+              "whyWePickedIt": "That moment when a strange arrangement of blocks finally does what you hoped is the reason to try NodeCore. We'd choose it for friends who enjoy swapping theories, trying something ridiculous and eventually figuring out why it worked. The machinery gives that curiosity somewhere to go long after the first discoveries.",
+              "bestFor": [
+                "Players who enjoy discovering rules through experiments",
+                "Friends who like comparing theories and building together",
+                "Builders interested in mechanical and optical systems"
+              ],
+              "notFor": [
+                "Players expecting familiar Minecraft crafting recipes",
+                "Groups that want immediate instructions for every objective"
+              ],
+              "firstPlaySteps": [
+                {
+                  "platform": "all",
+                  "text": "Install Luanti and the NodeCore game, then select NodeCore when creating a new world.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Open the built-in new-player guide and follow its early discoveries before looking for a conventional crafting menu.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Experiment with materials directly in the world. Change one arrangement at a time so you can tell what caused the result.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Keep your first discoveries small and repeatable before attempting a complicated machine.",
+                  "command": null
+                }
+              ],
+              "multiplayerGamingSteps": [
+                {
+                  "platform": "all",
+                  "text": "Choose a server or shared world running NodeCore, rather than a different Luanti game.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Agree on whether to share solutions or offer hints; discovery is a large part of this game.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Start a shared experimental area before combining unfamiliar mechanisms into a larger build.",
+                  "command": null
+                }
+              ],
+              "patchNotes": [],
+              "faq": [
+                {
+                  "q": "Where is the crafting menu?",
+                  "a": "Crafting happens in the world. Arrange materials and work on them directly. Give yourself time to experiment, because learning those interactions is a large part of the game."
+                },
+                {
+                  "q": "Will the game help me get started?",
+                  "a": "There is a built-in guide and discovery system. Expect small nudges with few spoilers. We'd start there before looking up solutions and giving away the discoveries."
+                },
+                {
+                  "q": "Can we play together?",
+                  "a": "NodeCore supports multiplayer as well as solo play. Choose a server running NodeCore so everybody is working with the same game."
+                }
+              ],
+              "verified": true,
+              "verificationLevel": "playbound_verified",
+              "verificationNote": "Installed and played end to end by the PlayBound team.",
+              "population": null,
+              "virtual": false,
+              "createdAt": "2026-08-22T00:34:15.175Z",
+              "updatedAt": "2026-12-07T04:15:04.715Z",
+              "installAction": {
+                "kind": "launcher",
+                "label": "Install with PlayBound",
+                "href": "playbound://install/luanti?edition=nodecore",
+                "method": "playbound_installer",
+                "note": "Luanti win64 with NodeCore game package overlaid."
+              }
+            },
+            {
+              "id": "6a88ee87c93b4739f922768b",
+              "gameId": "6a6512ab42d7305fe3b7aba5",
+              "gameSlug": "luanti",
+              "slug": "exile",
+              "name": "Exile",
+              "shortDescription": "Harsh wilderness survival total conversion with temperature, thirst, and primitive tech trees.",
+              "description": "Exile throws players into an unforgiving wilderness where temperature exposure, nutrition, thirst, and wildlife pose immediate threats. Advance from stone-age knapping to metallurgy.",
+              "type": "community",
+              "status": "active",
+              "visibility": "public",
+              "sortOrder": 50,
+              "isDefault": false,
+              "isStandalone": false,
+              "branding": {
+                "heroImage": "https://content.luanti.org/uploads/0d2a761bd8.jpg.png",
+                "screenshots": [
+                  "https://content.luanti.org/uploads/0d2a761bd8.jpg.png",
+                  "https://content.luanti.org/uploads/c5b52ee095.jpg.png",
+                  "https://content.luanti.org/uploads/175c72f3f4.jpg.png",
+                  "https://content.luanti.org/uploads/a52f519e76.jpg.png"
+                ],
+                "videos": []
+              },
+              "links": {
+                "website": "https://content.luanti.org/packages/Mantar/exile/",
+                "github": "https://codeberg.org/Mantar/Exile"
+              },
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "github-zip",
+                  "repo": "luanti-org/luanti",
+                  "assetPattern": "-win64\\.zip$",
+                  "exeHint": "luanti|minetest",
+                  "launchArgs": [
+                    "--gameid",
+                    "exile"
+                  ],
+                  "note": "Luanti win64 with Exile survival game package overlaid.",
+                  "overlayUrl": "https://content.luanti.org/packages/Mantar/exile/download/",
+                  "overlayFileName": "exile.zip",
+                  "overlayDest": "games",
+                  "versionLabel": "5.18.1"
+                }
+              },
+              "hardwareRequirements": null,
+              "features": [
+                "Singleplayer",
+                "Multiplayer",
+                "Hardcore Survival",
+                "Primitive Tech"
+              ],
+              "tags": [
+                "Luanti",
+                "Exile",
+                "Wilderness Survival"
+              ],
+              "aliases": [
+                "Exile Luanti"
+              ],
+              "languages": [],
+              "developerName": "Exile Team",
+              "credits": [
+                {
+                  "name": "Dokimi",
+                  "role": "Original creator of Exile",
+                  "url": "https://content.luanti.org/packages/Mantar/exile/"
+                },
+                {
+                  "name": "Exile Team",
+                  "role": "Current development and maintenance, including Mantar",
+                  "url": "https://codeberg.org/Mantar/Exile"
+                },
+                {
+                  "name": "Contributing mod authors",
+                  "role": "Adapted game components; see individual mod credits",
+                  "url": "https://codeberg.org/Mantar/Exile"
+                },
+                {
+                  "name": "Luanti Team",
+                  "role": "Engine",
+                  "url": "https://www.luanti.org/"
+                }
+              ],
+              "license": "GPL-3.0-only (code), CC-BY-SA-3.0 (media)",
+              "soundtrack": {
+                "composers": [
+                  "Scott Buckley"
+                ],
+                "summary": "Exile's menu theme adapts Celestial by Scott Buckley, credited under CC BY 4.0.",
+                "includedWithGame": null,
+                "includedNote": "In-game music is documented; a separate soundtrack-file entitlement with the game has not been verified.",
+                "links": [
+                  {
+                    "kind": "free",
+                    "label": "Scott Buckley — Celestial",
+                    "url": "https://www.scottbuckley.com.au/library/celestial/",
+                    "price": null
+                  }
+                ]
+              },
+              "longDescription": "Exile makes a roof, a bed and a drink of water feel like a convincing answer to the question of progress. Created by Dokimi and now developed by the Exile Team, including Mantar, this free game for Luanti turns the block-world sandbox towards demanding wilderness survival. You are an outcast in an unfamiliar land, trying to become capable enough to stay there alive. A magnificent castle can wait. At present, a tolerable night would be impressive.\n\nThe premise gives that struggle a suitably bleak frame. Exile is punishment in a land associated with catastrophe and the remnants of an ancient civilization. Your immediate job is to survive the sentence; investigating the stories belongs to the more ambitious future you hope to have. That makes the world feel older than your arrival. You are not the first person to attempt something here, and the landscape offers reasons to wonder what became of the others.\n\nIts difficulty comes from connected bodily needs rather than simply increasing enemy health. Temperature, exhaustion, hunger, thirst and illness can turn an ordinary expedition into trouble. A person who is already tired has less room for another mistake. The most interesting decisions are often small ones: whether a useful material justifies more travel, whether the weather permits another task, or whether shelter is now more valuable than anything else you could gather.\n\nRest is therefore an activity with a purpose. A bed in a sheltered place at a reasonable temperature is part of the survival infrastructure, not just a device for skipping darkness. You can organise and craft while recovering, making the camp a working space. This changes the pace in a useful way. The game is not always asking how much you can extract from the world before returning; sometimes it is asking whether you have learned when to stop.\n\nClothing belongs to that same network of decisions. Early woven pieces include hats, sandals, capes and blankets, while more developed fabric clothing distinguishes between lighter and thicker garments. More insulation is not automatically the best answer to every season. Materials and production effort go into equipment that helps you inhabit the climate, rather than merely adding an armour number. A plain garment can be a more meaningful technological achievement than a decorative sword.\n\nWater is equally concrete. Pots give you ways to collect and keep it, while cave drips and water moving through the environment create other possibilities. A dependable supply changes the shape of daily life. Instead of repeatedly abandoning work to solve immediate thirst, you can build a reserve and use that time elsewhere. The difference between improvising and settling down is often less glamorous than finding treasure, but much more useful.\n\nPottery makes that improvement tangible. An unfired clay water pot is a stage in a process, not a finished container waiting for a menu animation. Objects must receive sufficient heat for long enough, and failed firing can leave broken pottery. Storage pots and oil lamps extend the same craft into other practical uses. You are learning to control a process, and the resulting objects carry the memory of the structure and fuel that made them possible.\n\nFires, kilns and furnaces demand attention to their surroundings. Airflow and the arrangement of a heated chamber matter, while different fuels and forms of fuel affect heat. The environment is part of the production line. Exile is especially good at making a building earn its footprint: a structure can protect you from rain, support an industrial process or reduce the effort of moving around your camp. Architecture has a job before it becomes an aesthetic.\n\nGlassworking shows how far that approach can go. Sand and wood ash lead towards green glass, while producing clearer glass involves further treatment of the ash. Potash, heating and casting turn a familiar transparent material into a chain of discoveries. Glass can be melted onto iron trays to make panes. A real window is a satisfying ambition when its ingredients and processing steps have occupied part of your survival story.\n\nMetalworking is another substantial undertaking. Iron smelting requires a suitable high-heat setup, fuel and somewhere for slag to drain. That is a different proposition from placing ore into a magic box and collecting a finished ingot moments later. The reward is not only improved tools. It is the knowledge that your camp can now perform a difficult task reliably, opening possibilities that were unavailable when every structure was an emergency improvisation.\n\nThe natural world keeps applying pressure while those plans develop. Seasonal weather changes the conditions around your settlement, and water and erosion are active parts of the landscape. Summer can make heat and water supply urgent; winter changes the balance again. A successful camp is therefore more than a solution to the conditions on the day it was built. It needs enough flexibility and reserves to remain useful when the season stops cooperating.\n\nIllness adds another layer of consequences. Health effects can interfere with movement, perception and the ability to keep food and water down. Plants may have medicinal uses, but that does not turn every unfamiliar substance into a safe cure. The point is not a constant stream of dramatic deaths. It is that your character has a condition you must understand, and a bad decision can make the next otherwise manageable problem harder.\n\nDokimi's design notes describe a preference for realism that creates decisions, rather than detail for its own sake. That philosophy helps explain the strongest parts of Exile. A different fuel should change what you can do; a piece of clothing should change where or when you can work. Progress is primarily understanding the world and arranging useful things within it. The game makes practical knowledge feel like a character ability that belongs to you.\n\nMultiplayer can turn those needs into shared projects, with a group building shelter and establishing production together. The usual Valleys generator is the standard setting, while Carpathian offers a slower, harder alternative. This remains an evolving game, with unfinished ambitions beyond its substantial survival systems. It also asks for patience with processes that more forgiving sandboxes compress into a few clicks.\n\nPlayBound takes care of the fiddly parts. Exile installs from the PlayBound launcher in one click. Plug in a controller and the launcher writes its bindings into the game's own settings the first time, then leaves them alone if you rebind anything yourself. After every session the launcher backs up your saves; sign in with a free PlayBound account and they follow you to a reinstall or another PC. For multiplayer, PlayBound Connect lets you join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Start a party and everyone launches straight into the same game.\n\nExile's appeal is the scale of its victories. A working kiln, a reliable water supply and clothing suited to the weather are not preliminary chores before the real game begins. They are the game becoming legible. For players who enjoy that moment when an indifferent wilderness starts to make sense, the first properly functioning camp can be more satisfying than a kingdom handed over fully furnished.",
+              "whyWePickedIt": "A bed, a roof and drinking water make a surprisingly satisfying set of goals. Exile gives those ordinary things weight, then asks whether your camp can cope with the next season. We'd pick it for friends who enjoy planning a practical little settlement and earning every improvement to it.",
+              "bestFor": [
+                "Patient survival players",
+                "Groups that enjoy dividing practical camp tasks",
+                "Players who want shelter and weather to matter"
+              ],
+              "notFor": [
+                "Relaxed creative-building sessions",
+                "Players who dislike demanding survival systems"
+              ],
+              "firstPlaySteps": [
+                {
+                  "platform": "all",
+                  "text": "Install Exile as a Luanti game and select it when creating your world.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Use Valleys for a first attempt; the project describes Carpathian as the harder, slower alternative.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Prioritize shelter, a bed and drinking water before committing to a large construction project.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Watch exhaustion and temperature, and use your camp to recover rather than pushing through every warning.",
+                  "command": null
+                }
+              ],
+              "multiplayerGamingSteps": [],
+              "patchNotes": [],
+              "faq": [
+                {
+                  "q": "What should I do first?",
+                  "a": "Find a campsite and get a bed under shelter before exhaustion catches up with you. Warmth, rest and drinking water deserve your attention before an ambitious building project."
+                },
+                {
+                  "q": "Which world generator should I choose?",
+                  "a": "Start with Valleys, the project's standard choice. Carpathian is supported too, but the developers describe it as a harder, slower option."
+                },
+                {
+                  "q": "Why does my character struggle in bad weather?",
+                  "a": "Exhaustion and temperature affect survival. Rest somewhere sheltered at a suitable temperature, and prepare clothing and supplies for the changing seasons."
+                }
+              ],
+              "verified": true,
+              "verificationLevel": "playbound_verified",
+              "verificationNote": "Installed and played end to end by the PlayBound team.",
+              "population": null,
+              "virtual": false,
+              "createdAt": "2026-08-22T00:34:15.200Z",
+              "updatedAt": "2026-12-07T02:35:03.962Z",
+              "installAction": {
+                "kind": "launcher",
+                "label": "Install with PlayBound",
+                "href": "playbound://install/luanti?edition=exile",
+                "method": "playbound_installer",
+                "note": "Luanti win64 with Exile survival game package overlaid."
+              }
+            },
+            {
+              "id": "6a88ee87c93b4739f922768c",
+              "gameId": "6a6512ab42d7305fe3b7aba5",
+              "gameSlug": "luanti",
+              "slug": "asuna",
+              "name": "Asuna",
+              "shortDescription": "Vibrant fantasy biome exploration and roleplaying total conversion for Luanti.",
+              "description": "Asuna provides a gentle, exploration-focused voxel RPG experience with lush custom biomes, flora, fauna, and architectural building materials.",
+              "type": "community",
+              "status": "active",
+              "visibility": "public",
+              "sortOrder": 60,
+              "isDefault": false,
+              "isStandalone": false,
+              "branding": {
+                "heroImage": "https://content.luanti.org/uploads/f334649d84.png.png",
+                "screenshots": [
+                  "https://content.luanti.org/uploads/f334649d84.png.png",
+                  "https://content.luanti.org/uploads/e5e5ac1e7f.png.png",
+                  "https://content.luanti.org/uploads/93068be2ad.png.png",
+                  "https://content.luanti.org/uploads/6b70aed799.png.png"
+                ],
+                "videos": []
+              },
+              "links": {
+                "website": "https://content.luanti.org/packages/EmptyStar/asuna/",
+                "github": "https://github.com/asuna-mt/asuna"
+              },
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "github-zip",
+                  "repo": "luanti-org/luanti",
+                  "assetPattern": "-win64\\.zip$",
+                  "exeHint": "luanti|minetest",
+                  "launchArgs": [
+                    "--gameid",
+                    "asuna"
+                  ],
+                  "note": "Luanti win64 with Asuna game package overlaid.",
+                  "overlayUrl": "https://content.luanti.org/packages/EmptyStar/asuna/download/",
+                  "overlayFileName": "asuna.zip",
+                  "overlayDest": "games",
+                  "versionLabel": "5.18.1"
+                }
+              },
+              "hardwareRequirements": null,
+              "features": [
+                "Singleplayer",
+                "Multiplayer",
+                "Exploration",
+                "Fantasy Biomes"
+              ],
+              "tags": [
+                "Luanti",
+                "Asuna",
+                "RPG",
+                "Adventure"
+              ],
+              "aliases": [
+                "Asuna Luanti"
+              ],
+              "languages": [],
+              "developerName": "EmptyStar",
+              "credits": [
+                {
+                  "name": "EmptyStar",
+                  "role": "Creator and curator of Asuna",
+                  "url": "https://content.luanti.org/packages/EmptyStar/asuna/"
+                },
+                {
+                  "name": "Contributing mod and asset authors",
+                  "role": "Biomes, gameplay, artwork and audio; individual attributions and licenses",
+                  "url": "https://github.com/asuna-mt/asuna/blob/asuna/LICENSE"
+                },
+                {
+                  "name": "Luanti Team",
+                  "role": "Engine",
+                  "url": "https://www.luanti.org/"
+                }
+              ],
+              "license": "GPL-3.0-only (code), CC-BY-SA-4.0 (media)",
+              "soundtrack": {
+                "composers": [
+                  "Scott Buckley",
+                  "Kevin MacLeod",
+                  "Rafael Krux",
+                  "Jason Shaw",
+                  "Sascha Ende"
+                ],
+                "summary": "Asuna curates music by Scott Buckley, Kevin MacLeod, Rafael Krux, Jason Shaw and Sascha Ende. Its credits identify licensed tracks and mark selected files with trimming or fade edits.",
+                "includedWithGame": null,
+                "includedNote": null,
+                "links": []
+              },
+              "longDescription": "Asuna gives wandering the status it deserves. This free game for the Luanti engine gathers forests, jungles, deserts, caves and stranger landscapes into a world where finding a beautiful place can be a perfectly respectable objective. EmptyStar's project curates work from many mod and asset authors, then connects that variety with its own approach to exploration and progression. You can build a home, grow food and set out again without the game constantly insisting that you are behind schedule.\n\nIts identity comes from that curation. Asuna draws on projects including Everness, Ethereal and Wilhelmine's biome collections, giving the terrain a broad palette of vegetation, stone and atmosphere. The landscape is also a source of building materials. Discovering somewhere unusual can change the colours and textures available for a future project. The next expedition might begin because you need a resource, or because the last expedition revealed a particularly irresistible view.\n\nThe game is organised into optional content packs, so its systems are not a single compulsory survival syllabus. Nutrition, Wayfarer, Menagerie, Research and Stratosphere each shape a different part of the experience. That makes Asuna unusually accommodating to players who agree that they want a shared block world but disagree about what should happen in it. A builder, a collector and the person who always disappears over the horizon have several ways to find a purpose.\n\nNutrition is a good example of its temperament. Being well fed brings benefits such as movement speed and health recovery, while starvation is disabled by default. Food supports your adventures without automatically becoming a recurring threat. The distinction makes the farming and cooking side feel more inviting: growing something useful can improve a trip, rather than merely postpone another warning. It is a gentle incentive to maintain a home base, not a demand to spend every journey worrying about lunch.\n\nWayfarer adds reasons to look more closely at the world. Loot is distributed in containers suited to different environments, from surface baskets to underground vessels and ocean finds. That makes a cave or coastline something more than scenery between resource deposits. There may be a useful cache, an unfamiliar item or a small interruption to the plan you thought you had. Awards provide additional goals and can point towards systems that a new player might otherwise overlook.\n\nWorldgates are the more dramatic part of that exploration. These old stone structures form a generated teleport network, with surface gates linked to neighbours and other gates connecting back towards the surface. Their appeal is partly uncertainty. Activating one can turn a local walk into a journey much farther from home, and a return route is not something to take for granted. A peaceful-looking ruin can still make an executive decision about your afternoon.\n\nThe network also becomes something you can understand and work with. Gates can be linked using mese crystal fragments, and additional teleportation beacons can be crafted. Discovery therefore leads towards transport infrastructure rather than becoming irrelevant once the novelty wears off. A distant favourite place need not remain only a memory from an exhausting trek. Asuna lets exploration gradually change how you move through the landscape you have discovered.\n\nResearch offers a different answer to the familiar sandbox problem of wanting to build something much larger than your patience for gathering. Items can be sacrificed to earn research progress, eventually unlocking unlimited duplication of that item. You have to discover or create the material first, then invest in understanding it. The result sits between unrestricted creative mode and a survival world where every ambitious wall demands another evening in a quarry.\n\nThe details make Research more than a collection checklist. Progress with one item can improve research into related groups, while sustained attention to a matching item or group earns focus bonuses. A research table can benefit from relevant objects placed nearby or stored in nearby containers. That is a lovely excuse to make a workshop look like the work it performs. A collection of materials becomes part of the room's purpose, rather than clutter waiting for a chest.\n\nStratosphere takes the adventure vertically. Floating islands create a second landscape above the familiar one, and the associated movement tools make reaching and navigating it a project. Astralcraft brings shooting stars that can be collected at night before they disappear at sunrise. Their fragments feed into equipment with distinctly celestial uses. Suddenly the sky is doing more than providing lighting for the house you are building underneath it.\n\nWarp stars teleport you to the point where they land when thrown, while astralite provides powerful jumps from specially crafted blocks. These are different tools for different kinds of movement: one crosses a gap through a thrown destination, the other turns a prepared surface into a launch point. Star armour adds another nocturnal possibility. The systems encourage you to think about routes and equipment, giving the floating terrain more substance than a picturesque ceiling.\n\nCloudcraft makes the weather unexpectedly practical. Clouds can be harvested, but disturbing them causes them to disperse, so gathering them has its own behaviour. Cloud tools are fragile and slow yet can recover blocks in their original form, opening useful building possibilities. Cloud armour trades conventional protection for altered movement and fall protection. In a world of sky islands, a wardrobe choice that softens the landing is more than a fashion statement.\n\nMenagerie fills the space between these projects with animals and living slimes. Creatures have habitats and interactions, including opportunities for feeding, breeding, taming and hunting. The presence of territorial slimes also stops “gentle” from meaning that everything is harmless. Asuna leaves room for incidents along the way, even when the overall mood encourages exploration rather than constant combat preparation.\n\nThere are practical boundaries to this curated world. Mapgen v7 is the officially supported generator, particularly important for the sky content, and bundled mods have been adapted to fit together. Adding duplicate versions of them is not the same as adding a harmless extra decoration. Asuna is a game for Luanti, with the engine and its contributors deserving credit alongside EmptyStar and the many creators whose work forms the landscape.\n\nPlayBound takes care of the fiddly parts. PlayBound installs Asuna for you in one click. Plug in a controller and the launcher writes its bindings into the game's own settings the first time, then leaves them alone if you rebind anything yourself. Cloud saves come built in: the launcher backs up your progress after every session, and a free PlayBound account restores it after a reinstall or on a new PC. For multiplayer, PlayBound Connect lets you join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Start a party and everyone launches straight into the same game.\n\nIts strongest reward is the connection between discovering things and making a place of your own. A new stone can become a wall, a distant gate can become a route, and careful research can turn a limited find into a creative resource. Asuna offers enough systems to give wandering direction while preserving the freedom to get distracted. In a world this interested in looking inviting, that feels like the correct priority.",
+              "whyWePickedIt": "We'd hand Asuna to the friend who stops every five minutes to scout a better place for the house. Its landscape variety gives wandering a purpose. The optional content packs also let your group decide how much survival to add, so you can spend an evening exploring without turning dinner into another deadline.",
+              "bestFor": [
+                "Explorers who enjoy finding a place to build",
+                "Groups that want configurable survival rules",
+                "Builders interested in earned item duplication"
+              ],
+              "notFor": [
+                "Players seeking a tightly directed campaign",
+                "Groups expecting every third-party Luanti mod to work unchanged"
+              ],
+              "firstPlaySteps": [
+                {
+                  "platform": "all",
+                  "text": "Install Asuna in Luanti and select it as the game for a new world.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Choose mapgen v7, the officially supported generator; the sky-island content depends on it.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Review Settings > Content: Games > Asuna and choose the content packs your group wants before settling into the world.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Try the bundled content first. Avoid adding duplicate versions of mods Asuna already includes.",
+                  "command": null
+                },
+                {
+                  "platform": "all",
+                  "text": "Explore a few nearby biomes before committing to a building site, and consider Research if gathering repeated building materials becomes a chore.",
+                  "command": null
+                }
+              ],
+              "multiplayerGamingSteps": [],
+              "patchNotes": [],
+              "faq": [
+                {
+                  "q": "Can I make the survival rules more relaxed?",
+                  "a": "Yes. Asuna's content packs can be configured individually under Settings > Content: Games > Asuna. We'd look through those options before starting a shared world."
+                },
+                {
+                  "q": "Will I starve if I forget to eat?",
+                  "a": "Starvation is disabled by default. Food grants benefits such as movement speed and health recovery, which diminish as you become hungry. You can enable starvation in the settings."
+                },
+                {
+                  "q": "What is Research mode?",
+                  "a": "It lets you earn item duplication by discovering or creating the required items. That gives builders something to work toward while making large projects easier to supply."
+                }
+              ],
+              "verified": true,
+              "verificationLevel": "playbound_verified",
+              "verificationNote": "Installed and played end to end by the PlayBound team.",
+              "population": null,
+              "virtual": false,
+              "createdAt": "2026-08-22T00:34:15.224Z",
+              "updatedAt": "2026-12-07T19:50:03.676Z",
+              "installAction": {
+                "kind": "launcher",
+                "label": "Install with PlayBound",
+                "href": "playbound://install/luanti?edition=asuna",
+                "method": "playbound_installer",
+                "note": "Luanti win64 with Asuna game package overlaid."
+              }
+            }
+          ]
+        }
+      },
+      {
+        "slug": "battle-for-wesnoth",
+        "install": {
+          "slug": "battle-for-wesnoth",
+          "title": "The Battle for Wesnoth",
+          "blurb": "Every village matters when one unlucky swing can rewrite the campaign.",
+          "kind": "direct-installer",
+          "art": [
+            "#312e81",
+            "#a78bfa"
+          ],
+          "approxSize": "~700 MB",
+          "genres": [
+            "Strategy",
+            "RPG"
+          ],
+          "tags": [
+            "Turn-Based",
+            "Fantasy",
+            "Campaigns",
+            "Hotseat"
+          ],
+          "launchMethods": [
+            "install",
+            "server"
+          ],
+          "features": [],
+          "multiplayer": true,
+          "hasServerBrowser": true,
+          "isMultiplayer": true,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/battle-for-wesnoth/cover-98c555dbf1f767cd.webp",
+          "url": "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.7/wesnoth-1.18.7-win64.exe/download",
+          "urlMac": "https://downloads.sourceforge.net/project/wesnoth/wesnoth-1.18/wesnoth-1.18.7/Wesnoth_1.18.7.dmg",
+          "urlLinux": "https://downloads.sourceforge.net/project/wesnoth/wesnoth-1.18/wesnoth-1.18.7/wesnoth-1.18.7.tar.bz2",
+          "fileName": "wesnoth-1.18.7-win64.exe",
+          "versionLabel": "1.18.7",
+          "knownExePaths": [
+            "%PROGRAMFILES%\\Battle for Wesnoth 1.18\\wesnoth.exe",
+            "%PROGRAMFILES(X86)%\\Battle for Wesnoth 1.18\\wesnoth.exe",
+            "%LOCALAPPDATA%\\Programs\\Battle for Wesnoth 1.18\\wesnoth.exe",
+            "%LOCALAPPDATA%\\Programs\\Battle for Wesnoth\\wesnoth.exe"
+          ],
+          "fixes": {
+            "modsDir": {
+              "paths": [
+                "%DOCUMENTS%/My Games/Wesnoth1.18/data/add-ons"
+              ],
+              "fallback": "%APPDATA%/Wesnoth1.18/data/add-ons"
+            }
+          },
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        },
+        "editions": {
+          "game": {
+            "slug": "battle-for-wesnoth",
+            "title": "The Battle for Wesnoth"
+          },
+          "editions": [
+            {
+              "id": "virtual:battle-for-wesnoth",
+              "gameSlug": "battle-for-wesnoth",
+              "slug": "official",
+              "name": "Official",
+              "shortDescription": "Every village matters when one unlucky swing can rewrite the campaign.",
+              "description": "That archer has survived three battles, needs one more good fight to advance, and is standing just a little too far from the trees. The Battle for Wesnoth is very good at turning a tiny unit on a hexagonal map into someone you worry about. This free, open-source fantasy strategy game began with David White and grew through a volunteer community. Its campaigns and multiplayer battles combine readable rules with decisions that become harder precisely because you understand the stakes.\n\nWhat we love is how much the ground beneath a unit matters. Forest, water, hills, and open land affect movement and defensive odds differently for different troops. An elf can be comfortable among trees while another soldier struggles to use the same position. Rivers that barely inconvenience aquatic units can leave ordinary infantry exposed. Before you commit to an attack, look at where everyone will be standing afterward. Winning a duel means little if the victor ends the turn somewhere the enemy can surround it.\n\nYour army begins with recruitment rather than a sprawling base. A leader in a keep can bring troops onto available castle hexes, spending gold on the forces you need. Villages supply income and offer healing, making them practical objectives even when the scenario asks for something else. A fast unit sent to claim distant villages may contribute more than another fighter in the main column. The catch is distance: troops recruited at home still have to reach the front, so keeping existing soldiers alive saves more than money.\n\nCombat has an approachable rhythm with important details underneath. You select an attack, see its damage and number of strikes, and consider the defender's response. Melee and ranged attacks matter because retaliation depends on having a suitable attack at that range. Damage types and resistances can make an apparently strong unit the wrong choice against a particular enemy. Read the unit information rather than assuming every sword, arrow, or magical attack solves the same problem. The best recruit is often the one that fills a missing role.\n\nThe day and night cycle adds another layer to timing. Lawful units generally gain strength during daylight, while chaotic units favor darkness; neutral troops avoid that basic swing. This can make a cautious retreat the beginning of a good attack rather than an admission of defeat. If the next phase favors your opponent, think about whether you can hold a defensible position until conditions improve. Advancing because you have movement left is a habit Wesnoth quickly teaches you to question.\n\nPosition also controls movement through zones of control. Most experienced fighting units stop ordinary enemies that move into neighboring hexes, helping you form a line and shelter wounded troops behind it. Exceptions such as skirmishers make reading abilities important. You do not always need to occupy every gap to make a useful barrier, but you should check enemy movement before declaring someone safe. A carefully arranged withdrawal can preserve a veteran without giving up the whole front, which is often more satisfying than another risky finishing blow.\n\nExperience turns campaign armies into a longer project. Survivors can be recalled in later scenarios, and advancement frequently offers a choice of specialist paths. Feeding every easy victory to your strongest fighter leaves the rest of the roster underdeveloped. Instead, consider who needs experience and who can safely create an opening for them. This is not a promise that every recruit deserves protection at any cost. Sometimes you must accept a loss, but the decision has weight because that unit represents earlier effort and future capability.\n\nRandom hit rolls are central to the tension. A favorable percentage is still a probability, and an attack that should work can fail. The useful question is what happens if it does. Keep a reserve, leave a retreat route, and avoid making the entire turn depend on one damaged enemy dying immediately. Wesnoth rewards plans with room for bad luck. If missed attacks feel intolerable to you, that may remain a genuine obstacle; learning the game changes how you manage uncertainty, not whether uncertainty exists.\n\nCampaigns give these rules very different journeys. Heir to the Throne is the classic adventure built around Konrad, while The Rise of Wesnoth looks back toward the kingdom's founding. Sceptre of Fire and Eastern Invasion offer other perspectives and challenges. For a first evening, the tutorial followed by a shorter beginner campaign such as A Tale of Two Brothers is a manageable introduction. Check the campaign's stated difficulty and length before settling in. Familiarity with fantasy tactics does not automatically prepare you for Wesnoth's economy or its expectations about preserving an army.\n\nScenario objectives deserve a fresh look every time. Do not assume that destroying every enemy is the only route forward, or that you have unlimited turns to do it. Survey the map, identify the likely crossings and villages, then decide where the army needs to be. Our favorite beginner exercise is simply to explain your next turn before moving: who holds, who heals, who advances, and what the enemy can reach. That small pause makes the board far less mysterious without turning every decision into homework.\n\nMultiplayer removes the reassurance of a predictable campaign opponent. Online games, local hotseat, and matches involving AI let you explore different arrangements, while community add-ons supply additional campaigns and rulesets. The built-in map editor is another rewarding way to understand the game. Try placing a forest near a village or changing the width of a river crossing and think about which troops benefit. Creating a full story requires more work than drawing terrain, but a simple battlefield is already an interesting design experiment.\n\nHere is what PlayBound adds. The PlayBound launcher installs The Battle for Wesnoth in one click, native Mac build included. Cloud saves come built in: the launcher backs up your progress after every session, and a free PlayBound account restores it after a reinstall or on a new PC. With PlayBound Connect you can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Friends join in one click, and nobody has to type an IP address.\n\nWesnoth asks for patience rather than quick hands. Battles can demand careful reading, and a lost veteran or failed scenario can sting. Its appeal is the way those demands connect: the village funds the recruit, the recruit becomes a specialist, and the specialist changes the plan for the next battle. If you enjoy watching a modest army become something personal, there is a great deal here to settle into, one deliberately chosen hex at a time.",
+              "type": "official",
+              "status": "active",
+              "visibility": "public",
+              "sortOrder": 0,
+              "isDefault": true,
+              "branding": {
+                "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/battle-for-wesnoth/cover-98c555dbf1f767cd.webp",
+                "screenshots": [
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/battle-for-wesnoth/shot-3230a3f5a89ca164.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/battle-for-wesnoth/shot-d1d4cc3f97129d0e.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/battle-for-wesnoth/shot-e9c02e4f04b42ab8.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/battle-for-wesnoth/shot-eee42ae782782301.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/battle-for-wesnoth/shot-436478b92df272ac.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/battle-for-wesnoth/shot-fe8edab9d5caf73b.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/battle-for-wesnoth/shot-1f4fa84a66446cd1.webp",
+                  "https://cdn.cloudflare.steamstatic.com/steam/apps/599390/header.jpg"
+                ],
+                "videos": [
+                  "https://video.akamai.steamstatic.com/store_trailers/599390/412168/5c6f0b2db4f0503f02ba80a1791d75c5123cf6de/1751108094/hls_264_master.m3u8?t=1635291932"
+                ]
+              },
+              "links": {
+                "website": "https://www.wesnoth.org",
+                "discord": "https://discord.gg/battleforwesnoth"
+              },
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "direct-installer",
+                  "repo": null,
+                  "assetPattern": null,
+                  "exeHint": null,
+                  "url": "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.7/wesnoth-1.18.7-win64.exe/download",
+                  "urlMac": "https://downloads.sourceforge.net/project/wesnoth/wesnoth-1.18/wesnoth-1.18.7/Wesnoth_1.18.7.dmg",
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": "https://downloads.sourceforge.net/project/wesnoth/wesnoth-1.18/wesnoth-1.18.7/wesnoth-1.18.7.tar.bz2",
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": "wesnoth-1.18.7-win64.exe",
+                  "versionLabel": "1.18.7",
+                  "knownExePaths": [
+                    "%PROGRAMFILES%\\Battle for Wesnoth 1.18\\wesnoth.exe",
+                    "%PROGRAMFILES(X86)%\\Battle for Wesnoth 1.18\\wesnoth.exe",
+                    "%LOCALAPPDATA%\\Programs\\Battle for Wesnoth 1.18\\wesnoth.exe",
+                    "%LOCALAPPDATA%\\Programs\\Battle for Wesnoth\\wesnoth.exe"
+                  ],
+                  "installRoot": null,
+                  "connectArgs": [],
+                  "note": null,
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null
+                }
+              },
+              "requirements": {
+                "min": "1.6 GHz CPU · 2 GB RAM · Any GPU · 1 GB storage",
+                "recommended": "2.4 GHz CPU · 4 GB RAM · Any modern GPU · 2 GB storage"
+              },
+              "platforms": [
+                "Windows",
+                "macOS",
+                "Linux"
+              ],
+              "features": [
+                "Multiplayer",
+                "Dedicated Servers",
+                "Hotseat",
+                "Map Editor",
+                "Community Content",
+                "PlayBound Controller Support"
+              ],
+              "tags": [
+                "Turn-Based",
+                "Fantasy",
+                "Campaigns",
+                "Hotseat"
+              ],
+              "aliases": [],
+              "languages": [],
+              "patchNotes": [],
+              "faq": [
+                {
+                  "q": "Is The Battle for Wesnoth free?",
+                  "a": "Yes, entirely. Wesnoth is open-source under GPL-2.0 with no purchases or advertising. Every official campaign and all community add-ons are free."
+                },
+                {
+                  "q": "How much content does Wesnoth have?",
+                  "a": "The official campaigns alone run to well over a hundred hours across roughly a dozen storylines, and the in-game add-on server hosts hundreds of additional community campaigns."
+                },
+                {
+                  "q": "Is Wesnoth like Fire Emblem?",
+                  "a": "Broadly yes — hex-grid turn-based tactics with units that gain experience and advance. Wesnoth uses probabilistic combat resolution and terrain-based defence modifiers, and has far more content, but no permadeath outside optional settings."
+                },
+                {
+                  "q": "Does Wesnoth have multiplayer?",
+                  "a": "Yes, both online and hotseat, with an active community and a long-standing competitive ladder."
+                },
+                {
+                  "q": "Is Wesnoth still being updated?",
+                  "a": "Yes. Wesnoth has been in continuous development since 2003 and continues to receive releases."
+                },
+                {
+                  "q": "Does The Battle for Wesnoth have multiplayer?",
+                  "a": "Yes. The Battle for Wesnoth supports up to 8 players. You can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host a game on your own PC. PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher, with the dedicated server started for you if you choose one. It also supports hotseat play. There is no subscription and no paid multiplayer tier."
+                }
+              ],
+              "verified": true,
+              "verificationLevel": "official",
+              "population": null,
+              "virtual": true,
+              "installAction": {
+                "kind": "launcher",
+                "label": "Install with PlayBound",
+                "href": "playbound://install/battle-for-wesnoth?edition=official",
+                "method": "playbound_installer",
+                "platforms": [
+                  "Windows",
+                  "macOS",
+                  "Linux"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "slug": "warzone-2100",
+        "install": {
+          "slug": "warzone-2100",
+          "title": "Warzone 2100",
+          "blurb": "Design your own tanks. Then design better ones.",
+          "kind": "github-zip",
+          "art": [
+            "#422006",
+            "#fbbf24"
+          ],
+          "approxSize": "~550 MB",
+          "genres": [
+            "RTS",
+            "Strategy"
+          ],
+          "tags": [
+            "Unit Design",
+            "Campaign",
+            "Post-Apocalyptic",
+            "Classic"
+          ],
+          "launchMethods": [
+            "install",
+            "server"
+          ],
+          "features": [],
+          "multiplayer": true,
+          "hasServerBrowser": true,
+          "isMultiplayer": true,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/warzone-2100/cover-61995bbfdc394f18.webp",
+          "repo": "Warzone2100/warzone2100",
+          "assetPattern": "win_x64_archive\\.zip$",
+          "exeHint": "warzone2100",
+          "versionLabel": "4.7.0",
+          "connectArgs": [
+            "--join={host}:{port}"
+          ],
+          "fixes": null,
+          "hostLaunch": {
+            "port": 2100,
+            "protocol": "both",
+            "binaryHint": "warzone2100",
+            "argsTemplate": [
+              "--autohost=playbound",
+              "--gameport={port}",
+              "--startplayers=1",
+              "--headless",
+              "--nosound"
+            ]
+          },
+          "status": "published",
+          "testing": false
+        },
+        "editions": {
+          "game": {
+            "slug": "warzone-2100",
+            "title": "Warzone 2100"
+          },
+          "editions": [
+            {
+              "id": "virtual:warzone-2100",
+              "gameSlug": "warzone-2100",
+              "slug": "official",
+              "name": "Official",
+              "shortDescription": "Design your own tanks. Then design better ones.",
+              "description": "Warzone 2100 lets you answer a military problem by opening the vehicle designer. The enemy has something unpleasant on the horizon; perhaps the solution is a different gun, perhaps a heavier body, perhaps a much faster way of getting somewhere else. Pumpkin Studios' 1999 real-time strategy game makes that process central to building an army. It is a post-apocalyptic war fought by people who clearly believe that civilisation can be restored with enough research laboratories and increasingly elaborate tanks.\n\nOriginally published by Eidos Interactive, Warzone found a second life when its source code became public in 2004 following a fan petition. The Warzone 2100 Project has maintained and developed it ever since. The current community game is free and open source, including its features, without a subscription or an in-game shop. That history matters because this isn't simply an abandoned executable being kept on a shelf. It is a continuing project built around an unusually durable set of strategy ideas.\n\nThe campaign puts you in command of the Project, working across a world devastated by nuclear war. Recovering technology and rebuilding an effective fighting force give the setting a practical purpose: the past contains tools you need for the next confrontation. The campaign spans three regions, and the rising sophistication of your army becomes a visible measure of progress. Early machinery eventually gives way to far more advanced weapons and systems, making the research screen feel like part of the story.\n\nUnit design begins with a body, propulsion and a turret. That straightforward recipe produces a remarkable number of decisions. A cannon on tracks suggests a different job from a machine gun on a fast hover chassis; an aircraft carrying bombs belongs to another plan entirely. The enjoyable part isn't just naming a new design and watching a factory produce it. It is recognising that your current army lacks a particular capability and then constructing the answer yourself.\n\nPropulsion is a real tradeoff. Hover systems favour speed, tracks emphasise protection, and half-tracks sit between those priorities. Body and turret weight also influence how quickly the finished machine moves. Consequently, swapping one component can change the usefulness of the whole vehicle. A heavier weapon might look ideal in isolation and still be the wrong addition to something intended to move quickly. The designer encourages you to think in complete machines rather than treating every new component as an automatic upgrade.\n\nBodies add another distinction through kinetic and thermal armour. Protection against physical weapons is not the same as protection against heat-based attacks, so a durable design needs to be considered in relation to what is shooting at it. Production also has to keep up: medium and heavy bodies need appropriately expanded factories. Bigger tanks therefore ask for more than enthusiasm. Research, industrial capacity and the intended battlefield role must line up before the impressive blueprint becomes a useful force.\n\nPower supports the whole operation. Oil derricks supply generators, with each generator handling up to four derricks; that power pays for construction, manufacture and research. The resource map therefore creates reasons to move out and defend territory. Expanding your research programme while replacing combat losses can stretch the same budget in competing directions. A beautifully planned future army still has to survive long enough to leave the factory.\n\nThe technology tree offers hundreds of developments across weapons, protection and supporting systems. Cannons, rockets, lasers and artillery give you plenty of obvious attractions, but the surrounding infrastructure is what makes an army feel coherent. Choosing what to investigate becomes a statement of intent. Concentrating on a useful family of weapons can support a clear plan, while chasing every appealing branch risks giving you many beginnings and too few completed answers. The sheer range makes experimentation inviting without making decisions painless.\n\nArtillery is where Warzone's supporting systems become especially distinctive. A gun's reach can exceed what it sees by itself. Sensors provide targets so that mortars, howitzers, Ripple Rockets and other long-range weapons can exploit their reach. Mobile artillery can be assigned to a sensor, while sensor towers direct suitable emplacements. You are building a relationship between the eyes and the weapons of the army, which makes a lightly armed support vehicle strategically important rather than merely decorative.\n\nCounter-battery sensors complicate that relationship further by directing retaliation against enemy artillery. Bombarding a position is no longer just a question of placing guns beyond the immediate defenders' reach. The opposing force can possess a system designed specifically to punish the firing position. That creates an appealing contest around support assets and information: an army's most consequential component may be the one helping somebody else shoot.\n\nCommanders provide another way to organise the fighting force. Units assigned to them gain benefits, and a commander's experience increases the size of the direct-fire group it can lead. Factories can send fresh production into that group. Campaign transports introduce a separate constraint, carrying ten units into away missions while research and production can continue at the home base. The army isn't simply a single mass dragged across a map; its organisation and deployment deserve attention too.\n\nBeyond the campaign, skirmishes let you fight AI opponents, and LAN or online multiplayer supports up to ten players. The game's integrated lobby provides a route into online matches. These modes turn the design system into a repeatable strategic playground, with opponents offering reasons to reconsider the assumptions behind a favourite army. A design that answered yesterday's problem is not guaranteed to answer today's, which is precisely why having the workshop remains entertaining.\n\nPlayBound brings a few upgrades of its own. PlayBound installs Warzone 2100 for you in one click. Cloud saves come built in: the launcher backs up your progress after every session, and a free PlayBound account restores it after a reinstall or on a new PC. With PlayBound Connect you can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Start a party and everyone launches straight into the same game.\n\nThe interface and presentation retain the character of an older RTS, and the campaign can be demanding. There is a substantial amount to learn before the relationships between components, research and fire support become comfortable. For players who enjoy understanding how an army works, that complexity is the attraction. Warzone 2100 gives you the satisfaction of seeing a plan move from research to blueprint to battlefield, then the equally valuable discovery that the next version needs a few changes.",
+              "type": "official",
+              "status": "active",
+              "visibility": "public",
+              "sortOrder": 0,
+              "isDefault": true,
+              "branding": {
+                "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/warzone-2100/cover-61995bbfdc394f18.webp",
+                "screenshots": [
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/warzone-2100/shot-d741ccd302a3e4ec.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/warzone-2100/shot-4d870ee3e1a3d6ff.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/warzone-2100/shot-ad5b0f44a7e739a2.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/warzone-2100/shot-89ae356092be7512.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/warzone-2100/shot-3bd59c5f7d04be6a.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/warzone-2100/shot-eda8ee718282c064.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/warzone-2100/shot-1a21edf7f5e1077f.webp",
+                  "https://cdn.cloudflare.steamstatic.com/steam/apps/1241950/header.jpg"
+                ],
+                "videos": [
+                  "https://video.akamai.steamstatic.com/store_trailers/1241950/265243/5619df208c117aaa906a536d4f43b7e6345baa69/1751208709/hls_264_master.m3u8?t=1580881019"
+                ]
+              },
+              "links": {
+                "website": "https://wz2100.net",
+                "discord": "https://discord.gg/kbPsPUp",
+                "github": "https://github.com/Warzone2100/warzone2100"
+              },
+              "installMethod": "playbound_installer",
+              "installConfig": {
+                "playbound_installer": {
+                  "kind": "github-zip",
+                  "repo": "Warzone2100/warzone2100",
+                  "assetPattern": "win_x64_archive\\.zip$",
+                  "exeHint": "warzone2100",
+                  "url": null,
+                  "urlMac": null,
+                  "urlMacX64": null,
+                  "urlWinArm64": null,
+                  "urlLinuxArm64": null,
+                  "urlLinux": null,
+                  "assetPatternMac": null,
+                  "assetPatternLinux": null,
+                  "fileName": null,
+                  "versionLabel": null,
+                  "knownExePaths": [],
+                  "installRoot": null,
+                  "connectArgs": [
+                    "--join={host}:{port}"
+                  ],
+                  "note": null,
+                  "overlayUrl": null,
+                  "overlayFileName": null,
+                  "overlayDest": null
+                }
+              },
+              "requirements": {
+                "min": "1.8 GHz CPU · 2 GB RAM · OpenGL 2.1 GPU · 1 GB storage",
+                "recommended": "2.5 GHz CPU · 4 GB RAM · Any modern GPU · 2 GB storage"
+              },
+              "platforms": [
+                "Windows",
+                "macOS",
+                "Linux"
+              ],
+              "features": [
+                "Multiplayer",
+                "Dedicated Servers",
+                "LAN Support",
+                "Map Editor",
+                "PlayBound Controller Support"
+              ],
+              "tags": [
+                "Unit Design",
+                "Campaign",
+                "Post-Apocalyptic",
+                "Classic"
+              ],
+              "aliases": [],
+              "languages": [],
+              "patchNotes": [],
+              "faq": [
+                {
+                  "q": "Is Warzone 2100 free?",
+                  "a": "Yes, entirely. Warzone 2100 was a commercial game in 1999 whose source code and assets were later released. It is now open-source under GPL-2.0 with no purchases or advertising."
+                },
+                {
+                  "q": "Is Warzone 2100 still being updated?",
+                  "a": "Yes. Volunteers have maintained and improved it continuously since it was open-sourced, and releases continue to ship."
+                },
+                {
+                  "q": "Does Warzone 2100 have a single-player campaign?",
+                  "a": "Yes, a substantial one. Units and research carry between missions, so losses have lasting consequences — one of the more interesting campaign structures of its era."
+                },
+                {
+                  "q": "What makes Warzone 2100 different from other RTS games?",
+                  "a": "The unit designer. Instead of a fixed roster you research bodies, propulsion and weapons separately and combine them into your own designs, backed by a research tree running to hundreds of technologies."
+                },
+                {
+                  "q": "Does Warzone 2100 have multiplayer?",
+                  "a": "Yes. Warzone 2100 supports up to 8 players. You can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host a game on your own PC. PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher, with the dedicated server started for you if you choose one. It also supports LAN play. There is no subscription and no paid multiplayer tier."
+                }
+              ],
+              "verified": true,
+              "verificationLevel": "official",
+              "population": null,
+              "virtual": true,
+              "installAction": {
+                "kind": "launcher",
+                "label": "Install with PlayBound",
+                "href": "playbound://install/warzone-2100?edition=official",
+                "method": "playbound_installer",
+                "platforms": [
+                  "Windows",
+                  "macOS",
+                  "Linux"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "slug": "baseball-stars-2",
+        "install": {
+          "slug": "baseball-stars-2",
+          "title": "Baseball Stars 2",
+          "blurb": "Neo Geo diamond drama — create a team, steal a base, settle it online over Connect.",
+          "kind": "external",
+          "art": [
+            "#7c2d12",
+            "#fb923c"
+          ],
+          "approxSize": "~45 MB",
+          "genres": [
+            "Sports",
+            "Arcade"
+          ],
+          "tags": [
+            "Baseball",
+            "Neo Geo",
+            "Classic"
+          ],
+          "launchMethods": [
+            "install"
+          ],
+          "features": [],
+          "multiplayer": false,
+          "hasServerBrowser": false,
+          "isMultiplayer": false,
+          "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-cover.webp",
+          "url": "goggalaxy://openGameView/2020914910",
+          "knownExePaths": [
+            "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\BASEBALL STARS 2\\bstars2.zip",
+            "%PROGRAMFILES%\\GOG Galaxy\\Games\\BASEBALL STARS 2\\bstars2.zip",
+            "C:\\GOG Games\\BASEBALL STARS 2\\bstars2.zip",
+            "bstars2.zip",
+            "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\BASEBALL STARS 2\\BASEBALL STARS 2.exe",
+            "%PROGRAMFILES%\\GOG Galaxy\\Games\\BASEBALL STARS 2\\BASEBALL STARS 2.exe",
+            "C:\\GOG Games\\BASEBALL STARS 2\\BASEBALL STARS 2.exe",
+            "BASEBALL STARS 2.exe"
+          ],
+          "note": "Opens GOG Galaxy for your owned copy (DRM-free). PlayBound detects the install, then uses RetroArch/FBNeo for PlayBound Connect netplay. Buy on GOG first if you do not own it: https://www.gog.com/en/game/baseball_stars_2",
+          "fixes": null,
+          "hostLaunch": null,
+          "status": "published",
+          "testing": false
+        },
+        "editions": {
+          "game": {
+            "slug": "baseball-stars-2",
+            "title": "Baseball Stars 2"
+          },
+          "editions": [
+            {
+              "id": "virtual:baseball-stars-2",
+              "gameSlug": "baseball-stars-2",
+              "slug": "official",
+              "name": "Official",
+              "shortDescription": "Neo Geo diamond drama — create a team, steal a base, settle it online over Connect.",
+              "description": "The batter has a bat big enough to look like a furniture problem, the announcer is making sure nobody misses the moment, and a perfectly ordinary baseball game has suddenly become personal. Baseball Stars 2 is SNK's 1992 Neo Geo arcade spectacle, a sports game that understands the appeal of a close score and then adds all the shouting, animation, and oversized personality it can fit around it. Under the swagger is a recognizable contest of pitching, hitting, fielding, and deciding whether that runner really has time to reach another base.\n\nWhat we love is the way the presentation gives each confrontation weight. The view moves between the pitcher-batter duel and the wider field, with close-ups and split-screen moments emphasizing important plays. Large, expressive players sell disappointment as enthusiastically as success. Crowd noise and calls keep the diamond lively even when nothing has happened yet. It feels built for somebody standing beside you to notice the game, understand what is at stake, and immediately choose a side. A strikeout can earn an audience; a home run practically demands one.\n\nThis particular Baseball Stars 2 is the Neo Geo game, so its appeal belongs on the diamond rather than in a team-management menu. The similarly named NES releases can cause confusion, especially for players who remember creating a club and developing its roster. Here, you select from established teams and concentrate on the contest in front of you. That narrower focus suits the arcade format. You do not need to negotiate a fictional season's administration before the first meaningful decision; someone is ready to pitch almost immediately.\n\nBatting begins with timing and position. An early swing, a late swing, and a well-judged connection can tell very different stories about the same delivery. Bunting adds an alternative to simply trying to drive everything out of the park, while base stealing introduces another argument between pitcher and runner. These are familiar baseball choices presented through direct inputs rather than a simulation's layered interface. The simplicity leaves room to pay attention to the person across from you: are they waiting for the obvious pitch, or swinging because they cannot resist it?\n\nPitching is where a friendly match can become a small psychological campaign. Direction and speed control let you vary deliveries instead of repeatedly offering the same ball. The pitcher's condition also matters, with an expressive portrait helping communicate fatigue. Substitution is therefore more than decorative roster browsing. An exhausted pitcher can make an inning feel increasingly uncomfortable, especially when the opponent has started recognizing what is coming. The game keeps its managerial decisions immediate and visible: who should face this batter, and how much confidence do you still have in them?\n\nThe Power Bat gives that confrontation its most unmistakably arcade flourish. Activating power makes a hitter a more threatening prospect, but it still leaves you needing to connect. The fun is in choosing the moment. A dramatic swing with runners aboard promises a bigger payoff than the same hit with empty bases, while waiting forever for an ideal opportunity means getting no benefit at all. It is a wonderfully readable escalation. Even a spectator who has missed the earlier innings can see that this next at-bat is supposed to matter.\n\nFielding offers another distinctive choice through automatic and manual control. The assisted option makes it easier to concentrate on the flow of baseball without immediately mastering every movement toward the ball. Manual play puts more responsibility in your hands and gives defensive actions additional importance. Diving catches, jumps, quick throws, and dashes make defense active rather than an interval between turns at bat. A ball safely collected is only the beginning of the play; where you send it determines whether the other player gets away with an ambitious advance.\n\nThat is why base-running keeps the game interesting even when nobody is hitting towering home runs. A modest hit can create pressure if runners are already moving, and a rash advance can give away an opportunity that was developing nicely. The field view helps turn these situations into something legible: runners have destinations, defenders have a ball to move, and both players are trying to judge the same shrinking window. Baseball Stars 2 gets considerable mileage from this basic race, especially when a friend has become convinced that every extra base belongs to them.\n\nSolo play gives you a pennant chase rather than only a succession of unrelated practice matches. SNK's PC release describes a fifteen-game tournament, with a selection of six teams for the chosen route. That structure provides continuity while keeping the main attraction firmly in the games themselves. Against another person, the nine-inning contest is the centerpiece. You get enough time for momentum to change, for a pitching pattern to be noticed, and for an early mistake to become either a comeback story or an increasingly sore subject.\n\nThere is more mischief in the presentation than a sober sports simulation would allow. SNK highlights special players introduced by the owner and bench-clearing drama when a batter is hit. These flourishes give the fictional clubs a loud identity without asking you to know a real-world league. The players are performers as much as athletes, and the exaggerated reactions make the game's emotional vocabulary unusually clear. You know when someone is furious. You also know when you are about to hear about that play for the rest of the evening.\n\nPlayBound handles the setup. After every session the launcher backs up your saves; sign in with a free PlayBound account and they follow you to a reinstall or another PC. With PlayBound Connect, one player hosts Baseball Stars 2 on their own PC and the rest of the party joins over the internet. Friends join in one click, and nobody has to type an IP address.\n\nModern releases wrap this older arcade game in different menus and options, but the core attraction remains the original baseball contest. It is a paid game, and store-specific extras should be considered separately from the sport itself. There is no deep contemporary franchise mode hiding behind the colorful sprites, and the quick presentation does not make a full nine innings instantaneous. Come for a direct, theatrical baseball rivalry and those boundaries make sense. Baseball Stars 2 gives a well-timed swing, a desperate throw, and one unreasonable attempt to steal home all the attention they deserve.",
+              "type": "official",
+              "status": "active",
+              "visibility": "public",
+              "sortOrder": 0,
+              "isDefault": true,
+              "branding": {
+                "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-cover.webp",
+                "screenshots": [
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-shot-1.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-shot-2.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-shot-3.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-shot-4.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-shot-5.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-shot-6.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-shot-7.webp",
+                  "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/baseball-stars-2/store-media-repair-shot-8.webp"
+                ],
+                "videos": [
+                  "https://www.youtube.com/watch?v=WmpQsxh9Rqc",
+                  "https://www.youtube.com/watch?v=kyKr4ZOXdtQ",
+                  "https://www.youtube.com/watch?v=Y-ABlZgjyTE"
+                ]
+              },
+              "links": {
+                "website": "https://www.gog.com/en/game/baseball_stars_2"
+              },
+              "installMethod": "external_installer",
+              "installConfig": {
+                "external_installer": {
+                  "url": "goggalaxy://openGameView/2020914910",
+                  "instructions": "Opens GOG Galaxy for your owned copy (DRM-free). PlayBound detects the install, then uses RetroArch/FBNeo for PlayBound Connect netplay. Buy on GOG first if you do not own it: https://www.gog.com/en/game/baseball_stars_2"
+                }
+              },
+              "requirements": {
+                "min": "Windows 10 · Intel Pentium 4 1.8 GHz dual-core · 256 MB video RAM · DirectX 9",
+                "recommended": "Windows 10 · Dual-core CPU · Dedicated GPU · USB gamepad"
+              },
+              "platforms": [
+                "Windows"
+              ],
+              "features": [
+                "Singleplayer",
+                "Multiplayer",
+                "Controller Support"
+              ],
+              "tags": [
+                "Baseball",
+                "Neo Geo",
+                "Classic"
+              ],
+              "aliases": [
+                "Baseball Stars II",
+                "bstars2",
+                "BS2"
+              ],
+              "languages": [],
+              "patchNotes": [],
+              "faq": [
+                {
+                  "q": "Is Baseball Stars 2 free?",
+                  "a": "No. It is a paid DRM-free GOG title. PlayBound does not host the installer or ROM."
+                },
+                {
+                  "q": "Is this the same as Baseball Stars?",
+                  "a": "No. Baseball Stars (`baseball-stars`) is the earlier game. This page is only Baseball Stars 2."
+                },
+                {
+                  "q": "How does online multiplayer work?",
+                  "a": "PlayBound Connect plus RetroArch netplay (FBNeo) syncs two players. See /guides/retroarch-netplay."
+                },
+                {
+                  "q": "Do I need a controller?",
+                  "a": "A gamepad is strongly recommended; the Neo Geo original expects pads. Keyboard works in a pinch."
+                },
+                {
+                  "q": "What is bstars2.zip?",
+                  "a": "The FBNeo ROM set name used for Connect launches. Your legal GOG purchase supplies the data."
+                },
+                {
+                  "q": "Does Baseball Stars 2 have multiplayer?",
+                  "a": "Yes. Baseball Stars 2 supports up to 2 players. You can host a game on your own PC. PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher. There is no subscription and no paid multiplayer tier."
+                }
+              ],
+              "verified": true,
+              "verificationLevel": "official",
+              "population": null,
+              "virtual": true,
+              "installAction": {
+                "kind": "link",
+                "label": "Get the installer",
+                "href": "goggalaxy://openGameView/2020914910",
+                "external": true,
+                "method": "external_installer",
+                "note": "Opens GOG Galaxy for your owned copy (DRM-free). PlayBound detects the install, then uses RetroArch/FBNeo for PlayBound Connect netplay. Buy on GOG first if you do not own it: https://www.gog.com/en/game/baseball_stars_2"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "sourceReceipts": [
+    {
+      "id": "luanti",
+      "name": "luanti-src-porting.cpp",
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/src/porting.cpp",
+      "status": 200,
+      "sha256": "7a5d3f5c7e06c11beb717343a01aeb261b1c342d73f9ae098363edf3d70f6809",
+      "bytes": 25855,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "luanti",
+      "name": "luanti-doc-world_format.md",
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/doc/world_format.md",
+      "status": 200,
+      "sha256": "ce65f4c440a7e55a64a2f351cc6ccd9dce150d4c259d2b3eb256ab837fb432fa",
+      "bytes": 20031,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "luanti",
+      "name": "luanti-README.md",
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/README.md",
+      "status": 200,
+      "sha256": "c2b3cf8420dfbc076003fb0ec34ac5298466fec9046ede17cf9ae32b951708ab",
+      "bytes": 7473,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "luanti",
+      "name": "luanti-src-defaultsettings.cpp",
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/src/defaultsettings.cpp",
+      "status": 200,
+      "sha256": "51f0de6e124f582a94a1577c8d2d0ad56cd2edcbc2710620d6c40b864eb12f2a",
+      "bytes": 28868,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "luanti",
+      "name": "luanti-CMakeLists.txt",
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/CMakeLists.txt",
+      "status": 200,
+      "sha256": "feb33d4190dc45b2ecab47885e86682a4c6effe275d5edd0c8bb7c8f4ae571c2",
+      "bytes": 13191,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "luanti",
+      "name": "luanti-util-buildbot-buildwin64.sh",
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/util/buildbot/buildwin64.sh",
+      "status": 200,
+      "sha256": "a0e04e1f74bd195a6be9d2acba215605c1b8ed56af455af19fc5299f3433a854",
+      "bytes": 2028,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "wesnoth",
+      "name": "wesnoth-src-filesystem.cpp",
+      "url": "https://raw.githubusercontent.com/wesnoth/wesnoth/200d1e277f2d3bd8678e98b0d0e49a2fd2c07068/src/filesystem.cpp",
+      "status": 200,
+      "sha256": "f5248a1c7ec4137e6357e7da1da5a5ab832c2059bd333d88675dc6e610f7635c",
+      "bytes": 47492,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "wesnoth",
+      "name": "wesnoth-src-savegame.cpp",
+      "url": "https://raw.githubusercontent.com/wesnoth/wesnoth/200d1e277f2d3bd8678e98b0d0e49a2fd2c07068/src/savegame.cpp",
+      "status": 200,
+      "sha256": "a2b95b565aab5c2cb219c4c62ce36606fd167219528d90f7e111f50aa36a85c9",
+      "bytes": 26219,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "wesnoth",
+      "name": "wesnoth-src-preferences-preferences.cpp",
+      "url": "https://raw.githubusercontent.com/wesnoth/wesnoth/200d1e277f2d3bd8678e98b0d0e49a2fd2c07068/src/preferences/preferences.cpp",
+      "status": 404,
+      "sha256": "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed",
+      "bytes": 14,
+      "evidenceAccepted": false
+    },
+    {
+      "id": "wesnoth",
+      "name": "wesnoth-packaging-windows-Wesnoth.nsi",
+      "url": "https://raw.githubusercontent.com/wesnoth/wesnoth/200d1e277f2d3bd8678e98b0d0e49a2fd2c07068/packaging/windows/Wesnoth.nsi",
+      "status": 404,
+      "sha256": "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed",
+      "bytes": 14,
+      "evidenceAccepted": false
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-src-main.cpp",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/src/main.cpp",
+      "status": 200,
+      "sha256": "0d04f5190645340a21b679752705ced7f93e04aa18041a6f934255737ef480ab",
+      "bytes": 64793,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-src-levels.cpp",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/src/levels.cpp",
+      "status": 200,
+      "sha256": "6ab981e205b3785c45359d7da3f8003387910658994b8421a480143d9d02bc82",
+      "bytes": 37576,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-src-game.cpp",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/src/game.cpp",
+      "status": 200,
+      "sha256": "e685845f89fdde4648fdedd1e14624590c1e90ea32f6ee352814c5b52718a179",
+      "bytes": 270141,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-README.md",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/README.md",
+      "status": 200,
+      "sha256": "b3d2e794c2bb3a3f276e1f92654fc59c8f34d2eb84ea7656e1993b78b025bd19",
+      "bytes": 16058,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-CMakeLists.txt",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/CMakeLists.txt",
+      "status": 200,
+      "sha256": "0d08a4449d953fce9bbde63d2518eb01eac2c80d96427715f555ed48eab49a34",
+      "bytes": 53987,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "luanti",
+      "name": "luanti-.github-workflows-windows.yml",
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/.github/workflows/windows.yml",
+      "status": 200,
+      "sha256": "9906208a0dc6691f0baab191133f973ab0dab566dd56e761b6020f3e5b34f158",
+      "bytes": 5963,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "luanti",
+      "name": "luanti-util-buildbot-common.sh",
+      "url": "https://raw.githubusercontent.com/luanti-org/luanti/d4692a50d06084b2ad422a8c6b050693563225af/util/buildbot/common.sh",
+      "status": 200,
+      "sha256": "18fc120234f3629417963f3d48f82c68bef801ee47630a79f94dbab30a3cb16e",
+      "bytes": 4295,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "wesnoth",
+      "name": "wesnoth-packaging-windows-Wesnoth.nsi.in",
+      "url": "https://raw.githubusercontent.com/wesnoth/wesnoth/200d1e277f2d3bd8678e98b0d0e49a2fd2c07068/packaging/windows/Wesnoth.nsi.in",
+      "status": 200,
+      "sha256": "1713f68e1137a51b64f7e0495dd34ebbc728de6eb6599d4bcdfbf35045c09810",
+      "bytes": 8540,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-src-version.cpp",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/src/version.cpp",
+      "status": 200,
+      "sha256": "b08a4140a47bfc311de10ee6aed45f61877ba95f0db0551a969a49c7eb483d28",
+      "bytes": 8255,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-lib-framework-physfs_ext.cpp",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/lib/framework/physfs_ext.cpp",
+      "status": 200,
+      "sha256": "9aa983623fa68af7dd33bbdb2ad8ff9c5651601c9eeac306a2610033b70c5eab",
+      "bytes": 8381,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-pkg-portable.in",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/pkg/portable.in",
+      "status": 200,
+      "sha256": "194aa22d3a3550cef0ee85633bd394bc203157d5dedde185d30876f60b2db360",
+      "bytes": 284,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-.github-workflows-CI_windows.yml",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/.github/workflows/CI_windows.yml",
+      "status": 200,
+      "sha256": "d384b9fe864e61f1ea03650ed0cbecf341c5f7e284b1eb55a97f59c9fadeb20f",
+      "bytes": 60971,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-lib-framework-wzapp.cpp",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/lib/framework/wzapp.cpp",
+      "status": 404,
+      "sha256": "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed",
+      "bytes": 14,
+      "evidenceAccepted": false
+    },
+    {
+      "id": "wesnoth",
+      "name": "wesnoth-projectfiles-Xcode-The Battle for Wesnoth.xcodeproj-project.pbxproj",
+      "url": "https://raw.githubusercontent.com/wesnoth/wesnoth/200d1e277f2d3bd8678e98b0d0e49a2fd2c07068/projectfiles/Xcode/The Battle for Wesnoth.xcodeproj/project.pbxproj",
+      "status": 200,
+      "sha256": "0137cdee6bd53109dabaa3698ccc99dcc7f1433cdd99e0e4760631c0320b81cd",
+      "bytes": 700840,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "wesnoth",
+      "name": "wesnoth-src-macosx-SDLMain.mm",
+      "url": "https://raw.githubusercontent.com/wesnoth/wesnoth/200d1e277f2d3bd8678e98b0d0e49a2fd2c07068/src/macosx/SDLMain.mm",
+      "status": 200,
+      "sha256": "681e1d36dc194bdade0593ecdf0b275c4c798fd9f00840159d5140336b815898",
+      "bytes": 4098,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-lib-framework-wzpaths.cpp",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/lib/framework/wzpaths.cpp",
+      "status": 200,
+      "sha256": "7879f31668afb9c425c7df8a349aa4daaa8952f532c3a8243e638686dbfb584e",
+      "bytes": 4106,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "warzone",
+      "name": "warzone-pkg-CMakeLists.txt",
+      "url": "https://raw.githubusercontent.com/Warzone2100/warzone2100/7d3d8e51a61ceee89e6bf672a41337e1a9cd7392/pkg/CMakeLists.txt",
+      "status": 200,
+      "sha256": "38d133efc386094d110632c75811b2510777f1e68a4deb8c92ec631dcab0cf17",
+      "bytes": 18717,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "physfs",
+      "name": "physfs-physfs_platform_windows.c",
+      "url": "https://raw.githubusercontent.com/icculus/physfs/release-3.2.0/src/physfs_platform_windows.c",
+      "status": 200,
+      "sha256": "d8f9d8647a366044d89d1dac21f5cc4daa76e4cf83739704bfb7d8d5da0b913e",
+      "bytes": 31569,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "physfs",
+      "name": "physfs-physfs_platform_unix.c",
+      "url": "https://raw.githubusercontent.com/icculus/physfs/release-3.2.0/src/physfs_platform_unix.c",
+      "status": 200,
+      "sha256": "3d72a76ec9d632121e8c7a5ad61eeecf8f0505b680f8b7fb751a077b71fab38b",
+      "bytes": 9958,
+      "evidenceAccepted": true
+    },
+    {
+      "id": "physfs",
+      "name": "physfs-physfs_platform_apple.m",
+      "url": "https://raw.githubusercontent.com/icculus/physfs/release-3.2.0/src/physfs_platform_apple.m",
+      "status": 200,
+      "sha256": "2a5ec4b2a19bd25c88c3a6f1848e569ef4a387367a43bc153ac3194dab11a45f",
+      "bytes": 5897,
+      "evidenceAccepted": true
+    },
+    {
+      "name": "wesnoth-entitlements.txt",
+      "url": "https://raw.githubusercontent.com/wesnoth/wesnoth/200d1e277f2d3bd8678e98b0d0e49a2fd2c07068/projectfiles/Xcode/Resources/Wesnoth.entitlements",
+      "status": 200,
+      "bytes": 350,
+      "sha256": "c8b93a3d569c97d3e5b74851ab0d7459d4fc50f5ea8ac9b6ef68143288a62b48",
+      "evidenceAccepted": true
+    },
+    {
+      "name": "warzone-releases.txt",
+      "url": "https://api.github.com/repos/Warzone2100/warzone2100/releases/tags/4.7.0",
+      "status": 200,
+      "bytes": 33170,
+      "sha256": "1fdf60abb86e7bffc7704a4d49795857d580e30fc5011d36da81729d7fb8db0a",
+      "evidenceAccepted": true
+    },
+    {
+      "name": "luanti-releases.txt",
+      "url": "https://api.github.com/repos/luanti-org/luanti/releases/tags/5.18.1",
+      "status": 200,
+      "bytes": 17232,
+      "sha256": "f96ec78046e2a1911de77be48abb7a2ef2eb16f109836ce82f4b18be7d3d95e5",
+      "evidenceAccepted": true
+    }
+  ],
+  "versions": {
+    "luanti": "5.18.1 / d4692a50d06084b2ad422a8c6b050693563225af",
+    "wesnoth": "1.18.7 / 200d1e277f2d3bd8678e98b0d0e49a2fd2c07068",
+    "warzone": "4.7.0 / 7d3d8e51a61ceee89e6bf672a41337e1a9cd7392"
+  },
+  "outcomes": [
+    {
+      "slug": "battle-for-wesnoth",
+      "status": "3-native-profiles-prepared",
+      "limits": "Windows installer, signed sandbox Mac DMG, Linux source package located/compiled native executable. 1.18 only. Custom userdata and unsigned Mac excluded. Existing modsDir unchanged. Official edition has no fixes override."
+    },
+    {
+      "slug": "warzone-2100",
+      "status": "3-native-profiles-prepared",
+      "limits": "Current Windows regular ZIP; located native non-sandbox Linux and Mac releases. No native installer fields added. No .portable, --configdir, Windows Store, Flatpak or Snap variants claimed. Stable release roots have no numeric version suffix. Official edition has no fixes override."
+    },
+    {
+      "slug": "luanti",
+      "status": "blocked-no-operation",
+      "limits": "Current win64 ZIP is RUN_IN_PLACE=1: actual bin executable parent/worlds, NOT legacy AppData. Installed native Linux uses HOME/.minetest/worlds; native Mac installed uses HOME/Library/Application Support/minetest/worlds; custom LUANTI_USER_PATH/MINETEST_USER_PATH and RUN_IN_PLACE differ. Current 5.18.1 source still spells Minetest, not Luanti, in nonportable defaults.",
+      "editions": [
+        "official",
+        "voxelibre",
+        "mineclonia",
+        "nodecore",
+        "exile",
+        "asuna"
+      ],
+      "blocker": "World format includes auth.txt/auth.sqlite password verifiers and world.mt PostgreSQL connection passwords; arbitrary mod-added metadata must not be copied indiscriminately. Existing filters cannot safely sanitize plain key=value metadata or validate database backend. Omitting world.mt/gameid/mod backend would make a clean-machine world restore incomplete.",
+      "requiredCapability": "Fail-closed world profile: identify effective runtime user/world root including RUN_IN_PLACE and explicit overrides; parse world.mt; permit only local SQLite/files backends with no external DB dependency; copy sanitized metadata keys (gameid/world_name/backend/player_backend/mod_storage_backend/load_mod_* as reviewed), omit auth databases/ban data and pgsql_* credentials; require matching game/mod dependencies; validate nested per-world restore ownership. Any metadata sanitizer must run on snapshot copies and merge only permitted fields during restore, preserving local settings/secrets."
+    },
+    {
+      "slug": "baseball-stars-2",
+      "status": "blocked-retroarch-capability-owned-by-F",
+      "limits": "Public current official GOG route may locate ROM or executable. RetroArch effective save/state roots depend on core/content overrides and sort settings. Need trusted content basename bstars2 and core binding plus resolved root; do not copy shared runtime or assume a static folder. No duplicate F operation."
+    }
+  ],
+  "validation": {
+    "tests": 10,
+    "passed": 10,
+    "snapshots": 8,
+    "restores": 16,
+    "gameplayTested": false,
+    "schema": "2/2 guarded model and launchFixes schemas passed; 6 platform profiles"
+  },
+  "sourceFindings": {
+    "luanti": "CMakeLists.txt:67-71 defaults RUN_IN_PLACE TRUE on Windows. windows.yml regular ZIP build omits override; NSIS explicitly sets zero. porting.cpp portable root is executable parent; nonportable Windows uses AppData/Minetest, Linux HOME/.minetest, macOS Application Support/minetest. User-path env overrides apply nonportable; world.mt allows backend connection credentials and mod-specific settings. world_format.md:20-91 documents auth password hashes; :141-186 documents metadata and PostgreSQL credentials.",
+    "wesnoth": "filesystem.cpp:575 uses major.minor suffix; :695 Documents/My Games/Wesnoth1.18, :746 XDG_DATA_HOME or HOME/.local/share plus wesnoth/1.18. Signed macOS sandbox root established by app-sandbox entitlement and explicit migration path at :610. savegame.cpp:503-549 writes compressed or uncompressed files immediately under saves. No preferences/credentials/add-ons copied.",
+    "warzone": "version.cpp:87-104 gives stable releases Warzone 2100 on Win/Mac and warzone2100 elsewhere, with NO version suffix. main.cpp uses PHYSFS_getPrefDir(org,app), overrides via configdir or portable mode. CI_windows.yml:565 says regular archive ZIP; not portable distribution. main.cpp:155-158 names campaign/skirmish and auto trees; game.cpp:3542-3830 writes paired .gam metadata and same-name directory with maps/JSON/binary state. PhysFS excludes org in Unix and Mac paths; includes org on Windows."
+  },
+  "guardCheck": {
+    "checkedAt": "2026-12-08T02:03:06.260Z",
+    "records": [
+      {
+        "slug": "battle-for-wesnoth",
+        "url": "https://playbound.club/api/games/battle-for-wesnoth/install",
+        "status": 200,
+        "matches": true
+      },
+      {
+        "slug": "warzone-2100",
+        "url": "https://playbound.club/api/games/warzone-2100/install",
+        "status": 200,
+        "matches": true
+      }
+    ]
+  },
+  "finalWesnothVersionCheck": {
+    "checkedAt": "2026-12-08T02:05:11.024Z",
+    "baseVersion": "1.18.7",
+    "officialEditionVersion": "1.18.7",
+    "url": "https://sourceforge.net/projects/wesnoth/files/wesnoth-1.18/wesnoth-1.18.7/wesnoth-1.18.7-win64.exe/download",
+    "urlMac": "https://downloads.sourceforge.net/project/wesnoth/wesnoth-1.18/wesnoth-1.18.7/Wesnoth_1.18.7.dmg",
+    "urlLinux": "https://downloads.sourceforge.net/project/wesnoth/wesnoth-1.18/wesnoth-1.18.7/wesnoth-1.18.7.tar.bz2",
+    "sourceMatches": true,
+    "saveDirectorySuffix": "1.18"
+  }
+}

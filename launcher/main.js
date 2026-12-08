@@ -139,7 +139,7 @@ const { CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BASE, DEFAULT_EDI
 const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor, steamBaseDir } = require("./services/main/steam");
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
-const { hintProcessNames, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs, probeImagesRunning, saveContextFor, snapshotSavesAfterPlay } = require("./services/main/processes");
+const { hintProcessNames, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs, probeImagesRunning, saveContextFor: buildSaveContext, snapshotSavesAfterPlay } = require("./services/main/processes");
 const { collectGameUninstallDirs, findUninstallerBinary, healFormerGamesDirsFromInstalls, isBaseGameInstallDir, isCatalogKnownInstallDir, isPlayBoundManagedInstallDir, isPlayBoundManagedModDir, isProtectedSaveDirectory, isUnsafeUninstallDir, listModSlugsForBaseGame, playBoundGamesRoots, rememberFormerGamesDir, removeDirWithRetries, removeFileWithRetries, resolveEditionUninstallDir, sameFsPath } = require("./services/main/uninstall");
 const { MANUAL_DOWNLOAD_URL, UPDATE_FAILURE_LIMIT, clearStaleUpdaterCache, clearUpdateFailures, isCacheCorruptionError, manualDownloadMessage, recordUpdateFailure, updateBreakerTripped } = require("./services/main/updater");
 const { localServers, reportSelfHostState, resolveLocalServerBinary, selfHostReconcilers, waitForLocalListener } = require("./services/main/localServers");
@@ -2276,6 +2276,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     const merged = {
       ...(existing || {}),
       ...entry,
+      fixes: entry.fixes ?? null,
       hostLaunch: entry.hostLaunch ?? existing?.hostLaunch ?? null,
     };
     setCatalog([...catalog.filter((e) => e.slug !== entry.slug), merged]);
@@ -8413,6 +8414,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     }
   }
 
+  let retroArchSaveLaunch = null;
   const isRom =
     require("./services/ManagedRetroArch").isRetroImage(launchPath) || /\.zip$/i.test(launchPath);
   if (isRom) {
@@ -8464,6 +8466,13 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       args = [...skyLanceArgs, "-L", runtime.corePath, romFile, "-f", "-H", ...args];
     } else {
       args = [...skyLanceArgs, "-L", runtime.corePath, romFile, "-f", ...args];
+    }
+    if (saveLocations.effectiveRetroArchRuleFor(slug, { platform: process.platform, fixes: launchCatalogFixes })) {
+      const prepared = require("./services/managedRetroArchSaveLaunch").prepareManagedRetroArchSaveLaunch({
+        slug, romPath: romFile, core, managedRoot: managedRetroArch.root(), runtimeBinary: runtime.binary, corePath: runtime.corePath, args,
+      });
+      args = prepared.args;
+      retroArchSaveLaunch = prepared.descriptor;
     }
   }
 
@@ -8699,7 +8708,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     launchEnv = playboundGameToken.withGameToken(launchEnv, gameToken);
   }
 
-  let spawnOpts = { env: launchEnv, editionSlug: info.editionSlug || edSlug };
+  let spawnOpts = { env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch };
 
   const steamRuntime = steamRuntimeForLaunch(
     entry?.kind,
@@ -9148,7 +9157,7 @@ function sendGameExited(slug, editionSlug) {
   // Reported from here rather than the renderer so a session still closes when
   // the window is hidden to the tray or the game outlived the launcher UI.
   void telemetry.editionExited(editionInfoFor(slug, { editionSlug }));
-  void snapshotSavesAfterPlay(slug, reportSaveOperation);
+  void snapshotSavesAfterPlay(slug, editionSlug, saveOperations, reportSaveOperation);
   try {
     void deviceControllerStorage.onGameExited(app.getPath("userData"), slug);
   } catch (err) {
@@ -9572,7 +9581,7 @@ function onSpawnedProcessGone(slug) {
  *   (Steam -applaunch stays alive forever — do not treat steam.exe alone as success).
  * @param {number} [opts.bootstrapGraceMs] After exit 0 / while waiting for successImages
  */
-function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
+async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   clearLaunchTracking(slug);
   if (!isAllowedExecutablePath(exePath)) {
     throw new Error("Executable path is outside allowed install locations");
@@ -9585,6 +9594,13 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
     ? opts.successImages.map(normalizeProcessImageName).filter(Boolean)
     : [];
 
+  // Pin the actual resolved target/argv before every tracked process creation,
+  // including elevation/Java retries and direct launch callers.
+  opts = { ...opts, editionSlug: opts.editionSlug || loadState()[slug]?.editionSlug || DEFAULT_EDITION_SLUG };
+  await saveOperations.captureLaunch(slug, opts.editionSlug, saveContextFor(slug, opts.editionSlug, {
+    executable: exePath, args, cwd: opts.cwd || GameLauncher.resolveWorkingDirectory(exePath, slug),
+    retroArchLaunch: opts.retroArchSaveLaunch ? { ...opts.retroArchSaveLaunch, args } : null,
+  }));
   let child;
   try {
     child = GameLauncher.spawnGame(exePath, args, {
@@ -9613,6 +9629,7 @@ function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
             (process.platform === "win32" && isLostAlphaElevatedLaunch(exePath, slug)))
         ),
       env: opts.env,
+      cwd: opts.cwd,
     });
   } catch (err) {
     const msg =
@@ -11087,6 +11104,46 @@ ipcMain.handle("library-set-saved", async (event, payload) => {
 
 /* ── saves ─────────────────────────────────────────────────── */
 
+function saveContextFor(slug, editionSlug, launchInputs) {
+  const entry = catalogEntry(slug);
+  const context = buildSaveContext(slug, editionSlug, { entry, launchInputs });
+  if (!launchInputs && saveLocations.effectiveRetroArchRuleFor(slug, context)) {
+    const game = ensureGameInstallRecord(loadState()[slug]);
+    const info = game.editions?.[editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG];
+    context.retroArchLaunch = require("./services/managedRetroArchSaveLaunch").currentManagedRetroArchSaveLaunch({
+      slug, executable: context.executable, info, entry, editionSlug, runtime: managedRetroArch,
+    });
+  }
+  return context;
+}
+function assertLuantiWorldsClosed(slug) {
+  const probe = require("./services/probeWindowsImages").probeWindowsImages(["luanti.exe", "minetest.exe", "luantiserver.exe", "minetestserver.exe"]);
+  if (activeLaunches.has(slug) || !probe.certain || probe.running) {
+    throw Object.assign(new Error("Close Luanti clients and servers before accessing world saves"), { code: "SAVE_GAME_RUNNING" });
+  }
+}
+const saveOperations = require("./services/saveOperations").createSaveOperations({
+  saveData, cloudSaves, contextFor: saveContextFor, loadSettings, saveSettings,
+  openPath: dir => shell.openPath(dir),
+  luanti: {
+    scratchRoot: app.getPath("temp"), assertClosed: assertLuantiWorldsClosed,
+    // The outer saveOperationGuard holds slug-level exclusion throughout each
+    // mutation (base Luanti plus all five editions), including cloud transport.
+    // These process probes reject observed/uncertain activity; they are not an
+    // OS ownership lock against an external process starting between probes.
+    withClosedWorlds: async (slug, work) => {
+      assertLuantiWorldsClosed(slug);
+      const result = await work();
+      assertLuantiWorldsClosed(slug);
+      return result;
+    },
+    validateDependencies: require("./services/luantiInstalledDependencies").validateInstalledLuantiDependencies,
+  },
+});
+const refreshSaveCatalog = require("./services/saveCatalogRefresh").createSaveCatalogRefresh({
+  ensureCatalogEntry, resolveEditionForInstall, loadState, saveState, ensureGameInstallRecord,
+});
+
 const saveReporter = require("./services/saveReporting").createSaveReporter({
   report: (event, data) => telemetry.track(event, data),
   context: (slug, editionSlug) => {
@@ -11099,149 +11156,27 @@ function reportSaveOperation(name, handler) {
   return saveReporter(name, saveOperationGuard.wrap(name, handler));
 }
 function handleSaveOperation(name, handler) {
-  ipcMain.handle(`saves-${name}`, reportSaveOperation(name, handler));
+  const guarded = reportSaveOperation(name, handler);
+  ipcMain.handle(`saves-${name}`, (event, ...args) => {
+    requireTrustedIpc(event);
+    return guarded(event, ...args);
+  });
 }
 
-/** Snapshots for a game, newest first, plus whether saves are supported here. */
-handleSaveOperation("list", async (_event, slug, editionSlug) => {
-  if (!saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug))) {
-    // Distinguish "this game keeps nothing locally" from "we haven't got to it
-    // yet" — the first is a permanent answer the player deserves to be told.
-    return {
-      supported: false,
-      noLocalSaves: saveLocations.noLocalSavesReason(slug),
-      snapshots: [],
-    };
-  }
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  const snapshots = await saveData.list(slug, editionSlug || DEFAULT_EDITION_SLUG);
-  return {
-    supported: true,
-    saveDir,
-    saveDirExists: Boolean(saveDir && fs.existsSync(saveDir)),
-    restoreNotice: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter?.notice || null,
-    snapshots: snapshots.map((s) => ({
-      id: s.id,
-      createdAt: s.createdAt || null,
-      files: s.files ?? null,
-      bytes: s.bytes ?? null,
-      reason: s.reason || null,
-    })),
-  };
-});
-
-/** Back up the current saves on demand, rather than waiting for the game to exit. */
-handleSaveOperation("snapshot", async (_event, slug, editionSlug) => {
-  if (!saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug))) throw new Error("Saves are not supported for this game yet.");
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  if (!saveDir) throw Object.assign(new Error("No save folder found for this game yet."), { code: "SAVE_PATH_UNKNOWN" });
-  const policy = saveLocations.policyFor(slug, saveContextFor(slug, editionSlug));
-  const result = await saveData.snapshot(slug, editionSlug || DEFAULT_EDITION_SLUG, saveDir, {
-    reason: "manual",
-    maxSnapshotMb: policy.maxSnapshotMb,
-    only: policy.only,
-    filter: policy.filter,
+// One prepared context per operation, including owner-scoped open-folder.
+for (const [channel, method] of Object.entries({
+  list: "list", snapshot: "snapshot", restore: "restore", "sync-status": "syncStatus",
+  upload: "upload", download: "download", "open-folder": "openFolder",
+})) {
+  handleSaveOperation(channel, async (_event, slug, editionSlug, snapshotId) => {
+    const edition = editionSlug || DEFAULT_EDITION_SLUG;
+    if (method === "restore" && !snapshotId) throw new Error("No snapshot chosen.");
+    if (["snapshot", "restore", "upload", "download"].includes(method)) await refreshSaveCatalog(slug, edition);
+    return method === "restore" || method === "download"
+      ? saveOperations[method](slug, edition, snapshotId || null)
+      : saveOperations[method](slug, edition);
   });
-  if (result.status === "captured") await saveData.prune(slug, editionSlug || DEFAULT_EDITION_SLUG, policy.keep);
-  return result;
-});
-
-/**
- * Put a snapshot back.
- *
- * The engine takes its own safety snapshot first, so this is reversible — the
- * renderer surfaces that id so "undo" is a real option rather than advice.
- */
-handleSaveOperation("restore", async (_event, slug, editionSlug, snapshotId) => {
-  if (!snapshotId) throw new Error("No snapshot chosen.");
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  if (!saveDir) throw Object.assign(new Error("No save folder is known for this game."), { code: "SAVE_PATH_UNKNOWN" });
-  return saveData.restore(slug, editionSlug || DEFAULT_EDITION_SLUG, saveDir, snapshotId, {
-    only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
-    filter: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter,
-  });
-});
-
-/**
- * What syncing would do right now, without doing it.
- *
- * The renderer asks before acting so a conflict can be surfaced as a choice
- * rather than resolved silently — see decideSync, which refuses to guess when
- * both sides changed.
- */
-handleSaveOperation("sync-status", async (_event, slug, editionSlug) => {
-  const ed = editionSlug || DEFAULT_EDITION_SLUG;
-  if (!saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug))) return { supported: false };
-  if (!loadSettings().launcherToken) return { supported: true, signedIn: false };
-
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  const [local] = await saveData.list(slug, ed);
-  const remote = await cloudSaves.listRemote(slug, ed);
-
-  const localUpdatedAt =
-    (saveDir && (await cloudSaves.newestMtime(fsp, path, saveDir, {
-      filter: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter,
-    }))) || local?.createdAt || null;
-  const settings = loadSettings();
-  const syncKey = `${slug}::${ed}`;
-  const lastSyncedAt = settings.saveSyncedAt?.[syncKey] || null;
-
-  const decision = cloudSaves.decideSync({
-    localUpdatedAt,
-    remoteUpdatedAt: remote[0]?.uploadedAt || null,
-    lastSyncedAt,
-    deviceId: settings.analyticsId || "this-device",
-  });
-
-  return {
-    supported: true,
-    signedIn: true,
-    decision,
-    remote: remote[0] || null,
-    localUpdatedAt,
-    lastSyncedAt,
-  };
-});
-
-/** Record a successful sync so the next decision has a baseline. */
-function markSynced(slug, editionSlug) {
-  const settings = loadSettings();
-  settings.saveSyncedAt = settings.saveSyncedAt || {};
-  settings.saveSyncedAt[`${slug}::${editionSlug}`] = new Date().toISOString();
-  saveSettings(settings);
 }
-
-handleSaveOperation("upload", async (_event, slug, editionSlug) => {
-  const ed = editionSlug || DEFAULT_EDITION_SLUG;
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  if (!saveDir) throw Object.assign(new Error("No save folder is known for this game."), { code: "SAVE_PATH_UNKNOWN" });
-  const result = await cloudSaves.upload(slug, ed, saveDir, {
-    maxSnapshotMb: saveLocations.cloudPolicyFor().maxSnapshotMb,
-    only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
-    filter: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter,
-  });
-  if (result.status === "uploaded") markSynced(slug, ed);
-  return result;
-});
-
-handleSaveOperation("download", async (_event, slug, editionSlug, snapshotId) => {
-  const ed = editionSlug || DEFAULT_EDITION_SLUG;
-  const saveDir = saveLocations.saveDirFor(slug, saveContextFor(slug, editionSlug));
-  if (!saveDir) throw Object.assign(new Error("No save folder is known for this game."), { code: "SAVE_PATH_UNKNOWN" });
-  const result = await cloudSaves.download(slug, ed, saveDir, snapshotId || null, {
-    only: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).only,
-    filter: saveLocations.policyFor(slug, saveContextFor(slug, editionSlug)).filter,
-  });
-  if (result.status === "restored") markSynced(slug, ed);
-  return result;
-});
-
-/** Open the folder holding this game's snapshots, so recovery never needs us. */
-ipcMain.handle("saves-open-folder", async (_event, slug, editionSlug) => {
-  const dir = saveData.gameRoot(slug, editionSlug || DEFAULT_EDITION_SLUG);
-  await fsp.mkdir(dir, { recursive: true });
-  return shell.openPath(dir);
-});
 ipcMain.handle("uninstall-mod", (_event, slug) => uninstallMod(slug));
 ipcMain.handle("create-shortcut", (_event, slug) => createGameShortcut(slug));
 ipcMain.handle("get-openciv3-display", async () => {

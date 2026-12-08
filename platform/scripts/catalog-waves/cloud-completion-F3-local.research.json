@@ -1,0 +1,105 @@
+{
+  "scope": "Local licensed/install artifacts only; static inspection. No game execution, personal-save content reads, network fetches or shared resolver edits.",
+  "gameplayTested": false,
+  "catalogOperations": [],
+  "castlevania": {
+    "outcome": "Device-bound save format remains; a different directory is not a portable-save solution.",
+    "package": "Catalog Windows v1.1.1 standalone, installed Castlevania ReVamped.exe/data.win.",
+    "artifacts": [
+      {
+        "file": "Castlevania ReVamped.exe",
+        "bytes": 14388224,
+        "sha256": "a669f1b25d855f395678f2cb1a17dd5c2c96cedc7ba1b13b4d7c8253782eb402"
+      },
+      {
+        "file": "data.win",
+        "bytes": 697207566,
+        "sha256": "3e59f03153a9c826ef518daae6f4c6b6f3f02d26f93f00d0265a2a6504f8d87c"
+      },
+      {
+        "file": "README.txt",
+        "bytes": 779,
+        "sha256": "675fd460b06a62940b76f3e3f1998e2228a56762779b58fb4d8ccb762244f4b8"
+      },
+      {
+        "file": "options.ini",
+        "bytes": 156,
+        "sha256": "aa72cf7612ee1c5f61bcf9722f7b40dd21d40fab93ba9c3ccbd22f0bb88502c7"
+      }
+    ],
+    "binaryEvidence": {
+      "secureFunctions": [
+        {
+          "name": "ds_map_secure_save",
+          "offset": "0x9d0dc8"
+        },
+        {
+          "name": "ds_map_secure_load",
+          "offset": "0x9d0de0"
+        }
+      ],
+      "saveSlots": [
+        "Simon0.sav",
+        "Simon1.sav",
+        "Simon2.sav",
+        "SimonRush.sav",
+        "Castlevania_Endings.sav"
+      ],
+      "excludedSettings": "Castlevania_Options.sav",
+      "campaignSlotLiteralOffsets": [
+        "0xb21400",
+        "0xb21410",
+        "0xb21420",
+        "0xb21948"
+      ],
+      "limits": "Native YYC build. Symbol/slot literals corroborate previously reviewed source but are not an independent decompilation of all call sites. data.win STRG export/import names refer to input bindings/profiles, not campaign export."
+    },
+    "existingSourceEvidence": "cloud-completion-F.research.json and pinned official source: objSavePoint/Alarm_0.gml calls ds_map_secure_save; save_functions.gml loads via ds_map_secure_load. GameMaker secure-map documentation specifies device binding.",
+    "portableRequirement": "Game-author portable campaign export/import on the creating device, or a supported upstream save-format change. Do not upload encrypted campaign files as if a root resolver makes them portable. Preserve the current unrelated window resize fix."
+  },
+  "deadeus": {
+    "outcome": "Superseded by F4: reusable effective-root/actual-ROM resolver implemented and synthetic SaveData restore verified; parent launch/filter integration and released-client gate required. No physical gameplay test.",
+    "searchScope": [
+      "launcher installed.json selected castlevania-revamped/deadeus/daedus records only",
+      "C:/Users/rysho/PlayBound/Games directory names",
+      "D:/Games and D:/GOG directory names",
+      "D:/Playbound/Files, D:/Download, C:/Users/rysho/Downloads and D:/Emulators/RetroArch/downloads matching filenames only"
+    ],
+    "managedRuntime": "%USERDATA%/runtimes/retroarch/current/RetroArch-Win64",
+    "configObservation": {
+      "savefile_directory": ":\\saves",
+      "savestate_directory": ":\\states",
+      "sort_savefiles_enable": true,
+      "sort_savestates_enable": true,
+      "sort_savefiles_by_content_enable": false,
+      "sort_savestates_by_content_enable": false,
+      "savefiles_in_content_dir": false,
+      "savestates_in_content_dir": false,
+      "auto_overrides_enable": true,
+      "rgui_config_directory": "default"
+    },
+    "readBoundary": "Only named non-secret save/path keys were retained from retroarch.cfg; no saves, account tokens, history playlists or unrelated config values were inspected/output.",
+    "shippedCoreInfo": {
+      "file": "info/gambatte_libretro.info",
+      "corename": "Gambatte",
+      "supported_extensions": "gb|gbc|dmg"
+    },
+    "launcherEvidence": [
+      "ManagedRetroArch.coreForExtension maps gb/gbc to gambatte.",
+      "main captures actual romFile before replacing launchPath with runtime.binary.",
+      "retroArchLaunchConfig sets system_directory and rgui_config_directory and disables saving config on exit, but does not set savefile_directory or savestate_directory.",
+      "Managed config enables automatic overrides; baseline shared config cannot prove effective per-ROM roots."
+    ],
+    "parentRequirements": [
+      "Pass the actual selected ROM absolute path and core identity into save context before launchPath is replaced with the emulator executable.",
+      "Interpret RetroArch portable :\\ paths relative to the actual runtime executable directory; account for default/relative roots and explicit command-line save paths.",
+      "Resolve base + appendconfig + automatic core/content-directory/content overrides with RetroArch precedence, including current config root.",
+      "Apply core/content-directory sorting and save-in-content-directory flags separately for battery saves and states.",
+      "Use actual ROM basename and core save-memory extension; do not guess a name from the catalog slug or archive filename.",
+      "Bind snapshots to core/ROM identity; only restore compatible core/version save states.",
+      "Alternative: pin per-game roots, migrate only the matching ROM files with rollback, preserve old files and honor/refuse conflicting overrides explicitly."
+    ],
+    "notEnough": "Copying the whole shared saves/Gambatte directory would include other games. Captured baseline config is machine-specific evidence, not a universal catalog recipe.",
+    "followup": "cloud-completion-F4-retroarch.research.md"
+  }
+}

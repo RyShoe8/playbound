@@ -1,0 +1,87 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const fsp = require("node:fs/promises");
+const path = require("node:path");
+const os = require("node:os");
+const { prepareManagedRetroArchSaveLaunch, currentManagedRetroArchSaveLaunch } = require("./managedRetroArchSaveLaunch");
+const { createSaveOperations } = require("./saveOperations");
+const { createSaveData } = require("./SaveData");
+const { prepareRetroArchLaunch } = require("./retroArchLaunchConfig");
+const locations = require("./saveLocations");
+// The production managed binding deliberately supports Windows runtime routes only.
+const windowsOnly = { skip: process.platform !== "win32" };
+
+async function fixture(t, slug = "soccer-brawl", core = "fbneo", stem = "socbrawl") {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-ra-main-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const runtimeRoot = path.join(root, "runtime"), game = path.join(root, "game"), current = path.join(runtimeRoot, "current");
+  fs.mkdirSync(path.join(current, "cores"), { recursive: true }); fs.mkdirSync(game);
+  fs.mkdirSync(path.join(current, "saves"));
+  const binary = path.join(current, "retroarch.exe"), corePath = path.join(current, "cores", core + "_libretro.dll");
+  const rom = path.join(game, stem + (core === "fbneo" ? ".zip" : ".gb"));
+  for (const file of [binary, corePath, rom]) fs.writeFileSync(file, "synthetic metadata marker; never executed");
+  const config = path.join(current, "retroarch.cfg");
+  fs.writeFileSync(config, ['savefile_directory = ":/saves"', 'auto_overrides_enable = "false"',
+    'sort_savefiles_enable = "true"', 'sort_savefiles_by_content_enable = "false"', 'savefiles_in_content_dir = "false"'].join("\n"));
+  const append = await prepareRetroArchLaunch({ root: runtimeRoot, binary, core });
+  const runtime = { root: () => runtimeRoot, runtimeBinary: () => binary, coreBinary: () => corePath };
+  const fixes = require("../../platform/scripts/catalog-waves/cloud-completion-F4-retroarch.requires-launcher.json")
+    .operations.find(op => op.key === slug).set["launcherInstall.fixes"];
+  const selector = fixes.saves.win32.path;
+  const info = { exe: rom, launchArgs: [] };
+  const currentLaunch = () => currentManagedRetroArchSaveLaunch({ slug, executable: info.exe, info, entry: {}, editionSlug: "official", runtime, platform: "win32" });
+  const contextFor = () => ({ platform: "win32", executable: info.exe, retroArchLaunch: currentLaunch(), fixes });
+  const saveData = createSaveData({ snapshotRoot: path.join(root, "history") });
+  const operations = createSaveOperations({ saveData, cloudSaves: {}, contextFor, loadSettings: () => ({}), saveSettings() {} });
+  return { root, runtimeRoot, binary, corePath, rom, config, append, runtime, selector, info, current: currentLaunch, contextFor, operations, saveData, slug };
+}
+
+for (const [slug, core, stem] of [["soccer-brawl", "fbneo", "socbrawl"], ["baseball-stars-2", "fbneo", "bstars2"], ["deadeus", "gambatte", "My licensed game"]]) {
+  test(`${slug}: actual managed descriptor and current manual context agree; after-play/restore select only resolver payload`, windowsOnly, async t => {
+    const f = await fixture(t, slug, core, stem);
+    const args = ["--appendconfig", f.append, "-L", f.corePath, f.rom, "-f", ...(core === "fbneo" ? ["-H"] : [])];
+    const prepared = prepareManagedRetroArchSaveLaunch({ slug, romPath: f.rom, core, managedRoot: f.runtimeRoot, runtimeBinary: f.binary, corePath: f.corePath, args, platform: "win32" });
+    assert.deepEqual(prepared.descriptor, f.current());
+    assert.deepEqual(prepared.args.slice(0, 2), ["--config", f.config]);
+    assert.equal(locations.saveDirFor(slug, f.contextFor()), null, "unbound selector cannot fall back");
+    await f.operations.captureLaunch(slug, "official", { ...f.contextFor(), executable: f.binary, retroArchLaunch: prepared.descriptor });
+    const dir = (await f.operations.list(slug)).saveDir;
+    const payload = core === "fbneo" ? `${stem}.fs` : `${stem}.srm`;
+    fs.writeFileSync(path.join(dir, payload), "captured progress");
+    fs.writeFileSync(path.join(dir, "shared.memcard"), "shared unrelated card");
+    fs.writeFileSync(path.join(dir, "other.srm"), "other ROM");
+    const snapshot = await f.operations.afterPlay(slug);
+    assert.equal(snapshot.files, 1);
+    fs.writeFileSync(path.join(dir, payload), "new progress");
+    await f.operations.restore(slug, "official", snapshot.id);
+    assert.equal(fs.readFileSync(path.join(dir, payload), "utf8"), "captured progress");
+    assert.equal(fs.readFileSync(path.join(dir, "shared.memcard"), "utf8"), "shared unrelated card");
+    assert.equal(fs.readFileSync(path.join(dir, "other.srm"), "utf8"), "other ROM");
+    await f.operations.captureLaunch(slug);
+    fs.appendFileSync(f.config, '\n# changed while playing');
+    await assert.rejects(f.operations.afterPlay(slug), /CONTEXT_CHANGED/);
+  });
+}
+
+test("effective RetroArch restore rejects config switch during staging and unknown/native-wrapper paths", windowsOnly, async t => {
+  const f = await fixture(t);
+  const dir = (await f.operations.list(f.slug)).saveDir;
+  fs.writeFileSync(path.join(dir, "socbrawl.fs"), "old");
+  const snapshot = await f.operations.snapshot(f.slug);
+  fs.writeFileSync(path.join(dir, "socbrawl.fs"), "live");
+  const copy = fsp.copyFile;
+  t.mock.method(fsp, "copyFile", async (from, to, ...args) => {
+    const result = await copy.call(fsp, from, to, ...args);
+    if (to.includes(".pb-filter-stage-")) fs.appendFileSync(f.config, '\n# changed during staging');
+    return result;
+  });
+  await assert.rejects(f.operations.restore(f.slug, "official", snapshot.id), /CONTEXT_CHANGED/);
+  assert.equal(fs.readFileSync(path.join(dir, "socbrawl.fs"), "utf8"), "live");
+  fs.unlinkSync(f.config);
+  await assert.rejects(f.operations.snapshot(f.slug), /unavailable/);
+  assert.equal(fs.existsSync(f.config), false, "never generates an unproven base config");
+  f.info.exe = path.join(f.root, "unrelated-wrapper.exe");
+  assert.equal(f.current(), null);
+});

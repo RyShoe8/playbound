@@ -1,0 +1,61 @@
+{
+  "url": "https://codeload.github.com/HoxtonK/ror2_save_editor/zip/refs/heads/master",
+  "sha256": "dc91f9b111d6e55edba1481adb483676c1a2f9d791efc81d431aef58d327ba9b",
+  "xmlStructures": [],
+  "files": [
+    "ror2_save_editor-master/",
+    "ror2_save_editor-master/index.html"
+  ],
+  "secondSource": {
+    "url": "https://codeload.github.com/ryodeushii/ror2-unlocker/zip/refs/heads/main",
+    "sha256": "d04aa18da8110b525687fc46ff4ca61ebcdab1d73e6811d52e553b6c92f2b48a",
+    "xmlStructures": []
+  },
+  "editorSources": [
+    {
+      "url": "https://raw.githubusercontent.com/ryodeushii/ror2-unlocker/main/crates/profile-core/src/lib.rs",
+      "sha256": "efab4bf9d5ebf3bc711caf7385e0809d257e23ea7f3be05dd20522314caf6be9",
+      "xmlTagNamesInSource": [
+        "Catalog",
+        "Entry",
+        "FieldChange",
+        "String",
+        "u64",
+        "u8",
+        "unlock",
+        "usize"
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ryodeushii/ror2-unlocker/main/crates/profile-core/tests/profile_bytes.rs",
+      "sha256": "450ece2f4e630baf4a62c5d0508f20d71526e113ed868a1ff91a32af8159ee1d",
+      "xmlTagNamesInSource": [
+        "UserProfile",
+        "achievementsList",
+        "coins",
+        "discoveredPickups",
+        "future",
+        "stat",
+        "stats",
+        "unlock"
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ryodeushii/ror2-unlocker/main/crates/profile-core/tests/profile_editing.rs",
+      "sha256": "8f65d3635f47b26cd76a74b3a19157ef9ab2bf14fb596afa060ad3daa81d36fe",
+      "xmlTagNamesInSource": [
+        "Other",
+        "UserProfile",
+        "achievementsList",
+        "coins",
+        "controller",
+        "discoveredPickups",
+        "future",
+        "stat",
+        "stats",
+        "unlock"
+      ]
+    }
+  ],
+  "limitations": "Community editor fixtures are not a complete current-game serializer. They establish UserProfile XML progression and opaque-field preservation, not an exhaustive credential-free schema."
+}

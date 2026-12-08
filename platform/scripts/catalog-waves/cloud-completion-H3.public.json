@@ -1,0 +1,861 @@
+[
+  {
+    "slug": "heroes-of-might-and-magic-3-complete",
+    "install": {
+      "slug": "heroes-of-might-and-magic-3-complete",
+      "title": "Heroes of Might and Magic III: Complete",
+      "blurb": "The whole Erathian campaign, DRM-free and ready for one more turn.",
+      "kind": "external",
+      "art": [
+        "#831843",
+        "#f472b6"
+      ],
+      "approxSize": "~1.0 GB",
+      "genres": [
+        "Strategy"
+      ],
+      "tags": [
+        "Indie",
+        "Classic",
+        "LAN",
+        "Fantasy",
+        "Turn-Based"
+      ],
+      "launchMethods": [
+        "install"
+      ],
+      "features": [],
+      "multiplayer": false,
+      "hasServerBrowser": false,
+      "isMultiplayer": true,
+      "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-cover.webp",
+      "url": "https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition",
+      "fileName": "GOG_Galaxy_2.0.exe",
+      "versionLabel": "GOG Complete",
+      "knownExePaths": [
+        "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\HoMM 3 Complete\\Heroes3.exe",
+        "%PROGRAMFILES%\\GOG Galaxy\\Games\\HoMM 3 Complete\\Heroes3.exe",
+        "C:\\GOG Games\\HoMM 3 Complete\\Heroes3.exe",
+        "Heroes3.exe"
+      ],
+      "note": "Opens the DRM-free GOG purchase and offline-installer page; GOG Galaxy is optional.",
+      "fixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "{installDir}/Games",
+              "files": [
+                "**/*"
+              ],
+              "notice": "Backs up original Heroes III Complete saves in the standard install folder. Restore with matching game content. HD multiplayer, HotA, WoG and custom or Windows-virtualized save locations are separate."
+            },
+            "verified": "Community save-manifest-confirmed Windows rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+          }
+        }
+      },
+      "hostLaunch": null,
+      "status": "published",
+      "testing": false
+    },
+    "editions": {
+      "game": {
+        "slug": "heroes-of-might-and-magic-3-complete",
+        "title": "Heroes of Might and Magic III: Complete"
+      },
+      "editions": [
+        {
+          "id": "6a8d2065179ce8d3824e4b95",
+          "gameId": "6a8d1e4e19d825f9a22832a9",
+          "gameSlug": "heroes-of-might-and-magic-3-complete",
+          "slug": "playbound-hd-multiplayer",
+          "name": "Heroes III HD Mod",
+          "shortDescription": "The Heroes III HD Mod: modern resolutions, interface improvements, bug fixes and the HD+ online lobby, installed over your Heroes III Complete copy.",
+          "description": "The HD Mod leaves Heroes III's original campaigns and balance intact while adding modern resolutions, interface improvements, bug fixes and the HD+ online lobby. It is a fan modification, installed over a legitimate copy of Heroes of Might and Magic III Complete.\n\nUse the HD+ public lobby for online games, or PlayBound Connect for a private shared network without port forwarding. PlayBound installs the mod's own installer; the mod and its lobby are the HD Mod authors' work.",
+          "type": "community",
+          "status": "active",
+          "visibility": "public",
+          "sortOrder": 10,
+          "isDefault": true,
+          "isStandalone": false,
+          "branding": {
+            "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/header.jpg?t=1787846053",
+            "screenshots": [
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/ss_89f4967a8e42185534d99ebad949b57894bb70fd.1920x1080.jpg?t=1787846053",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/ss_06b7cd77b34ac524c79ba5633de6b279eb434b9d.1920x1080.jpg?t=1787846053",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/ss_12d48a38009033b68dce541a8a41438590b3d354.1920x1080.jpg?t=1787846053",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/ss_d2717ddb45b659475a035862804e4de6a2ddc528.1920x1080.jpg?t=1787846053"
+            ],
+            "videos": []
+          },
+          "links": {
+            "website": "https://sites.google.com/site/heroes3hd/",
+            "wiki": "https://sites.google.com/site/heroes3hd/eng/description"
+          },
+          "installMethod": "playbound_installer",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "exeHint": "HD_Launcher",
+              "url": "https://heroes3hd.com/HoMM3_HD_Latest_setup.exe",
+              "fileName": "HoMM3_HD_Latest_setup.exe",
+              "versionLabel": "Latest HD Mod",
+              "fixes": {
+                "saves": false
+              }
+            },
+            "manual": {
+              "steps": [
+                {
+                  "platform": "all",
+                  "text": "Install Heroes III Complete from GOG, then let PlayBound run the official HD Mod installer and confirm the existing game folder.",
+                  "command": null
+                }
+              ]
+            }
+          },
+          "requirements": {
+            "min": "Windows 10 or 11 · Heroes III Complete installed",
+            "recommended": "Heroes III Complete plus the current HD Mod",
+            "notes": "Requires Heroes III Complete. PlayBound downloads the official HD Mod installer; confirm the existing GOG folder once."
+          },
+          "hardwareRequirements": null,
+          "features": [
+            "Multiplayer",
+            "Singleplayer",
+            "Hotseat",
+            "LAN Support",
+            "Mod Support",
+            "Story Campaign"
+          ],
+          "tags": [
+            "Classic",
+            "LAN",
+            "Mods",
+            "Fantasy",
+            "Turn-Based"
+          ],
+          "aliases": [
+            "Heroes 3 HD Mod",
+            "HoMM3 HD+",
+            "Lobby HD"
+          ],
+          "languages": [
+            "English"
+          ],
+          "developerName": "Heroes III HD Mod team",
+          "credits": [
+            {
+              "name": "HD Mod authors",
+              "role": "Heroes III HD+ patch",
+              "url": "https://sites.google.com/site/heroes3hd/"
+            },
+            {
+              "name": "New World Computing",
+              "role": "Original Heroes of Might and Magic III (1999)",
+              "url": ""
+            },
+            {
+              "name": "PlayBound",
+              "role": "Install recipe and PlayBound Connect notes",
+              "url": "https://playbound.club"
+            }
+          ],
+          "license": "Fan mod",
+          "longDescription": "A Heroes III campaign can demand a great deal of thought. Moving an artifact between two backpacks should not be the part that wears you down. The PlayBound HD Multiplayer edition centers on the fan-made HD Mod, which improves the way you see and handle Heroes III while keeping its recognizable fantasy world in place. Its best changes are often modest on paper: a clearer battlefield hint, a quicker army transfer, a larger view of the adventure map. Over a long game, those small courtesies become rather persuasive.\n\nThe mod is the work of Alexander Barinov, known as baratorch, with a place of its own in the community around New World Computing's original game. It began as a way to move beyond the original 800-by-600 resolution and grew into a broader interface and multiplayer project. This edition uses your own Heroes III Complete or The Shadow of Death installation. The fan HD Mod is distinct from Ubisoft's separately sold Heroes III HD Edition, despite the names being almost designed to cause a mistaken purchase.\n\nHigher resolution is useful here because it can expose more of the adventure map at once. Roads, towns, and the next tempting detour have more room to share the screen. The launcher also separates the game's source resolution from stretching to the display, so maximum resolution is not automatically the most comfortable choice. A giant view with unreadably small controls is a poor bargain. Town and battle screens retain their original layout rather than magically acquiring new painted detail; this is a configurable presentation of the classic art, not a wholesale visual remake.\n\nThe interface changes are more immediately tangible than a resolution number. Quick Army Management can divide stacks, gather matching creatures, and transfer forces while keeping the required creature with a hero. The meeting screen offers more direct army and artifact exchanges. That is particularly welcome when one hero gathers recruits for another: arranging the handover becomes less of a miniature clerical campaign inside the actual campaign. You still make the decisions about which troops travel where. The mod shortens the route between the decision and the arrangement you wanted.\n\nOther conveniences make information easier to use. Numerical movement points are available from a hero's portrait, the expanded spellbook displays more spells together, and artifact combinations can be saved as Costumes for quick switching. In combat, movement highlighting and clearer cursor footprints help show where a creature can go, especially when its body occupies two hexes. These tools suit a game in which a single tile or an ill-timed equipment swap can matter. They make the existing rules easier to inspect instead of substituting a new combat system.\n\nHD+ is the important extra distinction. Its optional feature set includes multiplayer conveniences and gameplay fixes, and the author explicitly warns that it changes original settings. It is therefore inaccurate to describe every configuration as completely untouched Heroes III. With Complete or Shadow of Death, HD+ can be toggled in the launcher; with Horn of the Abyss it is always active. If your purpose is an original-rules offline competition, that switch matters. If your purpose is a comfortable evening with friends, its additional tools are a substantial part of the attraction.\n\nOne of those tools is replayable Quick Combat. Instead of accepting an automatic result that sacrificed troops you intended to preserve, the option lets you take control and fight the encounter yourself. HD+ also supplies a chess timer and password-protected multiplayer saves. These features address different kinds of friction: repetitive easy encounters, turns that expand indefinitely, and keeping a saved contest tied to its participants. They do not remove the strategic commitment of a long match, but they give the group more control over its shape.\n\nSimultaneous turns tackle the most familiar multiplayer problem: one person carefully explores while everyone else studies the ceiling. During an enabled period, players can take their turns concurrently. The arrangement changes when their actions intersect, such as both interacting with the same object or one moving against another's property. The documented system can cancel and replay the later player's turn to resolve that conflict. It is a useful acceleration of separated development, not a promise that every moment of every multiplayer map will proceed simultaneously.\n\nThe online lobby belongs to the mod's multiplayer ecosystem. HD Mod supports both the classic Shadow of Death/Complete side and Horn of the Abyss, but installing HD Mod alone does not add HotA's towns or campaigns. Everyone joining a match needs compatible game and mod versions and the agreed HD+ configuration. This is why the HD Multiplayer edition has a different purpose from the HotA edition: you can want a better-equipped version of familiar Heroes III without also choosing a content expansion and its balance changes.\n\nThere is less glamorous work beneath those visible features, too. The project's fixes address crashes involving map loading, artifact merchants, and particular town-screen interactions. HD+ closes multiplayer information leaks and corrects faulty Quick Combat behavior. These are welcome repairs in a strategy game where hours of planning can sit behind a single save. Sound handling has also been adjusted so another action need not wait for an event sound to finish, a small change with an especially appropriate philosophy: the fanfare can celebrate your choice without holding the mouse hostage.\n\nPlayBound handles the setup. PlayBound installs Heroes III HD Mod for you in one click. With PlayBound Connect, one player hosts Heroes III HD Mod on their own PC and the rest of the party joins over the internet. Connect puts the whole party on one private network, so the game's LAN mode works over the internet with no port forwarding.\n\nThis edition is for players who still want Heroes III's castles, creature stacks, and long-running rivalries, with a more accommodating desk to conduct them from. The original files remain available alongside the mod, and the paid game remains a prerequisite. Its appeal is not a new continent or another faction. It is the accumulated effect of clearer information, fewer awkward exchanges, and multiplayer tools built by someone who understands how much time people willingly spend in this particular kingdom. The strategic mistakes remain yours. At least transferring the boots is easier.",
+          "whyWePickedIt": "The classic game with a modern display and easy multiplayer.",
+          "bestFor": [
+            "Fans returning to Heroes III",
+            "Friends who want to play together"
+          ],
+          "notFor": [
+            "Players who want new factions or content - see Horn of the Abyss"
+          ],
+          "version": "Latest HD Mod",
+          "firstPlaySteps": [],
+          "multiplayerGamingSteps": [],
+          "patchNotes": [],
+          "faq": [
+            {
+              "q": "Is this Ubisoft's HD Edition?",
+              "a": "No. It is built on baratorch's fan-made HD Mod, a separate project."
+            },
+            {
+              "q": "What do I need?",
+              "a": "Your own Heroes III Complete or The Shadow of Death."
+            },
+            {
+              "q": "Does it work with Horn of the Abyss?",
+              "a": "Yes. The HD Mod is designed to work closely with it, including a dedicated lobby."
+            }
+          ],
+          "verified": true,
+          "verificationLevel": "playbound_verified",
+          "verificationNote": "Official HD Mod site confirms full Heroes III Complete compatibility and HD+ Online Lobby support.",
+          "population": null,
+          "virtual": false,
+          "createdAt": "2026-08-25T04:56:05.093Z",
+          "updatedAt": "2026-12-07T15:55:04.843Z",
+          "installAction": {
+            "kind": "launcher",
+            "label": "Install with PlayBound",
+            "href": "playbound://install/heroes-of-might-and-magic-3-complete?edition=playbound-hd-multiplayer",
+            "method": "playbound_installer"
+          }
+        },
+        {
+          "id": "virtual:heroes-of-might-and-magic-3-complete",
+          "gameSlug": "heroes-of-might-and-magic-3-complete",
+          "slug": "official",
+          "name": "Official",
+          "shortDescription": "The whole Erathian campaign, DRM-free and ready for one more turn.",
+          "description": "There is a treasure chest just off the road. Beyond it sits a mine, beyond the mine a promising artifact, and somewhere behind all these sensible little detours an enemy hero is approaching your poorly defended town. Heroes of Might and Magic III is exceptionally good at making greed look like a plan. New World Computing's 1999 strategy classic, originally published by 3DO, turns a colorful fantasy map into a network of tempting opportunities. Almost everything is worth investigating. The difficulty is deciding what your kingdom can afford you to ignore.\n\nComplete brings together The Restoration of Erathia, Armageddon's Blade and The Shadow of Death. It is a paid collection of the original game and its official expansions, with an enormous amount of campaigning and scenario play before community additions enter the picture. The opening story follows Queen Catherine's return to Erathia after her father's murder, amid an invasion involving his resurrected undead form. The stakes are grand, but the moment-to-moment pleasure is wonderfully practical: acquiring troops, securing resources and figuring out whether the monsters guarding something interesting are within your army's capabilities.\n\nPlay alternates between an adventure map and tactical battles. On the map, heroes carry armies, claim sites, collect resources and visit towns. Movement is limited each day, turning geography into a budget. Sending your strongest commander back for reinforcements may be safe but expensive in lost travel, whereas a second hero can deliver troops and keep the main army moving. That small logistical distinction captures the larger appeal. Success grows from connecting useful actions across several turns, and an apparently minor recruit can become the person holding an entire expedition together.\n\nTowns give that expedition its foundation. Creature dwellings supply recruits, upgraded dwellings improve what you can field, and income buildings help pay for the resulting ambitions. A new week replenishes available creatures, creating an enticing rhythm of preparation and expansion. You are not simply accumulating a number and waiting for it to become overwhelming. Money spent on troops cannot simultaneously fund the next building, while an army left sitting at home cannot claim the resources that would finance both. Heroes III makes economic decisions feel immediate because their consequences soon arrive on horseback.\n\nThe factions give those decisions a strong visual identity. Angels, dragons and liches are not interchangeable decorations pasted onto one generic army. Each town suggests a different fantasy, and its creature roster changes how the force assembles and fights. The pleasure of developing a town is partly mechanical and partly theatrical: a humble settlement becomes somewhere capable of producing extraordinary monsters. The detailed town screens reinforce that transformation. Even before the creatures reach battle, building an army feels like committing to a particular corner of this richly illustrated world.\n\nCombat takes place on a hex grid, with creatures grouped into stacks. Your hero supports the fighting through attributes and spells while the army does the actual moving and attacking. Ranged troops need protection, fast creatures can contest space, and positioning determines which targets can be reached. Morale and luck complicate the calculation, while a siege adds fortifications to overcome. Winning is only one measure of a good result: losing too much of the army may leave the next guarded passage out of reach. The map and battlefield continually feed consequences back into each other.\n\nArtifacts and magic give heroes a character beyond the troops they happen to be escorting. A new spell can change the kinds of battles an army can handle; a useful artifact can make a difficult expedition feel newly plausible. The Shadow of Death develops the treasure hunt with combination artifacts assembled from specific pieces. The Angelic Alliance, for example, brings together six items and provides benefits including an opening Prayer spell. Pieces do not become meaningless once combined: their bonuses remain part of the result. A scattered collection of desirable objects can become a strategic objective in its own right.\n\nArmageddon's Blade broadens the original faction lineup with the elemental Conflux. Its Magic University gives visiting heroes access to the four schools of magic, connecting the faction's theme to a concrete development option. The expansion's additional creatures and campaigns make Complete more than the original story with a longer menu. Alongside the official scenarios, random maps give the exploration loop room to recombine. You may recognize a town's possibilities, yet a different arrangement of routes, resources and opponents changes which of those possibilities is realistic. Familiar systems keep generating unfamiliar decisions.\n\nThe community has extended that foundation in distinct directions. The unofficial Heroes III HD Mod adds higher-resolution presentation and interface improvements while preserving the original visual style. Horn of the Abyss, made by HotA Crew, is a separate fan expansion with additional content and its own development history. These are optional additions to understand on their own terms, rather than extra official campaigns hidden inside Complete. The similarly named commercial HD Edition is also a separate release. Complete remains the relevant original collection when the goal is to have both official expansions together.\n\nHere is what PlayBound adds. After every session the launcher backs up your saves on Windows; sign in with a free PlayBound account and they follow you to a reinstall or another PC. With PlayBound Connect, one player hosts Heroes of Might and Magic III: Complete on their own PC and the rest of the party joins over the internet. Connect puts the whole party on one private network, so the game's LAN mode works over the internet with no port forwarding.\n\nMultiplayer, especially hotseat, gives those systems an excellent social setting. Watching someone acquire a frightening army is one thing; realizing you funded that advantage by leaving a mine unguarded is another. Games can be lengthy, and the older interface and dense rules reward patience rather than promising instant fluency. There is also real room for a poor opening or costly battle to haunt later turns. Yet the cause and effect is unusually satisfying. You can often trace a triumph back to a resource captured, a journey shortened or a spell acquired several days earlier. Heroes III makes a sprawling fantasy war feel like a sequence of decisions you own—and makes the next unexplored road very hard to leave alone.",
+          "type": "official",
+          "status": "active",
+          "visibility": "public",
+          "sortOrder": -1,
+          "isDefault": false,
+          "branding": {
+            "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-cover.webp",
+            "screenshots": [
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-shot-1.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-shot-2.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-shot-3.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-shot-4.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-shot-5.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-shot-6.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-shot-7.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/heroes-of-might-and-magic-3-complete/store-media-repair-shot-8.webp"
+            ],
+            "videos": [
+              "https://www.youtube.com/watch?v=qWwFTP3hkkQ"
+            ]
+          },
+          "links": {
+            "website": "https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition"
+          },
+          "installMethod": "external_installer",
+          "installConfig": {
+            "external_installer": {
+              "url": "https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition",
+              "instructions": "Opens the DRM-free GOG purchase and offline-installer page; GOG Galaxy is optional."
+            }
+          },
+          "requirements": {
+            "min": "Windows 10 or 11 · 1.8 GHz CPU · 2 GB RAM · DirectX 9-compatible graphics",
+            "recommended": "Windows 10 or 11 · 2 GHz CPU · 4 GB RAM · HD Mod for modern resolutions"
+          },
+          "platforms": [
+            "Windows"
+          ],
+          "features": [
+            "Singleplayer",
+            "Multiplayer",
+            "Mod Support",
+            "PlayBound Controller Support"
+          ],
+          "tags": [
+            "Indie",
+            "Classic",
+            "LAN",
+            "Fantasy",
+            "Turn-Based"
+          ],
+          "aliases": [
+            "Heroes 3",
+            "HoMM3",
+            "Heroes III Complete",
+            "Heroes of Might & Magic III"
+          ],
+          "languages": [],
+          "patchNotes": [],
+          "faq": [
+            {
+              "q": "Is Heroes III Complete free?",
+              "a": "No. The DRM-free GOG master normally costs $9.99. The HD Mod and PlayBound party support are free additions that require that legal copy."
+            },
+            {
+              "q": "How many people can play Heroes III Complete?",
+              "a": "Up to eight players can share a hotseat, LAN game, or supported online lobby session."
+            },
+            {
+              "q": "Does the PlayBound Edition require Steam or GOG Galaxy?",
+              "a": "No. Use GOG’s offline installer for the master copy; Galaxy is optional, and the HD Mod comes from its official community site."
+            },
+            {
+              "q": "How does PlayBound multiplayer work?",
+              "a": "Use the HD+ Online Lobby for community rooms, or choose PlayBound Connect to put the party on one private network for LAN hosting without port forwarding."
+            },
+            {
+              "q": "Does Heroes of Might and Magic III: Complete have multiplayer?",
+              "a": "Yes. Heroes of Might and Magic III: Complete supports up to 8 players. You can host a game on your own PC. There is no subscription and no paid multiplayer tier."
+            }
+          ],
+          "verified": true,
+          "verificationLevel": "official",
+          "population": null,
+          "virtual": true,
+          "installAction": {
+            "kind": "link",
+            "label": "Get the installer",
+            "href": "https://www.gog.com/en/game/heroes_of_might_and_magic_3_complete_edition",
+            "external": true,
+            "method": "external_installer",
+            "note": "Opens the DRM-free GOG purchase and offline-installer page; GOG Galaxy is optional."
+          }
+        },
+        {
+          "id": "6ab7a14c70c617e5360fc38a",
+          "gameId": "6a8d1e4e19d825f9a22832a9",
+          "gameSlug": "heroes-of-might-and-magic-3-complete",
+          "slug": "hota",
+          "name": "Heroes of Might and Magic III: Horn of the Abyss (HotA)",
+          "shortDescription": "The definitive community expansion introducing the Cove and Factory factions, new campaigns, and online lobby.",
+          "description": "Horn of the Abyss (HotA) is the gold standard expansion for Heroes of Might and Magic III: Complete. It introduces two fully-developed new factions (the piratical Cove and the industrial-steampunk Factory), original story campaigns, simultaneous turns for multiplayer, an active built-in online lobby, naval battlefield mechanics, new neutral creatures, and tournament-caliber balance.",
+          "type": "community",
+          "status": "active",
+          "visibility": "public",
+          "sortOrder": 15,
+          "isDefault": false,
+          "isStandalone": false,
+          "branding": {
+            "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5061200/b6bf35011461b5519f090fd5df65ddfb1b0591cc/header.jpg?t=1787765846",
+            "screenshots": [
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5061200/457f93bb8dba726001fd075efc9b51b184039d7d/ss_457f93bb8dba726001fd075efc9b51b184039d7d.1920x1080.jpg?t=1787765846",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5061200/c718e75221f6856a5a68239281d5b1ed59ba2191/ss_c718e75221f6856a5a68239281d5b1ed59ba2191.1920x1080.jpg?t=1787765846",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5061200/cb4a6884da482988d98a5dd6586020d4ddc1d03b/ss_cb4a6884da482988d98a5dd6586020d4ddc1d03b.1920x1080.jpg?t=1787765846",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5061200/533bff21ff4e85d92977bbdfeeea4968fcef7f9d/ss_533bff21ff4e85d92977bbdfeeea4968fcef7f9d.1920x1080.jpg?t=1787765846"
+            ],
+            "videos": []
+          },
+          "links": {
+            "website": "https://h3hota.com/en/download"
+          },
+          "installMethod": "playbound_installer",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "exeHint": "HotA|Heroes3",
+              "url": "https://download.h3hota.com/HotA_1.7.2_setup.exe",
+              "fileName": "HotA_1.7.2_setup.exe",
+              "versionLabel": "1.7.2",
+              "note": "Official HotA setup. Installs into your Heroes of Might and Magic III: Complete folder.",
+              "fixes": {
+                "saves": false
+              }
+            }
+          },
+          "requirements": {
+            "min": "OS: Windows XP ; Processor: Any x86-compatible 500 MHz CPU ; Memory: 64 MB RAM ; Graphics: DirectX 7.0 compatible video adapter ; Storage: 1500 MB available space",
+            "recommended": "OS: Windows 10 ; Processor: Any x86-compatible 1.5 GHz CPU ; Memory: 512 MB RAM ; Graphics: OpenGL-compatible video adapter ; Storage: 1500 MB available space"
+          },
+          "hardwareRequirements": null,
+          "features": [
+            "Singleplayer",
+            "Multiplayer",
+            "Competitive",
+            "Community Content",
+            "Turn-Based Strategy"
+          ],
+          "tags": [
+            "Strategy",
+            "Turn-Based",
+            "Fantasy",
+            "Expansion"
+          ],
+          "aliases": [
+            "Horn of the Abyss",
+            "HotA"
+          ],
+          "languages": [],
+          "developerSlug": "hota-crew",
+          "developerName": "HotA Crew",
+          "credits": [
+            {
+              "name": "HotA Crew",
+              "role": "Developers of Horn of the Abyss",
+              "url": "https://h3hota.com"
+            },
+            {
+              "name": "New World Computing",
+              "role": "Original game",
+              "url": ""
+            }
+          ],
+          "license": "Freeware fan expansion",
+          "releaseYear": 2015,
+          "soundtrack": {
+            "composers": [
+              "Docent Picolan",
+              "Vlad \"Maigret\" Privezentsev",
+              "Paul Anthony Romero"
+            ],
+            "summary": "Horn of the Abyss adds original music. The released Factory town theme was composed by Maigret from Docent Picolan's leitmotif; Paul Anthony Romero supplied the Forged in Fire campaign-screen track.",
+            "includedWithGame": null,
+            "includedNote": "Music is used in the mod, but a bundled downloadable soundtrack-file entitlement was not established.",
+            "links": [
+              {
+                "kind": "video",
+                "label": "Factory theme — Heroes Orchestra with Paul Romero (live performance)",
+                "url": "https://www.youtube.com/watch?v=DpNzFUmIii4",
+                "price": null
+              }
+            ]
+          },
+          "longDescription": "Heroes III already knew how to make a pile of resources feel like a difficult moral decision. Horn of the Abyss gives that familiar temptation three more town screens, new campaigns, and a much larger collection of reasons to postpone the sensible purchase. This is HotA Crew's fan-made expansion for New World Computing's classic, originally published by The 3DO Company. It extends the game with a remarkably clear intention: additions should look, sound, and behave as though they belong in the same world.\n\nThe released town lineup now includes Cove, Factory, and Bulwark. Cove brings the pirate kingdom of Regna into the faction roster, pairing seafaring swagger with creatures such as Nymphs, Corsairs, and Sea Serpents. Factory takes a different turn, mixing Halflings and Armadillos with Automatons and Dreadnoughts. Its technological and natural development paths make the town's character more interesting than simply handing everyone a firearm. Bulwark draws its people from frozen Vori, adding another distinct corner of the setting rather than repainting an existing castle blue.\n\nFactory's battlefield relationships are especially good at turning theme into decisions. Mechanics and Engineers can repair friendly mechanical creatures, including restoring destroyed members of a stack. Automatons have their own detonation ability, making a dying machine potentially dangerous to nearby units. That gives the army a wonderfully practical identity: recovery, positioning, and the consequences of an explosion belong in the same calculation. A repair crew is a tactical resource. It is also a refreshing change from expecting every fantasy problem to be solved by a more expensive wizard.\n\nThe campaigns provide a separate reason to choose this edition. Under the Jolly Roger begins Jeremy's pirate story after a shipwreck, with Terror of the Seas and Horn of the Abyss continuing the wider search involving Jeremy and Bidley. All In follows Dargem in a prequel. Forged in Fire shifts toward Factory, following the displaced halfling Henrietta and inventor Frederick toward Jadame. Its eight missions can be demanding, particularly at the higher difficulties; this is substantial authored adventure, not just an excuse to demonstrate a new recruitment screen.\n\nBulwark's arrival makes the distinction between a playable faction and a finished campaign important. The town is released; its dedicated story campaign is still forthcoming in the current 1.8.1 release. Snow Elves, Kobolds, Yeti, Jotunns, Argali, and Mammoths give its roster a northern character, while the Runes skill lets heroes strengthen troops as a battle develops. That is an appealing variation on the usual opening exchange: a force can acquire momentum within the fight itself, rather than expressing all its advantages in the first attack.\n\nHotA also gives scenario makers more ways to build a story around those armies. The extended event system supports complex conditions, variables, and connected events through a graphical interface. A quest at a Seer's Hut can be part of a larger chain whose behavior depends on earlier choices. For players, the significance is the possibility of maps that remember what happened and react accordingly. For creators, it is a richer vocabulary for making an adventure inside Heroes III, without reducing every interesting event to another reward placed beside the road.\n\nRandom maps receive equally serious attention. Templates define the broad structure of zones and connections while leaving much of the actual geography and object placement to generation. Jebus Cross is a vivid example: generous starting territories lead through powerful guards toward an exceptionally rich center. The race is about preparing to break through before an opponent converts that central wealth into an overwhelming advantage. The project's own template notes acknowledge that starting contents can strongly affect the result. Randomness supplies stories, but a recognizable template gives those stories an intelligible shape.\n\nThe balance work reaches beyond the new factions. HotA's ongoing updates adjust the old game's behavior as well as its additions, and the current release includes concrete corrections such as preventing ammunition-starved Cyclopes from continuing to attack castle walls. Its tutorial has also been revised so learning the basics no longer depends on consulting a separate printed manual. This attention matters because a content expansion can easily become a collection of exceptions. Here, maintenance of the existing game is part of the same project as introducing another magnificent creature.\n\nMultiplayer benefits from the accompanying HD Mod and HD+ features, including the online lobby and simultaneous turns. Simultaneous play lets people develop their positions during the same stretch of game time; it does not make the whole game real-time. When players' actions intersect, the system must resolve that interaction, and a turn can need replaying. That compromise is much more useful than leaving everyone idle through every isolated early move. The tactical battles and the consequential decisions are still Heroes III's own, with their familiar capacity to turn one lost stack into an evening's discussion.\n\nHotA is free, but the underlying Heroes III is required. The supported foundation is The Shadow of Death or Complete, and the official installer adds its own files while leaving the original game available. Ubisoft's separate Heroes III HD Edition is not that foundation. Nor is HotA a collection of interchangeable features to stack with Wake of Gods: the projects are distinct and incompatible. Factory should also not be mistaken for the unreleased Forge project, which the team describes separately in its future plans.\n\nPlayBound brings a few upgrades of its own. PlayBound installs Heroes of Might and Magic III: Horn of the Abyss (HotA) for you in one click. With PlayBound Connect, one player hosts Heroes of Might and Magic III: Horn of the Abyss (HotA) on their own PC and the rest of the party joins over the internet. Connect puts the whole party on one private network, so the game's LAN mode works over the internet with no port forwarding.\n\nChoose this edition when you want Heroes III to keep growing in a deliberate direction. Its new towns offer different identities, its campaigns give them history, and its map tools keep creating reasons to explore beyond a familiar opening. There is enough here for a returning player to discover unfamiliar problems without abandoning the pleasure of recognizing the game. The dragon economy remains unreasonable. Now it has competition from pirates, repairable machinery, and a very determined northern confederacy.",
+          "whyWePickedIt": "The community's definitive way to keep playing Heroes III.",
+          "bestFor": [
+            "Heroes III veterans",
+            "Players who want new content"
+          ],
+          "notFor": [
+            "Players who want the untouched original balance"
+          ],
+          "version": "1.7.2",
+          "firstPlaySteps": [],
+          "multiplayerGamingSteps": [],
+          "patchNotes": [],
+          "faq": [
+            {
+              "q": "What do I need to play it?",
+              "a": "The Complete edition of Heroes of Might and Magic III, including Shadow of Death. The GOG version works too."
+            },
+            {
+              "q": "What does it add?",
+              "a": "Two new towns, Cove and Factory, plus new heroes, creatures, artifacts and maps, with ongoing balance updates."
+            },
+            {
+              "q": "Can I play online?",
+              "a": "Yes. Horn of the Abyss has a dedicated online lobby, and the HD Mod edition here makes playing with friends easy."
+            }
+          ],
+          "verified": true,
+          "verificationLevel": "playbound_verified",
+          "verificationNote": "Installed and played end to end by the PlayBound team.",
+          "population": null,
+          "virtual": false,
+          "createdAt": "2026-09-26T10:41:16.159Z",
+          "updatedAt": "2026-12-07T13:05:02.742Z",
+          "installAction": {
+            "kind": "launcher",
+            "label": "Install with PlayBound",
+            "href": "playbound://install/heroes-of-might-and-magic-3-complete?edition=hota",
+            "method": "playbound_installer",
+            "note": "Official HotA setup. Installs into your Heroes of Might and Magic III: Complete folder."
+          }
+        },
+        {
+          "id": "6ab7a14c70c617e5360fc38b",
+          "gameId": "6a8d1e4e19d825f9a22832a9",
+          "gameSlug": "heroes-of-might-and-magic-3-complete",
+          "slug": "wog",
+          "name": "Heroes of Might and Magic III: In the Wake of Gods (WoG / ERA 3)",
+          "shortDescription": "Total conversion platform adding Commander battlefield units, creature experience, and modular ERM scripting.",
+          "description": "In the Wake of Gods (WoG) / ERA 3 is a comprehensive total conversion platform that transforms Heroes III mechanics. Heroes are accompanied into tactical combat by unique Commander avatars, creatures gain experience and ranks through battle, and the modular Event Related Model (ERM) scripting engine unlocks hundreds of configurable options, unique map dwellings, and customizable artifacts.",
+          "type": "community",
+          "status": "active",
+          "visibility": "public",
+          "sortOrder": 20,
+          "isDefault": false,
+          "isStandalone": false,
+          "branding": {
+            "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/header.jpg?t=1787846053",
+            "screenshots": [
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/ss_89f4967a8e42185534d99ebad949b57894bb70fd.1920x1080.jpg?t=1787846053",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/ss_06b7cd77b34ac524c79ba5633de6b279eb434b9d.1920x1080.jpg?t=1787846053",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/ss_12d48a38009033b68dce541a8a41438590b3d354.1920x1080.jpg?t=1787846053",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/297000/ss_d2717ddb45b659475a035862804e4de6a2ddc528.1920x1080.jpg?t=1787846053"
+            ],
+            "videos": []
+          },
+          "links": {
+            "website": "https://heroes3wog.net/era-3-download-installation/"
+          },
+          "installMethod": "external_installer",
+          "installConfig": {
+            "external_installer": {
+              "url": "https://heroes3wog.net/era-3-download-installation/"
+            }
+          },
+          "requirements": {
+            "min": "OS: Windows XP ; Processor: Any x86-compatible 500 MHz CPU ; Memory: 64 MB RAM ; Graphics: DirectX 7.0 compatible video adapter ; Storage: 1500 MB available space",
+            "recommended": "OS: Windows 10 ; Processor: Any x86-compatible 1.5 GHz CPU ; Memory: 512 MB RAM ; Graphics: OpenGL-compatible video adapter ; Storage: 1500 MB available space",
+            "notes": "Based on the requirements for Heroes of Might and Magic III, which this edition runs on."
+          },
+          "hardwareRequirements": null,
+          "features": [
+            "Singleplayer",
+            "Community Content",
+            "Total Conversion",
+            "Turn-Based Strategy"
+          ],
+          "tags": [
+            "Strategy",
+            "Turn-Based",
+            "Fantasy",
+            "Total Conversion"
+          ],
+          "aliases": [
+            "In the Wake of Gods",
+            "WoG",
+            "ERA 3"
+          ],
+          "languages": [],
+          "developerSlug": "wog-team",
+          "developerName": "WoG team",
+          "credits": [
+            {
+              "name": "WoG team and Berserker (ERA)",
+              "role": "In the Wake of Gods and the ERA platform",
+              "url": "https://heroes3wog.net/era-3-download-installation/"
+            },
+            {
+              "name": "New World Computing",
+              "role": "Original game",
+              "url": ""
+            }
+          ],
+          "license": "Fan modification",
+          "releaseYear": 2001,
+          "longDescription": "In the Wake of Gods looks at Heroes of Might and Magic III and asks a wonderfully dangerous question: what else could this game do? The answer involves battlefield Commanders, experienced creature stacks, extravagant monsters and enough configurable rules to turn a familiar map into an experiment. WoG is the community expansion behind those ideas; ERA is the platform that develops their technical possibilities and makes a modular collection of modifications practical. Together, they suit the player who knows Erathia well enough to enjoy seeing it misbehave.\n\nThis is an addition to the original Heroes III family, not a replacement purchase containing the commercial game. A compatible Shadow of Death-based installation is required, with Heroes III Complete the straightforward foundation for this catalog entry. The original game remains New World Computing's work, published by The 3DO Company. Credit for WoG belongs to its community team, with Berserker's ERA work and subsequent contributors sustaining a much broader modding ecosystem.\n\nThe most immediately personal change is the Commander. Your hero still leads the army in the familiar way, but this companion can actually occupy the battlefield and fight. Commanders earn experience, develop statistics and skills, and can use their own special artifacts. That brings some of the attachment normally reserved for a hero into the tactical encounter itself. An army is no longer only seven stacks whose main distinguishing feature is how many creatures remain.\n\nA Commander also changes the emotional mathematics of a battle. Sending a useful companion into danger feels different from committing a disposable unit to absorb a retaliation. As that companion develops, you gain another piece whose capabilities deserve attention when planning an engagement. The appeal is especially clear over a longer map: growth becomes visible within the fight, not just on the hero portrait displayed beside it.\n\nCreature experience spreads that idea through the army. With the relevant system enabled, surviving stacks gain experience and advance through ranks, acquiring statistical improvements and, in some cases, special abilities. A veteran stack therefore represents more than its recruitment cost. Numbers still matter, but the history of those troops matters too. WoG gives you another reason to care about preserving units that have travelled across the map with you.\n\nThat can alter the familiar rhythm of replacing losses with fresh recruits. A battle that leaves the army technically victorious may still feel expensive if it damages the force you have been developing. It also introduces another source of escalation: an established army can grow stronger through fighting as well as through weekly recruitment. The result is more role-playing texture inside a strategy system that already encourages players to become attached to their favourite stacks.\n\nThen there are the creatures that announce WoG's taste for excess. Its eighth-level monsters include names such as Supreme Archangel, Diamond Dragon and Lord of Thunder. Their original recruitment system connects special external dwellings with the appropriate top-tier town dwelling, making control of the adventure map part of access to these exceptional units. They are deliberately more dramatic than another ordinary upgrade. This is the expansion where even the Titans can apparently use a promotion.\n\nNot every addition is supposed to be active in every game. WoG's options are central to its identity, allowing rule changes and enhancements to be selected rather than imposed as one indivisible redesign. The particular configuration defines the experience. A player interested in veteran troops can pursue that idea without assuming every experimental feature must join the party. That makes the options screen unusually consequential: it is partly where you decide what kind of Heroes III you are playing tonight.\n\nWoGification applies selected changes to maps, extending the usefulness of scenarios beyond those written specifically for the modification. It is also a reminder that map design and rules are connected. A carefully tuned original scenario can behave very differently once its creatures, rewards or underlying assumptions change. The pleasure lies in that fresh interpretation, while the trade-off is that an altered map need not retain its original balance or intended difficulty.\n\nERM, the Event Related Model scripting language, is the deeper foundation. It allows authors to change map objects, events and game behaviour beyond the original editor's ordinary choices. A familiar-looking artifact or location need not do the familiar thing. For players, that opens space for surprises and bespoke scenarios; for creators, it turns a map into something closer to a programmable adventure. WoG's lasting importance is not only the content it supplied, but the permission it gave other people to invent more.\n\nERA extends that foundation with improved scripting, plugin support and a modular loading system. Its mod-management approach handles activation and load order, while tools support work on objects, interfaces and generation rules. Those are technical features with a direct consequence for play: separate projects can target different parts of the experience. You are choosing from an ecosystem rather than waiting for one author to build every possible idea.\n\nThe distinction between platform and content matters. ERA's core and WoG's scripts have developed separately, and named community additions are not automatically features of every ERA installation. Extra towns, major class redesigns or further creature upgrades belong to the particular mods that provide them. A bundle can assemble those pieces, but “ERA” alone is not a promise that all of them are included or mutually compatible.\n\nFor the same reason, this is less tidy than a fixed commercial expansion. Overlapping options and mods can complicate compatibility, and multiplayer groups need a shared setup rather than merely recognising the same title. It is an excellent place for experimentation, but a less natural fit for someone seeking one stable, universally agreed competitive ruleset.\n\nWhat makes WoG and ERA compelling is their refusal to treat a beloved game as finished territory. Commanders put development on the battlefield, veteran troops add history to armies, and scripting lets mapmakers overturn expectations built over decades. The original Heroes III provides the sturdy foundations. This edition invites a community of enthusiastic builders inside, hands them the tools and accepts that the resulting castle may have a few unusual extensions.",
+          "whyWePickedIt": "Heroes III as a moddable platform, with decades of community work.",
+          "bestFor": [
+            "Players who love experimenting with rules",
+            "Mod fans"
+          ],
+          "notFor": [
+            "Players who want the standard rules"
+          ],
+          "version": "3.9.6",
+          "firstPlaySteps": [],
+          "multiplayerGamingSteps": [],
+          "patchNotes": [],
+          "faq": [
+            {
+              "q": "Is it compatible with Horn of the Abyss?",
+              "a": "No. WoG ERA and HotA are separate, so choose one."
+            },
+            {
+              "q": "What does it add?",
+              "a": "Commanders, creature experience, new creatures and the ERM scripting language for map makers."
+            },
+            {
+              "q": "What do I need?",
+              "a": "Your own Heroes III Complete or Shadow of Death."
+            }
+          ],
+          "verified": true,
+          "verificationLevel": "playbound_verified",
+          "verificationNote": "Installed and played end to end by the PlayBound team.",
+          "population": null,
+          "virtual": false,
+          "createdAt": "2026-09-26T10:41:16.271Z",
+          "updatedAt": "2026-10-16T06:28:10.311Z",
+          "installAction": {
+            "kind": "link",
+            "label": "Get the installer",
+            "href": "https://heroes3wog.net/era-3-download-installation/",
+            "external": true,
+            "method": "external_installer"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "slug": "thief-2-the-metal-age",
+    "install": {
+      "slug": "thief-2-the-metal-age",
+      "title": "Thief™ 2: The Metal Age",
+      "blurb": "Every marble floor is a puzzle, every guard a moving clock, and every door a temptation.",
+      "kind": "external",
+      "art": [
+        "#831843",
+        "#f472b6"
+      ],
+      "approxSize": "~2.0 GB",
+      "genres": [
+        "FPS",
+        "Stealth"
+      ],
+      "tags": [
+        "Indie",
+        "Classic",
+        "Mods"
+      ],
+      "launchMethods": [
+        "install"
+      ],
+      "features": [],
+      "multiplayer": false,
+      "hasServerBrowser": false,
+      "isMultiplayer": false,
+      "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-cover.webp",
+      "url": "https://www.gog.com/en/game/thief_2_the_metal_age",
+      "fixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "{installDir}/SAVES",
+              "files": [
+                "game*.sav"
+              ],
+              "notice": "Backs up campaign save slots. Key bindings, configuration files and custom save folders are separate. Restore with compatible game content."
+            },
+            "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+          }
+        }
+      },
+      "hostLaunch": null,
+      "status": "published",
+      "testing": false
+    },
+    "editions": {
+      "game": {
+        "slug": "thief-2-the-metal-age",
+        "title": "Thief™ 2: The Metal Age"
+      },
+      "editions": [
+        {
+          "id": "virtual:thief-2-the-metal-age",
+          "gameSlug": "thief-2-the-metal-age",
+          "slug": "official",
+          "name": "Official",
+          "shortDescription": "Every marble floor is a puzzle, every guard a moving clock, and every door a temptation.",
+          "description": "A marble floor can be a more effective security system than a locked door. Garrett can pick the lock; the floor announces his shoes to everyone nearby. Thief II: The Metal Age builds extraordinary tension out of details like that, turning a building into something you study before you dare cross it. Looking Glass Studios' 2000 sequel, published by Eidos Interactive, puts its master thief back in a City increasingly occupied by mechanical eyes, metal servants and people with grand plans for everybody else's future. Garrett would prefer to concentrate on the valuables.\n\nThe new order belongs to the Mechanists, a religious movement whose enthusiasm for machinery has altered the City's balance of power. Sheriff Gorman Truart is making life particularly uncomfortable for criminals, and an apparently practical need to stay alive draws Garrett into a larger conspiracy. The setting gives the sequel a distinctive industrial character. The first Thief often ventured into tombs and supernatural ruins; here, banks, warehouses, mansions and institutional buildings dominate the imagination. A humming security device can be as unwelcome as any monster, especially when its attention summons several more problems.\n\nLight and sound remain the foundations. The visibility gem shows how exposed Garrett is, while the surface underfoot and the pace of movement determine how loudly he travels. Darkness can conceal you without silencing you. A guard's footsteps supply information about location and movement before the guard appears, and a suspicious voice tells you when something has gone wrong. That creates a two-way relationship with the environment: you listen for the people searching it while trying not to give them anything worth listening to. Silence becomes an active achievement.\n\nThe tools let you change that environment. Water arrows remove torchlight, moss arrows soften a noisy patch of floor, and rope arrows turn suitable overhead wood into a route. Noisemakers can redirect attention, while a scouting orb provides a look ahead without requiring Garrett's head to accompany it. His mechanical eye adds distant observation. These gadgets are satisfying because they create possibilities rather than bypass the whole problem. Extinguishing a torch helps with one line of sight; it does not magically explain where the next patrol will come from.\n\nShipping... and Receiving shows how much the game can do with a seemingly ordinary workplace. Warehouses, offices, elevated walkways and a docked ship offer a network of spaces with different risks. Notes and conversations make the site feel like an ongoing business that you have interrupted after hours. The upper routes are tempting because they avoid some ground-level traffic, but the metal underfoot has opinions about stealth. On higher difficulties, a shipment-redirection objective makes the robbery more specific than collecting every portable object. You are manipulating somebody else's operation as well as stealing from it.\n\nFramed gives the same tools a different purpose. The target is Shoalsgate Station, headquarters of the City Watch, and the job is to implicate Lieutenant Hagen in a theft from the evidence vault. Blundering through a police station defeats the point of a quiet setup, so restraint becomes part of the assignment. Its offices and evidence-storage areas feel distinct from the docks because the objective changes how you read them. A room may contain something valuable, but the more interesting question is what must appear to have happened there after you leave.\n\nThen there is Life of the Party, designed by Emil Pagliarulo, which makes the journey to a target almost an adventure of its own. Garrett crosses the City's rooftops on his way to the Mechanist tower of Angelwatch, passing through little pockets of private life along the route. Heights, windows and neighboring buildings make the city feel connected in ways its street plan cannot express. The mission's appeal is not simply that it is large. It gives trespassing a sense of discovery: an optional detour can be a story, a useful route or an opportunity that no sensible thief would ignore.\n\nCasing the Joint and Masks explore another idea by returning to the same mansion for different purposes. Reconnaissance comes before the later theft, so familiarity with the space becomes something the campaign can use. Knowing where a room connects or which corridor offers an escape changes the second visit. The approach also reveals one of the game's uneven edges: revisiting a large layout can feel repetitive if exploring it was already more work than pleasure. Thief II's generous scale is a strength, but it does not guarantee that every stretch is equally brisk.\n\nProgression is built around jobs and knowledge rather than character levels. Loot supports the next mission's equipment purchases, and each briefing asks you to consider what tools suit the assignment. Difficulty can alter objectives, including required loot and restrictions on killing, as well as the dangers inside a level. Those changes make a cleaner, more thorough burglary a different challenge instead of merely giving guards more health. Garrett has a sword, but direct combat rarely captures what makes him interesting. Escaping with the job complete and the household still arguing about an unexplained noise is a better expression of his profession.\n\nThe City's personality emerges through things nobody meant Garrett to hear or read. Guard conversations, correspondence and small domestic scenes give powerful people and ordinary workers lives outside the central plot. Garrett's dry perspective keeps the story from becoming a solemn procession of lore, while the machinery brings an unsettling orderliness to the spaces he violates. The atmosphere depends less on detailed faces than on a door closing, boots approaching and the knowledge that a bright corridor lies between you and safety. The sparse presentation leaves room for imagination to do useful, uncomfortable work.\n\nAfter every session the launcher backs up your saves on Windows; sign in with a free PlayBound account and they follow you to a reinstall or another PC.\n\nThis remains a paid, single-player campaign with older movement and interaction conventions, and some extensive levels require patience to navigate. Community campaigns such as T2X: Shadows of the Metal Age are separate creations rather than chapters of the original release. The reason to choose The Metal Age itself is the precision of its trespassing: observing a place, forming a plan, discovering the plan's embarrassing flaw and improvising without surrendering the job. It understands that the most memorable victory in a stealth game may look, to everybody else, like absolutely nothing happened.",
+          "type": "official",
+          "status": "active",
+          "visibility": "public",
+          "sortOrder": -1,
+          "isDefault": true,
+          "branding": {
+            "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-cover.webp",
+            "screenshots": [
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-shot-1.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-shot-2.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-shot-3.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-shot-4.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-shot-5.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-shot-6.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-shot-7.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/thief-2-the-metal-age/store-media-repair-shot-8.webp"
+            ],
+            "videos": [
+              "https://www.youtube.com/watch?v=HhDyIrR0zpo",
+              "https://www.youtube.com/watch?v=pGuuCRrciSU",
+              "https://www.youtube.com/watch?v=gseGEoHYpJY"
+            ]
+          },
+          "links": {
+            "website": "https://www.gog.com/en/game/thief_2_the_metal_age"
+          },
+          "installMethod": "external_installer",
+          "installConfig": {
+            "external_installer": {
+              "url": "https://www.gog.com/en/game/thief_2_the_metal_age"
+            }
+          },
+          "requirements": {
+            "min": "Windows 10 · 1.8 GHz CPU · 2 GB RAM · 3D graphics card compatible with DirectX 9.0c · 2 GB storage",
+            "recommended": "Windows 10/11 · any modern CPU · 4 GB RAM · any modern GPU · 2 GB storage · the NewDark patch is what makes it behave on current hardware"
+          },
+          "platforms": [
+            "Windows"
+          ],
+          "features": [
+            "Singleplayer",
+            "PlayBound Controller Support",
+            "Mod Support",
+            "Custom Maps",
+            "Community Content",
+            "Story Campaign"
+          ],
+          "tags": [
+            "Indie",
+            "Classic",
+            "Mods"
+          ],
+          "aliases": [
+            "Thief 2",
+            "The Metal Age"
+          ],
+          "languages": [],
+          "patchNotes": [],
+          "faq": [
+            {
+              "q": "Do I need GOG Galaxy to play Thief II?",
+              "a": "No. Download the DRM-free offline installer from your GOG library. Galaxy is optional."
+            },
+            {
+              "q": "Does Thief II support controllers?",
+              "a": "The current GOG package includes controller support, but mouse and keyboard remain the most precise fit for aiming, inventory, and the original interface."
+            },
+            {
+              "q": "How do I play Thief II fan missions?",
+              "a": "Use the NewDark-compatible GOG build with AngelLoader. Install AngelLoader outside Program Files, point it to Thief2.exe and your fan-mission folder, and leave mission archives zipped."
+            },
+            {
+              "q": "Does Thief II have multiplayer?",
+              "a": "No. Thief II is a single-player stealth campaign; PlayBound parties are useful for voice chat and shared sessions, not networked co-op."
+            },
+            {
+              "q": "Does Thief™ 2: The Metal Age have multiplayer?",
+              "a": "No. Thief™ 2: The Metal Age is a single-player game, so there is no multiplayer mode to join or host."
+            }
+          ],
+          "verified": true,
+          "verificationLevel": "official",
+          "population": null,
+          "virtual": true,
+          "installAction": {
+            "kind": "link",
+            "label": "Get the installer",
+            "href": "https://www.gog.com/en/game/thief_2_the_metal_age",
+            "external": true,
+            "method": "external_installer"
+          }
+        },
+        {
+          "id": "6a8d2655c28e7754df420a47",
+          "gameId": "6a8d249a66049a46f19f91fe",
+          "gameSlug": "thief-2-the-metal-age",
+          "slug": "t2x-shadows-of-the-metal-age",
+          "name": "T2X: Shadows of the Metal Age — Total Conversion",
+          "shortDescription": "A thirteen-mission parallel campaign with a new thief, new story, and its own corner of the City.",
+          "description": "T2X is one of the projects that taught players how large a fan expansion could be. Zaya's campaign spans thirteen missions, original art and audio, new locations, and a story that stands beside Thief II instead of borrowing Garrett's errands. PlayBound keeps it in a dedicated folder so the base campaign and other fan missions remain untouched.",
+          "type": "community",
+          "status": "active",
+          "visibility": "public",
+          "sortOrder": 10,
+          "isDefault": false,
+          "isStandalone": false,
+          "branding": {
+            "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211740/header.jpg?t=1764279348",
+            "screenshots": [
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211740/ss_608e81ac8dd873a1cad55be56e673f3e2c248c66.1920x1080.jpg?t=1764279348",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211740/ss_02236bb00e1e169fc20e8a008c4cdf7abca9d372.1920x1080.jpg?t=1764279348",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211740/ss_32fc7d627eba5a94a6fea51cec9747ffd91c0e0c.1920x1080.jpg?t=1764279348",
+              "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/211740/ss_67ca62848b7b1314b0dabf6094b4260ac80c1a2e.1920x1080.jpg?t=1764279348"
+            ],
+            "videos": []
+          },
+          "links": {
+            "website": "https://www.thief2x.com/download/"
+          },
+          "installMethod": "playbound_installer",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-installer",
+              "exeHint": "thief2",
+              "url": "https://www.thief2x.com/_dlfiles/t2x_v11_full.exe",
+              "fileName": "t2x_v11_full.exe",
+              "versionLabel": "1.1",
+              "checksumMd5": "f3f7e8e55626a61e9fbdc0bba0eddaa4",
+              "fixes": {
+                "saves": false
+              }
+            },
+            "manual": {
+              "steps": [
+                {
+                  "platform": "all",
+                  "text": "Install Thief II, download the official T2X v1.1 full installer, verify MD5 f3f7e8e55626a61e9fbdc0bba0eddaa4, and install into a separate PlayBound edition folder.",
+                  "command": null
+                }
+              ]
+            }
+          },
+          "requirements": {
+            "min": "OS: Windows XP or Windows Vista ; Processor: 1.8 GHz Processor ; Memory: 512MB RAM (1 GB recommended) ; Hard Disk Space: 2GB HDD ; Video Card: 3D graphics card compatible with DirectX 7 (compatible with DirectX 9 recommended) ; DirectX®: 7",
+            "notes": "Based on the requirements for Thief II, which this edition runs on."
+          },
+          "hardwareRequirements": null,
+          "features": [
+            "Singleplayer",
+            "Mod Support",
+            "Custom Maps"
+          ],
+          "tags": [
+            "Classic",
+            "Mods"
+          ],
+          "aliases": [
+            "T2X",
+            "Thief2X",
+            "Shadows of the Metal Age"
+          ],
+          "languages": [
+            "English"
+          ],
+          "developerName": "Zaya",
+          "credits": [
+            {
+              "name": "Zaya and the T2X team",
+              "role": "Campaign",
+              "url": "https://www.thief2x.com/"
+            },
+            {
+              "name": "Looking Glass Studios",
+              "role": "Original Thief II: The Metal Age",
+              "url": ""
+            }
+          ],
+          "license": "Free fan campaign",
+          "releaseYear": 2005,
+          "soundtrack": {
+            "composers": [],
+            "summary": "T2X has a separately released soundtrack: the project offers its music in MP3 format and also includes that soundtrack in its Making Of archive.",
+            "includedWithGame": null,
+            "includedNote": "The project's optional Making Of archive explicitly contains soundtrack files. Whether the normal game download itself includes a listening-ready soundtrack album was not established.",
+            "links": [
+              {
+                "kind": "free",
+                "label": "T2X official downloads — MP3 soundtrack and Making Of package",
+                "url": "https://www.thief2x.com/download/",
+                "price": null
+              }
+            ]
+          },
+          "longDescription": "T2X: Shadows of the Metal Age gives Thief II a new pair of eyes. Zaya arrives in the City as a spice merchant, expecting to meet her cousin Kedar. She has not come to perform another masterful burglary, and she certainly has not arrived with Garrett's practiced contempt for everybody else's security arrangements. Trouble finds her anyway. That change of perspective is the heart of this unofficial expansion: a familiar world of shadows, machinery and corruption becomes the setting for someone else's survival, education and revenge.\n\nThe campaign was created by the Dark Engineering Guild, a community team whose contributors built thirteen missions, new art and sound, voiced dialogue, briefings and cutscenes. Looking Glass Studios developed the underlying Thief II: The Metal Age, published by Eidos Interactive, and you need that game to play T2X. Released in 2005 and subsequently updated, this is a finished fan campaign with its own narrative, rather than a loose assortment of missions gathered under one title.\n\nIts history explains some of that ambition. The project began after Looking Glass closed in 2000, when fans wanted to keep making the sort of immersive first-person adventures the studio had left behind. Development continued even as Thief: Deadly Shadows became a reality elsewhere. More than sixty contributors helped make T2X, and the resulting work includes thousands of recorded dialogue lines alongside its new environments. The effort is visible in the connective tissue: missions lead somewhere, characters recur, and briefings give the next excursion a place in Zaya's larger predicament.\n\nUnexpected Shelter, the opening mission, establishes that predicament with an arrival at the waterfront and a meeting that goes badly. Retreat leads into a derelict house, where exploration and attention become more important than fighting your way out. The campaign makes room for the uncanny from the outset. Doors, old writings and hazardous spaces turn an apparent refuge into another kind of problem. It is an effective introduction to a protagonist who has to learn what the City expects of her, rather than entering with every situation already priced into a professional fee.\n\nThe Trials That Shape Us then takes you into a museum, and the setting shows how thoroughly T2X understands Thief's pleasures. Display rooms, balconies, offices and service spaces form a place that can be read from several angles. Public exhibits are only one layer; the people who maintain and protect them create another. Conversations, carried keys and documents offer information alongside valuables. A recognizable object can even change the purpose of the visit. The burglary becomes an investigation without needing to stop being a burglary.\n\nZaya's equipment includes a hairpin lockpick, and the campaign combines familiar tools with additions of its own. Water arrows can remove torchlight, moss arrows can soften a noisy route, and rope arrows make overhead spaces worth investigating. These are tools for changing the conditions around an obstacle. Instead of granting a temporary invisibility button, they let you create a safer path and then ask you to move through it properly. A well-chosen shot can matter more than a well-aimed attack, which is exactly the distinction that makes Thief's stealth feel so satisfying.\n\nThe elemental catalyst is a particularly distinctive addition. It can turn water arrows into ice arrows that form platforms on water, making a carried resource into a way across the environment. The transformation also gives equipment state a practical consequence: the arrow prepared for one job is not automatically right for another. T2X's expanded kit fits its larger design by offering new interactions with the world, rather than only escalating damage. A gap or stretch of water can become an opportunity to use something you have been carrying.\n\nA Question of Knowledge gives the campaign a cathedral to explore, with the grand religious spaces connected to kitchens, workshops, living areas and a library. Its architecture rewards looking above and around the apparent route: pipes and upper spaces create possibilities that a floor-level view might miss. Keys travel with people, useful information sits in ordinary rooms, and the building's institutional life continues around the intrusion. The appeal is not simply the size of the map. It is the sense that several functions occupy the same place, each leaving openings for an observant trespasser.\n\nThe Grand Hotel turns a different kind of respectable building into a stealth problem. Guest suites, storage areas, gardens and service spaces sit behind the public face of hospitality. Watchers, patrols and security controls complicate the approach, while the architecture makes vertical movement and indirect entrances useful. The contrast is deliciously Thief-like: a place designed to make paying guests comfortable becomes a maze of opportunities for someone who is very much not checking in. Its objectives also ask more of Zaya than filling her pockets and leaving.\n\nAcross the campaign, those settings sit alongside streets, rooftops and ancient tombs, giving the journey a broader texture than one long run of wealthy houses. The continuity comes from the Dark Engine's attention to light, sound and physical space. Waiting for footsteps to pass can be as consequential as spending an arrow, while a surface that looks harmless may make the next few steps uncomfortably public. T2X assumes you are willing to observe and experiment. It does not turn its large levels into short corridors just because the story is eager to move forward.\n\nPlayBound installs T2X: Shadows of the Metal Age — Total Conversion for you in one click.\n\nThe original Thief II remains a useful introduction to those rules, although T2X tells its own story through Zaya rather than borrowing Garrett's errands. Its production reflects a large fan collaboration from its era, and players seeking modern cinematic polish will notice the age. What makes it worth returning to is the sustained design ambition: a protagonist with a different starting point, an expanded toolkit, and thirteen connected places built to reward curiosity. For anyone who finishes Thief II and wishes there were another substantial adventure waiting in the dark, this is an unusually generous answer.",
+          "whyWePickedIt": "A landmark fan campaign.",
+          "bestFor": [
+            "Stealth fans"
+          ],
+          "notFor": [
+            "Players wanting action"
+          ],
+          "version": "1.1",
+          "firstPlaySteps": [],
+          "multiplayerGamingSteps": [],
+          "patchNotes": [],
+          "faq": [
+            {
+              "q": "How big is it?",
+              "a": "Thirteen missions with original art, audio and story."
+            },
+            {
+              "q": "Will it affect my Thief II install?",
+              "a": "No. PlayBound keeps it in a dedicated folder."
+            },
+            {
+              "q": "When should I play it?",
+              "a": "After finishing Thief II, if you want something on the same scale."
+            }
+          ],
+          "verified": true,
+          "verificationLevel": "playbound_verified",
+          "verificationNote": "Curated from the project's official release page and installation documentation.",
+          "population": null,
+          "virtual": false,
+          "createdAt": "2026-08-25T05:21:25.615Z",
+          "updatedAt": "2026-12-07T11:50:04.663Z",
+          "installAction": {
+            "kind": "launcher",
+            "label": "Install with PlayBound",
+            "href": "playbound://install/thief-2-the-metal-age?edition=t2x-shadows-of-the-metal-age",
+            "method": "playbound_installer"
+          }
+        }
+      ]
+    }
+  }
+]

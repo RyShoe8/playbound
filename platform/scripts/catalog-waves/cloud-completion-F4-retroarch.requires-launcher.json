@@ -1,0 +1,82 @@
+{
+  "id": "cloud-completion-f4-retroarch-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "deadeus",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "requires": "effective-retroarch",
+                "path": {
+                  "core": "gambatte"
+                }
+              },
+              "verified": "Primary source and official archive reviewed; synthetic managed-launch binding and filtered SaveData restore passed; not gameplay tested. Requires next launcher effective-retroarch binding release.",
+              "notice": "Managed Windows RetroArch 1.19.1 with complete existing config only. Exact ROM battery/NVRAM and per-game cards; no native GOG, netplay clients, shared cards, states or preferences. Missing/minimal config fails closed. Requires updated launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "baseball-stars-2",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "requires": "effective-retroarch",
+                "path": {
+                  "core": "fbneo",
+                  "driverName": "bstars2"
+                }
+              },
+              "verified": "Primary source and official archive reviewed; synthetic managed-launch binding and filtered SaveData restore passed; not gameplay tested. Requires next launcher effective-retroarch binding release.",
+              "notice": "Managed Windows RetroArch 1.19.1 with complete existing config only. Exact ROM battery/NVRAM and per-game cards; no native GOG, netplay clients, shared cards, states or preferences. Missing/minimal config fails closed. Requires updated launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soccer-brawl",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "requires": "effective-retroarch",
+                "path": {
+                  "core": "fbneo",
+                  "driverName": "socbrawl"
+                }
+              },
+              "verified": "Primary source and official archive reviewed; synthetic managed-launch binding and filtered SaveData restore passed; not gameplay tested. Requires next launcher effective-retroarch binding release.",
+              "notice": "Managed Windows RetroArch 1.19.1 with complete existing config only. Exact ROM battery/NVRAM and per-game cards; no native GOG, netplay clients, shared cards, states or preferences. Missing/minimal config fails closed. Requires updated launcher."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

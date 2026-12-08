@@ -1,0 +1,42 @@
+{
+  "reviewedOn": "2026-12-07",
+  "passed": true,
+  "preparedTargets": 124,
+  "independentPopulationCounts": {
+    "games": 196,
+    "editionEndpointsChecked": 196,
+    "endpointErrors": 0,
+    "launcherVisibleRealEditions": 102,
+    "allPublicRealEditionRecords": 105,
+    "launcherVisibleVirtualAliases": 53,
+    "allEndpointGeneratedAliases": 189,
+    "preparedOperations": 124,
+    "unmappedGames": 0,
+    "unmappedRealEditions": 0,
+    "remainingSourceReviewGaps": 0,
+    "baseTechnicalOrIntegrationBlockers": 11,
+    "reviewedEditionBlockers": 17
+  },
+  "closedReviewGapOutcomes": 12,
+  "remainingReviewGaps": 0,
+  "finalOwnTests": {
+    "passed": 23,
+    "failed": 0,
+    "J2": 19,
+    "J3": 4
+  },
+  "finalOwnStrictSchemaOperations": {
+    "J2": 13,
+    "J3": 0,
+    "Luanti": 6,
+    "passed": true
+  },
+  "parentReportedFullTests": 1128,
+  "parentReportedCatalogFixtures": 78,
+  "parentReportedTypecheck": "passed",
+  "parentReportedLint": "passed",
+  "assembledTargets": 124,
+  "sourceValueDifferencesRequiringParentReassembly": [],
+  "applied": false,
+  "gameplayTested": false
+}

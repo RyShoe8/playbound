@@ -1,0 +1,155 @@
+{
+  "scratchMovedAndHashVerified": true,
+  "sources": [
+    {
+      "url": "https://github.com/tunbridgep/gmdx-vrsd-fork/blob/2faeaf5c4cbbf36c8da53ec69b76fb2e01ae267b/Docs/GMDX%20AE%20User's%20Manual.txt",
+      "sha256": "04db45fa36b3e6aff6baee8b2f96910029eba88cddc8db2add183d807945778e",
+      "receipts": [
+        {
+          "line": 102,
+          "text": "You must start a new game to play GMDX: AE without conflict. Do not use it on an existing savegame!"
+        },
+        {
+          "line": 106,
+          "text": "When using GMDX_AE.exe, your configuration and saved games will be saved to \"My Documents/Deus Ex/GMDX_AE\" (if using Kenties Deus Exe)."
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/tunbridgep/gmdx-vrsd-fork/blob/2faeaf5c4cbbf36c8da53ec69b76fb2e01ae267b/Installer/installer_offline_lite.nsi",
+      "sha256": "546e6d067344808ce79ca90aaca4fcc76b4b9dd7c32615828112fb99aacf57a6",
+      "receipts": [
+        {
+          "line": 3,
+          "text": "!define INSTALLER_VERSION \"1.2\""
+        },
+        {
+          "line": 29,
+          "text": "!include .\\include\\kenties.nsi"
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/tunbridgep/gmdx-vrsd-fork/blob/2faeaf5c4cbbf36c8da53ec69b76fb2e01ae267b/Installer/extras/DeusEx.ini",
+      "sha256": "10c77b5b3a30d41aeda0cc3a52e5f7a3727614ff8b8c6f72e26abc4d183b0c73",
+      "receipts": [
+        {
+          "line": 10,
+          "text": "SaveExt=dxs"
+        },
+        {
+          "line": 39,
+          "text": "SavePath=..\\GMDX_AE\\Save"
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/tunbridgep/gmdx-vrsd-fork/blob/2faeaf5c4cbbf36c8da53ec69b76fb2e01ae267b/Installer/extras/GMDX_AE.cmd",
+      "sha256": "46921404b1af4eb828dc6054858e98a92ab01887d639c20bbb67fa8a9a3516c5",
+      "receipts": [
+        {
+          "line": 13,
+          "text": "DeusEx.exe INI=\"..\\Mods\\GMDX_AE\\System\\DeusEx.ini\" USERINI=\"..\\Mods\\GMDX_AE\\System\\User.ini\" %*"
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/tunbridgep/gmdx-vrsd-fork/blob/2faeaf5c4cbbf36c8da53ec69b76fb2e01ae267b/Installer/include/common.nsi",
+      "sha256": "8739aea2e71675a3d905d10092c1828e80573b9e5822f56fb66db939d4b9f76f",
+      "receipts": [
+        {
+          "line": 7,
+          "text": "OutFile \"${INSTALLER_EXE_NAME}-${INSTALLER_VERSION}_${INSTALLER_SUFFIX}.exe\""
+        },
+        {
+          "line": 34,
+          "text": "Section \"${INSTALLER_NAME} ${INSTALLER_VERSION}\""
+        }
+      ]
+    },
+    {
+      "url": "https://www.kentie.net/article/dxguide/files/src/DeusExe-v8.1-src.zip",
+      "sha256": "78e9ee8a955ebdeac59d200daa689806a6a57ba801acbd0059b7aa725e52cf92",
+      "bytes": 173472,
+      "receipts": [
+        {
+          "file": "DeusExe-8.1/DeusExe/Launcher.cpp",
+          "symbol": "WinMain / pFileManager",
+          "fact": "-localdata selects original file manager; otherwise user Documents manager."
+        },
+        {
+          "file": "DeusExe-8.1/DeusExe/FileManagerDeusExe.cpp",
+          "lines": "144-188, 251-280",
+          "fact": "Rebases into Documents; reads fall back to installation files if rebased file absent; enumeration combines both locations."
+        }
+      ]
+    },
+    {
+      "url": "https://builds.hx.hanfling.de/testing/HX-0.9.89.4.zip",
+      "bytes": 2495362,
+      "sha256": "95fe3b1fcae3a834601b4fcdf5a6ca393aab1452f6165e82f345bd77769c3d5a",
+      "transportLimitation": "Expired TLS certificate; unauthenticated public bytes inspected in memory only. Not package authenticity approval.",
+      "receipts": [
+        {
+          "file": "System/HXDefault.ini",
+          "line": 45,
+          "text": "SavePath=..\\CoopSave"
+        },
+        {
+          "file": "System/HCC.ini",
+          "fact": "Game=HX and server=hxserver commandlet alias"
+        },
+        {
+          "file": "Help/HX/Changelog.txt",
+          "line": 37,
+          "fact": "Server map-save transmission fix."
+        }
+      ]
+    },
+    {
+      "url": "https://www.patreon.com/hanfling/posts/hx-testing-0-9-4-27384003",
+      "fact": "Author release links selected 0.9.89.4 archive and documents server save-map fix."
+    },
+    {
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=1948676361",
+      "provenance": "Independent community guide; corroboration only",
+      "fact": "Dedicated-server CoopSave directory has numbered map saves and save.ini; distinct from client campaign."
+    },
+    {
+      "url": "https://github.com/Grokitach/Stalker_GAMMA/wiki/Technical-Support-FAQ",
+      "sha256": "9a7a0337b1ba3606eddfe038f0233eb72f530ea8ae90f47504c4fdfddd423187",
+      "receipts": [
+        {
+          "line": 16,
+          "text": "Redo your backups after a major version update. Major version changes generally make changes to the modlist and settings, so backups aren't useful. Take notes on what you want to change after updating. Save game compatibility is never guaranteed for major version updates."
+        },
+        {
+          "line": 48,
+          "text": "To back up your **saves**, simply back up `Anomaly/appdata/savedgames`. To transfer them to a new install of Anomaly, put your saves back in that folder (create the `savedgames` folder if it does not exist)."
+        },
+        {
+          "line": 59,
+          "text": "2. In your GAMMA folder, find and delete the *configuration file* `ModOrganizer.ini`, it has a white icon (do not delete the .exe Executable file!)"
+        }
+      ]
+    },
+    {
+      "url": "https://github.com/Grokitach/Stalker_GAMMA/wiki/Installing-GAMMA",
+      "sha256": "581a965f23ce036ace2ccb5306e79d748fd0dd90c906a6d27f3ee011508be8ef",
+      "receipts": [
+        {
+          "line": 47,
+          "text": "2. Create a _GAMMA folder_ and an _Anomaly folder_. These must be:"
+        },
+        {
+          "line": 86,
+          "text": "6. When Mod Organizer asks you what game to manage, select your Anomaly folder (the one that contains `AnomalyLauncher.exe`). Close the Mod Organizer window."
+        },
+        {
+          "line": 89,
+          "text": "10. In Mod Organizer 2, pick \"Anomaly (DX11)\" in the top right corner dropdown menu, then click the \"Run\" button to launch GAMMA."
+        }
+      ]
+    }
+  ]
+}

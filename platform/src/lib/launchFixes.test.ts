@@ -12,6 +12,61 @@ const migrated: Record<string, unknown> = JSON.parse(
 );
 
 describe("launch fixes", () => {
+  it("validates credential-safe JSON leaf projections and their old-client gate", () => {
+    const rule = { file: 'config.json', fields: [{ path: ['campaign', 'level'], type: 'number' }] };
+    const filter = { directory: { requires: 'json-fields', path: '%HOME%/game' }, files: ['config.json'], jsonFields: [rule] };
+    const accepts = (path: unknown) => launchFixesSchema.safeParse({ saves: { path, verified: 'Source review; not gameplay tested' } }).success;
+    expect(accepts(filter)).toBe(true);
+    for (const change of [{ directory: '%HOME%/game' }, { directory: { requires: 'quake-cvars', path: '%HOME%/game' } },
+      { files: ['*.json'] }, { jsonFields: [] }, { jsonFields: [rule, rule] },
+      { jsonFields: [{ ...rule, fields: [{ path: ['*'], type: 'number' }] }] },
+      { jsonFields: [{ ...rule, fields: [{ path: ['__proto__'], type: 'string' }] }] },
+      { jsonFields: [{ ...rule, fields: [{ path: ['campaign'], type: 'object' }] }] },
+      { jsonFields: [{ ...rule, fields: [{ path: ['campaign'], type: 'number' }, ...rule.fields] }] },
+      { jsonFields: [{ ...rule, fields: [...rule.fields, { path: ['campaign'], type: 'number' }] }] },
+      { xml: [{ file: 'config.json', element: 'x', attributes: [{ name: 'x', value: '' }] }] },
+    ]) expect(accepts({ ...filter, ...change })).toBe(false);
+  });
+  it("accepts safe nested marker paths and rejects ambiguous or escaping segments", () => {
+    const accepts = (marker: string) => launchFixesSchema.safeParse({ saves: {
+      path: { ancestor: "{exeDir}", marker, child: "storage", maxParents: 2 }, verified: "Source review; not gameplay tested",
+    } }).success;
+    expect(accepts("assets/packed.pak")).toBe(true);
+    expect(accepts("assets\\packed.pak")).toBe(true);
+    expect(accepts("game.exe")).toBe(true);
+    for (const marker of ["", ".", "..", "../packed.pak", "assets/../packed.pak", "assets/./packed.pak", "/assets/packed.pak",
+      "assets//packed.pak", "assets/", "assets\\\\packed.pak", "C:/packed.pak", "assets/*.pak", "assets/pack?.pak", "assets/\0pak", "a".repeat(251),
+      "assets/[packed].pak", "assets/{packed}.pak", "assets./packed.pak", "assets /packed.pak", "assets/packed.pak.", "assets/packed.pak "]) {
+      expect(accepts(marker), marker).toBe(false);
+    }
+    const acceptsChild = (child: string) => launchFixesSchema.safeParse({ saves: {
+      path: { ancestor: "{exeDir}", marker: "game.exe", child }, verified: "Source review; not gameplay tested",
+    } }).success;
+    expect(acceptsChild(".")).toBe(true);
+    for (const child of ["..", "./saves", "saves/.", "saves/./slot", "saves/../slot", ".//", ""]) expect(acceptsChild(child)).toBe(false);
+  });
+  it("gates Quake projections and native roots with exact non-nested capabilities", () => {
+    const rule = { file: "q3config.cfg", names: ["g_spScores1", "g_spAwards"] };
+    const filter = { directory: { requires: "quake-cvars", path: "%APPDATA%/OpenArena/baseoa" }, files: [rule.file], quakeCvars: [rule] };
+    const accepts = (path: unknown) => launchFixesSchema.safeParse({ saves: { path, verified: "Source and synthetic tests; not gameplay tested" } }).success;
+    expect(accepts(filter)).toBe(true);
+    for (const requires of ["native-runtime", "quake-cvars"]) {
+      for (const path of ["%HOME%/game", { ancestor: "{exeDir}", marker: "game.exe", child: "saves" },
+        { preferExisting: ["%HOME%/old"], defaultRoot: "%HOME%/new", child: "saves" }]) {
+        expect(accepts({ directory: { requires, path }, files: ["save.dat"] })).toBe(true);
+      }
+    }
+    for (const directory of ["%APPDATA%/OpenArena/baseoa", { requires: "native-runtime", path: "%HOME%/game" },
+      { requires: "unknown", path: "%HOME%/game" }, { requires: "quake-cvars", path: { requires: "native-runtime", path: "%HOME%/game" } }]) {
+      expect(accepts({ ...filter, directory })).toBe(false);
+    }
+    for (const quakeCvars of [[], [{ ...rule, names: [] }], [{ ...rule, names: ["g_spAwards", "G_SPAWARDS"] }],
+      [{ ...rule, names: ["g_sp*"] }], [{ ...rule, file: "*.cfg" }], [rule, rule]]) {
+      expect(accepts({ ...filter, quakeCvars })).toBe(false);
+    }
+    expect(accepts({ ...filter, files: ["*.cfg"] })).toBe(false);
+    expect(accepts({ ...filter, xml: [{ file: rule.file, element: "player", attributes: [{ name: "token", value: "" }] }] })).toBe(false);
+  });
   it("validates preferred user roots with an explicit fresh-install default", () => {
     const selector = { preferExisting: ["%HOME%/Documents/triplea"], defaultRoot: "%HOME%/triplea", child: "savedGames" };
     const parse = (directory: unknown) => launchFixesSchema.safeParse({ saves: { path: { directory, files: ["**/*.tsvg"] }, verified: "Fixture save location" } }).success;
@@ -37,6 +92,115 @@ describe("launch fixes", () => {
       expect(launchFixesSchema.safeParse({ saves: { path: { parents: "{installDir}", child }, verified: "Fixture save location" } }).success).toBe(false);
     }
     expect(launchFixesSchema.safeParse({ saves: { path: { parents: "{installDir}", child: "saves", newestChildMatching: "[" }, verified: "Fixture save location" } }).success).toBe(false);
+  });
+  it("validates the actual F4 wave with strict managed RetroArch core and driver identities", () => {
+    const wave = JSON.parse(readFileSync(resolve(__dirname, "../../scripts/catalog-waves/cloud-completion-F4-retroarch.requires-launcher.json"), "utf8"));
+    expect(wave.operations).toHaveLength(3);
+    for (const operation of wave.operations) {
+      const result = launchFixesSchema.safeParse(operation.set["launcherInstall.fixes"]);
+      expect(result.success, `${operation.key}: ${result.success ? "" : JSON.stringify(result.error.issues)}`).toBe(true);
+    }
+  });
+  it("rejects malformed managed RetroArch selectors and catalog-supplied payloads", () => {
+    const parse = (path: unknown) => launchFixesSchema.safeParse({ saves: { win32: { path, verified: "Synthetic; not gameplay tested" } } }).success;
+    const gate = (path: unknown) => ({ requires: "effective-retroarch", path });
+    expect(parse(gate({ core: "gambatte" }))).toBe(true);
+    expect(parse(gate({ core: "fbneo", driverName: "bstars2" }))).toBe(true);
+    expect(parse(gate({ core: "fbneo", driverName: "socbrawl" }))).toBe(true);
+    for (const descriptor of [{}, { core: "unknown" }, { core: "Gambatte" }, { core: "fbneo" },
+      { core: "fbneo", driver: "bstars2" }, { core: "gambatte", driverName: "bstars2" },
+      { core: "gambatte", directory: "{installDir}" }, { core: "gambatte", files: ["*"] }]) {
+      expect(parse(gate(descriptor)), JSON.stringify(descriptor)).toBe(false);
+    }
+    for (const driverName of ["", "../bstars2", "a/b", "a\\b", "a:", "a*", "BSTARS2", "a\0", "a ", "a".repeat(65), null, 123]) {
+      expect(parse(gate({ core: "fbneo", driverName })), String(driverName)).toBe(false);
+    }
+    const selector = gate({ core: "gambatte" });
+    expect(parse({ ...selector, fallback: "{installDir}" })).toBe(false);
+    expect(parse({ directory: selector, files: ["**/*"] })).toBe(false);
+    expect(parse(gate(selector))).toBe(false);
+    expect(parse({ requires: "native-runtime", path: selector })).toBe(false);
+  });
+  it("validates actual G3 Luanti game and edition recipes", () => {
+    const wave = JSON.parse(readFileSync(resolve(__dirname, "../../scripts/catalog-waves/cloud-completion-G3-luanti.requires-launcher.json"), "utf8"));
+    expect(wave.operations.length).toBeGreaterThan(1);
+    for (const operation of wave.operations) {
+      const fixes = operation.set["launcherInstall.fixes"] ?? operation.set["installConfig.playbound_installer.fixes"] ?? operation.set.installConfig?.playbound_installer?.fixes;
+      expect(fixes, operation.key).toBeDefined();
+      const result = launchFixesSchema.safeParse(fixes);
+      expect(result.success, `${operation.key}: ${result.success ? "" : JSON.stringify(result.error.issues)}`).toBe(true);
+    }
+  });
+  it("requires exact Luanti projection capability without arbitrary payload selectors", () => {
+    const descriptor = { version: 1, distribution: "luanti-5.18.1-win64-zip" };
+    const directory = { requires: "luanti-worlds", path: descriptor };
+    const parse = (path: unknown) => launchFixesSchema.safeParse({ saves: { win32: { path, verified: "Synthetic; not gameplay tested" } } }).success;
+    expect(parse({ directory })).toBe(true);
+    expect(parse({ directory, notice: "n".repeat(300) })).toBe(true);
+    expect(parse({ directory, notice: "n".repeat(301) })).toBe(false);
+    for (const bad of [{}, { ...descriptor, version: 2 }, { ...descriptor, version: "1" },
+      { ...descriptor, distribution: "custom" }, { ...descriptor, root: "{installDir}" }]) {
+      expect(parse({ directory: { ...directory, path: bad } })).toBe(false);
+    }
+    expect(parse({ directory: { ...directory, fallback: "{installDir}" } })).toBe(false);
+    expect(parse({ directory, files: ["**/*"] })).toBe(false);
+    expect(parse({ directory, xml: [] })).toBe(false);
+    expect(parse({ directory, quakeCvars: [] })).toBe(false);
+    expect(parse({ directory, jsonFields: [] })).toBe(false);
+    expect(parse({ directory: { requires: "native-runtime", path: directory } })).toBe(false);
+    expect(parse({ directory: { ...directory, path: directory } })).toBe(false);
+  });
+  it("requires the exact verified launch root contract and bounded literal paths", () => {
+    const rule = { marker: "bins/XR_3DA.exe", config: "fsgame.ltx", sha256: "698e7904e568d372c293e0cb0c36a8350ce6e49e63ecba2263c7a873af3c2b5f",
+      child: "appdata/savedgames", maxParents: 1, launchContract: "xr-engine-default" };
+    const selector = { requires: "verified-launch-root", path: rule };
+    const parse = (path: unknown) => launchFixesSchema.safeParse({ saves: { win32: { path, verified: "Shipped source and synthetic validation; not gameplay tested" } } }).success;
+    expect(parse(selector)).toBe(true);
+    expect(parse({ directory: selector, files: ["*.sav", "*.dds"] })).toBe(true);
+    for (const key of Object.keys(rule)) {
+      const missing: Record<string, unknown> = { ...rule }; delete missing[key];
+      expect(parse({ ...selector, path: missing }), key).toBe(false);
+    }
+    for (const key of ["marker", "config", "child"]) {
+      for (const value of ["", ".", "..", "/root", "a//b", "a/../b", "a/./b", "a/", "a\\\\b", "a\\..\\b", "a:", "a*", "a?", "a[b]", "a{b}", "a\0b", "a./b", "a /b", "a".repeat(251)]) {
+        expect(parse({ ...selector, path: { ...rule, [key]: value } }), `${key}: ${value}`).toBe(false);
+      }
+      expect(parse({ ...selector, path: { ...rule, [key]: "nested\\file" } })).toBe(true);
+    }
+    for (const maxParents of [-1, 5, 1.5, "1", null]) expect(parse({ ...selector, path: { ...rule, maxParents } })).toBe(false);
+    for (const sha256 of [rule.sha256.toUpperCase(), "a".repeat(63), "g".repeat(64)]) expect(parse({ ...selector, path: { ...rule, sha256 } })).toBe(false);
+    expect(parse({ ...selector, path: { ...rule, launchContract: "custom" } })).toBe(false);
+    expect(parse({ ...selector, fallback: "{installDir}" })).toBe(false);
+    expect(parse({ ...selector, path: { ...rule, fallback: "{installDir}" } })).toBe(false);
+    expect(parse({ ...selector, path: selector })).toBe(false);
+    expect(parse({ requires: "native-runtime", path: selector })).toBe(false);
+  });
+  it("validates the account-bound Steam selector without fallback paths or identity guesses", () => {
+    const selector = { steamAccount: { appId: "632360", child: "remote/UserProfiles" } };
+    const parse = (path: unknown) => launchFixesSchema.safeParse({ saves: { win32: { path, verified: "Source and synthetic validation; not gameplay tested" } } }).success;
+    expect(parse(selector)).toBe(true);
+    expect(parse({ directory: selector, files: ["*.xml"] })).toBe(true);
+    expect(parse({ steamAccount: { appId: "4294967295", child: "remote" } })).toBe(true);
+    for (const appId of [0, 632360, "0", "01", "4294967296", "1e3", " 632360", "-1"]) {
+      expect(parse({ steamAccount: { ...selector.steamAccount, appId } })).toBe(false);
+    }
+    for (const child of ["", ".", "..", "remote/../other", "remote//other", "/remote", "remote/", "remote\\other", "remote/*", "remote. ", "a".repeat(251)]) {
+      expect(parse({ steamAccount: { ...selector.steamAccount, child } })).toBe(false);
+    }
+    expect(parse({ ...selector, path: "%APPDATA%/fallback" })).toBe(false);
+    expect(parse({ steamAccount: { ...selector.steamAccount, accountId: "1" } })).toBe(false);
+  });
+  it("accepts profile and filtered notices without widening their 300-character bounds", () => {
+    const profile = { path: "{installDir}/save", verified: "Synthetic; not gameplay tested" };
+    const filtered = { directory: "{installDir}", files: ["*.sav"] };
+    for (const notice of ["", "Known default root only", "n".repeat(300)]) {
+      expect(launchFixesSchema.safeParse({ saves: { ...profile, notice } }).success).toBe(true);
+      expect(launchFixesSchema.safeParse({ saves: { win32: { ...profile, notice, path: { ...filtered, notice } } } }).success).toBe(true);
+    }
+    for (const notice of ["n".repeat(301), null, 123]) {
+      expect(launchFixesSchema.safeParse({ saves: { ...profile, notice } }).success).toBe(false);
+      expect(launchFixesSchema.safeParse({ saves: { ...profile, path: { ...filtered, notice } } }).success).toBe(false);
+    }
   });
   it("requires save verification and top-level allowlist names", () => {
     const saves = { path: "{installDir}", verified: "Verified save and restore", include: ["progress.sav"] };

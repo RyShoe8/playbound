@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "tests": 4,
+  "failed": 0,
+  "strictEmptyWavePassed": true,
+  "allThreeRetainedPoliciesRejectParentPathsOnAllHosts": true,
+  "gameplayTested": false,
+  "actualSaveDataRoundtrip": "Not applicable: no file recipe enabled; no game restore claim."
+}

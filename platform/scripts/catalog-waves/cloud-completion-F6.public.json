@@ -1,0 +1,165 @@
+{
+  "checkedAt": "2026-12-08T02:47:26.226178+00:00",
+  "editions": [
+    {
+      "key": "deus-ex-goty-edition/gmdx",
+      "url": "https://playbound.club/api/games/deus-ex-goty-edition/editions",
+      "id": "6ab0b7e81b0fa46b3b593e8d",
+      "installConfig": {
+        "playbound_installer": {
+          "kind": "locate-then-nsis",
+          "requiresBaseDir": true,
+          "versionLabel": "GMDX AE 1.2 Lite",
+          "exeHint": "^GMDX_AE\\.exe$",
+          "baseExeHint": "DeusEx",
+          "knownExePaths": [
+            "System/GMDX_AE.exe",
+            "System\\GMDX_AE.exe"
+          ],
+          "note": "Requires a legal Deus Ex: Game of the Year Edition install (GOG or Steam). PlayBound verifies the official GMDX AE 1.2 Lite installer, copies your base game to a dedicated folder, and installs GMDX there. Your original stays untouched.",
+          "steps": [
+            {
+              "platform": "windows",
+              "text": "Install Deus Ex: Game of the Year Edition from GOG or Steam on your system."
+            },
+            {
+              "platform": "windows",
+              "text": "Click Install with PlayBound. PlayBound detects your base game, copies it into a separate edition folder, downloads the official GMDX installer, and applies it to that copy."
+            },
+            {
+              "platform": "windows",
+              "text": "Click Play to start GMDX_AE.exe from the separate edition folder."
+            }
+          ],
+          "fixes": {
+            "saves": false
+          }
+        }
+      },
+      "platforms": [
+        "Windows"
+      ],
+      "updatedAt": "2026-12-07T06:05:02.366Z"
+    },
+    {
+      "key": "deus-ex-goty-edition/playbound-hx-coop",
+      "url": "https://playbound.club/api/games/deus-ex-goty-edition/editions",
+      "id": "6ab878bb5a36109d7fe9e345",
+      "installConfig": {
+        "playbound_installer": {
+          "kind": "locate-then-zip",
+          "requiresBaseDir": true,
+          "overlayUrl": "https://builds.hx.hanfling.de/testing/HX-0.9.89.4.zip",
+          "overlayFileName": "HX-0.9.89.4.zip",
+          "versionLabel": "HX 0.9.89.4",
+          "exeHint": "^HX\\.exe$",
+          "baseExeHint": "DeusEx",
+          "knownExePaths": [
+            "System/HX.exe",
+            "System\\HX.exe"
+          ],
+          "note": "Requires your own Deus Ex GOTY 1.112fm installation. PlayBound copies it to a separate edition folder, applies HX, and launches System/HX.exe.",
+          "steps": [
+            {
+              "platform": "windows",
+              "text": "Install Deus Ex GOTY from GOG or Steam. Each player needs their own copy."
+            },
+            {
+              "platform": "windows",
+              "text": "Click Install with PlayBound. Your base game is copied into a separate HX edition folder and the official HX archive is applied."
+            },
+            {
+              "platform": "windows",
+              "text": "Join the same PlayBound party. Choose My computer for a server on the leader's PC, or PlayBound server for an HX host on our VPS. Start the HX edition and connect through HX \u2192 Net Game \u2192 IP Address using the address and port shown in the party."
+            }
+          ],
+          "fixes": {
+            "saves": false
+          }
+        }
+      },
+      "platforms": [
+        "Windows"
+      ],
+      "updatedAt": "2026-12-07T03:50:02.458Z"
+    },
+    {
+      "key": "stalker-anomaly/gamma",
+      "url": "https://playbound.club/api/games/stalker-anomaly/editions",
+      "id": "6ab3aca23ebfc07a92e60956",
+      "installConfig": {
+        "playbound_installer": {
+          "kind": "external",
+          "url": "https://github.com/Grokitach/Stalker_GAMMA/wiki/Installing-GAMMA",
+          "exeHint": "AnomalyLauncher|AnomalyDX11EXE|AnomalyDX9EXE|G.A.M.M.A. Launcher",
+          "knownExePaths": [
+            "bin\\AnomalyDX11EXE.exe",
+            "bin\\AnomalyDX9EXE.exe",
+            "AnomalyLauncher.exe",
+            ".Grok's Modpack Installer\\G.A.M.M.A. Launcher.exe"
+          ],
+          "note": "Requires a working Anomaly 1.5.x install first (PlayBound Anomaly \u2014 Standalone edition). Then open the official Grokitach/Stalker_GAMMA Installing-GAMMA wiki and run the G.A.M.M.A. launcher \u2014 it pulls addons from ModDB/GitHub automatically. Large download; SSD recommended.",
+          "fixes": {
+            "saves": false
+          }
+        }
+      },
+      "platforms": null,
+      "updatedAt": "2026-12-08T01:20:02.877Z"
+    }
+  ],
+  "baseInstalls": [
+    {
+      "url": "https://playbound.club/api/games/deus-ex-goty-edition/install",
+      "slug": "deus-ex-goty-edition",
+      "kind": "external",
+      "fixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "{installDir}/Save",
+              "files": [
+                "**/*"
+              ],
+              "notice": "Backs up original campaign saves. Total conversions and custom save folders are separate. Restore with compatible game content."
+            },
+            "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+          }
+        }
+      }
+    },
+    {
+      "url": "https://playbound.club/api/games/stalker-anomaly/install",
+      "slug": "stalker-anomaly",
+      "kind": "external",
+      "fixes": {
+        "exeHint": "AnomalyLauncher|AnomalyDX11|AnomalyDX10|AnomalyDX9|AnomalyDX8|AnomalyDX11AVX|AnomalyDX10AVX|AnomalyDX9AVX|AnomalyDX8AVX|AnomalyDX11EXE|AnomalyDX9EXE",
+        "extraExePaths": [
+          "AnomalyLauncher.exe",
+          "bin\\AnomalyDX11.exe",
+          "bin\\AnomalyDX11AVX.exe",
+          "bin\\AnomalyDX10.exe",
+          "bin\\AnomalyDX10AVX.exe",
+          "bin\\AnomalyDX9.exe",
+          "bin\\AnomalyDX8.exe",
+          "bin\\AnomalyDX11EXE.exe",
+          "bin\\AnomalyDX9EXE.exe"
+        ],
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "{installDir}/appdata/savedgames",
+              "files": [
+                "*.scop",
+                "*.scoc",
+                "*.dds"
+              ],
+              "notice": "Backs up standard Anomaly saves and companion files when located through AnomalyLauncher.exe. Restore with the same Anomaly version and mods. GAMMA, custom save paths and installs located only through a bin executable are separate."
+            },
+            "verified": "Source-confirmed from Mod Organizer Anomaly integration. Gameplay restore not independently validated. Requires filtered-save launcher."
+          }
+        }
+      }
+    }
+  ]
+}

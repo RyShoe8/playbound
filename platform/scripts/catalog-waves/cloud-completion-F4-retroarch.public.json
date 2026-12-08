@@ -1,0 +1,127 @@
+{
+  "deadeus": {
+    "install": {
+      "url": "https://playbound.club/api/games/deadeus/install",
+      "data": {
+        "slug": "deadeus",
+        "kind": "direct-zip",
+        "url": "https://mirror.playbound.club/launcher-packages/games/daedus-homebrew-retroarch/1787060240630-Deadeus-Regular-Edition.zip",
+        "fileName": "Deadeus - Regular Edition.zip",
+        "fixes": null
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/deadeus/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "virtual:deadeus",
+            "gameSlug": "deadeus",
+            "slug": "official",
+            "status": "active",
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": null,
+                "url": "https://mirror.playbound.club/launcher-packages/games/daedus-homebrew-retroarch/1787060240630-Deadeus-Regular-Edition.zip",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "Deadeus - Regular Edition.zip",
+                "versionLabel": null,
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": null,
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    }
+  },
+  "baseball-stars-2": {
+    "install": {
+      "url": "https://playbound.club/api/games/baseball-stars-2/install",
+      "data": {
+        "slug": "baseball-stars-2",
+        "kind": "external",
+        "url": "goggalaxy://openGameView/2020914910",
+        "fixes": null
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/baseball-stars-2/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "virtual:baseball-stars-2",
+            "gameSlug": "baseball-stars-2",
+            "slug": "official",
+            "status": "active",
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "goggalaxy://openGameView/2020914910",
+                "instructions": "Opens GOG Galaxy for your owned copy (DRM-free). PlayBound detects the install, then uses RetroArch/FBNeo for PlayBound Connect netplay. Buy on GOG first if you do not own it: https://www.gog.com/en/game/baseball_stars_2"
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    }
+  },
+  "soccer-brawl": {
+    "install": {
+      "url": "https://playbound.club/api/games/soccer-brawl/install",
+      "data": {
+        "slug": "soccer-brawl",
+        "kind": "external",
+        "url": "goggalaxy://openGameView/1097533180",
+        "fixes": null
+      }
+    },
+    "editions": {
+      "url": "https://playbound.club/api/games/soccer-brawl/editions",
+      "data": {
+        "editions": [
+          {
+            "id": "virtual:soccer-brawl",
+            "gameSlug": "soccer-brawl",
+            "slug": "official",
+            "status": "active",
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "goggalaxy://openGameView/1097533180",
+                "instructions": "Opens GOG Galaxy for your owned copy (DRM-free). PlayBound detects the install, then uses RetroArch/FBNeo for PlayBound Connect netplay. Buy on GOG first if you do not own it: https://www.gog.com/en/game/soccer_brawl"
+              }
+            },
+            "platforms": [
+              "Windows"
+            ],
+            "virtual": true
+          }
+        ]
+      }
+    }
+  }
+}

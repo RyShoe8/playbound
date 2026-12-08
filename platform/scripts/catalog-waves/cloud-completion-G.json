@@ -1,0 +1,446 @@
+{
+  "id": "cloud-completion-g-20261207",
+  "operations": [
+    {
+      "kind": "edition",
+      "key": "diablo-hellfire/devilutionx",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/diasurgical/devilution",
+                "files": [
+                  "single_*.sv",
+                  "single_*.hsv",
+                  "multi_*.sv",
+                  "multi_*.hsv",
+                  "spawn_*.sv",
+                  "spawn_*.hsv",
+                  "share_*.sv",
+                  "share_*.hsv",
+                  "stash.sv",
+                  "stash.hsv",
+                  "stash_spawn.sv",
+                  "stash_spawn.hsv"
+                ],
+                "notice": "Backs up DevilutionX characters and shared stashes in its standard Windows user folder. Restore with a compatible DevilutionX version and matching Diablo or Hellfire data. Portable diablo.ini, custom --save-dir and unpacked-save builds are outside this profile."
+              },
+              "verified": "Source-confirmed standard Windows profile from DevilutionX 1.5.5 pfile.cpp, utils/paths.cpp and Windows README. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/diasurgical/devilution",
+                "files": [
+                  "single_*.sv",
+                  "single_*.hsv",
+                  "multi_*.sv",
+                  "multi_*.hsv",
+                  "spawn_*.sv",
+                  "spawn_*.hsv",
+                  "share_*.sv",
+                  "share_*.hsv",
+                  "stash.sv",
+                  "stash.hsv",
+                  "stash_spawn.sv",
+                  "stash_spawn.hsv"
+                ],
+                "notice": "Backs up DevilutionX characters and shared stashes in its standard Windows user folder. Restore with a compatible DevilutionX version and matching Diablo or Hellfire data. Portable diablo.ini, custom --save-dir and unpacked-save builds are outside this profile."
+              },
+              "verified": "Source-confirmed standard Windows profile from DevilutionX 1.5.5 pfile.cpp, utils/paths.cpp and Windows README. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/diasurgical/devilution"
+                },
+                "files": [
+                  "single_*.sv",
+                  "single_*.hsv",
+                  "multi_*.sv",
+                  "multi_*.hsv",
+                  "spawn_*.sv",
+                  "spawn_*.hsv",
+                  "share_*.sv",
+                  "share_*.hsv",
+                  "stash.sv",
+                  "stash.hsv",
+                  "stash_spawn.sv",
+                  "stash_spawn.hsv"
+                ],
+                "notice": "Standard native DevilutionX characters and stashes only. Requires compatible engine and Diablo/Hellfire data. Portable diablo.ini, custom --save-dir, unpacked saves and Windows/Wine installs are excluded."
+              },
+              "verified": "DevilutionX 1.5.5 source 7223eeac paths.cpp/pfile.cpp and installing.md; SDL2 preference roots. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/diasurgical/devilution"
+                },
+                "files": [
+                  "single_*.sv",
+                  "single_*.hsv",
+                  "multi_*.sv",
+                  "multi_*.hsv",
+                  "spawn_*.sv",
+                  "spawn_*.hsv",
+                  "share_*.sv",
+                  "share_*.hsv",
+                  "stash.sv",
+                  "stash.hsv",
+                  "stash_spawn.sv",
+                  "stash_spawn.hsv"
+                ],
+                "notice": "Standard native DevilutionX characters and stashes only. Requires compatible engine and Diablo/Hellfire data. Portable diablo.ini, custom --save-dir, unpacked saves and Windows/Wine installs are excluded."
+              },
+              "verified": "DevilutionX 1.5.5 source 7223eeac paths.cpp/pfile.cpp and installing.md; SDL2 preference roots. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dota-2",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dragons-dogma-online",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "goose-goose-duck",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "goldeneye-source",
+      "expected": {
+        "launcherInstall.fixes": {
+          "extraExePaths": [
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gameinfo.txt",
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gesource_run.exe",
+            "{steamLibrary}\\steamapps\\common\\Source SDK Base 2007\\hl2.exe"
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "extraExePaths": [
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gameinfo.txt",
+            "{steamLibrary}\\steamapps\\sourcemods\\gesource\\gesource_run.exe",
+            "{steamLibrary}\\steamapps\\common\\Source SDK Base 2007\\hl2.exe"
+          ],
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "gesource_uninstall.exe",
+                  "child": "gesource",
+                  "maxParents": 1
+                },
+                "files": [
+                  "gamestate.txt",
+                  "gesdata.txt"
+                ],
+                "notice": "GoldenEye achievements only; settings excluded. Requires the standard sourcemods/gesource_uninstall.exe anchor beside gesource. SDK-only executable records, missing uninstall markers and alternate mod layouts are unsupported."
+              },
+              "verified": "Official GoldenEye: Source manual-uninstall guide identifies both achievement files and sourcemods launcher layout. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "diablo-hellfire",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}",
+                "files": [
+                  "single_*.sv",
+                  "multi_*.sv",
+                  "single_*.hsv",
+                  "dx/single_*.sv",
+                  "dx/multi_*.sv",
+                  "hellfire/single_*.hsv"
+                ],
+                "notice": "Original GOG Diablo/Hellfire save files beside the selected executable, plus bundled DX/Hellfire subfolders. Does not convert between engines or modes. Restore to the same layout; multiplayer portability is not guaranteed. DevilutionX has its own recipe."
+              },
+              "verified": "Installed GOG readme, launch tasks and binary filename strings; pinned Ludusavi Diablo manifest. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "double-dragon-trilogy",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/ddtrilogy",
+                "files": [
+                  "UserDefault.xml",
+                  "dd1_missionunlock",
+                  "dd1_highscores_arcade",
+                  "dd1_highscores_story",
+                  "dd2_missionunlock",
+                  "dd2_highscores_arcade",
+                  "dd2_highscores_story",
+                  "dd3_missionunlock",
+                  "dd3_highscores_arcade",
+                  "dd3_highscores_story"
+                ],
+                "notice": "GOG ddtrilogy.exe: stage unlocks, scores and UserDefault.xml (settings/lobby name included). Steam-account storage, renamed executables and failed-LocalAppData fallback installs are outside this profile."
+              },
+              "verified": "Static installed GOG 1.10 exe/DLL trace: Cocos2d LocalAppData executable-stem root; exact progress-file fread/fwrite calls. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dungeon-keeper-gold",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "KEEPER.CFG",
+                  "child": "SAVE",
+                  "maxParents": 2
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Original Dungeon Keeper SAVE directory anchored to KEEPER.CFG near the selected game/DOSBox executable. DOS mounts elsewhere are excluded. KeeperFX retains its separate version-specific save profile."
+              },
+              "verified": "Pinned Ludusavi Dungeon Keeper GOG manifest and PCGamingWiki SAVE/KEEPER.CFG locations. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "f-e-a-r-platinum",
+      "expected": {
+        "launcherInstall.fixes": {
+          "storeFolderNames": [
+            "fearplatinumcollection"
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "storeFolderNames": [
+            "fearplatinumcollection"
+          ],
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%PUBLIC%/Documents",
+                "files": [
+                  "Monolith Productions/FEAR/Save/Profile000/SinglePlayer/**/*",
+                  "TimeGate Studios/FEARXP/Save/Profile000/SinglePlayer/**/*",
+                  "TimeGate Studios/FEARXP2/Save/Profile000/SinglePlayer/**/*"
+                ],
+                "notice": "Default Profile000 campaign saves for FEAR, Extraction Point and Perseus Mandate in standard Public Documents. Other profiles or redirected Public Documents are excluded. Restore compatible campaigns. EVO has no inherited campaign profile."
+              },
+              "verified": "Pinned Ludusavi FEAR/Perseus Mandate manifests and publisher profile/save manual. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "f-e-a-r-platinum/fear-evo-combat-evolved",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fountains",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Fountains/saves_RELEASE",
+                "files": [
+                  "**/*.fsave"
+                ],
+                "notice": "FOUNTAINS release save files only; logs and other Godot data excluded. Native builds only. Community/store-metadata profile; GOG package equivalence and physical restoration are not gameplay tested."
+              },
+              "verified": "Steam Auto-Cloud metadata and pinned Ludusavi Fountains manifest; Godot native userdata roots; developer cross-platform cloud announcement. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Godot/app_userdata/Fountains/saves_RELEASE"
+                },
+                "files": [
+                  "**/*.fsave"
+                ],
+                "notice": "FOUNTAINS release save files only; logs and other Godot data excluded. Native builds only. Community/store-metadata profile; GOG package equivalence and physical restoration are not gameplay tested."
+              },
+              "verified": "Steam Auto-Cloud metadata and pinned Ludusavi Fountains manifest; Godot native userdata roots; developer cross-platform cloud announcement. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/godot/app_userdata/Fountains/saves_RELEASE"
+                },
+                "files": [
+                  "**/*.fsave"
+                ],
+                "notice": "FOUNTAINS release save files only; logs and other Godot data excluded. Native builds only. Community/store-metadata profile; GOG package equivalence and physical restoration are not gameplay tested."
+              },
+              "verified": "Steam Auto-Cloud metadata and pinned Ludusavi Fountains manifest; Godot native userdata roots; developer cross-platform cloud announcement. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "flightgear",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/flightgear.org/aircraft-data",
+                "files": [
+                  "*.xml"
+                ],
+                "notice": "Default FG_HOME aircraft persistence XML only (aircraft state and settings together). Use matching aircraft/version. Custom FG_HOME, arbitrary exported flights, recordings and custom aircraft subdirectories are excluded. Native installs only."
+              },
+              "verified": "FlightGear 2024.1.6 pinned fg_init/CocoaHelpers and fgdata aircraft.nas data class. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/FlightGear/aircraft-data"
+                },
+                "files": [
+                  "*.xml"
+                ],
+                "notice": "Default FG_HOME aircraft persistence XML only (aircraft state and settings together). Use matching aircraft/version. Custom FG_HOME, arbitrary exported flights, recordings and custom aircraft subdirectories are excluded. Native installs only."
+              },
+              "verified": "FlightGear 2024.1.6 pinned fg_init/CocoaHelpers and fgdata aircraft.nas data class. Synthetic SaveData backup/restore tested; not gameplay tested."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/.fgfs/aircraft-data"
+                },
+                "files": [
+                  "*.xml"
+                ],
+                "notice": "Default FG_HOME aircraft persistence XML only (aircraft state and settings together). Use matching aircraft/version. Custom FG_HOME, arbitrary exported flights, recordings and custom aircraft subdirectories are excluded. Native installs only."
+              },
+              "verified": "FlightGear 2024.1.6 pinned fg_init/CocoaHelpers and fgdata aircraft.nas data class. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ground-control-2-operation-exodus",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "gcii.exe",
+                  "child": "profiles",
+                  "maxParents": 1
+                },
+                "files": [
+                  "*/*.gciisave",
+                  "*/*.profile"
+                ],
+                "notice": "Local campaign saves and companion profiles; profile game options are restored with progression. Separate copies stay isolated by gcii.exe. No Massgate account data, registry, mods or executables. Use compatible 1.0.0.8 content."
+              },
+              "verified": "Pinned Ludusavi/PCGamingWiki profile paths, publisher manual on campaign/profile state, Essentials supported-version README. Synthetic SaveData backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

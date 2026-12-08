@@ -1,0 +1,414 @@
+{
+  "id": "cloud-completion-k-native-20261207",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "meteorite",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Meteorite",
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up Meteorite's saved player progress in its standard Windows user folder. Restore with the same game version. Custom XDG data-folder overrides are not covered; settings and game assets are excluded."
+              },
+              "verified": "Meteorite v1.0.1 source identifies user://savegame.save and project name Meteorite; Godot 3.0 source confirms the default Windows user-data folder. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Godot/app_userdata/Meteorite",
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up Meteorite's saved player progress in its standard Windows user folder. Restore with the same game version. Custom XDG data-folder overrides are not covered; settings and game assets are excluded."
+              },
+              "verified": "Meteorite v1.0.1 source identifies user://savegame.save and project name Meteorite; Godot 3.0 source confirms the default Windows user-data folder. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/godot/app_userdata/Meteorite"
+                },
+                "files": [
+                  "savegame.save"
+                ],
+                "notice": "Backs up savegame.save for the native Linux Meteorite release. Honors XDG_DATA_HOME. Settings and game assets are excluded. Restore using the same game version."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "morrowind",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/openmw/saves"
+                },
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up native Linux OpenMW character saves in its standard XDG data folder. Custom --user-data/config paths and Flatpak sandbox overrides not inherited by PlayBound are not covered. Original Morrowind and TES3MP progress are separate. Restore with matching game content and compatible mods."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "morrowind/openmw",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%DOCUMENTS%/My Games/OpenMW/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard Windows save folder. Both OpenMW editions share this folder. Restore with the same game content and compatible mods; original Morrowind saves and TES3MP progress are separate."
+              },
+              "verified": "Source-confirmed community rollout; gameplay restore not independently validated. Requires filtered-save launcher. OpenMW 0.51 paths documentation and mwstate/character.cpp."
+            },
+            "darwin": {
+              "path": {
+                "directory": "%HOME%/Library/Application Support/openmw/saves",
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up OpenMW characters in the standard macOS save folder. Both OpenMW editions share this folder. Restore with matching game content and mods. Original Morrowind, TES3MP and custom paths are separate."
+              },
+              "verified": "Source-confirmed macOS community rollout. OpenMW paths documentation and 0.51 character source. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/openmw/saves"
+                },
+                "files": [
+                  "**/*.omwsave"
+                ],
+                "notice": "Backs up native Linux OpenMW character saves in its standard XDG data folder. Custom --user-data/config paths and Flatpak sandbox overrides not inherited by PlayBound are not covered. Original Morrowind and TES3MP progress are separate. Restore with matching game content and compatible mods."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unturned",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/Worlds",
+                "files": [
+                  "Singleplayer_*/Level/**/*.dat",
+                  "Singleplayer_*/Players/**/*.dat"
+                ],
+                "notice": "Backs up standard single-player world and character progress for all local slots. Use the same Steam account, character slot, game version and installed maps/mods when restoring. Difficulty settings, hotkeys, cosmetics, multiplayer servers and custom mod save formats are not included."
+              },
+              "verified": "Developer source confirms Windows install root and single-player level/player DAT files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/Worlds",
+                "files": [
+                  "Singleplayer_*/Level/**/*.dat",
+                  "Singleplayer_*/Players/**/*.dat"
+                ],
+                "notice": "Backs up standard single-player world and character progress for all local slots. Use the same Steam account, character slot, game version and installed maps/mods when restoring. Difficulty settings, hotkeys, cosmetics, multiplayer servers and custom mod save formats are not included."
+              },
+              "verified": "Developer source confirms Windows install root and single-player level/player DAT files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "{exeDir}/Worlds"
+                },
+                "files": [
+                  "Singleplayer_*/Level/**/*.dat",
+                  "Singleplayer_*/Players/**/*.dat"
+                ],
+                "notice": "Backs up native Linux Unturned single-player world and character DAT files. Restore with the same Steam account, character slot, game version, maps and mods. Multiplayer server state, preferences and cosmetics are excluded."
+              },
+              "verified": "Primary developer source confirms native Linux save root and selected progress files. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher; Windows executables through Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "necesse",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Necesse/saves",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up local characters and worlds. Remote server progress is controlled by that server. Restore with compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%APPDATA%/Necesse/saves",
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up local characters and worlds. Remote server progress is controlled by that server. Restore with compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Necesse/saves"
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Backs up native macOS Necesse local characters and worlds in the standard save folder. Remote server progress belongs to the host. Restore after closing the game, using compatible game and mod versions. Custom data paths and Wine/Proton installations are excluded."
+              },
+              "verified": "Developer confirms Mac application-data root; current Steam Auto-Cloud configuration mirrored by SteamDB explicitly selects Necesse/saves recursively under MacAppSupport. Synthetic backup/restore tested; gameplay restore not independently validated."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rimworld",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+                "files": [
+                  "RimWorld/Saves/*.rws",
+                  "RimWorld by Ludeon Studios/Saves/*.rws"
+                ],
+                "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Ludeon Studios",
+                "files": [
+                  "RimWorld/Saves/*.rws",
+                  "RimWorld by Ludeon Studios/Saves/*.rws"
+                ],
+                "notice": "Backs up local colony saves in standard Windows folders. Hosted multiplayer server data and mods are separate. Restore using compatible game and mod versions."
+              },
+              "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/RimWorld/Saves"
+                },
+                "files": [
+                  "*.rws"
+                ],
+                "notice": "Native macOS RimWorld colony saves in the standard folder. Restore with matching game version, DLC and mods after closing the game. Custom -savedatafolder paths, multiplayer server state, scenarios, ideologies, settings and Wine installs are excluded."
+              },
+              "verified": "Licensed RimWorld 1.7.5028 rev893 static assembly inspection: GenFilePaths and Bootstrap.ResolvePersistentDataRoot confirm native macOS standard folder and .rws files. Steam Auto-Cloud configuration agrees. Synthetic backup/restore tested; not gameplay tested."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "barotrauma",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/Daedalic Entertainment GmbH/Barotrauma",
+                "files": [
+                  "*.save",
+                  "Multiplayer/*.save",
+                  "Multiplayer/*_CharacterData.xml"
+                ],
+                "notice": "Backs up single-player and locally hosted multiplayer campaigns, including multiplayer character data. Remote server saves, custom save folders, mods and downloaded submarines are separate."
+              },
+              "verified": "Developer-source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/Daedalic Entertainment GmbH/Barotrauma",
+                "files": [
+                  "*.save",
+                  "Multiplayer/*.save",
+                  "Multiplayer/*_CharacterData.xml"
+                ],
+                "notice": "Backs up single-player and locally hosted multiplayer campaigns, including multiplayer character data. Remote server saves, custom save folders, mods and downloaded submarines are separate."
+              },
+              "verified": "Developer-source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+            },
+            "darwin": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%HOME%/Library/Application Support/Daedalic Entertainment GmbH/Barotrauma"
+                },
+                "files": [
+                  "*.save",
+                  "Multiplayer/*.save",
+                  "Multiplayer/*_CharacterData.xml"
+                ],
+                "notice": "Native macOS single-player and locally hosted multiplayer campaign saves, including required multiplayer character data. Custom SavePath, legacy install-local saves, remote server saves, mods and submarines are separate. Close the game before restore and use compatible content. Wine is excluded."
+              },
+              "verified": "Barotrauma developer SaveUtil.cs at f2e2ea89722f4a53345fa8354bdb3d28ffe3689b and .NET 8 LocalApplicationData implementation confirm standard native root. Synthetic backup/restore tested; gameplay restore not independently validated."
+            },
+            "linux": {
+              "path": {
+                "directory": {
+                  "requires": "native-runtime",
+                  "path": "%XDG_DATA_HOME%/Daedalic Entertainment GmbH/Barotrauma"
+                },
+                "files": [
+                  "*.save",
+                  "Multiplayer/*.save",
+                  "Multiplayer/*_CharacterData.xml"
+                ],
+                "notice": "Native Linux single-player and locally hosted multiplayer campaign saves, including required multiplayer character data. Custom SavePath, legacy install-local saves, remote server saves, mods and submarines are separate. Close the game before restore and use compatible content. Wine is excluded."
+              },
+              "verified": "Barotrauma developer SaveUtil.cs at f2e2ea89722f4a53345fa8354bdb3d28ffe3689b and .NET 8 LocalApplicationData implementation confirm standard native root. Synthetic backup/restore tested; gameplay restore not independently validated."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

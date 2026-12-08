@@ -21,6 +21,10 @@ const { forPlatform, expandPath } = require("./launchFixes/catalogFixes");
 let catalogResolver = () => null;
 function setCatalogResolver(resolve) { catalogResolver = resolve; }
 function catalogSaveRule(slug, ctx = {}) {
+  // Native user-data roots are not Wine/Proton prefix roots. Until the actual
+  // runner's Windows folders are resolved, never restore into a native sibling
+  // installation just because it shares the same game slug.
+  if ((ctx.platform || process.platform) !== "win32" && /\.(exe|com)$/i.test(ctx.executable || "")) return false;
   const fixes = ctx.fixes === undefined ? catalogResolver(slug, ctx) : ctx.fixes;
   if (!fixes || !Object.prototype.hasOwnProperty.call(fixes, "saves")) return undefined;
   // A missing platform or false is an explicit opt-out, never a legacy fallback.
@@ -303,16 +307,48 @@ function savePathCandidates(value, ctx) {
   if (Array.isArray(value)) return value.flatMap(v => typeof v === "string" ? expandPath(v, ctx) : []);
   if (!value || typeof value !== "object") return [];
   if (value.directory !== undefined) {
+    // Luanti's adapter owns the sanitized payload; this is not a file filter.
+    if (value.directory?.requires === "luanti-worlds") {
+      if (Object.keys(value).some(key => !["directory", "notice"].includes(key))) return [];
+      return savePathCandidates(value.directory, ctx);
+    }
     require("./filteredSaves").validateFilter(value);
     return savePathCandidates(value.directory, ctx);
+  }
+  if (value.steamAccount !== undefined) {
+    if (ctx.platform !== "win32" || !ctx.executable || !/\.exe$/i.test(ctx.executable)) return [];
+    const result = require("./steamAccountSaves").resolveSteamAccountSave(
+      ctx.steamAccountBinding, value.steamAccount, { platform: ctx.platform });
+    return result ? [result.directory] : [];
+  }
+  if (value.requires !== undefined) {
+    if (value.requires === "luanti-worlds") return ctx.luantiSaveBinding ? [ctx.luantiSaveBinding.directory] : [];
+    if (value.requires === "effective-retroarch") {
+      const binding = ctx.retroArchSaveBinding;
+      if (ctx.platform !== "win32" || !binding?.ok || binding.descriptor.core !== value.path?.core ||
+          (binding.descriptor.driverName || undefined) !== value.path?.driverName) return [];
+      binding.assertCurrent();
+      return [binding.directory];
+    }
+    if (value.requires === "verified-launch-root") {
+      const directory = require("./verifiedLaunchRoot").resolveVerifiedLaunchRoot(value.path, ctx);
+      return directory ? [directory] : [];
+    }
+    // Version gate by selector shape: older launchers do not recognize this
+    // object and resolve no directory, rather than ignoring a new filter.
+    if (!["native-runtime", "quake-cvars", "json-fields"].includes(value.requires) || !value.path || value.path.requires !== undefined) return [];
+    if (value.requires === "native-runtime" &&
+        (!ctx.executable || (ctx.platform !== "win32" && /\.(exe|com)$/i.test(ctx.executable)))) return [];
+    return savePathCandidates(value.path, ctx);
   }
   if (value.ancestor !== undefined) {
     // Start from the actual executable, never a guessed extraction directory.
     if (value.ancestor !== "{exeDir}" || typeof ctx.actualExeDir !== "string" || !path.isAbsolute(ctx.actualExeDir)) return [];
     const { marker, child, maxParents = 2 } = value;
-    if (typeof marker !== "string" || !marker || marker.length > 250 || /[\\/:*?\0]/.test(marker) || marker === "." || marker === ".."
+    if (typeof marker !== "string" || !marker || marker.length > 250 || /[:*?\[\]{}\0]/.test(marker)
+      || marker.split(/[\\/]/).some(p => !p || p === "." || p === ".." || /[. ]$/.test(p))
       || typeof child !== "string" || !child || child.length > 250 || /[:*?\0]/.test(child)
-      || child.split(/[\\/]/).some(p => !p || p === "." || p === "..")
+      || (child !== "." && child.split(/[\\/]/).some(p => !p || p === "." || p === ".."))
       || !Number.isInteger(maxParents) || maxParents < 0 || maxParents > 4) return [];
     const stat = filename => {
       try { return fs.lstatSync(filename); } catch (error) { if (error.code === "ENOENT") return null; throw error; }
@@ -321,10 +357,23 @@ function savePathCandidates(value, ctx) {
     for (let depth = 0; depth <= maxParents; depth++) {
       const directory = stat(parent);
       if (!directory?.isDirectory() || directory.isSymbolicLink()) return [];
-      const found = stat(path.join(parent, marker));
-      if (found?.isFile() && !found.isSymbolicLink()) {
+      // Never follow a nested marker through a junction/symlink. Validate each
+      // component before touching the next, including the final marker file.
+      const markerParts = marker.split(/[\\/]/);
+      let markerPath = parent;
+      let found = false;
+      for (let i = 0; i < markerParts.length; i++) {
+        markerPath = path.join(markerPath, markerParts[i]);
+        const entry = stat(markerPath);
+        if (!entry) break;
+        if (entry.isSymbolicLink()) return [];
+        const last = i === markerParts.length - 1;
+        if (last ? !entry.isFile() : !entry.isDirectory()) return [];
+        if (last) found = true;
+      }
+      if (found) {
         let target = parent;
-        for (const part of child.split(/[\\/]/)) {
+        for (const part of child === "." ? [] : child.split(/[\\/]/)) {
           target = path.join(target, part);
           const entry = stat(target);
           if (entry && (!entry.isDirectory() || entry.isSymbolicLink())) return [];
@@ -393,6 +442,11 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
     const pathContext = {
       platform: c.platform || process.platform, installDir: c.installDir, exeDir: c.exeDir || c.installDir,
       actualExeDir: c.exeDir,
+      executable: c.executable,
+      steamAccountBinding: c.steamAccountBinding,
+      verifiedLaunch: c.verifiedLaunch,
+      retroArchSaveBinding: c.retroArchSaveBinding,
+      luantiSaveBinding: c.luantiSaveBinding,
       roots: { USERPROFILE: c.home, HOME: c.home, APPDATA: c.appData, LOCALAPPDATA: c.localAppData, DOCUMENTS: c.documents, USERDATA: c.userData || null },
     };
     if (JSON.stringify(rule.path).includes("%XDG_DATA_HOME%")) {
@@ -422,7 +476,7 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
     if (usesXdgConfig) return paths[0] || null;
     // These selectors identify the destination even before a game's first save.
     const selector = rule.path?.directory || rule.path;
-    if (selector?.ancestor || selector?.preferExisting) return paths[0] || null;
+    if (selector?.ancestor || selector?.preferExisting || selector?.steamAccount) return paths[0] || null;
     // A malformed selector must not silently redirect a restore to its fallback.
     if (!paths.length && rule.path && typeof rule.path === "object" && !Array.isArray(rule.path)) return null;
     const fallback = savePathCandidates(rule.fallbackPath, pathContext);
@@ -451,6 +505,7 @@ function policyFor(gameSlug, ctx = {}) {
   const rule = catalogSaveRule(gameSlug, ctx);
   const entry = rule === undefined ? LOCATIONS[gameSlug] : rule || null;
   return {
+    notice: entry?.notice || entry?.path?.notice || null,
     maxSnapshotMb: entry?.maxSnapshotMb ?? DEFAULT_MAX_SNAPSHOT_MB,
     keep: entry?.keep ?? DEFAULT_KEEP_LOCAL,
     /*
@@ -459,8 +514,27 @@ function policyFor(gameSlug, ctx = {}) {
      * which is right everywhere the save has a folder of its own.
      */
     only: entry?.include ?? null,
-    filter: entry?.path?.directory ? entry.path : null,
+      filter: effectiveRetroArchRuleFor(gameSlug, ctx)
+        ? (ctx.retroArchSaveBinding?.ok ? { directory: entry.path.directory || entry.path, files: ctx.retroArchSaveBinding.filter.files } : null)
+        : entry?.path?.directory ? entry.path : null,
   };
+}
+
+function steamAccountRuleFor(gameSlug, ctx = {}) {
+  const rule = catalogSaveRule(gameSlug, ctx);
+  return rule?.path?.directory?.steamAccount || rule?.path?.steamAccount || null;
+}
+
+function verifiedLaunchRuleFor(gameSlug, ctx = {}) {
+  const rule = catalogSaveRule(gameSlug, ctx);
+  const directory = rule?.path?.directory || rule?.path;
+  return directory?.requires === "verified-launch-root" ? directory.path : null;
+}
+
+function effectiveRetroArchRuleFor(gameSlug, ctx = {}) {
+  const rule = catalogSaveRule(gameSlug, ctx);
+  const directory = rule?.path?.directory || rule?.path;
+  return directory?.requires === "effective-retroarch" ? directory.path : null;
 }
 
 /**
@@ -488,6 +562,16 @@ function noLocalSavesReason(gameSlug) {
 }
 
 module.exports = {
+  luantiRuleFor: (slug, ctx) => {
+    const rule = catalogSaveRule(slug, ctx);
+    const dir = rule?.path?.directory || rule?.path;
+    return dir?.requires === "luanti-worlds" ? dir.path : null;
+  },
+  saveRuleFor: catalogSaveRule,
+  usesSavedGamesRoot: (slug, ctx) => /%SAVEDGAMES%/.test(JSON.stringify(catalogSaveRule(slug, ctx)) || ""),
+  effectiveRetroArchRuleFor,
+  verifiedLaunchRuleFor,
+  steamAccountRuleFor,
   setCatalogResolver,
   LOCATIONS,
   NO_LOCAL_SAVES,

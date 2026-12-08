@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { launchFixesSchema } from "../src/lib/launchFixes";
 
 type Kind = "game" | "edition" | "mod";
 type Fields = Record<string, unknown>;
@@ -130,6 +131,18 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
       const fields = Object.keys(op.set);
       for (const field of fields) {
         if (!Model.schema.path(field)) throw new Error(`Unknown schema field ${field}`);
+        // Mongoose Mixed paths cannot validate the launcher's operation schema.
+        // Check supplied fixes explicitly without hydrating or replacing any
+        // untouched catalog fields. Unknown save capabilities must fail here.
+        const value = op.set[field];
+        const fixes = field === "launcherInstall.fixes" || field === "installConfig.playbound_installer.fixes"
+          ? value
+          : field === "launcherInstall" || field === "installConfig.playbound_installer"
+            ? atPath(isRecord(value) ? value : {}, "fixes")
+            : field === "installConfig"
+              ? atPath(isRecord(value) ? value : {}, "playbound_installer.fixes")
+              : undefined;
+        if (fixes != null) launchFixesSchema.parse(fixes);
       }
       const candidate = new Model();
       candidate.set(op.set, undefined, { strict: "throw" });

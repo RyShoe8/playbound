@@ -1,0 +1,383 @@
+{
+  "id": "cloud-completion-f-2026-12-08",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "alien-swarm",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "swarm.exe",
+                  "child": "swarm/save",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.campaignsave"
+                ],
+                "notice": "Unfinished hosted campaigns only. Steam manages medals/XP. Close the game and local server before restore. Original Windows edition only."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/ReactiveDrop/reactivedrop_public_src and https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "alien-swarm/alien-swarm-reactive-drop",
+      "expected": {
+        "installConfig": {
+          "steam": {
+            "appId": "563560"
+          },
+          "external_installer": {
+            "url": "steam://install/563560",
+            "instructions": "Free community continuation on Steam with official full controller support and active multiplayer."
+          },
+          "playbound_installer": {
+            "kind": "external",
+            "url": "steam://install/563560",
+            "steamAppId": "563560",
+            "exeHint": "^reactivedrop\\.exe$",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\swarm.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\AlienSwarmReactiveDrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop_x64.exe"
+            ],
+            "connectArgs": [
+              "+connect",
+              "{host}:{port}"
+            ],
+            "note": "Free community continuation on Steam with official full controller support and active multiplayer."
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "steam": {
+            "appId": "563560"
+          },
+          "external_installer": {
+            "url": "steam://install/563560",
+            "instructions": "Free community continuation on Steam with official full controller support and active multiplayer."
+          },
+          "playbound_installer": {
+            "kind": "external",
+            "url": "steam://install/563560",
+            "steamAppId": "563560",
+            "exeHint": "^reactivedrop\\.exe$",
+            "knownExePaths": [
+              "%PROGRAMFILES(X86)%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\swarm.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\AlienSwarmReactiveDrop.exe",
+              "%PROGRAMFILES%\\Steam\\steamapps\\common\\Alien Swarm Reactive Drop\\reactivedrop_x64.exe"
+            ],
+            "connectArgs": [
+              "+connect",
+              "{host}:{port}"
+            ],
+            "note": "Free community continuation on Steam with official full controller support and active multiplayer.",
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "reactivedrop.exe",
+                      "child": "reactivedrop/save",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "*.campaignsave"
+                    ],
+                    "notice": "Reactive Drop unfinished hosted campaigns only; Steam manages medals/XP. Close game and server. Original Alien Swarm saves are not interchangeable. Standard Windows executable only."
+                  },
+                  "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/ReactiveDrop/reactivedrop_public_src"
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "alien-swarm/lambda-wars",
+      "expected": {
+        "installConfig": {
+          "steam": {
+            "appId": "270370"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "steam": {
+            "appId": "270370"
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": {
+                "win32": {
+                  "path": {
+                    "directory": {
+                      "ancestor": "{exeDir}",
+                      "marker": "lambdawars.exe",
+                      "child": "lambdawars/save",
+                      "maxParents": 0
+                    },
+                    "files": [
+                      "**/*"
+                    ],
+                    "notice": "Lambda Wars save directory only. Does not include its cfg directory or Alien Swarm campaign saves. Close the game before restore. Windows edition only."
+                  },
+                  "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+                },
+                "darwin": false,
+                "linux": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "boll-deluxe",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "Boll Deluxe.exe",
+                  "child": "SBDX_save",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.cfg"
+                ],
+                "notice": "Old Engine progress, unlocks and time-attack records. Settings are inseparable from unlocks and are restored too. Modded profile filenames depend on the original user folder and are not remapped. Cache and custom assets excluded. Windows only."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/nekonesse/Sonic-Boll-Deluxe-OE"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "battlefield-1942-anthology",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "BF1942.exe",
+                  "child": "Mods/bf1942/save",
+                  "maxParents": 0
+                },
+                "files": [
+                  "**/*"
+                ],
+                "notice": "Original Battlefield 1942 campaign saves for local profiles. Configuration and multiplayer credentials are excluded. Expansion-specific campaign locations are not included. Close the game before restore."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "among-us",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Innersloth/Among Us",
+                "files": [
+                  "playerStats3"
+                ],
+                "notice": "Local round statistics only. Account progression and cosmetics remain managed by Innersloth. Excludes accounts, tokens and settings. Windows desktop edition only."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. https://github.com/mtkennerly/ludusavi-manifest/blob/master/data/manifest.yaml"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "among-us/town-of-us-mira",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-zip",
+            "repo": "AU-Avengers/TOU-Mira",
+            "assetPattern": "TouMira.*x64-epic-msstore\\.zip$"
+          }
+        }
+      },
+      "set": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-zip",
+            "repo": "AU-Avengers/TOU-Mira",
+            "assetPattern": "TouMira.*x64-epic-msstore\\.zip$",
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "counter-strike-source",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "8bit-killer",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "citadel-remonstered",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/Citadel/User Data/Default/Citadel",
+                "files": [
+                  "citadelGameState",
+                  "citadelGameState_S0",
+                  "citadelGameState_S1",
+                  "citadelGameState_S2",
+                  "citadelGameState_S3",
+                  "citadelGameState_S4",
+                  "citadelGameState_QS"
+                ],
+                "notice": "Windows PC 1.0.8 default NW.js file storage: five slots, quicksave and slot index. Slot index also contains game settings, which restore together. Browser/cookie fallback and custom user-data directories excluded. Close game before restore."
+              },
+              "verified": "Source-reviewed community rollout; synthetic backup/restore passed; not gameplay tested. Installed official package.json and game/citadel.bundle.min.js (static source inspection)"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "core-keeper",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%USERPROFILE%/AppData/LocalLow/Pugstorm/Core Keeper/GoG/0",
+                "files": [
+                  "saves/*.json",
+                  "worlds/*.world.gzip",
+                  "worldinfos/*.worldinfo",
+                  "maps/*/*.mapparts.gzip",
+                  "servermaps/*.mapparts.gzip"
+                ],
+                "notice": "Windows GOG offline profile 0 only: characters, worlds and exploration maps. Close game before backup/restore. Use the same offline profile; Galaxy-linked saves and Linux/Wine paths are not remapped. GOG Galaxy manages its own cloud saves. Preferences, backups and account data excluded."
+              },
+              "verified": "Community-source review and synthetic backup/restore passed; not gameplay tested. GOG offline root corroborated by independent player reports; payload documented at https://corekeeper.atma.gg/en/Save_data and https://www.reddit.com/r/CoreKeeperGame/comments/1f7zi0k/; https://www.reddit.com/r/CoreKeeperGame/comments/1f7omil/"
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "2045-drone-aces",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/DroneAces2045/Saved/SaveGames",
+                "files": [
+                  "DroneAces2045Campaign.sav",
+                  "SteamDemo_DroneAces2045Campaign.sav",
+                  "DroneAces2045SectorZero.sav",
+                  "DroneAces2045SectorZero_*.sav",
+                  "SteamDemo_DroneAces2045SectorZero.sav",
+                  "SteamDemo_DroneAces2045SectorZero_*.sav"
+                ],
+                "notice": "Windows demo campaign and Sector 00 progression only. Flight Lab account, editor library, replays and settings are excluded. Close the game before restore; use a compatible demo build. Custom user-directory overrides are not covered."
+              },
+              "verified": "Installed shipping-binary static review, known-path existence check (no personal save contents read), and synthetic backup/restore passed; not gameplay tested. Slot literals and progression payload identified in DroneAces2045Demo-Win64-Shipping.exe; Unreal SaveGameSystem uses SaveGames/*.sav."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

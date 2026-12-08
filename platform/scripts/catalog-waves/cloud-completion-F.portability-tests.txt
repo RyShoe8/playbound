@@ -1,0 +1,1372 @@
+TAP version 13
+# Subtest: all requested editions have sourced outcomes and exact public save-only guards
+ok 1 - all requested editions have sourced outcomes and exact public save-only guards
+  ---
+  duration_ms: 4.174
+  type: 'test'
+  ...
+# Subtest: unbound total conversions stop inherited base recipes and stay disabled offline
+ok 2 - unbound total conversions stop inherited base recipes and stay disabled offline
+  ---
+  duration_ms: 0.8779
+  type: 'test'
+  ...
+# Subtest: dune-legacy/playbound-edition: filtered progress restores while controls and credentials stay local
+ok 3 - dune-legacy/playbound-edition: filtered progress restores while controls and credentials stay local
+  ---
+  duration_ms: 279.2748
+  type: 'test'
+  ...
+# Subtest: dune-legacy/dunecity: filtered progress restores while controls and credentials stay local
+ok 4 - dune-legacy/dunecity: filtered progress restores while controls and credentials stay local
+  ---
+  duration_ms: 521.4513
+  type: 'test'
+  ...
+# Subtest: freedoom/gzdoom: filtered progress restores while controls and credentials stay local
+ok 5 - freedoom/gzdoom: filtered progress restores while controls and credentials stay local
+  ---
+  duration_ms: 308.7584
+  type: 'test'
+  ...
+# Subtest: freedoom/zandronum: filtered progress restores while controls and credentials stay local
+ok 6 - freedoom/zandronum: filtered progress restores while controls and credentials stay local
+  ---
+  duration_ms: 255.675
+  type: 'test'
+  ...
+# Subtest: freedoom/dsda-doom: filtered progress restores while controls and credentials stay local
+ok 7 - freedoom/dsda-doom: filtered progress restores while controls and credentials stay local
+  ---
+  duration_ms: 167.3221
+  type: 'test'
+  ...
+# Subtest: holocure/playbound: filtered progress restores while controls and credentials stay local
+ok 8 - holocure/playbound: filtered progress restores while controls and credentials stay local
+  ---
+  duration_ms: 299.9864
+  type: 'test'
+  ...
+# Subtest: native additions refuse Windows executables on Unix and edition removal clears override
+ok 9 - native additions refuse Windows executables on Unix and edition removal clears override
+  ---
+  duration_ms: 0.5772
+  type: 'test'
+  ...
+# Subtest: edition roots resolve from their own engine and configured OS folders before first save
+ok 10 - edition roots resolve from their own engine and configured OS folders before first save
+  ---
+  duration_ms: 62.1023
+  type: 'test'
+  ...
+# Subtest: alien-swarm: filtered restore, exclusions, undo and platform boundaries
+ok 11 - alien-swarm: filtered restore, exclusions, undo and platform boundaries
+  ---
+  duration_ms: 622.84
+  type: 'test'
+  ...
+# Subtest: alien-swarm/alien-swarm-reactive-drop: filtered restore, exclusions, undo and platform boundaries
+ok 12 - alien-swarm/alien-swarm-reactive-drop: filtered restore, exclusions, undo and platform boundaries
+  ---
+  duration_ms: 269.2069
+  type: 'test'
+  ...
+# Subtest: alien-swarm/lambda-wars: filtered restore, exclusions, undo and platform boundaries
+ok 13 - alien-swarm/lambda-wars: filtered restore, exclusions, undo and platform boundaries
+  ---
+  duration_ms: 361.265
+  type: 'test'
+  ...
+# Subtest: boll-deluxe: filtered restore, exclusions, undo and platform boundaries
+ok 14 - boll-deluxe: filtered restore, exclusions, undo and platform boundaries
+  ---
+  duration_ms: 368.4483
+  type: 'test'
+  ...
+# Subtest: battlefield-1942-anthology: filtered restore, exclusions, undo and platform boundaries
+ok 15 - battlefield-1942-anthology: filtered restore, exclusions, undo and platform boundaries
+  ---
+  duration_ms: 722.196
+  type: 'test'
+  ...
+# Subtest: among-us: filtered restore, exclusions, undo and platform boundaries
+ok 16 - among-us: filtered restore, exclusions, undo and platform boundaries
+  ---
+  duration_ms: 146.7342
+  type: 'test'
+  ...
+# Subtest: citadel-remonstered: filtered restore, exclusions, undo and platform boundaries
+ok 17 - citadel-remonstered: filtered restore, exclusions, undo and platform boundaries
+  ---
+  duration_ms: 967.1835
+  type: 'test'
+  ...
+# Subtest: core-keeper: filtered restore, exclusions, undo and platform boundaries
+ok 18 - core-keeper: filtered restore, exclusions, undo and platform boundaries
+  ---
+  duration_ms: 1331.3465
+  type: 'test'
+  ...
+# Subtest: 2045-drone-aces: filtered restore, exclusions, undo and platform boundaries
+ok 19 - 2045-drone-aces: filtered restore, exclusions, undo and platform boundaries
+  ---
+  duration_ms: 396.8052
+  type: 'test'
+  ...
+# Subtest: wave changes only save policy and preserves every unrelated current fix/config
+ok 20 - wave changes only save policy and preserves every unrelated current fix/config
+  ---
+  duration_ms: 1.1062
+  type: 'test'
+  ...
+# Subtest: editions do not inherit another engine or base statistics payload
+ok 21 - editions do not inherit another engine or base statistics payload
+  ---
+  duration_ms: 0.4685
+  type: 'test'
+  ...
+# Subtest: deadeus: actual gated wave binds only matching identity and exact derived filter
+ok 22 - deadeus: actual gated wave binds only matching identity and exact derived filter
+  ---
+  duration_ms: 12.9174
+  type: 'test'
+  ...
+# Subtest: baseball-stars-2: actual gated wave binds only matching identity and exact derived filter
+ok 23 - baseball-stars-2: actual gated wave binds only matching identity and exact derived filter
+  ---
+  duration_ms: 1.2274
+  type: 'test'
+  ...
+# Subtest: soccer-brawl: actual gated wave binds only matching identity and exact derived filter
+ok 24 - soccer-brawl: actual gated wave binds only matching identity and exact derived filter
+  ---
+  duration_ms: 0.932
+  type: 'test'
+  ...
+# Subtest: marathon-2/win32: scoped progress roundtrip excludes unrelated files
+ok 25 - marathon-2/win32: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 567.348
+  type: 'test'
+  ...
+# Subtest: marathon-2/darwin: scoped progress roundtrip excludes unrelated files
+ok 26 - marathon-2/darwin: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 402.6999
+  type: 'test'
+  ...
+# Subtest: marathon-2/linux: scoped progress roundtrip excludes unrelated files
+ok 27 - marathon-2/linux: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 228.1686
+  type: 'test'
+  ...
+# Subtest: marathon-2/marathon-1/win32: scoped progress roundtrip excludes unrelated files
+ok 28 - marathon-2/marathon-1/win32: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 156.9201
+  type: 'test'
+  ...
+# Subtest: marathon-2/marathon-1/darwin: scoped progress roundtrip excludes unrelated files
+ok 29 - marathon-2/marathon-1/darwin: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 230.8557
+  type: 'test'
+  ...
+# Subtest: marathon-2/marathon-1/linux: scoped progress roundtrip excludes unrelated files
+ok 30 - marathon-2/marathon-1/linux: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 172.3368
+  type: 'test'
+  ...
+# Subtest: marathon-2/marathon-infinity/win32: scoped progress roundtrip excludes unrelated files
+ok 31 - marathon-2/marathon-infinity/win32: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 258.8862
+  type: 'test'
+  ...
+# Subtest: marathon-2/marathon-infinity/darwin: scoped progress roundtrip excludes unrelated files
+ok 32 - marathon-2/marathon-infinity/darwin: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 691.8327
+  type: 'test'
+  ...
+# Subtest: marathon-2/marathon-infinity/linux: scoped progress roundtrip excludes unrelated files
+ok 33 - marathon-2/marathon-infinity/linux: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 377.9525
+  type: 'test'
+  ...
+# Subtest: openra/win32: scoped progress roundtrip excludes unrelated files
+ok 34 - openra/win32: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 808.5917
+  type: 'test'
+  ...
+# Subtest: openra/combined-arms/win32: scoped progress roundtrip excludes unrelated files
+ok 35 - openra/combined-arms/win32: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 562.109
+  type: 'test'
+  ...
+# Subtest: openra/crystallized-nexus/win32: scoped progress roundtrip excludes unrelated files
+ok 36 - openra/crystallized-nexus/win32: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 387.8218
+  type: 'test'
+  ...
+# Subtest: openra/tiberian-dawn-hd/win32: scoped progress roundtrip excludes unrelated files
+ok 37 - openra/tiberian-dawn-hd/win32: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 368.2171
+  type: 'test'
+  ...
+# Subtest: openra/ra2/win32: scoped progress roundtrip excludes unrelated files
+ok 38 - openra/ra2/win32: scoped progress roundtrip excludes unrelated files
+  ---
+  duration_ms: 234.0384
+  type: 'test'
+  ...
+# Subtest: OpenRA selects support ROOT precedence even before its Saves child exists
+ok 39 - OpenRA selects support ROOT precedence even before its Saves child exists
+  ---
+  duration_ms: 44.5311
+  type: 'test'
+  ...
+# Subtest: F5 guards match public records, change only saves, and prevent unsafe edition inheritance
+ok 40 - F5 guards match public records, change only saves, and prevent unsafe edition inheritance
+  ---
+  duration_ms: 1.815
+  type: 'test'
+  ...
+# Subtest: H native score recipe requires actual executable marker and fails closed on other platforms
+ok 41 - H native score recipe requires actual executable marker and fails closed on other platforms
+  ---
+  duration_ms: 25.0071
+  type: 'test'
+  ...
+# Subtest: H native scores round-trip all 27 exact files while preserving settings and credentials
+ok 42 - H native scores round-trip all 27 exact files while preserving settings and credentials
+  ---
+  duration_ms: 1171.9972
+  type: 'test'
+  ...
+# Subtest: H rejects linked score directories
+ok 43 - H rejects linked score directories
+  ---
+  duration_ms: 5.6801
+  type: 'test'
+  ...
+# Subtest: H provider exclusions and OmegA override cannot inherit an unrelated engine profile
+ok 44 - H provider exclusions and OmegA override cannot inherit an unrelated engine profile
+  ---
+  duration_ms: 0.5637
+  type: 'test'
+  ...
+# Subtest: H wave guards public values, preserves unrelated fields and accounts for every assigned game
+ok 45 - H wave guards public values, preserves unrelated fields and accounts for every assigned game
+  ---
+  duration_ms: 2.8218
+  type: 'test'
+  ...
+# Subtest: H outrun win32 exact payload round-trip
+ok 46 - H outrun win32 exact payload round-trip
+  ---
+  duration_ms: 425.6618
+  type: 'test'
+  ...
+# Subtest: H hurry-curry win32 exact payload round-trip
+ok 47 - H hurry-curry win32 exact payload round-trip
+  ---
+  duration_ms: 45.809
+  type: 'test'
+  ...
+# Subtest: H hurry-curry darwin exact payload round-trip
+ok 48 - H hurry-curry darwin exact payload round-trip
+  ---
+  duration_ms: 127.0618
+  type: 'test'
+  ...
+# Subtest: H hurry-curry linux exact payload round-trip
+ok 49 - H hurry-curry linux exact payload round-trip
+  ---
+  duration_ms: 289.7092
+  type: 'test'
+  ...
+# Subtest: H hydorah win32 exact payload round-trip
+ok 50 - H hydorah win32 exact payload round-trip
+  ---
+  duration_ms: 97.2379
+  type: 'test'
+  ...
+# Subtest: H medal-of-honor-retro-remake win32 exact payload round-trip
+ok 51 - H medal-of-honor-retro-remake win32 exact payload round-trip
+  ---
+  duration_ms: 164.2399
+  type: 'test'
+  ...
+# Subtest: every assigned game and public edition has an explicit reviewed outcome
+ok 52 - every assigned game and public edition has an explicit reviewed outcome
+  ---
+  duration_ms: 3.4773
+  type: 'test'
+  ...
+# Subtest: ready recipes are proposed while actual blockers remain inactive
+ok 53 - ready recipes are proposed while actual blockers remain inactive
+  ---
+  duration_ms: 2.3469
+  type: 'test'
+  ...
+# Subtest: project-celeste: exact public guard preserves unrelated fixes and platform restrictions
+ok 54 - project-celeste: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 1.8711
+  type: 'test'
+  ...
+# Subtest: red-eclipse: exact public guard preserves unrelated fixes and platform restrictions
+ok 55 - red-eclipse: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 0.3897
+  type: 'test'
+  ...
+# Subtest: regular-human-basketball: exact public guard preserves unrelated fixes and platform restrictions
+ok 56 - regular-human-basketball: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 2.1826
+  type: 'test'
+  ...
+# Subtest: relic-hunters-zero-remix: exact public guard preserves unrelated fixes and platform restrictions
+ok 57 - relic-hunters-zero-remix: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 0.5044
+  type: 'test'
+  ...
+# Subtest: renegade-x: exact public guard preserves unrelated fixes and platform restrictions
+ok 58 - renegade-x: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 0.3116
+  type: 'test'
+  ...
+# Subtest: shadow-warrior-classic-complete: exact public guard preserves unrelated fixes and platform restrictions
+ok 59 - shadow-warrior-classic-complete: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 0.3376
+  type: 'test'
+  ...
+# Subtest: sport-animals: exact public guard preserves unrelated fixes and platform restrictions
+ok 60 - sport-animals: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 0.3819
+  type: 'test'
+  ...
+# Subtest: star-wars-fate-of-the-galaxy: exact public guard preserves unrelated fixes and platform restrictions
+ok 61 - star-wars-fate-of-the-galaxy: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 0.4452
+  type: 'test'
+  ...
+# Subtest: star-wars-galactic-battlegrounds-saga: exact public guard preserves unrelated fixes and platform restrictions
+ok 62 - star-wars-galactic-battlegrounds-saga: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 0.3718
+  type: 'test'
+  ...
+# Subtest: star-wars-galactic-battlegrounds-saga/expanding-fronts: exact public guard preserves unrelated fixes and platform restrictions
+ok 63 - star-wars-galactic-battlegrounds-saga/expanding-fronts: exact public guard preserves unrelated fixes and platform restrictions
+  ---
+  duration_ms: 0.4102
+  type: 'test'
+  ...
+# Subtest: relic-hunters-zero-remix: filtered snapshot/restore, missing marker, preferences and exclusions
+ok 64 - relic-hunters-zero-remix: filtered snapshot/restore, missing marker, preferences and exclusions
+  ---
+  duration_ms: 327.9057
+  type: 'test'
+  ...
+# Subtest: shadow-warrior-classic-complete: filtered snapshot/restore, missing marker, preferences and exclusions
+ok 65 - shadow-warrior-classic-complete: filtered snapshot/restore, missing marker, preferences and exclusions
+  ---
+  duration_ms: 131.6378
+  type: 'test'
+  ...
+# Subtest: star-wars-fate-of-the-galaxy: filtered snapshot/restore, missing marker, preferences and exclusions
+ok 66 - star-wars-fate-of-the-galaxy: filtered snapshot/restore, missing marker, preferences and exclusions
+  ---
+  duration_ms: 153.7201
+  type: 'test'
+  ...
+# Subtest: star-wars-galactic-battlegrounds-saga: filtered snapshot/restore, missing marker, preferences and exclusions
+ok 67 - star-wars-galactic-battlegrounds-saga: filtered snapshot/restore, missing marker, preferences and exclusions
+  ---
+  duration_ms: 90.8489
+  type: 'test'
+  ...
+# Subtest: star-wars-galactic-battlegrounds-saga/expanding-fronts: filtered snapshot/restore, missing marker, preferences and exclusions
+ok 68 - star-wars-galactic-battlegrounds-saga/expanding-fronts: filtered snapshot/restore, missing marker, preferences and exclusions
+  ---
+  duration_ms: 57.5301
+  type: 'test'
+  ...
+# Subtest: Expanding Fronts replaces the base save format instead of inheriting it
+ok 69 - Expanding Fronts replaces the base save format instead of inheriting it
+  ---
+  duration_ms: 0.6001
+  type: 'test'
+  ...
+# Subtest: research recipes and edition overrides exactly match the final wave
+ok 70 - research recipes and edition overrides exactly match the final wave
+  ---
+  duration_ms: 0.6699
+  type: 'test'
+  ...
+# Subtest: I2 changes only saves and guards Shadow Warrior against I.set exactly
+ok 71 - I2 changes only saves and guards Shadow Warrior against I.set exactly
+  ---
+  duration_ms: 3.8738
+  type: 'test'
+  ...
+# Subtest: exact ancestor dot selects marked root and restores root/dragon slots only
+ok 72 - exact ancestor dot selects marked root and restores root/dragon slots only
+  ---
+  duration_ms: 180.47
+  type: 'test'
+  ...
+# Subtest: all 13 edition guards preserve every unrelated config field
+ok 73 - all 13 edition guards preserve every unrelated config field
+  ---
+  duration_ms: 4.6155
+  type: 'test'
+  ...
+# Subtest: shattered-pixel-dungeon/rat-king-adventure/win32: actual SaveData roundtrip and safety undo
+ok 74 - shattered-pixel-dungeon/rat-king-adventure/win32: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 452.9059
+  type: 'test'
+  ...
+# Subtest: shattered-pixel-dungeon/rat-king-adventure/darwin: actual SaveData roundtrip and safety undo
+ok 75 - shattered-pixel-dungeon/rat-king-adventure/darwin: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 354.9622
+  type: 'test'
+  ...
+# Subtest: shattered-pixel-dungeon/rat-king-adventure/linux: actual SaveData roundtrip and safety undo
+ok 76 - shattered-pixel-dungeon/rat-king-adventure/linux: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 789.0742
+  type: 'test'
+  ...
+# Subtest: shattered-pixel-dungeon/rkpd2/win32: actual SaveData roundtrip and safety undo
+ok 77 - shattered-pixel-dungeon/rkpd2/win32: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 992.2132
+  type: 'test'
+  ...
+# Subtest: shattered-pixel-dungeon/rkpd2/darwin: actual SaveData roundtrip and safety undo
+ok 78 - shattered-pixel-dungeon/rkpd2/darwin: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 1169.5164
+  type: 'test'
+  ...
+# Subtest: shattered-pixel-dungeon/rkpd2/linux: actual SaveData roundtrip and safety undo
+ok 79 - shattered-pixel-dungeon/rkpd2/linux: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 629.4551
+  type: 'test'
+  ...
+# Subtest: space-station-14/frontier-station: explicit provider/alpha opt-out defeats a parent recipe
+ok 80 - space-station-14/frontier-station: explicit provider/alpha opt-out defeats a parent recipe
+  ---
+  duration_ms: 0.354
+  type: 'test'
+  ...
+# Subtest: star-wars-galaxies/infinity: explicit provider/alpha opt-out defeats a parent recipe
+ok 81 - star-wars-galaxies/infinity: explicit provider/alpha opt-out defeats a parent recipe
+  ---
+  duration_ms: 0.1856
+  type: 'test'
+  ...
+# Subtest: star-wars-galaxies/legends: explicit provider/alpha opt-out defeats a parent recipe
+ok 82 - star-wars-galaxies/legends: explicit provider/alpha opt-out defeats a parent recipe
+  ---
+  duration_ms: 0.2549
+  type: 'test'
+  ...
+# Subtest: star-wars-galaxies/restoration: explicit provider/alpha opt-out defeats a parent recipe
+ok 83 - star-wars-galaxies/restoration: explicit provider/alpha opt-out defeats a parent recipe
+  ---
+  duration_ms: 0.1734
+  type: 'test'
+  ...
+# Subtest: star-wars-knights-of-the-old-republic-ii-the-sith-lords/tslrcm/win32: actual SaveData roundtrip and safety undo
+ok 84 - star-wars-knights-of-the-old-republic-ii-the-sith-lords/tslrcm/win32: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 196.9889
+  type: 'test'
+  ...
+# Subtest: star-wars-knights-of-the-old-republic-ii-the-sith-lords/m4-78-enhancement-project/win32: actual SaveData roundtrip and safety undo
+ok 85 - star-wars-knights-of-the-old-republic-ii-the-sith-lords/m4-78-enhancement-project/win32: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 224.5762
+  type: 'test'
+  ...
+# Subtest: star-wars-knights-of-the-old-republic/brotherhood-of-shadow/win32: actual SaveData roundtrip and safety undo
+ok 86 - star-wars-knights-of-the-old-republic/brotherhood-of-shadow/win32: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 377.3464
+  type: 'test'
+  ...
+# Subtest: star-wars-knights-of-the-old-republic/k1-community-patch/win32: actual SaveData roundtrip and safety undo
+ok 87 - star-wars-knights-of-the-old-republic/k1-community-patch/win32: actual SaveData roundtrip and safety undo
+  ---
+  duration_ms: 603.9105
+  type: 'test'
+  ...
+# Subtest: team-fortress-2/tf2-classified: explicit provider/alpha opt-out defeats a parent recipe
+ok 88 - team-fortress-2/tf2-classified: explicit provider/alpha opt-out defeats a parent recipe
+  ---
+  duration_ms: 0.2081
+  type: 'test'
+  ...
+# Subtest: team-fortress-2/open-fortress: explicit provider/alpha opt-out defeats a parent recipe
+ok 89 - team-fortress-2/open-fortress: explicit provider/alpha opt-out defeats a parent recipe
+  ---
+  duration_ms: 0.0955
+  type: 'test'
+  ...
+# Subtest: teeworlds/ddnet: explicit provider/alpha opt-out defeats a parent recipe
+ok 90 - teeworlds/ddnet: explicit provider/alpha opt-out defeats a parent recipe
+  ---
+  duration_ms: 0.0822
+  type: 'test'
+  ...
+# Subtest: new native recipes require known native executable context
+ok 91 - new native recipes require known native executable context
+  ---
+  duration_ms: 5.34
+  type: 'test'
+  ...
+# Subtest: Windows executables on Unix never resolve native save folders or legacy fallbacks
+ok 92 - Windows executables on Unix never resolve native save folders or legacy fallbacks
+  ---
+  duration_ms: 0.6278
+  type: 'test'
+  ...
+# Subtest: meteorite/linux native progress round-trips without adjacent preferences
+ok 93 - meteorite/linux native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 95.319
+  type: 'test'
+  ...
+# Subtest: morrowind/linux native progress round-trips without adjacent preferences
+ok 94 - morrowind/linux native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 81.8868
+  type: 'test'
+  ...
+# Subtest: morrowind/openmw/linux native progress round-trips without adjacent preferences
+ok 95 - morrowind/openmw/linux native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 59.126
+  type: 'test'
+  ...
+# Subtest: unturned/linux native progress round-trips without adjacent preferences
+ok 96 - unturned/linux native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 77.7847
+  type: 'test'
+  ...
+# Subtest: necesse/darwin native progress round-trips without adjacent preferences
+ok 97 - necesse/darwin native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 116.9988
+  type: 'test'
+  ...
+# Subtest: rimworld/darwin native progress round-trips without adjacent preferences
+ok 98 - rimworld/darwin native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 78.4927
+  type: 'test'
+  ...
+# Subtest: barotrauma/darwin native progress round-trips without adjacent preferences
+ok 99 - barotrauma/darwin native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 87.3686
+  type: 'test'
+  ...
+# Subtest: barotrauma/linux native progress round-trips without adjacent preferences
+ok 100 - barotrauma/linux native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 79.4347
+  type: 'test'
+  ...
+# Subtest: necesse/linux native progress round-trips without adjacent preferences
+ok 101 - necesse/linux native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 107.8447
+  type: 'test'
+  ...
+# Subtest: rimworld/linux native progress round-trips without adjacent preferences
+ok 102 - rimworld/linux native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 61.4443
+  type: 'test'
+  ...
+# Subtest: stardew-valley/linux native progress round-trips without adjacent preferences
+ok 103 - stardew-valley/linux native progress round-trips without adjacent preferences
+  ---
+  duration_ms: 50.1969
+  type: 'test'
+  ...
+# Subtest: actual Gambatte content resolves portable sorted SRAM; exact filtered SaveData round trip
+ok 104 - actual Gambatte content resolves portable sorted SRAM; exact filtered SaveData round trip
+  ---
+  duration_ms: 314.693
+  type: 'test'
+  ...
+# Subtest: bstars2: FBNeo host NVRAM uses sorted core root plus fbneo, never shared cards
+ok 105 - bstars2: FBNeo host NVRAM uses sorted core root plus fbneo, never shared cards
+  ---
+  duration_ms: 392.3629
+  type: 'test'
+  ...
+# Subtest: socbrawl: FBNeo host NVRAM uses sorted core root plus fbneo, never shared cards
+ok 106 - socbrawl: FBNeo host NVRAM uses sorted core root plus fbneo, never shared cards
+  ---
+  duration_ms: 246.2682
+  type: 'test'
+  ...
+# Subtest: local context invalidates when the actual core artifact changes
+ok 107 - local context invalidates when the actual core artifact changes
+  ---
+  duration_ms: 653.9872
+  type: 'test'
+  ...
+# Subtest: base, append, core, content-directory, content overrides apply in source order
+ok 108 - base, append, core, content-directory, content overrides apply in source order
+  ---
+  duration_ms: 510.6634
+  type: 'test'
+  ...
+# Subtest: content-directory sorting precedes core sorting, including save-in-content mode
+ok 109 - content-directory sorting precedes core sorting, including save-in-content mode
+  ---
+  duration_ms: 596.3316
+  type: 'test'
+  ...
+# Subtest: disabled overrides are not read and an absent override appearing invalidates fingerprint
+ok 110 - disabled overrides are not read and an absent override appearing invalidates fingerprint
+  ---
+  duration_ms: 797.5996
+  type: 'test'
+  ...
+# Subtest: malformed configs, includes, duplicate keys, invalid booleans and relative/default roots fail closed
+ok 111 - malformed configs, includes, duplicate keys, invalid booleans and relative/default roots fail closed
+  ---
+  duration_ms: 1093.0441
+  type: 'test'
+  ...
+# Subtest: missing explicit config, runtime/core mismatch, changed content and unsupported CLI cannot select saves
+ok 112 - missing explicit config, runtime/core mismatch, changed content and unsupported CLI cannot select saves
+  ---
+  duration_ms: 110.9391
+  type: 'test'
+  ...
+# Subtest: FBNeo requires a canonical driver identity from the launch descriptor, not catalog slug guessing
+ok 113 - FBNeo requires a canonical driver identity from the launch descriptor, not catalog slug guessing
+  ---
+  duration_ms: 61.8748
+  type: 'test'
+  ...
+# Subtest: links in configs, overrides, save ancestors and per-ROM files are never followed
+ok 114 - links in configs, overrides, save ancestors and per-ROM files are never followed
+  ---
+  duration_ms: 358.0679
+  type: 'test'
+  ...
+# Subtest: missing configured root is blocked rather than following RetroArch fallback or creating a guessed base
+ok 115 - missing configured root is blocked rather than following RetroArch fallback or creating a guessed base
+  ---
+  duration_ms: 42.8664
+  type: 'test'
+  ...
+# Subtest: config parser treats backslashes literally and never retains unrelated credential values
+ok 116 - config parser treats backslashes literally and never retains unrelated credential values
+  ---
+  duration_ms: 0.4968
+  type: 'test'
+  ...
+# Subtest: config rewrite during bounded read fails closed and closes descriptor
+ok 117 - config rewrite during bounded read fails closed and closes descriptor
+  ---
+  duration_ms: 22.7497
+  type: 'test'
+  ...
+# Subtest: config truncate during bounded read fails closed and closes descriptor
+ok 118 - config truncate during bounded read fails closed and closes descriptor
+  ---
+  duration_ms: 26.441
+  type: 'test'
+  ...
+# Subtest: config replace during bounded read fails closed and closes descriptor
+ok 119 - config replace during bounded read fails closed and closes descriptor
+  ---
+  duration_ms: 26.2535
+  type: 'test'
+  ...
+# Subtest: observed managed base values plus real launch generator resolve only with explicit base binding
+ok 120 - observed managed base values plus real launch generator resolve only with explicit base binding
+  ---
+  duration_ms: 125.0213
+  type: 'test'
+  ...
+# Subtest: assertCurrent is synchronous and detects config changes, new overrides and core replacement
+ok 121 - assertCurrent is synchronous and detects config changes, new overrides and core replacement
+  ---
+  duration_ms: 157.1815
+  type: 'test'
+  ...
+# Subtest: real synchronous ownership boundary rejects stale context before SaveData snapshot
+ok 122 - real synchronous ownership boundary rejects stale context before SaveData snapshot
+  ---
+  duration_ms: 95.286
+  type: 'test'
+  ...
+# Subtest: synchronous revalidation closes fd when config changes during read
+ok 123 - synchronous revalidation closes fd when config changes during read
+  ---
+  duration_ms: 50.2287
+  type: 'test'
+  ...
+# Subtest: projected reads cap allocation at MAX+1 even when a file grows after fstat
+ok 124 - projected reads cap allocation at MAX+1 even when a file grows after fstat
+  ---
+  duration_ms: 88.795
+  type: 'test'
+  ...
+# Subtest: JSON field snapshots exclude identities and merge only progress without altering large destination IDs
+ok 125 - JSON field snapshots exclude identities and merge only progress without altering large destination IDs
+  ---
+  duration_ms: 972.3461
+  type: 'test'
+  ...
+# Subtest: projected JSON rules require exact files, unique typed leaf paths and a capability gate
+ok 126 - projected JSON rules require exact files, unique typed leaf paths and a capability gate
+  ---
+  duration_ms: 1.1735
+  type: 'test'
+  ...
+# Subtest: F2 BombSquad capability selector carries all 74 typed leaves through SaveData
+ok 127 - F2 BombSquad capability selector carries all 74 typed leaves through SaveData
+  ---
+  duration_ms: 283.4432
+  type: 'test'
+  ...
+# Subtest: JSON merge install failure rolls back destination tokens and settings byte-for-byte
+ok 128 - JSON merge install failure rolls back destination tokens and settings byte-for-byte
+  ---
+  duration_ms: 319.7952
+  type: 'test'
+  ...
+# Subtest: Quake projection transfers only exact names, literal info strings and empty resets
+ok 129 - Quake projection transfers only exact names, literal info strings and empty resets
+  ---
+  duration_ms: 8.5357
+  type: 'test'
+  ...
+# Subtest: Quake parser refuses malformed, ambiguous and executable custom config constructs
+ok 130 - Quake parser refuses malformed, ambiguous and executable custom config constructs
+  ---
+  duration_ms: 3.5633
+  type: 'test'
+  ...
+# Subtest: H2 resolves only capability-gated Windows OpenArena and snapshots all seven progression cvars
+ok 131 - H2 resolves only capability-gated Windows OpenArena and snapshots all seven progression cvars
+  ---
+  duration_ms: 289.4245
+  type: 'test'
+  ...
+# Subtest: Quake SaveData snapshots exclude credentials and restore/undo merge current local controls
+ok 132 - Quake SaveData snapshots exclude credentials and restore/undo merge current local controls
+  ---
+  duration_ms: 479.8645
+  type: 'test'
+  ...
+# Subtest: Quake restore validates all configs before mutation and retains absent destination configs
+ok 133 - Quake restore validates all configs before mutation and retains absent destination configs
+  ---
+  duration_ms: 283.2369
+  type: 'test'
+  ...
+# Subtest: Quake install failure rolls back complete local config including credentials
+ok 134 - Quake install failure rolls back complete local config including credentials
+  ---
+  duration_ms: 117.0602
+  type: 'test'
+  ...
+# Subtest: recursive filters never inspect unrelated shared-root directories
+ok 135 - recursive filters never inspect unrelated shared-root directories
+  ---
+  duration_ms: 80.6025
+  type: 'test'
+  ...
+# Subtest: sync timestamps ignore unrelated game files and logs
+ok 136 - sync timestamps ignore unrelated game files and logs
+  ---
+  duration_ms: 18.9431
+  type: 'test'
+  ...
+# Subtest: XML sanitizing preserves progress and escaped names, clears every player's session
+ok 137 - XML sanitizing preserves progress and escaped names, clears every player's session
+  ---
+  duration_ms: 23.4786
+  type: 'test'
+  ...
+# Subtest: filters reject traversal and XML wildcard rules
+ok 138 - filters reject traversal and XML wildcard rules
+  ---
+  duration_ms: 0.5026
+  type: 'test'
+  ...
+# Subtest: filtered backup and restore preserve logs/assets, sanitize copies and remain undoable
+ok 139 - filtered backup and restore preserve logs/assets, sanitize copies and remain undoable
+  ---
+  duration_ms: 302.1142
+  type: 'test'
+  ...
+# Subtest: nested selection skips links and refuses empty restores
+ok 140 - nested selection skips links and refuses empty restores
+  ---
+  duration_ms: 237.0738
+  type: 'test'
+  ...
+# Subtest: save operations resolve catalog paths under the OS Documents folder
+ok 141 - save operations resolve catalog paths under the OS Documents folder
+  ---
+  duration_ms: 7.5955
+  type: 'test'
+  ...
+# Subtest: real processes context builds current args and routes after-play using tracked edition
+ok 142 - real processes context builds current args and routes after-play using tracked edition
+  ---
+  duration_ms: 256.3419
+  type: 'test'
+  ...
+# Subtest: manual refresh applies false edition recipe before first restore and retains revocation offline
+ok 143 - manual refresh applies false edition recipe before first restore and retains revocation offline
+  ---
+  duration_ms: 65.0213
+  type: 'test'
+  ...
+# Subtest: manual refresh applies deleted edition recipe before first restore and retains revocation offline
+ok 144 - manual refresh applies deleted edition recipe before first restore and retains revocation offline
+  ---
+  duration_ms: 91.9994
+  type: 'test'
+  ...
+# Subtest: virtual edition inherits current base; offline verified override remains usable
+ok 145 - virtual edition inherits current base; offline verified override remains usable
+  ---
+  duration_ms: 95.2944
+  type: 'test'
+  ...
+# Subtest: missing catalog/argv cannot invent a verified manual context
+ok 146 - missing catalog/argv cannot invent a verified manual context
+  ---
+  duration_ms: 0.6649
+  type: 'test'
+  ...
+# Subtest: summary-only legacy install keeps its override without leaking it to another edition
+ok 147 - summary-only legacy install keeps its override without leaking it to another edition
+  ---
+  duration_ms: 1.9514
+  type: 'test'
+  ...
+# Subtest: actual main save IPC registrations delegate all seven guarded channels with normalized edition
+ok 148 - actual main save IPC registrations delegate all seven guarded channels with normalized edition
+  ---
+  duration_ms: 12.1071
+  type: 'test'
+  ...
+# Subtest: actual tracked spawn awaits capture with resolved executable/args/cwd and effective edition
+ok 149 - actual tracked spawn awaits capture with resolved executable/args/cwd and effective edition
+  ---
+  duration_ms: 4.3545
+  type: 'test'
+  ...
+# Subtest: actual exit callback forwards tracked edition and controller instead of recapturing summary
+ok 150 - actual exit callback forwards tracked edition and controller instead of recapturing summary
+  ---
+  duration_ms: 3.2355
+  type: 'test'
+  ...
+# Subtest: soccer-brawl: actual managed descriptor and current manual context agree; after-play/restore select only resolver payload
+ok 151 - soccer-brawl: actual managed descriptor and current manual context agree; after-play/restore select only resolver payload
+  ---
+  duration_ms: 1413.0358
+  type: 'test'
+  ...
+# Subtest: baseball-stars-2: actual managed descriptor and current manual context agree; after-play/restore select only resolver payload
+ok 152 - baseball-stars-2: actual managed descriptor and current manual context agree; after-play/restore select only resolver payload
+  ---
+  duration_ms: 999.7028
+  type: 'test'
+  ...
+# Subtest: deadeus: actual managed descriptor and current manual context agree; after-play/restore select only resolver payload
+ok 153 - deadeus: actual managed descriptor and current manual context agree; after-play/restore select only resolver payload
+  ---
+  duration_ms: 976.3383
+  type: 'test'
+  ...
+# Subtest: effective RetroArch restore rejects config switch during staging and unknown/native-wrapper paths
+ok 154 - effective RetroArch restore rejects config switch during staging and unknown/native-wrapper paths
+  ---
+  duration_ms: 354.8
+  type: 'test'
+  ...
+# Subtest: every launch turns off config saving and states RetroArch's own folders
+ok 155 - every launch turns off config saving and states RetroArch's own folders
+  ---
+  duration_ms: 2.6939
+  type: 'test'
+  ...
+# Subtest: an Amiga launch reads PlayBound's PUAE options, which choose the built-in AROS Kickstart
+ok 156 - an Amiga launch reads PlayBound's PUAE options, which choose the built-in AROS Kickstart
+  ---
+  duration_ms: 151.4388
+  type: 'test'
+  ...
+# Subtest: a game's own appendconfig is joined after ours so it keeps priority
+ok 157 - a game's own appendconfig is joined after ours so it keeps priority
+  ---
+  duration_ms: 9.644
+  type: 'test'
+  ...
+# Subtest: nested ancestor markers identify root and child executables without escaping the bound
+ok 158 - nested ancestor markers identify root and child executables without escaping the bound
+  ---
+  duration_ms: 70.5865
+  type: 'test'
+  ...
+# Subtest: nested marker syntax rejects traversal, absolute, empty, dot, null and glob segments
+ok 159 - nested marker syntax rejects traversal, absolute, empty, dot, null and glob segments
+  ---
+  duration_ms: 9.3345
+  type: 'test'
+  ...
+# Subtest: every nested marker directory and final file is checked with lstat
+ok 160 - every nested marker directory and final file is checked with lstat
+  ---
+  duration_ms: 10.2359
+  type: 'test'
+  ...
+# Subtest: marker symlinks and wrong component types fail closed without trying a fallback
+ok 161 - marker symlinks and wrong component types fail closed without trying a fallback
+  ---
+  duration_ms: 16.3452
+  type: 'test'
+  ...
+# Subtest: projection exports only exact scalar leaves, excluding credentials even inside a selected level
+ok 162 - projection exports only exact scalar leaves, excluding credentials even inside a selected level
+  ---
+  duration_ms: 9.9497
+  type: 'test'
+  ...
+# Subtest: merge preserves unselected destination bytes, BOM, escaped keys, credentials and numeric IDs
+ok 163 - merge preserves unselected destination bytes, BOM, escaped keys, credentials and numeric IDs
+  ---
+  duration_ms: 2.6973
+  type: 'test'
+  ...
+# Subtest: missing destination and missing ancestor branches create only projected fields
+ok 164 - missing destination and missing ancestor branches create only projected fields
+  ---
+  duration_ms: 0.9025
+  type: 'test'
+  ...
+# Subtest: absent incoming fields preserve destination progress; explicit false/zero restores resets
+ok 165 - absent incoming fields preserve destination progress; explicit false/zero restores resets
+  ---
+  duration_ms: 0.6364
+  type: 'test'
+  ...
+# Subtest: synthetic safety projection reverses progress without restoring old credentials or preferences
+ok 166 - synthetic safety projection reverses progress without restoring old credentials or preferences
+  ---
+  duration_ms: 0.8242
+  type: 'test'
+  ...
+# Subtest: malformed, duplicate, escaped-duplicate and prototype keys fail without leaking data
+ok 167 - malformed, duplicate, escaped-duplicate and prototype keys fail without leaking data
+  ---
+  duration_ms: 3.6772
+  type: 'test'
+  ...
+# Subtest: selected fields reject containers, wrong types and unsafe numbers; unselected fields never become a payload
+ok 168 - selected fields reject containers, wrong types and unsafe numbers; unselected fields never become a payload
+  ---
+  duration_ms: 1.1522
+  type: 'test'
+  ...
+# Subtest: incompatible live ancestors fail instead of clobbering unrelated destination data
+ok 169 - incompatible live ancestors fail instead of clobbering unrelated destination data
+  ---
+  duration_ms: 0.8222
+  type: 'test'
+  ...
+# Subtest: rules reject ambiguous paths, overlaps, wildcards, file escapes and unbounded subtree types
+ok 170 - rules reject ambiguous paths, overlaps, wildcards, file escapes and unbounded subtree types
+  ---
+  duration_ms: 0.9365
+  type: 'test'
+  ...
+# Subtest: bounded UTF-8 parsing rejects malformed encoding, excessive input/depth/nodes and oversized output
+ok 171 - bounded UTF-8 parsing rejects malformed encoding, excessive input/depth/nodes and oversized output
+  ---
+  duration_ms: 209.9374
+  type: 'test'
+  ...
+# Subtest: string leaf support remains bounded and cannot export nested objects
+ok 172 - string leaf support remains bounded and cannot export nested objects
+  ---
+  duration_ms: 0.888
+  type: 'test'
+  ...
+# Subtest: all 74 shipped BombSquad scalar mappings round-trip while sibling secrets remain local
+ok 173 - all 74 shipped BombSquad scalar mappings round-trip while sibling secrets remain local
+  ---
+  duration_ms: 5.5472
+  type: 'test'
+  ...
+# Subtest: missing requested edition cannot restore into the selected edition's install-relative saves
+ok 174 - missing requested edition cannot restore into the selected edition's install-relative saves
+  ---
+  duration_ms: 35.2502
+  type: 'test'
+  ...
+# Subtest: standalone Steam selector stable during play retains pinned owner
+ok 175 - standalone Steam selector stable during play retains pinned owner
+  ---
+  duration_ms: 14.1381
+  type: 'test'
+  ...
+# Subtest: standalone Steam selector change during play rejects stale recipe
+ok 176 - standalone Steam selector change during play rejects stale recipe
+  ---
+  duration_ms: 3.5271
+  type: 'test'
+  ...
+# Subtest: filtered Steam selector stable during play retains pinned owner
+ok 177 - filtered Steam selector stable during play retains pinned owner
+  ---
+  duration_ms: 3.2878
+  type: 'test'
+  ...
+# Subtest: filtered Steam selector change during play rejects stale recipe
+ok 178 - filtered Steam selector change during play rejects stale recipe
+  ---
+  duration_ms: 3.3552
+  type: 'test'
+  ...
+# Subtest: Saved Games redirection during restore staging fails before live mutation
+ok 179 - Saved Games redirection during restore staging fails before live mutation
+  ---
+  duration_ms: 73.524
+  type: 'test'
+  ...
+# Subtest: SteamID64 conversion is exact and rejects non-individual or zero identities
+ok 180 - SteamID64 conversion is exact and rejects non-individual or zero identities
+  ---
+  duration_ms: 1.8876
+  type: 'test'
+  ...
+# Subtest: unique MostRecent selects identity, never timestamps or directory modification time
+ok 181 - unique MostRecent selects identity, never timestamps or directory modification time
+  ---
+  duration_ms: 0.9977
+  type: 'test'
+  ...
+# Subtest: missing, multiple, duplicate, malformed and nonnumeric identities fail closed
+ok 182 - missing, multiple, duplicate, malformed and nonnumeric identities fail closed
+  ---
+  duration_ms: 1.2688
+  type: 'test'
+  ...
+# Subtest: client root and owner are explicit; missing save directory is resolved without creating it
+ok 183 - client root and owner are explicit; missing save directory is resolved without creating it
+  ---
+  duration_ms: 40.5831
+  type: 'test'
+  ...
+# Subtest: changed selection, missing account directory and missing client markers fail closed
+ok 184 - changed selection, missing account directory and missing client markers fail closed
+  ---
+  duration_ms: 57.5505
+  type: 'test'
+  ...
+# Subtest: selector rejects traversal, invalid app IDs and arbitrary path components
+ok 185 - selector rejects traversal, invalid app IDs and arbitrary path components
+  ---
+  duration_ms: 13.2039
+  type: 'test'
+  ...
+# Subtest: linked account directories are never traversed
+ok 186 - linked account directories are never traversed
+  ---
+  duration_ms: 17.5107
+  type: 'test'
+  ...
+# Subtest: unreadable identity errors contain no account name or file contents
+ok 187 - unreadable identity errors contain no account name or file contents
+  ---
+  duration_ms: 19.3497
+  type: 'test'
+  ...
+# Subtest: owner validation rejects other account/app and unbound legacy snapshots
+ok 188 - owner validation rejects other account/app and unbound legacy snapshots
+  ---
+  duration_ms: 0.8101
+  type: 'test'
+  ...
+# Subtest: synthetic profile restore contract preserves other account and excludes Steam credentials
+ok 189 - synthetic profile restore contract preserves other account and excludes Steam credentials
+  ---
+  duration_ms: 191.0739
+  type: 'test'
+  ...
+# Subtest: pre-capability resolver refuses Steam and projection selectors without falling back
+ok 190 - pre-capability resolver refuses Steam and projection selectors without falling back
+  ---
+  duration_ms: 7.868
+  type: 'test'
+  ...
+# Subtest: whole-directory restore refuses account change during staging before any live rename
+ok 191 - whole-directory restore refuses account change during staging before any live rename
+  ---
+  duration_ms: 246.1398
+  type: 'test'
+  ...
+# Subtest: selected-files restore refuses account change during staging before any live rename
+ok 192 - selected-files restore refuses account change during staging before any live rename
+  ---
+  duration_ms: 219.3143
+  type: 'test'
+  ...
+# Subtest: filtered-files restore refuses account change during staging before any live rename
+ok 193 - filtered-files restore refuses account change during staging before any live rename
+  ---
+  duration_ms: 184.7306
+  type: 'test'
+  ...
+# Subtest: verified root requires and invokes its guard without a Steam owner before snapshot
+ok 194 - verified root requires and invokes its guard without a Steam owner before snapshot
+  ---
+  duration_ms: 28.999
+  type: 'test'
+  ...
+# Subtest: verified root without Steam owner rejects changeConfig during restore staging
+ok 195 - verified root without Steam owner rejects changeConfig during restore staging
+  ---
+  duration_ms: 128.2413
+  type: 'test'
+  ...
+# Subtest: verified root without Steam owner rejects changeLaunch during restore staging
+ok 196 - verified root without Steam owner rejects changeLaunch during restore staging
+  ---
+  duration_ms: 92.3398
+  type: 'test'
+  ...
+# Subtest: cloud upload rechecks a verified root without Steam owner after archiving
+ok 197 - cloud upload rechecks a verified root without Steam owner after archiving
+  ---
+  duration_ms: 41.1163
+  type: 'test'
+  ...
+# Subtest: cloud download forwards generic root guard to restore after extraction
+ok 198 - cloud download forwards generic root guard to restore after extraction
+  ---
+  duration_ms: 45.5275
+  type: 'test'
+  ...
+# Subtest: Steam storage namespaces fit the server and separate accounts, apps and editions
+ok 199 - Steam storage namespaces fit the server and separate accounts, apps and editions
+  ---
+  duration_ms: 2.3083
+  type: 'test'
+  ...
+# Subtest: manual lists, snapshots, restore and prune stay within owner scope
+ok 200 - manual lists, snapshots, restore and prune stay within owner scope
+  ---
+  duration_ms: 583.7103
+  type: 'test'
+  ...
+# Subtest: cloud upload/list/download and sync timestamps use account AND edition scopes
+ok 201 - cloud upload/list/download and sync timestamps use account AND edition scopes
+  ---
+  duration_ms: 440.5135
+  type: 'test'
+  ...
+# Subtest: cloud archive missing/wrong owner cannot inherit cached metadata or touch live saves
+ok 202 - cloud archive missing/wrong owner cannot inherit cached metadata or touch live saves
+  ---
+  duration_ms: 162.992
+  type: 'test'
+  ...
+# Subtest: prelaunch owner is required and never recaptured after game exit
+ok 203 - prelaunch owner is required and never recaptured after game exit
+  ---
+  duration_ms: 117.1696
+  type: 'test'
+  ...
+# Subtest: mid-upload account switch fails before network upload and never marks a new owner synced
+ok 204 - mid-upload account switch fails before network upload and never marks a new owner synced
+  ---
+  duration_ms: 55.2814
+  type: 'test'
+  ...
+# Subtest: legacy unowned snapshot restored through owner scope is rejected before mutation
+ok 205 - legacy unowned snapshot restored through owner scope is rejected before mutation
+  ---
+  duration_ms: 68.3621
+  type: 'test'
+  ...
+# Subtest: Steam selector resolves no path without a binding or on an unsupported runtime
+ok 206 - Steam selector resolves no path without a binding or on an unsupported runtime
+  ---
+  duration_ms: 18.7404
+  type: 'test'
+  ...
+# Subtest: ordinary after-play preserves unsupported/no-saves results and resolves the exit-time root
+ok 207 - ordinary after-play preserves unsupported/no-saves results and resolves the exit-time root
+  ---
+  duration_ms: 1.1009
+  type: 'test'
+  ...
+# Subtest: filtered restore rejects an account switch during staging before live mutation
+ok 208 - filtered restore rejects an account switch during staging before live mutation
+  ---
+  duration_ms: 64.3912
+  type: 'test'
+  ...
+# Subtest: selected restore rejects an account switch during staging before live mutation
+ok 209 - selected restore rejects an account switch during staging before live mutation
+  ---
+  duration_ms: 73.9386
+  type: 'test'
+  ...
+# Subtest: whole-tree restore rejects an account switch during staging before live mutation
+ok 210 - whole-tree restore rejects an account switch during staging before live mutation
+  ---
+  duration_ms: 70.5986
+  type: 'test'
+  ...
+# Subtest: Steam identity replacement during open fails closed
+ok 211 - Steam identity replacement during open fails closed
+  ---
+  duration_ms: 11.4848
+  type: 'test'
+  ...
+# Subtest: Steam identity replacement during read fails closed
+ok 212 - Steam identity replacement during read fails closed
+  ---
+  duration_ms: 10.7226
+  type: 'test'
+  ...
+# Subtest: shipped root hash and duplicate bins marker resolve the actual launch cwd
+ok 213 - shipped root hash and duplicate bins marker resolve the actual launch cwd
+  ---
+  duration_ms: 32.6346
+  type: 'test'
+  ...
+# Subtest: missing/current executable and manual launch context must be proven
+ok 214 - missing/current executable and manual launch context must be proven
+  ---
+  duration_ms: 6.4657
+  type: 'test'
+  ...
+# Subtest: root/config/child syntax and parent bounds fail closed
+ok 215 - root/config/child syntax and parent bounds fail closed
+  ---
+  duration_ms: 8.1098
+  type: 'test'
+  ...
+# Subtest: custom alias, oversized config, missing config or marker cannot select a default root
+ok 216 - custom alias, oversized config, missing config or marker cannot select a default root
+  ---
+  duration_ms: 30.8906
+  type: 'test'
+  ...
+# Subtest: junctions in marker, payload, package ancestors and final file symlinks are rejected
+ok 217 - junctions in marker, payload, package ancestors and final file symlinks are rejected
+  ---
+  duration_ms: 25.1034
+  type: 'test'
+  ...
+# Subtest: binding revalidates active config and authoritative manual launch settings
+ok 218 - binding revalidates active config and authoritative manual launch settings
+  ---
+  duration_ms: 26.4117
+  type: 'test'
+  ...
+# Subtest: production manual context rebuilds current edition/catalog arguments; actual launch cwd wins
+ok 219 - production manual context rebuilds current edition/catalog arguments; actual launch cwd wins
+  ---
+  duration_ms: 14.6407
+  type: 'test'
+  ...
+# Subtest: real SaveData synthetic roundtrip preserves preferences/auth, restores slots and supports safety undo
+ok 220 - real SaveData synthetic roundtrip preserves preferences/auth, restores slots and supports safety undo
+  ---
+  duration_ms: 331.5787
+  type: 'test'
+  ...
+# Subtest: wave changes saves only; integrated resolver works and opt-out/removal stays disabled
+ok 221 - wave changes saves only; integrated resolver works and opt-out/removal stays disabled
+  ---
+  duration_ms: 24.5549
+  type: 'test'
+  ...
+# Subtest: frozen pre-cloud-completion resolver rejects the new capability rather than ignoring content assertions
+ok 222 - frozen pre-cloud-completion resolver rejects the new capability rather than ignoring content assertions
+  ---
+  duration_ms: 8.9681
+  type: 'test'
+  ...
+# Subtest: verified root without Steam owner is bound before play and rechecked after staging
+ok 223 - verified root without Steam owner is bound before play and rechecked after staging
+  ---
+  duration_ms: 283.7423
+  type: 'test'
+  ...
+# Subtest: uses the redirected value and expands Windows environment names case-insensitively
+ok 224 - uses the redirected value and expands Windows environment names case-insensitively
+  ---
+  duration_ms: 3.6958
+  type: 'test'
+  ...
+# Subtest: malformed, ambiguous and unresolved locations never become fallback roots
+ok 225 - malformed, ambiguous and unresolved locations never become fallback roots
+  ---
+  duration_ms: 2.4291
+  type: 'test'
+  ...
+# Subtest: status 1 access denied or missing value, timeouts and process failures fail closed
+ok 226 - status 1 access denied or missing value, timeouts and process failures fail closed
+  ---
+  duration_ms: 2.2576
+  type: 'test'
+  ...
+# Subtest: redirection is reread, query is bounded and non-Windows never invokes registry
+ok 227 - redirection is reread, query is bounded and non-Windows never invokes registry
+  ---
+  duration_ms: 0.6412
+  type: 'test'
+  ...
+1..227
+# tests 227
+# suites 0
+# pass 227
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7621.8814

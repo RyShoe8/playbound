@@ -1,0 +1,295 @@
+{
+  "reviewedAt": "2026-12-08T02:46:13.684Z",
+  "publicCapturedAt": "2026-12-08T02:42:16.779Z",
+  "scope": [
+    "stronghold-crusader-hd/ucp3-playbound",
+    "stronghold-crusader-hd/stronghold-europe",
+    "thief-gold/the-black-parade"
+  ],
+  "verification": "Primary source and installed shipped artifacts reviewed. Not gameplay tested.",
+  "proposedOperationCount": 0,
+  "waveDecision": "No activation wave: all three current explicit opt-outs remain necessary. This is completed source review with precise runtime ownership blockers, not unreviewed or no-progression classification.",
+  "outcomes": [
+    {
+      "gameSlug": "stronghold-crusader-hd",
+      "editionSlug": "ucp3-playbound",
+      "status": "reviewed-technical-blocker",
+      "reason": "Catalog installs UCP3 GUI v1.0.20 (exeHint ucp3-gui), not the selected Crusader executable. Pinned GUI has gameDataPath, arbitrary launch arguments/environment and a separate chosen game path; pinned framework applies --ucp-game-data-path in memory. GUI lifetime is not child-game lifetime. A default Documents recipe can back up/restore another installation or run while the real game is open.",
+      "requiredCapability": "Bind actual chosen Crusader executable/build, child process lifetime and final effective data root before launch. Resolve --ucp-game-data-path and configpath.txt with their verified precedence/append behavior; distinguish HD/Extreme routes. Recheck owner/root/arguments during restore. Snapshot only reviewed .sav slots, with matching preset/content. Unknown GUI launch state must reject.",
+      "sourcePins": [
+        "299673e2b78181db0abcfcef06efd85ff1f618ea",
+        "284b396b82d70302852eeffe3cb54622ca5b14b7"
+      ],
+      "payloadEvidence": "Installed stock HD readme proves Documents/Stronghold Crusader/saves/*.sav for stock defaults only; it does not prove UCP3 selected-profile ownership.",
+      "platformLimit": "Windows catalog GUI route only. A Linux GUI build or Wine process does not imply native game-save roots.",
+      "providerManaged": false
+    },
+    {
+      "gameSlug": "stronghold-crusader-hd",
+      "editionSlug": "stronghold-europe",
+      "status": "reviewed-technical-blocker",
+      "reason": "Catalog manual route selects no artifact/version or launch executable. Official project file index offers HD1.5.6 based on CrusaderHD1.4 and a separate3.0 release candidate with Crusader.exe theater and Stronghold.exe classic modes. Stock GOG files are not evidence of either modified executable save namespace. Copying a shared stock Documents root would not establish edition ownership.",
+      "requiredCapability": "First pin the installed Europe artifact/version and actual mode/executable. Statically inspect that package for save namespace and configpath behavior, then bind its effective root and closed process to this edition. If it shares the stock save namespace, explicitly establish shared ownership rather than pretend isolation. No generic new capability can infer an unselected package.",
+      "sources": [
+        "https://www.moddb.com/mods/stronghold-europe/downloads",
+        "https://www.moddb.com/mods/stronghold-europe/downloads/stronghold-europe-hd-v15-beta",
+        "https://www.moddb.com/mods/stronghold-europe/downloads/stronghold-crusader-europe-30"
+      ],
+      "knownArtifacts": [
+        {
+          "name": "Stronghold_Europe_HD_1.5.6.zip",
+          "basis": "HD1.4",
+          "source": "official uploader CyberCorpse"
+        },
+        {
+          "name": "Stronghold.rar",
+          "bytes": 249881178,
+          "md5": "05bc3e0f642d4dc5b331d20e9a8f8444",
+          "basis": "3.0 RC; UCP2.14, two executable modes"
+        }
+      ],
+      "accessLimit": "Direct node retrieval of ModDB returned403, but browser-indexed primary pages were successfully read. The blocker is missing installed package/mode ownership, not merely inaccessible documentation.",
+      "platformLimit": "Windows game route; no native Unix save profile established.",
+      "providerManaged": false
+    },
+    {
+      "gameSlug": "thief-gold",
+      "editionSlug": "the-black-parade",
+      "status": "reviewed-technical-blocker",
+      "reason": "Current manual route uses AngelLoader. Pinned loader source computes saves as FM install base + selected FM InstalledDir + saves; fm_path may be custom and defaults to game/FMs. Loader can uninstall a mission and move its save backup to separately configured storage. Catalog does not bind the FM archive/version, selected InstalledDir, effective fm_path or actual game launch. Base SAVES is the wrong campaign.",
+      "requiredCapability": "Capture actual NewDark executable, resolved fm_path (including command-line override/selector state), selected Black Parade FM directory and archive/version at launch; verify this association and closed game throughout restore. Bind fresh-install mapping after matching mission content installation; do not choose newest wildcard FM. Handle installed mission saves separately from loader backup archives. A generic effective-FM runtime selector can then expose the one verified saves directory with a reviewed .sav payload.",
+      "sourcePins": [
+        "9e5d3550db6fb5032bc93ee3d9a6e14b73dbc818"
+      ],
+      "sources": [
+        "https://www.moddb.com/mods/thief-the-black-parade",
+        "https://github.com/FenPhoenix/AngelLoader/tree/9e5d3550db6fb5032bc93ee3d9a6e14b73dbc818"
+      ],
+      "platformLimit": "Windows NewDark/AngelLoader route. Wine needs its actual prefix/runtime binding; no native Linux/macOS recipe.",
+      "providerManaged": false
+    }
+  ],
+  "guards": [
+    {
+      "kind": "edition",
+      "key": "stronghold-crusader-hd/ucp3-playbound",
+      "expected": {
+        "installConfig": {
+          "playbound_installer": {
+            "kind": "github-installer",
+            "repo": "UnofficialCrusaderPatch/UCP3-GUI",
+            "assetPattern": "UCP3-GUI_.*_x64-setup\\.exe$",
+            "exeHint": "ucp3-gui",
+            "versionLabel": "v1.0.20",
+            "fixes": {
+              "saves": false
+            }
+          },
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install Stronghold Crusader HD from GOG. Download the official UCP3 GUI, select the copied Crusader folder, then apply the same preset as the rest of your party.",
+                "command": null
+              }
+            ]
+          }
+        }
+      },
+      "decision": "retain existing saves:false; no mutation proposed",
+      "baseFixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "%DOCUMENTS%/Stronghold Crusader/saves",
+              "files": [
+                "*.sav"
+              ],
+              "notice": "Backs up HD save slots in the standard Documents folder. Trail completion, settings, custom maps and configpath.txt overrides are excluded. Load with matching game/patch and map versions. UCP3 and Stronghold Europe are not covered."
+            },
+            "verified": "Firefly save-transfer and override documentation reviewed. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "stronghold-crusader-hd/stronghold-europe",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install a clean Stronghold Crusader HD copy, download Stronghold Europe from its verified project page, and extract it into a separate PlayBound edition folder.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      },
+      "decision": "retain existing saves:false; no mutation proposed",
+      "baseFixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "%DOCUMENTS%/Stronghold Crusader/saves",
+              "files": [
+                "*.sav"
+              ],
+              "notice": "Backs up HD save slots in the standard Documents folder. Trail completion, settings, custom maps and configpath.txt overrides are excluded. Load with matching game/patch and map versions. UCP3 and Stronghold Europe are not covered."
+            },
+            "verified": "Firefly save-transfer and override documentation reviewed. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "thief-gold/the-black-parade",
+      "expected": {
+        "installConfig": {
+          "manual": {
+            "steps": [
+              {
+                "platform": "all",
+                "text": "Install Thief Gold, apply the current TFix/NewDark package if needed, then install The Black Parade through AngelLoader into a separate PlayBound edition.",
+                "command": null
+              }
+            ]
+          },
+          "playbound_installer": {
+            "fixes": {
+              "saves": false
+            }
+          }
+        }
+      },
+      "decision": "retain existing saves:false; no mutation proposed",
+      "baseFixes": {
+        "saves": {
+          "win32": {
+            "path": {
+              "directory": "{installDir}/SAVES",
+              "files": [
+                "game*.sav"
+              ],
+              "notice": "Backs up original campaign save slots. Fan missions, custom save folders and key bindings are separate. Restore with matching game content."
+            },
+            "verified": "Community save-manifest-confirmed rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+          }
+        }
+      }
+    }
+  ],
+  "sourceReceipts": [
+    {
+      "url": "https://raw.githubusercontent.com/UnofficialCrusaderPatch/UnofficialCrusaderPatch3/284b396b82d70302852eeffe3cb54622ca5b14b7/content/ucp/code/fixes/gamedatapath.lua",
+      "sha256": "9d96481c78a6226218f15945aeac59567cd78f20dcfb29606e37b7407fa2a767"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/UnofficialCrusaderPatch/UnofficialCrusaderPatch3/284b396b82d70302852eeffe3cb54622ca5b14b7/README.md",
+      "sha256": "9eff219e2300193403ebec36b859e836a26ba637ecf84853f2f14278e844fba6"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FenPhoenix/AngelLoader/9e5d3550db6fb5032bc93ee3d9a6e14b73dbc818/AngelLoader/FMBackupAndRestore.cs",
+      "sha256": "1e75c3d11098b6a9ef78c2c8406197d583f09cba20f5719909e4bbfcdba804c2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FenPhoenix/AngelLoader/9e5d3550db6fb5032bc93ee3d9a6e14b73dbc818/AngelLoader/GameConfigFiles.cs",
+      "sha256": "40b07a278b04d25506ecaa9559a7a621b4b2702ff9811cb74add85c9af45fc41"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/FenPhoenix/AngelLoader/9e5d3550db6fb5032bc93ee3d9a6e14b73dbc818/AngelLoader/Common/Paths.cs",
+      "sha256": "657603140108e3fbb01822103d7dec6a3c4bd45bbd6d0f45efe56e0ab8fa8bbb"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/UnofficialCrusaderPatch/UCP3-GUI/299673e2b78181db0abcfcef06efd85ff1f618ea/src-tauri/src/gui_config.rs",
+      "sha256": "08bba6d3523c92355c2057c32d36066db8b6c04e63991e56d6eb381c7884249c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/UnofficialCrusaderPatch/UCP3-GUI/299673e2b78181db0abcfcef06efd85ff1f618ea/README.md",
+      "sha256": "1a9442f2fb4be417844963034d22085ed8b7b16c57eebfee3a9ad6c40e9c3e66"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/UnofficialCrusaderPatch/UCP3-GUI/299673e2b78181db0abcfcef06efd85ff1f618ea/src/components/ucp-tabs/launch/launch-options/option-game-data-path.ts",
+      "status": 200,
+      "sha256": "27d63f450c88e52389eb6d2159dc285793812106fb5895c548661ce3b5111b36"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/UnofficialCrusaderPatch/UCP3-GUI/299673e2b78181db0abcfcef06efd85ff1f618ea/src/components/ucp-tabs/launch/game-starter/game-starter.tsx",
+      "status": 200,
+      "sha256": "6b2b6fb614121f9127a9e31d932ea827eba6c9b3aa99f3947425725115b56ae7"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/UnofficialCrusaderPatch/UCP3-GUI/299673e2b78181db0abcfcef06efd85ff1f618ea/src/function/gui-settings/LaunchSettings.ts",
+      "status": 200,
+      "sha256": "3da7f78e2b1a95bf50916e55920cddc5086249dbccaaa50918b9a8f77b6698c7"
+    },
+    {
+      "url": "https://www.moddb.com/mods/stronghold-europe",
+      "status": 403,
+      "sha256": "232e9fcc2a5b4b3bfe9a3a1b9a360f96c91c96075aa6119a35fd337aeae753a2"
+    },
+    {
+      "url": "https://www.moddb.com/mods/stronghold-europe/downloads",
+      "status": 403,
+      "sha256": "212253f6067adc6bd49ca865ec388bd067105d08e15b9d4b10be7b13e3dec247"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/UnofficialCrusaderPatch/UCP3-GUI/299673e2b78181db0abcfcef06efd85ff1f618ea/src/components/ucp-tabs/launch/launch-options/ucp-args.ts",
+      "status": 200,
+      "sha256": "c45aae8787dbc50d66aa4fc4f6fc244e3412852f77138609b7e0b0298fd32b79"
+    }
+  ],
+  "localReceipts": [
+    {
+      "path": "D:/GOG/Stronghold Crusader Extreme HD/readme_en.html",
+      "sha256": "0a6dd586ce59d516cd258bf545a5b95ed47b5f99525e28ee43f2be496d1fcf24",
+      "inspection": "Read-only shipped static artifact; no player save content read, no execution"
+    },
+    {
+      "path": "D:/GOG/Stronghold Crusader Extreme HD/Stronghold Crusader.exe",
+      "sha256": "3bb0a8c1e72331b3a30a5aa93ed94beca0081b476b04c1960e26d5b45387ac5a",
+      "inspection": "Read-only shipped static artifact; no player save content read, no execution"
+    },
+    {
+      "path": "D:/GOG/Thief 2 - The Metal Age/doc/cam_mod.ini",
+      "sha256": "d34c15ef40b356e4670ebe29aa876a5b3dfa777eea7ae66fca523958f4a0924d",
+      "inspection": "Read-only shipped static artifact; no player save content read, no execution"
+    },
+    {
+      "path": "D:/GOG/Thief 2 - The Metal Age/doc/fm_selector_api.txt",
+      "sha256": "ad28239850113441679682f16d87a408b62192236bad3fba7eb65a2c7025ec06",
+      "inspection": "Read-only shipped static artifact; no player save content read, no execution"
+    }
+  ],
+  "additionalSources": [
+    "https://firefly-studios.helpshift.com/hc/en/9-stronghold-crusader-legacy-hd/faq/279-cannot-load-or-save/"
+  ],
+  "publicSources": [
+    {
+      "slug": "stronghold-crusader-hd",
+      "install": "https://playbound.club/api/games/stronghold-crusader-hd/install",
+      "editions": "https://playbound.club/api/games/stronghold-crusader-hd/editions"
+    },
+    {
+      "slug": "thief-gold",
+      "install": "https://playbound.club/api/games/thief-gold/install",
+      "editions": "https://playbound.club/api/games/thief-gold/editions"
+    }
+  ],
+  "validation": {
+    "tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "platformOptOutChecks": 9,
+    "gameplayTested": false,
+    "catalogMutations": 0
+  }
+}

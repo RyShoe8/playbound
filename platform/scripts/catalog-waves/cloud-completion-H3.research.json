@@ -1,0 +1,152 @@
+{
+  "capturedAt": "2026-12-08T02:45:01.270Z",
+  "scope": [
+    "heroes-of-might-and-magic-3-complete/playbound-hd-multiplayer",
+    "heroes-of-might-and-magic-3-complete/hota",
+    "thief-2-the-metal-age/t2x-shadows-of-the-metal-age"
+  ],
+  "wavePurpose": "No activation operations. Three existing opt-outs retained; exact current values recorded as reviewedGuards. All audits resolved to source-backed technical blockers.",
+  "publicSnapshotsFile": "cloud-completion-H3.public.json",
+  "sources": {
+    "hd": {
+      "url": "https://sites.google.com/site/heroes3hd/eng/changelog",
+      "type": "primary author changelog",
+      "findings": [
+        "Games subdirectories are used by the scenario/save manager.",
+        "HD+ and HotA protected saves have version-specific compatibility changes.",
+        "HD+ writes player save passwords to passwords.txt; whole-folder copying is unsafe."
+      ]
+    },
+    "hota": {
+      "url": "https://h3hota.com/en/faq",
+      "type": "primary project FAQ",
+      "findings": [
+        "Q13: HotA adds files without replacing originals; HotA and SoD remain playable together.",
+        "Q20: original campaigns are not available in HotA; save compatibility must not be inferred from shared installation."
+      ]
+    },
+    "hotaRoot": {
+      "url": "https://www.gog.com/forum/heroes_of_might_and_magic_iii_horn_of_the_abyss/official_getting_started_troubleshooting_guide/page1",
+      "type": "official titled store guide, corroborative newer distribution",
+      "findings": [
+        "Guide identifies Games under the installation as save location; this is corroboration, not proof of isolation for the assigned older 1.7.2 installer."
+      ]
+    },
+    "t2x": {
+      "url": "https://www.thief2x.com/download/",
+      "type": "primary project download page and installed project-authored documents",
+      "findings": [
+        "Installed v1.1 readme/FAQ requires base Thief II and Thief2.exe with Start In set to t2x.",
+        "T2X.exe offers both T2X and original Thief II and chooses working directory accordingly.",
+        "Installed v1.1 change log describes self-contained t2x subdirectory."
+      ]
+    }
+  },
+  "packageEvidence": [
+    {
+      "path": "D:\\GOG\\Thief 2 - The Metal Age\\t2x\\readme.txt",
+      "bytes": 2022,
+      "sha256": "ef96d5f737f11cd0d5a7377660e194eb981a973c2d5ec1ecec8f213fa0b2ef2c"
+    },
+    {
+      "path": "D:\\GOG\\Thief 2 - The Metal Age\\t2x\\FAQ.txt",
+      "bytes": 4730,
+      "sha256": "b4bc4c1bbdae1ce10ec6b0e248c58bfb30f3ceeeb2d5f21e832593132fc805e1"
+    },
+    {
+      "path": "D:\\GOG\\Thief 2 - The Metal Age\\t2x\\version_1_1_readme.txt",
+      "bytes": 4240,
+      "sha256": "237a89da511a31eecc69bb1d6d6640b339ef39d8a1679987762f3468b05f4680"
+    },
+    {
+      "path": "D:\\GOG\\Thief 2 - The Metal Age\\Thief2.exe",
+      "bytes": 4633088,
+      "sha256": "ebd11227cfbf5679d10dcd992d57d8856b9910558b180518576258033d60230d"
+    },
+    {
+      "path": "D:\\GOG\\Thief 2 - The Metal Age\\t2x\\t2x.exe",
+      "bytes": 593920,
+      "sha256": "658fdf5160d9ca603b3168c95d51b23bdfcd23f1638ccd31ec7846c97dbbed18"
+    }
+  ],
+  "staticEngineStrings": [
+    "saves",
+    "saves\\quick.sav",
+    "%s\\game%04d.sav",
+    "startmis.sav"
+  ],
+  "outcomes": [
+    {
+      "key": "heroes-of-might-and-magic-3-complete/playbound-hd-multiplayer",
+      "status": "blocked-safe",
+      "platforms": "Windows installer; no native macOS/Linux route verified",
+      "root": "Selected Heroes III installation/Games (shared engine directory)",
+      "blocker": "HD_Launcher selects engine/content at runtime; current install config and save context do not bind that selection. Shared Games filenames do not establish original/HotA/WoG ownership. Whole-folder selection additionally includes password sidecars.",
+      "requirement": "Bind selected engine/content and isolate its saves (or an explicit shared-library backup contract); select only proven progress payloads and exclude password/lobby data. No generic whole-Games recipe.",
+      "sources": [
+        "hd",
+        "hota"
+      ]
+    },
+    {
+      "key": "heroes-of-might-and-magic-3-complete/hota",
+      "status": "blocked-safe",
+      "platforms": "Windows 1.7.2 installer into existing Complete directory; other host platforms unsupported",
+      "root": "Existing Complete installation/Games; not an isolated HotA namespace",
+      "blocker": "Public installer explicitly overlays Complete and exeHint HotA|Heroes3 can select either engine. Official FAQ confirms coexistence, not save compatibility. Existing glob filters cannot distinguish engine/version ownership in shared saved-game payloads.",
+      "requirement": "Bind the actual HotA executable/version and validate save payload ownership, or establish an isolated runtime save directory. Preserve original/other expansion saves during restore.",
+      "sources": [
+        "hota",
+        "hd",
+        "hotaRoot"
+      ]
+    },
+    {
+      "key": "thief-2-the-metal-age/t2x-shadows-of-the-metal-age",
+      "status": "blocked-safe",
+      "platforms": "Windows v1.1 legacy installer only; FM-loader/NewDark adaptations not interchangeable",
+      "root": "T2X launch working directory/SAVES, versus original Thief II directory/SAVES",
+      "blocker": "Current public route targets thief2 with no T2X working-directory selection. Shipped FAQ says this starts original Thief II unless Start In is t2x. T2X.exe also allows choosing original Thief II. A save-only selector cannot establish which campaign was launched or repair that route.",
+      "requirement": "Correct and bind T2X launch working directory/content before activating its separate SAVES recipe. Account for legacy v1.1 versus NewDark FM mode; exclude USER.CFG and bindings. Do not guess ownership from edition label or base SAVES.",
+      "sources": [
+        "t2x"
+      ]
+    }
+  ],
+  "limits": [
+    "No gameplay testing.",
+    "No personal save contents, credentials or launcher state read.",
+    "No installers or game executables executed.",
+    "Local T2X documents are installed evidence; this audit does not assert a checksum match to the entire original installer.",
+    "Public install and edition values captured read-only; no DB or pending writes."
+  ],
+  "reviewedGuards": [
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/playbound-hd-multiplayer",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "heroes-of-might-and-magic-3-complete/hota",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "thief-2-the-metal-age/t2x-shadows-of-the-metal-age",
+      "expected": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": false
+        }
+      }
+    }
+  ]
+}

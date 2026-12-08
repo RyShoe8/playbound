@@ -1,0 +1,271 @@
+{
+  "sourceRef": "60b6a16d43e596aaeed1348b885f2dffde67cf76",
+  "sourceVersion": "v1.8.10 (nearest published tag before catalog 1.8.11)",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/efroemling/ballistica/60b6a16d43e596aaeed1348b885f2dffde67cf76/src/assets/ba_data/python/bascenev1/_level.py",
+      "sha256": "75764d547bc061fd0f4758145caad7784303a1b47c0e4a5195e6ea5aff3bcf59",
+      "bytes": 10524
+    },
+    {
+      "url": "https://raw.githubusercontent.com/efroemling/ballistica/60b6a16d43e596aaeed1348b885f2dffde67cf76/src/assets/ba_data/python/bascenev1/_campaign.py",
+      "sha256": "d05056e8758ab8a5028889d50fbd05fb235fc3bf5f29697723d7719889ba5955",
+      "bytes": 15163
+    },
+    {
+      "url": "https://raw.githubusercontent.com/efroemling/ballistica/60b6a16d43e596aaeed1348b885f2dffde67cf76/src/ballistica/core/platform/windows/platform_windows.cc",
+      "sha256": "1d5aba07e8d906a0ffdd40de271cbfd2fe55beba9677e4172708619c303c9194",
+      "bytes": 72118
+    },
+    {
+      "url": "https://raw.githubusercontent.com/efroemling/ballistica/60b6a16d43e596aaeed1348b885f2dffde67cf76/src/ballistica/core/platform/platform.cc",
+      "sha256": "fa0cce7f11a6bc81847c9c5089b563b69b81437aa12cc0592dec255d93f2ad6d",
+      "bytes": 49977
+    },
+    {
+      "url": "https://raw.githubusercontent.com/efroemling/ballistica/60b6a16d43e596aaeed1348b885f2dffde67cf76/src/ballistica/base/support/app_config.cc",
+      "sha256": "5f61f74690fdb78633f13fa88c6ececc2b616b2890894f8812a25f6541930324",
+      "bytes": 13679
+    },
+    {
+      "url": "https://raw.githubusercontent.com/efroemling/ballistica/60b6a16d43e596aaeed1348b885f2dffde67cf76/src/assets/ba_data/python/baclassic/_achievement.py",
+      "sha256": "d7548ebe45a54f77e6f025460259965c955622b483d186e175ca6b508f144243",
+      "bytes": 58838
+    }
+  ],
+  "shippedArtifact": {
+    "url": "https://files.ballistica.net/bombsquad/builds/BombSquad_Windows_1.8.11.zip",
+    "sha256": "0c67a4a9c9da2a19a72b24f33f893888dd52f855ca00a58d3e075d87e5d490e0",
+    "bytes": 45790200,
+    "transport": "Origin TLS certificate expired; single public read used certificate-check exception. No credentials or persistent TLS setting change. No binaries executed."
+  },
+  "exactFieldMapping": [
+    {
+      "campaign": "Easy",
+      "sourceLine": 124,
+      "levels": [
+        {
+          "name": "Onslaught Training",
+          "sourceLine": 127
+        },
+        {
+          "name": "Rookie Onslaught",
+          "sourceLine": 133
+        },
+        {
+          "name": "Rookie Football",
+          "sourceLine": 139
+        },
+        {
+          "name": "Pro Onslaught",
+          "sourceLine": 145
+        },
+        {
+          "name": "Pro Football",
+          "sourceLine": 151
+        },
+        {
+          "name": "Pro Runaround",
+          "sourceLine": 157
+        },
+        {
+          "name": "Uber Onslaught",
+          "sourceLine": 163
+        },
+        {
+          "name": "Uber Football",
+          "sourceLine": 169
+        },
+        {
+          "name": "Uber Runaround",
+          "sourceLine": 175
+        }
+      ]
+    },
+    {
+      "campaign": "Default",
+      "sourceLine": 187,
+      "levels": [
+        {
+          "name": "Onslaught Training",
+          "sourceLine": 190
+        },
+        {
+          "name": "Rookie Onslaught",
+          "sourceLine": 196
+        },
+        {
+          "name": "Rookie Football",
+          "sourceLine": 202
+        },
+        {
+          "name": "Pro Onslaught",
+          "sourceLine": 208
+        },
+        {
+          "name": "Pro Football",
+          "sourceLine": 214
+        },
+        {
+          "name": "Pro Runaround",
+          "sourceLine": 220
+        },
+        {
+          "name": "Uber Onslaught",
+          "sourceLine": 226
+        },
+        {
+          "name": "Uber Football",
+          "sourceLine": 232
+        },
+        {
+          "name": "Uber Runaround",
+          "sourceLine": 238
+        },
+        {
+          "name": "The Last Stand",
+          "sourceLine": 244
+        }
+      ]
+    },
+    {
+      "campaign": "Challenges",
+      "sourceLine": 256,
+      "levels": [
+        {
+          "name": "Infinite Onslaught",
+          "sourceLine": 260
+        },
+        {
+          "name": "Infinite Runaround",
+          "sourceLine": 266
+        },
+        {
+          "name": "Race",
+          "sourceLine": 272
+        },
+        {
+          "name": "Pro Race",
+          "sourceLine": 279
+        },
+        {
+          "name": "Lake Frigid Race",
+          "sourceLine": 286
+        },
+        {
+          "name": "Football",
+          "sourceLine": 298
+        },
+        {
+          "name": "Pro Football",
+          "sourceLine": 305
+        },
+        {
+          "name": "Runaround",
+          "sourceLine": 312
+        },
+        {
+          "name": "Uber Runaround",
+          "sourceLine": 319
+        },
+        {
+          "name": "The Last Stand",
+          "sourceLine": 326
+        },
+        {
+          "name": "Tournament Infinite Onslaught",
+          "sourceLine": 333
+        },
+        {
+          "name": "Tournament Infinite Runaround",
+          "sourceLine": 340
+        },
+        {
+          "name": "Target Practice",
+          "sourceLine": 347
+        },
+        {
+          "name": "Target Practice B",
+          "sourceLine": 354
+        },
+        {
+          "name": "Meteor Shower",
+          "sourceLine": 365
+        },
+        {
+          "name": "Epic Meteor Shower",
+          "sourceLine": 372
+        },
+        {
+          "name": "Easter Egg Hunt",
+          "sourceLine": 379
+        },
+        {
+          "name": "Pro Easter Egg Hunt",
+          "sourceLine": 386
+        }
+      ]
+    }
+  ],
+  "selectedFields": [
+    "Complete (boolean)",
+    "Rating (finite number)"
+  ],
+  "excludedFields": [
+    "Campaigns.*.Selection",
+    "all High Scores/versioned score maps",
+    "Achievements",
+    "account state/credentials/tokens",
+    "Telnet Password",
+    "Player Profiles",
+    "settings",
+    "mod-defined or dynamically added campaign levels"
+  ],
+  "shippedSources": [
+    {
+      "path": "ba_data/python/bascenev1/_campaign.py",
+      "sha256": "d05056e8758ab8a5028889d50fbd05fb235fc3bf5f29697723d7719889ba5955",
+      "bytes": 15163
+    },
+    {
+      "path": "ba_data/python/bascenev1/_level.py",
+      "sha256": "75764d547bc061fd0f4758145caad7784303a1b47c0e4a5195e6ea5aff3bcf59",
+      "bytes": 10524
+    },
+    {
+      "path": "ba_data/python/baenv.py",
+      "sha256": "5d6a2908d13059cfd3ef72d8b3bdb06f429e75fb67ec9d9e24ededfc92110f50",
+      "bytes": 32467
+    },
+    {
+      "path": "BombSquad.exe",
+      "sha256": "758fa6d42470bcaab8438ea8ffb39974b97d3845d69e59e8bc960813a9d234bc",
+      "bytes": 6979584
+    }
+  ],
+  "proof": {
+    "fields": "Shipped _level.py Complete reader/writer lines 219-233; Rating reader/writer lines 266-276; level nesting lines 278-291. _campaign.py configdict lines 91-97 nests Campaigns then campaign name. The AST-enumerated constant Campaign/Level names below are exact allowlisted paths, not wildcard subtree exports.",
+    "root": "Official v1.8.10 PlatformWindows::DoGetConfigDirectoryMonolithicDefault uses SHGetKnownFolderPath(FOLDERID_LocalAppData). Public SDK app suffix is BallisticaKit; shipped 1.8.11 BombSquad.exe contains the variant suffix \\BombSquad at file offset 0x472488 and config.json at 0x4715a8. Shipped baenv.py line 253 reads config_dir/config.json. Do not use the public SDK BallisticaKit path for BombSquad.",
+    "overrides": "Core config-dir overrides default. Recipe supports standard Windows app root only; custom --config-dir/-C or legacy -cfgdir locations excluded. Native Unix roots not promoted from Windows package evidence."
+  },
+  "currentInstallObservation": {
+    "url": "https://playbound.club/api/games/bombsquad/install",
+    "fixes": null,
+    "kind": "direct-zip",
+    "urlInstalled": "https://files.ballistica.net/bombsquad/builds/BombSquad_Windows_1.8.11.zip",
+    "versionLabel": "1.8.11"
+  },
+  "rollout": "Deferred until filteredSaves, schema and saveLocations json-fields gate integrated, end-to-end SaveData tests passed and launcher released. Pure helper tests are not SaveData integration/gameplay tests.",
+  "nativePlatforms": "No new native Unix profiles; win32 only, linux/darwin false.",
+  "validation": {
+    "helperTests": 12,
+    "failed": 0,
+    "command": "node --test launcher/services/saveJsonFields.test.js",
+    "saveDataIntegrationTested": false,
+    "gameplayTested": false,
+    "combinedRegressionTests": 23,
+    "offlineWaveParserPassed": true,
+    "offlineModelSchemaPassed": true,
+    "integrationStillRequired": "Model schema acceptance is not filteredSaves transform or resolver implementation. Parent/Hagent must enforce the detailed JSON-rule schema and capability gate, integrate transactional restore, and test before release."
+  }
+}

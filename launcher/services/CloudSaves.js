@@ -171,6 +171,8 @@ async function saveStage(stage, work) {
   }
 }
 
+const { storageEditionFor, assertSaveOwnership, assertSteamSnapshotOwner } = require("./steamAccountSaves");
+
 function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempDir, fsp, path, log = () => {} }) {
   function endpoint(gameSlug, editionSlug, suffix = "") {
     return (
@@ -179,14 +181,16 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
     );
   }
 
-  async function listRemote(gameSlug, editionSlug) {
-    const res = await authedFetch(endpoint(gameSlug, editionSlug), { method: "GET" });
+  async function listRemote(gameSlug, editionSlug, { owner = null, assertCurrent = null } = {}) {
+    assertSaveOwnership(null, owner, assertCurrent);
+    const res = await authedFetch(endpoint(gameSlug, storageEditionFor(editionSlug, owner)), { method: "GET" });
     if (res.status === 404) return [];
     if (res.status === 503) throw cloudError("Cloud saves aren't switched on yet.", 503);
     if (res.status === 401) throw cloudError("Sign in to PlayBound to use cloud saves.", 401);
     if (!res.ok) throw cloudError(`Couldn't read cloud saves (${res.status})`, res.status);
     const data = await res.json();
     if (!Array.isArray(data?.snapshots)) throw Object.assign(new Error("Invalid cloud save list response"), { code: "INVALID_RESPONSE" });
+    assertSaveOwnership(null, owner, assertCurrent);
     return data.snapshots;
   }
 
@@ -198,12 +202,15 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
    * straight to storage through a presigned URL rather than through our API,
    * which is what makes a 200MB save possible at all.
    */
-  async function upload(gameSlug, editionSlug, saveDir, { maxSnapshotMb = null, only = null, filter = null } = {}) {
+  async function upload(gameSlug, editionSlug, saveDir, { maxSnapshotMb = null, only = null, filter = null, owner = null, assertCurrent = null } = {}) {
+    assertSaveOwnership(filter, owner, assertCurrent);
     const snap = await saveStage("snapshot", () => saveData.snapshot(gameSlug, editionSlug, saveDir, {
       reason: "cloud-upload",
       maxSnapshotMb,
       only,
       filter,
+      owner,
+      assertCurrent,
     }));
     if (snap.status !== "captured") return { status: snap.status, ...snap };
 
@@ -211,7 +218,8 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
     try {
       await saveStage("archive", () => zipDir(snap.dir, zipPath));
       const { size } = await fsp.stat(zipPath);
-      const res = await authedFetch(endpoint(gameSlug, editionSlug), {
+      assertSaveOwnership(filter, owner, assertCurrent);
+      const res = await authedFetch(endpoint(gameSlug, storageEditionFor(editionSlug, owner)), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ snapshotId: snap.id, bytes: size }),
@@ -224,6 +232,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
       if (!res.ok) throw cloudError(`Couldn't start upload (${res.status})`, res.status);
 
       const { uploadUrl } = await res.json();
+      assertSaveOwnership(filter, owner, assertCurrent);
       const put = await fetch(uploadUrl, {
         method: "PUT",
         headers: { "content-type": "application/zip", "content-length": String(size) },
@@ -231,6 +240,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
       });
       if (!put.ok) throw cloudError(`Upload rejected by storage (${put.status})`, put.status);
 
+      assertSaveOwnership(filter, owner, assertCurrent);
       log(`uploaded ${gameSlug} save ${snap.id} (${size} bytes)`);
       return { status: "uploaded", snapshotId: snap.id, files: snap.files, bytes: size };
     } finally {
@@ -245,9 +255,10 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
    * save folder, so the same safety snapshot is taken as any other restore and
    * a bad cloud copy stays undoable.
    */
-  async function download(gameSlug, editionSlug, saveDir, snapshotId = null, { only = null, filter = null } = {}) {
+  async function download(gameSlug, editionSlug, saveDir, snapshotId = null, { only = null, filter = null, owner = null, assertCurrent = null } = {}) {
+    assertSaveOwnership(filter, owner, assertCurrent);
     const res = await authedFetch(
-      endpoint(gameSlug, editionSlug, `/download${snapshotId ? `?snapshot=${encodeURIComponent(snapshotId)}` : ""}`),
+      endpoint(gameSlug, storageEditionFor(editionSlug, owner), `/download${snapshotId ? `?snapshot=${encodeURIComponent(snapshotId)}` : ""}`),
       { method: "GET" }
     );
     if (res.status === 404) return { status: "none" };
@@ -256,6 +267,7 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
     if (!require("./SaveData").isSafeSnapshotId(id)) throw new Error("Cloud returned an invalid snapshot id");
 
     const zipPath = path.join(tempDir(), `pb-save-dl-${gameSlug}-${id}.zip`);
+    let staging = null;
     try {
       const blob = await fetch(downloadUrl);
       if (!blob.ok) throw cloudError(`Storage refused the download (${blob.status})`, blob.status);
@@ -263,19 +275,44 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
 
       // Unpack into the local snapshot store, then restore from it, so the
       // cloud copy becomes an ordinary entry in the player's history.
-      const localDir = path.join(saveData.gameRoot(gameSlug, editionSlug), id);
-      await fsp.mkdir(localDir, { recursive: true });
-      await saveStage("extract", () => unzip(zipPath, localDir));
+      const localDir = path.join(saveData.gameRoot(gameSlug, editionSlug, { owner }), id);
+      if (owner) {
+        // Never merge an archive into an existing snapshot: a missing owner
+        // file must not inherit stale metadata from a previous extraction.
+        const parent = saveData.gameRoot(gameSlug, editionSlug, { owner });
+        await fsp.mkdir(parent, { recursive: true });
+        staging = await fsp.mkdtemp(path.join(parent, ".download-"));
+        await saveStage("extract", () => unzip(zipPath, staging));
+        assertSaveOwnership(filter, owner, assertCurrent);
+        const metadataPath = path.join(staging, ".playbound-snapshot.json");
+        const metadataStat = await fsp.lstat(metadataPath);
+        if (!metadataStat.isFile() || metadataStat.isSymbolicLink()) throw new Error("Invalid Steam snapshot metadata");
+        const meta = JSON.parse(await fsp.readFile(metadataPath, "utf8"));
+        assertSteamSnapshotOwner(meta.owner, owner);
+        if (meta.id !== id || meta.gameSlug !== gameSlug || meta.editionSlug !== (editionSlug || "official")) {
+          throw new Error("Steam snapshot identity does not match the requested archive");
+        }
+        let existing;
+        try { existing = await fsp.lstat(localDir); } catch (error) { if (error.code !== "ENOENT") throw error; }
+        if (existing && (!existing.isDirectory() || existing.isSymbolicLink())) throw new Error("Invalid existing snapshot directory");
+        // Immutable local copy of the same id wins. SaveData still validates its owner.
+        if (!existing) { await fsp.rename(staging, localDir); staging = null; }
+      } else {
+        await fsp.mkdir(localDir, { recursive: true });
+        await saveStage("extract", () => unzip(zipPath, localDir));
+      }
 
-      const restored = await saveStage("restore", () => saveData.restore(gameSlug, editionSlug, saveDir, id, { only, filter }));
+      const restored = await saveStage("restore", () => saveData.restore(gameSlug, editionSlug, saveDir, id, { only, filter, owner, assertCurrent }));
       log(`restored ${gameSlug} from cloud save ${id}`);
       return { status: "restored", snapshotId: id, ...restored };
     } finally {
+      if (staging) await fsp.rm(staging, { recursive: true, force: true }).catch(() => {});
       await fsp.rm(zipPath, { force: true }).catch(() => {});
     }
   }
 
-  return { listRemote, upload, download, decideSync, newestMtime };
+  return { listRemote, upload, download, decideSync, newestMtime,
+    withSaveData: adapter => createCloudSaves({ apiBase, authedFetch, saveData: adapter, zipDir, unzip, tempDir, fsp, path, log }) };
 }
 
 module.exports = { createCloudSaves, decideSync, newestMtime, SKEW_TOLERANCE_MS };

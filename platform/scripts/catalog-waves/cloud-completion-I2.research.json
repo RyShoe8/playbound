@@ -1,0 +1,140 @@
+{
+  "wave": "cloud-completion-I2.json",
+  "dependsOn": "cloud-completion-I.json",
+  "verification": "Source review and synthetic tests only; not gameplay tested. No production apply or binary release.",
+  "games": [
+    {
+      "slug": "risk-of-rain-2",
+      "status": "recipe-ready",
+      "platformAndEditionLimitations": "Windows external base game; real Alloyed Collective edition is Steam DLC app 2781620. Virtual official also reviewed.",
+      "finding": "Unique Steam MostRecent identity, base app 632360 profile root, owner metadata, account+edition storage, seven real main IPC routes and prelaunch/exit lifecycle are implemented. Real server route and synthetic restore-race tests passed. No account guessing or credential payload.",
+      "unblockRequirement": "Requires next signed launcher release and catalog apply; old clients fail closed. Main IPC/prelaunch/exit integration is complete and synthetic-tested.",
+      "sources": [
+        "https://www.riskofrain.com/",
+        "https://store.steampowered.com/app/632360/Risk_of_Rain_2/",
+        "https://store.steampowered.com/app/2781620/",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml",
+        "https://dfrws.org/wp-content/uploads/2024/03/Well-Played-Suspect-Forensic-examination_2024_Forensic-Science-Internati.pdf",
+        "https://steamid.one/convert/steamid64-to-accountid",
+        "https://github.com/ryodeushii/ror2-unlocker",
+        "https://github.com/HoxtonK/ror2_save_editor"
+      ],
+      "verification": "Source/community review and synthetic policy validation only; not gameplay tested.",
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "decision": "inherits reviewed base policy"
+        },
+        {
+          "slug": "alloyed-collective",
+          "virtual": false,
+          "decision": "blocked; no override or inherited path activated"
+        }
+      ],
+      "helperValidation": {
+        "command": "node --test launcher/services/steamAccountSaves.test.js",
+        "passed": 10,
+        "gameplayTested": false,
+        "productionOwnerGuardIntegrated": false
+      },
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": {
+              "steamAccount": {
+                "appId": "632360",
+                "child": "remote/UserProfiles"
+              }
+            },
+            "files": [
+              "*.xml"
+            ]
+          },
+          "verified": "Shipped/static source and community evidence reviewed; synthetic filtered snapshot/restore and ownership transport tests passed; not gameplay tested.",
+          "notice": "Windows Steam profiles for one bound account. Embedded preferences return on explicit restore; credentials/configuration excluded. Alloyed Collective uses base app 632360 with separate edition storage. Other stores, mod-managed data and non-Windows runtimes excluded."
+        }
+      },
+      "proposalWave": "cloud-completion-I2.json",
+      "fullRestoreNotice": "Standard Windows Steam profiles for the uniquely selected Steam account only. Embedded profile preferences return on restore. Credentials, Steam settings, game configuration and mod-managed saves are excluded. Alloyed Collective uses the base app namespace. Other stores and non-Windows runtimes are not covered."
+    },
+    {
+      "slug": "shadow-warrior-classic-complete",
+      "status": "recipe-ready",
+      "platformAndEditionLimitations": "Active Windows GOG DOSBox Twin Dragon slots only. The package marker can be at the executable directory or one parent above. Base/Wanton root slots await matched-root support; JFSW/SWP and custom DOSBox mounts are excluded. Virtual official inherits.",
+      "finding": "Marked standard Windows GOG DOSBox root now supports exact child dot. Filter includes base/Wanton root game?.sav and dragon/game?.sav. Synthetic restore preserves SW.CFG, DOSBox configuration and unrelated assets.",
+      "unblockRequirement": null,
+      "sources": [
+        "https://github.com/jonof/jfsw/blob/befcdd01afe5151cac2f1dabf0a7256c42537284/src/save.c",
+        "https://github.com/jonof/jfsw/blob/befcdd01afe5151cac2f1dabf0a7256c42537284/src/game.c",
+        "https://www.gog.com/en/game/shadow_warrior_complete",
+        "https://www.pcgamingwiki.com/wiki/Shadow_Warrior_Classic_Complete",
+        "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml"
+      ],
+      "verification": "Static package/source and corroborated community/store review; synthetic filtered SaveData snapshot/restore passed; not gameplay tested.",
+      "editions": [
+        {
+          "slug": "official",
+          "virtual": true,
+          "decision": "inherits reviewed base policy"
+        }
+      ],
+      "recipe": {
+        "win32": {
+          "path": {
+            "directory": {
+              "ancestor": "{exeDir}",
+              "marker": "dosbox_swarrior_single.conf",
+              "child": ".",
+              "maxParents": 1
+            },
+            "files": [
+              "game?.sav",
+              "dragon/game?.sav"
+            ]
+          },
+          "verified": "Shipped GOG package/static source reviewed; synthetic matched-root filtered snapshot/restore tested; not gameplay tested.",
+          "notice": "Windows GOG DOSBox base/Wanton and Twin Dragon slots. Restore with matching episode/version. Settings, source ports, custom mounts, VirtualStore and non-Windows runtimes excluded."
+        }
+      },
+      "proposalWave": "cloud-completion-I2.json",
+      "fullRestoreNotice": "Backs up standard Windows GOG DOSBox base/Wanton and Twin Dragon campaign slots. Restore with matching episode and game version. Source-port saves, configuration, custom mounts, Windows VirtualStore and non-Windows runtimes are separate."
+    }
+  ],
+  "evidence": [
+    "cloud-completion-I.local-evidence.json",
+    "cloud-completion-I.community.json",
+    "cloud-completion-I.steam-profile-evidence.json"
+  ],
+  "validation": "I2 schema: 2 guarded operations; I schema: 10. 18 Steam helper/controller tests, 2 real server route tests, 52 catalog/native/ancestor tests, 28 legacy SaveData checks, 14 CloudSaves checks passed. Synthetic/source review only; not gameplay tested.",
+  "mainIntegration": "cloud-completion-I.steam-handoff.md",
+  "postRaceValidation": {
+    "tests": 48,
+    "failures": 0,
+    "coverage": [
+      "H independent all-three restore staging races",
+      "generic verified launch root revalidation without Steam owner",
+      "identity replacement at open/read",
+      "filtered JSON/Quake regressions",
+      "unsupported after-play behavior"
+    ],
+    "legacySaveDataChecks": 28,
+    "legacyCloudSavesChecks": 14,
+    "targetedEslint": "passed",
+    "verification": "Source/synthetic only; not gameplay tested",
+    "parentIntegration": "Completed: main IPC, prelaunch capture, tracked-edition exit and verifiedLaunch current-input context."
+  },
+  "runtimeIntegration": {
+    "status": "implemented",
+    "main": "launcher/main.js",
+    "context": "launcher/services/main/processes.js",
+    "routingTests": "launcher/services/main/saveRouting.test.js",
+    "lifecycleTests": "launcher/services/main/saveLifecycle.test.js",
+    "freshEditionPolicy": "Manual mutations refresh known catalog/edition fixes; false/deleted overrides persist, verified cache retained offline.",
+    "fullLauncherTests": {
+      "passed": 1037,
+      "failed": 0
+    },
+    "verification": "Source/synthetic only; not gameplay tested. No production catalog apply, commits or binary release."
+  }
+}

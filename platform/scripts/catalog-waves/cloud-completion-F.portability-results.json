@@ -1,0 +1,51 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "launcher/services/cloudCompletionEditionsH.test.js",
+    "launcher/services/cloudCompletionF.test.js",
+    "launcher/services/cloudCompletionF4.test.js",
+    "launcher/services/cloudCompletionF5.test.js",
+    "launcher/services/cloudCompletionH.test.js",
+    "launcher/services/cloudCompletionI.test.js",
+    "launcher/services/cloudCompletionI2.test.js",
+    "launcher/services/cloudCompletionJ2.test.js",
+    "launcher/services/cloudCompletionNative.test.js",
+    "launcher/services/effectiveRetroArchSaveContext.test.js",
+    "launcher/services/filteredSaves.test.js",
+    "launcher/services/main/saveContext.test.js",
+    "launcher/services/main/saveLifecycle.test.js",
+    "launcher/services/main/saveRouting.test.js",
+    "launcher/services/managedRetroArchSaveLaunch.test.js",
+    "launcher/services/retroArchLaunchConfig.test.js",
+    "launcher/services/saveAncestorMarker.test.js",
+    "launcher/services/savedGamesOperation.test.js",
+    "launcher/services/saveJsonFields.test.js",
+    "launcher/services/saveRoutingReview.test.js",
+    "launcher/services/steamAccountSaves.test.js",
+    "launcher/services/steamOwnershipRelease.test.js",
+    "launcher/services/steamSaveIntegration.test.js",
+    "launcher/services/verifiedLaunchRoot.test.js",
+    "launcher/services/verifiedLaunchSaveIntegration.test.js",
+    "launcher/services/windowsSavedGames.test.js"
+  ],
+  "host": "Windows",
+  "exitCode": 0,
+  "summary": [
+    "# tests 227",
+    "# pass 227",
+    "# fail 0",
+    "# skipped 0",
+    "# duration_ms 7621.8814"
+  ],
+  "nativeLinuxMacExecution": false,
+  "scope": "New cloud-save tests plus related filtering and launch-generator regression coverage; Luanti capability tests owned by H are excluded. Static portability review only for Linux/macOS.",
+  "changes": [
+    "Managed Windows-only binding tests explicitly skip other hosts.",
+    "Compatibility test uses frozen checked-in resolver, not Git history.",
+    "Symlink fixtures use junction only on Windows, dir elsewhere.",
+    "Hydorah notice assertion reflects final shortened recipe."
+  ],
+  "fixtureBoundaries": "Registry responses injected; cloud transfer mocked; no emulator, ROM, installer, dependency download or gameplay execution."
+}

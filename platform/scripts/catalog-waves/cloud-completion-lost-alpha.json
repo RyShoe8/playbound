@@ -1,0 +1,43 @@
+{
+  "id": "cloud-completion-lost-alpha-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "stalker-lost-alpha",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "verified-launch-root",
+                  "path": {
+                    "marker": "bins/XR_3DA.exe",
+                    "config": "fsgame.ltx",
+                    "sha256": "698e7904e568d372c293e0cb0c36a8350ce6e49e63ecba2263c7a873af3c2b5f",
+                    "child": "appdata/savedgames",
+                    "maxParents": 1,
+                    "launchContract": "xr-engine-default"
+                  }
+                },
+                "files": [
+                  "*.sav",
+                  "*.dds"
+                ]
+              },
+              "notice": "Windows DC 1.4007 slots/thumbnails only. Requires default launch cwd/args and unchanged shipped fsgame.ltx. Custom config/args, other versions and Wine excluded. Close game; restore with matching content. Settings/auth stay local. Requires next launcher.",
+              "verified": "Shipped DC 1.4007 fsgame.ltx and pinned community engine source reviewed; synthetic actual SaveData backup/restore, safety undo and staged config-change rejection passed; not gameplay tested. Requires verified-launch-root capability and next launcher release."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

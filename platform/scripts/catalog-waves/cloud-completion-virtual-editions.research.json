@@ -1,0 +1,378 @@
+{
+  "checkedAt": "2026-12-08T02:16:17.206Z",
+  "implementation": "platform/src/lib/editions.ts deriveVirtualEdition/deriveInstallMethod; launcher/services/launchFixes/catalogFixes.js mergeFixes",
+  "note": "Public virtual flag plus source proves base recipe inheritance. No catalog writes or independent coverage promotion.",
+  "editions": [
+    {
+      "gameSlug": "alien-swarm",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "deus-ex-goty-edition",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "diablo-hellfire",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "dota-2",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "dragons-dogma-online",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "dune-legacy",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "dungeon-keeper-gold",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "everquest",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "f-e-a-r-platinum",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "final-fantasy-xi",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "freedoom",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "ground-control-2-operation-exodus",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "ground-control-anthology",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "heroes-of-might-and-magic-3-complete",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "holocure",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "luanti",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "marathon-2",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "medal-of-honor-allied-assault",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "mrboom",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "openarena",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "openra",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "openttd",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "pokemon-blaze-online",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "privateer-gemini-gold",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "quake-ii-enhanced",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "re-volt-rvgl",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "rimworld",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "risk-of-rain-2",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "rollercoaster-tycoon",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "stalker-anomaly",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "star-wars-knights-of-the-old-republic",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "shattered-pixel-dungeon",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "soldier-of-fortune-platinum-edition",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "space-station-14",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "star-wars-galaxies",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "star-wars-galactic-battlegrounds-saga",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "star-wars-jedi-knight-ii",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "stronghold-crusader-hd",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "team-fortress-2",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "teeworlds",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "daggerfall",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "morrowind",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "tes-arena",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "the-ur-quan-masters",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "theme-hospital",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "thief-2-the-metal-age",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "thief-gold",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "tomb-raider-123",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "triplea",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "valorant",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "wolfenstein-enemy-territory",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    },
+    {
+      "gameSlug": "ysoccer",
+      "editionSlug": "official",
+      "relationship": "generated-base-alias",
+      "coverage": "inherits parent coverage and its limitations; not an independent engine or a separate gameplay test",
+      "source": "https://playbound.club/api/launcher/catalog"
+    }
+  ]
+}

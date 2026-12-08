@@ -30,4 +30,20 @@ describe("catalog wave offline schema validation", () => {
     value.operations.push(...wave({ sizeMB: "not a number" }, "mod", "another").operations);
     await expect(validateWaveValues(value)).rejects.toThrow(/mod:example[\s\S]*mod:another/);
   });
+  it("rejects malformed save operations inside Mongoose Mixed fixes fields", async () => {
+    const fixes = { saves: { path: { requires: "unknown-save-engine", path: "{exeDir}" }, verified: "Source reviewed" } };
+    for (const [kind, key, set] of [
+      ["game", "example", { "launcherInstall.fixes": fixes }],
+      ["edition", "example/community", { "installConfig.playbound_installer.fixes": fixes }],
+      ["edition", "example/community", { installConfig: { playbound_installer: { fixes } } }],
+    ] as const) {
+      await expect(validateWaveValues(wave(set, kind, key))).rejects.toThrow("Catalog wave schema validation failed");
+    }
+  });
+  it("allows valid save-only fixes and explicit recipe removal", async () => {
+    await expect(validateWaveValues(wave({ "launcherInstall.fixes": {
+      saves: { path: "{exeDir}/saves", verified: "Source and synthetic restore checked" },
+    } }, "game"))).resolves.toBeUndefined();
+    await expect(validateWaveValues(wave({ "launcherInstall.fixes": null }, "game"))).resolves.toBeUndefined();
+  });
 });

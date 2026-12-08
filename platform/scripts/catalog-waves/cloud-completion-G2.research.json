@@ -1,0 +1,751 @@
+{
+  "capturedAt": "2026-12-08T01:54:50.047Z",
+  "status": "prepared-not-applied-not-gameplay-tested",
+  "dependency": {
+    "meteorite": "Expected fixes equal K Meteorite set. Apply after K or coalesce K+G2 into one operation with K.expected and G2.set. Other three guards are public-snapshot values.",
+    "kMeteoriteSetSha256": "f69e7d2dc1c57f1ac0010763328bec6b7c424877574cf0c2a65ac5299ead6d91"
+  },
+  "sourceReceipts": [
+    {
+      "id": "sevenTree",
+      "url": "https://api.github.com/repos/the3dfxdude/7kaa/git/trees/22ad185c3254afe0aa97938df4809dff4aa02135?recursive=1",
+      "status": 200,
+      "bytes": 318258,
+      "sha256": "e2994de31ae9c25045f97cc73a55960023d0d6959e068fc397222be39e9f752e",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "meteorProject",
+      "url": "https://raw.githubusercontent.com/Bauxitedev/meteorite/a0f084c3430e62c0023b66cf86313b37e593cb58/project.godot",
+      "status": 200,
+      "bytes": 4414,
+      "sha256": "2bbe8897add4450cbbbd8412a481f0e59fae9437ec6de1e7855ff9308c73f6d5",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "meteorSave",
+      "url": "https://raw.githubusercontent.com/Bauxitedev/meteorite/a0f084c3430e62c0023b66cf86313b37e593cb58/scripts/singletons/Saver.gd",
+      "status": 200,
+      "bytes": 948,
+      "sha256": "141bbd1c44e7f99cb04f1e67f07a000f1fa4a0625b67218c93fe972dcb3a2062",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "godotMac",
+      "url": "https://raw.githubusercontent.com/godotengine/godot/3.0-stable/platform/osx/os_osx.mm",
+      "status": 200,
+      "bytes": 65792,
+      "sha256": "784c56988717ded7789349d81e5ff0804e14299933b4040f6068866e1e15a700",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "godotUnix",
+      "url": "https://raw.githubusercontent.com/godotengine/godot/3.0-stable/drivers/unix/os_unix.cpp",
+      "status": 200,
+      "bytes": 14295,
+      "sha256": "e949d4032664c9e856098fe14d0bf46007de58cc3d2d16ca14cd1a7560fdbf53",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "seven",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/src/OSYS.cpp",
+      "status": 200,
+      "bytes": 88246,
+      "sha256": "8047b298dba152d50c1905e50abe1b732a19659aa2a33937bb55365e66209b60",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "sevenSaves",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/src/OGFILE.cpp",
+      "status": 200,
+      "bytes": 8400,
+      "sha256": "5e0b40c9c2f193d8bf2d4e232538f237b6f3f057d118e71429de8bf502363bd5",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "yAssets",
+      "url": "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/framework/Assets.java?format=raw",
+      "status": 200,
+      "bytes": 34933,
+      "sha256": "7a74d38dfddaf5acbafc20585fd5148cda9fdfa666f91c17f926af7c7b6dec3b",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "yPackage",
+      "url": "https://downloads.sourceforge.net/project/ysoccer/YSoccer19/ysoccer19_linux64.tar.gz",
+      "status": 200,
+      "bytes": 63965450,
+      "sha256": "1bc5a3ec6d6f5caf754453bf6d2eccacf9a4798d201994009b0451b7cb2ac2de",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "sevenConfig",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/configure.ac",
+      "status": 200,
+      "bytes": 10173,
+      "sha256": "5ba3fded4d151f6daa5d2d3c1c9642bc095cd231caf9f2dc4369ed370e9537b5",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "terrariaCloud",
+      "url": "https://steamdb.info/app/105600/ufs/",
+      "status": 403,
+      "bytes": 10012,
+      "sha256": "151a49439749b2474e8e484c2a1e9bdde6eef57138611e1db048412486495bff",
+      "evidenceAccepted": false
+    },
+    {
+      "id": "driftPCGW",
+      "url": "https://www.pcgamingwiki.com/wiki/Drift_Legends_2",
+      "status": 403,
+      "bytes": 5151,
+      "sha256": "1016930f9bfc9e2aca11b610f2bff907e0f108e79ff338886370431c8e32dec5",
+      "evidenceAccepted": false
+    },
+    {
+      "id": "sevenHeader",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/include/ALL.h",
+      "status": 200,
+      "bytes": 2375,
+      "sha256": "8ac83691d7430026838ce82522a9737fd744ad96801db9656fa8d6abb3e13ae6",
+      "evidenceAccepted": true
+    },
+    {
+      "name": "sevenSysHeader",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/include/OSYS.h",
+      "status": 200,
+      "bytes": 6397,
+      "sha256": "d7934abf2758261514527a64388cb64ffb6a2aff8a872e9fd826e66ab17927f5",
+      "evidenceAccepted": true
+    },
+    {
+      "name": "sevenResource",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/include/RESOURCE.h",
+      "status": 200,
+      "bytes": 1182,
+      "sha256": "7cc6105d3aff33a650b07fff8151fbb4bc1376a578a5dd2ef1d97e3e90fb9aee",
+      "evidenceAccepted": true
+    },
+    {
+      "name": "godotSettings",
+      "url": "https://raw.githubusercontent.com/godotengine/godot/3.0-stable/core/project_settings.cpp",
+      "status": 200,
+      "bytes": 30331,
+      "sha256": "ca9c11d5fb3c9702d54ca4ac950ba61a2c9217e9f39d61a17d03e35028677885",
+      "evidenceAccepted": true
+    },
+    {
+      "name": "sdlLinux",
+      "url": "https://raw.githubusercontent.com/libsdl-org/SDL/release-2.0.8/src/filesystem/unix/SDL_sysfilesystem.c",
+      "status": 200,
+      "bytes": 7251,
+      "sha256": "8baeecb937b575598674609e667a37f45aa2f31dedbe0dbc6c8c04c57bb0f616",
+      "evidenceAccepted": true
+    },
+    {
+      "name": "seven-Makefile.am",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/Makefile.am",
+      "status": 200,
+      "bytes": 167,
+      "sha256": "f4eb092808f5674482f49917e4fa63638b6009ddc2bf0aa7e385c984e117a83e",
+      "evidenceAccepted": true
+    },
+    {
+      "name": "seven-src-Makefile.am",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/src/Makefile.am",
+      "status": 200,
+      "bytes": 5118,
+      "sha256": "fb43775a88173a8a15be9c5dddaed59f896fff9469ec2a13b8a15e4eca090576",
+      "evidenceAccepted": true
+    },
+    {
+      "name": "seven-include-version.h",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/include/version.h",
+      "status": 200,
+      "bytes": 1224,
+      "sha256": "b0e4b1a4fdb7c55c50a73abb7a1f6fac26ca07a0d714abe7913f81084995e13a",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "sevenDefines",
+      "url": "https://raw.githubusercontent.com/the3dfxdude/7kaa/22ad185c3254afe0aa97938df4809dff4aa02135/include/GAMEDEF.h",
+      "status": 200,
+      "bytes": 4508,
+      "sha256": "eaaebb9042109e799274fa1cca4428a360b69b567c87faa3a472ce573ca62a77",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "yGame",
+      "url": "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/framework/GLGame.java?format=raw",
+      "status": 200,
+      "bytes": 7313,
+      "sha256": "76fc4677392c683512a7be18f778537af11edf7fb88bef972405d74e3843fed4",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "yCompetition",
+      "url": "https://sourceforge.net/p/ysoccer/code/ci/689d8b5cb162e5f270a4d6df44b5eeb82b6170d7/tree/java/core/src/com/ygames/ysoccer/competitions/Competition.java?format=raw",
+      "status": 200,
+      "bytes": 12717,
+      "sha256": "736be10386dfd8b32062e0462fda0279c677a9befbb3bbc5f96a53d42cf3d4b1",
+      "evidenceAccepted": true
+    },
+    {
+      "id": "terrasavr",
+      "url": "https://yal.cc/r/terrasavr/doc/?q=loc",
+      "status": 200,
+      "bytes": 38380,
+      "sha256": "c0c518338491c1fac2b225ebad4d64cdf0165a7399c88a6ba92109606034cd84",
+      "evidenceAccepted": true
+    }
+  ],
+  "manifest": {
+    "url": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1a3e37b47b3eb5988992995832ff5c6c6a1fca9b/data/manifest.yaml",
+    "terraria": {
+      "cloud": {
+        "steam": true
+      },
+      "files": {
+        "<home>/Library/Application Support/Terraria": {
+          "tags": [
+            "config",
+            "save"
+          ],
+          "when": [
+            {
+              "os": "mac"
+            }
+          ]
+        },
+        "<root>/userdata/<storeUserId>/105600/remote/achievements-steam.dat": {
+          "tags": [
+            "save"
+          ],
+          "when": [
+            {
+              "store": "steam"
+            }
+          ]
+        },
+        "<root>/userdata/<storeUserId>/105600/remote/favorites.json": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "store": "steam"
+            }
+          ]
+        },
+        "<root>/userdata/<storeUserId>/105600/remote/players/*.plr": {
+          "tags": [
+            "save"
+          ],
+          "when": [
+            {
+              "store": "steam"
+            }
+          ]
+        },
+        "<root>/userdata/<storeUserId>/105600/remote/worlds/*.wld": {
+          "tags": [
+            "save"
+          ],
+          "when": [
+            {
+              "store": "steam"
+            }
+          ]
+        },
+        "<winDocuments>/My Games/Terraria": {
+          "tags": [
+            "save"
+          ],
+          "when": [
+            {
+              "os": "windows"
+            }
+          ]
+        },
+        "<winDocuments>/My Games/Terraria/config.json": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "windows"
+            }
+          ]
+        },
+        "<winDocuments>/My Games/Terraria/input profiles.json": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "windows"
+            }
+          ]
+        },
+        "<xdgData>/Terraria/Players/*.plr": {
+          "tags": [
+            "save"
+          ],
+          "when": [
+            {
+              "os": "linux"
+            }
+          ]
+        },
+        "<xdgData>/Terraria/Worlds/*.wld": {
+          "tags": [
+            "save"
+          ],
+          "when": [
+            {
+              "os": "linux"
+            }
+          ]
+        },
+        "<xdgData>/Terraria/config.json": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "linux"
+            }
+          ]
+        },
+        "<xdgData>/Terraria/favorites.json": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "linux"
+            }
+          ]
+        },
+        "<xdgData>/Terraria/input_profiles.json": {
+          "tags": [
+            "config"
+          ],
+          "when": [
+            {
+              "os": "linux"
+            }
+          ]
+        }
+      },
+      "gog": {
+        "id": 1207665503
+      },
+      "id": {
+        "lutris": "terraria"
+      },
+      "installDir": {
+        "Terraria": {}
+      },
+      "launch": {
+        "<base>/Terraria": [
+          {
+            "when": [
+              {
+                "os": "linux",
+                "store": "steam"
+              }
+            ]
+          }
+        ],
+        "<base>/Terraria.app/Contents/MacOS/Terraria": [
+          {
+            "when": [
+              {
+                "os": "mac",
+                "store": "steam"
+              }
+            ]
+          }
+        ],
+        "<base>/Terraria.exe": [
+          {
+            "when": [
+              {
+                "os": "windows",
+                "store": "steam"
+              }
+            ]
+          }
+        ]
+      },
+      "steam": {
+        "id": 105600
+      }
+    },
+    "sha256": "b2d157247323cfb2cf3c047a468883d8b67948d8ac5f81ce45148276d729eb8c"
+  },
+  "publicSnapshot": {
+    "capturedAt": "2026-12-08T01:47:09.562Z",
+    "games": [
+      {
+        "slug": "meteorite",
+        "install": {
+          "fixes": {
+            "saves": {
+              "win32": {
+                "path": {
+                  "directory": "%APPDATA%/Godot/app_userdata/Meteorite",
+                  "files": [
+                    "savegame.save"
+                  ],
+                  "notice": "Backs up Meteorite's saved player progress in its standard Windows user folder. Restore with the same game version. Custom XDG data-folder overrides are not covered; settings and game assets are excluded."
+                },
+                "verified": "Meteorite v1.0.1 source identifies user://savegame.save and project name Meteorite; Godot 3.0 source confirms the default Windows user-data folder. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+              }
+            }
+          },
+          "kind": "direct-zip",
+          "url": "https://mirror.playbound.club/games/meteorite/1.0.1/meteorite-win.zip",
+          "urlMac": "https://mirror.playbound.club/games/meteorite/1.0.1/meteorite-mac.zip",
+          "urlLinux": "https://mirror.playbound.club/games/meteorite/1.0.1/meteorite-linux.zip",
+          "versionLabel": "1.0.1"
+        },
+        "editions": [
+          {
+            "slug": "official",
+            "virtual": true,
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": null,
+                "url": "https://mirror.playbound.club/games/meteorite/1.0.1/meteorite-win.zip",
+                "urlMac": "https://mirror.playbound.club/games/meteorite/1.0.1/meteorite-mac.zip",
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": "https://mirror.playbound.club/games/meteorite/1.0.1/meteorite-linux.zip",
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "meteorite-win.zip",
+                "versionLabel": "1.0.1",
+                "knownExePaths": [
+                  "Meteorite.exe"
+                ],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Mirrored from the author's itch release under CC-BY-SA-4.0; itch itself is name-your-own-price and cannot be fetched automatically.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            }
+          }
+        ]
+      },
+      {
+        "slug": "terraria",
+        "install": {
+          "fixes": {
+            "saves": {
+              "win32": {
+                "path": {
+                  "directory": "%DOCUMENTS%/My Games/Terraria",
+                  "files": [
+                    "Players/**/*",
+                    "Worlds/**/*"
+                  ],
+                  "notice": "Backs up local Terraria characters, maps and worlds. Steam Cloud characters, Steam Cloud worlds and tModLoader saves are stored separately and are not included."
+                },
+                "verified": "Community save-location manifest reviewed at 65bf94be1e6657631fc4696bb9efefcc255b838c; gameplay restore not independently validated. Standard Windows location only. Requires filtered-save launcher."
+              },
+              "darwin": {
+                "path": {
+                  "directory": "%HOME%/Library/Application Support/Terraria",
+                  "files": [
+                    "Players/*.plr",
+                    "Players/*/*.map",
+                    "Worlds/*.wld"
+                  ],
+                  "notice": "Native macOS local characters, explored maps and worlds only. Steam Cloud, tModLoader, custom save directories, backup copies, preferences, favorites and resource packs are excluded. Close the game before backup or restore; use a compatible game version."
+                },
+                "verified": "Official-source review and synthetic backup/restore checks passed; gameplay restore not independently validated. Authorized community rollout using existing filtered-save capability. Sources: https://forums.terraria.org/index.php?threads/the-ultimate-guide-to-content-creation-and-use-for-the-terraria-workshop.100652/ and https://terraria.wiki.gg/wiki/Character and https://terraria.wiki.gg/wiki/Minimap and https://terraria.wiki.gg/wiki/World"
+              }
+            }
+          },
+          "kind": "external",
+          "url": "https://www.gog.com/en/game/terraria"
+        },
+        "editions": [
+          {
+            "slug": "official",
+            "virtual": true,
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "https://www.gog.com/en/game/terraria"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "slug": "ysoccer",
+        "install": {
+          "fixes": {
+            "saves": {
+              "win32": {
+                "path": {
+                  "directory": "{exeDir}/data/saves/competitions",
+                  "files": [
+                    "savegame.json",
+                    "DIY/*.json",
+                    "PRESET/*.json"
+                  ],
+                  "notice": "Backs up the current competition and named DIY/preset competition saves for YSoccer 19. Restore with the same game version and team databases. Preferences, edited team databases, custom tactics and artwork are not included."
+                },
+                "verified": "YSoccer 19 release-branch source and Windows package layout verified. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+              }
+            }
+          },
+          "kind": "direct-zip",
+          "url": "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download",
+          "versionLabel": "v19"
+        },
+        "editions": [
+          {
+            "slug": "official",
+            "virtual": true,
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "ysoccer|ysoccer19",
+                "url": "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "ysoccer19_windows64.zip",
+                "versionLabel": "v19",
+                "knownExePaths": [],
+                "installRoot": null,
+                "connectArgs": [
+                  "--connect={host}",
+                  "--tcp-port={port}",
+                  "--udp-port={port}"
+                ],
+                "note": "Standalone portable Windows 64-bit package with bundled runtime and team databases.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            }
+          },
+          {
+            "slug": "ysoccer-tournament",
+            "virtual": false,
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-zip",
+                "exeHint": "ysoccer|ysoccer19",
+                "url": "https://sourceforge.net/projects/ysoccer/files/YSoccer19/ysoccer19_windows64.zip/download",
+                "note": "Standalone tournament preset package."
+              }
+            }
+          }
+        ]
+      },
+      {
+        "slug": "drift-legends-2",
+        "install": {
+          "fixes": null,
+          "kind": "external",
+          "url": "https://store.steampowered.com/app/3664010/",
+          "urlMac": "https://apps.apple.com/us/app/drift-legends-2-car-racing/id1475466375?platform=mac"
+        },
+        "editions": [
+          {
+            "slug": "official",
+            "virtual": true,
+            "installMethod": "external_installer",
+            "installConfig": {
+              "external_installer": {
+                "url": "https://store.steampowered.com/app/3664010/"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "slug": "seven-kingdoms-ancient-adversaries",
+        "install": {
+          "fixes": {
+            "extraExePaths": {
+              "win32": [
+                "%ProgramFiles(x86)%\\7kaa\\7kaa.exe",
+                "%ProgramFiles%\\7kaa\\7kaa.exe"
+              ]
+            },
+            "uninstallSettleMs": 4000,
+            "saves": {
+              "win32": {
+                "path": {
+                  "directory": "%APPDATA%/7kfans.com/7kaa",
+                  "files": [
+                    "*.sav",
+                    "*.svm"
+                  ],
+                  "notice": "Backs up single-player and multiplayer saves in the standard 7kaa Windows folder. Custom configuration directories and older commercial releases are separate."
+                },
+                "verified": "Source-confirmed community rollout. Gameplay restore not independently validated. Requires filtered-save launcher."
+              }
+            }
+          },
+          "kind": "direct-installer",
+          "url": "https://sourceforge.net/projects/skfans/files/7KAA%202.15.7/7kaa-install-2.15.7-win32.exe/download",
+          "versionLabel": "2.15.7"
+        },
+        "editions": [
+          {
+            "slug": "official",
+            "virtual": true,
+            "installMethod": "playbound_installer",
+            "installConfig": {
+              "playbound_installer": {
+                "kind": "direct-installer",
+                "repo": null,
+                "assetPattern": null,
+                "exeHint": "7kaa",
+                "url": "https://sourceforge.net/projects/skfans/files/7KAA%202.15.7/7kaa-install-2.15.7-win32.exe/download",
+                "urlMac": null,
+                "urlMacX64": null,
+                "urlWinArm64": null,
+                "urlLinuxArm64": null,
+                "urlLinux": null,
+                "assetPatternMac": null,
+                "assetPatternLinux": null,
+                "fileName": "7kaa-install-2.15.7-win32.exe",
+                "versionLabel": "2.15.7",
+                "knownExePaths": [
+                  "7kaa.exe",
+                  "%PROGRAMFILES(X86)%\\7kaa\\7kaa.exe",
+                  "%PROGRAMFILES%\\7kaa\\7kaa.exe"
+                ],
+                "installRoot": null,
+                "connectArgs": [],
+                "note": "Official SourceForge Windows installer. PlayBound looks for 7kaa.exe under Program Files after setup finishes.",
+                "overlayUrl": null,
+                "overlayFileName": null,
+                "overlayDest": null
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "slug": "seven-kingdoms-ancient-adversaries",
+      "status": "linux-profile-prepared",
+      "limits": "Located native SDL 7kaa; verified v2.15.6 source at 22ad185c3254afe0aa97938df4809dff4aa02135. Current catalog installer is Windows v2.15.7; no matching source tag found, no downloader/version changes. SKCONFIG override excluded."
+    },
+    {
+      "slug": "meteorite",
+      "status": "darwin-profile-prepared-after-K",
+      "limits": "Official native Mac asset; default Godot folder only, neither XDG override represented. K Linux profile and existing Windows profile preserved."
+    },
+    {
+      "slug": "terraria",
+      "status": "linux-profile-prepared",
+      "limits": "Native external install, local saves only. Windows and macOS profiles untouched; no Steam account discovery or tModLoader inheritance."
+    },
+    {
+      "slug": "ysoccer",
+      "status": "linux-profile-prepared",
+      "limits": "Located official native Linux19 package; official/tournament editions have no fixes override and still Windows-only catalog download routes. No new Mac profile or installer changes."
+    },
+    {
+      "slug": "drift-legends-2",
+      "status": "no-operation-ownership-unresolved",
+      "limits": "Desktop Steam/Windows Store exact progress payload and ownership not established. Pinned Ludusavi has Drift Legends 1 only; generic five-folder advice and mobile paths rejected. Need exact desktop manifest or static desktop save writer showing progress files vs account/session secrets; do not add a guessed whole folder."
+    },
+    {
+      "slug": "dont-starve-together",
+      "status": "unchanged-active-account-blocker",
+      "limits": "Needs trusted active Klei account mapping and explicit token-free progress selection; do not infer from newest directory or copy tokens."
+    }
+  ],
+  "validation": {
+    "command": "node --test platform/scripts/catalog-waves/cloud-completion-G2.synthetic.test.cjs",
+    "tests": 12,
+    "passed": 12,
+    "snapshots": 6,
+    "restores": 12,
+    "schema": "4/4 offline wave model + launchFixes schemas passed",
+    "gameplayTested": false
+  },
+  "sourceFindings": {
+    "seven": "GAMEDEF.h:49-50 defines 7kfans.com and 7kaa. OSYS.cpp:522-536 uses SKCONFIG override else SDL_GetPrefPath. SDL2 Unix SDL_sysfilesystem.c:186-227 uses XDG_DATA_HOME, else HOME/.local/share, then org/app.",
+    "meteorite": "Project at a0f084c3430e62c0023b66cf86313b37e593cb58 names Meteorite and has no custom user-dir flags; Godot project_settings.cpp:895 defaults custom dir false. Saver.gd writes user://savegame.save. OS_OSX get_data_path checks XDG_DATA_HOME then get_config_path (XDG_CONFIG_HOME then HOME/Library/Application Support). get_godot_dir_name capitalizes Godot. Overrides deliberately not claimed.",
+    "terraria": "Pinned manifest specifically labels <xdgData>/Terraria/Players/*.plr and Worlds/*.wld Linux saves. Terrasavr documents default and XDG override for Players. Existing official wiki Character/Minimap/World evidence supplies explored-map payload. No whole Terraria tree.",
+    "ysoccer": "Assets.java:232-233 defines local data/saves/competitions and savegame.json. Competition.java:268 and 288-292 writes DIY/PRESET name.json. Linux archive has ELF64 ysoccer beside data and config.json with ysoccer.jar, DesktopLauncher, -Xmx1G, no user.dir override. Launcher GameLauncher uses executable cwd."
+  },
+  "packageInspection": {
+    "url": "https://downloads.sourceforge.net/project/ysoccer/YSoccer19/ysoccer19_linux64.tar.gz",
+    "archiveSha256": "1bc5a3ec6d6f5caf754453bf6d2eccacf9a4798d201994009b0451b7cb2ac2de",
+    "executable": {
+      "member": "ysoccer19_linux64/ysoccer",
+      "bytes": 82041,
+      "sha256": "993a9fcf9badbeceea994a1c581226d9a19fd4314223c92c9da06d60191a8ca3",
+      "header": "7f454c46020101030000000000000000"
+    },
+    "executed": false
+  },
+  "additionalSources": [
+    "https://terraria.wiki.gg/wiki/Guide%3ASetting_up_a_Terraria_server",
+    "https://terraria.wiki.gg/wiki/Minimap",
+    "https://terraria.wiki.gg/wiki/World",
+    "https://terraria.wiki.gg/wiki/Character",
+    "https://games-manuals.com/save-game-location-backup-installation/drift-legends-2-3664010"
+  ],
+  "guardCheck": {
+    "checkedAt": "2026-12-08T01:56:02.376Z",
+    "records": [
+      {
+        "slug": "seven-kingdoms-ancient-adversaries",
+        "url": "https://playbound.club/api/games/seven-kingdoms-ancient-adversaries/install",
+        "status": 200,
+        "matches": "G2.expected"
+      },
+      {
+        "slug": "meteorite",
+        "url": "https://playbound.club/api/games/meteorite/install",
+        "status": 200,
+        "matches": "K.expected (G2 deliberately follows K.set)"
+      },
+      {
+        "slug": "terraria",
+        "url": "https://playbound.club/api/games/terraria/install",
+        "status": 200,
+        "matches": "G2.expected"
+      },
+      {
+        "slug": "ysoccer",
+        "url": "https://playbound.club/api/games/ysoccer/install",
+        "status": 200,
+        "matches": "G2.expected"
+      }
+    ]
+  }
+}

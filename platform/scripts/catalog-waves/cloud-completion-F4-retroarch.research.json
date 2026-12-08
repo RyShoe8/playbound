@@ -1,0 +1,128 @@
+{
+  "capability": "effectiveRetroArchSaveContext",
+  "status": "Integrated in shared checkout and strict schema validated; requires next launcher release",
+  "verified": "Source reviewed and synthetic SaveData restore verified; not gameplay tested",
+  "gameplayTested": false,
+  "implementation": "launcher/services/effectiveRetroArchSaveContext.js",
+  "tests": "launcher/services/effectiveRetroArchSaveContext.test.js",
+  "integrationContract": "cloud-completion-F4-retroarch.research.md",
+  "catalogOperations": [
+    "deadeus",
+    "baseball-stars-2",
+    "soccer-brawl"
+  ],
+  "runtimeVersion": "1.19.1",
+  "rolloutPlatform": "Windows managed RetroArch only; no native Unix catalog additions",
+  "routes": [
+    {
+      "game": "deadeus",
+      "core": "gambatte",
+      "coreLibraryName": "Gambatte",
+      "content": "actual launched .gb/.gbc ROM",
+      "directory": "effective frontend save directory",
+      "files": [
+        "<actual ROM stem>.srm"
+      ]
+    },
+    {
+      "game": "baseball-stars-2",
+      "core": "fbneo",
+      "coreLibraryName": "FinalBurn Neo",
+      "driverName": "bstars2",
+      "content": "actual launched bstars2.zip",
+      "directory": "effective frontend save directory/fbneo",
+      "files": [
+        "bstars2.fs",
+        "bstars2.memcard"
+      ]
+    },
+    {
+      "game": "soccer-brawl",
+      "core": "fbneo",
+      "coreLibraryName": "FinalBurn Neo",
+      "driverName": "socbrawl",
+      "content": "actual launched socbrawl.zip",
+      "directory": "effective frontend save directory/fbneo",
+      "files": [
+        "socbrawl.fs",
+        "socbrawl.memcard"
+      ]
+    }
+  ],
+  "exclusions": [
+    "shared.memcard",
+    "savestates",
+    "other ROMs",
+    "preferences",
+    "credentials",
+    "clone/renamed ZIP mapping",
+    "netplay clients"
+  ],
+  "requiredBindings": [
+    "actual ROM path before executable substitution",
+    "actual runtime binary and version",
+    "actual core path and trusted library identity",
+    "final argv including explicit actual base config",
+    "canonical FBNeo driver from selected launch descriptor"
+  ],
+  "sourcePins": {
+    "retroarch": "https://github.com/libretro/RetroArch/tree/v1.19.1",
+    "gambatte": "https://docs.libretro.com/library/gambatte/#directories",
+    "fbneoCommit": "a576472c7dac3c7f4dde76a5f435cbbefb63af2c",
+    "fbneoLibretroSha256": "e486445a53e64f352be104126d88d5c2aa427ef9438ae31dae0acb22edaa03eb",
+    "fbneoNeoGeoDriversSha256": "5352914f1708ebc02183a85a24d2d1baab68aa08b711c222426f880f703f2bb4"
+  },
+  "limitations": [
+    "No automatic config discovery or guessed migration",
+    "Existing base save directory required; optional creation only of intended sorted/core children",
+    "No include/reference syntax or relative/default/home roots",
+    "Only reviewed frontend version and trusted managed core identities",
+    "Core builds are nightly: changed storage semantics require source re-review",
+    "Fingerprint is local metadata/config invalidation, not binary authenticity or portable cloud identity",
+    "Shared-card-only progression is excluded",
+    "No physical gameplay or real ROM execution"
+  ],
+  "validation": {
+    "passed": 30,
+    "failed": 0,
+    "resolverTests": 20,
+    "launchGeneratorTests": 3,
+    "command": "node --test launcher/services/effectiveRetroArchSaveContext.test.js launcher/services/managedRetroArchSaveLaunch.test.js launcher/services/retroArchLaunchConfig.test.js launcher/services/cloudCompletionF4.test.js",
+    "contextTests": 20,
+    "managedIntegrationTests": 4,
+    "catalogTests": 3,
+    "strictSchema": "3 guarded operations passed strict launchFixes and model validation after H schema update"
+  },
+  "observedManagedConfig": {
+    "wholeConfigParserAccepted": true,
+    "provenance": "Installed managed Windows runtime; selected keys only, not a pristine-archive/default guarantee",
+    "values": {
+      "auto_overrides_enable": "true",
+      "rgui_config_directory": "default",
+      "savefile_directory": ":\\saves",
+      "savefiles_in_content_dir": "false",
+      "sort_savefiles_by_content_enable": "false",
+      "sort_savefiles_enable": "true"
+    }
+  },
+  "callerStatus": "I managedRetroArchSaveLaunch prepares descriptors and bindManagedRetroArchSave validates managedRoot/core/driverName. SaveOperations awaits binding; saveLocations derives exact files. Synchronous assertCurrent enforced.",
+  "synchronousContract": {
+    "callback": "assertCurrent",
+    "success": "undefined (not Promise)",
+    "failure": "throws CONTEXT_CHANGED",
+    "integration": "Pass unchanged through existing SaveData/CloudSaves assertCurrent option; synchronous assertSaveOwnership compatible",
+    "bounds": "Each consulted config at most 1 MiB, at most 14 config paths",
+    "tested": "Real SaveData stale snapshot/restore rejection and fd close on raced sync read"
+  },
+  "baseballStars2Evidence": "Pinned FBNeo d_neogeo.cpp lines 4311-4313: BurnDrvBstars2 registers bstars2, Baseball Stars 2; matches retroArchNetplay.js and ManagedRetroArch.js. Native GOG route is separate.",
+  "wave": "cloud-completion-F4-retroarch.requires-launcher.json",
+  "bindingImplementation": "launcher/services/managedRetroArchSaveLaunch.js (I-owned, actual main/saveOperations integration)",
+  "archive": {
+    "url": "https://buildbot.libretro.com/stable/1.19.1/windows/x86_64/RetroArch.7z",
+    "bytes": 186122625,
+    "sha256": "49b13c10a8962c82b8dbffb6524f49d824a264c58e6d6ec4f27934d110168600",
+    "shipsActiveConfig": false,
+    "shipsDefaultConfig": true,
+    "executed": false
+  }
+}

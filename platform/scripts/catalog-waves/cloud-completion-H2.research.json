@@ -1,0 +1,423 @@
+{
+  "publicInstall": {
+    "url": "https://playbound.club/api/games/openarena/install",
+    "data": {
+      "slug": "openarena",
+      "title": "OpenArena",
+      "blurb": "Rocket jumps, railgun duels, and nothing between you and the arena.",
+      "kind": "direct-zip",
+      "art": [
+        "#7c2d12",
+        "#fdba74"
+      ],
+      "approxSize": "~405 MB",
+      "genres": [
+        "FPS",
+        "Shooter"
+      ],
+      "tags": [
+        "Arena Shooter",
+        "Competitive",
+        "Classic",
+        "Open Source",
+        "Deathmatch",
+        "CTF",
+        "LAN"
+      ],
+      "launchMethods": [
+        "install",
+        "server"
+      ],
+      "features": [],
+      "multiplayer": true,
+      "hasServerBrowser": true,
+      "isMultiplayer": true,
+      "coverImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openarena/shot-1786831985947.webp",
+      "exeHint": "openarena",
+      "url": "https://sourceforge.net/projects/oarena/files/openarena-0.8.8.zip/download",
+      "fileName": "openarena-0.8.8.zip",
+      "versionLabel": "0.8.8",
+      "knownExePaths": [
+        "openarena-0.8.8/openarena.exe",
+        "openarena-0.8.8/oa_ded.exe",
+        "openarena.exe"
+      ],
+      "installRoot": "openarena-0.8.8",
+      "connectArgs": [
+        "+connect {host}:{port}"
+      ],
+      "note": "0.8.8 is the last stable release (2012) and is what every public server runs. It is a complete game \u2014 no original Quake III files needed.",
+      "fixes": null,
+      "hostLaunch": {
+        "port": 27960,
+        "protocol": "udp",
+        "binaryHint": "openarena-server",
+        "argsTemplate": [
+          "+set",
+          "dedicated",
+          "1",
+          "+set",
+          "net_port",
+          "{port}"
+        ]
+      },
+      "status": "published",
+      "testing": false
+    }
+  },
+  "publicEditions": {
+    "url": "https://playbound.club/api/games/openarena/editions",
+    "data": {
+      "game": {
+        "slug": "openarena",
+        "title": "OpenArena"
+      },
+      "editions": [
+        {
+          "id": "virtual:openarena",
+          "gameSlug": "openarena",
+          "slug": "official",
+          "name": "Official",
+          "shortDescription": "Rocket jumps, railgun duels, and nothing between you and the arena.",
+          "description": "OpenArena begins with a simple proposition: the rocket launcher is somewhere on the map, and somebody else may reach it first. This free, community-built arena shooter turns that small disadvantage into the beginning of a chase. Weapons, armor, health and power-ups occupy shared space, so the fight is also a contest over who gets to use the arena. A good aim matters. Arriving well equipped, from an awkward angle, at exactly the wrong moment for your opponent matters just as much.\n\nThe project grew around the open-sourced id Tech 3 technology behind Quake III Arena, supplying original, freely distributable media to make a complete standalone game. That is an important distinction from a source port that still needs commercial game data. OpenArena brings its own maps, characters, sounds and visual assets to the familiar movement and combat foundation. The community's goal was to make this kind of arena competition available as a free game in its own right, rather than merely provide a new way to run somebody else's installation.\n\nA standard deathmatch drops you into that competition without a character class or a persistent equipment build. The arsenal is collected in the match, giving every respawn an immediate set of questions. Which weapon can you reach safely? Is the nearby armor still there? Can you cross the exposed section before somebody notices? The map becomes an arrangement of opportunities instead of a backdrop. Dying hurts because it interrupts the advantage you were building, while returning to the fight gives you another chance to overturn someone else's.\n\nThe weapons encourage different kinds of attention. A railgun rewards a precise shot across a clear line, with its firing interval making a miss consequential. Rockets travel through space and inflict splash damage, so predicting where an opponent will land can be more useful than aiming at where they stand. The lightning gun asks for sustained tracking, while the shotgun gets more convincing at close range. Switching between them is part of reading the encounter. One spectacular weapon does not make every distance and angle the same problem.\n\nThe arsenal also influences how a map feels. A narrow passage is a place where explosive pressure can be unpleasantly persuasive. An open sightline invites a rail shot, and a nearby corner offers a way to break tracking or prepare a close encounter. These relationships make weapon pickups more than a shopping list. Acquiring a tool changes which routes you can contest confidently, while hearing or seeing an opponent use one gives information about what they may want to do next.\n\nMovement is the other half of that vocabulary. Strafe jumping combines direction changes and repeated jumps to build speed, turning travel into a skill rather than a fixed running pace. Rocket jumping spends an explosion on your own movement, opening routes or gaining height that an ordinary jump cannot reach. Under normal self-damage rules, that mobility has a cost; some modes and settings remove it. The delight is in discovering that the level has a second set of routes hidden inside the physics.\n\nHealth and armor keep all that aggression grounded in resource control. Surviving a fight with almost nothing left is a different situation from winning it with a comfortable reserve. Pickups create destinations both players may care about, and their return creates a reason to revisit the same area. Temporary power-ups such as Quad Damage can abruptly change who should be chasing whom. The arena develops a rhythm through these resources, with quiet movement toward a useful item sometimes deciding the loud encounter that follows.\n\nTournament mode concentrates that contest into a duel, with two players fighting while others wait their turn. Free For All makes the same space less predictable because several rival intentions overlap. Team Deathmatch introduces shared pressure and the question of where a teammate can help. These modes do not need different character abilities to feel different. Changing who is competing for the same limited resources changes the meaning of a route, a pickup and a moment of vulnerability.\n\nCapture the Flag adds a journey with a clear destination. Reaching the enemy flag is only the first half of the problem; returning with it turns movement and route knowledge into a team objective. One Flag CTF places a shared flag in the center, shifting the initial contest toward neutral space. Double Domination instead asks teams to control two points, making occupation and coordination more important than a single heroic run. The familiar arsenal supports each mode while the objective rearranges where the important fights occur.\n\nOverload takes the pressure toward an opposing base structure that must be destroyed, giving sustained offense a target beyond individual players. Elimination uses rounds and survival, making a death more consequential than the brief interruption of a normal deathmatch. Instantgib changes the weapon relationship again by putting one-hit railgun lethality at the center. These options give OpenArena room to suit different groups: continuous mayhem, objective play or a much less forgiving test of exposure and accuracy.\n\nBots are an important part of that flexibility. The single-player offering is a series of arena matches against computer opponents, rather than a story campaign. Skirmish matches let you choose other combinations of maps and modes without first completing that progression. This makes the game useful even when you are not arranging an online session. You can learn a layout, try a different ruleset or simply have a match without treating a populated public server as a prerequisite.\n\nPlayBound handles the setup. The PlayBound launcher installs OpenArena in one click. Controllers are set up for you: the first time you plug one in, the launcher writes its bindings into the game's own settings, and it never overrides your own rebinds. Playing with friends goes through PlayBound Connect: you can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Start a party and everyone launches straight into the same game.\n\nOpenArena's community-made art can look uneven, and the presentation wears its older technical foundations openly. Its skill gap is also real: an experienced player understands routes and movement that are not immediately obvious to a newcomer. Yet that is the source of its lasting appeal. The improvements belong to your hands and your understanding of the map. A faster route, a controlled landing or a well-timed pickup changes the next fight without an unlock screen announcing progress. OpenArena offers a wonderfully direct kind of achievement: you can do something now that you could not do before, and somebody on the other end of the railgun is about to notice.",
+          "type": "official",
+          "status": "active",
+          "visibility": "public",
+          "sortOrder": -1,
+          "isDefault": true,
+          "branding": {
+            "heroImage": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openarena/shot-1786831985947.webp",
+            "screenshots": [
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openarena/shot-1786831943631.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openarena/shot-1786831944383.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openarena/shot-1786831945503.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openarena/shot-1786831945931.webp",
+              "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/openarena/shot-1786831985947.webp"
+            ],
+            "videos": [
+              "https://www.youtube.com/watch?v=on4Jtx7r7rs",
+              "https://www.youtube.com/watch?v=MsEa0VfH3xY"
+            ]
+          },
+          "links": {
+            "website": "https://openarena.ws"
+          },
+          "installMethod": "playbound_installer",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "repo": null,
+              "assetPattern": null,
+              "exeHint": "openarena",
+              "url": "https://sourceforge.net/projects/oarena/files/openarena-0.8.8.zip/download",
+              "urlMac": null,
+              "urlMacX64": null,
+              "urlWinArm64": null,
+              "urlLinuxArm64": null,
+              "urlLinux": null,
+              "assetPatternMac": null,
+              "assetPatternLinux": null,
+              "fileName": "openarena-0.8.8.zip",
+              "versionLabel": "0.8.8",
+              "knownExePaths": [
+                "openarena-0.8.8/openarena.exe",
+                "openarena-0.8.8/oa_ded.exe",
+                "openarena.exe"
+              ],
+              "installRoot": "openarena-0.8.8",
+              "connectArgs": [
+                "+connect {host}:{port}"
+              ],
+              "note": "0.8.8 is the last stable release (2012) and is what every public server runs. It is a complete game \u2014 no original Quake III files needed.",
+              "overlayUrl": null,
+              "overlayFileName": null,
+              "overlayDest": null
+            }
+          },
+          "requirements": {
+            "min": "Any 64-bit Windows, macOS or Linux \u00b7 1 GHz CPU \u00b7 512 MB RAM \u00b7 OpenGL 1.2 \u00b7 700 MB storage",
+            "recommended": "Dual-core CPU \u00b7 2 GB RAM \u00b7 Any dedicated or integrated GPU \u00b7 1 GB storage \u00b7 60+ Hz display"
+          },
+          "platforms": [
+            "Windows",
+            "macOS",
+            "Linux"
+          ],
+          "features": [
+            "Multiplayer",
+            "Dedicated Servers",
+            "LAN Support",
+            "Mod Support"
+          ],
+          "tags": [
+            "Arena Shooter",
+            "Competitive",
+            "Classic",
+            "Open Source",
+            "Deathmatch",
+            "CTF",
+            "LAN"
+          ],
+          "aliases": [
+            "OA",
+            "Open Arena",
+            "OpenArena 0.8.8"
+          ],
+          "languages": [],
+          "patchNotes": [],
+          "faq": [
+            {
+              "q": "Is OpenArena really free?",
+              "a": "Completely. The engine is GPL and every asset was created by the community to be freely licensed, so there is nothing to buy, no account to make and no store. You do not need to own Quake III or any other game."
+            },
+            {
+              "q": "Do I need Quake III Arena to play it?",
+              "a": "No. OpenArena reuses id Software's open-sourced engine but ships its own maps, weapons, models and sounds. It is a complete standalone game."
+            },
+            {
+              "q": "Is anyone still playing in 2026?",
+              "a": "Yes, though modestly. We counted 70 listed servers with 221 players across them when this entry was last checked, concentrated in Europe and North America. Expect populated deathmatch and CTF in the evenings rather than instant matchmaking."
+            },
+            {
+              "q": "Why is the last release from 2012?",
+              "a": "Development on the stable branch stopped after 0.8.8. The game was finished by then, and community work since has gone into maps and the experimental OpenArena eXpanded branch rather than new official releases."
+            },
+            {
+              "q": "Will it run on my old laptop?",
+              "a": "Almost certainly. The engine dates from 1999, so integrated graphics will hold well over a hundred frames per second. The only real requirement is about 700 MB of disk space."
+            },
+            {
+              "q": "Can I play offline or on a LAN?",
+              "a": "Yes to both. Bots fill any arena for offline practice, and LAN play needs no internet connection and no accounts, which makes it a reliable choice for a room full of machines."
+            },
+            {
+              "q": "Is this related to The Elder Scrolls: Arena?",
+              "a": "No, despite both being in this catalog. That is a 1994 Bethesda RPG; this is a multiplayer arena shooter. They share nothing but the word."
+            },
+            {
+              "q": "Does OpenArena have multiplayer?",
+              "a": "Yes. OpenArena supports up to 16 players. You can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host a game on your own PC. PlayBound Connect handles the setup: start a party with your friends, pick how you want to play, and everyone launches into the same game from the PlayBound launcher, with the dedicated server started for you if you choose one. It also supports LAN play. There is no subscription and no paid multiplayer tier."
+            }
+          ],
+          "verified": true,
+          "verificationLevel": "official",
+          "population": null,
+          "virtual": true,
+          "installAction": {
+            "kind": "launcher",
+            "label": "Install with PlayBound",
+            "href": "playbound://install/openarena?edition=official",
+            "method": "playbound_installer",
+            "platforms": [
+              "Windows",
+              "macOS",
+              "Linux"
+            ],
+            "note": "0.8.8 is the last stable release (2012) and is what every public server runs. It is a complete game \u2014 no original Quake III files needed."
+          }
+        },
+        {
+          "id": "6ac9241793670bafe7f6e357",
+          "gameId": "6a7591876a3ecaec9baf9011",
+          "gameSlug": "openarena",
+          "slug": "omega",
+          "name": "OmegA",
+          "shortDescription": "A polished OpenArena with modern engine upgrades and features from Ratmod, Aftershock and ioquake3.",
+          "description": "OmegA is a mod and engine build for OpenArena that polishes the original experience and adds features for both competitive and casual play. It integrates improvements from other projects, including Ratmod, Aftershock and ioquake3, and ships as a complete, self-contained package: the engine, the OpenArena base content and the OmegA game files in one folder, with its own settings.\n\nOmegA is developed by Bishop-333 and released through ModDB. This edition installs the current release, 3.4.1.2, which includes OpenGL and Vulkan renderers.\n\nCredit for the underlying game goes to the OpenArena team; OmegA builds on their open-source content and the id Tech 3 engine.",
+          "type": "enhanced",
+          "status": "active",
+          "visibility": "public",
+          "sortOrder": 20,
+          "isDefault": false,
+          "isStandalone": true,
+          "branding": {
+            "logo": "https://media.moddb.com/images/mods/1/53/52713/logo.2.3.png",
+            "heroImage": "https://media.moddb.com/images/mods/1/53/52713/ctf_gate1.2.png",
+            "screenshots": [
+              "https://media.moddb.com/images/mods/1/53/52713/menu.1.png",
+              "https://media.moddb.com/images/mods/1/53/52713/oasago2.png",
+              "https://media.moddb.com/images/mods/1/53/52713/rpg3dm2.png",
+              "https://media.moddb.com/images/mods/1/53/52713/ctf_gate1.2.png"
+            ],
+            "videos": []
+          },
+          "links": {
+            "website": "https://www.moddb.com/mods/openarena-omega"
+          },
+          "installMethod": "playbound_installer",
+          "installConfig": {
+            "playbound_installer": {
+              "kind": "direct-zip",
+              "exeHint": "omega.exe",
+              "url": "https://www.moddb.com/mods/openarena-omega/downloads/omega-341",
+              "fileName": "openarena-omega_3.4.1.2.zip",
+              "versionLabel": "moddb-316641-732ec260d0f09f7b80a78a3dd5dd97ea",
+              "knownExePaths": [
+                "omega.exe"
+              ],
+              "note": "Downloads about 460 MB from ModDB and installs OmegA as its own copy of the game.",
+              "unwrapSingleRoot": true
+            }
+          },
+          "hardwareRequirements": null,
+          "platforms": [
+            "Windows"
+          ],
+          "features": [
+            "Multiplayer",
+            "Bots",
+            "OpenGL and Vulkan renderers",
+            "Standalone install"
+          ],
+          "tags": [
+            "FPS",
+            "Arena",
+            "Mod"
+          ],
+          "aliases": [],
+          "languages": [],
+          "developerName": "Bishop-333",
+          "credits": [
+            {
+              "name": "Bishop-333",
+              "role": "Developer of OmegA",
+              "url": "https://www.moddb.com/mods/openarena-omega"
+            },
+            {
+              "name": "OpenArena team",
+              "role": "Base game and content",
+              "url": "https://openarena.ws"
+            },
+            {
+              "name": "ioquake3 and id Software",
+              "role": "id Tech 3 engine",
+              "url": ""
+            }
+          ],
+          "license": "Open source",
+          "soundtrack": {
+            "composers": [
+              "Kevin MacLeod"
+            ],
+            "summary": "OmegA adds Kevin MacLeod's Abstract Anxiety as sonic6.ogg; the project's README identifies new music heard in slimefac.",
+            "includedWithGame": null,
+            "includedNote": null,
+            "links": []
+          },
+          "longDescription": "OmegA is OpenArena with a tinkerer at the controls: a free arena shooter that keeps the fast movement and immediate weapon fights of its Quake III-inspired foundation, then gives players and hosts more ways to shape them. Bishop-333's project combines a gameplay mod, a modernised engine and additional maps in a convenient package. You can jump straight into a bot match, organise a session with friends, or explore settings that make a familiar arena behave very differently. The first question is still where the rocket launcher is. The second might be whether the rockets can follow you.\n\nThat combination is the point of this edition. OpenArena supplies the underlying game and community-made assets; OmegA draws on work from Ratmod, Aftershock and ioquake3 while using an engine based on Quake3e. It is a continuation of a long-running open-source shooter tradition, with Bishop-333 bringing those strands together. You do not need to purchase Quake III to use the complete OpenArena-based package. The resemblance is a matter of design ancestry, not a requirement to bring commercial game data.\n\nThe full 3.4.0 distribution illustrates what comes together here: OpenArena 0.8.8, the OpenArena Community Mappack Volume 1, OmegA's own map pack, and the corresponding mod and engine. That is more useful than an executable alone, because it supplies the arenas and assets needed to play. The engine repository is a separate component and does not contain those game files. For someone who simply wants a match, the complete distribution is the meaningful starting point; the individual components mainly matter when updating or maintaining a particular installation.\n\nMatches revolve around movement, aim and access to the things scattered around the arena. Armour shards, larger armour pickups and Mega Health make routes through the level valuable. A weapon pickup changes what kind of fight you can take, while the opponent who reaches a resource first can make the next encounter considerably less fair. That is a good kind of unfairness: it grows from what happened during the match. A room is more than scenery when returning to it can mean better protection or the gun needed to challenge a distant rival.\n\nThe arsenal gives those encounters different shapes. A shotgun spreads its pellets across a target, while rockets add explosive pressure and the railgun rewards a clean line of sight. Rocket-jumping ties a weapon to movement as well as damage, making height and shortcuts part of the combat conversation. The appeal is that weapons remain recognisable tools rather than slight variations on a single rifle. Switching your approach as distance and terrain change is part of the fun, and a missed shot can be as revealing as a hit when both players are moving quickly.\n\nOmegA's optional movement settings push that flexibility further. Air control can give steering more influence after leaving the ground; automatic hopping changes how repeated jumps are entered; double jumps and wall jumps offer additional movement possibilities. These are configurable rules, not a claim that every server enables everything. A conservative setup can keep the familiar rhythm, while another can turn the same space into a much more acrobatic playground. It is worth knowing which version of the rules a match uses, because your mental map includes how you can travel through it.\n\nWeapon options can be equally mischievous. Guided rockets, bouncing plasma, railgun jumping and missiles passing through portals are available as configurable features. A weapon-arena setting can restrict a match to selected weapons, creating a focused contest from the broader arsenal. These choices let a host move between serious practice and gleeful experimentation without pretending the results have identical balance. The joy is in being able to define the evening: a controlled aim contest one round, an argument with guided explosives the next.\n\nThe competitive conveniences are less spectacular but welcome. Bright player skins improve visibility, floating damage numbers clarify hits, and a ready-up option can hold the start until players are prepared. Weapon transparency and adjustable timer placement help keep the important parts of the view clear. These are the sorts of changes that make an old arena design feel easier to inhabit today. They do not make opponents easier to beat; they reduce occasions when the interface gets between you and understanding why you lost.\n\nUnderneath, the OmegA engine offers both OpenGL and Vulkan rendering, along with raw mouse input support, anti-aliasing options and flexible rendering resolutions. High-dynamic-range render targets and bloom are presentation tools rather than a replacement art direction. That distinction suits the game: it aims to run its existing arenas well, not disguise them as a modern cinematic shooter. Hardware and settings still determine performance, but there is room to choose a clean, restrained look or enable additional visual effects. Fast readability is a sensible priority when someone is already crossing the room with a railgun.\n\nThe familiar match formats provide different reasons to move. Free For All makes every other player a problem, Team Deathmatch brings shared scoring, and Capture the Flag gives both sides an objective beyond the next frag. Elimination adds another rhythm to the rotation. Bots make it possible to play without waiting for a full group, while local and server-based network sessions support human competition. The range matters because one ruleset need not carry every mood: a short free-for-all and a coordinated flag match ask for different kinds of attention.\n\nPlayBound handles the setup. The PlayBound launcher installs OmegA in one click. Plug in a controller and the launcher writes its bindings into the game's own settings the first time, then leaves them alone if you rebind anything yourself. With PlayBound Connect you can join a public community server from the PlayBound server browser, have PlayBound start a dedicated server for your group, and host on your own PC. Start a party and everyone launches straight into the same game.\n\nOmegA is best for players who want an arena shooter they can actually configure, including the rules that make a match feel fast, strict or ridiculous. Its community-made art retains OpenArena's mixed visual character, and its wealth of options can make server settings as important as the map choice. There is no need to turn a casual evening into a configuration project, though. The bots and bundled content provide a direct way into the action. Start there, discover what feels good, and leave the more eccentric switches for the moment someone says the rockets are not quite troublesome enough.",
+          "whyWePickedIt": "A modern engine on a classic free arena shooter.",
+          "bestFor": [
+            "Arena shooter fans"
+          ],
+          "notFor": [
+            "Players wanting minimal setup"
+          ],
+          "version": "moddb-316641-732ec260d0f09f7b80a78a3dd5dd97ea",
+          "firstPlaySteps": [],
+          "multiplayerGamingSteps": [],
+          "patchNotes": [],
+          "faq": [
+            {
+              "q": "Do I need another game?",
+              "a": "No. OmegA runs on its own, with no purchase needed."
+            },
+            {
+              "q": "Will it run on an old PC?",
+              "a": "Very likely. Its engine can reach 60 frames per second even on a Raspberry Pi."
+            },
+            {
+              "q": "What modes are there?",
+              "a": "Free For All, Capture the Flag, Team Deathmatch and Elimination, with server options for movement styles."
+            }
+          ],
+          "verified": true,
+          "verificationLevel": "playbound_verified",
+          "verificationNote": "Listed from the author's ModDB release; PlayBound has not yet play-tested this build.",
+          "population": null,
+          "virtual": false,
+          "createdAt": "2026-10-09T17:27:51.635Z",
+          "updatedAt": "2026-12-07T06:25:04.240Z",
+          "installAction": {
+            "kind": "launcher",
+            "label": "Install with PlayBound",
+            "href": "playbound://install/openarena?edition=omega",
+            "method": "playbound_installer",
+            "platforms": [
+              "Windows"
+            ],
+            "note": "Downloads about 460 MB from ModDB and installs OmegA as its own copy of the game."
+          }
+        }
+      ]
+    }
+  },
+  "capability": {
+    "shape": {
+      "directory": {
+        "requires": "quake-cvars",
+        "path": "%APPDATA%/OpenArena/baseoa"
+      },
+      "quakeCvars": [
+        {
+          "file": "q3config.cfg",
+          "names": [
+            "g_spScores1",
+            "g_spScores2",
+            "g_spScores3",
+            "g_spScores4",
+            "g_spScores5",
+            "g_spAwards",
+            "g_spVideos"
+          ]
+        }
+      ]
+    },
+    "oldClientSafety": "Older savePathCandidates does not recognize requires/path objects and returns no candidates. Never replace the wrapper with a plain directory on old clients. The companion projection field alone is NOT a gate.",
+    "merge": "Only explicit allowlisted seta values transfer. Existing unselected lines, controls, password cvars, bindings, comments and legacy bytes are preserved locally. Incoming absent cvars preserve existing values. Explicit empty strings reset progress. No engine commands are executed.",
+    "parser": "Generated-config subset: blank/comment lines, unbindall, bind, set/seta/sets/setu; allowlisted keys must use seta. Reject duplicate selected names case-insensitively, chains, unknown commands, malformed quotes, block comments, control bytes, non-ASCII selected values and files over 1 MiB. Custom scripts need manual reconciliation; no silent fallback.",
+    "rollback": "Stage every projection and destination merge before mutation; rollback retains complete local config if installation fails. Safety snapshots contain projected progress only."
+  },
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/OpenArena/gamecode/5478aad23b12857d265103f6aa2f5258c78799c8/code/q3_ui/ui_main.c",
+      "evidence": "Lines 229-235 register the seven allowlisted cvars with archive flags."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenArena/gamecode/5478aad23b12857d265103f6aa2f5258c78799c8/code/q3_ui/ui_gameinfo.c",
+      "evidence": "UI_SetBestScore writes g_spScores1..5; UI_LogAwardData writes g_spAwards; UI_ShowTierVideo writes g_spVideos; UI_NewGame clears those seven. Skill, controls, player name, passwords and arbitrary variables are not progression payload."
+    },
+    {
+      "url": "https://openarena.fandom.com/wiki/FAQ",
+      "evidence": "Community documentation establishes Windows APPDATA/OpenArena/baseoa/q3config.cfg default and custom fs_homepath override. Default scope only; no host-based native path guessing."
+    }
+  ],
+  "editionSafety": "H2 includes explicit guarded OmegA saves:false. This duplicates H initial barrier intentionally so standalone H2 cannot enable parent inheritance. Integration must coalesce the duplicate with H (or refresh/remove an already-applied identical barrier after inspecting public edition state). Do not omit the barrier unless already present.",
+  "openciv3": {
+    "status": "precise resolver blocker",
+    "version": "v0.3-dutch-2 / 5ae04f1b2023e750c7dd4f93e98bc98cf59b8298",
+    "finding": "No standard OpenCiv3-owned save root exists. Default save dialog is Util.Civ3Root/Conquests/Saves; root comes from settings, CIV3_HOME, registry, then first Steam child with civ3id.mb. It is an external Civ3 installation, not OpenCiv3 installDir. User may browse elsewhere. Guessing a fixed Steam game-name path violates source precedence.",
+    "requirement": "A configured external-root resolver respecting precedence or explicit chosen save folder is required; narrow *.json payload only after ownership is established. Existing display fix preserved.",
+    "sources": [
+      "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/C7/Game.cs",
+      "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/C7/Util.cs",
+      "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/C7/UIElements/Civ3FileDialog.cs",
+      "https://raw.githubusercontent.com/C7-Game/OpenCiv3/v0.3-dutch-2/QueryCiv3/Civ3Location.cs"
+    ]
+  },
+  "validation": {
+    "status": "Shared implementation stable for parent integration checks",
+    "focused": "29 tests passed: filteredSaves (17) and saveJsonFields (12)",
+    "platform": "18 launchFixes schema tests passed",
+    "legacy": "SaveData 28 assertions and CloudSaves 14 assertions passed in combined regression run",
+    "waves": "H2: 2 operations; F2: 1 operation; parseWave and validateWaveValues passed offline",
+    "boundedReads": "Shared file-handle reader allocates MAX+1 only, uses O_NOFOLLOW when available, checks fstat regular file and identity, rejects size/mtime changes and over-limit growth, closes handle on all paths. Growth-race regression passed for both limits.",
+    "artifactBytes": "Snapshot files and bytes count projected output only; raw measureFiltered size is conservative.",
+    "limits": "Source + synthetic only; not gameplay tested. No DB/pending writes, no commits. Parent owns full launcher/platform checks and assembly."
+  },
+  "jsonContract": {
+    "module": "saveJsonFields.js (F implementation)",
+    "integrationOption": "projectJsonFields(source, rule, {allowEmpty:true}) returns null only for valid zero-progress documents; default remains strict. mergeJsonFields remains strict.",
+    "gate": "directory.requires=json-fields; saveLocations allowlist updated with only that capability entry."
+  },
+  "markerSchema": "Matches J: marker <=250 chars, slash or backslash segments, reject empty/. /.. segments, colon/wildcards/brackets/braces/NUL and trailing dot/space per segment. ancestor.child accepts exact dot only in addition to prior child paths."
+}

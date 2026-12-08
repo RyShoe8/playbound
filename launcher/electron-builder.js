@@ -89,6 +89,7 @@ module.exports = {
     "outrunDisplay.js",
     "platform/**/*",
     "services/**/*",
+    "!services/fixtures/**",
     "renderer/**/*",
     "assets/**/*",
     // Disk-image artwork is used at build time only.

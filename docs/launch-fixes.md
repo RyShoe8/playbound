@@ -230,7 +230,9 @@ edition opt-outs and platform restrictions still apply to each game.
 `fixes.saves` declares a verified save location once or per platform, e.g.
 `{ "win32": { "path": "{installDir}/saves", "verified": "Played, saved and restored on a fresh Windows install" } }`.
 Use `false` to disable saves for a platform or the whole game. Edition overrides
-use the same merge rules as other fixes. New entries need no launcher release.
+use the same merge rules as other fixes. New entries using already-distributed
+capabilities need no launcher release. New selectors or file transforms require
+a compatible launcher; they must fail closed on older versions.
 Existing legacy locations remain the fallback only when `saves` is absent.
 The 21 migrated published-game locations are listed in
 `launcher/services/saveLocations.migrated.json` for tests and the packaging
@@ -261,7 +263,7 @@ activating dependent recipes; custom locations configured inside a game still
 require separate support.
 
 For installer packages whose recorded directory may be `bin` or `bins`, use
-`{ "ancestor": "{exeDir}", "marker": "fsgame.ltx", "child": "appdata/savedgames", "maxParents": 2 }`.
+`{ "ancestor": "{exeDir}", "marker": "assets/packed.pak", "child": "storage", "maxParents": 2 }`.
 This starts at the selected edition's actual executable directory and checks
 that directory plus at most four parents (default two) for an exact marker file.
 It returns the child directory beneath the nearest match, including before the
@@ -271,6 +273,58 @@ this selector. It may also be the `directory` in a filtered save rule. Older
 launchers ignore this new selector, so release the capability before activating
 recipes that need it. This does not parse custom paths inside the marker file;
 such installations need a separately verified recipe.
+
+Nested exact marker paths such as `assets/packed.pak` are supported by the
+cloud-completion launcher. Each intermediate component must be a real directory
+and the final component a real file. Linked components, empty segments, dot
+segments, wildcard markers and Windows path aliases are rejected. Older clients
+reject these nested markers and do not select a save directory.
+
+New native-platform profiles can gate their directory with
+`{ "requires": "native-runtime", "path": "%XDG_CONFIG_HOME%/Example/saves" }`.
+This requires the actual selected executable in the save context and rejects
+Windows `.exe`/`.com` executables on Unix. A native path is not a Wine prefix.
+Do not add an ungated fallback that lets older clients bypass this check.
+
+For progress stored alongside private settings, filtered directories support
+`quakeCvars` (exact archived cvar names) and `jsonFields` (exact typed scalar
+paths). These require their corresponding `quake-cvars` or `json-fields`
+directory capability selector. Snapshot and cloud artifacts contain only the
+selected progress. Restores merge it into the current file before committing
+the transaction, preserving other settings and credentials. Missing incoming
+fields preserve current values; explicit zero/false values restore resets.
+Malformed or ambiguous inputs abort; they never fall back to copying the whole
+file. New recipes must test projection, merge, rollback, safety snapshots and
+old-client rejection. Describe partial coverage accurately in the restore notice.
+
+Account-specific Steam saves use a `steamAccount` directory selector with an
+exact decimal `appId` and relative `child`. They require a unique selected Steam
+account, bound before launching the game and rechecked before file operations.
+Do not select the newest userdata directory or scan every account. Local history,
+cloud storage and sync timestamps are separated by account, app and edition;
+snapshot metadata must agree before restore. Old unbound snapshots cannot be
+silently adopted into this namespace. Account changes during staging abort before
+live files move. This selector requires the cloud-completion launcher.
+
+When a marker occurs in multiple directories, an ancestor search alone is not
+enough. `verified-launch-root` binds the actual executable, working directory,
+arguments and an exact reviewed configuration hash. The `xr-engine-default`
+contract rejects custom filesystem configs and rechecks the launch context
+before mutating saves. This prevents a nested `bins/fsgame.ltx` from redirecting
+a Lost Alpha restore into the wrong `appdata` directory.
+
+`effective-retroarch` resolves the actual managed runtime, core, ROM and config
+stack. Its filter is derived at runtime: only that ROM's battery/NVRAM files and
+eligible per-game memory card are selected. Shared cards, save states and other
+ROMs are excluded. Missing or incomplete first-run configs remain unsupported;
+the launcher does not invent paths or overwrite emulator preferences. Initial
+catalog coverage is the reviewed managed Windows route only.
+
+`%SAVEDGAMES%` resolves the Windows Saved Games known-folder registry value,
+including redirection. An ambiguous or failed lookup never authorizes a guessed
+home directory. Operations recheck the destination before writes. A recipe's
+optional `notice` describes its restore limits in at most 300 characters; the
+research record holds the detailed evidence and exclusions.
 
 `fallbackPath` accepts the same forms as `path` and is used when none of the
 primary save directories exists. `%USERDATA%` identifies the launcher's managed

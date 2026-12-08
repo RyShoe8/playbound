@@ -1,0 +1,85 @@
+{
+  "checkedAt": "2026-12-08T02:35:57.009Z",
+  "results": [
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "daggerfall/daggerfall-online",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "daggerfall/daggerfall-unity",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "tes-arena/opentesarena",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "morrowind/classic-goty",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "morrowind/rebirth",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "morrowind/tamriel-rebuilt",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "the-ur-quan-masters/uqm-playbound-edition",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "the-ur-quan-masters/uqm-classic",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "the-ur-quan-masters/uqm-hd",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "triplea/triplea-portable",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/voxelibre",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/mineclonia",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/nodecore",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/exile",
+      "matched": true
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/asuna",
+      "matched": true
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "id": "cloud-completion-i-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "project-celeste",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "red-eclipse",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "regular-human-basketball",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "relic-hunters-zero-remix",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "%LOCALAPPDATA%/RelicHuntersZero",
+                "files": [
+                  "saveData.ini"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows Remix saveData.ini only. Embedded language/input/display preferences return on explicit restore. Achievements, workshop data and credentials excluded. Use compatible content; native macOS and Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "renegade-x",
+      "expected": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "renegade-x-prepare"
+            }
+          ]
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "configs": [
+            {
+              "writer": "renegade-x-prepare"
+            }
+          ],
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shadow-warrior-classic-complete",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "dosbox_swarrior_single.conf",
+                  "child": "dragon",
+                  "maxParents": 1
+                },
+                "files": [
+                  "game?.sav"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows GOG DOSBox Twin Dragon slots only; I2 adds original/Wanton slots. Settings and source-port saves excluded. Restore with matching episode/version. Custom mounts, VirtualStore, Linux and Wine are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sport-animals",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": false
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-fate-of-the-galaxy",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "Knossos.NET.exe",
+                  "child": "kn_portable/HardLightProductions/FreeSpaceOpen/data/players",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.csg",
+                  "*.json"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows portable CSG/pilot JSON only. Embedded HUD/controls/preferences return on restore; launcher credentials excluded. Use compatible campaign versions. Generic Knossos, custom/mod roots, macOS and Linux are not covered."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-galactic-battlegrounds-saga",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "battlegrounds_x1.exe",
+                  "child": "SaveGame",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.gam",
+                  "*.gax",
+                  "*.ga1"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows original/Clone Campaigns saved matches only. Load restored matches manually with matching version/content. Profile unlocks/settings, multiplayer, replays and VirtualStore excluded. Expanding Fronts uses its separate recipe."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "edition",
+      "key": "star-wars-galactic-battlegrounds-saga/expanding-fronts",
+      "expected": {
+        "installConfig.playbound_installer.fixes": null
+      },
+      "set": {
+        "installConfig.playbound_installer.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "battlegrounds_x2.exe",
+                  "child": "SaveGame",
+                  "maxParents": 0
+                },
+                "files": [
+                  "*.ga2"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows Expanding Fronts .ga2 matches only in its own install. Load manually with matching version/content. Base/Clone Campaigns, profile unlocks/settings, multiplayer and replays excluded."
+            }
+          }
+        }
+      }
+    }
+  ]
+}

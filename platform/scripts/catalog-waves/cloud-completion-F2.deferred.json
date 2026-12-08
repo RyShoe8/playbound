@@ -1,0 +1,706 @@
+{
+  "id": "cloud-completion-f2-bombsquad-2026-12-08",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "bombsquad",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "requires": "json-fields",
+                  "path": "%LOCALAPPDATA%/BombSquad"
+                },
+                "files": [
+                  "config.json"
+                ],
+                "jsonFields": [
+                  {
+                    "file": "config.json",
+                    "fields": [
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Onslaught Training",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Onslaught Training",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Rookie Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Rookie Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Rookie Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Rookie Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Pro Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Easy",
+                          "Uber Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Onslaught Training",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Onslaught Training",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Rookie Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Rookie Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Rookie Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Rookie Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Pro Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "Uber Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "The Last Stand",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Default",
+                          "The Last Stand",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Infinite Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Infinite Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Infinite Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Infinite Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Race",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Race",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Race",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Race",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Lake Frigid Race",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Lake Frigid Race",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Football",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Football",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Uber Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Uber Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "The Last Stand",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "The Last Stand",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Tournament Infinite Onslaught",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Tournament Infinite Onslaught",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Tournament Infinite Runaround",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Tournament Infinite Runaround",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Target Practice",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Target Practice",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Target Practice B",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Target Practice B",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Meteor Shower",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Meteor Shower",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Epic Meteor Shower",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Epic Meteor Shower",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Easter Egg Hunt",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Easter Egg Hunt",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Easter Egg Hunt",
+                          "Complete"
+                        ],
+                        "type": "boolean"
+                      },
+                      {
+                        "path": [
+                          "Campaigns",
+                          "Challenges",
+                          "Pro Easter Egg Hunt",
+                          "Rating"
+                        ],
+                        "type": "number"
+                      }
+                    ]
+                  }
+                ],
+                "notice": "Windows BombSquad 1.8.11 built-in campaign completion/ratings only. Close game to restore. Keeps destination settings and credentials. Excludes scores, purchases, achievements, mod levels and custom config roots. Requires JSON-field launcher release."
+              },
+              "verified": "Exact shipped 1.8.11 source reviewed; synthetic JSON projection and destination-preserving merge tested; not gameplay tested. Requires released json-fields capability; not active on older clients."
+            },
+            "darwin": false,
+            "linux": false
+          }
+        }
+      }
+    }
+  ]
+}

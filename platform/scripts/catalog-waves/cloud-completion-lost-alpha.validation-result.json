@@ -1,0 +1,24 @@
+{
+  "extractorExitCode": 0,
+  "extractedFilesOnly": 2,
+  "equalMarkerHashes": true,
+  "currentSelectorDiagnosticPassed": true,
+  "diagnosticResult": "bins/appdata/savedgames (wrong for launcher package-root cwd)",
+  "gameplayTested": false,
+  "productionRoundtripTested": true,
+  "focusedTestsPassed": 24,
+  "focusedTestsFailed": 0,
+  "command": "node --test launcher/services/verifiedLaunchRoot.test.js launcher/services/verifiedLaunchSaveIntegration.test.js launcher/services/main/saveContext.test.js launcher/services/GameLauncher.test.js",
+  "offlineSchemaValidationPassed": true,
+  "offlineSchemaCommand": "cd platform; node_modules/.bin/tsx scripts/catalog-waves/cloud-completion-lost-alpha.validate.ts",
+  "actualMainContextWiringVerified": true,
+  "mainSyntaxCheckPassed": true,
+  "strictLaunchFixesZodValidation": {
+    "passed": true,
+    "command": "validate-cloud-completion.ts cloud-completion-J.json cloud-completion-J2-editions.json cloud-completion-lost-alpha.json",
+    "operations": 23,
+    "noticeMaxCharacters": 300,
+    "change": "Notice text only; roots, payload filters, guards and full research limits unchanged.",
+    "applied": false
+  }
+}

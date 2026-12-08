@@ -1,0 +1,80 @@
+{
+  "id": "cloud-completion-i2-20261208",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "shadow-warrior-classic-complete",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "dosbox_swarrior_single.conf",
+                  "child": "dragon",
+                  "maxParents": 1
+                },
+                "files": [
+                  "game?.sav"
+                ]
+              },
+              "verified": "Reviewed shipped static package/source and corroborated community/store save manifests; synthetic filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows GOG DOSBox Twin Dragon slots only; I2 adds original/Wanton slots. Settings and source-port saves excluded. Restore with matching episode/version. Custom mounts, VirtualStore, Linux and Wine are not covered."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "ancestor": "{exeDir}",
+                  "marker": "dosbox_swarrior_single.conf",
+                  "child": ".",
+                  "maxParents": 1
+                },
+                "files": [
+                  "game?.sav",
+                  "dragon/game?.sav"
+                ]
+              },
+              "verified": "Shipped GOG package/static source reviewed; synthetic matched-root filtered snapshot/restore tested; not gameplay tested.",
+              "notice": "Windows GOG DOSBox base/Wanton and Twin Dragon slots. Restore with matching episode/version. Settings, source ports, custom mounts, VirtualStore and non-Windows runtimes excluded."
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "risk-of-rain-2",
+      "expected": {
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": {
+                  "steamAccount": {
+                    "appId": "632360",
+                    "child": "remote/UserProfiles"
+                  }
+                },
+                "files": [
+                  "*.xml"
+                ]
+              },
+              "verified": "Shipped/static source and community evidence reviewed; synthetic filtered snapshot/restore and ownership transport tests passed; not gameplay tested.",
+              "notice": "Windows Steam profiles for one bound account. Embedded preferences return on explicit restore; credentials/configuration excluded. Alloyed Collective uses base app 632360 with separate edition storage. Other stores, mod-managed data and non-Windows runtimes excluded."
+            }
+          }
+        }
+      }
+    }
+  ]
+}
