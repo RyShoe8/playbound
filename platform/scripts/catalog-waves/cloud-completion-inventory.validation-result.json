@@ -31,12 +31,37 @@
     "Luanti": 6,
     "passed": true
   },
-  "parentReportedFullTests": 1128,
-  "parentReportedCatalogFixtures": 78,
+  "parentReportedFullTests": 1136,
   "parentReportedTypecheck": "passed",
   "parentReportedLint": "passed",
   "assembledTargets": 124,
   "sourceValueDifferencesRequiringParentReassembly": [],
   "applied": false,
-  "gameplayTested": false
+  "gameplayTested": false,
+  "parentReportedFullTestFailures": 0,
+  "parentReportedOutsideFixtures": 78,
+  "parentReportedEditionNormalizationTests": 23,
+  "parentReportedAdditionalCheckVerbatim": "F11passed",
+  "productionDeployment": {
+    "receipt": "docs/cloud-save-production-receipt.json",
+    "catalogApplied": true,
+    "newClientReleaseStatus": "pending",
+    "verifiedTargets": 124,
+    "publicSetMismatches": 0,
+    "verifiedAtUtc": "2026-12-08T03:20:31.5342620Z",
+    "gameplayTested": false,
+    "provenance": "Parent-confirmed applies and exact public checks; local artifact hashes independently reconciled against applied commits."
+  },
+  "historicalPreparationNote": "applied:false retains the preparation audit; productionDeployment records final verified catalog application.",
+  "finalDeploymentValidation": {
+    "receiptTestsPassed": 13,
+    "receiptTestsFailed": 0,
+    "inventoryConsistencyPassed": true,
+    "independentPopulationCoveragePassed": true,
+    "appliedArtifactBytesMatchCommits": true,
+    "targets": 124,
+    "catalogApplied": true,
+    "newClientReleaseStatus": "pending",
+    "gameplayTested": false
+  }
 }

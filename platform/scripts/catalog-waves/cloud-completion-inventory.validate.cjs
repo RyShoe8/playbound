@@ -12,6 +12,11 @@ for(const file of audit.waveFiles)for(const op of read(file).operations){
  assert.equal(entry.preparedApplied,false);assert.ok(entry.preparedWaves.includes(file));targets.add(op.key);
 }
 assert.equal(targets.size,audit.uniquePreparedTargets);assert.equal(audit.applied,false);
+const {validateProductionDeployment}=require('./cloud-completion-production.validate.cjs');
+const deployment=validateProductionDeployment(inv.productionDeployment,read('docs/cloud-save-production-receipt.json'),targets,file=>{
+ const bytes=fs.readFileSync(path.join(root,file));
+ return {wave:JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,'')),sha256:require('node:crypto').createHash('sha256').update(bytes).digest('hex')};
+});
 const counts={};let aliases=0;
 for(const game of inv.games){
  counts[game.status]=(counts[game.status]||0)+1;assert.notEqual(game.status,'needs-research');
@@ -24,7 +29,7 @@ for(const game of inv.games){
 assert.deepEqual(counts,audit.baseStatusCounts);assert.equal(aliases,53);
 assert.equal(read('platform/scripts/catalog-waves/cloud-completion-virtual-editions.research.json').editions.length,aliases);
 const gaps=inv.games.flatMap(g=>g.editions.filter(e=>['edition-save-contract-unverified','inherited-recipe-unverified','explicit-save-opt-out','review-required-existing-opt-out'].includes(e.status)).map(e=>g.gameSlug+'/'+e.slug));assert.deepEqual([...gaps].sort(),[...audit.priorEditionAcceptanceGapsOutsidePreparedWaves].sort());
-console.log(JSON.stringify({passed:true,games:games.size,preparedTargets:targets.size,verifiedGeneratedAliases:aliases,baseBlockers:audit.blockedBaseGames.length,editionBlockers:audit.blockedEditions.length,remainingEditionAcceptanceGaps:gaps.length,applied:false,gameplayTested:false},null,2));
+console.log(JSON.stringify({passed:true,games:games.size,preparedTargets:targets.size,verifiedGeneratedAliases:aliases,baseBlockers:audit.blockedBaseGames.length,editionBlockers:audit.blockedEditions.length,remainingEditionAcceptanceGaps:gaps.length,historicalPreparedApplied:false,...deployment,gameplayTested:false},null,2));
 
 const coverage=read('platform/scripts/catalog-waves/cloud-completion-coverage.research.json');
 const publicCatalog=read('platform/scripts/catalog-waves/cloud-completion-coverage.public.json');

@@ -1,0 +1,233 @@
+{
+  "status": "catalog-applied-new-client-release-pending",
+  "catalogApplied": true,
+  "newClientReleaseStatus": "pending",
+  "gameplayTested": false,
+  "expectedUniqueTargets": 124,
+  "sourceReviewGaps": 0,
+  "retainedBaseBlockers": 11,
+  "retainedEditionBlockers": 17,
+  "sourceCommits": {
+    "initialSourceAndWave1": "31805578",
+    "batch1GuardAndNormalizationCorrection": "bb888d92"
+  },
+  "parentReportedEvents": [
+    {
+      "event": "Initial batch1 guard stopped before writes",
+      "writesPerformed": false,
+      "reason": "Reactive Drop public installConfig includes derived installer data absent from the raw record; whole-config expected guard was invalid."
+    },
+    {
+      "event": "Corrected batch1 submitted",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47976192677",
+      "statusAtParentReport": "in-progress",
+      "verifiedSuccess": false,
+      "correction": "Exact installConfig.playbound_installer.fixes expected null; toEdition preserves stored fixes through detection/seed overrides.",
+      "reportedChecks": {
+        "normalizationTestsPassed": 23,
+        "strictSchemaOperationsPassed": 124
+      }
+    },
+    {
+      "event": "Batch1 successful apply and final public verification confirmed",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47976192677",
+      "applyCommit": "bb888d92",
+      "pendingClearCommit": "9ab2eb69",
+      "matchedTargets": 50,
+      "mismatches": 0,
+      "provenance": "Parent confirmation"
+    },
+    {
+      "event": "Batch2 submitted; running",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47976459040",
+      "applyCommit": "9031d5fb",
+      "verifiedSuccess": false
+    },
+    {
+      "event": "Batch2 guard failure before writes",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47976459040",
+      "writesPerformed": false,
+      "failedGuardTargets": [
+        "shattered-pixel-dungeon/rat-king-adventure",
+        "shattered-pixel-dungeon/rkpd2",
+        "space-station-14/frontier-station"
+      ],
+      "reason": "Three J2 whole-installConfig guards included public-derived versionLabel absent from raw records. Parent verified raw fixes absent; corrected to dotted fixes expected null.",
+      "provenance": "Parent confirmation"
+    },
+    {
+      "event": "Corrected batch2 submitted; running",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47977247863",
+      "applyCommit": "b09ad503",
+      "verifiedSuccess": false,
+      "provenance": "Parent confirmation",
+      "reportedStrictSchemaOperationsPassed": 124
+    },
+    {
+      "event": "Corrected batch2 successful apply; public refresh verification pending",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47977247863",
+      "applyCommit": "b09ad503",
+      "pendingClearCommit": "cf982895",
+      "initialPublicMismatches": 25,
+      "provenance": "Parent confirmation"
+    },
+    {
+      "event": "Batch3 pushed; run details pending",
+      "provenance": "Parent confirmation"
+    },
+    {
+      "event": "Batch2 refreshed public verification confirmed",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47977247863",
+      "matchedTargets": 50,
+      "mismatches": 0,
+      "provenance": "Parent confirmation"
+    },
+    {
+      "event": "Batch3 submitted; running",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47977643847",
+      "applyCommit": "1237ba0f",
+      "verifiedSuccess": false,
+      "provenance": "Parent confirmation"
+    },
+    {
+      "event": "Repository check succeeded",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47977248048",
+      "commit": "b09ad503",
+      "provenance": "Parent confirmation"
+    },
+    {
+      "event": "Exact apply completion timestamps supplied from GitHub job API",
+      "batch1CompletedAtUtc": "2026-12-08T03:07:49Z",
+      "batch2CompletedAtUtc": "2026-12-08T03:15:50Z",
+      "receiptValidatorAndGGuardTestsPassed": 29,
+      "provenance": "Parent confirmation"
+    },
+    {
+      "event": "Batch3 success and final all-124 public verification confirmed",
+      "runUrl": "https://github.com/RyShoe8/playbound/actions/runs/47977643847",
+      "applyCommit": "1237ba0f",
+      "pendingClearCommit": "03af918c",
+      "applyCompletedAtUtc": "2026-12-08T03:18:46Z",
+      "publicSetCheckedAtUtc": "2026-12-08T03:20:31.5342620Z",
+      "matchedTargets": 124,
+      "mismatches": 0,
+      "initialBatch3CacheMismatches": 22,
+      "provenance": "Parent confirmation"
+    },
+    {
+      "event": "Applied pending payloads deep-equal local Release1/2/3 at applied commits",
+      "commits": [
+        "bb888d92",
+        "b09ad503",
+        "1237ba0f"
+      ],
+      "operationCounts": [
+        50,
+        50,
+        24
+      ],
+      "passed": true,
+      "bundledBaseFixesDeepEqual": 69,
+      "provenance": "Parent confirmation"
+    }
+  ],
+  "batches": [
+    {
+      "waveFile": "platform/scripts/catalog-waves/cloud-completion-Release1.json",
+      "waveId": "cloud-save-catalog-completion-20261207-1",
+      "operationCount": 50,
+      "localArtifactSha256": "10d992acd291ba769df77f87fd5fc240fe69c54e90c0eefd4b31dd668cf699dd",
+      "artifactNote": "Local Release artifact bytes independently match git show at applied commit; parent separately verified applied pending JSON deep-equal to Release artifact.",
+      "applyRunUrl": "https://github.com/RyShoe8/playbound/actions/runs/47976192677",
+      "applyCommit": "bb888d92",
+      "applyCompletedAtUtc": "2026-12-08T03:07:49Z",
+      "applySucceeded": true,
+      "publicSetCheckedAtUtc": "2026-12-08T03:20:31.5342620Z",
+      "publicSetMatchedTargets": 50,
+      "publicSetMismatches": 0,
+      "verificationStatus": "applied-and-public-set-verified",
+      "pendingClearCommit": "9ab2eb69",
+      "verificationProvenance": "Parent-confirmed successful apply and final all-124 exact public set check with zero mismatches. Final UTC timestamp preserved verbatim; public checks not independently rerun here.",
+      "cacheObservation": "Initial four cached responses refreshed naturally; final all-50 check had zero mismatches.",
+      "publicSetCheckTime": {
+        "approximateUtc": "2026-12-08T03:10Z",
+        "qualifier": "About this time, as reported by parent; exact instant not supplied.",
+        "exact": false
+      },
+      "applyCompletionTimeProvenance": "GitHub job API completion timestamp supplied by parent; preserved verbatim.",
+      "appliedArtifactSha256": "10d992acd291ba769df77f87fd5fc240fe69c54e90c0eefd4b31dd668cf699dd"
+    },
+    {
+      "waveFile": "platform/scripts/catalog-waves/cloud-completion-Release2.json",
+      "waveId": "cloud-save-catalog-completion-20261207-2",
+      "operationCount": 50,
+      "localArtifactSha256": "e4a49591285029efb22424d08e4ce51a41c91b6977bdf20fca268ce0fc7e8cd8",
+      "artifactNote": "Local Release artifact bytes independently match git show at applied commit; parent separately verified applied pending JSON deep-equal to Release artifact.",
+      "applyRunUrl": "https://github.com/RyShoe8/playbound/actions/runs/47977247863",
+      "applyCommit": "b09ad503",
+      "applyCompletedAtUtc": "2026-12-08T03:15:50Z",
+      "applySucceeded": true,
+      "publicSetCheckedAtUtc": "2026-12-08T03:20:31.5342620Z",
+      "publicSetMatchedTargets": 50,
+      "publicSetMismatches": 0,
+      "verificationStatus": "applied-and-public-set-verified",
+      "pendingClearCommit": "cf982895",
+      "verificationProvenance": "Parent-confirmed successful apply and final all-124 exact public set check with zero mismatches. Final UTC timestamp preserved verbatim; public checks not independently rerun here.",
+      "cacheObservation": "Initial 25 edition cache mismatches resolved on refresh; final all-50 public verification had zero mismatches.",
+      "applyCompletionTimeProvenance": "GitHub job API completion timestamp supplied by parent; preserved verbatim.",
+      "appliedArtifactSha256": "e4a49591285029efb22424d08e4ce51a41c91b6977bdf20fca268ce0fc7e8cd8"
+    },
+    {
+      "waveFile": "platform/scripts/catalog-waves/cloud-completion-Release3.json",
+      "waveId": "cloud-save-catalog-completion-20261207-3",
+      "operationCount": 24,
+      "localArtifactSha256": "f86ef33917dd5d51cfcb78a03659aba1596b11734c0456ab1c9dadc24f1127d2",
+      "artifactNote": "Local Release artifact bytes independently match git show at applied commit; parent separately verified applied pending JSON deep-equal to Release artifact.",
+      "applyRunUrl": "https://github.com/RyShoe8/playbound/actions/runs/47977643847",
+      "applyCommit": "1237ba0f",
+      "applyCompletedAtUtc": "2026-12-08T03:18:46Z",
+      "applySucceeded": true,
+      "publicSetCheckedAtUtc": "2026-12-08T03:20:31.5342620Z",
+      "publicSetMatchedTargets": 24,
+      "publicSetMismatches": 0,
+      "verificationStatus": "applied-and-public-set-verified",
+      "pendingClearCommit": "03af918c",
+      "cacheObservation": "Initial 22 cache mismatches refreshed naturally; final verification had zero mismatches.",
+      "applyCompletionTimeProvenance": "GitHub job API completion timestamp supplied by parent; preserved verbatim.",
+      "appliedArtifactSha256": "f86ef33917dd5d51cfcb78a03659aba1596b11734c0456ab1c9dadc24f1127d2",
+      "verificationProvenance": "Parent-confirmed successful apply and final all-124 exact public set check with zero mismatches. Final UTC timestamp preserved verbatim; public checks not independently rerun here."
+    }
+  ],
+  "allBatchAppliesConfirmed": true,
+  "allPublicSetChecksConfirmed": true,
+  "productionVerificationCompletedAtUtc": "2026-12-08T03:20:31.5342620Z",
+  "note": "All three batches applied; final 124 public set values matched with zero mismatches. Applied Release artifact hashes reconciled against commit bytes; parent verified pending payload equality. Historical prepared audit stays false. Catalog applied; matching launcher release/build pending (0.3.250 source only). Source-backed blockers, platform/edition limits and manual KOTOR isolation requirements remain. Not gameplay tested.",
+  "verifiedAppliedTargets": 124,
+  "remainingTargetsAwaitingVerification": 0,
+  "matchingLauncherBuild": {
+    "version": "0.3.250",
+    "releaseUrl": null,
+    "verified": false,
+    "requirement": "A launcher release/build containing the required save capabilities; signing is not a capability prerequisite.",
+    "status": "source-only-release-pending",
+    "versionNote": "Source version only; no matching released client build verified."
+  },
+  "parentReportedFinalValidation": {
+    "fullTestsPassed": 1136,
+    "fullTestsFailed": 0,
+    "outsideFixturesPassed": 78,
+    "typecheck": "passed",
+    "lint": "passed",
+    "editionNormalizationTestsPassed": 23,
+    "additionalCheckVerbatim": "F11passed",
+    "postGuardChangesFullTestsPassed": 1136,
+    "receiptValidatorAndGGuardTestsPassed": 29
+  },
+  "bundledCatalog": {
+    "games": 196,
+    "syncedFromProductionAtUtc": "2026-12-08T03:19:56Z",
+    "waveBaseFixesDeepEqual": 69,
+    "editionVerification": "Public edition API separately verified",
+    "provenance": "Parent confirmation"
+  }
+}

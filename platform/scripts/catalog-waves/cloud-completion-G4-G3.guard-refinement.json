@@ -1,0 +1,127 @@
+{
+  "reason": "Public versionLabel may derive detectedVersion and need not exist in raw installConfig. Guard only stored fixes.",
+  "changedEditionOperations": 15,
+  "semanticChanges": false,
+  "changes": [
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "daggerfall/daggerfall-online",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "9d7aef89e89ae6b9dd280a4f296493552ebd0f8207e933d96e48a5f114302b18"
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "daggerfall/daggerfall-unity",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "aad2e83c64274416f2cc73e796b33dde28e692ffc048348114384f2cf4161c2e"
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "tes-arena/opentesarena",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "97ae1e3ca7047c8f7e3e14da80f97943df2fd96c1dde7769b2e984230b37d469"
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "morrowind/classic-goty",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "c2686e325852b2e8acc6074bb159b353f664825538e2ecd17b914a21c93d9e16"
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "morrowind/rebirth",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "97ae1e3ca7047c8f7e3e14da80f97943df2fd96c1dde7769b2e984230b37d469"
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "morrowind/tamriel-rebuilt",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "97ae1e3ca7047c8f7e3e14da80f97943df2fd96c1dde7769b2e984230b37d469"
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "the-ur-quan-masters/uqm-playbound-edition",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "955a4c8cd0d8402378939ed5cca65f934fb755f777dfe7393f7aa2bcfeabb81f"
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "the-ur-quan-masters/uqm-classic",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "955a4c8cd0d8402378939ed5cca65f934fb755f777dfe7393f7aa2bcfeabb81f"
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "the-ur-quan-masters/uqm-hd",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "8e717c3dfa030b0b6cd2a074b08dbb9de96ed99f2c29c53ee67f58e072facc46"
+    },
+    {
+      "wave": "cloud-completion-G4-editions.json",
+      "key": "triplea/triplea-portable",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "a64a406875d51cdcd7a6fab4b3c9e2c9f7347ec21da4de254ce0befa07852120"
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/voxelibre",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "e406f386899230888c7c611f5024de2eabd2f2d936b73268e5d0d5f1dc8e5335"
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/mineclonia",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "e406f386899230888c7c611f5024de2eabd2f2d936b73268e5d0d5f1dc8e5335"
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/nodecore",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "e406f386899230888c7c611f5024de2eabd2f2d936b73268e5d0d5f1dc8e5335"
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/exile",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "e406f386899230888c7c611f5024de2eabd2f2d936b73268e5d0d5f1dc8e5335"
+    },
+    {
+      "wave": "cloud-completion-G3-luanti.requires-launcher.json",
+      "key": "luanti/asuna",
+      "unrelatedConfigIdentical": true,
+      "unrelatedFixesIdentical": true,
+      "expectedFixes": null,
+      "setFixesSha256": "e406f386899230888c7c611f5024de2eabd2f2d936b73268e5d0d5f1dc8e5335"
+    }
+  ]
+}
