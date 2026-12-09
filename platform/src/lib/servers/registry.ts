@@ -1,3 +1,4 @@
+import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { fetchSrb2Servers, fetchSrb2PlayerCount, fetchSrb2KartServers, fetchSrb2KartPlayerCount } from "./providers/srb2";
 import { getServerLobbyAuth } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
@@ -529,8 +530,21 @@ export {
   listServerBrowserSlugs,
 } from "./browserGames";
 
+/**
+ * The provider for a game: this file's entry, else one built from the catalog's
+ * `integrations.playerCounter`. A Steam-only game needs no code here at all.
+ */
+function providerFor(slug: string): ServerProvider | undefined {
+  if (Object.hasOwn(providers, slug)) return providers[slug];
+  const counter = catalogIntegrations(slug)?.playerCounter;
+  if (counter?.provider === "steam-concurrent") {
+    return { slug, fetchServers: () => fetchSteamConcurrentPlayers(counter.appId, { label: counter.label ?? slug }) };
+  }
+  return undefined;
+}
+
 export function hasServerProvider(slug: string): boolean {
-  return Boolean(providers[slug]);
+  return Boolean(providerFor(slug));
 }
 
 export function isKnownServerGame(slug: string): boolean {
@@ -539,7 +553,8 @@ export function isKnownServerGame(slug: string): boolean {
 
 /** Every provider slug the server-list cron refreshes. */
 export function serverProviderSlugs(): string[] {
-  return Object.keys(providers);
+  const fromCatalog = catalogIntegrationEntries().filter(([, cfg]) => cfg.playerCounter).map(([slug]) => slug);
+  return [...new Set([...Object.keys(providers), ...fromCatalog])];
 }
 
 function mergeHosted(hosted: readonly GameServer[], servers: readonly GameServer[]): GameServer[] {
@@ -590,7 +605,7 @@ function sumServers(servers: readonly GameServer[]): Totals {
  * failure keeps the last good list and records the error.
  */
 export async function refreshServerListSnapshot(slug: string): Promise<{ slug: string; ok: boolean; servers: number; error?: string }> {
-  const provider = providers[slug];
+  const provider = providerFor(slug);
   if (!provider) return { slug, ok: false, servers: 0, error: "no provider" };
   await dbConnect();
   const fetchedAt = new Date();
@@ -627,7 +642,7 @@ export async function listServersForGame(
   slug: string,
   hostedSnapshot?: readonly GameServer[]
 ): Promise<ServerListResult> {
-  const provider = providers[slug];
+  const provider = providerFor(slug);
   const hosted = hostedSnapshot
     ? hostedSnapshot.filter((server) => server.gameSlug === slug)
     : await listJoinableCommunityServers(slug);
@@ -672,7 +687,7 @@ export async function listServersForGameLive(
    * The unsupported branch has no fetch to sit behind, and no list to
    * timestamp either, so it reports the epoch instead of inventing a reading.
    */
-  const provider = providers[slug];
+  const provider = providerFor(slug);
   const hosted = hostedSnapshot
     ? hostedSnapshot.filter((server) => server.gameSlug === slug)
     : await listJoinableCommunityServers(slug);
@@ -698,7 +713,7 @@ export async function getPlayerCountForGame(
   slug: string,
   hostedSnapshot?: readonly GameServer[]
 ): Promise<{ players: number; servers: number }> {
-  const provider = providers[slug];
+  const provider = providerFor(slug);
   if (!provider) return { players: 0, servers: 0 };
   const summary = await loadSummaries().then(rows => rows.get(slug)).catch(() => undefined);
   if (summary?.playerCount) return summary.playerCount;

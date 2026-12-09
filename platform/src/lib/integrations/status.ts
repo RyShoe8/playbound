@@ -12,6 +12,7 @@ import { hasControls } from "@/lib/controls/types";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { deriveGameEnhancements } from "@/lib/launcherEnhancements";
 import { checkInstallPlatforms } from "./installPlatforms";
+import type { CatalogIntegrations } from "./catalogConfig";
 import {
   INTEGRATION_SYSTEMS,
   isDoneStatus,
@@ -40,7 +41,7 @@ export type RegistryLookups = {
 };
 
 export type IntegrationInput = {
-  game: Game & { status?: string };
+  game: Game & { status?: string; integrations?: CatalogIntegrations | null };
   editions: Edition[];
   modCount: number;
 };
@@ -230,6 +231,30 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : published
       ? e("todo", "Published, but no PlayBound channel", "communityLinks.playboundDiscord")
       : e("na", "Created when the game is published");
+
+  // The add-game pipeline records what it could not finish or what broke.
+  // Those outcomes are not visible in the config, so they override.
+  const stored: Partial<Record<IntegrationSystem, { status: IntegrationEntry["status"]; detail: string }>> = game.integrations?.status ?? {};
+  for (const system of INTEGRATION_SYSTEMS) {
+    const entry = stored[system];
+    if (entry && (entry.status === "failed" || entry.status === "blocked" || entry.status === "running")) {
+      systems[system] = e(entry.status, entry.detail, "pipeline");
+    }
+  }
+  const cfg = game.integrations;
+  if (cfg) {
+    const catalogSourced: Partial<Record<IntegrationSystem, unknown>> = {
+      multiplayer: cfg.multiplayer,
+      party: cfg.party ?? cfg.multiplayer,
+      lan: cfg.multiplayer?.virtualLan,
+      couch: cfg.couch,
+      dedicatedServer: cfg.dedicatedServer ?? cfg.dedicatedServerPending,
+      playerCounter: cfg.playerCounter,
+    };
+    for (const [system, value] of Object.entries(catalogSourced) as Array<[IntegrationSystem, unknown]>) {
+      if (value && systems[system].source !== "pipeline") systems[system] = { ...systems[system], source: "catalog integrations" };
+    }
+  }
 
   const done = INTEGRATION_SYSTEMS.filter((s) => isDoneStatus(systems[s].status)).length;
   return {

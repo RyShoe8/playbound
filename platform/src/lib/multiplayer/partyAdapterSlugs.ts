@@ -1,3 +1,4 @@
+import { catalogIntegrations } from "@/lib/integrations/overlay";
 /**
  * Games PlayBound Connect can put in a party: any adapter that is not
  * "official" (the publisher's own matchmaking). Mirrored from
@@ -142,3 +143,24 @@ export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set<string>([
   "hindstrike-homebrew-retroarch",
   "visual-pinball-x",
 ]);
+
+/**
+ * Start Party eligibility, catalog first: `integrations.party.enabled` decides
+ * when set; otherwise any non-official catalog adapter or couch mode counts;
+ * otherwise the lists above.
+ */
+export function isPartyAdapterSlug(slug: string | null | undefined): boolean {
+  if (!slug) return false;
+  const key = slug.toLowerCase();
+  const cfg = catalogIntegrations(key);
+  if (cfg?.party) return cfg.party.enabled;
+  if (cfg?.multiplayer && cfg.multiplayer.adapterType !== "official") return true;
+  return PARTY_ADAPTER_SLUGS.has(key);
+}
+
+/** Couch party eligibility, catalog first. */
+export function isCouchPartySlug(slug: string | null | undefined): boolean {
+  if (!slug) return false;
+  const key = slug.toLowerCase();
+  return Boolean(catalogIntegrations(key)?.couch) || COUCH_PARTY_SLUGS.has(key);
+}

@@ -94,3 +94,18 @@ describe("computeGameIntegrations", () => {
     expect(r.systems.couch.status).toBe("todo");
   });
 });
+
+describe("catalog integrations", () => {
+  it("lets a pipeline failure override a computed status", () => {
+    const g = { ...game(), integrations: { status: { install: { status: "failed" as const, detail: "Download 404 on 2026-12-09" } } } };
+    const r = computeGameIntegrations({ game: g, editions: [], modCount: 0 }, none);
+    expect(r.systems.install).toMatchObject({ status: "failed", detail: "Download 404 on 2026-12-09", source: "pipeline" });
+  });
+
+  it("labels systems configured in the catalog", () => {
+    const reg = { ...none, hasPlayerCounter: () => true };
+    const g = { ...game(), integrations: { playerCounter: { provider: "steam-concurrent" as const, appId: 1 } } };
+    const r = computeGameIntegrations({ game: g, editions: [], modCount: 0 }, reg);
+    expect(r.systems.playerCounter.source).toBe("catalog integrations");
+  });
+});

@@ -130,7 +130,40 @@ export async function ensureHostingDatabaseReady(): Promise<void> {
  * at runtime it still fails on the first refusal and lets the caller fall back
  * to cached content.
  */
+type ConnectHook = () => Promise<void> | void;
+const connectHooks = new Set<ConnectHook>();
+const HOOK_TIMEOUT_MS = 2_000;
+
+/**
+ * Run after every successful connect (never during a build). Hooks must be
+ * cheap when nothing is stale; a slow or failing hook is cut off after two
+ * seconds and logged, never failing the caller's connect.
+ */
+export function onDbConnected(hook: ConnectHook): void {
+  connectHooks.add(hook);
+}
+
+async function runConnectHooks(): Promise<void> {
+  if (!connectHooks.size || process.env.NEXT_PHASE === "phase-production-build") return;
+  await Promise.all(
+    [...connectHooks].map((hook) =>
+      Promise.race([
+        Promise.resolve()
+          .then(hook)
+          .catch((err) => console.warn("[db] connect hook failed:", err instanceof Error ? err.message : err)),
+        new Promise<void>((resolve) => setTimeout(resolve, HOOK_TIMEOUT_MS).unref?.()),
+      ])
+    )
+  );
+}
+
 async function dbConnect() {
+  const connection = await dbConnectOnly();
+  await runConnectHooks();
+  return connection;
+}
+
+async function dbConnectOnly() {
   const retrying = process.env.NEXT_PHASE === "phase-production-build";
   if (!retrying) return connectOnce();
 

@@ -26,6 +26,7 @@
  * what a game listens on. Adding a game there gives it self-hosting for free.
  */
 
+import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { HOSTABLE_GAMES, getPartyHostableGame, isHostableGame } from "@/lib/gameHost/catalog";
 import { hasServerBrowser } from "@/lib/servers/browserGames";
 import {
@@ -189,17 +190,22 @@ const ONLINE_COUCH_GAMES = new Set([
  * leader only finds out a game is couch-only after committing the party to it.
  */
 export function couchOnlyGameSlugs(): string[] {
-  return [...LOCAL_COUCH_GAMES].sort();
+  return [...new Set([...LOCAL_COUCH_GAMES, ...catalogCouchSlugs("local")])].sort();
+}
+
+function catalogCouchSlugs(mode: "local" | "online"): string[] {
+  return catalogIntegrationEntries().filter(([, cfg]) => cfg.couch?.mode === mode).map(([slug]) => slug);
 }
 
 /** All games offered in the Couch party filter, including games with online modes. */
 export function couchCapableGameSlugs(): string[] {
-  return [...new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES])].sort();
+  return [...new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES, ...catalogCouchSlugs("local"), ...catalogCouchSlugs("online")])].sort();
 }
 
 /** True when this game supports a shared-screen party session. */
 export function canUseCouch(gameSlug: string): boolean {
   const adapter = getMultiplayerAdapter(gameSlug);
+  if (catalogIntegrations(gameSlug)?.couch || catalogIntegrations(adapter.gameSlug)?.couch) return true;
   return LOCAL_COUCH_GAMES.has(adapter.gameSlug) || LOCAL_COUCH_GAMES.has(gameSlug)
     || ONLINE_COUCH_GAMES.has(adapter.gameSlug) || ONLINE_COUCH_GAMES.has(gameSlug);
 }
@@ -234,6 +240,8 @@ export function canSelfHost(gameSlug: string): boolean {
    * an alias spelling reads the same entry. Without this, `0ad` and `0-ad`
    * disagreed about whether the same game could be client-hosted.
    */
+  const catalogVerified = catalogIntegrations(gameSlug)?.clientHosting ?? catalogIntegrations(adapter.gameSlug)?.clientHosting;
+  if (catalogVerified) return catalogVerified.verified;
   return CLIENT_HOSTING_VERIFIED.has(adapter.gameSlug) || CLIENT_HOSTING_VERIFIED.has(gameSlug);
 }
 

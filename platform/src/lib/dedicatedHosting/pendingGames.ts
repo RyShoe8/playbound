@@ -1,3 +1,5 @@
+import { catalogIntegrations } from "@/lib/integrations/overlay";
+
 /** Games we intend to add to Dedicated Basic but cannot currently provision.
  * These are informational listings, never tier profiles or server choices. */
 export const PENDING_DEDICATED_GAMES = [
@@ -26,7 +28,7 @@ export const PENDING_DEDICATED_GAMES = [
 const pendingSlugs = new Set<string>(PENDING_DEDICATED_GAMES.map((game) => game.gameSlug));
 
 export function isPendingDedicatedGame(gameSlug: string): boolean {
-  return pendingSlugs.has(gameSlug);
+  return pendingSlugs.has(gameSlug) || Boolean(catalogIntegrations(gameSlug)?.dedicatedServerPending);
 }
 
 export function isPendingDedicatedProfile(profileKey: string): boolean {
