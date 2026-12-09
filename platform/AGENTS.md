@@ -75,6 +75,14 @@ npm run seed:missing-mods -- --games <slug> --dry-run
 Do not put it back in `build`. The `VERCEL_ENV` guard inside each script stays
 as a second line of defence if someone does.
 
+## The Game integrator writes draft and testing games
+
+The signed `/api/integrations/nucleas/games` endpoint lets the Nucleas Game
+integrator (queued from Admin → Add Games) create a draft and fill an
+allowlisted set of fields and the `integrations` block. It refuses every write
+to a published game and never publishes: a finished run moves the game to
+testing. Rules: `src/lib/integrations/pipeline.ts`.
+
 ## What this does not restrict
 
 Automated maintenance is expected to keep writing:

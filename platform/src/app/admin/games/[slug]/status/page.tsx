@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { loadIntegrationReport } from "@/lib/integrations/report.server";
 import { GameIntegrationStatus } from "@/components/admin/integrations/GameIntegrationStatus";
+import { IntegrationRunList, RunIntegrationButton } from "@/components/admin/integrations/IntegrationRuns";
+import { listRuns } from "@/lib/integrations/runs.server";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -13,8 +15,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function AdminGameStatusPage({ params }: { params: Promise<{ slug: string }> }) {
   await connection();
   const { slug } = await params;
-  const report = await loadIntegrationReport(slug);
+  const [report, runs] = await Promise.all([loadIntegrationReport(slug), listRuns({ slug, limit: 10 })]);
   if (!report) notFound();
+  const published = report.catalogStatus === "published";
   return (
     <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -24,12 +27,23 @@ export default async function AdminGameStatusPage({ params }: { params: Promise<
             {report.done} of {report.total} systems live or not applicable · {report.catalogStatus}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-start gap-2">
+          <RunIntegrationButton
+            slug={slug}
+            disabled={published}
+            reason={published ? "Published games change through the editor or a catalog wave" : undefined}
+          />
           <Link href={`/admin/games/${slug}/edit`} prefetch={false} className="btn-secondary whitespace-nowrap">Edit game</Link>
           <Link href="/admin/games/integrations" prefetch={false} className="btn-secondary whitespace-nowrap">All games</Link>
         </div>
       </div>
       <GameIntegrationStatus report={report} />
+      {runs.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">Game integrator runs</h2>
+          <IntegrationRunList runs={runs} showGame={false} />
+        </section>
+      )}
     </div>
   );
 }
