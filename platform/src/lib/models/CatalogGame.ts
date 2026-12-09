@@ -247,6 +247,8 @@ const CatalogGameSchema = new Schema(
      * belongs in one place.
      */
     controls: { type: Schema.Types.Mixed, default: null },
+    /** Per-game system wiring and pipeline status. Schema: lib/integrations/catalogConfig.ts. */
+    integrations: { type: Schema.Types.Mixed, default: undefined },
     launcherInstall: { type: LauncherInstallSchema, default: null },
     serverLobbyAuth: { type: ServerLobbyAuthSchema, default: null },
     installCount: { type: Number, default: 0 },

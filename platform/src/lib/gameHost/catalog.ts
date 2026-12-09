@@ -1,3 +1,4 @@
+import { catalogIntegrations } from "@/lib/integrations/overlay";
 /**
  * Games that cannot reliably host from a home PC (inbound UDP / CGNAT).
  * PlayBound starts a dedicated process on the public VPS instead.
@@ -391,8 +392,17 @@ export function isHostableGame(slug: string | null | undefined): boolean {
   return Boolean(slug && getHostableGame(slug));
 }
 
+/** A catalog `integrations.dedicatedServer` block as a hostable game. Catalog wins. */
+function catalogHostable(slug: string): HostableGame | null {
+  const cfg = catalogIntegrations(slug)?.dedicatedServer;
+  if (!cfg) return null;
+  return { slug, title: cfg.title ?? HOSTABLE_GAMES[slug]?.title ?? slug, defaultPort: cfg.port, portEnd: cfg.portEnd, protocol: cfg.protocol };
+}
+
 export function getHostableGame(slug: string): HostableGame | null {
   if (!slug) return null;
+  const fromCatalog = catalogHostable(slug);
+  if (fromCatalog) return fromCatalog;
   const direct = HOSTABLE_GAMES[slug] || PARTY_DEDICATED_GAMES[slug];
   if (direct) return direct;
   const aliased = HOSTABLE_SLUG_ALIASES[slug];

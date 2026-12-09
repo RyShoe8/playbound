@@ -12,6 +12,7 @@ export const GAME_WORKSPACE_TABS = [
   { key: "details", label: "Details", path: "edit" },
   { key: "editorial", label: "Editorial", path: "editorial" },
   { key: "install", label: "Install & launch", path: "install" },
+  { key: "multiplayer", label: "Multiplayer", path: "multiplayer" },
   { key: "editions", label: "Editions", path: "editions" },
   { key: "mods", label: "Mods", path: "mods" },
 ] as const;

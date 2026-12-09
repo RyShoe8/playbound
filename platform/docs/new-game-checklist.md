@@ -200,10 +200,21 @@ is insufficient.
 - Determine honestly whether the game has real multiplayer (a dedicated
   server binary, or genuine peer/LAN hosting) — don't assume no just because
   it wasn't obvious from the store page.
-- If yes, register it: `HOSTABLE_GAMES` (`src/lib/gameHost/catalog.ts`) for a
-  PlayBound-run dedicated server, `MULTIPLAYER_ADAPTERS`
-  (`src/lib/multiplayer/adapters.ts`) with the correct `adapterType`, and a
-  recipe in `game-host/recipes.js` if PlayBound hosts it.
+- If yes, wire it in the game's catalog entry, not in code: the
+  **Multiplayer** tab of the game's admin workspace edits its
+  `integrations` block (schema: `src/lib/integrations/catalogConfig.ts`).
+  `multiplayer.adapterType` picks official / direct-ip / virtual-lan /
+  managed-server / playbound-native; `couch`, `party`, `clientHosting`,
+  `dedicatedServer` (ports, protocol, saved worlds), `dedicatedServerPending`
+  and `playerCounter` (`steam-concurrent` + app ID) cover the rest. The catalog
+  block wins over the old code registries (`MULTIPLAYER_ADAPTERS`,
+  `PARTY_ADAPTER_SLUGS`, the couch sets, `HOSTABLE_GAMES`, the player-count
+  registry), which now only hold defaults for games entered before Dec 2026.
+- A PlayBound-hosted server still needs its VPS recipe in
+  `game-host/recipes.js` (reviewed code, it runs processes); the catalog block
+  holds everything else about it.
+- Check the game's **Status** tab afterwards: every system should read live,
+  not applicable, or blocked with a reason.
 - Get the client join syntax right, and don't assume `{host}`/`{port}`
   templating in the catalog's `connectArgs` is enough on its own — some
   engines need something the catalog can't express cleanly (an explicit mod,

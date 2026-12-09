@@ -8,6 +8,8 @@ import type { Edition } from "@/lib/editionTypes";
 import { computeGameIntegrations } from "./status";
 import { codeRegistries } from "./registries";
 import type { GameIntegrationReport } from "./types";
+import { parseCatalogIntegrations } from "./catalogConfig";
+import { refreshCatalogIntegrations } from "./overlayLoader";
 
 /** Heavy fields the report never reads. */
 const SKIP = "-reviews -evidence -sourceMaterial -installSteps -firstPlaySteps -multiplayerGamingSteps";
@@ -18,6 +20,8 @@ const SKIP = "-reviews -evidence -sourceMaterial -installSteps -firstPlaySteps -
  */
 export async function loadIntegrationReports(opts: { slug?: string } = {}): Promise<GameIntegrationReport[]> {
   await dbConnect();
+  // The registry lookups read the catalog overlay; make sure it is current.
+  await refreshCatalogIntegrations();
   const [docs, editions, modCounts] = await Promise.all([
     CatalogGame.find(opts.slug ? { slug: opts.slug } : {}).select(SKIP).sort({ title: 1 }).lean(),
     opts.slug ? listAllEditionsForGame(opts.slug) : listAllEditions(true),
@@ -31,7 +35,11 @@ export async function loadIntegrationReports(opts: { slug?: string } = {}): Prom
   }
   return docs.map((doc) => {
     const lean = doc as Record<string, unknown>;
-    const game = { ...toGame(lean), status: normalizeStatus(lean as { status?: unknown; published?: unknown }) };
+    const game = {
+      ...toGame(lean),
+      status: normalizeStatus(lean as { status?: unknown; published?: unknown }),
+      integrations: parseCatalogIntegrations(lean.integrations),
+    };
     return computeGameIntegrations(
       { game, editions: editionsByGame.get(game.slug) ?? [], modCount: modCounts.get(game.slug) ?? 0 },
       codeRegistries

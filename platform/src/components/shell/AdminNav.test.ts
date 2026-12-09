@@ -187,6 +187,7 @@ describe("admin nav active state", () => {
       ["Details", "/admin/games/openra/edit"],
       ["Editorial", "/admin/games/openra/editorial"],
       ["Install & launch", "/admin/games/openra/install"],
+      ["Multiplayer", "/admin/games/openra/multiplayer"],
       ["Editions", "/admin/games/openra/editions"],
       ["Mods", "/admin/games/openra/mods"],
     ]);

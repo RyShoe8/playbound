@@ -11,6 +11,8 @@
  *   5. `official`        — Unmodified proprietary/official network layer; PlayBound provides party launch & presence only.
  */
 
+import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
+
 export type MultiplayerAdapterType =
   | "playbound-native"
   | "managed-server"
@@ -3125,8 +3127,36 @@ export function findOrphanedAdapters(liveGameSlugs: Iterable<string>): string[] 
     .sort();
 }
 
+const DEFAULT_TIER: Record<MultiplayerAdapterType, MultiplayerTier> = {
+  "playbound-native": "tier1_improved",
+  "managed-server": "tier2_automated_server",
+  "direct-ip": "tier2_automated_server",
+  "virtual-lan": "tier2_automated_server",
+  official: "tier3_official",
+};
+
+/** A catalog `integrations.multiplayer` block as an adapter. Catalog wins over this file. */
+function catalogAdapter(key: string, fallbackTitle: string): GameMultiplayerAdapter | null {
+  const cfg = catalogIntegrations(key)?.multiplayer;
+  if (!cfg) return null;
+  return {
+    gameSlug: key,
+    title: fallbackTitle,
+    tier: cfg.tier ?? DEFAULT_TIER[cfg.adapterType],
+    adapterType: cfg.adapterType,
+    ...(cfg.protocol ? { protocol: cfg.protocol } : {}),
+    ...(cfg.host ? { host: cfg.host } : {}),
+    ...(cfg.client ? { client: cfg.client } : {}),
+    ...(cfg.virtualLan ? { virtualLan: cfg.virtualLan } : {}),
+    ...(cfg.selfHost ? { selfHost: cfg.selfHost } : {}),
+    ...(cfg.notes ? { notes: cfg.notes } : {}),
+  };
+}
+
 export function getMultiplayerAdapter(gameSlug: string): GameMultiplayerAdapter {
   const key = String(gameSlug || "").toLowerCase();
+  const fromCatalog = catalogAdapter(key, MULTIPLAYER_ADAPTERS[key]?.title ?? key);
+  if (fromCatalog) return fromCatalog;
   if (MULTIPLAYER_ADAPTERS[key]) {
     return MULTIPLAYER_ADAPTERS[key];
   }
@@ -3200,9 +3230,8 @@ export function isVirtualLanGame(gameSlug: string): boolean {
 
 /** Every game Connect reaches by putting the party on one shared segment. */
 export function listVirtualLanGames(): GameMultiplayerAdapter[] {
-  return Object.values(MULTIPLAYER_ADAPTERS).filter(
-    (a) => a.adapterType === "virtual-lan"
-  );
+  const slugs = new Set([...Object.keys(MULTIPLAYER_ADAPTERS), ...catalogIntegrationEntries().map(([slug]) => slug)]);
+  return [...slugs].map(getMultiplayerAdapter).filter((a) => a.adapterType === "virtual-lan");
 }
 
 /**

@@ -121,6 +121,7 @@ const TAB_ICONS: Record<(typeof GAME_WORKSPACE_TABS)[number]["key"], LucideIcon>
   details: Gamepad2,
   editorial: Newspaper,
   install: DownloadCloud,
+  multiplayer: Plug,
   editions: Library,
   mods: Puzzle,
 };

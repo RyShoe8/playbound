@@ -50,7 +50,7 @@ const MULTIPLAYER_PATTERNS: readonly RegExp[] = [
   /\bmatchmaking\b/i,
 ];
 
-import { COUCH_PARTY_SLUGS, PARTY_ADAPTER_SLUGS } from "./partyAdapterSlugs";
+import { isCouchPartySlug, isPartyAdapterSlug } from "./partyAdapterSlugs";
 
 type MultiplayerInput = {
   slug?: string;
@@ -78,9 +78,9 @@ export function supportsOnlineMultiplayer(game: MultiplayerInput | null | undefi
   if (isEditionDrivenPartyGame(game.slug) && game.editions?.some(editionSupportsPartyPlay)) return true;
   if ((game as { isMultiplayer?: boolean }).isMultiplayer === false || game.multiplayer === false) return false;
   // A Connect adapter (virtual LAN, direct IP, managed server) is proof enough.
-  if (game.slug && PARTY_ADAPTER_SLUGS.has(game.slug.toLowerCase())) return true;
+  if (isPartyAdapterSlug(game.slug)) return true;
   // Couch-mode games are local co-op on paper but play online through the party, so they get a party too.
-  if (game.slug && COUCH_PARTY_SLUGS.has(game.slug.toLowerCase())) return true;
+  if (isCouchPartySlug(game.slug)) return true;
   const values = [...(game.features ?? []), ...(game.tags ?? [])];
   if (values.some((value) => /^(multiplayer|online multiplayer|online co-op|dedicated servers|matchmaking|mmo|mmorpg|pvp|cross-play|crossplay|lan support|lan)$/i.test(value.trim())) || hasServerBrowser(game)) return true;
   const hasCoop = values.some((value) => /^(co-op|coop|cooperative)$/i.test(value.trim()));
@@ -153,7 +153,7 @@ export function supportsLauncherParty(game: LauncherPartyInput | null | undefine
     } catch { /* Not a store URL. */ }
     // A supported couch game can stream an owned copy after Locate, regardless
     // of whether it was bought on Steam or GOG.
-    if (game.slug && COUCH_PARTY_SLUGS.has(game.slug)) return true;
+    if (isCouchPartySlug(game.slug)) return true;
     // The parent links to the community sites. Parties launch a selected
     // edition's installed client (or the manually located Dogma Rising copy).
     if (game.slug === "dragons-dogma-online" && game.editions?.some(editionSupportsPartyPlay)) return true;
