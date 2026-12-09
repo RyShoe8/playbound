@@ -13,6 +13,7 @@ import { PENDING_DEDICATED_GAMES } from "@/lib/dedicatedHosting/pendingGames";
 import { supportsSavedWorlds } from "@/lib/savedWorldGames";
 import { hasServerProvider } from "@/lib/servers/registry";
 import type { RegistryLookups } from "./status";
+import { catalogIntegrations } from "./overlay";
 
 const REGISTERED_ADAPTERS = new Set(Object.values(MULTIPLAYER_ADAPTERS));
 
@@ -32,7 +33,7 @@ export const codeRegistries: RegistryLookups = {
     return hosted ? { title: hosted.title, port: hosted.defaultPort, protocol: hosted.protocol } : null;
   },
   pendingDedicated(slug) {
-    return PENDING_DEDICATED_GAMES.find((g) => g.gameSlug === slug)?.requirement ?? null;
+    return catalogIntegrations(slug)?.dedicatedServerPending ?? PENDING_DEDICATED_GAMES.find((g) => g.gameSlug === slug)?.requirement ?? null;
   },
   savedWorlds: (slug) => supportsSavedWorlds(slug),
   hasPlayerCounter: (slug) => hasServerProvider(slug),
