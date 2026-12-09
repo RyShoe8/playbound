@@ -46,22 +46,8 @@ describe("admin nav structure", () => {
     expect(source).toContain('<Link href={href} prefetch={false}');
   });
 
-  it("keeps the regrouped items out of the top row", () => {
-    const top = links.map((l) => l.label);
-    expect(top).not.toContain("Collections");
-    expect(top).not.toContain("Bugs");
-    expect(top).not.toContain("Feedback");
-    expect(top).not.toContain("Versions");
-    expect(top).not.toContain("Download Mirrors");
-    expect(top).not.toContain("Mods");
-    expect(top).not.toContain("Editions");
-    expect(top).not.toContain("Free Offers");
-    expect(top).not.toContain("Stores");
-    expect(top).not.toContain("Game Servers");
-    expect(top).toContain("Games");
-    expect(top).toContain("Ops");
-    expect(top).toContain("eCommerce");
-    expect(top).toContain("Users");
+  it("has six sections in the top row", () => {
+    expect(links.map((l) => l.label)).toEqual(["Inbox", "Catalog", "Play", "Content", "Commerce", "Ops"]);
   });
 
   it("keeps the top row identical on every route", () => {
@@ -69,6 +55,7 @@ describe("admin nav structure", () => {
     const baseline = topRow("/admin/users").map((i) => i.label);
     for (const path of [
       "/admin",
+      "/admin/inbox",
       "/admin/games",
       "/admin/games/mods",
       "/admin/collections",
@@ -78,24 +65,22 @@ describe("admin nav structure", () => {
       "/admin/download-mirrors",
       "/admin/games/openra/edit",
       "/admin/ecommerce",
-      "/admin/ecommerce/stores",
-      "/admin/free-offers",
-      "/admin/connect",
+      "/admin/gear",
       "/admin/connect/game-servers",
-      "/admin/game-servers",
+      "/admin/hosting",
+      "/admin/blog",
     ]) {
       expect(topRow(path).map((i) => i.label), `for ${path}`).toEqual(baseline);
     }
   });
 
-  it("puts developers, mods, editions, collections and classifications under Games", () => {
+  it("puts reference data and the integration grid under Catalog", () => {
     expect(subRow("/admin/games")).toMatchObject({
-      section: "Games",
+      section: "Catalog",
       children: [
         { label: "Mods" },
         { label: "Editions" },
         { label: "Integration Status" },
-        { label: "Editorial Reviews" },
         { label: "Control Profiles" },
         { label: "Flight Devices" },
         { label: "Developers" },
@@ -106,98 +91,69 @@ describe("admin nav structure", () => {
     });
   });
 
-  it("puts stores, free offers and store discounts under eCommerce", () => {
-    expect(subRow("/admin/ecommerce")).toMatchObject({
-      section: "eCommerce",
+  it("puts every queue waiting on a person under Inbox", () => {
+    expect(subRow("/admin/inbox")).toMatchObject({
+      section: "Inbox",
       children: [
-        { label: "Overview", href: "/admin/ecommerce" },
-        { label: "Stores", href: "/admin/ecommerce/stores" },
-        { label: "Free Offers", href: "/admin/free-offers" },
-        { label: "Store Discounts", href: "/admin/store-discounts" },
-      ],
-    });
-  });
-
-  it("puts game servers, parties, streaming and automated events under Connect", () => {
-    expect(subRow("/admin/connect/game-servers")).toMatchObject({
-      section: "Connect",
-      children: [
-        { label: "Game Servers", href: "/admin/connect/game-servers" },
-        { label: "Parties", href: "/admin/connect/parties" },
-        { label: "Streaming", href: "/admin/connect/streaming" },
-      ],
-    });
-  });
-
-  it("puts bugs, versions, access audit and download mirrors under Ops", () => {
-    expect(subRow("/admin/ops")).toMatchObject({
-      section: "Ops",
-      children: [
+        { label: "Overview", href: "/admin/inbox" },
         { label: "Bugs", href: "/admin/bugs" },
         { label: "Versions", href: "/admin/version-issues" },
-        { label: "Access Audit", href: "/admin/access-audit" },
-        { label: "Download Mirrors", href: "/admin/download-mirrors" },
+        { label: "Submissions", href: "/admin/submissions" },
+        { label: "Feedback", href: "/admin/feedback" },
+        { label: "Editorial Reviews", href: "/admin/editorial-reviews" },
       ],
     });
   });
 
-  it("puts users and feedback under Users", () => {
-    expect(subRow("/admin/users")).toMatchObject({
-      section: "Users",
+  it("puts parties, servers, hosting, streaming and events under Play", () => {
+    expect(subRow("/admin/connect/game-servers")).toMatchObject({
+      section: "Play",
       children: [
-        { label: "Users", href: "/admin/users" },
-        { label: "Feedback", href: "/admin/feedback" },
+        { label: "Parties", href: "/admin/connect/parties" },
+        { label: "Game Servers", href: "/admin/connect/game-servers" },
+        { label: "Hosting", href: "/admin/hosting" },
+        { label: "Streaming", href: "/admin/connect/streaming" },
+        { label: "Events", href: "/admin/events" },
       ],
     });
+  });
+
+  it("puts stores, offers, discounts, gear and hardware under Commerce", () => {
+    expect(subRow("/admin/ecommerce")?.children.map((c) => c.label)).toEqual([
+      "Overview", "Stores", "Free Offers", "Store Discounts", "Gear", "Hardware",
+    ]);
+  });
+
+  it("puts the dashboard, analytics, users and tooling under Ops", () => {
+    expect(subRow("/admin")?.children.map((c) => c.href)).toEqual([
+      "/admin", "/admin/analytics", "/admin/ops", "/admin/users", "/admin/access-audit", "/admin/download-mirrors", "/admin/cloud-save-storage",
+    ]);
   });
 });
 
 describe("admin nav active state", () => {
-  it("shows no second row outside a section that has one", () => {
-    expect(subRow("/admin")).toBeNull();
-    expect(subRow("/admin/gear")).toBeNull();
-  });
-
-  it("keeps eCommerce open on Free Offers", () => {
-    expect(subRow("/admin/free-offers")?.section).toBe("eCommerce");
-    expect(subRow("/admin/ecommerce/stores")?.section).toBe("eCommerce");
-  });
-
-  it("keeps the section open while on one of its children", () => {
-    for (const path of ["/admin/bugs", "/admin/version-issues", "/admin/download-mirrors"]) {
-      expect(subRow(path)?.section, `for ${path}`).toBe("Ops");
-    }
-    for (const path of ["/admin/feedback"]) {
-      expect(subRow(path)?.section, `for ${path}`).toBe("Users");
-    }
-    for (const path of ["/admin/collections", "/admin/mods", "/admin/games/editions"]) {
-      expect(subRow(path)?.section, `for ${path}`).toBe("Games");
-    }
-  });
-
   it("lights the section in the top row and the page in the second", () => {
     const lit = (path: string) => ({
       top: topRow(path).filter((i) => i.active).map((i) => i.label),
       sub: (subRow(path)?.children ?? []).filter((c) => c.active).map((c) => c.label),
     });
 
-    expect(lit("/admin/bugs")).toEqual({ top: ["Ops"], sub: ["Bugs"] });
-    expect(lit("/admin/feedback")).toEqual({ top: ["Users"], sub: ["Feedback"] });
-    expect(lit("/admin/users")).toEqual({ top: ["Users"], sub: ["Users"] });
-    expect(lit("/admin/download-mirrors")).toEqual({ top: ["Ops"], sub: ["Download Mirrors"] });
-    expect(lit("/admin/collections")).toEqual({ top: ["Games"], sub: ["Collections"] });
-    // On the section root itself, nothing in the second row is current.
-    expect(lit("/admin/ops")).toEqual({ top: ["Ops"], sub: [] });
-    expect(lit("/admin/games")).toEqual({ top: ["Games"], sub: [] });
-    expect(lit("/admin/free-offers")).toEqual({ top: ["eCommerce"], sub: ["Free Offers"] });
-    expect(lit("/admin/ecommerce/stores")).toEqual({ top: ["eCommerce"], sub: ["Stores"] });
-    expect(lit("/admin/ecommerce")).toEqual({ top: ["eCommerce"], sub: ["Overview"] });
-    expect(lit("/admin/connect/game-servers")).toEqual({ top: ["Connect"], sub: ["Game Servers"] });
+    expect(lit("/admin")).toEqual({ top: ["Ops"], sub: ["Dashboard"] });
+    expect(lit("/admin/bugs")).toEqual({ top: ["Inbox"], sub: ["Bugs"] });
+    expect(lit("/admin/feedback")).toEqual({ top: ["Inbox"], sub: ["Feedback"] });
+    expect(lit("/admin/users")).toEqual({ top: ["Ops"], sub: ["Users"] });
+    expect(lit("/admin/collections")).toEqual({ top: ["Catalog"], sub: ["Collections"] });
+    expect(lit("/admin/games")).toEqual({ top: ["Catalog"], sub: [] });
+    expect(lit("/admin/free-offers")).toEqual({ top: ["Commerce"], sub: ["Free Offers"] });
+    expect(lit("/admin/gear/new")).toEqual({ top: ["Commerce"], sub: ["Gear"] });
+    expect(lit("/admin/events")).toEqual({ top: ["Play"], sub: ["Events"] });
+    expect(lit("/admin/pb-games/hyperdisc/mixtapes")).toEqual({ top: ["Content"], sub: ["HyperDisc"] });
   });
 
   it("lights exactly one top-row section per route", () => {
     for (const path of [
       "/admin",
+      "/admin/inbox",
       "/admin/games",
       "/admin/games/mods",
       "/admin/collections",
@@ -209,38 +165,47 @@ describe("admin nav active state", () => {
       "/admin/users",
       "/admin/ecommerce",
       "/admin/free-offers",
+      "/admin/hosting",
+      "/admin/weekly",
+      "/admin/games/openra/status",
     ]) {
       expect(topRow(path).filter((i) => i.active), `for ${path}`).toHaveLength(1);
     }
   });
 
-  it("treats the /admin/mods redirect as being on Mods", () => {
+  it("treats the old /admin/mods address as being on Mods", () => {
     const row = subRow("/admin/mods");
-    expect(row?.section).toBe("Games");
+    expect(row?.section).toBe("Catalog");
     expect(row?.children.filter((c) => c.active).map((c) => c.label)).toEqual(["Mods"]);
   });
 
-  it("scopes Mods and Editions to the game being edited", () => {
-    const row = subRow("/admin/games/openra/edit");
-    const byLabel = Object.fromEntries((row?.children ?? []).map((c) => [c.label, c.href]));
-    expect(byLabel.Mods).toBe("/admin/games/openra/mods");
-    expect(byLabel.Editions).toBe("/admin/games/openra/editions");
-    // Section-wide entries stay global even inside a game.
-    expect(byLabel.Collections).toBe("/admin/collections");
-    expect(row?.children.filter((c) => c.active).map((c) => c.label)).toEqual(["Game Details"]);
+  it("shows the game workspace tabs inside a game", () => {
+    const row = subRow("/admin/games/openra/editorial");
+    expect(row?.children.map((c) => [c.label, c.href])).toEqual([
+      ["All Games", "/admin/games"],
+      ["Status", "/admin/games/openra/status"],
+      ["Details", "/admin/games/openra/edit"],
+      ["Editorial", "/admin/games/openra/editorial"],
+      ["Install & launch", "/admin/games/openra/install"],
+      ["Editions", "/admin/games/openra/editions"],
+      ["Mods", "/admin/games/openra/mods"],
+    ]);
+    expect(row?.children.filter((c) => c.active).map((c) => c.label)).toEqual(["Editorial"]);
+    expect(subRow("/admin/games/openra/editions/new")?.children.filter((c) => c.active).map((c) => c.label)).toEqual(["Editions"]);
   });
 
   it("does not mistake a nav route for a game slug", () => {
     expect(gameSlugFromPath("/admin/games/mods")).toBeNull();
     expect(gameSlugFromPath("/admin/games/editions")).toBeNull();
     expect(gameSlugFromPath("/admin/games/mod-classifications")).toBeNull();
+    expect(gameSlugFromPath("/admin/games/integrations")).toBeNull();
+    expect(gameSlugFromPath("/admin/games/discord")).toBeNull();
     expect(gameSlugFromPath("/admin/games/new")).toBeNull();
     expect(gameSlugFromPath("/admin/games/openra/edit")).toBe("openra");
   });
 
-  it("gives Dashboard no subnav despite /admin prefixing everything", () => {
-    // `exact` keeps Dashboard from claiming every admin route as its own.
-    expect(topRow("/admin/ops").find((i) => i.label === "Dashboard")?.active).toBe(false);
-    expect(childrenFor(links[0], null)).toEqual([]);
+  it("does not let the dashboard claim every admin route", () => {
+    expect(inSection("/admin/games", links.find((l) => l.label === "Ops")!)).toBe(false);
+    expect(childrenFor(links[0], null).length).toBeGreaterThan(0);
   });
 });

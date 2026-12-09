@@ -20,7 +20,7 @@ const EDITOR = read("src", "components", "admin", "PlatformLimitsEditor.tsx");
  * limits are read together.
  */
 const PAGE = read("src", "app", "admin", "connect", "parties", "page.tsx");
-const OLD_ROUTE = read("src", "app", "admin", "platform-limits", "page.tsx");
+const NEXT_CONFIG = read("next.config.ts");
 
 describe("the route", () => {
   it("lets Admin Viewer read limits but reserves changes for Admin", () => {
@@ -129,7 +129,8 @@ describe("the page", () => {
 
   it("the old standalone URL still lands somewhere useful", () => {
     // It was live; a bookmark should redirect rather than 404.
-    expect(OLD_ROUTE).toMatch(/permanentRedirect\("\/admin\/connect\/parties"\)/);
+    // Now a config redirect rather than a page that only called permanentRedirect().
+    expect(NEXT_CONFIG).toMatch(/source: "\/admin\/platform-limits", destination: "\/admin\/connect\/parties", permanent: true/);
   });
 
   it("is never served from a cache", () => {

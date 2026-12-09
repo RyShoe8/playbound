@@ -232,6 +232,17 @@ const nextConfig: NextConfig = {
       { source: "/download", destination: "/launcher", permanent: true },
       { source: "/downloads", destination: "/launcher", permanent: true },
       { source: "/report-bug", destination: "/feedback", permanent: true },
+      // Admin consolidation: old stub routes now redirect here instead of
+      // through pages that only called redirect().
+      { source: "/admin/mods", destination: "/admin/games/mods", permanent: false },
+      { source: "/admin/game-servers", destination: "/admin/connect/game-servers", permanent: false },
+      { source: "/admin/connect", destination: "/admin/connect/parties", permanent: false },
+      { source: "/admin/connect/autonomous", destination: "/admin/events", permanent: false },
+      { source: "/admin/connect/automated-events", destination: "/admin/events", permanent: false },
+      { source: "/admin/ecommerce/free-offers", destination: "/admin/free-offers", permanent: false },
+      { source: "/admin/mixtape", destination: "/admin/pb-games/hyperdisc/mixtapes", permanent: false },
+      { source: "/admin/platform-limits", destination: "/admin/connect/parties", permanent: true },
+      { source: "/admin/controls-batch-:n", destination: "/admin/games", permanent: false },
     ];
   },
 };

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { GAME_WORKSPACE_TABS } from "@/lib/admin/gameWorkspace";
 import {
   AlertTriangle,
   BarChart3,
@@ -58,59 +59,48 @@ export type NavItem = {
   family?: string[];
 };
 
+/**
+ * Six sections. Everything about one game lives in its workspace under
+ * Catalog; everything waiting on a person lives in Inbox.
+ */
 export const links: NavItem[] = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  {
+    href: "/admin/inbox",
+    label: "Inbox",
+    icon: Inbox,
+    family: ["/admin/inbox", "/admin/bugs", "/admin/version-issues", "/admin/submissions", "/admin/feedback", "/admin/editorial-reviews"],
+  },
   {
     href: "/admin/games",
-    label: "Games",
+    label: "Catalog",
     icon: Gamepad2,
-    family: ["/admin/games", "/admin/mods", "/admin/collections", "/admin/developers", "/admin/control-profiles", "/admin/editorial-reviews", "/admin/device-profiles"],
+    family: ["/admin/games", "/admin/mods", "/admin/collections", "/admin/developers", "/admin/control-profiles", "/admin/device-profiles"],
   },
-  { href: "/admin/gear", label: "Gear", icon: Mouse },
-  { href: "/admin/hardware", label: "Hardware", icon: Cpu },
-  { href: "/admin/pb-games", label: "PB Games", icon: Gamepad2 },
-  { href: "/admin/community", label: "Community", icon: MessagesSquare },
-  { href: "/admin/weekly", label: "Weekly", icon: Mail },
-  { href: "/admin/blog", label: "Blog", icon: Newspaper },
+  {
+    href: "/admin/connect/parties",
+    label: "Play",
+    icon: Plug,
+    family: ["/admin/connect", "/admin/game-servers", "/admin/hosting", "/admin/events"],
+  },
+  {
+    href: "/admin/blog",
+    label: "Content",
+    icon: Newspaper,
+    family: ["/admin/blog", "/admin/weekly", "/admin/community", "/admin/pb-games", "/admin/mixtape"],
+  },
   {
     href: "/admin/ecommerce",
-    label: "eCommerce",
+    label: "Commerce",
     icon: ShoppingBag,
-    family: ["/admin/ecommerce", "/admin/free-offers", "/admin/store-discounts"],
-  },
-  { href: "/admin/submissions", label: "Submissions", icon: Inbox },
-  {
-    href: "/admin/connect",
-    label: "Connect",
-    icon: Plug,
-    family: ["/admin/connect"],
+    family: ["/admin/ecommerce", "/admin/free-offers", "/admin/store-discounts", "/admin/gear", "/admin/hardware"],
   },
   {
-    href: "/admin/hosting",
-    label: "Hosting",
-    icon: Server,
-    family: ["/admin/hosting"],
-  },
-  {
-    href: "/admin/ops",
+    href: "/admin",
     label: "Ops",
     icon: Activity,
-    family: [
-      "/admin/ops",
-      "/admin/bugs",
-      "/admin/version-issues",
-      "/admin/download-mirrors",
-      "/admin/access-audit",
-    ],
+    exact: true,
+    family: ["/admin", "/admin/analytics", "/admin/ops", "/admin/users", "/admin/access-audit", "/admin/download-mirrors", "/admin/cloud-save-storage"],
   },
-  {
-    href: "/admin/users",
-    label: "Users",
-    icon: Users,
-    family: ["/admin/users", "/admin/feedback"],
-  },
-  { href: "/admin/events", label: "Events", icon: CalendarDays },
 ];
 
 function linkActive(pathname: string, href: string, exact?: boolean) {
@@ -120,11 +110,20 @@ function linkActive(pathname: string, href: string, exact?: boolean) {
 export function gameSlugFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/admin\/games\/([^/]+)/);
   const slug = match?.[1] ?? null;
-  if (slug === "new" || slug === "mods" || slug === "editions" || slug === "mod-classifications" || slug === "integrations" || slug === "discord") {
+  if (slug === "new" || slug === "mods" || slug === "editions" || slug === "mod-classifications" || slug === "integrations" || slug === "discord" || slug === "inbox") {
     return null;
   }
   return slug;
 }
+
+const TAB_ICONS: Record<(typeof GAME_WORKSPACE_TABS)[number]["key"], LucideIcon> = {
+  status: ListChecks,
+  details: Gamepad2,
+  editorial: Newspaper,
+  install: DownloadCloud,
+  editions: Library,
+  mods: Puzzle,
+};
 
 /** Section-wide entries — the same wherever you are inside Games. */
 const GLOBAL_GAME_CHILDREN: NavChild[] = [
@@ -133,12 +132,6 @@ const GLOBAL_GAME_CHILDREN: NavChild[] = [
     icon: ListChecks,
     href: "/admin/games/integrations",
     match: (p) => p.startsWith("/admin/games/integrations"),
-  },
-  {
-    label: "Editorial Reviews",
-    icon: Newspaper,
-    href: "/admin/editorial-reviews",
-    match: (p) => p.startsWith("/admin/editorial-reviews"),
   },
   {
     label: "Control Profiles",
@@ -187,33 +180,16 @@ const GLOBAL_GAME_CHILDREN: NavChild[] = [
  */
 function gamesChildren(gameSlug: string | null): NavChild[] {
   if (gameSlug) {
+    // The game's workspace: one tab per concern (see lib/admin/gameWorkspace).
+    const base = `/admin/games/${gameSlug}`;
     return [
       { label: "All Games", icon: Gamepad2, href: "/admin/games", match: () => false },
-      {
-        label: "Status",
-        icon: ListChecks,
-        href: `/admin/games/${gameSlug}/status`,
-        match: (p) => p.startsWith(`/admin/games/${gameSlug}/status`),
-      },
-      {
-        label: "Game Details",
-        icon: Gamepad2,
-        href: `/admin/games/${gameSlug}/edit`,
-        match: (p) => p.startsWith(`/admin/games/${gameSlug}/edit`),
-      },
-      {
-        label: "Mods",
-        icon: Puzzle,
-        href: `/admin/games/${gameSlug}/mods`,
-        match: (p) => p.startsWith(`/admin/games/${gameSlug}/mods`),
-      },
-      {
-        label: "Editions",
-        icon: Library,
-        href: `/admin/games/${gameSlug}/editions`,
-        match: (p) => p.startsWith(`/admin/games/${gameSlug}/editions`),
-      },
-      ...GLOBAL_GAME_CHILDREN,
+      ...GAME_WORKSPACE_TABS.map((tab) => ({
+        label: tab.label,
+        icon: TAB_ICONS[tab.key],
+        href: `${base}/${tab.path}`,
+        match: (p: string) => p === `${base}/${tab.path}` || p.startsWith(`${base}/${tab.path}/`),
+      })),
     ];
   }
   return [
@@ -234,115 +210,84 @@ function gamesChildren(gameSlug: string | null): NavChild[] {
   ];
 }
 
-const ECOMMERCE_CHILDREN: NavChild[] = [
-  {
-    label: "Overview",
-    icon: ShoppingBag,
-    href: "/admin/ecommerce",
-    match: (p) => p === "/admin/ecommerce",
-  },
-  {
-    label: "Stores",
-    icon: Store,
-    href: "/admin/ecommerce/stores",
-    match: (p) => p.startsWith("/admin/ecommerce/stores"),
-  },
-  {
-    label: "Free Offers",
-    icon: Gift,
-    href: "/admin/free-offers",
-    match: (p) => p.startsWith("/admin/free-offers") || p.startsWith("/admin/ecommerce/free-offers"),
-  },
-  {
-    label: "Store Discounts",
-    icon: BadgePercent,
-    href: "/admin/store-discounts",
-    match: (p) => p.startsWith("/admin/store-discounts"),
-  },
+const starts = (root: string) => (p: string) => p === root || p.startsWith(`${root}/`);
+
+const INBOX_CHILDREN: NavChild[] = [
+  { label: "Overview", icon: Inbox, href: "/admin/inbox", match: (p) => p === "/admin/inbox" },
+  { label: "Bugs", icon: Bug, href: "/admin/bugs", match: starts("/admin/bugs") },
+  { label: "Versions", icon: AlertTriangle, href: "/admin/version-issues", match: starts("/admin/version-issues") },
+  { label: "Submissions", icon: Inbox, href: "/admin/submissions", match: starts("/admin/submissions") },
+  { label: "Feedback", icon: Megaphone, href: "/admin/feedback", match: starts("/admin/feedback") },
+  { label: "Editorial Reviews", icon: Newspaper, href: "/admin/editorial-reviews", match: starts("/admin/editorial-reviews") },
 ];
 
-const OPS_CHILDREN: NavChild[] = [
-  {
-    label: "Bugs",
-    icon: Bug,
-    href: "/admin/bugs",
-    match: (p) => p.startsWith("/admin/bugs"),
-  },
-  {
-    label: "Versions",
-    icon: AlertTriangle,
-    href: "/admin/version-issues",
-    match: (p) => p.startsWith("/admin/version-issues"),
-  },
-  {
-    label: "Access Audit",
-    icon: ShieldCheck,
-    href: "/admin/access-audit",
-    match: (p) => p.startsWith("/admin/access-audit"),
-  },
-  {
-    label: "Download Mirrors",
-    icon: DownloadCloud,
-    href: "/admin/download-mirrors",
-    match: (p) => p.startsWith("/admin/download-mirrors"),
-  },
-];
-
-const USERS_CHILDREN: NavChild[] = [
-  {
-    label: "Users",
-    icon: Users,
-    href: "/admin/users",
-    match: (p) => p === "/admin/users",
-  },
-  {
-    label: "Feedback",
-    icon: Megaphone,
-    href: "/admin/feedback",
-    match: (p) => p.startsWith("/admin/feedback"),
-  },
-];
-
-const CONNECT_CHILDREN: NavChild[] = [
+const PLAY_CHILDREN: NavChild[] = [
+  { label: "Parties", icon: Users, href: "/admin/connect/parties", match: starts("/admin/connect/parties") },
   {
     label: "Game Servers",
     icon: Server,
     href: "/admin/connect/game-servers",
-    match: (p) =>
-      p.startsWith("/admin/connect/game-servers") ||
-      p.startsWith("/admin/game-servers"),
+    match: (p) => starts("/admin/connect/game-servers")(p) || starts("/admin/game-servers")(p),
   },
+  { label: "Hosting", icon: Server, href: "/admin/hosting", match: starts("/admin/hosting") },
+  { label: "Streaming", icon: MonitorPlay, href: "/admin/connect/streaming", match: starts("/admin/connect/streaming") },
+  { label: "Events", icon: CalendarDays, href: "/admin/events", match: starts("/admin/events") },
+];
+
+const CONTENT_CHILDREN: NavChild[] = [
+  { label: "Blog", icon: Newspaper, href: "/admin/blog", match: starts("/admin/blog") },
+  { label: "Weekly", icon: Mail, href: "/admin/weekly", match: starts("/admin/weekly") },
+  { label: "Community", icon: MessagesSquare, href: "/admin/community", match: starts("/admin/community") },
+  { label: "PB Games", icon: Gamepad2, href: "/admin/pb-games", match: (p) => p === "/admin/pb-games" },
   {
-    label: "Parties",
-    icon: Users,
-    href: "/admin/connect/parties",
-    match: (p) => p.startsWith("/admin/connect/parties"),
-  },
-  {
-    label: "Streaming",
-    icon: MonitorPlay,
-    href: "/admin/connect/streaming",
-    match: (p) => p.startsWith("/admin/connect/streaming"),
+    label: "HyperDisc",
+    icon: Gamepad2,
+    href: "/admin/pb-games/hyperdisc",
+    match: (p) => starts("/admin/pb-games/hyperdisc")(p) || starts("/admin/mixtape")(p),
   },
 ];
 
+const COMMERCE_CHILDREN: NavChild[] = [
+  { label: "Overview", icon: ShoppingBag, href: "/admin/ecommerce", match: (p) => p === "/admin/ecommerce" },
+  { label: "Stores", icon: Store, href: "/admin/ecommerce/stores", match: starts("/admin/ecommerce/stores") },
+  {
+    label: "Free Offers",
+    icon: Gift,
+    href: "/admin/free-offers",
+    match: (p) => starts("/admin/free-offers")(p) || starts("/admin/ecommerce/free-offers")(p),
+  },
+  { label: "Store Discounts", icon: BadgePercent, href: "/admin/store-discounts", match: starts("/admin/store-discounts") },
+  { label: "Gear", icon: Mouse, href: "/admin/gear", match: starts("/admin/gear") },
+  { label: "Hardware", icon: Cpu, href: "/admin/hardware", match: starts("/admin/hardware") },
+];
+
+const OPS_CHILDREN: NavChild[] = [
+  { label: "Dashboard", icon: LayoutDashboard, href: "/admin", match: (p) => p === "/admin" },
+  { label: "Analytics", icon: BarChart3, href: "/admin/analytics", match: starts("/admin/analytics") },
+  { label: "Ops Console", icon: Activity, href: "/admin/ops", match: starts("/admin/ops") },
+  { label: "Users", icon: Users, href: "/admin/users", match: starts("/admin/users") },
+  { label: "Access Audit", icon: ShieldCheck, href: "/admin/access-audit", match: starts("/admin/access-audit") },
+  { label: "Download Mirrors", icon: DownloadCloud, href: "/admin/download-mirrors", match: starts("/admin/download-mirrors") },
+  { label: "Cloud Saves", icon: DownloadCloud, href: "/admin/cloud-save-storage", match: starts("/admin/cloud-save-storage") },
+];
+
 export function childrenFor(item: NavItem, gameSlug: string | null): NavChild[] {
-  if (item.href === "/admin/pb-games") return [{
-    label: "HyperDisc", icon: Gamepad2, href: "/admin/pb-games/hyperdisc",
-    match: (p) => p === "/admin/pb-games/hyperdisc" || p.startsWith("/admin/pb-games/hyperdisc/"),
-  }];
-  if (item.href === "/admin/games") return gamesChildren(gameSlug);
-  if (item.href === "/admin/ecommerce") return ECOMMERCE_CHILDREN;
-  if (item.href === "/admin/connect") return CONNECT_CHILDREN;
-  if (item.href === "/admin/ops") return OPS_CHILDREN;
-  if (item.href === "/admin/users") return USERS_CHILDREN;
-  return [];
+  switch (item.label) {
+    case "Inbox": return INBOX_CHILDREN;
+    case "Catalog": return gamesChildren(gameSlug);
+    case "Play": return PLAY_CHILDREN;
+    case "Content": return CONTENT_CHILDREN;
+    case "Commerce": return COMMERCE_CHILDREN;
+    case "Ops": return OPS_CHILDREN;
+    default: return [];
+  }
 }
 
 /** True when this route belongs to the item's section, children included. */
 export function inSection(pathname: string, item: NavItem): boolean {
   const roots = item.family ?? [item.href];
-  return roots.some((root) => linkActive(pathname, root, item.exact));
+  // "/admin" prefixes every route, so it only ever matches itself.
+  return roots.some((root) => linkActive(pathname, root, root === "/admin" || (item.exact && root === item.href)));
 }
 
 /**
