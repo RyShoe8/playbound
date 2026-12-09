@@ -110,7 +110,7 @@ function linkActive(pathname: string, href: string, exact?: boolean) {
 export function gameSlugFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/admin\/games\/([^/]+)/);
   const slug = match?.[1] ?? null;
-  if (slug === "new" || slug === "mods" || slug === "editions" || slug === "mod-classifications" || slug === "integrations" || slug === "discord" || slug === "inbox") {
+  if (slug === "new" || slug === "add" || slug === "mods" || slug === "editions" || slug === "mod-classifications" || slug === "integrations" || slug === "discord" || slug === "inbox") {
     return null;
   }
   return slug;
@@ -128,6 +128,12 @@ const TAB_ICONS: Record<(typeof GAME_WORKSPACE_TABS)[number]["key"], LucideIcon>
 
 /** Section-wide entries — the same wherever you are inside Games. */
 const GLOBAL_GAME_CHILDREN: NavChild[] = [
+  {
+    label: "Add Games",
+    icon: DownloadCloud,
+    href: "/admin/games/add",
+    match: (p) => p.startsWith("/admin/games/add"),
+  },
   {
     label: "Integration Status",
     icon: ListChecks,

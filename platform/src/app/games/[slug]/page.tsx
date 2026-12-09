@@ -46,6 +46,9 @@ import { getDiscordPresence } from "@/lib/discordPresence";
 import { withOutboundUtm } from "@/lib/utm";
 import { GameFriendsWidget } from "@/components/friends/GameFriendsWidget";
 import { GameMultiplayerSection } from "@/components/GameMultiplayerSection";
+import { PlayTogetherPanel } from "@/components/game/PlayTogetherPanel";
+import { GameAdminStatusBar } from "@/components/game/GameAdminStatusBar";
+import { canViewAdmin } from "@/lib/adminAccess";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { Avatar, Badge, EmptyHint } from "@/components/ui/bits";
 import { cn } from "@/lib/utils";
@@ -251,6 +254,12 @@ export async function GamePageFrame({
         )}
       />
 
+      {canViewAdmin(session?.user?.role) && (
+        <Suspense fallback={null}>
+          <GameAdminStatusBar slug={game.slug} />
+        </Suspense>
+      )}
+
       {isTestingGameStatus(game.status) && (
         <div className="border-b border-amber-500/40 bg-amber-400/10 px-4 py-2 text-center text-sm font-semibold text-amber-700 dark:text-amber-300 sm:px-6 lg:px-8">
           {game.status === "ready" ? "Ready for release" : "Testing"}
@@ -447,7 +456,10 @@ export async function GamePageFrame({
 
         {PARAM_TABS.filter((t) => t !== "overview" && t !== "install" && t !== "media" && t !== "editions" && t !== "controls")
           .filter((t) => {
+            // Hide tabs that could only ever say "nothing here". Old links to them still work.
             if (t === "mods" && gameMods.length === 0) return false;
+            if (t === "achievements") return false;
+            if (t === "news" && !game.githubRepo) return false;
             return true;
           })
           .map((t) => (
@@ -635,6 +647,10 @@ async function OverviewTab({
         {unlocks ? <MasterCopyUnlocks game={game} unlocks={unlocks} affiliates={affiliates} /> : null}
 
         <GameCommerceSection game={game} affiliates={affiliates} />
+
+        {supportsMultiplayer(game) && (
+          <PlayTogetherPanel slug={game.slug} title={game.title} maxPlayers={game.maxPlayers} />
+        )}
 
         {supportsMultiplayer(game) && (
           <GameMultiplayerSection gameSlug={game.slug} gameTitle={game.title} />

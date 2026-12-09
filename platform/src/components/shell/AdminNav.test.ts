@@ -80,6 +80,7 @@ describe("admin nav structure", () => {
       children: [
         { label: "Mods" },
         { label: "Editions" },
+        { label: "Add Games" },
         { label: "Integration Status" },
         { label: "Control Profiles" },
         { label: "Flight Devices" },

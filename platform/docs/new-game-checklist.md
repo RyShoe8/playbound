@@ -20,6 +20,25 @@ For dedicated-server games/editions, additionally complete
 It covers hosting, queries, Join, controls, self-hosted party parity, updates,
 save safety, capacity, and release verification for every offered server game.
 
+## The automated path: Admin → Catalog → Add Games
+
+Since Dec 2026 the usual way to add a game is to paste its link on
+`/admin/games/add`. That creates the draft and queues a **Game integrator** run
+in Nucleas, which works through this checklist (install per listed platform,
+launch fixes, saves, controls, multiplayer/party/LAN/couch wiring in the
+catalog `integrations` block, dedicated server and player counter, edition and
+mod candidates, and all editorial in the PlayBound voice) with a $5 model
+budget per game. Each step's result shows on the game's **Status** tab.
+
+The run talks to PlayBound only through the signed
+`/api/integrations/nucleas/games` endpoint, which refuses publication fields
+and every write to a published game. A finished run moves the game to
+**Testing**; a person plays it, edits what needs it and publishes. Use
+"Run integration" on a non-published game's Status tab to re-run it.
+
+The manual steps below still describe what "done" means, and apply when you
+add or fix a game by hand.
+
 ## 0. Entry Method — Browser & Admin Panel Only
 
 Prefer a verified install for the player's platform, including free downloads and owned store copies (GOG first). Keep a genuine browser version as a fallback. A free price or a source repository alone does not establish that an installable build exists.

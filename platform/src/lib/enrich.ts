@@ -14,9 +14,11 @@ import { sizeLabel } from "@/lib/seo";
  *               already true in the catalog.
  *
  *   HUMAN     — judgement. The verdict, why we picked it, what it is good and
- *               bad at, the long-form case. These are never auto-filled. The
- *               whole positioning rests on the claim that a person assessed
- *               each game, and generating that text would make the claim false.
+ *               bad at, the long-form case. The import helpers here never
+ *               fill them. Since Dec 2026 the Nucleas Game integrator drafts
+ *               them in the PlayBound voice for new games (owner's decision);
+ *               those games stop in Testing, where a person plays and edits
+ *               them before anyone publishes. See lib/integrations/pipeline.ts.
  *
  * `editorialReadiness()` enforces the split: a game cannot be published until
  * the HUMAN fields exist. See SEO-STRATEGY.md §1.1.
