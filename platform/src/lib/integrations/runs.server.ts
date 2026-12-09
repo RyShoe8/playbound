@@ -333,3 +333,36 @@ export async function recentRunCounts(days = 7): Promise<{ done: number; failed:
   ]);
   return { done, failed };
 }
+
+/**
+ * A server recipe for this game merged (Nucleas Building, auto-confirmed):
+ * clear the pending note so PlayBound offers hosting. Not for published games,
+ * which change through the editor or a catalog wave.
+ */
+export async function markServerReady(slug: string, evidence: string, now = new Date()) {
+  await dbConnect();
+  const game = await CatalogGame.findOne({ slug }, { status: 1, published: 1, integrations: 1 }).lean<Doc>();
+  if (!game) throw new RunError("Game not found", 404);
+  const refusal = writeRefusal(normalizeStatus(game as { status?: unknown; published?: unknown }));
+  if (refusal) throw new RunError(refusal, 409);
+  const integrations = (game.integrations ?? {}) as { dedicatedServer?: unknown; status?: unknown };
+  if (!integrations.dedicatedServer) throw new RunError("The game has no dedicated server wiring", 409);
+  const result = await CatalogGame.updateOne(
+    { slug, status: { $ne: "published" }, published: { $ne: true } },
+    {
+      $unset: { "integrations.dedicatedServerPending": "" },
+      $set: {
+        ...(integrations.status ? {} : { "integrations.status": {} }),
+        adminUpdatedAt: now,
+      },
+    }
+  );
+  if (!result.matchedCount) throw new RunError("The game was published meanwhile", 409);
+  await CatalogGame.updateOne(
+    { slug },
+    { $set: { "integrations.status.dedicatedServer": { status: "unverified", detail: "Server recipe merged; run a hosted join test", evidence: evidence.slice(0, 2000), checkedAt: now.toISOString() } } }
+  );
+  invalidateCatalogIntegrations();
+  revalidateCatalog([slug]);
+  return { slug, ready: true };
+}

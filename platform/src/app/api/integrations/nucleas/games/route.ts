@@ -21,6 +21,7 @@ import {
   completeRun,
   createGameForRun,
   heartbeatRun,
+  markServerReady,
 } from "@/lib/integrations/runs.server";
 
 /**
@@ -34,6 +35,7 @@ import {
  *   POST ?op=apply                 write step results (allowlisted fields, wiring, step status)
  *   POST ?op=heartbeat             keep the lease while a long step runs
  *   POST ?op=complete              finish; the game moves to testing, never published
+ *   POST ?op=server_ready          a server recipe merged: clear the pending note (not on published games)
  */
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -129,6 +131,10 @@ async function handle(req: Request) {
           .strict()
           .parse(body);
         return json({ version: 1, ...(await heartbeatRun(input.leaseId, input.message, input.costMicros)) });
+      }
+      case "server_ready": {
+        const input = z.object({ slug: z.string().trim().min(1).max(120), evidence: z.string().trim().url().max(500) }).strict().parse(body);
+        return json({ version: 1, ...(await markServerReady(input.slug, input.evidence)) });
       }
       case "complete":
         return json({ version: 1, ...(await completeRun(completeInputSchema.parse(body))) });

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ claim: vi.fn(), apply: vi.fn(), complete: vi.fn(), create: vi.fn(), heartbeat: vi.fn(), connect: vi.fn() }));
+const mocks = vi.hoisted(() => ({ claim: vi.fn(), apply: vi.fn(), complete: vi.fn(), create: vi.fn(), heartbeat: vi.fn(), ready: vi.fn(), connect: vi.fn() }));
 vi.mock("@/lib/db", () => ({ default: mocks.connect }));
 vi.mock("@/lib/models/CatalogGame", () => ({ default: {} }));
 vi.mock("@/lib/editions", () => ({ listAllEditionsForGame: vi.fn() }));
@@ -8,7 +8,7 @@ vi.mock("@/lib/mods", () => ({ listMods: vi.fn() }));
 vi.mock("@/lib/integrations/report.server", () => ({ loadIntegrationReport: vi.fn() }));
 vi.mock("@/lib/integrations/runs.server", async () => {
   class RunError extends Error { constructor(message: string, public status = 400) { super(message); } }
-  return { RunError, claimNextRun: mocks.claim, applyToRun: mocks.apply, completeRun: mocks.complete, createGameForRun: mocks.create, heartbeatRun: mocks.heartbeat };
+  return { RunError, claimNextRun: mocks.claim, applyToRun: mocks.apply, completeRun: mocks.complete, createGameForRun: mocks.create, heartbeatRun: mocks.heartbeat, markServerReady: mocks.ready };
 });
 import { GET, POST } from "./route";
 
@@ -53,6 +53,13 @@ describe("nucleas games endpoint", () => {
     const res = await POST(request("POST", "?op=apply", JSON.stringify({ slug: "g", leaseId: "lease-123456", fields: { tagline: "x" } })));
     expect(res.status).toBe(409);
     expect(mocks.apply.mock.calls[0][0].fields).toEqual({ tagline: "x" });
+  });
+
+  it("marks a merged server recipe ready", async () => {
+    mocks.ready.mockResolvedValue({ slug: "g", ready: true });
+    const res = await POST(request("POST", "?op=server_ready", JSON.stringify({ slug: "g", evidence: "https://github.com/o/r/pull/1" })));
+    expect(res.status).toBe(200);
+    expect(mocks.ready).toHaveBeenCalledWith("g", "https://github.com/o/r/pull/1");
   });
 
   it("rejects unknown operations", async () => {
