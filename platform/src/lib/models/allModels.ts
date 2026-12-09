@@ -56,6 +56,7 @@ import '@/lib/models/HardwareCpu';
 import '@/lib/models/HardwareGpu';
 import '@/lib/models/HostingAdminInvite';
 import '@/lib/models/IngestionLog';
+import '@/lib/models/IntegrationRun';
 import '@/lib/models/LauncherCredential';
 import '@/lib/models/LibraryEntry';
 import '@/lib/models/LibraryModEntry';
