@@ -54,6 +54,7 @@ import {
   StringListEditor,
 } from "@/components/admin/EditorialFields";
 import { AdminCollapsibleSection } from "@/components/admin/AdminCollapsibleSection";
+import type { GameEditorFocus } from "@/lib/admin/gameWorkspace";
 import { AccessPricingFields } from "@/components/admin/AccessPricingFields";
 import type { GameTierMap } from "@/lib/access/tierMap";
 import type { PriceType } from "@/lib/access/types";
@@ -140,14 +141,19 @@ export function GameEditorForm({
   developers,
   catalogGames = [],
   catalogTiers = {},
+  focus,
 }: {
   mode: "create" | "edit";
+  /** Workspace tab: show only this group of sections. Every field stays in the form and is saved. */
+  focus?: GameEditorFocus;
   initial: GamePayload & { controls?: GameControls | null };
   developers: DevOption[];
   catalogGames?: { slug: string; title: string; priceType?: PriceType }[];
   catalogTiers?: GameTierMap;
 }) {
   const router = useRouter();
+  const groupProps = (group: GameEditorFocus) =>
+    focus ? { hidden: focus !== group, defaultOpen: focus === group } : {};
   const coverFileRef = useRef<HTMLInputElement>(null);
   const shotFileRef = useRef<HTMLInputElement>(null);
   const videoFileRef = useRef<HTMLInputElement>(null);
@@ -815,7 +821,7 @@ export function GameEditorForm({
           tabIndex={-1}
           onChange={onVideoFileSelected}
         />
-        <AdminCollapsibleSection title="Basics" defaultOpen>
+        <AdminCollapsibleSection {...groupProps("details")} title="Basics" defaultOpen>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={label}>Title</label>
@@ -1054,7 +1060,7 @@ export function GameEditorForm({
         </div>
         </AdminCollapsibleSection>
 
-        <AdminCollapsibleSection title="Access & pricing" defaultOpen>
+        <AdminCollapsibleSection {...groupProps("details")} title="Access & pricing" defaultOpen>
           <AccessPricingFields
             value={form.access}
             catalogGames={catalogGames.filter((g) => g.slug !== form.slug)}
@@ -1066,7 +1072,7 @@ export function GameEditorForm({
           />
         </AdminCollapsibleSection>
 
-        <AdminCollapsibleSection title="Cover & media" defaultOpen>
+        <AdminCollapsibleSection {...groupProps("details")} title="Cover & media" defaultOpen>
           <div>
             <p className="text-[11px] text-muted-foreground">
               Game page heroes show videos and screenshots from this section. Without either, the hero shows the cover; without a cover, it uses gradient art.
@@ -1223,6 +1229,7 @@ export function GameEditorForm({
         </AdminCollapsibleSection>
 
         <AdminCollapsibleSection
+          {...groupProps("editorial")}
           title="Editorial — required to publish"
           badge={
             !readiness.ready ? (
@@ -1329,7 +1336,7 @@ export function GameEditorForm({
           />
         </AdminCollapsibleSection>
 
-        <AdminCollapsibleSection title="Taxonomy" defaultOpen>
+        <AdminCollapsibleSection {...groupProps("details")} title="Taxonomy" defaultOpen>
           <div>
             <label className={label}>Genres</label>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -1478,7 +1485,7 @@ export function GameEditorForm({
           </div>
         </AdminCollapsibleSection>
 
-        <AdminCollapsibleSection title="Community">
+        <AdminCollapsibleSection {...groupProps("details")} title="Community">
           <div>
             <p className="text-[11px] text-muted-foreground">
               Official Discord must be verified against the developer&apos;s site or repo. PlayBound
@@ -1673,7 +1680,7 @@ export function GameEditorForm({
           )}
         </AdminCollapsibleSection>
 
-        <AdminCollapsibleSection title="System & servers">
+        <AdminCollapsibleSection {...groupProps("install")} title="System & servers">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className={label}>Min requirements</label>
@@ -1809,7 +1816,7 @@ export function GameEditorForm({
         </div>
         </AdminCollapsibleSection>
 
-        <AdminCollapsibleSection title="Launcher">
+        <AdminCollapsibleSection {...groupProps("install")} title="Launcher">
           {browserOnlyLauncher ? (
             <div className="space-y-3">
               <p className="text-sm font-bold">Browser play (no Windows install)</p>
@@ -2270,11 +2277,11 @@ export function GameEditorForm({
           )}
         </AdminCollapsibleSection>
 
-        {mode === "edit" && <AdminCollapsibleSection title="Control schemes">
+        {mode === "edit" && <AdminCollapsibleSection {...groupProps("install")} title="Control schemes">
           <GameControlsEditor slug={initial.slug} initial={initial.controls} />
         </AdminCollapsibleSection>}
 
-        <AdminCollapsibleSection title="Publishing">
+        <AdminCollapsibleSection {...groupProps("details")} title="Publishing">
           <div className="flex flex-wrap items-center gap-4 text-sm">
           <fieldset className="flex flex-wrap items-center gap-3">
             <legend className="sr-only">Catalog status</legend>
