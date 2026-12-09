@@ -252,7 +252,7 @@ function pickPlatforms(docPlatforms?: string[], seedPlatforms?: string[]): strin
   return docPlatforms?.length ? docPlatforms : (seedPlatforms ?? []);
 }
 
-function toGame(doc: LeanGame): Game {
+export function toGame(doc: LeanGame): Game {
   const seed = seedBySlug.get(String(doc.slug));
   const extra = overlayForMongoOnly(String(doc.slug));
   const status = normalizeStatus(doc);
