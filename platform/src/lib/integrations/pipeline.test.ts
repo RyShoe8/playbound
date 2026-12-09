@@ -53,6 +53,15 @@ describe("pipeline write contract", () => {
     expect(set.adminUpdatedAt).toBe(now);
   });
 
+  it("never marks researched controls as verified", () => {
+    const input = applyInputSchema.parse({
+      slug: "g",
+      leaseId: "lease-123456",
+      controls: { schemes: [{ scheme: "keyboard", supported: true, verified: true, bindings: [{ action: "Jump", input: "Space" }] }] },
+    });
+    expect((applySet(input, now).controls as { schemes: { verified: boolean }[] }).schemes[0].verified).toBe(false);
+  });
+
   it("writes nothing for an empty apply", () => {
     expect(applySet(applyInputSchema.parse({ slug: "g", leaseId: "lease-123456" }), now)).toEqual({});
   });

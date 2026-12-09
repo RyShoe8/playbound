@@ -13,6 +13,7 @@
  */
 import { z } from "zod";
 import { gamePayloadSchema } from "@/lib/gamePayload";
+import { gameControlsSchema } from "@/lib/controls/schema";
 import type { CatalogStatus } from "@/lib/catalogStatus";
 import { catalogIntegrationsSchema, integrationStatusEntrySchema } from "./catalogConfig";
 import { INTEGRATION_SYSTEMS } from "./types";
@@ -112,6 +113,8 @@ export const applyInputSchema = z
     leaseId: z.string().trim().min(8).max(80),
     fields: pipelineFieldsSchema.optional(),
     integrations: pipelineIntegrationsSchema.partial().optional(),
+    /** Default bindings from a cited source; written with verified: false. */
+    controls: gameControlsSchema.optional(),
     steps: z.partialRecord(z.enum(INTEGRATION_SYSTEMS), integrationStatusEntrySchema).optional(),
     candidates: z.array(pipelineCandidateSchema).max(40).optional(),
     log: z.string().trim().min(1).max(1000).optional(),
@@ -175,6 +178,10 @@ export function applySet(input: ApplyInput, now: Date, today = now.toISOString()
       continue;
     }
     set[key] = value;
+  }
+  if (input.controls) {
+    // A wiki is not a play test: the run never marks bindings as verified.
+    set.controls = { ...input.controls, schemes: input.controls.schemes.map((scheme) => ({ ...scheme, verified: false })) };
   }
   for (const [key, value] of Object.entries(input.integrations ?? {})) {
     if (value !== undefined) set[`integrations.${key}`] = value;
