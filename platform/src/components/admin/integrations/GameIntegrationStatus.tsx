@@ -1,0 +1,50 @@
+import {
+  INSTALL_PLATFORM_LABELS,
+  INTEGRATION_SYSTEMS,
+  INTEGRATION_SYSTEM_LABELS,
+  type GameIntegrationReport,
+} from "@/lib/integrations/types";
+import { IntegrationStatusBadge } from "./IntegrationStatusBadge";
+
+/** One game's checklist: every system, its state, and what it is missing. */
+export function GameIntegrationStatus({ report }: { report: GameIntegrationReport }) {
+  return (
+    <div className="space-y-6">
+      <section className="space-y-2">
+        <h2 className="text-lg font-bold">One-click install by platform</h2>
+        {report.installPlatforms.length ? (
+          <ul className="divide-y divide-border rounded-xl border border-border">
+            {report.installPlatforms.map((p) => (
+              <li key={p.platform} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
+                <span className="w-20 font-semibold">{INSTALL_PLATFORM_LABELS[p.platform]}</span>
+                <IntegrationStatusBadge status={p.status} />
+                <span className="text-muted-foreground">{p.detail}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">The game lists no platforms.</p>
+        )}
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-lg font-bold">Systems</h2>
+        <ul className="divide-y divide-border rounded-xl border border-border">
+          {INTEGRATION_SYSTEMS.map((s) => {
+            const entry = report.systems[s];
+            return (
+              <li key={s} className="grid gap-1 px-4 py-2.5 text-sm sm:grid-cols-[11rem_7.5rem_1fr] sm:items-center sm:gap-3">
+                <span className="font-semibold">{INTEGRATION_SYSTEM_LABELS[s]}</span>
+                <span><IntegrationStatusBadge status={entry.status} /></span>
+                <span className="text-muted-foreground">
+                  {entry.detail}
+                  {entry.source && <span className="ml-2 text-[11px] opacity-70">({entry.source})</span>}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
+  );
+}

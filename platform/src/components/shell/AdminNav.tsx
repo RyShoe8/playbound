@@ -14,6 +14,7 @@ import {
   Layers,
   LayoutDashboard,
   Library,
+  ListChecks,
   Mail,
   Newspaper,
   MessagesSquare,
@@ -119,7 +120,7 @@ function linkActive(pathname: string, href: string, exact?: boolean) {
 export function gameSlugFromPath(pathname: string): string | null {
   const match = pathname.match(/^\/admin\/games\/([^/]+)/);
   const slug = match?.[1] ?? null;
-  if (slug === "new" || slug === "mods" || slug === "editions" || slug === "mod-classifications") {
+  if (slug === "new" || slug === "mods" || slug === "editions" || slug === "mod-classifications" || slug === "integrations" || slug === "discord") {
     return null;
   }
   return slug;
@@ -127,6 +128,12 @@ export function gameSlugFromPath(pathname: string): string | null {
 
 /** Section-wide entries — the same wherever you are inside Games. */
 const GLOBAL_GAME_CHILDREN: NavChild[] = [
+  {
+    label: "Integration Status",
+    icon: ListChecks,
+    href: "/admin/games/integrations",
+    match: (p) => p.startsWith("/admin/games/integrations"),
+  },
   {
     label: "Editorial Reviews",
     icon: Newspaper,
@@ -182,6 +189,12 @@ function gamesChildren(gameSlug: string | null): NavChild[] {
   if (gameSlug) {
     return [
       { label: "All Games", icon: Gamepad2, href: "/admin/games", match: () => false },
+      {
+        label: "Status",
+        icon: ListChecks,
+        href: `/admin/games/${gameSlug}/status`,
+        match: (p) => p.startsWith(`/admin/games/${gameSlug}/status`),
+      },
       {
         label: "Game Details",
         icon: Gamepad2,

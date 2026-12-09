@@ -94,6 +94,7 @@ describe("admin nav structure", () => {
       children: [
         { label: "Mods" },
         { label: "Editions" },
+        { label: "Integration Status" },
         { label: "Editorial Reviews" },
         { label: "Control Profiles" },
         { label: "Flight Devices" },

@@ -1,0 +1,244 @@
+/**
+ * Compute a game's integration report from what exists today.
+ *
+ * Pure: every code registry is passed in through `RegistryLookups`, so tests
+ * can describe a game without loading the 3,000-line adapter table, and phase 3
+ * can swap a registry for catalog data without touching these rules.
+ */
+import type { Game } from "@/lib/data/types";
+import type { Edition } from "@/lib/editionTypes";
+import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
+import { hasControls } from "@/lib/controls/types";
+import { supportsMultiplayer } from "@/lib/multiplayer/support";
+import { deriveGameEnhancements } from "@/lib/launcherEnhancements";
+import { checkInstallPlatforms } from "./installPlatforms";
+import {
+  INTEGRATION_SYSTEMS,
+  isDoneStatus,
+  worstStatus,
+  type GameIntegrationReport,
+  type IntegrationEntry,
+  type IntegrationSystem,
+} from "./types";
+
+export type AdapterInfo = {
+  /** False when the game has no entry and the default ("official") was returned. */
+  registered: boolean;
+  adapterType: "playbound-native" | "managed-server" | "direct-ip" | "virtual-lan" | "official";
+  notes?: string;
+};
+
+export type RegistryLookups = {
+  adapter(slug: string): AdapterInfo;
+  inPartyList(slug: string): boolean;
+  canUseCouch(slug: string): boolean;
+  /** Port/protocol when PlayBound can run a dedicated server for this game. */
+  dedicatedServer(slug: string): { title: string; port: number; protocol: string } | null;
+  pendingDedicated(slug: string): string | null;
+  savedWorlds(slug: string): boolean;
+  hasPlayerCounter(slug: string): boolean;
+};
+
+export type IntegrationInput = {
+  game: Game & { status?: string };
+  editions: Edition[];
+  modCount: number;
+};
+
+const COUCH_TAGS = /hot[-\s]?seat|split[-\s]?screen|local (co[-\s]?op|multiplayer)|couch/i;
+const LAN_TAGS = /\blan\b/i;
+const DEDICATED_TAGS = /dedicated server/i;
+
+function e(status: IntegrationEntry["status"], detail: string, source?: string): IntegrationEntry {
+  return source ? { status, detail, source } : { status, detail };
+}
+
+function words(text: string | null | undefined): number {
+  return (text ?? "").trim().split(/\s+/).filter(Boolean).length;
+}
+
+function isDesktopInstallGame(game: Game): boolean {
+  const desktop = (game.platforms ?? []).some((p) => /windows|macos|linux/i.test(p));
+  return desktop && !(game.browserPlayable && !(game.launchMethods ?? []).includes("install"));
+}
+
+export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLookups): GameIntegrationReport {
+  const { game, modCount } = input;
+  const editions = input.editions.filter((ed) => ed.status !== "archived");
+  const slug = game.slug;
+  const tagText = [...(game.tags ?? []), ...(game.features ?? [])].join(" | ");
+  const multiplayer = supportsMultiplayer({ slug, features: game.features, tags: game.tags, launchMethods: game.launchMethods });
+  const desktop = isDesktopInstallGame(game);
+  const adapter = reg.adapter(slug);
+  const enhancementKeys = new Set(
+    deriveGameEnhancements({ game, editions, controlProfiles: null }).map((x) => x.key)
+  );
+  const systems = {} as Record<IntegrationSystem, IntegrationEntry>;
+
+  // Basics
+  const missingBasics = [
+    !game.tagline?.trim() && "tagline",
+    !game.description?.trim() && "description",
+    !game.developerSlug && "developer",
+    !(game.platforms ?? []).length && "platforms",
+    !(game.sizeMB > 0) && desktop && "size",
+    !(game.genres ?? []).length && "genres",
+  ].filter(Boolean) as string[];
+  systems.basics = missingBasics.length
+    ? e("todo", `Missing ${missingBasics.join(", ")}`, "catalog fields")
+    : e("live", "Title, tagline, description, developer, platforms and size set", "catalog fields");
+
+  // Media
+  const shots = game.screenshots?.length ?? 0;
+  systems.media = !game.coverImage
+    ? e("todo", "No cover image", "coverImage")
+    : shots < 3
+      ? e("todo", `Cover set, ${shots} screenshot${shots === 1 ? "" : "s"} (want 3+)`, "screenshots")
+      : e("live", `Cover, ${shots} screenshots${game.videos?.length ? `, ${game.videos.length} video${game.videos.length === 1 ? "" : "s"}` : ""}`, "coverImage / screenshots");
+
+  // Hardware
+  const hw = game.hardwareRequirements as { min?: unknown; recommended?: unknown } | null | undefined;
+  systems.hardware = !desktop
+    ? e("na", "Not a desktop install")
+    : hw?.min
+      ? e("live", hw.recommended ? "Minimum and recommended specs" : "Minimum specs (no recommended tier)", "hardwareRequirements")
+      : e("todo", "No structured hardware requirements", "hardwareRequirements");
+
+  // One-click install, per platform
+  const installPlatforms = checkInstallPlatforms(game, editions);
+  if (!installPlatforms.length) {
+    systems.install = e("todo", "No platforms listed", "platforms");
+  } else {
+    const status = worstStatus(installPlatforms.map((p) => p.status));
+    const bad = installPlatforms.filter((p) => p.status !== "live").map((p) => p.platform);
+    systems.install = e(
+      status,
+      bad.length
+        ? `${installPlatforms.length - bad.length} of ${installPlatforms.length} platforms one-click; check ${bad.join(", ")}`
+        : `One-click on all ${installPlatforms.length} listed platform${installPlatforms.length === 1 ? "" : "s"}`,
+      "launcherInstall / editions"
+    );
+  }
+
+  // Launch fixes
+  systems.launchFixes = enhancementKeys.has("launch_fixes") || enhancementKeys.has("graphics_wrapper") || enhancementKeys.has("game_options")
+    ? e("live", "Launch fixes or tweaks applied by the launcher", "launcherInstall.fixes")
+    : e("na", desktop ? "None recorded" : "Not a desktop install");
+
+  // Cloud saves
+  systems.cloudSaves = !desktop
+    ? e("na", "Not a desktop install")
+    : enhancementKeys.has("cloud_saves")
+      ? e("live", "Save location known; launcher backs saves up", "fixes.saves / launcher saveLocations")
+      : e("todo", "No save location recorded", "fixes.saves");
+
+  // Controls
+  const controller = (game.features ?? []).includes("Controller Support") || game.hasControllerSupport;
+  systems.controls = hasControls(game.controls)
+    ? e("live", `Bindings documented${controller ? ", controller supported" : ""}${enhancementKeys.has("controller_autoconfig") ? ", controller auto-config" : ""}`, "controls")
+    : e("todo", controller ? "Controller supported, no bindings documented" : "No bindings documented", "controls");
+
+  // Multiplayer type
+  if (!multiplayer && !adapter.registered) {
+    systems.multiplayer = e("na", "Single-player", "features / tags");
+  } else if (adapter.registered) {
+    systems.multiplayer = e("live", `Adapter: ${adapter.adapterType}`, "MULTIPLAYER_ADAPTERS (code)");
+  } else {
+    systems.multiplayer = e("todo", "Multiplayer game with no adapter; treated as official online", "MULTIPLAYER_ADAPTERS (code)");
+  }
+  const managed = adapter.registered && adapter.adapterType !== "official";
+
+  // Party
+  const couch = reg.canUseCouch(slug);
+  if (reg.inPartyList(slug) || managed || couch) {
+    systems.party = e("live", couch && !managed ? "Party via couch streaming" : "Start Party available", "PARTY_ADAPTER_SLUGS (code)");
+  } else if (multiplayer) {
+    systems.party = adapter.registered
+      ? e("na", "Official matchmaking; party launch and presence only", "MULTIPLAYER_ADAPTERS (code)")
+      : e("todo", "Multiplayer, but not wired into parties", "PARTY_ADAPTER_SLUGS (code)");
+  } else {
+    systems.party = e("na", "Single-player");
+  }
+
+  // LAN
+  if (adapter.adapterType === "virtual-lan") {
+    systems.lan = e("live", "Virtual LAN over Connect", "MULTIPLAYER_ADAPTERS.virtualLan (code)");
+  } else if (LAN_TAGS.test(tagText) && !managed) {
+    systems.lan = e("todo", "Tagged LAN, but no virtual LAN wiring", "tags");
+  } else {
+    systems.lan = e("na", managed ? `Covered by ${adapter.adapterType}` : "No LAN mode");
+  }
+
+  // Couch
+  systems.couch = couch
+    ? e("live", "Couch streaming through Connect", "hostModes couch sets (code)")
+    : COUCH_TAGS.test(tagText)
+      ? e("todo", "Has local multiplayer, couch streaming not enabled", "tags")
+      : e("na", "No local multiplayer");
+
+  // Dedicated server
+  const dedicated = reg.dedicatedServer(slug);
+  const pending = reg.pendingDedicated(slug);
+  if (dedicated) {
+    systems.dedicatedServer = e("live", `PlayBound server on ${dedicated.protocol.toUpperCase()} ${dedicated.port}${reg.savedWorlds(slug) ? ", saved worlds" : ""}`, "HOSTABLE_GAMES (code)");
+  } else if (pending) {
+    systems.dedicatedServer = e("blocked", pending, "PENDING_DEDICATED_GAMES (code)");
+  } else if (adapter.adapterType === "managed-server" || DEDICATED_TAGS.test(tagText)) {
+    systems.dedicatedServer = e("todo", "Has a dedicated server, not hosted by PlayBound", "tags / adapter");
+  } else {
+    systems.dedicatedServer = e("na", multiplayer ? "No dedicated server binary known" : "Single-player");
+  }
+
+  // Player counter
+  systems.playerCounter = reg.hasPlayerCounter(slug)
+    ? e("live", "Live player count", "servers/registry.ts (code)")
+    : game.steamAppId
+      ? e("todo", `Steam app ${game.steamAppId} has no counter yet`, "steamAppId")
+      : multiplayer
+        ? e("todo", "No player count source", "servers/registry.ts (code)")
+        : e("na", "No public player count source");
+
+  // Editions and mods
+  const extraEditions = editions.filter((ed) => !ed.isDefault && !ed.virtual);
+  systems.editions = extraEditions.length
+    ? e("live", `${extraEditions.length} edition${extraEditions.length === 1 ? "" : "s"}: ${extraEditions.slice(0, 3).map((ed) => ed.name).join(", ")}${extraEditions.length > 3 ? "…" : ""}`, "editions")
+    : e("unverified", "No editions; not yet searched", "editions");
+  systems.mods = modCount > 0
+    ? e("live", `${modCount} mod${modCount === 1 ? "" : "s"}`, "mods")
+    : e("unverified", "No mods; not yet searched", "mods");
+
+  // Editorial
+  const readiness = editorialReadiness(ensureDerivedGameFields(game));
+  systems.editorial = readiness.missing.length
+    ? e("todo", `Missing ${readiness.missing.join(", ")}`, "editorial fields")
+    : e("live", `Complete (${words(game.longDescription)} word long description)`, "editorial fields");
+
+  // Tested by PlayBound
+  systems.tested = game.qualityBar?.lastVerified
+    ? e("live", `Verified ${game.qualityBar.lastVerified}`, "qualityBar.lastVerified")
+    : e("todo", "No verification date", "qualityBar.lastVerified");
+
+  // Soundtrack
+  systems.soundtrack = game.soundtrack?.links?.length
+    ? e("live", `${game.soundtrack.links.length} soundtrack link${game.soundtrack.links.length === 1 ? "" : "s"}`, "soundtrack")
+    : e("unverified", "No soundtrack found yet", "soundtrack");
+
+  // Discord
+  const published = game.status === "published";
+  systems.discord = game.communityLinks?.playboundDiscord?.channelId
+    ? e("live", "PlayBound channel provisioned", "communityLinks.playboundDiscord")
+    : published
+      ? e("todo", "Published, but no PlayBound channel", "communityLinks.playboundDiscord")
+      : e("na", "Created when the game is published");
+
+  const done = INTEGRATION_SYSTEMS.filter((s) => isDoneStatus(systems[s].status)).length;
+  return {
+    slug,
+    title: game.title,
+    catalogStatus: game.status ?? "published",
+    systems,
+    installPlatforms,
+    done,
+    total: INTEGRATION_SYSTEMS.length,
+  };
+}

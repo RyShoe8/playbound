@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import type { Game } from "@/lib/data/types";
+import { computeGameIntegrations, type RegistryLookups } from "./status";
+
+const none: RegistryLookups = {
+  adapter: () => ({ registered: false, adapterType: "official" }),
+  inPartyList: () => false,
+  canUseCouch: () => false,
+  dedicatedServer: () => null,
+  pendingDedicated: () => null,
+  savedWorlds: () => false,
+  hasPlayerCounter: () => false,
+};
+
+function game(over: Partial<Game> = {}): Game {
+  return {
+    slug: "demo",
+    title: "Demo",
+    tagline: "A demo",
+    description: "Demo game",
+    developerSlug: "dev",
+    genres: ["Action"],
+    tags: [],
+    license: "Freeware",
+    releaseYear: 2020,
+    sizeMB: 100,
+    platforms: ["Windows"],
+    features: ["Singleplayer"],
+    launchMethods: ["install"],
+    browserPlayable: false,
+    steamDeck: false,
+    website: "https://example.com",
+    gameOfWeek: false,
+    hiddenGem: false,
+    art: {} as Game["art"],
+    systemRequirements: { min: "", recommended: "" },
+    launcherInstall: { enabled: true, kind: "direct-zip", url: "https://x/win.zip" },
+    ...over,
+  } as Game;
+}
+
+describe("computeGameIntegrations", () => {
+  it("marks multiplayer systems not applicable for a single-player game", () => {
+    const r = computeGameIntegrations({ game: game(), editions: [], modCount: 0 }, none);
+    for (const s of ["multiplayer", "party", "lan", "couch", "dedicatedServer"] as const) {
+      expect(r.systems[s].status).toBe("na");
+    }
+    expect(r.systems.install.status).toBe("live");
+    expect(r.total).toBe(19);
+  });
+
+  it("flags a multiplayer game with no adapter as to do", () => {
+    const r = computeGameIntegrations({ game: game({ features: ["Multiplayer"] }), editions: [], modCount: 0 }, none);
+    expect(r.systems.multiplayer.status).toBe("todo");
+    expect(r.systems.party.status).toBe("todo");
+  });
+
+  it("reads party, LAN, server and counter wiring from the registries", () => {
+    const reg: RegistryLookups = {
+      ...none,
+      adapter: () => ({ registered: true, adapterType: "virtual-lan" }),
+      inPartyList: () => true,
+      dedicatedServer: () => ({ title: "Demo", port: 1234, protocol: "udp" }),
+      hasPlayerCounter: () => true,
+    };
+    const r = computeGameIntegrations({ game: game({ features: ["Multiplayer"] }), editions: [], modCount: 2 }, reg);
+    expect(r.systems.multiplayer.status).toBe("live");
+    expect(r.systems.party.status).toBe("live");
+    expect(r.systems.lan.status).toBe("live");
+    expect(r.systems.dedicatedServer.detail).toMatch(/UDP 1234/);
+    expect(r.systems.playerCounter.status).toBe("live");
+    expect(r.systems.mods.status).toBe("live");
+  });
+
+  it("reports a pending server as blocked with its reason", () => {
+    const reg = { ...none, pendingDedicated: () => "Needs a licensed install" };
+    const r = computeGameIntegrations({ game: game({ features: ["Multiplayer"] }), editions: [], modCount: 0 }, reg);
+    expect(r.systems.dedicatedServer).toMatchObject({ status: "blocked", detail: "Needs a licensed install" });
+  });
+
+  it("asks for a Steam counter when the game has a Steam app ID", () => {
+    const r = computeGameIntegrations({ game: game({ steamAppId: "211600" }), editions: [], modCount: 0 }, none);
+    expect(r.systems.playerCounter.status).toBe("todo");
+  });
+
+  it("rolls the per-platform install check into the install system", () => {
+    const r = computeGameIntegrations({ game: game({ platforms: ["Windows", "Linux"] }), editions: [], modCount: 0 }, none);
+    expect(r.systems.install.status).toBe("failed");
+    expect(r.installPlatforms.find((p) => p.platform === "linux")?.status).toBe("failed");
+  });
+
+  it("offers couch when tags say local multiplayer", () => {
+    const r = computeGameIntegrations({ game: game({ tags: ["Split-screen"] }), editions: [], modCount: 0 }, none);
+    expect(r.systems.couch.status).toBe("todo");
+  });
+});
