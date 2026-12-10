@@ -916,7 +916,7 @@ async function OverviewTab({
             ["Platforms", game.platforms.join(", ")],
             ["Download size", game.sizeMB >= 1000 ? `${(game.sizeMB / 1000).toFixed(1)} GB` : `${game.sizeMB} MB`],
             ["Launch", game.launchMethods.map((m) => (m === "install" ? "Install" : m === "server" ? "Dedicated Servers" : "Browser")).join(" · ")],
-            ["Steam Deck", game.steamDeck ? "Compatible" : "Untested"],
+            ...(game.steamDeck ? [["Steam Deck", "Compatible"]] : []),
           ].map(([k, v]) => (
             <div key={k} className="flex items-start justify-between gap-4">
               <span className="text-muted-foreground">{k}</span>

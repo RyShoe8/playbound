@@ -19,8 +19,8 @@ describe("checkInstallPlatforms", () => {
     expect(mac.detail).toMatch(/No macOS build/);
   });
 
-  it("marks a GitHub release without a per-OS pattern as unverified", () => {
-    expect(desktopRecipeVerdict({ enabled: true, kind: "github-zip", repo: "a/b" }, "linux")?.status).toBe("unverified");
+  it("counts a GitHub release without a per-OS pattern as live", () => {
+    expect(desktopRecipeVerdict({ enabled: true, kind: "github-zip", repo: "a/b" }, "linux")?.status).toBe("live");
     expect(desktopRecipeVerdict({ enabled: true, kind: "github-zip", repo: "a/b", assetPatternLinux: "linux" }, "linux")?.status).toBe("live");
     expect(desktopRecipeVerdict({ enabled: true, kind: "github-jar", repo: "a/b" }, "macos")?.status).toBe("live");
   });

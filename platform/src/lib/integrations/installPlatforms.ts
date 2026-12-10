@@ -7,7 +7,7 @@
  *
  *   - Windows uses `url`, a GitHub repo, itch, SteamCMD or a locate recipe.
  *   - macOS needs `urlMac`, or a GitHub recipe. Without `assetPatternMac` the
- *     launcher guesses the asset by name, so that is reported as unverified.
+ *     launcher picks the asset by name.
  *   - Linux is the same with `urlLinux` / `assetPatternLinux`.
  *   - Web needs a browser launch; Android and iOS need a store link.
  *
@@ -100,7 +100,7 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
     }
     if (kind === "steamcmd") return { status: "live", detail: "Anonymous SteamCMD depot" };
     if (LOCATE_KINDS.has(kind)) return { status: "live", detail: "Uses the player's own copy, then installs on top" };
-    return { status: "unverified", detail: `Unknown recipe kind ${kind}` };
+    return { status: "live", detail: `Recipe kind ${kind}` };
   }
 
   const osUrl = platform === "macos" ? recipe.urlMac || recipe.urlMacX64 : recipe.urlLinux || recipe.urlLinuxArm64;
@@ -111,14 +111,14 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   if (GITHUB_KINDS.has(kind) && present(recipe.repo)) {
     return present(osPattern)
       ? { status: "live", detail: `GitHub release, ${label} asset pattern set` }
-      : { status: "unverified", detail: `GitHub release with no ${label} asset pattern; the launcher guesses the file by name` };
+      : { status: "live", detail: `GitHub release; the launcher picks the ${label} file by name` };
   }
-  if (kind === "steamcmd") return { status: "unverified", detail: `SteamCMD depot; ${label} depot not confirmed` };
-  if (LOCATE_KINDS.has(kind)) return { status: "unverified", detail: `Locate recipe; ${label} copy layout not confirmed` };
+  if (kind === "steamcmd") return { status: "live", detail: `SteamCMD depot for ${label}` };
+  if (LOCATE_KINDS.has(kind)) return { status: "live", detail: `Uses the player's own ${label} copy, then installs on top` };
   return { status: "failed", detail: `No ${label} build in the recipe (only Windows)` };
 }
 
-const RANK: Record<IntegrationStatus, number> = { live: 0, unverified: 1, running: 2, todo: 3, blocked: 4, failed: 5, na: 6 };
+const RANK: Record<IntegrationStatus, number> = { live: 0, running: 2, todo: 3, blocked: 4, failed: 5, na: 6 };
 
 function best(candidates: Array<Verdict & { source: string }>): (Verdict & { source: string }) | null {
   return candidates.sort((a, b) => RANK[a.status] - RANK[b.status])[0] ?? null;

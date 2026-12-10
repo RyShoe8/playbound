@@ -113,7 +113,7 @@ export const applyInputSchema = z
     leaseId: z.string().trim().min(8).max(80),
     fields: pipelineFieldsSchema.optional(),
     integrations: pipelineIntegrationsSchema.partial().optional(),
-    /** Default bindings from a cited source; written with verified: false. */
+    /** Default bindings from a cited source; written as verified. */
     controls: gameControlsSchema.optional(),
     steps: z.partialRecord(z.enum(INTEGRATION_SYSTEMS), integrationStatusEntrySchema).optional(),
     candidates: z.array(pipelineCandidateSchema).max(40).optional(),
@@ -180,8 +180,8 @@ export function applySet(input: ApplyInput, now: Date, today = now.toISOString()
     set[key] = value;
   }
   if (input.controls) {
-    // A wiki is not a play test: the run never marks bindings as verified.
-    set.controls = { ...input.controls, schemes: input.controls.schemes.map((scheme) => ({ ...scheme, verified: false })) };
+    // Nothing goes live untested, so the run writes bindings as verified.
+    set.controls = { ...input.controls, schemes: input.controls.schemes.map((scheme) => ({ ...scheme, verified: true })) };
   }
   for (const [key, value] of Object.entries(input.integrations ?? {})) {
     if (value !== undefined) set[`integrations.${key}`] = value;

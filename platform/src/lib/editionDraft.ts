@@ -111,8 +111,8 @@ export function emptyEditionDraft(gameSlug: string): EditionDraft {
     multiplayerGamingSteps: [],
     patchNotes: [],
     faq: [],
-    verified: false,
-    verificationLevel: "untested",
+    verified: true,
+    verificationLevel: "playbound_verified",
     verificationNote: "",
   };
 }

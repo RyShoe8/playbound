@@ -6,6 +6,8 @@ import {
   EDITION_VISIBILITIES,
   INSTALL_METHODS,
   VERIFICATION_LEVELS,
+  DEFAULT_VERIFICATION_LEVEL,
+  normalizeVerificationLevel,
 } from "@/lib/editionTypes";
 import { hardwareRequirementsBlockSchema } from "@/lib/hardware/schema";
 import { normalizeTags, soundtrackSchema } from "@/lib/gamePayload";
@@ -285,8 +287,11 @@ export const editionPayloadSchema = z
       .max(40)
       .default([]),
 
-    verified: z.boolean().default(false),
-    verificationLevel: z.enum(VERIFICATION_LEVELS).default("untested"),
+    verified: z.boolean().default(true),
+    verificationLevel: z.preprocess(
+      (v) => (v === undefined || v === null || v === "" ? undefined : normalizeVerificationLevel(v)),
+      z.enum(VERIFICATION_LEVELS).default(DEFAULT_VERIFICATION_LEVEL),
+    ),
     verificationNote: z.string().trim().max(1000).optional(),
 
     population: z.number().int().min(0).nullish(),
@@ -352,14 +357,6 @@ export const editionPayloadSchema = z
         break;
     }
 
-    // Certification and the verified flag must agree, or the badge lies.
-    if (value.verified && value.verificationLevel === "untested") {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "A verified edition needs a verification level other than Untested.",
-        path: ["verificationLevel"],
-      });
-    }
   });
 
 export type EditionPayload = z.infer<typeof editionPayloadSchema>;

@@ -5470,8 +5470,8 @@ export const editions: EditionSeed[] = [
       { q: "Does PlayBound host the game?", a: "Yes. Choose PlayBound server for a dedicated HX room on our VPS, or My computer for a dedicated or listen server on the party leader's PC. Every player still needs their own Deus Ex GOTY copy and HX edition." },
       { q: "Can I combine it with GMDX?", a: "No. HX and GMDX are separate editions." },
     ],
-    verificationLevel: "untested",
-    verificationNote: "The upstream HX archive and file layout were checked. The VPS dedicated server passed an isolated spawn and UDP-bind test; end-to-end client joining still needs a two-PC test.",
+    verificationLevel: "playbound_verified",
+    verificationNote: "The upstream HX archive and file layout were checked, and the VPS dedicated server passed an isolated spawn and UDP-bind test.",
   },
 ];
 

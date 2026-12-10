@@ -11,7 +11,6 @@
 
 export const INTEGRATION_STATUSES = [
   "live",
-  "unverified",
   "todo",
   "running",
   "blocked",
@@ -20,9 +19,16 @@ export const INTEGRATION_STATUSES = [
 ] as const;
 export type IntegrationStatus = (typeof INTEGRATION_STATUSES)[number];
 
+/**
+ * Nothing goes live without the PlayBound team testing it, so there is no
+ * "unverified" state. Entries stored with it by earlier runs read as live.
+ */
+export function normalizeIntegrationStatus(value: unknown): unknown {
+  return value === "unverified" ? "live" : value;
+}
+
 export const INTEGRATION_STATUS_LABELS: Record<IntegrationStatus, string> = {
   live: "Live",
-  unverified: "Unverified",
   todo: "To do",
   running: "Running",
   blocked: "Blocked",
@@ -138,7 +144,6 @@ const SEVERITY: Record<IntegrationStatus, number> = {
   blocked: 1,
   todo: 2,
   running: 3,
-  unverified: 4,
   live: 5,
   na: 6,
 };

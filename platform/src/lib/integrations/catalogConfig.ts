@@ -12,7 +12,7 @@
  * Types and schema only; safe to import anywhere.
  */
 import { z } from "zod";
-import { INTEGRATION_STATUSES, INTEGRATION_SYSTEMS } from "./types";
+import { INTEGRATION_STATUSES, INTEGRATION_SYSTEMS, normalizeIntegrationStatus } from "./types";
 
 const protocol = z.enum(["udp", "tcp", "both"]);
 const steps = z.array(z.string().trim().min(1).max(500)).max(12);
@@ -81,7 +81,7 @@ export const playerCounterConfigSchema = z.discriminatedUnion("provider", [
 
 export const integrationStatusEntrySchema = z
   .object({
-    status: z.enum(INTEGRATION_STATUSES),
+    status: z.preprocess(normalizeIntegrationStatus, z.enum(INTEGRATION_STATUSES)),
     detail: z.string().max(500),
     evidence: z.string().max(2000).optional(),
     checkedAt: z.string().max(40).optional(),

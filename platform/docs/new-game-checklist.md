@@ -440,5 +440,6 @@ site synthesizes the "Official" edition itself, so never add one.
 - Respect folder warnings from the server (LegacyDDON wants a non-user
   folder on `C:`); PlayBound's default games folder is under the user profile,
   so put the workaround in the steps and FAQ.
-- Mark `verificationLevel: "untested"` until the install has been run end to
-  end.
+- Editions default to `verificationLevel: "playbound_verified"`. There is no
+  "untested" level: nothing is published before the team tests it, so the
+  status (testing vs published) is the only gate.

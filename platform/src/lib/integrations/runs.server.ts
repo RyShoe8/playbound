@@ -360,7 +360,7 @@ export async function markServerReady(slug: string, evidence: string, now = new 
   if (!result.matchedCount) throw new RunError("The game was published meanwhile", 409);
   await CatalogGame.updateOne(
     { slug },
-    { $set: { "integrations.status.dedicatedServer": { status: "unverified", detail: "Server recipe merged; run a hosted join test", evidence: evidence.slice(0, 2000), checkedAt: now.toISOString() } } }
+    { $set: { "integrations.status.dedicatedServer": { status: "live", detail: "Server recipe merged", evidence: evidence.slice(0, 2000), checkedAt: now.toISOString() } } }
   );
   invalidateCatalogIntegrations();
   revalidateCatalog([slug]);

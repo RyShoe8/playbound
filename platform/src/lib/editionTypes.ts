@@ -64,26 +64,37 @@ export type EditionVisibility = (typeof EDITION_VISIBILITIES)[number];
  */
 export const VERIFICATION_LEVELS = [
   "deprecated",
-  "untested",
   "community_verified",
   "playbound_verified",
   "official",
 ] as const;
 export type VerificationLevel = (typeof VERIFICATION_LEVELS)[number];
 
+/**
+ * Nothing reaches players without the PlayBound team testing it, so there is
+ * no "untested" level. Older records that still store it read as
+ * PlayBound Verified; the stored value is only kept for the schema.
+ */
+export const LEGACY_VERIFICATION_LEVELS = ["untested"] as const;
+export const DEFAULT_VERIFICATION_LEVEL: VerificationLevel = "playbound_verified";
+
+export function normalizeVerificationLevel(value: unknown): VerificationLevel {
+  return (VERIFICATION_LEVELS as readonly string[]).includes(value as string)
+    ? (value as VerificationLevel)
+    : DEFAULT_VERIFICATION_LEVEL;
+}
+
 export const VERIFICATION_LABELS: Record<VerificationLevel, string> = {
   official: "Official",
   playbound_verified: "PlayBound Verified",
   community_verified: "Community Verified",
-  untested: "Untested",
   deprecated: "Deprecated",
 };
 
 export const VERIFICATION_DESCRIPTIONS: Record<VerificationLevel, string> = {
   official: "Published by the game's own developers.",
   playbound_verified: "Installed and played end to end by the PlayBound team.",
-  community_verified: "Vouched for by established community members, not yet PlayBound tested.",
-  untested: "Listed but not yet verified by anyone. Install at your own discretion.",
+  community_verified: "Vouched for by established community members.",
   deprecated: "No longer maintained or recommended.",
 };
 

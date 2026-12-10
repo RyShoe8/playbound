@@ -6,6 +6,8 @@ import {
   EDITION_VISIBILITIES,
   INSTALL_METHODS,
   VERIFICATION_LEVELS,
+  DEFAULT_VERIFICATION_LEVEL,
+  LEGACY_VERIFICATION_LEVELS,
 } from "@/lib/editionTypes";
 import { HardwareRequirementsBlockSchema } from "@/lib/models/hardwareRequirementsSchema";
 
@@ -185,11 +187,11 @@ const EditionSchema = new Schema(
     patchNotes: { type: [PatchNoteSchema], default: [] },
     faq: { type: [FaqSchema], default: [] },
 
-    verified: { type: Boolean, default: false },
+    verified: { type: Boolean, default: true },
     verificationLevel: {
       type: String,
-      enum: VERIFICATION_LEVELS,
-      default: "untested",
+      enum: [...VERIFICATION_LEVELS, ...LEGACY_VERIFICATION_LEVELS],
+      default: DEFAULT_VERIFICATION_LEVEL,
       index: true,
     },
     verifiedAt: { type: Date, default: null },
