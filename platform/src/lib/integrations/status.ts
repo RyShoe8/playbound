@@ -115,8 +115,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     systems.install = e(
       status,
       bad.length
-        ? `${installPlatforms.length - bad.length} of ${installPlatforms.length} platforms one-click; check ${bad.join(", ")}`
-        : `One-click on all ${installPlatforms.length} listed platform${installPlatforms.length === 1 ? "" : "s"}`,
+        ? `${installPlatforms.length - bad.length} of ${installPlatforms.length} platforms configured; review ${bad.join(", ")}`
+        : `Install or play route configured for all ${installPlatforms.length} listed platform${installPlatforms.length === 1 ? "" : "s"}`,
       "launcherInstall / editions"
     );
   }

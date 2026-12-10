@@ -63,7 +63,7 @@ export const INTEGRATION_SYSTEM_LABELS: Record<IntegrationSystem, string> = {
   basics: "Basics",
   media: "Media",
   hardware: "Hardware",
-  install: "One-click install",
+  install: "Install & detection",
   launchFixes: "Launch fixes",
   cloudSaves: "Cloud saves",
   controls: "Controls",

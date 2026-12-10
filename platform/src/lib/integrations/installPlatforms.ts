@@ -1,5 +1,5 @@
 /**
- * Does every platform a game claims have a one-click install?
+ * Does every claimed platform have a configured acquisition/play route?
  *
  * Static check of the catalog recipe, the same fields the launcher reads when
  * it picks a download (launcher/services/downloadSelection.js and the GitHub
@@ -11,8 +11,9 @@
  *   - Linux is the same with `urlLinux` / `assetPatternLinux`.
  *   - Web needs a browser launch; Android and iOS need a store link.
  *
- * A recipe on the game wins; otherwise any active edition's PlayBound
- * installer recipe counts, because that is what the Install button runs.
+ * Store handoffs are legitimate routes, not missing free downloads. Detection
+ * hints describe configuration, never proof of ownership or a physical play test.
+ * Editions with explicit platforms only contribute to those platforms.
  */
 import type { InstallPlatform, PlatformInstallEntry, IntegrationStatus } from "./types";
 import { INSTALL_PLATFORM_LABELS } from "./types";
@@ -29,6 +30,10 @@ type Recipe = {
   uploadId?: string | null;
   assetPatternMac?: string | null;
   assetPatternLinux?: string | null;
+  steamAppId?: string | null;
+  exeHint?: string | null;
+  knownExePaths?: string[];
+  registryTitles?: string[];
 };
 
 export type InstallCheckGame = {
@@ -47,9 +52,15 @@ export type InstallCheckEdition = {
   virtual?: boolean;
   status?: string;
   installMethod?: string;
+  platforms?: string[];
   installConfig?: {
     playbound_installer?: Recipe | null;
     official_download?: { url?: string; platformUrls?: Record<string, string> } | null;
+    steam?: { appId?: string };
+    gog?: { productUrl?: string };
+    epic?: { productSlug?: string; launchUrl?: string };
+    browser?: { playUrl?: string };
+    mobile_store?: { androidUrl?: string; iosUrl?: string };
   } | null;
   links?: { website?: string | null } | null;
 };
@@ -80,7 +91,21 @@ function present(value: string | null | undefined): boolean {
 export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform: "windows" | "macos" | "linux"): Verdict | null {
   if (!recipe || recipe.enabled === false || !recipe.kind) return null;
   const kind = recipe.kind;
-  if (kind === "external") return { status: "failed", detail: "Recipe is 'external': it opens a website instead of installing" };
+  if (kind === "external") {
+    if (!present(recipe.url)) return { status: "failed", detail: "External install has no destination" };
+    const steam = /^\d+$/.test(recipe.steamAppId ?? "") ||
+      /^https?:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(recipe.url ?? "") ||
+      /^steam:\/\/(?:install|run|rungameid)\/\d+/i.test(recipe.url ?? "");
+    if (steam) return { status: "live", detail: "Install through Steam (purchase if required); detect the installed copy from Steam's library" };
+    const hints = platform === "windows"
+      ? present(recipe.exeHint) || Boolean(recipe.knownExePaths?.length || recipe.registryTitles?.length)
+      : platform === "macos"
+        ? /\.app(?:\||$)/i.test(recipe.exeHint ?? "") || Boolean(recipe.knownExePaths?.some((p) => p.includes(".app")))
+        : Boolean(recipe.knownExePaths?.some((p) => p.startsWith("/") && !p.includes(".app")));
+    return hints
+      ? { status: "live", detail: "Install through the store/publisher (purchase if required); installed-copy detection configured, with Locate fallback" }
+      : { status: "todo", detail: "Store/publisher install handoff exists; verify installed-copy detection for this platform (Locate is available)" };
+  }
 
   if (platform === "windows") {
     if (FILE_KINDS.has(kind)) {
@@ -131,6 +156,8 @@ function activeEditions(editions: InstallCheckEdition[]): InstallCheckEdition[] 
 export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallCheckEdition[] = []): PlatformInstallEntry[] {
   const claimed = [...new Set((game.platforms ?? []).map(toInstallPlatform).filter((p): p is InstallPlatform => Boolean(p)))];
   const live = activeEditions(editions);
+  const editionsFor = (platform: InstallPlatform) => live.filter((e) => !e.platforms?.length || e.platforms.some((p) => toInstallPlatform(p) === platform));
+  const browserOnly = Boolean(game.browserPlayable || (game.launchMethods ?? []).includes("browser")) && !(game.launchMethods ?? []).includes("install");
 
   return claimed.map((platform): PlatformInstallEntry => {
     if (platform === "web") {
@@ -141,16 +168,26 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     }
     if (platform === "android" || platform === "ios") {
       const url = platform === "android" ? game.androidStoreUrl : game.iosStoreUrl;
-      const store = present(url) || live.some((e) => e.installMethod === "mobile_store");
+      const store = present(url) || editionsFor(platform).some((e) => e.installMethod === "mobile_store" && present(platform === "android" ? e.installConfig?.mobile_store?.androidUrl : e.installConfig?.mobile_store?.iosUrl));
       return store
         ? { platform, status: "live", detail: "Store link", source: platform === "android" ? "androidStoreUrl" : "iosStoreUrl" }
         : { platform, status: "failed", detail: `Lists ${INSTALL_PLATFORM_LABELS[platform]} but has no store link`, source: "platforms" };
     }
 
+    if (browserOnly) return { platform, status: "live", detail: "Browser play; no desktop installation required", source: "browserPlayable / launchMethods" };
     const candidates: Array<Verdict & { source: string }> = [];
     const fromGame = desktopRecipeVerdict(game.launcherInstall, platform);
     if (fromGame) candidates.push({ ...fromGame, source: "launcherInstall" });
-    for (const edition of live) {
+    for (const edition of editionsFor(platform)) {
+      if (edition.installMethod === "steam" && /^\d+$/.test(edition.installConfig?.steam?.appId ?? "")) {
+        candidates.push({ status: platform === "windows" ? "live" : "todo", detail: platform === "windows"
+          ? `Steam install and library detection (${edition.name} edition; purchase if required)`
+          : `Steam install available (${edition.name}); edition-specific automatic detection currently requires Windows, so verify Locate on this platform`, source: "edition installConfig.steam" });
+      }
+      if (edition.installMethod === "gog" || edition.installMethod === "epic") {
+        const url = edition.installMethod === "gog" ? edition.installConfig?.gog?.productUrl : edition.installConfig?.epic?.productSlug;
+        if (present(url)) candidates.push({ status: "todo", detail: `${edition.name}: store purchase/install handoff available; verify edition-specific installed-copy detection`, source: "edition installConfig" });
+      }
       if (edition.installMethod === "playbound_installer") {
         const v = desktopRecipeVerdict({ enabled: true, ...(edition.installConfig?.playbound_installer ?? {}) }, platform);
         if (v) candidates.push({ ...v, detail: `${v.detail} (${edition.name} edition)`, source: "edition installConfig" });
@@ -166,7 +203,7 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     return {
       platform,
       status: "failed",
-      detail: `Lists ${INSTALL_PLATFORM_LABELS[platform]} but has no one-click install recipe`,
+      detail: `Lists ${INSTALL_PLATFORM_LABELS[platform]} but has no configured install or store handoff`,
       source: "launcherInstall",
     };
   });

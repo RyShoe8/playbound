@@ -25,9 +25,49 @@ describe("checkInstallPlatforms", () => {
     expect(desktopRecipeVerdict({ enabled: true, kind: "github-jar", repo: "a/b" }, "macos")?.status).toBe("live");
   });
 
-  it("treats an external recipe as not one-click", () => {
+  it("requests detection review for an external handoff without hints, rather than calling it broken", () => {
     const [win] = checkInstallPlatforms({ platforms: ["Windows"], launcherInstall: { enabled: true, kind: "external", url: "https://x" } });
-    expect(win.status).toBe("failed");
+    expect(win.status).toBe("todo");
+    expect(win.detail).toMatch(/detection/);
+  });
+
+  it("recognizes purchased Steam installations on each claimed desktop platform", () => {
+    const rows = checkInstallPlatforms({ platforms: ["Windows", "macOS", "Linux"], launcherInstall: { kind: "external", url: "https://store.steampowered.com/app/123/example/" } });
+    expect(rows.every((r) => r.status === "live" && /purchase/.test(r.detail))).toBe(true);
+  });
+
+  it("recognizes GOG detection hints without pretending an unconfigured Linux install is detected", () => {
+    const rows = checkInstallPlatforms({ platforms: ["Windows", "Linux"], launcherInstall: { kind: "external", url: "https://www.gog.com/en/game/example", exeHint: "Game.exe" } });
+    expect(rows.map((r) => r.status)).toEqual(["live", "todo"]);
+  });
+
+  it("does not count a Windows-only store edition for macOS", () => {
+    const rows = checkInstallPlatforms({ platforms: ["Windows", "macOS"] }, [{ name: "Steam", platforms: ["Windows"], installMethod: "steam", installConfig: { steam: { appId: "123" } } }]);
+    expect(rows.map((r) => r.status)).toEqual(["live", "failed"]);
+  });
+
+  it("keeps non-Windows Steam edition registration and GOG handoff-only records under review", () => {
+    const [mac] = checkInstallPlatforms({ platforms: ["macOS"] }, [{ name: "Steam", installMethod: "steam", installConfig: { steam: { appId: "123" } } }]);
+    expect(mac.status).toBe("todo");
+    expect(mac.detail).toMatch(/edition-specific automatic detection/);
+    const [gog] = checkInstallPlatforms({ platforms: ["Windows"] }, [{ name: "GOG", installMethod: "gog", installConfig: { gog: { productUrl: "https://www.gog.com/en/game/example" } } }]);
+    expect(gog.status).toBe("todo");
+    expect(gog.detail).toMatch(/purchase\/install handoff/);
+  });
+
+  it("does not require desktop installers for browser-only games", () => {
+    expect(checkInstallPlatforms({ platforms: ["Windows", "macOS", "Linux", "Web"], browserPlayable: true, launchMethods: ["browser"] }).every((r) => r.status === "live")).toBe(true);
+    expect(checkInstallPlatforms({ platforms: ["Linux"], browserPlayable: true, launchMethods: ["browser", "install"] })[0].status).toBe("failed");
+  });
+
+  it("does not count an Android edition link as an iOS installation", () => {
+    const rows = checkInstallPlatforms({ platforms: ["Android", "iOS"] }, [{ name: "Mobile", installMethod: "mobile_store", installConfig: { mobile_store: { androidUrl: "https://play.google.com/store/apps/details?id=test" } } }]);
+    expect(rows.map((r) => r.status)).toEqual(["live", "failed"]);
+  });
+
+  it("keeps disabled recipes and empty store identifiers incomplete", () => {
+    expect(checkInstallPlatforms({ platforms: ["Windows"], launcherInstall: { enabled: false, kind: "external", url: "steam://install/123" } }, [{ name: "Steam", installMethod: "steam", installConfig: { steam: {} } }])[0].status).toBe("failed");
+    expect(desktopRecipeVerdict({ kind: "external" }, "windows")?.status).toBe("failed");
   });
 
   it("uses an edition's PlayBound installer when the game has no recipe", () => {
