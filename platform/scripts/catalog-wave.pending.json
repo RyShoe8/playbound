@@ -1,5 +1,5 @@
 {
-  "id": "install-platform-gaps-20261210-r3",
+  "id": "install-platform-gaps-20261210-r4",
   "operations": [
     {
       "kind": "game",
@@ -124,20 +124,26 @@
       "kind": "game",
       "key": "theia-the-crimson-eclipse",
       "expected": {
-        "launcherInstall": null
+        "launcherInstall.enabled": null,
+        "launcherInstall.kind": null,
+        "launcherInstall.url": null,
+        "launcherInstall.uploadId": null,
+        "launcherInstall.fileName": null,
+        "launcherInstall.exeHint": null,
+        "launcherInstall.versionLabel": null,
+        "launcherInstall.note": null,
+        "launcherInstall.unwrapSingleRoot": null
       },
       "set": {
-        "launcherInstall": {
-          "enabled": true,
-          "kind": "itch-zip",
-          "url": "https://missingseven.itch.io/theia",
-          "uploadId": "13796643",
-          "fileName": "Theia ENG Orihalcon V2-08.rar",
-          "exeHint": "THEIA - THE CRIMSON ECLIPSE",
-          "versionLabel": "2.08",
-          "note": "Installs the English full-game archive from the developer. Extracts locally; optional fonts and Fast Message Patch are not mistaken for the game download.",
-          "unwrapSingleRoot": true
-        }
+        "launcherInstall.enabled": true,
+        "launcherInstall.kind": "itch-zip",
+        "launcherInstall.url": "https://missingseven.itch.io/theia",
+        "launcherInstall.uploadId": "13796643",
+        "launcherInstall.fileName": "Theia ENG Orihalcon V2-08.rar",
+        "launcherInstall.exeHint": "THEIA - THE CRIMSON ECLIPSE",
+        "launcherInstall.versionLabel": "2.08",
+        "launcherInstall.note": "Installs the English full-game archive from the developer. Extracts locally; optional fonts and Fast Message Patch are not mistaken for the game download.",
+        "launcherInstall.unwrapSingleRoot": true
       }
     },
     {
@@ -273,25 +279,29 @@
       "kind": "game",
       "key": "the-sims-4",
       "expected": {
-        "launcherInstall": null
+        "launcherInstall.enabled": null,
+        "launcherInstall.kind": null,
+        "launcherInstall.url": null,
+        "launcherInstall.exeHint": null,
+        "launcherInstall.knownExePaths": null,
+        "launcherInstall.registryTitles": null,
+        "launcherInstall.note": null
       },
       "set": {
-        "launcherInstall": {
-          "enabled": true,
-          "kind": "external",
-          "url": "https://www.ea.com/games/the-sims/the-sims-4/buy",
-          "exeHint": "TS4_x64|The Sims 4.app",
-          "knownExePaths": [
-            "%PROGRAMFILES%\\EA Games\\The Sims 4\\Game\\Bin\\TS4_x64.exe",
-            "%PROGRAMFILES(X86)%\\Origin Games\\The Sims 4\\Game\\Bin\\TS4_x64.exe",
-            "/Applications/EA Games/The Sims 4.app",
-            "/Applications/The Sims 4.app"
-          ],
-          "registryTitles": [
-            "The Sims 4"
-          ],
-          "note": "Install the free base game through the EA app using your EA account. PlayBound detects the installed Windows executable or Mac application; Locate supports a custom installation folder. Purchases and additional content stay with EA."
-        }
+        "launcherInstall.enabled": true,
+        "launcherInstall.kind": "external",
+        "launcherInstall.url": "https://www.ea.com/games/the-sims/the-sims-4/buy",
+        "launcherInstall.exeHint": "TS4_x64|The Sims 4.app",
+        "launcherInstall.knownExePaths": [
+          "%PROGRAMFILES%\\EA Games\\The Sims 4\\Game\\Bin\\TS4_x64.exe",
+          "%PROGRAMFILES(X86)%\\Origin Games\\The Sims 4\\Game\\Bin\\TS4_x64.exe",
+          "/Applications/EA Games/The Sims 4.app",
+          "/Applications/The Sims 4.app"
+        ],
+        "launcherInstall.registryTitles": [
+          "The Sims 4"
+        ],
+        "launcherInstall.note": "Install the free base game through the EA app using your EA account. PlayBound detects the installed Windows executable or Mac application; Locate supports a custom installation folder. Purchases and additional content stay with EA."
       }
     }
   ]
