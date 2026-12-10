@@ -2115,8 +2115,11 @@ function findExecutable(dir, exeHint) {
         }
         continue;
       }
-      // Unix: prefer files without archive extensions (launch binaries often have no extension).
-      if (/\.(zip|dmg|txt|md|html|json|xml|png|jpg|jpeg|gif|ico|pak|dat|cfg|ini)$/i.test(lower)) {
+      // Unix shared libraries often carry executable permissions and outweigh
+      // the game's small entry binary. They are dependencies, never launch targets.
+      if (/\.(?:so(?:\.\d+)*|dylib|dll|a|o|pdb)$/i.test(lower)) continue;
+      // Archives and game data must not win the size fallback either.
+      if (/\.(zip|7z|rar|tar|gz|xz|bz2|tgz|dmg|txt|md|html|json|xml|png|jpg|jpeg|gif|ico|pak|pk3|ipk3|wad|dat|cfg|ini)$/i.test(lower)) {
         continue;
       }
       if (ignoreSkip || !skip.test(name)) {

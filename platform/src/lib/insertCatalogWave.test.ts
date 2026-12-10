@@ -59,3 +59,13 @@ describe("one-use catalog wave", () => {
     expect(workflow).toContain("git push origin HEAD:main");
   });
 });
+
+
+it("guards embedded documents with their stored BSON field order", () => {
+  const expected = { fixes: { configs: [{ params: { fullscreen: true }, path: "settings.json", writer: "json-merge" }] } };
+  const current = { fixes: { configs: [{ writer: "json-merge", path: "settings.json", params: { fullscreen: true } }] } };
+  const filter = expectedFilter(expected, current);
+  expect(JSON.stringify(filter.fixes)).toBe(JSON.stringify(current.fixes));
+  expect(JSON.stringify(filter.fixes)).not.toBe(JSON.stringify(expected.fixes));
+  expect(filter.fixes).toBe(current.fixes);
+});

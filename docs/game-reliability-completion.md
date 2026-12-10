@@ -120,3 +120,10 @@ Remaining real gaps:
 Theia's full English RAR and executable, Simon's Destiny's IPK3, Albion's Linux binary, OpenTyrian native archives and OpenSpades' Mac app were statically inspected. Some upstream TLS/download checks were unavailable; certificate validation was never disabled. Native clean-install/gameplay checks remain unverified.
 
 Release split: 15 catalog records remain in the guarded pending wave for this push. Five launcher-dependent records (Albion, PokeMMO, Dark Mod, ET Legacy and GemRB) are preserved in `docs/catalog-reviews/install-platform-gaps-launcher-dependent.json`; activate them only after the matching launcher is distributed.
+
+
+December 10 follow-up: OpenArena's complete community Mac bundle was statically verified (openarena.ub is x86_64 Mach-O; all baseoa PK3 data is present). The pending wave adds it; Apple Silicon uses Rosetta. This supersedes the earlier missing-modern-Mac-package note, but is not a physical gameplay test.
+
+The Unix executable picker now excludes shared libraries (including versioned .so files), data archives and WAD/PK3 assets. Four Linux/Mac regression cases pass; full launcher suite: 1,318 passing tests.
+
+The first wave was stopped by a stale Simon's Destiny guard, then revised to exact changed fields while preserving current installer metadata. The retry applied earlier records but stopped at HoloCure because embedded object key order differed between the manifest and Mongo's BSON equality query. The write guard now uses the exact preflight-approved stored object snapshot, retaining concurrent-edit protection. Seven catalog-wave guard tests pass. The idempotent retry keeps already-applied records and finishes remaining targets through the same guarded workflow.

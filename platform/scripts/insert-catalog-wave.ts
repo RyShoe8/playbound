@@ -50,8 +50,16 @@ function atPath(row: Record<string, unknown>, path: string): unknown {
  * type and rejects "" on a subdocument or [] on a string.
  */
 export function expectedFilter(expected: Record<string, unknown>, current: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(expected).map(([field, value]) =>
-    [field, isEmptyValue(value) ? atPath(current, field) ?? null : value]));
+  return Object.fromEntries(Object.entries(expected).map(([field, value]) => {
+    const stored = atPath(current, field);
+    // Preflight compares object values independently of key order, but Mongo's
+    // embedded-document equality includes BSON field order. Guard with the
+    // exact snapshot read above, not the manifest's reordered JSON object.
+    // Any concurrent change still fails this compare-and-set.
+    const guard = isEmptyValue(value) ? stored ?? null
+      : value !== null && typeof value === "object" && stored !== undefined ? stored : value;
+    return [field, guard];
+  }));
 }
 
 function safeValue(value: unknown): boolean {

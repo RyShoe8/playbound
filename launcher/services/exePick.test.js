@@ -25,7 +25,7 @@ const path = require("node:path");
  * boots Electron. Extract just those two declarations and evaluate them with
  * the handful of globals they touch.
  */
-function loadPicker() {
+function loadPicker(platform = "win32") {
   const src = require("./testing-mainSource").readMainSource();
 
   const grab = (name) => {
@@ -70,7 +70,7 @@ function loadPicker() {
   return factory(
     fs,
     path,
-    { platform: "win32", env: {} },
+    { platform, env: {} },
     (p) => p,
     // The real one reads PE headers; here every candidate is runnable, so the
     // rank-then-size order is what is under test.
@@ -304,3 +304,20 @@ test("stalker-anomaly resolves AnomalyDX11 or AnomalyLauncher from bin or root",
     fs.rmSync(anomalyDir, { recursive: true, force: true });
   }
 });
+
+
+for (const platform of ["linux", "darwin"]) {
+  test(`${platform}: libraries and data cannot outrank the game binary`, () => {
+    const dir = makeInstall({ "game": 100, "GameAssembly.so": 1000, "libSDL.so.2.0.0": 2000, "engine.dylib": 3000, "game.pk3": 4000, "assets.tar.gz": 5000 });
+    try {
+      const picker = loadPicker(platform);
+      assert.equal(picker.findExecutable(dir), path.join(dir, "game"));
+      assert.equal(picker.findExecutable(dir, "GameAssembly"), path.join(dir, "game"));
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+  test(`${platform}: a data-only directory is not an installed game`, () => {
+    const dir = makeInstall({ "libgame.so.1": 1000, "game.ipk3": 2000, "textures.wad": 3000 });
+    try { assert.equal(loadPicker(platform).findExecutable(dir), null); }
+    finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  });
+}
