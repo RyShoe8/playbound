@@ -430,6 +430,8 @@ function deriveInstallMethod(game: Game): { method: InstallMethod; config: Editi
           assetPatternMac: recipe.assetPatternMac ?? null,
           assetPatternLinux: recipe.assetPatternLinux ?? null,
           fileName: recipe.fileName ?? null,
+          fileNameMac: recipe.fileNameMac ?? null,
+          fileNameLinux: recipe.fileNameLinux ?? null,
           versionLabel: recipe.versionLabel ?? null,
           knownExePaths: recipe.knownExePaths ?? [],
           installRoot: recipe.installRoot ?? null,

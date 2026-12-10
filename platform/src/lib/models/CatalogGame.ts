@@ -43,6 +43,8 @@ const LauncherInstallSchema = new Schema(
     assetPatternMac: { type: String, default: null },
     assetPatternLinux: { type: String, default: null },
     fileName: { type: String, default: null },
+    fileNameMac: { type: String, default: null },
+    fileNameLinux: { type: String, default: null },
     /** itch.io's upload_id for the specific file a page's Download button should resolve — a page can list several. */
     uploadId: { type: String, default: null },
     versionLabel: { type: String, default: null },

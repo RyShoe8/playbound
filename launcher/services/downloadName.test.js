@@ -19,7 +19,16 @@ const test = require("node:test");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { downloadFileName } = require("./downloadSelection");
+const { downloadFileName, isPortableArchive } = require("./downloadSelection");
+
+test("portable platform overrides extract instead of opening a setup or copying an executable", () => {
+  for (const name of ["client-mac.zip", "albion-linux.zip", "game.tar.bz2", "game.tar.gz", "game.7z"]) {
+    assert.equal(isPortableArchive(name), true, name);
+  }
+  for (const name of ["setup.exe", "game.msi", "game.dmg", "game.AppImage", "client-linux"]) {
+    assert.equal(isPortableArchive(name), false, name);
+  }
+});
 
 /** The naming rule resolveDownload uses. */
 function loadNamer() {
@@ -35,6 +44,12 @@ const SEVEN_KAA = {
 };
 const SEVEN_KAA_LINUX =
   "https://sourceforge.net/projects/skfans/files/7KAA%202.15.7/7kaa-2.15.7-linux-x86-64.tar.gz/download";
+
+test("a Mac tar.bz2 behind SourceForge download retains its archive format", () => {
+  assert.equal(nameFor({ url: "https://example.com/win.zip", fileName: "win.zip" },
+    "https://sourceforge.net/projects/gemrb/files/Releases/0.9.5/gemrb-macos-v0.9.5.tar.bz2/download"),
+    "gemrb-macos-v0.9.5.tar.bz2");
+});
 
 test("Windows keeps the recipe's own fileName", () => {
   assert.equal(nameFor(SEVEN_KAA, SEVEN_KAA.url), "7kaa-install-2.15.7-win32.exe");
@@ -86,4 +101,13 @@ test("an unusable override URL falls back rather than resolving to nothing", () 
 test("a recipe with no fileName at all still gets named", () => {
   const entry = { slug: "x", url: "https://ex/thing.zip" };
   assert.equal(nameFor(entry, "https://ex/thing.zip"), "thing.zip");
+});
+
+
+test("numeric download endpoints use the platform archive name", () => {
+  const entry = { url: "https://example.org/windows.zip", fileName: "windows.zip", fileNameMac: "client.dmg", fileNameLinux: "client.tar.gz" };
+  assert.equal(downloadFileName(entry, "https://example.org/download/8", "darwin"), "client.dmg");
+  assert.equal(downloadFileName(entry, "https://example.org/download/9", "linux"), "client.tar.gz");
+  assert.equal(downloadFileName(entry, entry.url, "win32"), "windows.zip");
+  assert.throws(() => downloadFileName({ ...entry, fileNameMac: "../client.dmg" }, "https://example.org/8", "darwin"), /Invalid platform/);
 });

@@ -75,6 +75,8 @@ export type LauncherInstall = {
   assetPatternMac?: string | null;
   assetPatternLinux?: string | null;
   fileName?: string | null;
+  fileNameMac?: string | null;
+  fileNameLinux?: string | null;
   /** Setup executable inside a downloaded archive (the archive is not a portable game). */
   archiveInstallerName?: string | null;
   /** itch.io's upload_id for the specific file to grab when a page lists several downloads. */
@@ -181,6 +183,8 @@ export type LauncherCatalogEntry = {
   assetPatternMac?: string;
   assetPatternLinux?: string;
   fileName?: string;
+  fileNameMac?: string;
+  fileNameLinux?: string;
   archiveInstallerName?: string;
   uploadId?: string;
   versionLabel?: string;
@@ -397,6 +401,8 @@ export function toLauncherCatalogEntry(input: {
   if (li.assetPatternMac) entry.assetPatternMac = li.assetPatternMac;
   if (li.assetPatternLinux) entry.assetPatternLinux = li.assetPatternLinux;
   if (li.fileName) entry.fileName = li.fileName;
+  if (li.fileNameMac) entry.fileNameMac = li.fileNameMac;
+  if (li.fileNameLinux) entry.fileNameLinux = li.fileNameLinux;
   if (li.archiveInstallerName) entry.archiveInstallerName = li.archiveInstallerName;
   if (li.uploadId) entry.uploadId = li.uploadId;
   if (li.versionLabel) entry.versionLabel = li.versionLabel;

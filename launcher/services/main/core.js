@@ -708,6 +708,8 @@ function catalogEntryFromEdition(edition) {
       urlLinuxArm64: cfg.urlLinuxArm64 || undefined,
       urlLinux: cfg.urlLinux || undefined,
       fileName: cfg.fileName || undefined,
+      fileNameMac: cfg.fileNameMac || undefined,
+      fileNameLinux: cfg.fileNameLinux || undefined,
       archiveInstallerName: cfg.archiveInstallerName || undefined,
       uploadId: cfg.uploadId || undefined,
       steamAppId: cfg.steamAppId || undefined,

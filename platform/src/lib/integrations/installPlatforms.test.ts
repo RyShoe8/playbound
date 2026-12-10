@@ -2,6 +2,36 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("recognizes mobile browser games without inventing store installations", () => {
+    const game = { platforms: ["Android", "iOS"], website: "https://example.com/play", launchMethods: ["browser", "install"] };
+    expect(checkInstallPlatforms(game).map((r) => r.status)).toEqual(["live", "live"]);
+    expect(checkInstallPlatforms({ ...game, website: "" }).every((r) => r.status === "failed")).toBe(true);
+  });
+
+  it("uses the install endpoint's Steam website fallback but respects a disabled recipe", () => {
+    const game = { platforms: ["Windows", "macOS", "Linux"], website: "https://store.steampowered.com/app/214340" };
+    expect(checkInstallPlatforms(game).every((r) => r.status === "live")).toBe(true);
+    expect(checkInstallPlatforms({ ...game, launcherInstall: { enabled: false, kind: "external" } }).every((r) => r.status === "failed")).toBe(true);
+  });
+
+  it("recognizes shared DOS data but not a Windows installer that declares DOSBox", () => {
+    const recipe = { kind: "direct-zip", needsDosBox: true, url: "https://example.com/dos.zip" };
+    expect(desktopRecipeVerdict(recipe, "macos")?.status).toBe("live");
+    expect(desktopRecipeVerdict(recipe, "linux")?.status).toBe("live");
+    expect(desktopRecipeVerdict({ ...recipe, kind: "direct-installer" }, "linux")?.status).toBe("failed");
+  });
+
+  it("recognizes configured emulator images without treating arbitrary ZIPs as ROMs", () => {
+    expect(desktopRecipeVerdict({ kind: "itch-zip", url: "https://example.itch.io/game", fileName: "game.adf" }, "linux")?.status).toBe("live");
+    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://example.com/game.zip", knownExePaths: ["game.neo"] }, "macos")?.status).toBe("live");
+    expect(desktopRecipeVerdict({ kind: "direct-zip", url: "https://example.com/game.zip", exeHint: "game.neo|game.exe" }, "macos")?.status).toBe("failed");
+  });
+
+  it("labels an explicit Windows compatibility route without claiming a native build", () => {
+    const verdict = desktopRecipeVerdict({ kind: "direct-zip", url: "https://example.com/windows.zip", urlLinux: "https://example.com/windows.zip", fixes: { compatibility: { linux: { preferredRunners: ["proton", "wine"] } } } }, "linux");
+    expect(verdict?.status).toBe("live");
+    expect(verdict?.detail).toContain("compatible runner must be installed");
+  });
   it("passes a game whose recipe covers every listed desktop platform", () => {
     const rows = checkInstallPlatforms({
       platforms: ["Windows", "macOS", "Linux"],

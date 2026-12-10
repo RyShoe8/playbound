@@ -34,6 +34,9 @@ type Recipe = {
   exeHint?: string | null;
   knownExePaths?: string[];
   registryTitles?: string[];
+  needsDosBox?: boolean;
+  fileName?: string | null;
+  fixes?: { compatibility?: unknown } | null;
 };
 
 export type InstallCheckGame = {
@@ -131,7 +134,23 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   const osUrl = platform === "macos" ? recipe.urlMac || recipe.urlMacX64 : recipe.urlLinux || recipe.urlLinuxArm64;
   const osPattern = platform === "macos" ? recipe.assetPatternMac : recipe.assetPatternLinux;
   const label = INSTALL_PLATFORM_LABELS[platform];
-  if (present(osUrl)) return { status: "live", detail: `${label} download` };
+  if (present(osUrl)) {
+    const profiles = recipe.fixes?.compatibility as Record<string, { preferredRunners?: string[] }> | undefined;
+    const runtime = profiles?.[platform === "macos" ? "darwin" : "linux"];
+    return runtime?.preferredRunners?.length && osUrl === recipe.url
+      ? { status: "live", detail: `Windows package through ${runtime.preferredRunners.join(" / ")}; a compatible runner must be installed` }
+      : { status: "live", detail: `${label} download` };
+  }
+  if (recipe.needsDosBox && kind === "direct-zip" && present(recipe.url)) {
+    return { status: "live", detail: "Shared DOS game package; launched through managed DOSBox" };
+  }
+  // These file formats have concrete managed RetroArch cores on all desktops.
+  // Do not infer an emulator from a generic ZIP or a fuzzy executable hint.
+  const retroImage = /\.(?:adf|neo|gb|gbc|gba|nes|sfc|smc|gen)$/i;
+  const imageTarget = [recipe.fileName, ...(recipe.knownExePaths ?? [])].some((p) => p && retroImage.test(p));
+  if (imageTarget && ["direct-zip", "direct-7z", "itch-zip"].includes(kind) && present(recipe.url)) {
+    return { status: "live", detail: "Shared game image; launched through managed RetroArch" };
+  }
   if (kind === "github-jar" && present(recipe.repo)) return { status: "live", detail: "Java build runs on every OS" };
   if (GITHUB_KINDS.has(kind) && present(recipe.repo)) {
     return present(osPattern)
@@ -169,6 +188,9 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     if (platform === "android" || platform === "ios") {
       const url = platform === "android" ? game.androidStoreUrl : game.iosStoreUrl;
       const store = present(url) || editionsFor(platform).some((e) => e.installMethod === "mobile_store" && present(platform === "android" ? e.installConfig?.mobile_store?.androidUrl : e.installConfig?.mobile_store?.iosUrl));
+      if (!store && present(game.website) && (game.launchMethods ?? []).includes("browser")) {
+        return { platform, status: "live", detail: "Browser play; no mobile-store installation required", source: "launchMethods / website" };
+      }
       return store
         ? { platform, status: "live", detail: "Store link", source: platform === "android" ? "androidStoreUrl" : "iosStoreUrl" }
         : { platform, status: "failed", detail: `Lists ${INSTALL_PLATFORM_LABELS[platform]} but has no store link`, source: "platforms" };
@@ -176,8 +198,12 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
 
     if (browserOnly) return { platform, status: "live", detail: "Browser play; no desktop installation required", source: "browserPlayable / launchMethods" };
     const candidates: Array<Verdict & { source: string }> = [];
-    const fromGame = desktopRecipeVerdict(game.launcherInstall, platform);
-    if (fromGame) candidates.push({ ...fromGame, source: "launcherInstall" });
+    // The install endpoint falls back to an external publisher/store handoff.
+    // Keep explicit disabled recipes disabled, just as the endpoint does.
+    const effectiveRecipe = game.launcherInstall ?? (present(game.website)
+      ? { enabled: true, kind: "external", url: game.website } : null);
+    const fromGame = desktopRecipeVerdict(effectiveRecipe, platform);
+    if (fromGame) candidates.push({ ...fromGame, source: game.launcherInstall ? "launcherInstall" : "website install fallback" });
     for (const edition of editionsFor(platform)) {
       if (edition.installMethod === "steam" && /^\d+$/.test(edition.installConfig?.steam?.appId ?? "")) {
         candidates.push({ status: platform === "windows" ? "live" : "todo", detail: platform === "windows"

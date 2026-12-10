@@ -2046,6 +2046,14 @@ export function GameEditorForm({
                         className={field}
                       />
                     </div>
+                    {([['fileNameMac', 'Mac file name', 'client.dmg'], ['fileNameLinux', 'Linux file name', 'client.tar.gz']] as const).map(([key, title, placeholder]) => (
+                      <div key={key}>
+                        <label className={label} htmlFor={`launcher-${key}`}>{title} (optional)</label>
+                        <input id={`launcher-${key}`} value={form.launcherInstall?.[key] ?? ""}
+                          onChange={(e) => patchLauncher({ [key]: e.target.value || null })}
+                          placeholder={placeholder} className={field} />
+                      </div>
+                    ))}
                     {(form.launcherInstall?.kind === "direct-zip" || form.launcherInstall?.kind === "direct-7z") && (
                       <div>
                         <label className={label}>Installer inside archive (optional)</label>

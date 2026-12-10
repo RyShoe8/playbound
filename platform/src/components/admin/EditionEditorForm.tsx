@@ -1669,6 +1669,18 @@ function InstallMethodFields({
             placeholder="etlegacy-v2.85.0-x64.zip"
           />
           <Field
+            label="Mac file name"
+            value={config.playbound_installer?.fileNameMac ?? ""}
+            onChange={(v) => patchConfig("playbound_installer", { fileNameMac: v })}
+            placeholder="client.dmg"
+          />
+          <Field
+            label="Linux file name"
+            value={config.playbound_installer?.fileNameLinux ?? ""}
+            onChange={(v) => patchConfig("playbound_installer", { fileNameLinux: v })}
+            placeholder="client.tar.gz"
+          />
+          <Field
             label="Version label"
             value={config.playbound_installer?.versionLabel ?? ""}
             onChange={(v) => patchConfig("playbound_installer", { versionLabel: v })}

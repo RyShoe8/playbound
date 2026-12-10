@@ -95,3 +95,28 @@ Evidence: `versionPreflight.ts`, `partyVersionGaps.js` and Friends/config-sync i
 DB activation and all 14 fresh public comparisons succeeded; the offline catalog is regenerated from live. [Repository checks for the implementation](https://github.com/RyShoe8/playbound/actions/runs/47959676400) passed for launcher, game-host and platform, and Vercel deployment succeeded. The local platform suite passed **2547 tests**. Final full launcher testing passed **862 tests**, with **21 final manual rollback tests and two real-IPC smoke checks passed**. No release version bump or new launcher distribution is recorded.
 
 Wait for platform CI and any remaining release checks before calling the integrated code released. Keep the new XDG_CONFIG_HOME-dependent Stardew Linux recipe deferred until a compatible launcher is distributed; preserve signed/unsigned Windows separation. Physical/native gameplay, save-load, graphics and multiplayer acceptance remain outstanding where listed above. Applied catalog configuration and passed synthetic/Electron tests do not establish those results. The larger optional ideas remain outside these nine statuses.
+
+
+## December 10 install/detection corrections: staged, not released
+
+The pending `install-platform-gaps-20261210` wave targets 20 named records with expected-value guards. Caravan SandWitch is excluded as requested. Existing editorial, saves and controller fields are preserved.
+
+Records: Asphalt Legends, Fishing Planet, Genshin Impact, Xonotic, 0 A.D., Seven Kingdoms, YSoccer, GemRB, OpenSpades, OpenTyrian 2000, Hurry Curry, Theia, PokeMMO, Albion Online, Simon's Destiny, HoloCure, The Dark Mod, OpenArena, The Sims 4, Wolfenstein: Enemy Territory.
+
+The shared audit now follows the actual Steam website fallback (Deponia), mobile browser launch paths (Battle Drones, Property Rush, LibreCorsa), and explicit managed DOSBox/RetroArch packages (Arena, 1942, Skylance). Configuration checks do not establish physical gameplay acceptance.
+
+Launcher fixes cover portable archives behind installer recipes, platform-specific filenames behind numeric download endpoints, and the Dark Mod updater through a configured Mac compatibility runner. Game/edition payloads and admin fields preserve the new filenames. HoloCure/Linux and Dark Mod/Mac require an installed compatibility runner; they are not native releases.
+
+Release order: ship the matching launcher before applying dependent catalog recipes through the guarded workflow. Nothing in this wave has been applied to production yet. Validation: 1,314 launcher tests, 29 focused platform tests, platform typecheck, changed-library lint, offline 20-record wave validation and diff checks passed.
+
+Remaining real gaps:
+- Hedgewars/Linux, SRB2Kart/Linux and OpenSpades/Linux need package-manager or source-build installation support. SRB2Kart's Linux asset ZIP is not a runnable game.
+- Unknown Horizons needs its Linux engine/dependency workflow and has no matching modern Mac package. Do not substitute its older Mac release silently.
+- OpenArena/Mac needs a modern executable, not the obsolete original Mac binary.
+- Warframe/Linux needs store/compatibility installation support. Wings of Dawn/Linux needs FreeSpace Open/Knossos integration. Unreal Tournament native installers need a multi-stage assets/application workflow.
+- ANEURISM authentication/network startup exists, but customer runtime identity/filesystem isolation remains a hosting gate. Its stale owner-ID explanation was corrected without enabling multi-customer hosting.
+- Risk of Rain 2 needs a usable server package and hosting acceptance. Starbound and Stardew Valley need licensed files and their documented hosting acceptance checks.
+
+Theia's full English RAR and executable, Simon's Destiny's IPK3, Albion's Linux binary, OpenTyrian native archives and OpenSpades' Mac app were statically inspected. Some upstream TLS/download checks were unavailable; certificate validation was never disabled. Native clean-install/gameplay checks remain unverified.
+
+Release split: 15 catalog records remain in the guarded pending wave for this push. Five launcher-dependent records (Albion, PokeMMO, Dark Mod, ET Legacy and GemRB) are preserved in `docs/catalog-reviews/install-platform-gaps-launcher-dependent.json`; activate them only after the matching launcher is distributed.

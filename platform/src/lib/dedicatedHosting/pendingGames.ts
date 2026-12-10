@@ -6,7 +6,7 @@ export const PENDING_DEDICATED_GAMES = [
   {
     gameSlug: "aneurism-iv",
     title: "ANEURISM IV",
-    requirement: "Needs a Steam owner ID and isolated server ports before multiple rooms can run on the VPS.",
+    requirement: "Steam authentication and isolated network startup are configured. Customer hosting still needs a private runtime identity and filesystem boundary before multiple customer rooms are enabled.",
   },
   {
     gameSlug: "risk-of-rain-2",

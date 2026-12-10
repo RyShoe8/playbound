@@ -109,17 +109,17 @@ test("a tarball is never routed to the installer or direct-exe branches", () => 
    */
   assert.match(
     MAIN,
-    /const downloadIsTarball = isTarball\(dl\.name\);/,
+    /const downloadIsArchive = isPortableArchive\(dl\.name\);/,
     "the tarball check on the resolved download has gone"
   );
   assert.match(
     MAIN,
-    /if \(!downloadIsTarball && \(entry\.kind === "github-installer" \|\| entry\.kind === "direct-installer"\)\)/,
+    /if \(!downloadIsArchive && \(entry\.kind === "github-installer" \|\| entry\.kind === "direct-installer"\)\)/,
     "the installer branch would openPath a tarball again"
   );
   assert.match(
     MAIN,
-    /if \(!downloadIsTarball && entry\.kind === "direct-exe"\)/,
+    /if \(!downloadIsArchive && entry\.kind === "direct-exe"\)/,
     "the direct-exe branch would copy a tarball to <slug>.exe again"
   );
 });

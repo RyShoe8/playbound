@@ -128,6 +128,8 @@ const installConfigSchema = z
         /** Per-edition launch fixes, layered over the game's. See launchFixes.ts. */
         fixes: optionalLaunchFixes,
         fileName: z.string().trim().max(200).nullish(),
+        fileNameMac: z.string().trim().max(200).nullish(),
+        fileNameLinux: z.string().trim().max(200).nullish(),
         versionLabel: z.string().trim().max(100).nullish(),
         knownExePaths: z.array(z.string().trim().max(300)).max(20).optional(),
         launchArgs: z.array(z.string().trim().max(200)).max(20).optional(),

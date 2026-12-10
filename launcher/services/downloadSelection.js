@@ -57,7 +57,14 @@ function assertInstallableOnPlatform(entry, effectiveUrl, platform = process.pla
  * trailing-segment shape resolves to the file rather than to some earlier
  * archive-looking directory.
  */
-function downloadFileName(entry, effectiveUrl) {
+function downloadFileName(entry, effectiveUrl, platform = process.platform) {
+  const platformName = platform === "darwin" ? entry.fileNameMac : platform === "linux" ? entry.fileNameLinux : null;
+  if (platformName) {
+    if (/[\\/:\x00-\x1f]/.test(platformName) || platformName === "." || platformName === "..") {
+      throw new Error("Invalid platform download filename");
+    }
+    return platformName;
+  }
   const overridden = effectiveUrl !== entry.url;
   let name = entry.fileName;
   try {
@@ -72,7 +79,7 @@ function downloadFileName(entry, effectiveUrl) {
     try {
       const parts = new URL(effectiveUrl).pathname.split("/").filter(Boolean).reverse();
       const fromPath = parts.find((p) =>
-        /\.(exe|zip|7z|rar|msi|dmg|pkg|jar|tar\.gz|tar\.xz|tgz|appimage|bin)$/i.test(decodeURIComponent(p))
+        /\.(exe|zip|7z|rar|msi|dmg|pkg|jar|tar\.gz|tar\.xz|tar\.bz2|tar|tgz|appimage|bin)$/i.test(decodeURIComponent(p))
       );
       name = (fromPath && decodeURIComponent(fromPath)) || entry.fileName || `${entry.slug}.bin`;
     } catch {
@@ -82,4 +89,9 @@ function downloadFileName(entry, effectiveUrl) {
   return name;
 }
 
-module.exports = { selectDownloadUrl, assertInstallableOnPlatform, downloadFileName };
+// A platform override can be a portable archive even when Windows uses setup.exe.
+function isPortableArchive(name) {
+  return /\.(zip|7z|rar|tar|tar\.gz|tar\.xz|tar\.bz2|tgz)$/i.test(String(name || ""));
+}
+
+module.exports = { selectDownloadUrl, assertInstallableOnPlatform, downloadFileName, isPortableArchive };

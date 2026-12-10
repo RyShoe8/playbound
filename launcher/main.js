@@ -17,7 +17,7 @@ app.commandLine.appendSwitch(
   "PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests,WebRtcHideLocalIpsWithMdns"
 );
 
-const { selectDownloadUrl } = require("./services/downloadSelection");
+const { selectDownloadUrl, isPortableArchive } = require("./services/downloadSelection");
 const { spawn, exec, execFile, execFileSync } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -46,7 +46,7 @@ const { chooseExeFromListing, isUninstallerExe, isInstallerExe } = require("./se
 const {
   isDarkModSlug,
   isTdmInstallerBasename,
-  tdmUnattendedArgs,
+  tdmInstallerLaunchSpec,
   tdmInstallerPollMaxMs,
 } = require("./services/tdmInstall");
 const { isUnknownHorizonsSlug } = require("./services/unknownHorizonsLaunch");
@@ -5461,9 +5461,11 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
   const base = path.basename(installerPath);
 
   if (isDarkModSlug(gameSlug) || isTdmInstallerBasename(base)) {
+    const spec = tdmInstallerLaunchSpec(installerPath, { gameSlug, fixes: catalogEntry(gameSlug)?.fixes });
     await new Promise((resolve, reject) => {
-      const child = spawn(installerPath, tdmUnattendedArgs(), {
+      const child = spawn(spec.command, spec.args, {
         cwd: installDir,
+        env: { ...process.env, ...spec.env },
         windowsHide: true,
         stdio: "ignore",
       });
@@ -5988,7 +5990,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
    * discovery. Same reasoning as the AppImage branch above — the recipe names
    * the Windows shape, so the download has to be believed over the recipe.
    */
-  const downloadIsTarball = isTarball(dl.name);
+  const downloadIsArchive = isPortableArchive(dl.name);
 
   /*
    * A download that is itself the game image — an Amiga .adf from itch, a
@@ -6010,7 +6012,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
     return { status: "installed", version: dl.version, dir: gameDir, editionSlug: editionExtra.editionSlug };
   }
 
-  if (!downloadIsTarball && (entry.kind === "github-installer" || entry.kind === "direct-installer")) {
+  if (!downloadIsArchive && (entry.kind === "github-installer" || entry.kind === "direct-installer")) {
     sendProgress({
       phase: "installer-ready",
       addon: `Waiting for the ${entry.title || slug} installer to finish…`,
@@ -6040,7 +6042,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
     return result;
   }
 
-  if (!downloadIsTarball && entry.kind === "direct-exe") {
+  if (!downloadIsArchive && entry.kind === "direct-exe") {
     sendProgress({ phase: "extracting" });
     await fsp.mkdir(gameDir, { recursive: true });
     const destName = dl.name.toLowerCase().endsWith(".exe") ? dl.name : `${entry.slug}.exe`;

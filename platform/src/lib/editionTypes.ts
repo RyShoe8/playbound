@@ -195,6 +195,8 @@ export interface EditionInstallConfig {
     fixes?: LaunchFixes | null;
     gameJoltBuildId?: string | null;
     fileName?: string | null;
+    fileNameMac?: string | null;
+    fileNameLinux?: string | null;
     versionLabel?: string | null;
     knownExePaths?: string[];
     /** Uninstall / ARP DisplayName strings used to locate the install. */
