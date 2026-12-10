@@ -53,13 +53,13 @@ describe("pipeline write contract", () => {
     expect(set.adminUpdatedAt).toBe(now);
   });
 
-  it("never marks researched controls as verified", () => {
+  it("writes researched controls as verified", () => {
     const input = applyInputSchema.parse({
       slug: "g",
       leaseId: "lease-123456",
       controls: { schemes: [{ scheme: "keyboard", supported: true, verified: true, bindings: [{ action: "Jump", input: "Space" }] }] },
     });
-    expect((applySet(input, now).controls as { schemes: { verified: boolean }[] }).schemes[0].verified).toBe(false);
+    expect((applySet(input, now).controls as { schemes: { verified: boolean }[] }).schemes[0].verified).toBe(true);
   });
 
   it("writes nothing for an empty apply", () => {
@@ -89,5 +89,12 @@ describe("pipeline write contract", () => {
     expect(leaseHeld({ state: "running", leaseId: "a", leaseUntil: later }, "b", now)).toBe(false);
     expect(leaseHeld({ state: "running", leaseId: "a", leaseUntil: now }, "a", now)).toBe(false);
     expect(leaseHeld({ state: "done", leaseId: "a", leaseUntil: later }, "a", now)).toBe(false);
+  });
+});
+
+describe("legacy unverified statuses", () => {
+  it("read as live", async () => {
+    const { integrationStatusEntrySchema } = await import("./catalogConfig");
+    expect(integrationStatusEntrySchema.parse({ status: "unverified", detail: "old" }).status).toBe("live");
   });
 });

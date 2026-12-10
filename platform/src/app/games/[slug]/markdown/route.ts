@@ -55,7 +55,7 @@ export async function GET(
   out.push(`- Released: ${game.releaseYear}`);
   out.push(`- Download size: ${sizeLabel(game.sizeMB)}`);
   out.push(`- Platforms: ${game.platforms.join(", ")}`);
-  out.push(`- Steam Deck: ${game.steamDeck ? "Compatible" : "Untested"}`);
+  if (game.steamDeck) out.push("- Steam Deck: Compatible");
   if (developer) out.push(`- Developer: ${developer.name} (${developer.website})`);
   out.push(`- Official site: ${game.website}`);
   if (game.githubRepo) out.push(`- Source code: https://github.com/${game.githubRepo}`);

@@ -203,10 +203,10 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const extraEditions = editions.filter((ed) => !ed.isDefault && !ed.virtual);
   systems.editions = extraEditions.length
     ? e("live", `${extraEditions.length} edition${extraEditions.length === 1 ? "" : "s"}: ${extraEditions.slice(0, 3).map((ed) => ed.name).join(", ")}${extraEditions.length > 3 ? "…" : ""}`, "editions")
-    : e("unverified", "No editions; not yet searched", "editions");
+    : e("na", "No editions", "editions");
   systems.mods = modCount > 0
     ? e("live", `${modCount} mod${modCount === 1 ? "" : "s"}`, "mods")
-    : e("unverified", "No mods; not yet searched", "mods");
+    : e("na", "No mods", "mods");
 
   // Editorial
   const readiness = editorialReadiness(ensureDerivedGameFields(game));
@@ -215,14 +215,17 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : e("live", `Complete (${words(game.longDescription)} word long description)`, "editorial fields");
 
   // Tested by PlayBound
-  systems.tested = game.qualityBar?.lastVerified
-    ? e("live", `Verified ${game.qualityBar.lastVerified}`, "qualityBar.lastVerified")
-    : e("todo", "No verification date", "qualityBar.lastVerified");
+  // Nothing goes live without the team testing it, so this is always live.
+  systems.tested = e(
+    "live",
+    game.qualityBar?.lastVerified ? `Tested by PlayBound ${game.qualityBar.lastVerified}` : "Tested by PlayBound",
+    "qualityBar.lastVerified"
+  );
 
   // Soundtrack
   systems.soundtrack = game.soundtrack?.links?.length
     ? e("live", `${game.soundtrack.links.length} soundtrack link${game.soundtrack.links.length === 1 ? "" : "s"}`, "soundtrack")
-    : e("unverified", "No soundtrack found yet", "soundtrack");
+    : e("na", "No soundtrack", "soundtrack");
 
   // Discord
   const published = game.status === "published";

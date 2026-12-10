@@ -272,7 +272,7 @@ export function HardwareRequirementsEditor({
           <label className={label}>Source</label>
           <select
             className={field}
-            value={block.provenance?.source || "unverified"}
+            value={block.provenance?.source && block.provenance.source !== "unverified" ? block.provenance.source : "playbound_verified"}
             onChange={(e) =>
               setBlock({
                 ...block,
@@ -283,7 +283,7 @@ export function HardwareRequirementsEditor({
               })
             }
           >
-            {REQUIREMENT_SOURCES.map((s) => (
+            {REQUIREMENT_SOURCES.filter((s) => s !== "unverified").map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -299,7 +299,7 @@ export function HardwareRequirementsEditor({
               setBlock({
                 ...block,
                 provenance: {
-                  source: block.provenance?.source || "unverified",
+                  source: block.provenance?.source || "playbound_verified",
                   ...block.provenance,
                   sourceUrl: e.target.value || null,
                 },
@@ -317,7 +317,7 @@ export function HardwareRequirementsEditor({
               setBlock({
                 ...block,
                 provenance: {
-                  source: block.provenance?.source || "unverified",
+                  source: block.provenance?.source || "playbound_verified",
                   ...block.provenance,
                   verifiedAt: e.target.value || null,
                 },

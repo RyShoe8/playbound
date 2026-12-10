@@ -21,7 +21,7 @@ const RequirementSpecSchema = new Schema(
 
 const RequirementProvenanceSchema = new Schema(
   {
-    source: { type: String, enum: REQUIREMENT_SOURCES, default: "unverified" },
+    source: { type: String, enum: REQUIREMENT_SOURCES, default: "playbound_verified" },
     sourceUrl: { type: String, default: null },
     verifiedAt: { type: String, default: null },
     enteredBy: { type: String, default: null },

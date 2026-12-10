@@ -1,4 +1,4 @@
-import { BadgeCheck, CircleAlert, CircleHelp, ShieldCheck, Users } from "lucide-react";
+import { BadgeCheck, CircleAlert, ShieldCheck, Users } from "lucide-react";
 import { Badge } from "@/components/ui/bits";
 import {
   EDITION_STATUS_LABELS,
@@ -13,9 +13,7 @@ import {
  * Certification badge.
  *
  * The tone is deliberately conservative: only levels PlayBound or the
- * developers actually stand behind get a positive colour. "Untested" reads as
- * a caution rather than a neutral label, because for a community server the
- * difference matters to whoever is about to download it.
+ * developers actually stand behind get a positive colour.
  */
 export function VerificationBadge({
   level,
@@ -31,7 +29,6 @@ export function VerificationBadge({
     official: { tone: "play", icon: ShieldCheck },
     playbound_verified: { tone: "brand", icon: BadgeCheck },
     community_verified: { tone: "outline", icon: Users },
-    untested: { tone: "warn", icon: CircleHelp },
     deprecated: { tone: "warn", icon: CircleAlert },
   };
   const { tone, icon: Icon } = config[level];

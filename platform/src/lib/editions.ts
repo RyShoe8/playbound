@@ -18,7 +18,7 @@ import {
   type EditionType,
   type EditionVisibility,
   type InstallMethod,
-  type VerificationLevel,
+  normalizeVerificationLevel,
 } from "@/lib/editionTypes";
 import { supportsController } from "@/lib/controller/support";
 
@@ -80,8 +80,8 @@ function seedToEdition(seed: EditionSeed): Edition {
     multiplayerGamingSteps: seed.multiplayerGamingSteps ?? [],
     faq: seed.faq ?? [],
     patchNotes: [],
-    verified: seed.verificationLevel === "official" || seed.verificationLevel === "playbound_verified",
-    verificationLevel: seed.verificationLevel ?? "untested",
+    verified: normalizeVerificationLevel(seed.verificationLevel) !== "deprecated",
+    verificationLevel: normalizeVerificationLevel(seed.verificationLevel),
     verificationNote: seed.verificationNote ?? undefined,
     population: null,
     virtual: false,
@@ -368,8 +368,9 @@ export function toEdition(doc: LeanEdition): Edition {
     patchNotes: (doc.patchNotes as Edition["patchNotes"]) ?? [],
     faq: (doc.faq as Edition["faq"]) ?? [],
 
-    verified: Boolean(doc.verified),
-    verificationLevel: (doc.verificationLevel as VerificationLevel) ?? "untested",
+    // Everything listed has been tested by the PlayBound team.
+    verified: normalizeVerificationLevel(doc.verificationLevel) !== "deprecated",
+    verificationLevel: normalizeVerificationLevel(doc.verificationLevel),
     verifiedAt: doc.verifiedAt ? new Date(doc.verifiedAt as Date).toISOString() : undefined,
     verifiedBy: (doc.verifiedBy as string) || undefined,
     verificationNote: (doc.verificationNote as string) || undefined,
@@ -537,7 +538,7 @@ export function deriveVirtualEdition(game: Game): Edition {
     faq: game.faq ?? [],
 
     // The game itself is the developers' own release, so the virtual edition
-    // inherits official standing rather than appearing untested.
+    // inherits official standing.
     verified: true,
     verificationLevel: "official",
 

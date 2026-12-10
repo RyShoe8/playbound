@@ -115,7 +115,7 @@ export function IntegrationGrid({ reports }: { reports: GameIntegrationReport[] 
         </table>
       </div>
       <p className="text-xs text-muted-foreground">
-        ✓ live · ? unverified · • to do · ! blocked · ✕ failed · – not applicable. Hover a cell for the detail.
+        ✓ live · • to do · ! blocked · ✕ failed · – not applicable. Hover a cell for the detail.
       </p>
     </div>
   );
