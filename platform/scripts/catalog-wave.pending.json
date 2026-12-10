@@ -1,5 +1,5 @@
 {
-  "id": "install-platform-gaps-20261210",
+  "id": "install-platform-gaps-20261210-r2",
   "operations": [
     {
       "kind": "game",
@@ -144,35 +144,41 @@
       "kind": "game",
       "key": "castlevania-simons-destiny",
       "expected": {
-        "launcherInstall": null
+        "launcherInstall.enabled": false,
+        "launcherInstall.kind": "external",
+        "launcherInstall.uploadId": null,
+        "launcherInstall.fileName": "Castlevania-SimonDestiny_v1.4.zip",
+        "launcherInstall.exeHint": null,
+        "launcherInstall.overlayUrl": null,
+        "launcherInstall.overlayFileName": null,
+        "launcherInstall.fixes": null,
+        "launcherInstall.note": "Batandy's version 1.4 archive contains Castlevania.ipk3 only. Its README requires a separate GZDoom 3.7.1+ install; PlayBound has no verified two-download one-click recipe. Do not present the Internet Archive mirror as a self-contained build.",
+        "launcherInstall.versionLabel": "1.4"
       },
       "set": {
-        "launcherInstall": {
-          "enabled": true,
-          "kind": "itch-zip",
-          "url": "https://batandy.itch.io/simonsdestiny",
-          "uploadId": "2374364",
-          "fileName": "Castlevania-Simons-Destiny-1.4.zip",
-          "exeHint": "gzdoom",
-          "overlayUrl": "https://github.com/ZDoom/gzdoom/releases/download/g4.14.2/gzdoom-4-14-2-windows.zip",
-          "overlayFileName": "gzdoom-4-14-2-windows.zip",
-          "fixes": {
-            "args": [
-              {
-                "add": [
-                  "-iwad",
-                  "Castlevania.ipk3"
-                ],
-                "unlessPresent": "-iwad",
-                "platforms": [
-                  "win32"
-                ]
-              }
-            ]
-          },
-          "note": "Downloads Batandy\u2019s original 1.4 game archive and the official GZDoom 4.14.2 Windows engine. Launches Castlevania.ipk3 directly; no commercial Doom IWAD is required. Package contents and upstream README verified; gameplay not tested.",
-          "versionLabel": "1.4 / GZDoom 4.14.2"
-        }
+        "launcherInstall.enabled": true,
+        "launcherInstall.kind": "itch-zip",
+        "launcherInstall.uploadId": "2374364",
+        "launcherInstall.fileName": "Castlevania-Simons-Destiny-1.4.zip",
+        "launcherInstall.exeHint": "gzdoom",
+        "launcherInstall.overlayUrl": "https://github.com/ZDoom/gzdoom/releases/download/g4.14.2/gzdoom-4-14-2-windows.zip",
+        "launcherInstall.overlayFileName": "gzdoom-4-14-2-windows.zip",
+        "launcherInstall.fixes": {
+          "args": [
+            {
+              "add": [
+                "-iwad",
+                "Castlevania.ipk3"
+              ],
+              "unlessPresent": "-iwad",
+              "platforms": [
+                "win32"
+              ]
+            }
+          ]
+        },
+        "launcherInstall.note": "Downloads Batandy\u2019s original 1.4 game archive and the official GZDoom 4.14.2 Windows engine. Launches Castlevania.ipk3 directly; no commercial Doom IWAD is required. Package contents and upstream README verified; gameplay not tested.",
+        "launcherInstall.versionLabel": "1.4 / GZDoom 4.14.2"
       }
     },
     {
@@ -255,10 +261,12 @@
       "kind": "game",
       "key": "openarena",
       "expected": {
-        "launcherInstall.urlLinux": null
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.urlMac": null
       },
       "set": {
-        "launcherInstall.urlLinux": "https://sourceforge.net/projects/oarena/files/openarena-0.8.8.zip/download"
+        "launcherInstall.urlLinux": "https://sourceforge.net/projects/oarena/files/openarena-0.8.8.zip/download",
+        "launcherInstall.urlMac": "https://github.com/jakub-trzebiatowski/OpenArena-engine/releases/download/v0.0.1-fix2/OpenArena.zip"
       }
     },
     {
