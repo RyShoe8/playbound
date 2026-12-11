@@ -80,8 +80,10 @@ async function install(spec, appDownload, staging, { download, extractApp, ask, 
   const maps = path.join(data, "Maps");
   for (const name of await fs.readdir(maps)) {
     if (!name.toLowerCase().endsWith(".unr.uz")) continue;
-    await execute(ucc, ["decompress", path.join(maps, name), `-sethomedir=${system}`]);
-    const unpacked = await inside(system, name.slice(0, -3));
+    const output = await execute(ucc, ["decompress", `"${path.join(maps, name)}"`, `-sethomedir="${system}"`]);
+    let unpacked;
+    try { unpacked = await inside(system, name.slice(0, -3)); }
+    catch (error) { throw new Error(`Map decompression produced no file: ${name}. ${output?.stdout || ""} ${output?.stderr || ""}`, { cause: error }); }
     if (!(await fs.stat(unpacked)).size) throw new Error(`Map decompression failed: ${name}`);
     await fs.rename(unpacked, path.join(maps, name.slice(0, -3)));
     await fs.unlink(path.join(maps, name));
@@ -96,7 +98,7 @@ async function install(spec, appDownload, staging, { download, extractApp, ask, 
   }
   cancelled();
   const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
-  await fs.writeFile(path.join(staging, "play.command"), '#!/bin/sh\nROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1\nexec "$ROOT"/' + quote(`${spec.appName}/Contents/MacOS/${spec.binaryName}`) + ' "-sethomedir=$ROOT/GameData/System" "$@"\n', { mode: 0o755 });
+  await fs.writeFile(path.join(staging, "play.command"), '#!/bin/sh\nROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1\nexec "$ROOT"/' + quote(`${spec.appName}/Contents/MacOS/${spec.binaryName}`) + ' "-sethomedir=\\"$ROOT/GameData/System\\"" "$@"\n', { mode: 0o755 });
   return "play.command";
 }
 module.exports = { setupFor, install, copyTree, checksum };
