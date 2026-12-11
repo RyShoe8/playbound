@@ -631,11 +631,17 @@ export function DownloadMirrorsManager() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || data.message || "Archive failed");
+      // An upstream file replaced in place is archived under its own (new) row.
+      const archivedId = typeof data.artifactId === "string" && data.artifactId ? data.artifactId : artifactId;
+      if (archivedId !== artifactId) {
+        setMessage({ text: data.message || "The source was updated; archiving its current file.", type: "success" });
+        await loadData();
+      }
 
       // Poll artifact endpoint for live byte-level progress
       for (let i = 0; i < 30; i += 1) {
         await new Promise((resolve) => window.setTimeout(resolve, 5000));
-        const artRes = await fetch(`/api/admin/download-mirrors/artifacts/${encodeURIComponent(artifactId)}`);
+        const artRes = await fetch(`/api/admin/download-mirrors/artifacts/${encodeURIComponent(archivedId)}`);
         if (!artRes.ok) continue;
         const artData = await artRes.json().catch(() => null);
         const s3Status = artData?.artifact?.s3ArchiveStatus;
