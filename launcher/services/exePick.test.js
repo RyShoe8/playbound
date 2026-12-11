@@ -321,3 +321,15 @@ for (const platform of ["linux", "darwin"]) {
     finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 }
+
+
+test("Mac Finder metadata cannot masquerade as an application bundle", () => {
+  const dir = makeInstall({ "__MACOSX/Game.app/Contents/._Info.plist": 100, "._game": 200 });
+  try { assert.equal(loadPicker("darwin").findExecutable(dir), null); }
+  finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+test("Linux game client outranks its larger dedicated server", () => {
+  const dir = makeInstall({ "xonotic-linux64-sdl": 100, "xonotic-linux64-dedicated": 2000 });
+  try { assert.equal(loadPicker("linux").findExecutable(dir), path.join(dir, "xonotic-linux64-sdl")); }
+  finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

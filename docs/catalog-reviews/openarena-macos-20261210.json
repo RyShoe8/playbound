@@ -1,0 +1,14 @@
+{
+  "game": "openarena",
+  "platform": "macos",
+  "source": "https://github.com/jakub-trzebiatowski/OpenArena-engine/releases/tag/v0.0.1-fix2",
+  "asset": "https://github.com/jakub-trzebiatowski/OpenArena-engine/releases/download/v0.0.1-fix2/OpenArena.zip",
+  "size": 409804716,
+  "sha256": "6d19a59b2079f172db6cd861a7b4b802ca65ea1b97aec3e0321b5d383d8c9ced",
+  "bundle": "OpenArena.app",
+  "executable": "Contents/MacOS/openarena.ub",
+  "architecture": "x86_64",
+  "includesGameData": true,
+  "appleSilicon": "Requires Rosetta",
+  "verification": "Static ZIP, Info.plist, Mach-O header and baseoa PK3 inspection only; not executed."
+}

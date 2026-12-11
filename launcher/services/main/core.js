@@ -2054,6 +2054,8 @@ function findExecutable(dir, exeHint) {
       return;
     }
     for (const name of names) {
+      // Finder ZIP resource forks can contain a second, empty .app directory.
+      if (name === "__MACOSX" || name.startsWith("._")) continue;
       const full = path.join(d, name);
       let stat;
       try {
@@ -2129,7 +2131,7 @@ function findExecutable(dir, exeHint) {
           full,
           name,
           size: stat.size,
-          rank: executableBit ? 120 : 40,
+          rank: tool.test(name) ? (executableBit ? 60 : 20) : (executableBit ? 120 : 40),
         });
       }
     }
