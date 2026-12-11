@@ -80,7 +80,8 @@ async function install(spec, appDownload, staging, { download, extractApp, ask, 
   const maps = path.join(data, "Maps");
   for (const name of await fs.readdir(maps)) {
     if (!name.toLowerCase().endsWith(".unr.uz")) continue;
-    const output = await execute(ucc, ["decompress", `"${path.join(maps, name)}"`, `-sethomedir="${system}"`]);
+    cancelled();
+    const output = await run(ucc, ["decompress", name, `-sethomedir="${system}"`], { cwd: maps, signal, timeout: 120_000 });
     let unpacked;
     try { unpacked = await inside(system, name.slice(0, -3)); }
     catch (error) { throw new Error(`Map decompression produced no file: ${name}. ${output?.stdout || ""} ${output?.stderr || ""}`, { cause: error }); }
