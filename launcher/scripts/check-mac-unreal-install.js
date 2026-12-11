@@ -35,6 +35,16 @@ async function main() {
     console.log("Installed executable:", relative);
     console.log("Native binary:", (await command("/usr/bin/file", [path.join(staging, spec.appName, "Contents/MacOS", spec.binaryName)])).stdout);
     console.log("Playable maps:", (await fs.readdir(path.join(staging, "GameData/Maps"))).filter(v => v.endsWith(".unr")).length);
+    let engineOutput = "";
+    try {
+      const result = await command(path.join(staging, spec.appName, "Contents/MacOS/UCC"), ["server", "DM-Deck16][?game=Botpack.DeathMatchPlus?Port=19777", `-sethomedir="${path.join(staging, "GameData/System")}"`, "MULTIHOME=127.0.0.1"], 15_000);
+      engineOutput = result.stdout + result.stderr;
+    } catch (error) { engineOutput = (error.stdout || "") + (error.stderr || ""); }
+    for (const name of await fs.readdir(path.join(staging, "GameData/System"))) {
+      if (/\.log$/i.test(name)) engineOutput += await fs.readFile(path.join(staging, "GameData/System", name), "utf8");
+    }
+    console.log("Engine check:", engineOutput.slice(-9000));
+    if (!/Bringing Level .*up for play|Game engine initialized/i.test(engineOutput)) throw new Error("Native engine did not load the installed map");
     console.log("Native asset installation passed; this is not a human gameplay test.");
   } finally { await fs.rm(root, { recursive: true, force: true }); }
 }
