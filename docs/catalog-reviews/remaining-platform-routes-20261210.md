@@ -44,7 +44,7 @@ are untouched. All four reviewed production catalog updates are applied.
   descendants before cleanup. A real unprivileged VPS install completed all 81
   compressed maps and produced the native AMD64 game executable.
 
-## macOS remains unresolved
+## macOS findings before the follow-up below
 
 Unknown Horizons' official macOS instructions are an old source-build workflow,
 not a verified current binary installer. Preserve the platform declaration;
@@ -56,8 +56,9 @@ UT99Installer archive and its Installer.command: it downloads a checksum-verifie
 ISO, installs assets under ~/Library/Application Support/Unreal Tournament and
 decompresses maps with its bundled UCC. It then explicitly asks users to install
 the separate game patch. Registering UT99Installer.app as the game is incorrect.
-A two-stage, existing-data-preserving macOS workflow remains to be implemented
-and verified. Neither macOS route is marked configured by this wave.
+The first Linux wave therefore did not mark either Mac route configured.
+The follow-up below implements and natively verifies the two-stage Unreal
+Tournament workflow; Unknown Horizons remains limited by upstream availability.
 
 Sources:
 - https://github.com/OldUnreal/FullGameInstallers/releases/tag/macos-installers-1
