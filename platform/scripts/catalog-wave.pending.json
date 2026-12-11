@@ -1,35 +1,4 @@
 {
-  "id": "linux-flatpak-routes-20261210",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "hedgewars",
-      "expected": {
-        "launcherInstall.urlLinux": null
-      },
-      "set": {
-        "launcherInstall.urlLinux": "https://dl.flathub.org/repo/appstream/org.hedgewars.Hedgewars.flatpakref"
-      }
-    },
-    {
-      "kind": "game",
-      "key": "sonic-robo-blast-2-kart",
-      "expected": {
-        "launcherInstall.urlLinux": null
-      },
-      "set": {
-        "launcherInstall.urlLinux": "https://dl.flathub.org/repo/appstream/org.srb2.SRB2Kart.flatpakref"
-      }
-    },
-    {
-      "kind": "game",
-      "key": "openspades",
-      "expected": {
-        "launcherInstall.urlLinux": null
-      },
-      "set": {
-        "launcherInstall.urlLinux": "https://dl.flathub.org/repo/appstream/jp.yvt.OpenSpades.flatpakref"
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
