@@ -333,3 +333,10 @@ test("Linux game client outranks its larger dedicated server", () => {
   try { assert.equal(loadPicker("linux").findExecutable(dir), path.join(dir, "xonotic-linux64-sdl")); }
   finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+
+test("an exact Linux client hint beats a larger dedicated server substring", () => {
+  const dir = makeInstall({ "etl": 100, "etlded": 5000 });
+  try { assert.equal(loadPicker("linux").findExecutable(dir, "etl.exe"), path.join(dir, "etl")); }
+  finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

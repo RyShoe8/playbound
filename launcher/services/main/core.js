@@ -2164,6 +2164,10 @@ function findExecutable(dir, exeHint) {
         .map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
         .join("|");
       const hint = new RegExp(pattern, "i");
+      // A complete binary name must beat a substring match such as etlded.
+      const exactNames = new Set(parts.map((part) => part.toLowerCase()));
+      const exact = candidates.filter((e) => exactNames.has(e.name.toLowerCase().replace(/\.exe$/i, "")));
+      if (exact.length > 0) return preferRunnableCandidate(exact);
       const hinted = candidates.filter((e) => hint.test(e.name));
       if (hinted.length > 0) {
         return preferRunnableCandidate(hinted);

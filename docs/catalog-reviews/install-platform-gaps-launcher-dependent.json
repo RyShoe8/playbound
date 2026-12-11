@@ -10,9 +10,9 @@
         "launcherInstall.urlMacX64": null
       },
       "set": {
-        "launcherInstall.urlLinux": "https://sourceforge.net/projects/gemrb/files/Releases/0.9.5/gemrb-linux-v0.9.5.AppImage/download",
-        "launcherInstall.urlMac": "https://sourceforge.net/projects/gemrb/files/Releases/0.9.5/gemrb-macos-arm64-v0.9.5.zip/download",
-        "launcherInstall.urlMacX64": "https://sourceforge.net/projects/gemrb/files/Releases/0.9.5/gemrb-macos-v0.9.5.tar.bz2/download"
+        "launcherInstall.urlLinux": "https://downloads.sourceforge.net/project/gemrb/Releases/0.9.5/gemrb-linux-v0.9.5.AppImage",
+        "launcherInstall.urlMac": "https://downloads.sourceforge.net/project/gemrb/Releases/0.9.5/gemrb-macos-arm64-v0.9.5.zip",
+        "launcherInstall.urlMacX64": "https://downloads.sourceforge.net/project/gemrb/Releases/0.9.5/gemrb-macos-v0.9.5.tar.bz2"
       }
     },
     {
@@ -102,14 +102,16 @@
         "launcherInstall.urlLinux": null,
         "launcherInstall.urlLinuxArm64": null,
         "launcherInstall.fileNameMac": null,
-        "launcherInstall.fileNameLinux": null
+        "launcherInstall.fileNameLinux": null,
+        "launcherInstall.exeHint": "etl.exe"
       },
       "set": {
         "launcherInstall.urlMac": "https://www.etlegacy.com/download/file/789",
         "launcherInstall.urlLinux": "https://www.etlegacy.com/download/file/785",
         "launcherInstall.urlLinuxArm64": "https://www.etlegacy.com/download/file/796",
         "launcherInstall.fileNameMac": "etlegacy-macOS.tar.gz",
-        "launcherInstall.fileNameLinux": "etlegacy-linux.tar.gz"
+        "launcherInstall.fileNameLinux": "etlegacy-linux.tar.gz",
+        "launcherInstall.exeHint": "ET Legacy.app|etl.exe"
       }
     }
   ]
