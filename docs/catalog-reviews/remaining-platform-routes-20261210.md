@@ -116,3 +116,30 @@ gameplay or management acceptance. Still required before promotion:
 
 These results do not claim physical controller/gameplay testing, a macOS
 installation, or completion of customer hosting rollout.
+
+## macOS completion follow-up — 2026-12-10
+
+Unreal Tournament now has a reusable two-stage native installer capability,
+`macUnrealAssets`, selected entirely by catalog data. It installs the native
+OldUnreal app and checksum-pinned original CD assets, prepares all 83 maps,
+and registers the playable wrapper instead of the publisher setup application.
+No game files are hosted by PlayBound. Existing managed settings/content are
+preserved; the user's separate Application Support installation is untouched.
+
+Native acceptance passed on Intel and Apple Silicon in GitHub run 48705070749:
+the engine loaded DM-Deck16][ and reported Game engine initialized. The checks
+include installation paths containing spaces. This is automated engine/asset
+validation, not a human gameplay test. Local tests cover checksums, cancellation,
+missing decompression output, preservation and symlink refusal.
+
+The guarded catalog payload is unreal-tournament-macos-20261210.json. Activate
+it only after the platform-routes-v2 API and matching launcher are deployed.
+It changes only the Mac URL/filename and guarded fixes; Linux is preserved.
+
+Unknown Horizons cannot yet be marked complete for modern macOS. Its official
+https://unknown-horizons.org/downloads/ explicitly says there is no Mac build
+for the current legacy release; the last compiled Mac version is 2014.1.
+https://unknown-horizons.org/support/ says the FIFE version is no longer supported,
+and the replacement Godot version is not playable. No maintained current Mac
+installer was verified. Supplying a source archive or the 2014 app as a current
+one-click installer would be incorrect. Its catalog/platforms were not changed.

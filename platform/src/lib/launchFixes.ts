@@ -296,6 +296,14 @@ const launchOption = z
 
 export const launchFixesSchema = z
   .object({
+    macUnrealAssets: z.object({
+      appName: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,116}\.app$/),
+      binaryName: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,120}$/).refine(v => !v.endsWith(".")),
+      appSha256: z.string().regex(/^[a-f0-9]{64}$/),
+      dataUrl: z.string().url().startsWith("https://"),
+      dataSha256: z.string().regex(/^[a-f0-9]{64}$/),
+      termsUrl: z.string().url().startsWith("https://"),
+    }).strict().optional(),
     nativeSetup: z.object({ linux: z.object({
       interpreter: z.literal("bash"),
       termsUrl: z.string().url().startsWith("https://").optional(),

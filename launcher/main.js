@@ -1869,7 +1869,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v1`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2271,7 +2271,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v1`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -5952,6 +5952,30 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
   }
   if (entry.checksumMd5 || dl.md5) {
     await verifyChecksumMd5(downloadPath, entry.checksumMd5 || dl.md5);
+  }
+  const macAssets = require("./services/macUnrealAssets");
+  const macSpec = macAssets.setupFor(entry);
+  if (macSpec) {
+    await fsp.mkdir(path.dirname(gameDir), { recursive: true });
+    const staging = await fsp.mkdtemp(path.join(path.dirname(gameDir), ".playbound-mac-"));
+    try {
+      registerDownloadHostFromUrl(macSpec.dataUrl);
+      const relative = await macAssets.install(macSpec, downloadPath, staging, {
+        download: downloadTo, extractApp: extractDmg, ask: askBranded, openExternal: safeOpenExternal,
+        signal: activeDownloadSignal || undefined, existingDir: gameDir,
+        progress: message => sendProgress({ phase: "installing", slug, message }),
+      });
+      await promoteStagingDir(staging, gameDir);
+      const result = { exe: path.join(gameDir, relative), dir: gameDir, version: dl.version, ...editionExtra };
+      markInstalled(slug, result);
+      sendProgress({ phase: "done", slug });
+      void reportInstall(slug);
+      void telemetry.editionInstalled(editionInfoFor(slug, { version: dl.version, ...editionExtra }));
+      return { status: "installed", ...result };
+    } finally {
+      await fsp.rm(staging, { recursive: true, force: true }).catch(() => {});
+      await removeFileWithRetries(downloadPath).catch(() => {});
+    }
   }
   const nativeSetup = require("./services/nativeSetup");
   const nativeSpec = nativeSetup.setupFor(entry);

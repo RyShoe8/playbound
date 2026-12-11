@@ -17,7 +17,7 @@ async function main() {
   const args = process.argv.slice(2);
   const baseIdx = args.indexOf("--api-base");
   let apiBase = baseIdx !== -1 && args[baseIdx + 1] ? args[baseIdx + 1] : DEFAULT_API_BASE;
-  let url = `${apiBase}/api/launcher/catalog?installCapabilities=platform-routes-v1&_t=${Date.now()}`;
+  let url = `${apiBase}/api/launcher/catalog?installCapabilities=platform-routes-v2&_t=${Date.now()}`;
 
   console.log(`[sync-catalog] Fetching ${url} …`);
 
@@ -30,7 +30,7 @@ async function main() {
     if (!res || !res.ok) {
       if (apiBase !== "https://playbound.club") {
         apiBase = "https://playbound.club";
-        url = `${apiBase}/api/launcher/catalog?installCapabilities=platform-routes-v1&_t=${Date.now()}`;
+        url = `${apiBase}/api/launcher/catalog?installCapabilities=platform-routes-v2&_t=${Date.now()}`;
         console.log(`[sync-catalog] Local fetch failed, trying ${url} …`);
         res = await fetch(url, {
           cache: "no-store",

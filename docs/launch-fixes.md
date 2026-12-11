@@ -420,3 +420,26 @@ Removing a recipe stops future application; it does not undo files already
 changed by that recipe. Use a corrective recipe when a file change must be
 reversed. JSON merges refuse malformed existing settings instead of replacing
 the player's settings with defaults.
+
+## Native macOS Unreal Engine 1 assets
+
+`macUnrealAssets` installs a checksum-pinned native application bundle plus a
+checksum-pinned original data image. It requires explicit publisher-terms
+acceptance. The operation copies only Maps, Sounds, Music and Textures, uses
+the bundle's UCC to decompress maps, and rejects missing output even if UCC
+returns success. It never copies the obsolete CD System binaries.
+
+The app and data are staged together. Existing managed GameData is preserved
+before promotion, including settings and user content. The original user-level
+Application Support directory is not modified. A managed play.command starts
+the native binary with its private GameData/System preferences directory.
+
+Recipe fields: appName, binaryName, appSha256, dataUrl, dataSha256 and termsUrl.
+All downloads remain upstream; no game files are uploaded to PlayBound Blob.
+The recipe requires installCapabilities=platform-routes-v2. Earlier launchers
+must not receive the app-only Mac download as a complete game installation.
+
+Native acceptance is in launcher/scripts/check-mac-unreal-install.js and the
+Check native Mac game installation workflow. Local mocked tests do not prove
+native engine compatibility. Do not activate a catalog recipe before native
+acceptance succeeds.
