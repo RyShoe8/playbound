@@ -4,6 +4,7 @@
 const fs = require("node:fs/promises");
 const { createReadStream } = require("node:fs");
 const path = require("node:path");
+const os = require("node:os");
 const { createHash } = require("node:crypto");
 const { executeWithInput } = require("./nativeSetup");
 const component = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,120}$/.test(value) && !value.endsWith(".");
@@ -38,6 +39,7 @@ async function copyTree(source, target) {
   else throw new Error("Unsupported game-data file");
 }
 async function install(spec, appDownload, staging, { download, extractApp, ask, openExternal, signal, existingDir, run = executeWithInput, progress = () => {} }) {
+  if (/["\r\n]/.test(staging)) throw new Error("This engine requires an install folder without quotation marks or line breaks. Choose another install directory in Settings.");
   const cancelled = () => { if (signal?.aborted) throw Object.assign(new Error("Installation cancelled"), { code: "INSTALL_CANCELLED" }); };
   let response;
   do {
@@ -78,10 +80,16 @@ async function install(spec, appDownload, staging, { download, extractApp, ask, 
   for (const name of ["LadderFonts.utx", "UWindowFonts.utx"]) await fs.rm(path.join(data, "Textures", name), { force: true });
   progress("Preparing playable maps…");
   const maps = path.join(data, "Maps");
+  // UE1's commandlet reparses argv and cannot reliably handle whitespace in
+  // source filenames. A private temporary alias keeps arguments unambiguous.
+  const aliasRoot = await fs.mkdtemp(path.join(os.tmpdir(), "pb-ue-"));
+  try {
+  const alias = path.join(aliasRoot, "game");
+  await fs.symlink(staging, alias, "junction");
   for (const name of await fs.readdir(maps)) {
     if (!name.toLowerCase().endsWith(".unr.uz")) continue;
     cancelled();
-    const output = await run(ucc, ["decompress", name, `-sethomedir="${system}"`], { cwd: maps, signal, timeout: 120_000 });
+    const output = await run(ucc, ["decompress", path.join(alias, "GameData/Maps", name), `-sethomedir=${path.join(alias, "GameData/System")}`], { cwd: maps, signal, timeout: 120_000 });
     let unpacked;
     try { unpacked = await inside(system, name.slice(0, -3)); }
     catch (error) { throw new Error(`Map decompression produced no file: ${name}. ${output?.stdout || ""} ${output?.stderr || ""}`, { cause: error }); }
@@ -89,13 +97,16 @@ async function install(spec, appDownload, staging, { download, extractApp, ask, 
     await fs.rename(unpacked, path.join(maps, name.slice(0, -3)));
     await fs.unlink(path.join(maps, name));
   }
+  } finally { await fs.rm(aliasRoot, { recursive: true, force: true }); }
   if (!(await fs.readdir(maps)).some(name => /\.unr$/i.test(name))) throw new Error("No playable maps were installed");
   // Preserve saves/settings and user-added content on reinstall, not just an
   // auto-update. This only reads the previous managed install.
   if (existingDir) {
     const oldData = path.join(existingDir, "GameData");
-    try { await fs.lstat(oldData); await copyTree(oldData, data); }
+    let exists = false;
+    try { await fs.lstat(oldData); exists = true; }
     catch (error) { if (error.code !== "ENOENT") throw error; }
+    if (exists) await copyTree(oldData, data);
   }
   cancelled();
   const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
