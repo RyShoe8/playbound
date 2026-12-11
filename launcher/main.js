@@ -5754,6 +5754,12 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
 
   // Estimate download & extraction requirements
   if (flatpakInstall.flatpakAppId(selectDownloadUrl(entry))) {
+    const signal = activeDownloadSignal || undefined;
+    await require("./services/flatpakSetup").ensureFlatpak({
+      title: entry.title || entry.name || slug, signal,
+      check: () => flatpakInstall.available({ signal }),
+      ask: askBranded, openExternal: safeOpenExternal,
+    });
     sendProgress({ phase: "installing", slug, message: "Installing through Flatpak. Game files and shared runtimes use your Linux user storage." });
     const result = await flatpakInstall.install(selectDownloadUrl(entry), gameDir, { signal: activeDownloadSignal || undefined });
     markInstalled(slug, { ...result, ...editionExtra });

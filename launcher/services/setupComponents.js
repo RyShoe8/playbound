@@ -13,6 +13,11 @@
 "use strict";
 
 const COMPONENTS = Object.freeze({
+  flatpak: Object.freeze({
+    id: "flatpak", icon: "runtime", name: "Flatpak",
+    role: "Linux game installation", maker: "The Flatpak project",
+    license: "Open source", url: "https://flatpak.org/setup/", urlLabel: "flatpak.org",
+  }),
   netbird: Object.freeze({
     id: "netbird",
     icon: "network",

@@ -9,6 +9,16 @@ const MARKER = ".playbound-flatpak.json";
 const WRAPPER = "playbound-flatpak.sh";
 const validId = value => typeof value === "string" && /^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_-]*){2,}$/.test(value);
 
+async function available({ signal, run = execute } = {}) {
+  try {
+    await run("flatpak", ["--version"], { signal, timeout: 15_000, windowsHide: true, maxBuffer: 4096 });
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
 /** Only the official Flathub app reference shape opts into package management. */
 function flatpakAppId(url, platform = process.platform) {
   if (platform !== "linux") return null;
@@ -143,4 +153,4 @@ function saveFixes(fixes, value, home) {
   return result;
 }
 
-module.exports = { flatpakAppId, install, preflight, uninstall, record, saveFixes, WRAPPER };
+module.exports = { available, flatpakAppId, install, preflight, uninstall, record, saveFixes, WRAPPER };
