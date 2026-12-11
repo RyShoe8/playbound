@@ -14,6 +14,46 @@ spec.loader.exec_module(module)
 
 
 class Boundaries(unittest.TestCase):
+    def test_customer_limits_require_bounded_explicit_allocation(self):
+        self.assertEqual(module.private_limits({'cpuMillis': 1500, 'memoryMiB': 768}), (1500, 768))
+        for bad in (None, {}, {'cpuMillis': True, 'memoryMiB': 768}, {'cpuMillis': 6001, 'memoryMiB': 768},
+                    {'cpuMillis': 1000, 'memoryMiB': 8193}, {'cpuMillis': 1000, 'memoryMiB': 768, 'TasksMax': 999999}):
+            with self.assertRaises(ValueError): module.private_limits(bad)
+
+    def test_private_command_does_not_expose_agent_files_or_groups(self):
+        import types
+        account = types.SimpleNamespace(pw_uid=12345, pw_gid=12345, pw_name='private-test')
+        command = module.private_command(account, 40, 41, 42, 43, 'pb-aniv-27715', {'PATH': '/usr/bin:/bin'}, 'test-token')
+        self.assertIn('--clear-groups', command)
+        self.assertIn('--no-new-privs', command)
+        self.assertIn('--disable-userns', command)
+        self.assertIn('--unshare-pid', command)
+        self.assertNotIn(str(module.DATA), command)
+        self.assertNotIn(str(module.CREDENTIALS), command)
+        self.assertNotIn('/etc/passwd', command)
+        self.assertEqual(command[command.index('--reuid=12345')], '--reuid=12345')
+        self.assertIn('/server/home', command)
+        self.assertIn('/server/data', command)
+        self.assertNotIn('/server/gslt.txt', command)
+
+    def test_private_tree_rejects_symlinks_and_hardlinks_before_chown(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            outside = root / 'outside'
+            outside.write_text('keep')
+            data = root / 'data'
+            data.mkdir()
+            fd = os.open(data, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                (data / 'link').symlink_to(outside)
+                with self.assertRaises(OSError): module.private_tree(fd, os.getuid(), os.getuid(), os.getgid())
+                (data / 'link').unlink()
+                os.link(outside, data / 'link')
+                with self.assertRaises(ValueError): module.private_tree(fd, os.getuid(), os.getuid(), os.getgid())
+                self.assertEqual(outside.read_text(), 'keep')
+            finally:
+                os.close(fd)
+
     def test_log_reads_are_bounded_and_redacted(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(module, 'CONTROL', Path(directory)):
             filename = Path(directory) / ('startup-' + module.identity('server-one') + '.log')

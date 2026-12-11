@@ -2,14 +2,22 @@
 
 ## Release state
 
-Implementation and a guarded catalog draft are in this checkout. The draft JSON
-is deliberately not the pending production wave. Release the new launcher
-capabilities on Linux before applying it. Do not apply these URLs to 0.3.257:
-that version cannot execute the new package/native-setup routes safely.
+Released in launcher 0.3.258: public Linux and Mac channels and the unsigned
+Windows/admin channel. The signed Windows public channel was not changed.
+Website deployment and repository checks passed for e5d5ce26. The guarded wave
+bcc96765 applied successfully and was cleared by 658c62b0.
+
+Modern launchers request `installCapabilities=platform-routes-v1`. Both the
+catalog and per-game install APIs filter the new routes and platform-scoped
+add-ons for older clients. Query-string variants retain independent CDN caches.
+Verified live responses for Warframe, Unknown Horizons and Wings of Dawn return
+new Linux routes only to capable clients and no scoped add-ons to old clients.
+Unreal Tournament remains draft; the guarded Action verified and updated it
+without changing publication state.
 
 Only four exact game records and their listed installer fields are changed.
 Existing Windows recipes, publication state, descriptions and other platforms
-are untouched. No production catalog writes have occurred.
+are untouched. All four reviewed production catalog updates are applied.
 
 ## Linux installation routes
 
@@ -81,14 +89,16 @@ running. The disposable probe namespace was removed after each test.
 
 The real kernel probe passed writable own data, hidden host files, read-only
 engine, empty groups, zero effective capabilities, no-new-privileges, and
-enforced 3-core/4-GiB/no-swap/256-task limits. The probe is not authenticated
+enforced CPU/RAM/no-swap/256-task limits. A second probe passed with an explicit
+1.5-core/768-MiB allocation. Customer starts require bounded explicit allocation
+values from the control plane; there is no fixed customer resource fallback.
+The probe is not authenticated
 gameplay or management acceptance. Still required before promotion:
 
 - A separate GSLT for native authenticated startup while the community token
   remains in use (requested from the operator by private file path).
 - Actual game state persistence and restart/adoption checks.
 - Agent management/backup/restore access to files created by the private UID.
-- Align resource limits with the hosting allocation contract.
 - Customer credential UI/readiness integration and deployment/version gating.
 
 ## Validation
@@ -96,12 +106,13 @@ gameplay or management acceptance. Still required before promotion:
 - Full launcher suite: 1,351 passed, 2 platform-specific skips, 0 failures.
 - Native setup Linux tests on VPS: 5 passed, including real child cancellation.
 - Installer platform and launch-fixes schema tests: 49 passed.
-- ANEURISM helper tests on VPS: 12 passed.
+- ANEURISM helper tests on VPS: 13 passed; agent control tests: 2 passed.
 - Disposable ANEURISM kernel boundary acceptance: passed.
 - Platform TypeScript check: passed.
 - Targeted launcher lint and syntax checks: passed.
-- Offline guarded wave schema validation: passed before final executable-list
-  simplification; rerun before publication.
+- Offline and production guarded wave validation: passed.
+- Launcher build smoke tests: all 19 passed. Windows unsigned upload, public
+  Mac/Linux builds/promotions, and both release repository check runs passed.
 
 These results do not claim physical controller/gameplay testing, a macOS
 installation, or completion of customer hosting rollout.

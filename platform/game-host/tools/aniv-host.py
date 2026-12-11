@@ -21,6 +21,128 @@ CREDENTIALS = Path('/var/lib/playbound-host/credentials/aneurism-iv')
 BINARY = Path('/opt/playbound-host/games/aneurism-iv/aniv_server.x86_64')
 LOG_READ_BYTES = 65536
 LOG_RETAIN_BYTES = 8 * 1024 * 1024
+SEALED = Path('/usr/local/libexec/playbound-isolated-aniv-data-v1')
+
+
+def private_account(digest):
+    """The agent selects a server ID, never a host UID, account or data path."""
+    if not re.fullmatch(r'[a-f0-9]{24}', digest):
+        raise ValueError('Invalid private runtime identity')
+    name = 'pbaniv' + digest
+    record = CONTROL / ('account-' + digest + '.json')
+    with open(CONTROL / 'account-provision.lock', 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if record.exists():
+            info = record.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_nlink != 1 or info.st_mode & 0o077:
+                raise ValueError('Unsafe private account record')
+            saved = json.loads(record.read_text())
+            account = pwd.getpwnam(name)
+            if saved != {'name': name, 'uid': account.pw_uid, 'gid': account.pw_gid} or account.pw_uid == 0 or account.pw_shell != '/usr/sbin/nologin':
+                raise ValueError('Private account identity changed')
+            return account
+        try:
+            pwd.getpwnam(name)
+        except KeyError:
+            pass
+        else:
+            raise ValueError('Unregistered private account already exists')
+        call('/usr/sbin/useradd', '--system', '--user-group', '--no-create-home', '--home-dir', '/nonexistent', '--shell', '/usr/sbin/nologin', name)
+        account = pwd.getpwnam(name)
+        fd = os.open(record, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, 'w') as output:
+            json.dump({'name': name, 'uid': account.pw_uid, 'gid': account.pw_gid}, output)
+        return account
+
+
+def private_tree(fd, uid, agent_uid, agent_gid):
+    """Keep trusted management access, but never give games the agent group.
+
+    All ownership changes use pinned descriptors. Links, devices and foreign
+    files fail closed; root never follows a tenant-supplied path.
+    """
+    info = os.fstat(fd)
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid not in (agent_uid, uid):
+        raise ValueError('Unsafe private data directory')
+    for name in os.listdir(fd):
+        child = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)
+        try:
+            current = os.fstat(child)
+            if stat.S_ISDIR(current.st_mode):
+                private_tree(child, uid, agent_uid, agent_gid)
+            elif stat.S_ISREG(current.st_mode) and current.st_nlink == 1 and current.st_uid in (agent_uid, uid):
+                os.fchown(child, uid, agent_gid)
+                os.fchmod(child, 0o660 | (current.st_mode & 0o110))
+            else:
+                raise ValueError('Private data contains an unsafe file')
+        finally:
+            os.close(child)
+    os.fchown(fd, uid, agent_gid)
+    os.fchmod(fd, 0o770)
+
+
+def sealed_assets():
+    for current, directories, files in os.walk(SEALED, followlinks=False):
+        for item in [Path(current), *(Path(current) / name for name in directories + files)]:
+            info = item.lstat()
+            if info.st_uid != 0 or info.st_mode & 0o022 or not (stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode)):
+                raise ValueError('ANEURISM requires an immutable root-published engine')
+    if not (SEALED / 'aniv_server.x86_64').is_file():
+        raise ValueError('Private ANEURISM engine is not published')
+    return os.open(SEALED, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+
+
+def private_command(account, home_fd, world_fd, assets_fd, gate_fd, namespace, env, token):
+    command = ['/usr/sbin/ip', 'netns', 'exec', namespace, '/usr/bin/setpriv',
+               f'--reuid={account.pw_uid}', f'--regid={account.pw_gid}', '--clear-groups', '--no-new-privs',
+               '/usr/bin/bwrap', '--block-fd', str(gate_fd), '--unshare-user', '--unshare-pid', '--unshare-ipc',
+               '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
+               '--ro-bind', '/usr', '/usr', '--symlink', 'usr/bin', '/bin', '--symlink', 'usr/lib', '/lib',
+               '--symlink', 'usr/lib64', '/lib64', '--ro-bind-fd', str(assets_fd), '/game',
+               '--dir', '/server', '--bind-fd', str(home_fd), '/server/home',
+               '--bind-fd', str(world_fd), '/server/data', '--proc', '/proc', '--dev', '/dev',
+               '--size', '67108864', '--tmpfs', '/tmp', '--clearenv']
+    for filename in ['/etc/resolv.conf', '/etc/hosts', '/etc/ssl/certs']:
+        if Path(filename).exists():
+            command += ['--ro-bind', filename, filename]
+    environment = {**env, 'HOME': '/server/home', 'USER': account.pw_name,
+                   'LD_LIBRARY_PATH': '/game/linux64', 'ANIV_DATA_ROOT': '/server/data'}
+    for key, value in environment.items():
+        command += ['--setenv', key, value]
+    return command + ['--chdir', '/game', '--', '/game/aniv_server.x86_64', '-batchmode', '-nographics', '-logFile', '-', '-gslt', token]
+
+
+def private_limits(value):
+    if not isinstance(value, dict) or set(value) != {'cpuMillis', 'memoryMiB'}:
+        raise ValueError('Explicit customer allocation is required')
+    cpu, memory = value['cpuMillis'], value['memoryMiB']
+    if type(cpu) is not int or not 250 <= cpu <= 6000 or type(memory) is not int or not 256 <= memory <= 8192:
+        raise ValueError('Invalid customer allocation')
+    return cpu, memory
+
+
+def place_private_scope(digest, pid, limits):
+    cpu_millis, memory_mib = private_limits(limits)
+    # Root-built constants, never customer-supplied unit properties. Keep the
+    # privileged network supervisor outside the game's bounded resource scope.
+    unit = f'playbound-aniv-{digest}-{pid}.scope'
+    properties = [('PIDs', 'au', ['1', str(pid)]), ('CPUQuotaPerSecUSec', 't', [str(cpu_millis * 1000)]),
+                  ('MemoryMax', 't', [str(memory_mib * 1024 ** 2)]), ('MemorySwapMax', 't', ['0']),
+                  ('TasksMax', 't', ['256']), ('CollectMode', 's', ['inactive-or-failed'])]
+    command = ['/usr/bin/busctl', '--system', '--timeout=5', 'call', 'org.freedesktop.systemd1',
+               '/org/freedesktop/systemd1', 'org.freedesktop.systemd1.Manager', 'StartTransientUnit',
+               'ssa(sv)a(sa(sv))', unit, 'fail', str(len(properties))]
+    for key, kind, values in properties:
+        command += [key, kind, *values]
+    call(*command, '0')
+    scope = Path('/sys/fs/cgroup/system.slice') / unit
+    deadline = time.monotonic() + 2
+    while time.monotonic() < deadline:
+        quota, period = (scope / 'cpu.max').read_text().split()
+        if quota != 'max' and int(quota) * 1000 == cpu_millis * int(period) and (scope / 'memory.max').read_text().strip() == str(memory_mib * 1024 ** 2) and (scope / 'pids.max').read_text().strip() == '256' and (scope / 'memory.swap.max').read_text().strip() == '0' and Path(f'/proc/{pid}/cgroup').read_text().strip() == '0::/system.slice/' + unit:
+            return unit
+        time.sleep(0.02)
+    raise ValueError('Private resource limits were not applied')
 
 
 def redact_log_line(line):
@@ -221,14 +343,21 @@ def query_occupancy(slot, server_id):
 def supervise(slot, server_id, config):
     digest = identity(server_id)
     ns, host, peer, gateway, address = placement(slot)
+    customer = config.get('customerOwned', False)
+    if type(customer) is not bool:
+        raise ValueError('Invalid customer runtime mode')
+    limits = config.get('resourceLimits')
+    if customer:
+        private_limits(limits)
     config = settings(config)
     account = pwd.getpwnam('playbound')
+    runtime_account = account
     data = DATA / ('pb-' + digest)
     # Agent preparation owns this path; root never creates files through it.
     if not data.is_dir() or data.resolve() != data or data.stat().st_uid != account.pw_uid:
         raise ValueError('Server data directory must be prepared by the agent')
-    token_path = data / 'gslt.txt' if (data / 'gslt.txt').exists() else CREDENTIALS / 'gslt.txt'
-    owner_path = data / 'owner-steamid64.txt' if (data / 'owner-steamid64.txt').exists() else CREDENTIALS / 'owner-steamid64.txt'
+    token_path = data / 'gslt.txt' if customer or (data / 'gslt.txt').exists() else CREDENTIALS / 'gslt.txt'
+    owner_path = data / 'owner-steamid64.txt' if customer or (data / 'owner-steamid64.txt').exists() else CREDENTIALS / 'owner-steamid64.txt'
     token = private_value(token_path, account.pw_uid)
     owner = private_value(owner_path, account.pw_uid)
     if not re.fullmatch(r'[a-fA-F0-9]{32}', token) or not re.fullmatch(r'\d{17}', owner):
@@ -242,6 +371,8 @@ def supervise(slot, server_id, config):
     # A dead supervisor must not authorize reuse while its game is still alive.
     for manifest in CONTROL.glob('slot-*.json'):
         saved = json.loads(manifest.read_text())
+        if saved.get('serverId') == server_id and call('ip', 'netns', 'pids', saved['namespace'], check=False).stdout.strip():
+            raise ValueError('This server identity is already running')
         if saved.get('tokenHash') == token_hash and call('ip', 'netns', 'pids', saved['namespace'], check=False).stdout.strip():
             raise ValueError('This Steam token still belongs to an occupied namespace')
     if ns in [line.split()[0] for line in call('ip', 'netns', 'list').stdout.splitlines() if line.strip()]:
@@ -250,6 +381,9 @@ def supervise(slot, server_id, config):
         raise ValueError('ANEURISM isolation address range is occupied')
     if Path('/proc/sys/net/ipv4/ip_forward').read_text().strip() != '1':
         raise ValueError('Host IPv4 forwarding must already be enabled')
+    # Invalid credentials or occupied identities must not create host accounts.
+    if customer:
+        runtime_account = private_account(digest)
     route = call('ip', 'route', 'get', '1.1.1.1').stdout.split()
     external = route[route.index('dev')+1]
     if not re.fullmatch(r'[A-Za-z0-9_.-]+', external):
@@ -259,6 +393,11 @@ def supervise(slot, server_id, config):
         ['FORWARD', '-i', host, '-o', external, '-s', address+'/32', '-j', 'ACCEPT'],
         ['FORWARD', '-i', external, '-o', host, '-d', address+'/32', '-m', 'conntrack', '--ctstate', 'ESTABLISHED,RELATED', '-j', 'ACCEPT'],
     ]
+    if customer:
+        # Inserted after ACCEPT rules with -I, so these restrictions win.
+        rules += [['FORWARD', '-i', host, '-d', cidr, '-j', 'DROP'] for cidr in
+                  ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.168.0.0/16', '224.0.0.0/4']]
+        rules += [['INPUT', '-i', host, '-j', 'DROP']]
     manifest = CONTROL / f'slot-{slot}.json'
     resolv = Path('/etc/netns') / ns
     added, child, created, linked = [], None, False, False
@@ -278,6 +417,8 @@ def supervise(slot, server_id, config):
             return
         call('ip', 'netns', 'add', ns)
         created = True
+        if customer:
+            call('ip', 'netns', 'exec', ns, '/usr/sbin/sysctl', '-qw', 'net.ipv6.conf.all.disable_ipv6=1', 'net.ipv6.conf.default.disable_ipv6=1')
         call('ip', 'link', 'add', host, 'type', 'veth', 'peer', 'name', peer)
         linked = True
         call('ip', 'link', 'set', peer, 'netns', ns)
@@ -294,9 +435,41 @@ def supervise(slot, server_id, config):
         env = {'PATH':'/usr/bin:/bin', 'HOME':str(data/'home'), 'USER':'playbound', 'LD_LIBRARY_PATH':str(BINARY.parent/'linux64'),
                'ANIV_COMMUNITY_OWNER_STEAM_ID':owner, 'ANIV_SERVER_NAME':config['name'], 'ANIV_MAX_PLAYERS':str(config['maxPlayers']),
                'ANIV_MAP':config['map'], 'ANIV_ROTATION':'persistent-world', 'ANIV_SERVER_PASSWORD':'', 'ANIV_DATA_ROOT':str(data/'data')}
-        child = subprocess.Popen(['/usr/sbin/ip','netns','exec',ns,'/usr/bin/setpriv',f'--reuid={account.pw_uid}',f'--regid={account.pw_gid}','--init-groups',str(BINARY),'-batchmode','-nographics','-logFile','-','-gslt',token], cwd=BINARY.parent,
-                                 env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
-        state = {'ready':False, 'steamServerId':None, 'gamePid':child.pid, 'gameIdentity':process_identity(child.pid), 'namespace':ns, 'maxPlayers':config['maxPlayers']}
+        if customer:
+            descriptors = []
+            try:
+                data_fd = os.open(data, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                descriptors.append(data_fd)
+                # bubblewrap resolves pinned descriptors to canonical paths.
+                # Grant this identity traversal only, never listing or writes,
+                # on the shared parent and its own room. Other rooms stay private.
+                parent_fd = os.open(DATA, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                descriptors.append(parent_fd)
+                for traverse_fd in (parent_fd, data_fd):
+                    subprocess.run(['/usr/bin/setfacl', '-m', f'u:{runtime_account.pw_uid}:--x',
+                                    f'/proc/self/fd/{traverse_fd}'], pass_fds=(traverse_fd,), check=True,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                private_fds = []
+                for name in ('home', 'data'):
+                    fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=data_fd)
+                    descriptors.append(fd)
+                    private_fds.append(fd)
+                    private_tree(fd, runtime_account.pw_uid, account.pw_uid, account.pw_gid)
+                assets_fd = sealed_assets()
+                gate, release = os.pipe()
+                descriptors += [assets_fd, gate, release]
+                child = subprocess.Popen(private_command(runtime_account, *private_fds, assets_fd, gate, ns, env, token),
+                    cwd=SEALED, env={'PATH': '/usr/bin:/bin'}, pass_fds=(*private_fds, assets_fd, gate),
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+                place_private_scope(digest, child.pid, limits)
+                os.write(release, b'1')
+            finally:
+                for fd in descriptors:
+                    os.close(fd)
+        else:
+            child = subprocess.Popen(['/usr/sbin/ip','netns','exec',ns,'/usr/bin/setpriv',f'--reuid={account.pw_uid}',f'--regid={account.pw_gid}','--init-groups',str(BINARY),'-batchmode','-nographics','-logFile','-','-gslt',token], cwd=BINARY.parent,
+                                     env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+        state = {'ready':False, 'steamServerId':None, 'gamePid':child.pid, 'gameIdentity':process_identity(child.pid), 'namespace':ns, 'maxPlayers':config['maxPlayers'], 'privateRuntime':customer, 'runtimeUid':runtime_account.pw_uid}
         authenticated, loaded, started, pending, last = False, False, False, '', 0
         logfd = os.open(CONTROL / ('startup-'+digest+'.log'), os.O_RDWR|os.O_CREAT|os.O_TRUNC|os.O_NOFOLLOW, 0o600)
         log_guard.close()
@@ -383,11 +556,12 @@ def main():
             if process_identity(saved['pid']) == saved['identity']:
                 os.kill(saved['pid'], signal.SIGTERM)
         return
-    with open(CONTROL / f'slot-{slot}.lock', 'a') as slot_lock:
+    with open(CONTROL / f'slot-{slot}.lock', 'a') as slot_lock, open(CONTROL / ('identity-' + identity(server_id) + '.lock'), 'a') as identity_lock:
         try:
             fcntl.flock(slot_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(identity_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise ValueError('ANEURISM isolation slot is already occupied') from None
+            raise ValueError('ANEURISM isolation slot or server identity is already occupied') from None
         line = sys.stdin.readline(4097)
         if len(line) > 4096:
             raise ValueError('Server settings are too large')

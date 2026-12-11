@@ -57,7 +57,8 @@ export function spawnAniv(port, ctx, options) {
   const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "run", String(port), ctx.partyId], {
     ...options, detached: true, stdio: ["pipe", "pipe", "pipe"],
   });
-  child.stdin.end(JSON.stringify({name:ctx.name, maxPlayers:ctx.settings.maxPlayers || 4, map:ctx.settings.map || "aneurismiv"})+"\n");
+  child.stdin.end(JSON.stringify({name:ctx.name, maxPlayers:ctx.settings.maxPlayers || 4, map:ctx.settings.map || "aneurismiv", customerOwned:ctx.customerOwned === true,
+    ...(ctx.customerOwned ? { resourceLimits: ctx.resourceLimits } : {})})+"\n");
   return child;
 }
 
