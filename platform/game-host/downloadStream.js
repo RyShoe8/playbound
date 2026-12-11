@@ -14,7 +14,7 @@ import https from "node:https";
  * to https directly hands back a real Node Readable with no adapter in the
  * way, so backpressure and the write stream work the way they're supposed to.
  */
-export function httpsGetStream(targetUrl, { headers, signal, maxRedirects = 5, followRedirects = true } = {}) {
+export function httpsGetStream(targetUrl, { headers, signal, maxRedirects = 5, followRedirects = true, stallTimeoutMs = 60_000 } = {}) {
   return new Promise((resolve, reject) => {
     const isSourceForge = /sourceforge\.net/i.test(String(targetUrl));
     const defaultHeaders = {
@@ -29,8 +29,8 @@ export function httpsGetStream(targetUrl, { headers, signal, maxRedirects = 5, f
       const client = parsed.protocol === "http:" ? http : https;
       const req = client.get(parsed, { headers: defaultHeaders, signal }, (res) => {
         req.setTimeout(0);
-        res.setTimeout(60_000, () => {
-          res.destroy(new Error("Download stream stalled (60s without data)"));
+        res.setTimeout(stallTimeoutMs, () => {
+          res.destroy(new Error(`Download stream stalled (${Math.round(stallTimeoutMs / 1000)}s without data)`));
         });
         // Socket inactivity timeouts reset on incoming data automatically.
         // A data listener here would consume bytes before the file pipeline attaches.
