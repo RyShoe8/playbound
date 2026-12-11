@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("labels Linux Flathub packages with their prerequisite", () => {
+    expect(desktopRecipeVerdict({ kind: "direct-installer", url: "https://example.com/setup.exe", urlLinux: "https://dl.flathub.org/repo/appstream/org.hedgewars.Hedgewars.flatpakref" }, "linux")?.detail).toContain("requires Flatpak");
+  });
   it("recognizes mobile browser games without inventing store installations", () => {
     const game = { platforms: ["Android", "iOS"], website: "https://example.com/play", launchMethods: ["browser", "install"] };
     expect(checkInstallPlatforms(game).map((r) => r.status)).toEqual(["live", "live"]);

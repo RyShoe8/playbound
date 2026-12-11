@@ -19,6 +19,7 @@ app.commandLine.appendSwitch(
 
 const { selectDownloadUrl, isPortableArchive } = require("./services/downloadSelection");
 const { sourceForgeRedirect } = require("./services/sourceForgeDownload");
+const flatpakInstall = require("./services/flatpakInstall");
 const { spawn, exec, execFile, execFileSync } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -2115,6 +2116,7 @@ async function autoUpdateInstalledEditions() {
       }
       const fromVersion = normalizedVersion(installed.version);
       const toVersion = normalizedVersion(entry.versionLabel);
+      if (path.basename(installed.exe || "") === flatpakInstall.WRAPPER) continue; // Flatpak manages its own updates.
       if (!AUTO_UPDATE_KINDS.includes(entry.kind)) continue;
       if (!shouldUpdateEdition({ fromVersion, toVersion, triedVersion: installed.autoUpdateTriedTo })) continue;
 
@@ -5751,6 +5753,14 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
       : path.join(gamesRoot(), entry.slug));
 
   // Estimate download & extraction requirements
+  if (flatpakInstall.flatpakAppId(selectDownloadUrl(entry))) {
+    sendProgress({ phase: "installing", slug, message: "Installing through Flatpak. Game files and shared runtimes use your Linux user storage." });
+    const result = await flatpakInstall.install(selectDownloadUrl(entry), gameDir, { signal: activeDownloadSignal || undefined });
+    markInstalled(slug, { ...result, ...editionExtra });
+    sendProgress({ phase: "done", slug });
+    return { status: "installed", ...result, editionSlug: editionExtra.editionSlug };
+  }
+
   let approxBytes = 0;
   if (typeof entry.approxSize === "string") {
     const m = entry.approxSize.match(/([\d.]+)\s*(GB|MB)/i);
@@ -7827,6 +7837,9 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     if (playable) info = { ...info, exe: playable };
   }
   if (info) {
+    if (process.platform === "linux" && path.basename(info.exe || "") === flatpakInstall.WRAPPER) {
+      await flatpakInstall.preflight(path.dirname(info.exe));
+    }
     await maybeRepairWolfensteinEtInstall(slug, info, edSlug);
     await maybeRepairZeldaMudoraInstall(slug, info);
     await maybeRepairDaggerfallUnityInstall(slug, info, edSlug);
@@ -10405,6 +10418,12 @@ async function tryRemovePlayBoundInstallDir(
 
   if (mayDelete) {
     try {
+      if (process.platform === "linux" && fs.existsSync(path.join(dir, flatpakInstall.WRAPPER))) {
+        const retainedDirs = Object.values(loadState()).flatMap(raw =>
+          listEditionEntries(ensureGameInstallRecord(raw)).map(item => item.dir).filter(Boolean)
+        ).filter(other => !sameFsPath(other, dir));
+        await flatpakInstall.uninstall(dir, { retainedDirs });
+      }
       prepareDirRemoval(slug, [{ dir }]);
       await removeDirWithRetries(dir);
       await maybeRemoveCompatPrefix(slug);
@@ -11156,6 +11175,12 @@ ipcMain.handle("library-set-saved", async (event, payload) => {
 function saveContextFor(slug, editionSlug, launchInputs) {
   const entry = catalogEntry(slug);
   const context = buildSaveContext(slug, editionSlug, { entry, launchInputs });
+  if (context.platform === "linux" && /\/playbound-flatpak\.sh$/.test(context.executable || "")) {
+    context.fixes = flatpakInstall.saveFixes(
+      catalogFixes.mergeFixes(entry?.fixes, context.editionFixes),
+      flatpakInstall.record(path.dirname(context.executable)), app.getPath("home")
+    );
+  }
   const nativeSaveRule = saveLocations.nativeSaveRuleFor(slug, context);
   if (nativeSaveRule) {
     const executable = context.executable;

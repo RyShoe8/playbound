@@ -135,6 +135,9 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   const osPattern = platform === "macos" ? recipe.assetPatternMac : recipe.assetPatternLinux;
   const label = INSTALL_PLATFORM_LABELS[platform];
   if (present(osUrl)) {
+    if (platform === "linux" && /^https:\/\/dl\.flathub\.org\/repo\/appstream\/[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_-]*){2,}\.flatpakref$/.test(osUrl!)) {
+      return { status: "live", detail: "Install through Flathub; requires Flatpak. Detects existing packages and preserves saved data on uninstall" };
+    }
     const profiles = recipe.fixes?.compatibility as Record<string, { preferredRunners?: string[] }> | undefined;
     const runtime = profiles?.[platform === "macos" ? "darwin" : "linux"];
     return runtime?.preferredRunners?.length && osUrl === recipe.url

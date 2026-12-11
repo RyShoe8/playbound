@@ -61,6 +61,11 @@ jobs:
         run: npm run dist:linux
         working-directory: launcher
 
+      - name: Verify native Flatpak launcher lifecycle
+        if: steps.check.outputs.should_build == 'true'
+        run: node --test services/flatpakInstall.test.js
+        working-directory: launcher
+
       - name: Upload unsigned build to admin Blob channel
         if: steps.check.outputs.should_build == 'true'
         run: npm run upload:launcher -- --linux
