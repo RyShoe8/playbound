@@ -81,4 +81,4 @@ async function install(spec, script, staging, { run = executeWithInput, io = fs,
   throw new Error("The publisher's installer finished without a playable game. PlayBound kept your existing install.");
 }
 
-module.exports = { setupFor, install };
+module.exports = { setupFor, install, executeWithInput };

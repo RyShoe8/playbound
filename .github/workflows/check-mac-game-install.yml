@@ -1,0 +1,25 @@
+name: Check native Mac game installation
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/game-reliability-completion]
+    paths:
+      - launcher/services/macUnrealAssets.js
+      - launcher/scripts/check-mac-unreal-install.js
+      - .github/workflows/check-mac-game-install.yml
+permissions:
+  contents: read
+jobs:
+  native-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-14, macos-latest]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node launcher/scripts/check-mac-unreal-install.js
