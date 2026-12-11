@@ -230,6 +230,7 @@ function isSteamInstalled() {
       _steamInstalled = [
         path.join(home, ".steam"),
         path.join(home, ".local", "share", "Steam"),
+        path.join(home, ".var", "app", "com.valvesoftware.Steam", "data", "Steam"),
       ].some((p) => p && fs.existsSync(p));
     }
   } catch {
@@ -1752,6 +1753,7 @@ const { catalogRequestTimeoutMs, shouldApplyCatalogResponse } = require('./servi
 function mapCatalogList(entries = catalog) {
   return (Array.isArray(entries) ? entries : []).map((e) => ({
     ...e,
+    addons: require("./services/installAddons").availableAddons(e),
     approxSize: e.approxSize || "",
     coverImage: resolveMediaUrl(e.coverImage) || null,
     genres: Array.isArray(e.genres) ? e.genres : [],
@@ -1867,7 +1869,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v1`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2116,7 +2118,7 @@ async function autoUpdateInstalledEditions() {
       }
       const fromVersion = normalizedVersion(installed.version);
       const toVersion = normalizedVersion(entry.versionLabel);
-      if (path.basename(installed.exe || "") === flatpakInstall.WRAPPER) continue; // Flatpak manages its own updates.
+      if ([flatpakInstall.WRAPPER, require("./services/systemPackageInstall").WRAPPER].includes(path.basename(installed.exe || ""))) continue; // System package managers own these updates.
       if (!AUTO_UPDATE_KINDS.includes(entry.kind)) continue;
       if (!shouldUpdateEdition({ fromVersion, toVersion, triedVersion: installed.autoUpdateTriedTo })) continue;
 
@@ -2269,7 +2271,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v1`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -5684,6 +5686,10 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
 
   await ensureSteamPrerequisites(entry);
 
+  require("./services/installAddons").assertRequiredArchitecture(entry);
+
+  const platformSteam = require("./services/downloadSelection").platformSteamRoute(entry);
+  if (platformSteam) entry = { ...entry, kind: "external", url: platformSteam.url, steamAppId: platformSteam.appId };
   if (entry.kind === "external") {
     sendProgress({ phase: "external-handoff", slug, title: entry.title || slug,
       message: `Opening the store for ${entry.title || slug}… PlayBound will watch for the completed install.` });
@@ -5753,6 +5759,13 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
       : path.join(gamesRoot(), entry.slug));
 
   // Estimate download & extraction requirements
+  const systemPackage = require("./services/systemPackageInstall");
+  if (systemPackage.packageForUrl(selectDownloadUrl(entry))) {
+    const result = await systemPackage.install(selectDownloadUrl(entry), gameDir, { ask: askBranded, signal: activeDownloadSignal || undefined });
+    markInstalled(slug, { ...result, ...editionExtra });
+    sendProgress({ phase: "done", slug });
+    return { status: "installed", ...result, editionSlug: editionExtra.editionSlug };
+  }
   if (flatpakInstall.flatpakAppId(selectDownloadUrl(entry))) {
     const signal = activeDownloadSignal || undefined;
     await require("./services/flatpakSetup").ensureFlatpak({
@@ -5939,6 +5952,26 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
   }
   if (entry.checksumMd5 || dl.md5) {
     await verifyChecksumMd5(downloadPath, entry.checksumMd5 || dl.md5);
+  }
+  const nativeSetup = require("./services/nativeSetup");
+  const nativeSpec = nativeSetup.setupFor(entry);
+  if (nativeSpec) {
+    await fsp.mkdir(path.dirname(gameDir), { recursive: true });
+    const nativeStaging = await fsp.mkdtemp(path.join(path.dirname(gameDir), ".playbound-native-"));
+    try {
+      sendProgress({ phase: "installing", slug, message: "Installing the game with its publisher's Linux installer…" });
+      const relative = await nativeSetup.install(nativeSpec, downloadPath, nativeStaging, { signal: activeDownloadSignal || undefined, ask: askBranded, openExternal: safeOpenExternal });
+      await promoteStagingDir(nativeStaging, gameDir);
+      const result = { exe: path.join(gameDir, relative), dir: gameDir, version: dl.version, ...editionExtra };
+      markInstalled(slug, result);
+      sendProgress({ phase: "done", slug });
+      void reportInstall(slug);
+      void telemetry.editionInstalled(editionInfoFor(slug, { version: dl.version, ...editionExtra }));
+      return { status: "installed", ...result };
+    } finally {
+      await fsp.rm(nativeStaging, { recursive: true, force: true }).catch(() => {});
+      await removeFileWithRetries(downloadPath).catch(() => {});
+    }
   }
 
   if (entry.archiveInstallerName) {
@@ -6134,6 +6167,10 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
 
     await prepareClassicDosInstall(entry, stagingDir);
 
+    // Required platform runtimes/content must succeed before replacing a
+    // working installation or selecting its executable.
+    await processAddons(entry, stagingDir, selectedAddons);
+
     const stagedExe =
       entry.slug === "ysoccer"
         ? findYSoccerOnlineJar(stagingDir) ||
@@ -6173,7 +6210,6 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
     throw new Error("Extracted, but no executable found");
   }
 
-  await processAddons(entry, gameDir, selectedAddons);
   await maybeApplyEditionPostInstall(entry, gameDir);
   await maybeConfigureOpenMw(gameDir);
   if (entry?.modLoader) {
@@ -6282,24 +6318,18 @@ async function applyOwnedCopySetup(slug, entry, gameDir, exe) {
 }
 
 async function processAddons(entry, gameDir, selectedAddons) {
-  if (!Array.isArray(entry.addons) || entry.addons.length === 0) return;
-  const requested = new Set(Array.isArray(selectedAddons) ? selectedAddons : []);
-  for (const addon of entry.addons) {
-    if (addon.required) requested.add(addon.id);
-  }
-  for (const addonId of requested) {
-    const addon = entry.addons.find((a) => a.id === addonId);
-    if (!addon) continue;
+  for (const addon of require("./services/installAddons").selectedAddons(entry, selectedAddons)) {
     sendProgress({ phase: "downloading", addon: addon.name });
     // `dest` places a file in a subfolder (mod loaders expect exact layouts);
     // omitted keeps the historical behaviour of dropping it in the game root.
     const targetDir = resolveInsideGameDir(gameDir, addon.dest || "");
     if (!targetDir) {
-      throw new Error(`Addon "${addon.name || addonId}" has an unsafe destination path`);
+      throw new Error(`Addon "${addon.name || addon.id}" has an unsafe destination path`);
     }
     await fsp.mkdir(targetDir, { recursive: true });
     const dest = path.join(targetDir, addon.fileName);
     await downloadTo(addon.url, dest);
+    if (addon.sha256) await verifyChecksumSha256(dest, addon.sha256);
     if (addon.extract) {
       await extractArchive(dest, targetDir);
       await fsp.rm(dest, { force: true });
@@ -8114,6 +8144,22 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   let connectArgs = Array.isArray(info.connectArgs) ? info.connectArgs : null;
   const entry = await ensureCatalogEntry(slug, true);
   if (!connectArgs && Array.isArray(entry?.connectArgs)) connectArgs = entry.connectArgs;
+  // Steam must own its Proton selection and prefix. Do not start the Windows
+  // executable in a fresh PlayBound Wine prefix after a Linux store install.
+  const steamRoute = require("./services/downloadSelection").platformSteamRoute(entry);
+  if (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId && !opts?.modLaunch) {
+    await safeOpenExternal(`steam://rungameid/${steamRoute.appId}`, { skipUtm: true });
+    const settings = loadSettings();
+    settings.recentlyPlayed ||= {};
+    const previous = settings.recentlyPlayed[slug] || {};
+    const launchCount = Number(previous.launchCount || 0) + 1;
+    settings.recentlyPlayed[slug] = { ...previous, lastPlayed: new Date().toISOString(), launchCount };
+    saveSettings(settings);
+    void telemetry.editionLaunched(editionInfoFor(slug, { version: info.version, editionSlug: info.editionSlug || edSlug }));
+    return { status: "launched", slug, title: entry?.title || slug,
+      controls: resolveControlsForGame(slug, entry, info.editionSlug || edSlug), howToQuit: resolveQuitHint(slug),
+      launchCount, connect: null, manualConnect: Boolean(join?.host), editionSlug: info.editionSlug || edSlug };
+  }
   const refreshedFixes = await require("./services/launchFixes/refresh").refreshEditionFixes({
     gameFixes: entry?.fixes,
     cachedEditionFixes: info.editionFixes,
@@ -10044,6 +10090,11 @@ async function confirmAndUninstallGame(slug, editionSlug = null) {
   if (!info) throw new Error("Game is not installed");
   const entry = catalogEntry(slug);
   const title = entry?.title || slug;
+  const target = editionSlug ? info.editions?.[editionSlug] || info : info;
+  const steamRoute = require("./services/downloadSelection").platformSteamRoute(entry);
+  const steamManaged = (steamRoute && steamAppIdFromLibraryPath(target.exe) === steamRoute.appId) ||
+    (entry?.kind === "external" && steamAppIdForEntry(entry));
+  const systemManaged = path.basename(target.exe || "") === require("./services/systemPackageInstall").WRAPPER;
   const { response } = await askBranded({
     type: "warning",
     tone: "danger",
@@ -10055,10 +10106,12 @@ async function confirmAndUninstallGame(slug, editionSlug = null) {
     cancelId: 1,
     title: "Uninstall game",
     message: editionSlug ? `Uninstall ${title} — ${editionSlug}?` : `Uninstall ${title}?`,
-    detail: editionSlug
+    detail: steamManaged
+      ? "Steam will open its uninstall confirmation. PlayBound will also remove the game from this library."
+      : systemManaged
+      ? "Removes the PlayBound library entry. The Linux system package and your saves remain installed; use your software manager to remove the package."
+      : editionSlug
       ? "Removes this edition folder and every PlayBound mod for this game. Other editions stay installed."
-      : entry?.kind === "external" && steamAppIdForEntry(entry)
-        ? "Steam will open its uninstall confirmation. PlayBound will also remove the game from this library."
       : "This removes all PlayBound edition folders for this game from this PC, including its mods.",
   });
   if (response !== 0) return { status: "cancelled" };
@@ -10542,7 +10595,9 @@ async function uninstallGame(slug, editionSlug = null) {
   // Steam owns external game files, so deleting the PlayBound record alone
   // leaves the full game installed. Hand the app id to Steam before clearing
   // our state; Steam shows its own confirmation and removes the correct depot.
-  const steamAppId = entry?.kind === "external" ? steamAppIdForEntry(entry) : null;
+  const steamRoute = require("./services/downloadSelection").platformSteamRoute(entry);
+  const steamAppId = steamRoute && steamAppIdFromLibraryPath(game.exe) === steamRoute.appId
+    ? steamRoute.appId : entry?.kind === "external" ? steamAppIdForEntry(entry) : null;
   if (steamAppId && !editionSlug) {
     await ensureSteamRunning();
     await safeOpenExternal(`steam://uninstall/${steamAppId}`, { skipUtm: true });
@@ -14682,6 +14737,7 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
     ...entry,
     ...(rich || {}),
     slug: entry.slug,
+    addons: require("./services/installAddons").availableAddons(entry),
     title: rich?.title || entry.title,
     blurb: rich?.blurb || entry.blurb,
     description: rich?.description || entry.blurb || "",

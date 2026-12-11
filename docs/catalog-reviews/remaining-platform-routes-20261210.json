@@ -1,0 +1,275 @@
+{
+  "id": "remaining-platform-routes-20261210",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "warframe",
+      "expected": {
+        "launcherInstall.urlLinux": null
+      },
+      "set": {
+        "launcherInstall.urlLinux": "https://store.steampowered.com/app/230410/Warframe/"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wings-of-dawn",
+      "expected": {
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.fileNameLinux": null,
+        "launcherInstall.addons": null,
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.urlLinux": "https://fsnebula.org/storage/manual/wod_ex17_linux.zip",
+        "launcherInstall.fileNameLinux": "wod_ex17_linux.zip",
+        "launcherInstall.addons": [
+          {
+            "id": "linux-audio",
+            "name": "Linux game content: audio",
+            "url": "https://cf.fsnebula.org/storage/c8/3e/cafafec87c4f94b9549a54254f0618c614e1ae90ad7f5914a34b19771d5c",
+            "fileName": "audio.7z",
+            "required": true,
+            "platforms": [
+              "linux"
+            ],
+            "architectures": [
+              "x64"
+            ],
+            "sha256": "c83ecafafec87c4f94b9549a54254f0618c614e1ae90ad7f5914a34b19771d5c",
+            "extract": true
+          },
+          {
+            "id": "linux-interface",
+            "name": "Linux game content: interface",
+            "url": "https://cf.fsnebula.org/storage/ea/b4/b0ef382a7439545666e82995159b4c9077711777ba7aa4454e3a2fdd0551",
+            "fileName": "interface.7z",
+            "required": true,
+            "platforms": [
+              "linux"
+            ],
+            "architectures": [
+              "x64"
+            ],
+            "sha256": "eab4b0ef382a7439545666e82995159b4c9077711777ba7aa4454e3a2fdd0551",
+            "extract": true
+          },
+          {
+            "id": "linux-core",
+            "name": "Linux game content: core",
+            "url": "https://cf.fsnebula.org/storage/57/33/3579ca2bc41c8241f468e04d835829d461b9a0375a519058a7401e825805",
+            "fileName": "core.7z",
+            "required": true,
+            "platforms": [
+              "linux"
+            ],
+            "architectures": [
+              "x64"
+            ],
+            "sha256": "57333579ca2bc41c8241f468e04d835829d461b9a0375a519058a7401e825805",
+            "extract": true
+          },
+          {
+            "id": "linux-maps",
+            "name": "Linux game content: maps",
+            "url": "https://cf.fsnebula.org/storage/bf/c3/5cd7eb721c6f41fb2501239a44afb011bcd54f71af38f7430081ce61e78f",
+            "fileName": "maps.7z",
+            "required": true,
+            "platforms": [
+              "linux"
+            ],
+            "architectures": [
+              "x64"
+            ],
+            "sha256": "bfc35cd7eb721c6f41fb2501239a44afb011bcd54f71af38f7430081ce61e78f",
+            "extract": true
+          },
+          {
+            "id": "linux-effects",
+            "name": "Linux game content: effects",
+            "url": "https://cf.fsnebula.org/storage/2c/be/78ffe9c419028e4cd1f94221bd2b19065ea16961bcc20159c8bcbb16fed7",
+            "fileName": "effects.7z",
+            "required": true,
+            "platforms": [
+              "linux"
+            ],
+            "architectures": [
+              "x64"
+            ],
+            "sha256": "2cbe78ffe9c419028e4cd1f94221bd2b19065ea16961bcc20159c8bcbb16fed7",
+            "extract": true
+          },
+          {
+            "id": "linux-models",
+            "name": "Linux game content: models",
+            "url": "https://cf.fsnebula.org/storage/21/a0/c7e7025a84285fecbd94540a3db94fb84a35f52ba9339520c4ba7bad7e35",
+            "fileName": "models.7z",
+            "required": true,
+            "platforms": [
+              "linux"
+            ],
+            "architectures": [
+              "x64"
+            ],
+            "sha256": "21a0c7e7025a84285fecbd94540a3db94fb84a35f52ba9339520c4ba7bad7e35",
+            "extract": true
+          },
+          {
+            "id": "linux-hud_2",
+            "name": "Linux game content: hud 2",
+            "url": "https://cf.fsnebula.org/storage/41/a7/26406c865690ff88e1dc1736085a11adb46355bcbee7cd2ff161bc66ec90",
+            "fileName": "hud 2.7z",
+            "required": true,
+            "platforms": [
+              "linux"
+            ],
+            "architectures": [
+              "x64"
+            ],
+            "sha256": "41a726406c865690ff88e1dc1736085a11adb46355bcbee7cd2ff161bc66ec90",
+            "extract": true
+          },
+          {
+            "id": "linux-hud_3",
+            "name": "Linux game content: hud 3",
+            "url": "https://cf.fsnebula.org/storage/04/6c/23776275560d04cf85f6535aa047bbadb550ab7e9f5742aab765054367b6",
+            "fileName": "hud 3.7z",
+            "required": true,
+            "platforms": [
+              "linux"
+            ],
+            "architectures": [
+              "x64"
+            ],
+            "sha256": "046c23776275560d04cf85f6535aa047bbadb550ab7e9f5742aab765054367b6",
+            "extract": true
+          },
+          {
+            "id": "linux-hud_1",
+            "name": "Linux game content: hud 1",
+            "url": "https://cf.fsnebula.org/storage/11/17/59d2fe9b7b4462c11ac47d752bef08fce751aa4508d7639627409d79ada4",
+            "fileName": "hud 1.7z",
+            "required": true,
+            "platforms": [
+              "linux"
+            ],
+            "architectures": [
+              "x64"
+            ],
+            "sha256": "111759d2fe9b7b4462c11ac47d752bef08fce751aa4508d7639627409d79ada4",
+            "extract": true
+          }
+        ],
+        "launcherInstall.fixes": {
+          "exeHint": {
+            "linux": "Fs2_open_Wings_of_Dawn-EX17-SSE2.AppImage"
+          },
+          "args": [
+            {
+              "platforms": [
+                "linux"
+              ],
+              "add": [
+                "-3dshockwave",
+                "-soft_particles",
+                "-post_process",
+                "-fb_thrusters",
+                "-fb_explosions",
+                "-targetinfo",
+                "-3dwarp",
+                "-no_emissive_light",
+                "-rearm_timer",
+                "-ship_choice_3d",
+                "-enable_shadows",
+                "-stretch_menu",
+                "-ambient_factor",
+                "50",
+                "-spec_exp",
+                "11",
+                "-spec_point",
+                "1.2",
+                "-spec_static",
+                "1.2"
+              ]
+            },
+            {
+              "platforms": [
+                "linux"
+              ],
+              "add": [
+                "-spec_tube",
+                "2.0",
+                "-ogl_spec",
+                "60",
+                "-bloom_intensity",
+                "35",
+                "-fov",
+                "0.55"
+              ]
+            }
+          ],
+          "env": [
+            {
+              "name": "APPIMAGE_EXTRACT_AND_RUN",
+              "value": "1",
+              "platforms": [
+                "linux"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unknown-horizons",
+      "expected": {
+        "launcherInstall.urlLinux": null
+      },
+      "set": {
+        "launcherInstall.urlLinux": "https://packages.debian.org/stable/unknown-horizons"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unreal-tournament",
+      "expected": {
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.fileNameLinux": null,
+        "launcherInstall.fixes": null
+      },
+      "set": {
+        "launcherInstall.urlLinux": "https://raw.githubusercontent.com/OldUnreal/FullGameInstallers/2b65df17078286badc5e73a340b7d12650420a84/Linux/install-ut99.sh",
+        "launcherInstall.fileNameLinux": "install-ut99.sh",
+        "launcherInstall.fixes": {
+          "nativeSetup": {
+            "linux": {
+              "interpreter": "bash",
+              "sha256": "307b8bd1defb2279fa1b5973fefffa7fffcf2ef2b285977c3c31feaab3f34a98",
+              "architectures": [
+                "x64",
+                "arm64",
+                "ia32"
+              ],
+              "args": [
+                "--destination",
+                "{installDir}",
+                "--ui-mode",
+                "none",
+                "--application-entry",
+                "skip",
+                "--desktop-shortcut",
+                "skip",
+                "--no-unrealed"
+              ],
+              "executables": [
+                "System/ut-bin"
+              ],
+              "termsUrl": "https://legal.epicgames.com/en-US/epicgames/tos"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

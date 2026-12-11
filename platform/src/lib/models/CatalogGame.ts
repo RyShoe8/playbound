@@ -49,6 +49,14 @@ const LauncherInstallSchema = new Schema(
     uploadId: { type: String, default: null },
     versionLabel: { type: String, default: null },
     steamAppId: { type: String, default: null },
+    addons: { type: [new Schema({
+      id: { type: String, required: true }, name: { type: String, required: true },
+      description: String, url: { type: String, required: true },
+      fileName: { type: String, required: true }, required: Boolean,
+      platforms: { type: [{ type: String, enum: ["win32", "darwin", "linux"] }], default: undefined },
+      architectures: { type: [{ type: String, enum: ["x64", "arm64", "ia32"] }], default: undefined },
+      sha256: { type: String, match: /^[a-f0-9]{64}$/i }, extract: Boolean, dest: String,
+    }, { _id: false })], default: undefined },
     steamPrerequisites: {
       type: [
         new Schema(

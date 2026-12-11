@@ -296,6 +296,14 @@ const launchOption = z
 
 export const launchFixesSchema = z
   .object({
+    nativeSetup: z.object({ linux: z.object({
+      interpreter: z.literal("bash"),
+      termsUrl: z.string().url().startsWith("https://").optional(),
+      sha256: z.string().regex(/^[a-f0-9]{64}$/),
+      architectures: z.array(z.enum(["x64", "arm64", "ia32"])).min(1).max(3),
+      args: z.array(z.string().max(999).refine(v => !/[\0\r\n]/.test(v))).max(30),
+      executables: z.array(z.string().min(1).max(250).refine(v => v.split("/").every(s => /^[A-Za-z0-9_.-]+$/.test(s) && s !== "." && s !== ".."))).min(1).max(10),
+    }).strict().optional() }).strict().optional(),
     saves: perPlatform(z.union([z.literal(false), z.object({
       path: savePath,
       fallbackPath: savePath.optional(),

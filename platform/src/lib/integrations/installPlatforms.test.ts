@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("recognizes a Linux Steam override without replacing the Windows installer", () => {
+    const recipe = { kind: "direct-installer", url: "https://publisher.example/game.msi", urlLinux: "https://store.steampowered.com/app/230410/Warframe/" };
+    expect(desktopRecipeVerdict(recipe, "linux")?.detail).toContain("Steam");
+    expect(desktopRecipeVerdict(recipe, "windows")?.detail).toBe("direct-installer download");
+  });
   it("labels Linux Flathub packages with their prerequisite", () => {
     expect(desktopRecipeVerdict({ kind: "direct-installer", url: "https://example.com/setup.exe", urlLinux: "https://dl.flathub.org/repo/appstream/org.hedgewars.Hedgewars.flatpakref" }, "linux")?.detail).toContain("requires Flatpak");
   });

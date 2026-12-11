@@ -1,0 +1,107 @@
+# Remaining platform routes — 2026-12-10
+
+## Release state
+
+Implementation and a guarded catalog draft are in this checkout. The draft JSON
+is deliberately not the pending production wave. Release the new launcher
+capabilities on Linux before applying it. Do not apply these URLs to 0.3.257:
+that version cannot execute the new package/native-setup routes safely.
+
+Only four exact game records and their listed installer fields are changed.
+Existing Windows recipes, publication state, descriptions and other platforms
+are untouched. No production catalog writes have occurred.
+
+## Linux installation routes
+
+- **Warframe:** platform-scoped Steam route, including Flatpak Steam library
+  discovery. Steam owns Proton and its prefix; PlayBound must not launch the PE
+  executable through a new Wine prefix. This handoff preserves controls guidance,
+  launch counts and launch telemetry. Process-lifetime/cloud-save tracking is
+  not provided by this external-protocol handoff.
+- **Unknown Horizons:** Debian/Ubuntu distribution package installation with
+  a PlayBound confirmation and PolicyKit authorization. Confirm package state
+  and executable before registering a managed wrapper. System packages remain
+  installed when the PlayBound entry is removed. Other distributions need their
+  software manager and Locate; do not describe this as universal Linux support.
+- **Wings of Dawn:** official Knossos EX17 Linux engine plus nine required
+  platform/architecture-scoped content archives. Content has official SHA256
+  checksums; archive extraction occurs in staging before promotion. Unsupported
+  ARM installations fail before downloading incomplete content. AppImage
+  extraction mode avoids requiring FUSE. Engine extraction/capability query was
+  exercised; the complete multi-GB game and graphical gameplay were not tested.
+- **Unreal Tournament:** pinned OldUnreal Linux installer, SHA256 verification,
+  explicit publisher terms acceptance, staging and actual executable selection.
+  Register `System/ut-bin`, the installer's architecture-selected symlink, not
+  the first executable from another architecture. Cancellation kills installer
+  descendants before cleanup. A real unprivileged VPS install completed all 81
+  compressed maps and produced the native AMD64 game executable.
+
+## macOS remains unresolved
+
+Unknown Horizons' official macOS instructions are an old source-build workflow,
+not a verified current binary installer. Preserve the platform declaration;
+do not substitute a source ZIP or remove the platform to hide this gap.
+
+OldUnreal's macOS installer is only the asset setup phase. The actual game app
+is distributed separately in UnrealTournamentPatches. Inspected the published
+UT99Installer archive and its Installer.command: it downloads a checksum-verified
+ISO, installs assets under ~/Library/Application Support/Unreal Tournament and
+decompresses maps with its bundled UCC. It then explicitly asks users to install
+the separate game patch. Registering UT99Installer.app as the game is incorrect.
+A two-stage, existing-data-preserving macOS workflow remains to be implemented
+and verified. Neither macOS route is marked configured by this wave.
+
+Sources:
+- https://github.com/OldUnreal/FullGameInstallers/releases/tag/macos-installers-1
+- https://github.com/OldUnreal/FullGameInstallers/tree/master/Linux
+- https://github.com/unknown-horizons/unknown-horizons/wiki/MacOS
+- https://api.fsnebula.org/api/1/mod/json/wod/2.1.0
+- https://api.fsnebula.org/api/1/mod/json/fso-wod/17.0.0
+
+## ANEURISM staging
+
+Only PlayBound VPS 147.93.133.235 was used. Nucleas was untouched.
+The live helper was not replaced. Customer hosting remains rejected by the
+existing recipe/readiness gates.
+
+New staged helper implements per-room Unix identities, private home/world
+mounts, immutable engine mounts, private PID/network namespaces, empty
+supplementary groups, no capabilities, no-new-privileges, disabled nested user
+namespaces, per-identity/slot/token locks, and bounded cgroup resources.
+Each customer must use its own private Steam credentials, with no global-token
+fallback. Account creation occurs only after credential/occupancy validation.
+
+Bubblewrap canonicalizes directory descriptor paths. A UID-specific traverse-only
+ACL on the shared parent and that room's directory permits mount setup without
+granting directory listing, parent writes, or access to another customer's room.
+The `acl` package is now an installation dependency. Installing it on the VPS
+triggered Ubuntu needrestart's game-host agent restart; the agent recovered and
+the existing community supervisor PID 474646 and namespace pb-aniv-27700 remained
+running. The disposable probe namespace was removed after each test.
+
+The real kernel probe passed writable own data, hidden host files, read-only
+engine, empty groups, zero effective capabilities, no-new-privileges, and
+enforced 3-core/4-GiB/no-swap/256-task limits. The probe is not authenticated
+gameplay or management acceptance. Still required before promotion:
+
+- A separate GSLT for native authenticated startup while the community token
+  remains in use (requested from the operator by private file path).
+- Actual game state persistence and restart/adoption checks.
+- Agent management/backup/restore access to files created by the private UID.
+- Align resource limits with the hosting allocation contract.
+- Customer credential UI/readiness integration and deployment/version gating.
+
+## Validation
+
+- Full launcher suite: 1,351 passed, 2 platform-specific skips, 0 failures.
+- Native setup Linux tests on VPS: 5 passed, including real child cancellation.
+- Installer platform and launch-fixes schema tests: 49 passed.
+- ANEURISM helper tests on VPS: 12 passed.
+- Disposable ANEURISM kernel boundary acceptance: passed.
+- Platform TypeScript check: passed.
+- Targeted launcher lint and syntax checks: passed.
+- Offline guarded wave schema validation: passed before final executable-list
+  simplification; rerun before publication.
+
+These results do not claim physical controller/gameplay testing, a macOS
+installation, or completion of customer hosting rollout.

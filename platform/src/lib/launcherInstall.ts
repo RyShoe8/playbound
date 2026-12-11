@@ -49,6 +49,11 @@ export type LauncherInstallAddon = {
   fileName: string;
   /** Always installed with the game; shown for size transparency but cannot be unchecked. */
   required?: boolean;
+  platforms?: Array<"win32" | "darwin" | "linux">;
+  architectures?: Array<"x64" | "arm64" | "ia32">;
+  sha256?: string;
+  extract?: boolean;
+  dest?: string;
 };
 
 export type SteamPrerequisite = {

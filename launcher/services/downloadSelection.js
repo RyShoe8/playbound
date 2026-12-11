@@ -29,6 +29,18 @@ function selectDownloadUrl(entry, platform = process.platform, arch = process.ar
   return entry.url;
 }
 
+/** A platform-specific Steam route is a store handoff, never a downloadable archive. */
+function platformSteamRoute(entry, platform = process.platform) {
+  const raw = platform === "linux" ? entry?.urlLinux : platform === "darwin" ? entry?.urlMac : null;
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:" || url.hostname !== "store.steampowered.com" || url.username || url.password || url.port) return null;
+    const match = /^\/app\/(\d+)(?:\/[^?#]*)?$/.exec(url.pathname);
+    return match ? { url: raw, appId: match[1] } : null;
+  } catch { return null; }
+}
+
 /** Refuse a Windows-only installer on a Mac rather than download something that cannot run. */
 function assertInstallableOnPlatform(entry, effectiveUrl, platform = process.platform) {
   if (
@@ -94,4 +106,4 @@ function isPortableArchive(name) {
   return /\.(zip|7z|rar|tar|tar\.gz|tar\.xz|tar\.bz2|tgz)$/i.test(String(name || ""));
 }
 
-module.exports = { selectDownloadUrl, assertInstallableOnPlatform, downloadFileName, isPortableArchive };
+module.exports = { selectDownloadUrl, platformSteamRoute, assertInstallableOnPlatform, downloadFileName, isPortableArchive };

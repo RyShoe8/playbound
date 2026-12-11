@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { installerRecipeForClient } from "@/lib/launcherRecipeCompatibility";
 import { getGame } from "@/lib/catalog";
 import { launcherInstallBySlug } from "@/lib/data/launcherInstall";
 import {
@@ -40,7 +41,7 @@ export async function GET(
     tagline: game.tagline,
     sizeMB: game.sizeMB,
     art: game.art,
-    launcherInstall: recipe,
+    launcherInstall: installerRecipeForClient(recipe, req),
     coverImage: game.coverImage,
     genres: game.genres,
     tags: game.tags,

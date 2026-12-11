@@ -125,7 +125,7 @@ function steamBaseDir() {
       return fs.existsSync(mac) ? mac : null;
     }
     return (
-      [path.join(home, ".local", "share", "Steam"), path.join(home, ".steam", "steam")].find((p) =>
+      [path.join(home, ".local", "share", "Steam"), path.join(home, ".steam", "steam"), path.join(home, ".var", "app", "com.valvesoftware.Steam", "data", "Steam")].find((p) =>
         fs.existsSync(p)
       ) || null
     );
@@ -164,6 +164,8 @@ function steamBaseDir() {
  * ranking already existed; it was simply unreachable for a row like this one.
  */
 function steamAppIdFor(entry) {
+  const platformRoute = require("../downloadSelection").platformSteamRoute(entry);
+  if (platformRoute) return platformRoute.appId;
   const direct = String(entry?.steamAppId || "").trim();
   if (/^\d+$/.test(direct)) return direct;
   const url = entry?.url || entry?.links?.steam || entry?.editionLinks?.steam || "";
