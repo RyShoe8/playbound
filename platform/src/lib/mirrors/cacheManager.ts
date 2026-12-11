@@ -11,7 +11,8 @@ import CatalogMod from "@/lib/models/CatalogMod";
 import { editions as seedEditions } from "@/lib/data/editions";
 import { mods as seedMods } from "@/lib/data/mods";
 import { launcherInstallBySlug } from "@/lib/data/launcherInstall";
-import { ensureArtifact } from "@/lib/mirrors/ensureArtifact";
+import { ensureArtifact, ensurePublicSource } from "@/lib/mirrors/ensureArtifact";
+import { probeSourceRevision, revisionArtifactId, revisionVersion } from "./sourceRevision";
 import type { ArtifactType } from "@/lib/models/Artifact";
 import {
   archivedArtifactStatusOnHost,
@@ -23,7 +24,7 @@ import {
 import { checkR2ObjectExists, deleteObjectFromR2, getR2PresignedDownloadUrl, uploadStreamToR2 } from "./r2Client";
 import { s3ArchiveConfigured, signedS3ArchiveDownloadUrl } from "./s3Archive";
 import { calculateArtifactCacheScore, evaluateSourceHealth } from "./scoring";
-import { formatR2TransferMessage, formatVpsTransferMessage } from "./vpsProgress";
+import { formatDataVolume, formatR2TransferMessage, formatVpsTransferMessage } from "./vpsProgress";
 import { isModdbArchiveSource, resolveModdbArchiveSource } from "./moddbArchiveSource";
 
 /** Resolves an itch.io game page to its direct pre-signed CDN download URL. */
@@ -804,7 +805,7 @@ async function archiveArtifact(
     artifactType?: ArtifactType | null;
   } | null,
   destination: "vps" | "s3" = "vps"
-): Promise<{ success: boolean; message: string }> {
+): Promise<{ success: boolean; message: string; artifactId?: string }> {
   await dbConnect();
   let artifact = await Artifact.findOne({ artifactId });
   /*
@@ -997,6 +998,53 @@ async function archiveArtifact(
     if (artifact.artifactType === "launcher") {
       return { success: false, message: "Launcher releases stay on their existing release path." };
     }
+    if (sourceUrl && sourceLabel !== "R2 hot cache") {
+      const current = await probeSourceRevision(sourceUrl);
+      if (current && current.sizeBytes !== artifact.sizeBytes) {
+        /*
+         * The source now serves a different file than this row recorded.
+         * Those old bytes are gone upstream, and the new ones must not be
+         * filed under the old version, so archive them as their own row.
+         */
+        const previous = artifact;
+        const version = revisionVersion(current.lastModified);
+        const revisionId = revisionArtifactId(previous.artifactId, previous.version, version);
+        if (revisionId === previous.artifactId || version === previous.version) {
+          previous.s3ArchiveStatus = "failed";
+          previous.s3ArchiveStatusMessage = `The source file changed size (${formatDataVolume(current.sizeBytes)} now) but kept the same date; verify the package before archiving.`;
+          await previous.save();
+          return { success: false, message: previous.s3ArchiveStatusMessage };
+        }
+        const revision = await ensureArtifact({
+          artifactId: revisionId,
+          gameSlug: previous.gameSlug,
+          version,
+          filename: previous.filename,
+          sizeBytes: current.sizeBytes,
+          artifactType: previous.artifactType,
+        });
+        if (!revision) return { success: false, message: "Could not register the current source file." };
+        if (revision.sizeBytes !== current.sizeBytes) {
+          return { success: false, message: `A ${version} record for ${previous.filename} already exists with a different size; check it before archiving.` };
+        }
+        const sources = await MirrorSource.find({ artifactId: previous.artifactId, sourceType: "public" }).lean();
+        for (const source of sources) {
+          if (source.url !== sourceUrl) continue;
+          await ensurePublicSource({ artifactId: revisionId, sourceId: `${source.sourceId}@${version}`, url: source.url });
+        }
+        previous.s3ArchiveStatus = "failed";
+        previous.s3ArchiveStatusMessage = `No longer downloadable: the source now serves the ${version} file (${formatDataVolume(current.sizeBytes)}), archived as its own version.`;
+        await previous.save();
+        await MirrorEvent.create({
+          eventType: "archive_to_s3", actor, artifactId: previous.artifactId,
+          details: `${previous.filename} changed upstream (${previous.sizeBytes} -> ${current.sizeBytes} bytes); archiving it as ${version}`,
+        });
+        if (revision.s3ArchiveStatus === "verified") {
+          return { success: true, artifactId: revisionId, message: `The source now serves the ${version} file, which is already on private S3.` };
+        }
+        artifact = revision;
+      }
+    }
     artifact.s3ArchiveStatus = "uploading";
     artifact.s3ArchiveStatusMessage = "Streaming to private S3 archive…";
     await artifact.save();
@@ -1014,7 +1062,13 @@ async function archiveArtifact(
       eventType: "archive_to_s3", actor, artifactId: artifact.artifactId,
       details: `${actor} queued ${artifact.filename} for direct transfer from ${sourceLabel} to private S3`,
     });
-    return { success: true, message: `S3 transfer started for ${artifact.filename}.` };
+    return {
+      success: true,
+      artifactId: artifact.artifactId,
+      message: artifact.artifactId === artifactId
+        ? `S3 transfer started for ${artifact.filename}.`
+        : `The source was updated, so S3 transfer started for the ${artifact.version} file of ${artifact.filename}.`,
+    };
   }
 
   artifact.vpsStatus = "uploading";
