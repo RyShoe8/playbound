@@ -1,4 +1,118 @@
 {
-  "id": null,
-  "operations": []
+  "id": "install-platform-gaps-20261210-launcher-dependent",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "gemrb",
+      "expected": {
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.urlMac": null,
+        "launcherInstall.urlMacX64": null
+      },
+      "set": {
+        "launcherInstall.urlLinux": "https://downloads.sourceforge.net/project/gemrb/Releases/0.9.5/gemrb-linux-v0.9.5.AppImage",
+        "launcherInstall.urlMac": "https://downloads.sourceforge.net/project/gemrb/Releases/0.9.5/gemrb-macos-arm64-v0.9.5.zip",
+        "launcherInstall.urlMacX64": "https://downloads.sourceforge.net/project/gemrb/Releases/0.9.5/gemrb-macos-v0.9.5.tar.bz2"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pokemmo",
+      "expected": {
+        "launcherInstall.urlMac": null,
+        "launcherInstall.fileNameMac": null
+      },
+      "set": {
+        "launcherInstall.urlMac": "https://pokemmo.com/download_file/8/",
+        "launcherInstall.fileNameMac": "PokeMMO.dmg"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "albion-online",
+      "expected": {
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.exeHint": "Albion.?Online"
+      },
+      "set": {
+        "launcherInstall.urlLinux": "https://live.albiononline.com/clients/albion-online-fullgame-linux.zip",
+        "launcherInstall.exeHint": "Albion-Online|AlbionOnline|Albion Online"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-dark-mod",
+      "expected": {
+        "launcherInstall.urlMac": null,
+        "launcherInstall.fixes": {
+          "exeHint": "TheDarkModx64|TheDarkMod|DarkMod",
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/fms",
+                "files": [
+                  "*/savegames/*.save",
+                  "*/savegames/*.txt",
+                  "*/savegames/*.jpg",
+                  "*/savegames/*.tga"
+                ],
+                "notice": "Backs up fan-mission save slots and their descriptions/previews. Install and select the same mission before loading. Game or mission updates can invalidate saves; restore with matching versions. Mission downloads, completion history, settings and custom save-path overrides are not included."
+              },
+              "verified": "Official installation/mission documentation and pinned save writer reviewed. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.urlMac": "https://update.thedarkmod.com/zipsync/tdm_installer.exe.zip",
+        "launcherInstall.fixes": {
+          "exeHint": "TheDarkModx64|TheDarkMod|DarkMod",
+          "saves": {
+            "win32": {
+              "path": {
+                "directory": "{exeDir}/fms",
+                "files": [
+                  "*/savegames/*.save",
+                  "*/savegames/*.txt",
+                  "*/savegames/*.jpg",
+                  "*/savegames/*.tga"
+                ],
+                "notice": "Backs up fan-mission save slots and their descriptions/previews. Install and select the same mission before loading. Game or mission updates can invalidate saves; restore with matching versions. Mission downloads, completion history, settings and custom save-path overrides are not included."
+              },
+              "verified": "Official installation/mission documentation and pinned save writer reviewed. Synthetic backup/restore tested; gameplay restore not independently validated. Requires filtered-save launcher."
+            }
+          },
+          "compatibility": {
+            "darwin": {
+              "preferredRunners": [
+                "crossover",
+                "wine",
+                "whisky"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wolfenstein-enemy-territory",
+      "expected": {
+        "launcherInstall.urlMac": null,
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.urlLinuxArm64": null,
+        "launcherInstall.fileNameMac": null,
+        "launcherInstall.fileNameLinux": null,
+        "launcherInstall.exeHint": "etl.exe"
+      },
+      "set": {
+        "launcherInstall.urlMac": "https://www.etlegacy.com/download/file/789",
+        "launcherInstall.urlLinux": "https://www.etlegacy.com/download/file/785",
+        "launcherInstall.urlLinuxArm64": "https://www.etlegacy.com/download/file/796",
+        "launcherInstall.fileNameMac": "etlegacy-macOS.tar.gz",
+        "launcherInstall.fileNameLinux": "etlegacy-linux.tar.gz",
+        "launcherInstall.exeHint": "ET Legacy.app|etl.exe"
+      }
+    }
+  ]
 }
