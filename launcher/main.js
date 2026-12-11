@@ -18,6 +18,7 @@ app.commandLine.appendSwitch(
 );
 
 const { selectDownloadUrl, isPortableArchive } = require("./services/downloadSelection");
+const { sourceForgeRedirect } = require("./services/sourceForgeDownload");
 const { spawn, exec, execFile, execFileSync } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs");
@@ -2511,6 +2512,14 @@ async function downloadTo(url, dest, attempts = 3, extraHeaders = null) {
           if (!location) throw new Error("Redirect without location");
           current = assertDownloadUrl(new URL(location, current).toString());
           continue;
+        }
+        if (res.ok && res.body) {
+          const mirror = await sourceForgeRedirect(res, current);
+          if (mirror) {
+            current = assertDownloadUrl(mirror);
+            res = null;
+            continue;
+          }
         }
         break;
       }
