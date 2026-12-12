@@ -29,10 +29,12 @@ retain their release versions. This does not add branch-change polling or
 guarantee that an update matches a host's older revision.
 
 Validation: 1,367 launcher tests passed with two platform-specific skips;
-seven Electron graphics, rollback, party-version and recovery checks passed.
+all 23 Electron smoke checks passed, including graphics, rollback, party-version,
+recovery, hosting, install/remove and resizing flows. Full launcher ESLint passed.
 After the full suite, the source archive filename was bounded and an additional
 manual source-update regression was added: all nine source/manual-update tests
-and changed-file ESLint passed. No catalog activation or launcher release was
+passed. A downloaded immutable Time Control archive also passed extraction and
+stable-root normalization; that separate revision was not executed. No catalog activation or launcher release was
 performed. Cloud saves remain outside this continuation's scope.
 
 ## Party panel correction — December 12

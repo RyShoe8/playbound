@@ -57,5 +57,15 @@
     "Multiplayer acceptance; upstream Time Control warns against multiplayer"
   ],
   "catalogChanged": false,
-  "localEvidenceDirectory": "playbound-laptop-20261212/timecontrol-native-compatible (Codex validation directory)"
+  "localEvidenceDirectory": "playbound-laptop-20261212/timecontrol-native-compatible (Codex validation directory)",
+  "sourceArchiveCheck": {
+    "revision": "7337b2f12cf7f49f1dcef25a4cab818ce34bd5b2",
+    "archiveSha256": "98b1a461f0ca051370c1f6c1592f6803e426cddb72a64e300e325b2970c3ae72",
+    "extractedRoot": "TimeControl-7337b2f12cf7f49f1dcef25a4cab818ce34bd5b2",
+    "normalizedRoot": "TimeControl-main",
+    "modName": "time-control",
+    "method": "Downloaded pinned GitHub archive, extracted it and ran normalizeGithubModSource",
+    "executed": false,
+    "note": "Separate static archive check; native initialization evidence above uses the compatible v7 revisions"
+  }
 }
