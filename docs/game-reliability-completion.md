@@ -2,6 +2,11 @@
 
 ## Current scope — December 12 follow-up
 
+Launcher 0.3.262 is the next release candidate: it includes the five controller
+preview follow-ups, abandoned mod-snapshot cleanup, and guarded XML first-launch
+settings. Publication requires successful CI and platform builds. Windows still
+needs signing credentials; no unsigned artifact should replace its public feed.
+
 At the user's request, remaining hardware-dependent acceptance is deferred:
 physical controller gameplay, native Mac runs, GPU comparison measurements,
 and two-machine party/save tests. Existing evidence is retained below; deferred
