@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-12T09:51:05.562Z",
+  "capturedAt": "2026-12-12T10:06:40.177Z",
   "games": [
     {
       "slug": "0ad",
@@ -14,8 +14,8 @@
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:53.315Z",
-          "fetchedAt": "2026-12-12T09:45:53.315Z"
+          "okAt": "2026-12-12T10:05:49.413Z",
+          "fetchedAt": "2026-12-12T10:05:49.413Z"
         },
         "configuredCounter": null
       },
@@ -217,12 +217,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 4924,
+            "players": 4873,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.176Z",
-          "fetchedAt": "2026-12-12T09:45:55.176Z"
+          "okAt": "2026-12-12T10:05:50.346Z",
+          "fetchedAt": "2026-12-12T10:05:50.346Z"
         },
         "configuredCounter": null
       },
@@ -284,7 +284,15 @@
       "playerCountAudit": {
         "steamAppId": "630",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 5,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.024Z",
+          "fetchedAt": "2026-12-12T10:05:51.024Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 630,
@@ -376,7 +384,15 @@
       "playerCountAudit": {
         "steamAppId": "945360",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 2827,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.915Z",
+          "fetchedAt": "2026-12-12T10:05:50.915Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 945360,
@@ -452,7 +468,15 @@
       "playerCountAudit": {
         "steamAppId": "2773280",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 68,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.235Z",
+          "fetchedAt": "2026-12-12T10:05:51.235Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 2773280,
@@ -517,12 +541,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 118475,
+            "players": 115767,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.230Z",
-          "fetchedAt": "2026-12-12T09:45:55.230Z"
+          "okAt": "2026-12-12T10:05:50.426Z",
+          "fetchedAt": "2026-12-12T10:05:50.426Z"
         },
         "configuredCounter": null
       },
@@ -582,8 +606,8 @@
             "servers": 10
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:48.891Z",
-          "fetchedAt": "2026-12-12T09:50:48.891Z"
+          "okAt": "2026-12-12T10:05:48.624Z",
+          "fetchedAt": "2026-12-12T10:05:48.624Z"
         },
         "configuredCounter": null
       },
@@ -678,12 +702,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 1401,
+            "players": 1429,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.268Z",
-          "fetchedAt": "2026-12-12T09:45:55.268Z"
+          "okAt": "2026-12-12T10:05:50.504Z",
+          "fetchedAt": "2026-12-12T10:05:50.504Z"
         },
         "configuredCounter": null
       },
@@ -808,7 +832,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 5,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.324Z",
+          "fetchedAt": "2026-12-12T10:05:51.324Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 473770,
@@ -880,7 +912,15 @@
       "playerCountAudit": {
         "steamAppId": "2393770",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 3,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.313Z",
+          "fetchedAt": "2026-12-12T10:05:51.313Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 2393770,
@@ -955,7 +995,15 @@
       "playerCountAudit": {
         "steamAppId": "602960",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 6579,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.169Z",
+          "fetchedAt": "2026-12-12T10:05:51.169Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 602960,
@@ -1085,7 +1133,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 0,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.047Z",
+          "fetchedAt": "2026-12-12T10:05:51.047Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 366230,
@@ -1210,12 +1266,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 25,
+            "players": 26,
             "servers": 12
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:52.295Z",
-          "fetchedAt": "2026-12-12T09:45:52.295Z"
+          "okAt": "2026-12-12T10:05:49.345Z",
+          "fetchedAt": "2026-12-12T10:05:49.345Z"
         },
         "configuredCounter": null
       },
@@ -1371,12 +1427,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 443,
-            "servers": 97
+            "players": 454,
+            "servers": 95
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:49.804Z",
-          "fetchedAt": "2026-12-12T09:50:49.804Z"
+          "okAt": "2026-12-12T10:05:49.254Z",
+          "fetchedAt": "2026-12-12T10:05:49.254Z"
         },
         "configuredCounter": null
       },
@@ -1489,7 +1545,15 @@
       "playerCountAudit": {
         "steamAppId": "4398020",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 2,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.392Z",
+          "fetchedAt": "2026-12-12T10:05:51.392Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 4398020,
@@ -1620,7 +1684,15 @@
       "playerCountAudit": {
         "steamAppId": "4656000",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 891,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.347Z",
+          "fetchedAt": "2026-12-12T10:05:51.347Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 4656000,
@@ -1772,12 +1844,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 5910,
+            "players": 5865,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.167Z",
-          "fetchedAt": "2026-12-12T09:45:55.167Z"
+          "okAt": "2026-12-12T10:05:50.336Z",
+          "fetchedAt": "2026-12-12T10:05:50.336Z"
         },
         "configuredCounter": null
       },
@@ -2037,7 +2109,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 17,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.927Z",
+          "fetchedAt": "2026-12-12T10:05:50.927Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 1582650,
@@ -2373,7 +2453,15 @@
       "playerCountAudit": {
         "steamAppId": "1621690",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 4130,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.146Z",
+          "fetchedAt": "2026-12-12T10:05:51.146Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 1621690,
@@ -2442,12 +2530,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 802094,
+            "players": 806223,
             "servers": 101
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:53.681Z",
-          "fetchedAt": "2026-12-12T09:45:53.681Z"
+          "okAt": "2026-12-12T10:05:49.788Z",
+          "fetchedAt": "2026-12-12T10:05:49.788Z"
         },
         "configuredCounter": null
       },
@@ -2518,7 +2606,15 @@
       "playerCountAudit": {
         "steamAppId": "240",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 2028,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.137Z",
+          "fetchedAt": "2026-12-12T10:05:51.137Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 240,
@@ -2584,7 +2680,15 @@
       "playerCountAudit": {
         "steamAppId": "223710",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 483,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.009Z",
+          "fetchedAt": "2026-12-12T10:05:51.009Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 223710,
@@ -2775,12 +2879,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 335,
+            "players": 321,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.210Z",
-          "fetchedAt": "2026-12-12T09:45:55.210Z"
+          "okAt": "2026-12-12T10:05:50.381Z",
+          "fetchedAt": "2026-12-12T10:05:50.381Z"
         },
         "configuredCounter": null
       },
@@ -2895,7 +2999,15 @@
       "playerCountAudit": {
         "steamAppId": "214340",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 66,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.939Z",
+          "fetchedAt": "2026-12-12T10:05:50.939Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 214340,
@@ -2945,7 +3057,15 @@
       "playerCountAudit": {
         "steamAppId": "6910",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 22,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.091Z",
+          "fetchedAt": "2026-12-12T10:05:51.091Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 6910,
@@ -3206,7 +3326,15 @@
       "playerCountAudit": {
         "steamAppId": "322330",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 36124,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.179Z",
+          "fetchedAt": "2026-12-12T10:05:51.179Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 322330,
@@ -3277,12 +3405,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 626679,
+            "players": 632825,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.127Z",
-          "fetchedAt": "2026-12-12T09:45:55.127Z"
+          "okAt": "2026-12-12T10:05:50.287Z",
+          "fetchedAt": "2026-12-12T10:05:50.287Z"
         },
         "configuredCounter": null
       },
@@ -3355,7 +3483,15 @@
       "playerCountAudit": {
         "steamAppId": "314150",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 1,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.246Z",
+          "fetchedAt": "2026-12-12T10:05:51.246Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 314150,
@@ -3498,7 +3634,15 @@
       "playerCountAudit": {
         "steamAppId": "3664010",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 232,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.403Z",
+          "fetchedAt": "2026-12-12T10:05:51.403Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 3664010,
@@ -3769,12 +3913,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 84,
+            "players": 78,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.249Z",
-          "fetchedAt": "2026-12-12T09:45:55.249Z"
+          "okAt": "2026-12-12T10:05:50.465Z",
+          "fetchedAt": "2026-12-12T10:05:50.465Z"
         },
         "configuredCounter": null
       },
@@ -3842,12 +3986,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 2531,
+            "players": 2554,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.296Z",
-          "fetchedAt": "2026-12-12T09:45:55.296Z"
+          "okAt": "2026-12-12T10:05:50.574Z",
+          "fetchedAt": "2026-12-12T10:05:50.574Z"
         },
         "configuredCounter": null
       },
@@ -3904,12 +4048,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 3467,
+            "players": 3505,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.287Z",
-          "fetchedAt": "2026-12-12T09:45:55.287Z"
+          "okAt": "2026-12-12T10:05:50.551Z",
+          "fetchedAt": "2026-12-12T10:05:50.551Z"
         },
         "configuredCounter": null
       },
@@ -3963,7 +4107,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 116,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.840Z",
+          "fetchedAt": "2026-12-12T10:05:50.840Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 205710,
@@ -4120,7 +4272,15 @@
       "playerCountAudit": {
         "steamAppId": "427520",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 12499,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.158Z",
+          "fetchedAt": "2026-12-12T10:05:51.158Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 427520,
@@ -4199,12 +4359,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 606,
+            "players": 584,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.045Z",
-          "fetchedAt": "2026-12-12T09:45:55.045Z"
+          "okAt": "2026-12-12T10:05:50.212Z",
+          "fetchedAt": "2026-12-12T10:05:50.212Z"
         },
         "configuredCounter": null
       },
@@ -4269,7 +4429,15 @@
       "playerCountAudit": {
         "steamAppId": "380600",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 2320,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.860Z",
+          "fetchedAt": "2026-12-12T10:05:50.860Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 380600,
@@ -4335,8 +4503,8 @@
             "servers": 14
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.613Z",
-          "fetchedAt": "2026-12-12T09:45:54.613Z"
+          "okAt": "2026-12-12T10:05:49.899Z",
+          "fetchedAt": "2026-12-12T10:05:49.899Z"
         },
         "configuredCounter": null
       },
@@ -4426,7 +4594,15 @@
       "playerCountAudit": {
         "steamAppId": "1841240",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 12,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.381Z",
+          "fetchedAt": "2026-12-12T10:05:51.381Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 1841240,
@@ -4499,8 +4675,8 @@
             "servers": 9
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:53.778Z",
-          "fetchedAt": "2026-12-12T09:45:53.778Z"
+          "okAt": "2026-12-12T10:05:49.823Z",
+          "fetchedAt": "2026-12-12T10:05:49.823Z"
         },
         "configuredCounter": null
       },
@@ -4795,8 +4971,8 @@
             "servers": 4
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.137Z",
-          "fetchedAt": "2026-12-12T09:45:55.137Z"
+          "okAt": "2026-12-12T10:05:50.298Z",
+          "fetchedAt": "2026-12-12T10:05:50.298Z"
         },
         "configuredCounter": null
       },
@@ -4944,7 +5120,15 @@
       "playerCountAudit": {
         "steamAppId": "1568590",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 1953,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.872Z",
+          "fetchedAt": "2026-12-12T10:05:50.872Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 1568590,
@@ -5007,8 +5191,8 @@
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.445Z",
-          "fetchedAt": "2026-12-12T09:45:55.445Z"
+          "okAt": "2026-12-12T10:05:50.750Z",
+          "fetchedAt": "2026-12-12T10:05:50.750Z"
         },
         "configuredCounter": null
       },
@@ -5091,12 +5275,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 1,
+            "players": 0,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.435Z",
-          "fetchedAt": "2026-12-12T09:45:55.435Z"
+          "okAt": "2026-12-12T10:05:50.740Z",
+          "fetchedAt": "2026-12-12T10:05:50.740Z"
         },
         "configuredCounter": null
       },
@@ -5178,12 +5362,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 2676,
+            "players": 2751,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.187Z",
-          "fetchedAt": "2026-12-12T09:45:55.187Z"
+          "okAt": "2026-12-12T10:05:50.358Z",
+          "fetchedAt": "2026-12-12T10:05:50.358Z"
         },
         "configuredCounter": null
       },
@@ -5538,12 +5722,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 224,
+            "players": 229,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.901Z",
-          "fetchedAt": "2026-12-12T09:45:54.901Z"
+          "okAt": "2026-12-12T10:05:50.045Z",
+          "fetchedAt": "2026-12-12T10:05:50.045Z"
         },
         "configuredCounter": null
       },
@@ -5716,8 +5900,8 @@
             "servers": 2
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:49.701Z",
-          "fetchedAt": "2026-12-12T09:50:49.701Z"
+          "okAt": "2026-12-12T10:05:49.082Z",
+          "fetchedAt": "2026-12-12T10:05:49.082Z"
         },
         "configuredCounter": null
       },
@@ -5947,8 +6131,8 @@
             "servers": 12
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.024Z",
-          "fetchedAt": "2026-12-12T09:45:55.024Z"
+          "okAt": "2026-12-12T10:05:50.195Z",
+          "fetchedAt": "2026-12-12T10:05:50.195Z"
         },
         "configuredCounter": null
       },
@@ -6026,7 +6210,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 1002,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.882Z",
+          "fetchedAt": "2026-12-12T10:05:50.882Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 1353300,
@@ -6138,7 +6330,15 @@
       "playerCountAudit": {
         "steamAppId": "2530670",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 2,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.358Z",
+          "fetchedAt": "2026-12-12T10:05:51.358Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 2530670,
@@ -6254,8 +6454,8 @@
             "servers": 10
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.116Z",
-          "fetchedAt": "2026-12-12T09:45:55.116Z"
+          "okAt": "2026-12-12T10:05:50.275Z",
+          "fetchedAt": "2026-12-12T10:05:50.275Z"
         },
         "configuredCounter": null
       },
@@ -6382,12 +6582,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 699,
+            "players": 694,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.197Z",
-          "fetchedAt": "2026-12-12T09:45:55.197Z"
+          "okAt": "2026-12-12T10:05:50.369Z",
+          "fetchedAt": "2026-12-12T10:05:50.369Z"
         },
         "configuredCounter": null
       },
@@ -6438,7 +6638,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 1,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.104Z",
+          "fetchedAt": "2026-12-12T10:05:51.104Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 946660,
@@ -6505,12 +6713,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 307,
+            "players": 271,
             "servers": 100
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:49.671Z",
-          "fetchedAt": "2026-12-12T09:50:49.671Z"
+          "okAt": "2026-12-12T10:05:48.773Z",
+          "fetchedAt": "2026-12-12T10:05:48.773Z"
         },
         "configuredCounter": null
       },
@@ -6647,8 +6855,8 @@
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.933Z",
-          "fetchedAt": "2026-12-12T09:45:54.933Z"
+          "okAt": "2026-12-12T10:05:50.080Z",
+          "fetchedAt": "2026-12-12T10:05:50.080Z"
         },
         "configuredCounter": null
       },
@@ -6751,12 +6959,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 1205,
+            "players": 1210,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.306Z",
-          "fetchedAt": "2026-12-12T09:45:55.306Z"
+          "okAt": "2026-12-12T10:05:50.585Z",
+          "fetchedAt": "2026-12-12T10:05:50.585Z"
         },
         "configuredCounter": null
       },
@@ -6813,12 +7021,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 83,
+            "players": 64,
             "servers": 141
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.498Z",
-          "fetchedAt": "2026-12-12T09:45:55.498Z"
+          "okAt": "2026-12-12T10:05:50.807Z",
+          "fetchedAt": "2026-12-12T10:05:50.807Z"
         },
         "configuredCounter": null
       },
@@ -7017,7 +7225,15 @@
       "playerCountAudit": {
         "steamAppId": "366250",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 18,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.449Z",
+          "fetchedAt": "2026-12-12T10:05:51.449Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 366250,
@@ -7083,7 +7299,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 63,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.949Z",
+          "fetchedAt": "2026-12-12T10:05:50.949Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 2963870,
@@ -7214,12 +7438,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 204,
+            "players": 206,
             "servers": 100
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:52.280Z",
-          "fetchedAt": "2026-12-12T09:45:52.280Z"
+          "okAt": "2026-12-12T10:05:49.336Z",
+          "fetchedAt": "2026-12-12T10:05:49.336Z"
         },
         "configuredCounter": null
       },
@@ -7300,12 +7524,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 13,
+            "players": 10,
             "servers": 100
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:53.500Z",
-          "fetchedAt": "2026-12-12T09:45:53.500Z"
+          "okAt": "2026-12-12T10:05:49.749Z",
+          "fetchedAt": "2026-12-12T10:05:49.749Z"
         },
         "configuredCounter": null
       },
@@ -7452,8 +7676,8 @@
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.080Z",
-          "fetchedAt": "2026-12-12T09:45:55.080Z"
+          "okAt": "2026-12-12T10:05:50.238Z",
+          "fetchedAt": "2026-12-12T10:05:50.238Z"
         },
         "configuredCounter": null
       },
@@ -7555,8 +7779,8 @@
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.258Z",
-          "fetchedAt": "2026-12-12T09:45:55.258Z"
+          "okAt": "2026-12-12T10:05:50.484Z",
+          "fetchedAt": "2026-12-12T10:05:50.484Z"
         },
         "configuredCounter": null
       },
@@ -7625,7 +7849,15 @@
       "playerCountAudit": {
         "steamAppId": "1169040",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 803,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.190Z",
+          "fetchedAt": "2026-12-12T10:05:51.190Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 1169040,
@@ -7804,12 +8036,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 62875,
+            "players": 63512,
             "servers": 353
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.958Z",
-          "fetchedAt": "2026-12-12T09:45:54.958Z"
+          "okAt": "2026-12-12T10:05:50.110Z",
+          "fetchedAt": "2026-12-12T10:05:50.110Z"
         },
         "configuredCounter": null
       },
@@ -7892,7 +8124,15 @@
       "playerCountAudit": {
         "steamAppId": "1869590",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 76,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.069Z",
+          "fetchedAt": "2026-12-12T10:05:51.069Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 1869590,
@@ -7952,12 +8192,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 11970,
+            "players": 12111,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.343Z",
-          "fetchedAt": "2026-12-12T09:45:55.343Z"
+          "okAt": "2026-12-12T10:05:50.630Z",
+          "fetchedAt": "2026-12-12T10:05:50.630Z"
         },
         "configuredCounter": null
       },
@@ -8013,12 +8253,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 362,
-            "servers": 78
+            "players": 0,
+            "servers": 0
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.240Z",
-          "fetchedAt": "2026-12-12T09:45:54.240Z"
+          "okAt": "2026-12-12T10:05:49.837Z",
+          "fetchedAt": "2026-12-12T10:05:49.837Z"
         },
         "configuredCounter": null
       },
@@ -8334,12 +8574,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 35,
-            "servers": 343
+            "players": 39,
+            "servers": 344
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:49.732Z",
-          "fetchedAt": "2026-12-12T09:45:49.732Z"
+          "okAt": "2026-12-12T10:05:48.624Z",
+          "fetchedAt": "2026-12-12T10:05:48.624Z"
         },
         "configuredCounter": null
       },
@@ -8717,8 +8957,8 @@
             "servers": 100
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:49.778Z",
-          "fetchedAt": "2026-12-12T09:50:49.778Z"
+          "okAt": "2026-12-12T10:05:49.184Z",
+          "fetchedAt": "2026-12-12T10:05:49.184Z"
         },
         "configuredCounter": null
       },
@@ -8977,12 +9217,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 2996,
+            "players": 3034,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.315Z",
-          "fetchedAt": "2026-12-12T09:45:55.315Z"
+          "okAt": "2026-12-12T10:05:50.596Z",
+          "fetchedAt": "2026-12-12T10:05:50.596Z"
         },
         "configuredCounter": null
       },
@@ -9084,12 +9324,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 6703,
+            "players": 6778,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.352Z",
-          "fetchedAt": "2026-12-12T09:45:55.352Z"
+          "okAt": "2026-12-12T10:05:50.642Z",
+          "fetchedAt": "2026-12-12T10:05:50.642Z"
         },
         "configuredCounter": null
       },
@@ -9143,7 +9383,15 @@
       "playerCountAudit": {
         "steamAppId": "2328760",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 75,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.413Z",
+          "fetchedAt": "2026-12-12T10:05:51.413Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 2328760,
@@ -9254,7 +9502,15 @@
       "playerCountAudit": {
         "steamAppId": "218230",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 280,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.035Z",
+          "fetchedAt": "2026-12-12T10:05:51.035Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 218230,
@@ -9703,12 +9959,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 101,
+            "players": 107,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.108Z",
-          "fetchedAt": "2026-12-12T09:45:55.108Z"
+          "okAt": "2026-12-12T10:05:50.265Z",
+          "fetchedAt": "2026-12-12T10:05:50.265Z"
         },
         "configuredCounter": null
       },
@@ -9771,12 +10027,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 36,
+            "players": 41,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.061Z",
-          "fetchedAt": "2026-12-12T09:45:55.061Z"
+          "okAt": "2026-12-12T10:05:50.224Z",
+          "fetchedAt": "2026-12-12T10:05:50.224Z"
         },
         "configuredCounter": null
       },
@@ -9868,12 +10124,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 38325,
+            "players": 38198,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.334Z",
-          "fetchedAt": "2026-12-12T09:45:55.334Z"
+          "okAt": "2026-12-12T10:05:50.620Z",
+          "fetchedAt": "2026-12-12T10:05:50.620Z"
         },
         "configuredCounter": null
       },
@@ -10041,7 +10297,15 @@
       "playerCountAudit": {
         "steamAppId": "967460",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 0,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.972Z",
+          "fetchedAt": "2026-12-12T10:05:50.972Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 967460,
@@ -10109,7 +10373,15 @@
       "playerCountAudit": {
         "steamAppId": "661940",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 0,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.292Z",
+          "fetchedAt": "2026-12-12T10:05:51.292Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 661940,
@@ -10169,7 +10441,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 1,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.058Z",
+          "fetchedAt": "2026-12-12T10:05:51.058Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 382490,
@@ -10239,12 +10519,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 1,
+            "players": 2,
             "servers": 12
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.468Z",
-          "fetchedAt": "2026-12-12T09:45:55.468Z"
+          "okAt": "2026-12-12T10:05:50.775Z",
+          "fetchedAt": "2026-12-12T10:05:50.775Z"
         },
         "configuredCounter": null
       },
@@ -10596,12 +10876,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 118,
-            "servers": 107
+            "players": 116,
+            "servers": 108
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:48.893Z",
-          "fetchedAt": "2026-12-12T09:50:48.893Z"
+          "okAt": "2026-12-12T10:05:48.624Z",
+          "fetchedAt": "2026-12-12T10:05:48.624Z"
         },
         "configuredCounter": null
       },
@@ -10675,7 +10955,15 @@
       "playerCountAudit": {
         "steamAppId": "632360",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 3963,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.224Z",
+          "fetchedAt": "2026-12-12T10:05:51.224Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 632360,
@@ -10752,12 +11040,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 86,
+            "players": 81,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.239Z",
-          "fetchedAt": "2026-12-12T09:45:55.239Z"
+          "okAt": "2026-12-12T10:05:50.444Z",
+          "fetchedAt": "2026-12-12T10:05:50.444Z"
         },
         "configuredCounter": null
       },
@@ -10835,7 +11123,15 @@
       "playerCountAudit": {
         "steamAppId": "373720",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 1,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.961Z",
+          "fetchedAt": "2026-12-12T10:05:50.961Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 373720,
@@ -10900,7 +11196,15 @@
       "playerCountAudit": {
         "steamAppId": "2436940",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 1486,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.302Z",
+          "fetchedAt": "2026-12-12T10:05:51.302Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 2436940,
@@ -10975,7 +11279,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 14,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.992Z",
+          "fetchedAt": "2026-12-12T10:05:50.992Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 450140,
@@ -11101,7 +11413,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 90,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.818Z",
+          "fetchedAt": "2026-12-12T10:05:50.818Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 1769170,
@@ -11195,7 +11515,15 @@
       "playerCountAudit": {
         "steamAppId": "366270",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 3,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.461Z",
+          "fetchedAt": "2026-12-12T10:05:51.461Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 366270,
@@ -11252,7 +11580,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 2806,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.850Z",
+          "fetchedAt": "2026-12-12T10:05:50.850Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 2325290,
@@ -11309,12 +11645,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 50,
+            "players": 52,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.913Z",
-          "fetchedAt": "2026-12-12T09:45:54.913Z"
+          "okAt": "2026-12-12T10:05:50.056Z",
+          "fetchedAt": "2026-12-12T10:05:50.056Z"
         },
         "configuredCounter": null
       },
@@ -11597,12 +11933,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 2070,
+            "players": 2084,
             "servers": 100
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:53.333Z",
-          "fetchedAt": "2026-12-12T09:45:53.333Z"
+          "okAt": "2026-12-12T10:05:49.433Z",
+          "fetchedAt": "2026-12-12T10:05:49.433Z"
         },
         "configuredCounter": null
       },
@@ -11689,7 +12025,15 @@
       "playerCountAudit": {
         "steamAppId": "3950190",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 0,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.281Z",
+          "fetchedAt": "2026-12-12T10:05:51.281Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 3950190,
@@ -11878,12 +12222,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 721,
+            "players": 756,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.361Z",
-          "fetchedAt": "2026-12-12T09:45:55.361Z"
+          "okAt": "2026-12-12T10:05:50.652Z",
+          "fetchedAt": "2026-12-12T10:05:50.652Z"
         },
         "configuredCounter": null
       },
@@ -11937,7 +12281,15 @@
       "playerCountAudit": {
         "steamAppId": "32470",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 980,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.472Z",
+          "fetchedAt": "2026-12-12T10:05:51.472Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 32470,
@@ -12097,7 +12449,15 @@
       "playerCountAudit": {
         "steamAppId": "356500",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 88,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.080Z",
+          "fetchedAt": "2026-12-12T10:05:51.080Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 356500,
@@ -12188,8 +12548,8 @@
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.014Z",
-          "fetchedAt": "2026-12-12T09:45:55.014Z"
+          "okAt": "2026-12-12T10:05:50.182Z",
+          "fetchedAt": "2026-12-12T10:05:50.182Z"
         },
         "configuredCounter": null
       },
@@ -12292,7 +12652,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 18,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.424Z",
+          "fetchedAt": "2026-12-12T10:05:51.424Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 6030,
@@ -12379,12 +12747,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 333,
+            "players": 336,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.397Z",
-          "fetchedAt": "2026-12-12T09:45:55.397Z"
+          "okAt": "2026-12-12T10:05:50.697Z",
+          "fetchedAt": "2026-12-12T10:05:50.697Z"
         },
         "configuredCounter": null
       },
@@ -12469,12 +12837,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 219,
+            "players": 214,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.407Z",
-          "fetchedAt": "2026-12-12T09:45:55.407Z"
+          "okAt": "2026-12-12T10:05:50.707Z",
+          "fetchedAt": "2026-12-12T10:05:50.707Z"
         },
         "configuredCounter": null
       },
@@ -12559,12 +12927,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 2096,
+            "players": 2084,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.996Z",
-          "fetchedAt": "2026-12-12T09:45:54.996Z"
+          "okAt": "2026-12-12T10:05:50.164Z",
+          "fetchedAt": "2026-12-12T10:05:50.164Z"
         },
         "configuredCounter": null
       },
@@ -12616,7 +12984,15 @@
       "playerCountAudit": {
         "steamAppId": "211820",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 492,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.201Z",
+          "fetchedAt": "2026-12-12T10:05:51.201Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 211820,
@@ -12695,8 +13071,8 @@
             "servers": 5
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:53.342Z",
-          "fetchedAt": "2026-12-12T09:45:53.342Z"
+          "okAt": "2026-12-12T10:05:49.452Z",
+          "fetchedAt": "2026-12-12T10:05:49.452Z"
         },
         "configuredCounter": null
       },
@@ -12782,7 +13158,15 @@
       "playerCountAudit": {
         "steamAppId": "413150",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 48285,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.212Z",
+          "fetchedAt": "2026-12-12T10:05:51.212Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 413150,
@@ -12983,12 +13367,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 317,
+            "players": 391,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.158Z",
-          "fetchedAt": "2026-12-12T09:45:55.158Z"
+          "okAt": "2026-12-12T10:05:50.325Z",
+          "fetchedAt": "2026-12-12T10:05:50.325Z"
         },
         "configuredCounter": null
       },
@@ -13052,12 +13436,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 592,
+            "players": 618,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.370Z",
-          "fetchedAt": "2026-12-12T09:45:55.370Z"
+          "okAt": "2026-12-12T10:05:50.663Z",
+          "fetchedAt": "2026-12-12T10:05:50.663Z"
         },
         "configuredCounter": null
       },
@@ -13151,7 +13535,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 11,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.257Z",
+          "fetchedAt": "2026-12-12T10:05:51.257Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 612520,
@@ -13292,10 +13684,22 @@
       "title": "SuperTux",
       "status": "published",
       "playerCountAudit": {
-        "steamAppId": "1135850",
-        "providerRegistered": false,
-        "snapshot": null,
-        "configuredCounter": null
+        "steamAppId": "1572920",
+        "providerRegistered": true,
+        "snapshot": {
+          "totals": {
+            "players": 14,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.829Z",
+          "fetchedAt": "2026-12-12T10:05:50.829Z"
+        },
+        "configuredCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1572920,
+          "label": "SuperTux"
+        }
       },
       "longDescription": "A picnic, a kidnapping and an extremely determined penguin: SuperTux does not waste time finding a reason to jump on things. Nolok has taken Penny, leaving Tux to cross Icy Island and the lands beyond in pursuit. The setup belongs to the grand tradition of platform games in which a villain's chief architectural interest is placing hazards between two people who would rather be left alone. The SuperTux Team's free, open-source adventure embraces that tradition with cheerful art, a growing set of movement tricks and a community that keeps finding new places to send its hero.\n\nTux is the Linux mascot, but you do not need to know anything about Linux to understand the assignment. Move through side-scrolling levels, negotiate gaps and enemies, investigate suspicious blocks and reach the exit. World maps connect those levels into a journey, with icy landscapes giving way to other surroundings rather than a single endless snowfield. It is immediately recognizable platforming, which makes the details important. A jump's height, an enemy's approach and the amount of room available to land are the real vocabulary. The story supplies the excuse; the terrain supplies the conversation.\n\nAn egg turns small Tux into Big Tux, giving him more resilience and opening up useful actions. Holding a jump longer changes its height, while a backflip provides another way to reach above an ordinary leap. A buttjump lets him come down hard on boxes or suitable enemies. These moves give the same ledge several possible meanings: something to leap from, something to reach from below or a place from which to drop with intent. SuperTux is at its most enjoyable when a simple arrangement of platforms makes you think about which of those movements fits.\n\nFlowers extend that vocabulary. Fire Tux launches bouncing projectiles; Ice Tux fires shots that can temporarily freeze susceptible enemies. Air power changes movement, including a glide, while Earth power introduces a stone form. Those are different ways to approach space and danger rather than a procession of increasingly large damage numbers. A projectile can make an awkward enemy easier to handle, but keeping the flower matters because taking a hit can strip away the power. The next stretch therefore feels different depending on the form you managed to preserve.\n\nThe environments have more going on than rows of gaps. Bonus blocks hide useful items, wooden crates can be broken, and doors lead into other sections of a level. Portable trampolines let an object become part of a movement solution. Switches can change the level around you, while certain blocks respond to fire. Those interactions encourage a little curiosity between the running and jumping. A conspicuous object may be something to use rather than simply scenery to pass, and an apparently ordinary detour can offer a better way through the next obstacle.\n\nLight becomes particularly interesting around lanterns and magic blocks. A block that becomes solid under the right colored light turns illumination into a piece of the platforming, not just decoration. Carrying the appropriate lantern can change where Tux is able to stand. It is a neat departure from treating every problem as a test of jump timing: sometimes the task is to alter the space before crossing it. That kind of small environmental puzzle gives the darker areas a different rhythm from the open, snowy runs, without abandoning the game's straightforward controls.\n\nRecent development has done more than add another island to the menu. The 0.7 series reworked Story Mode, Revenge in Redmond and Bonus Island I, refreshed much of the artwork and added movement abilities including slope sliding, crawling and rock rolling. The Yeti and Ghost Tree bosses received attention alongside enemies such as Igel and Ghoul, while new arrivals include Granito and corrupted versions of that character. The result is a project willing to revisit how its existing world works. Returning players are not simply looking at the same adventure through a newer executable.\n\nCollecting also has a more concrete purpose through Tux Dolls that unlock bonus islands, and the item pocket adds another element to managing useful pickups. These additions make looking beyond the direct route more rewarding. They sit alongside the familiar attraction of finding a hidden passage or reaching something perched above the obvious path. SuperTux's cheerful presentation should not be confused with a promise that every collectible will be easy to reach. The satisfying ones ask you to understand the space a little better than you needed to merely finish the level.\n\nLocal multiplayer is now part of the game, giving the journey another way to be shared. Solo play remains a natural fit for concentrating on jumps, secrets and a level's particular tricks. Either way, the challenge can become demanding: a lost power-up narrows your options, a missed landing can end an attempt, and checkpoints only help once you have reached them. That makes it a lively family platformer rather than an automatic recommendation for every beginner. Its friendly penguin is approachable; some of the places he insists on visiting are less accommodating.\n\nBeyond the main selection, downloadable add-ons offer community-made levels and worlds, sometimes with their own tilesets and a distinct visual identity. The integrated editor lets players build levels and world maps, then share them as add-ons. This is where the open project becomes especially appealing. You can enjoy the existing adventure without touching a tool, or start asking how a favorite section was arranged and try making something of your own. Moving a platform a little farther away is a quick lesson in the difference between a clever challenge and an apology owed to everyone who plays it.\n\nPlayBound brings a few upgrades of its own. SuperTux installs from the PlayBound launcher in one click. Cloud saves come built in: the launcher backs up your progress after every session on Windows, Linux, and macOS, and a free PlayBound account restores it after a reinstall or on a new PC.\n\nSuperTux is still an evolving project, and its familiar rescue premise should not be mistaken for a promise of a fully finished, sprawling saga. What it offers is substantial platforming with room to explore, create and return. The best reason to play is wonderfully uncomplicated: Tux has a pleasing collection of ways to move, and the levels keep finding reasons to use them. A well-judged leap, a useful flower and a secret tucked just beyond the obvious route can still do a great deal of work.",
       "platforms": [
@@ -13361,12 +13765,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 50,
+            "players": 48,
             "servers": 44
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:49.833Z",
-          "fetchedAt": "2026-12-12T09:50:49.833Z"
+          "okAt": "2026-12-12T10:05:49.258Z",
+          "fetchedAt": "2026-12-12T10:05:49.258Z"
         },
         "configuredCounter": null
       },
@@ -13516,12 +13920,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 99833,
+            "players": 100795,
             "servers": 101
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.619Z",
-          "fetchedAt": "2026-12-12T09:45:54.619Z"
+          "okAt": "2026-12-12T10:05:49.905Z",
+          "fetchedAt": "2026-12-12T10:05:49.905Z"
         },
         "configuredCounter": null
       },
@@ -13608,12 +14012,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 2794,
+            "players": 3001,
             "servers": 100
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.481Z",
-          "fetchedAt": "2026-12-12T09:45:54.481Z"
+          "okAt": "2026-12-12T10:05:49.848Z",
+          "fetchedAt": "2026-12-12T10:05:49.848Z"
         },
         "configuredCounter": null
       },
@@ -13702,7 +14106,15 @@
       "playerCountAudit": {
         "steamAppId": "105600",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 26405,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.126Z",
+          "fetchedAt": "2026-12-12T10:05:51.126Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 105600,
@@ -13943,12 +14355,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 7205,
+            "players": 7226,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.277Z",
-          "fetchedAt": "2026-12-12T09:45:55.277Z"
+          "okAt": "2026-12-12T10:05:50.535Z",
+          "fetchedAt": "2026-12-12T10:05:50.535Z"
         },
         "configuredCounter": null
       },
@@ -14002,7 +14414,15 @@
       "playerCountAudit": {
         "steamAppId": "702120",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 43,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.269Z",
+          "fetchedAt": "2026-12-12T10:05:51.269Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 702120,
@@ -14328,7 +14748,15 @@
       "playerCountAudit": {
         "steamAppId": "3983810",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 717,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.893Z",
+          "fetchedAt": "2026-12-12T10:05:50.893Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 3983810,
@@ -14387,7 +14815,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 3,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.982Z",
+          "fetchedAt": "2026-12-12T10:05:50.982Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 2645580,
@@ -14578,12 +15014,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 10,
+            "players": 11,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.426Z",
-          "fetchedAt": "2026-12-12T09:45:55.426Z"
+          "okAt": "2026-12-12T10:05:50.729Z",
+          "fetchedAt": "2026-12-12T10:05:50.729Z"
         },
         "configuredCounter": null
       },
@@ -14659,12 +15095,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 11,
+            "players": 10,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.416Z",
-          "fetchedAt": "2026-12-12T09:45:55.416Z"
+          "okAt": "2026-12-12T10:05:50.717Z",
+          "fetchedAt": "2026-12-12T10:05:50.717Z"
         },
         "configuredCounter": null
       },
@@ -14868,12 +15304,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 7,
+            "players": 8,
             "servers": 3
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.455Z",
-          "fetchedAt": "2026-12-12T09:45:55.455Z"
+          "okAt": "2026-12-12T10:05:50.761Z",
+          "fetchedAt": "2026-12-12T10:05:50.761Z"
         },
         "configuredCounter": null
       },
@@ -15046,8 +15482,8 @@
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.148Z",
-          "fetchedAt": "2026-12-12T09:45:55.148Z"
+          "okAt": "2026-12-12T10:05:50.308Z",
+          "fetchedAt": "2026-12-12T10:05:50.308Z"
         },
         "configuredCounter": null
       },
@@ -15149,7 +15585,15 @@
       "playerCountAudit": {
         "steamAppId": "4341400",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 13,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.337Z",
+          "fetchedAt": "2026-12-12T10:05:51.337Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 4341400,
@@ -15202,7 +15646,15 @@
       "playerCountAudit": {
         "steamAppId": "408900",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 1,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.370Z",
+          "fetchedAt": "2026-12-12T10:05:51.370Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 408900,
@@ -15394,12 +15846,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 17286,
+            "players": 17410,
             "servers": 0
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:48.892Z",
-          "fetchedAt": "2026-12-12T09:50:48.892Z"
+          "okAt": "2026-12-12T10:05:48.624Z",
+          "fetchedAt": "2026-12-12T10:05:48.624Z"
         },
         "configuredCounter": null
       },
@@ -15482,8 +15934,8 @@
             "servers": 14
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:49.897Z",
-          "fetchedAt": "2026-12-12T09:50:49.897Z"
+          "okAt": "2026-12-12T10:05:49.286Z",
+          "fetchedAt": "2026-12-12T10:05:49.286Z"
         },
         "configuredCounter": null
       },
@@ -15669,12 +16121,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 7,
+            "players": 8,
             "servers": 39
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:49.780Z",
-          "fetchedAt": "2026-12-12T09:50:49.780Z"
+          "okAt": "2026-12-12T10:05:49.214Z",
+          "fetchedAt": "2026-12-12T10:05:49.214Z"
         },
         "configuredCounter": null
       },
@@ -15751,12 +16203,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 29,
+            "players": 27,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.782Z",
-          "fetchedAt": "2026-12-12T09:45:54.782Z"
+          "okAt": "2026-12-12T10:05:49.979Z",
+          "fetchedAt": "2026-12-12T10:05:49.979Z"
         },
         "configuredCounter": null
       },
@@ -15968,12 +16420,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 59036,
+            "players": 59792,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.938Z",
-          "fetchedAt": "2026-12-12T09:45:54.938Z"
+          "okAt": "2026-12-12T10:05:50.085Z",
+          "fetchedAt": "2026-12-12T10:05:50.085Z"
         },
         "configuredCounter": null
       },
@@ -16040,12 +16492,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 84352,
+            "players": 84563,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.220Z",
-          "fetchedAt": "2026-12-12T09:45:55.220Z"
+          "okAt": "2026-12-12T10:05:50.405Z",
+          "fetchedAt": "2026-12-12T10:05:50.405Z"
         },
         "configuredCounter": null
       },
@@ -16156,8 +16608,8 @@
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:52.540Z",
-          "fetchedAt": "2026-12-12T09:45:52.540Z"
+          "okAt": "2026-12-12T10:05:49.372Z",
+          "fetchedAt": "2026-12-12T10:05:49.372Z"
         },
         "configuredCounter": null
       },
@@ -16234,7 +16686,15 @@
       "playerCountAudit": {
         "steamAppId": "3339970",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 24,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.436Z",
+          "fetchedAt": "2026-12-12T10:05:51.436Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 3339970,
@@ -16299,12 +16759,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 11291,
+            "players": 11429,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:55.324Z",
-          "fetchedAt": "2026-12-12T09:45:55.324Z"
+          "okAt": "2026-12-12T10:05:50.608Z",
+          "fetchedAt": "2026-12-12T10:05:50.608Z"
         },
         "configuredCounter": null
       },
@@ -16473,7 +16933,15 @@
       "playerCountAudit": {
         "steamAppId": null,
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 1,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:51.115Z",
+          "fetchedAt": "2026-12-12T10:05:51.115Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 1996640,
@@ -16690,8 +17158,8 @@
             "servers": 5
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:53.679Z",
-          "fetchedAt": "2026-12-12T09:45:53.679Z"
+          "okAt": "2026-12-12T10:05:49.782Z",
+          "fetchedAt": "2026-12-12T10:05:49.782Z"
         },
         "configuredCounter": null
       },
@@ -16802,12 +17270,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 1392,
+            "players": 1411,
             "servers": 1
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:54.948Z",
-          "fetchedAt": "2026-12-12T09:45:54.948Z"
+          "okAt": "2026-12-12T10:05:50.097Z",
+          "fetchedAt": "2026-12-12T10:05:50.097Z"
         },
         "configuredCounter": null
       },
@@ -16999,12 +17467,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 7,
-            "servers": 98
+            "players": 3,
+            "servers": 100
           },
           "failed": false,
-          "okAt": "2026-12-12T09:50:49.849Z",
-          "fetchedAt": "2026-12-12T09:50:49.849Z"
+          "okAt": "2026-12-12T10:05:49.264Z",
+          "fetchedAt": "2026-12-12T10:05:49.264Z"
         },
         "configuredCounter": null
       },
@@ -17149,7 +17617,15 @@
       "playerCountAudit": {
         "steamAppId": "3715020",
         "providerRegistered": true,
-        "snapshot": null,
+        "snapshot": {
+          "totals": {
+            "players": 3,
+            "servers": 1
+          },
+          "failed": false,
+          "okAt": "2026-12-12T10:05:50.904Z",
+          "fetchedAt": "2026-12-12T10:05:50.904Z"
+        },
         "configuredCounter": {
           "provider": "steam-concurrent",
           "appId": 3715020,
@@ -17362,12 +17838,12 @@
         "providerRegistered": true,
         "snapshot": {
           "totals": {
-            "players": 8,
-            "servers": 17
+            "players": 9,
+            "servers": 18
           },
           "failed": false,
-          "okAt": "2026-12-12T09:45:52.581Z",
-          "fetchedAt": "2026-12-12T09:45:52.581Z"
+          "okAt": "2026-12-12T10:05:49.394Z",
+          "fetchedAt": "2026-12-12T10:05:49.394Z"
         },
         "configuredCounter": null
       },
