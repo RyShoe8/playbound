@@ -3,8 +3,8 @@
   "baselineCommit": "1975ec99",
   "scope": "Original 70 starter storefront slots across Steam, Epic and EA (65 distinct game identities). Research review is complete for each slot; unresolved means evidence was insufficient, not that a game-specific profile is finished.",
   "summary": {
-    "documented_preview": 35,
-    "reviewed_unresolved": 30,
+    "documented_preview": 36,
+    "reviewed_unresolved": 29,
     "publisher_declared_native": 5
   },
   "entries": [
@@ -36,9 +36,10 @@
         "storeId": "570"
       },
       "outcome": "reviewed_unresolved",
-      "finding": "Recent official announcements do not establish current controller support or a complete default binding table. Historical experimental controller support is insufficient to claim current native support.",
+      "finding": "Recent official announcements do not establish current controller support or a complete default binding table. Historical experimental controller support is insufficient to claim current native support. Follow-up inspection of shipped game/dota/cfg user_keys_default, configdefaults.pc and configschema found no gameplay-default table; game/core/cfg contains engine/debug bindings and must not be used as Dota gameplay defaults.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=570&l=english&cc=us"
+        "https://store.steampowered.com/api/appdetails?appids=570&l=english&cc=us",
+        "https://github.com/SteamTracking/GameTracking-Dota2/tree/master/game/dota/cfg"
       ],
       "officialNewsArticlesChecked": 100,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -576,11 +577,11 @@
         ],
         "appNames": []
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Official support and news were reviewed; rules references to a card controller do not indicate gamepad support. A complete current default shortcut table was not established.",
+      "outcome": "documented_preview",
+      "finding": "PC in-game keyboard-shortcut screen (December 2020 capture, reproduced by MTG Arena Zone) documents these defaults. A passes priority, B undoes, X toggles full control, Y cycles chat, Back shows phases, D-pad right holds Q for quick tap (press twice for float all); D-pad left passes until a response. Right stick and RT select cards. Full-turn skip and Shift combinations are deliberately unmapped. Compare against Options > Gameplay in your installed build. Epic PC preview; gameplay and physical controllers have not been tested.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=2141910&l=english&cc=us",
-        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+        "https://mtgazone.com/wp-content/uploads/2020/12/MTG-Arena-Keybindings.jpg",
+        "https://mtgazone.com/arena-hot-keys-and-interface-guide-simplify-your-game-with-these-easy-tricks/"
       ],
       "officialNewsArticlesChecked": 70,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -629,10 +630,11 @@
         "appNames": []
       },
       "outcome": "reviewed_unresolved",
-      "finding": "Developer posts discuss a gamepad UI, including the Bastion update. The exact Epic PC setup and scope still need confirmation before changing the native-support flag.",
+      "finding": "Developer posts discuss a gamepad UI, including the Bastion update. The exact Epic PC setup and scope still need confirmation before changing the native-support flag. Valve Deck compatibility report confirms a functional default controller configuration for Steam app 627690, but does not establish the Epic Windows input route.",
       "sources": [
         "https://store.steampowered.com/api/appdetails?appids=627690&l=english&cc=us",
-        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+        "https://api.egdata.app/collections/most-played?limit=50&page=1",
+        "https://store.steampowered.com/saleaction/ajaxgetdeckappcompatibilityreport?nAppID=627690"
       ],
       "officialNewsArticlesChecked": 100,
       "newsEvidence": "controller-publisher-news-research-20261212.json",

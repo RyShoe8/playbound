@@ -301,19 +301,59 @@
     "titles": [
       "Magic: The Gathering Arena"
     ],
-    "template": "pointer",
-    "assurance": "starter",
+    "template": "cursor",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=2141910&l=english&cc=us",
-      "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      "https://mtgazone.com/wp-content/uploads/2020/12/MTG-Arena-Keybindings.jpg",
+      "https://mtgazone.com/arena-hot-keys-and-interface-guide-simplify-your-game-with-these-easy-tricks/"
     ],
     "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / drag card"
+      },
+      "secondary": null,
+      "confirm": {
+        "key": "Space",
+        "label": "Pass priority"
+      },
+      "back": {
+        "key": "Z",
+        "label": "Undo"
+      },
+      "space": {
+        "key": "LeftCtrl",
+        "label": "Full control"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Cycle chat"
+      },
+      "shift": null,
+      "control": null,
       "middle": null,
+      "menu": null,
+      "inventory": {
+        "key": "L",
+        "label": "Show phases"
+      },
       "scrollUp": null,
-      "scrollDown": null
+      "scrollDown": null,
+      "previous": {
+        "key": "Enter",
+        "label": "Pass until response"
+      },
+      "next": {
+        "key": "Q",
+        "label": "Quick tap / press twice to float all"
+      }
     },
     "shortcuts": [],
-    "notes": "Official support and news were reviewed; rules references to a card controller do not indicate gamepad support. A complete current default shortcut table was not established."
+    "notes": "PC in-game keyboard-shortcut screen (December 2020 capture, reproduced by MTG Arena Zone) documents these defaults. A passes priority, B undoes, X toggles full control, Y cycles chat, Back shows phases, D-pad right holds Q for quick tap (press twice for float all); D-pad left passes until a response. Right stick and RT select cards. Full-turn skip and Shift combinations are deliberately unmapped. Compare against Options > Gameplay in your installed build. Epic PC preview; gameplay and physical controllers have not been tested."
   },
   {
     "titles": [
