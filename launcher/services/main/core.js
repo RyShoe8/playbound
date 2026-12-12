@@ -481,7 +481,22 @@ function loadState() {
 
 function saveState(state) {
   fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
-  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  const data = JSON.stringify(state, null, 2);
+  const temporary = `${STATE_FILE}.tmp-${crypto.randomUUID()}`;
+  let fd;
+  let owned = false;
+  try {
+    fd = fs.openSync(temporary, "wx", 0o600);
+    owned = true;
+    fs.writeFileSync(fd, data);
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = undefined;
+    fs.renameSync(temporary, STATE_FILE);
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+    if (owned) fs.rmSync(temporary, { force: true });
+  }
 }
 
 const DEFAULT_EDITION_SLUG = "official";

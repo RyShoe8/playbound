@@ -688,9 +688,10 @@ function gameRequiresPurchase(detail) {
   return Boolean(detail?.commerce?.requiresPurchase);
 }
 
-function buildGameCommerceHtml(detail) {
+export function buildGameCommerceHtml(detail) {
   const c = detail?.commerce;
-  if (!c?.requiresPurchase) return "";
+  const searches = Array.isArray(c?.marketplaceSearches) ? c.marketplaceSearches : [];
+  if (!c?.requiresPurchase && !searches.length) return "";
   const buy = c.buy;
   const usual =
     typeof c.regularPriceCents === "number" &&
@@ -741,14 +742,20 @@ function buildGameCommerceHtml(detail) {
         )
         .join("")}</ul>`
     : "";
+  const searchesHtml = searches.length
+    ? `<ul class="detail-commerce-sources">${searches.map((search) =>
+      `<li><button type="button" class="detail-commerce-source" data-commerce-url="${escapeHtml(search.url)}">${escapeHtml(search.label)}</button></li>`
+    ).join("")}</ul><p class="detail-commerce-note">Listings vary. Check the platform, edition, condition, and any required activation key before buying.${!c.requiresPurchase ? " This game is available to play free; a marketplace purchase is optional." : ""}${searches.some((s) => s.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}</p>`
+    : "";
   return `
     <section class="detail-section detail-commerce" id="detail-commerce">
-      <h2 class="detail-section-title">${buy ? `Get ${escapeHtml(detail.title)}` : `To play ${escapeHtml(detail.title)}`}</h2>
+      <h2 class="detail-section-title">${buy ? `Get ${escapeHtml(detail.title)}` : c.requiresPurchase ? `To play ${escapeHtml(detail.title)}` : "Marketplace"}</h2>
       ${priceHtml}
       ${requiresHtml}
       ${ctaHtml}
       ${sourcesHtml}
-      <p class="detail-commerce-note">PlayBound does not sell this game. Once you own it, install the PlayBound edition from the header or the Install tab.</p>
+      ${searchesHtml}
+      ${c.requiresPurchase ? '<p class="detail-commerce-note">PlayBound does not sell this game. Once you own it, install the PlayBound edition from the header or the Install tab.</p>' : ""}
     </section>
   `;
 }

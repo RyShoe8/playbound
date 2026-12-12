@@ -1,0 +1,209 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const vm = require("node:vm");
+const { readStoreInventory } = require("./storeInventory");
+
+test("Steam metadata is considered even when the primary download is from GOG", () => {
+  const { steamAppIdFor } = require("./main/steam");
+  assert.equal(steamAppIdFor({ url: "https://www.gog.com/game/example", links: { steam: "https://store.steampowered.com/app/12345" } }), "12345");
+});
+
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "playbound-inventory-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  function write(relative, content = "game") {
+    const file = path.join(root, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+    return file;
+  }
+  const findExecutable = (dir) => fs.existsSync(path.join(dir, "game.exe")) ? path.join(dir, "game.exe") : null;
+  return { root, write, findExecutable };
+}
+
+test("discovers non-catalog Steam installs across libraries, skipping incomplete and stale manifests", (t) => {
+  const { root, write, findExecutable } = fixture(t);
+  for (const [id, flags, folder] of [[10, 4, "First"], [20, 4, "Second"], [30, 2, "Downloading"], [40, 4, "Missing"]]) {
+    write(`${id}/steamapps/appmanifest_${id}.acf`, `"appid" "${id}" "name" "Game ${id}" "StateFlags" "${flags}" "installdir" "${folder}"`);
+    if (id !== 40) write(`${id}/steamapps/common/${folder}/game.exe`);
+  }
+  const result = readStoreInventory({ steamRoots: [10, 20, 30, 40].map((id) => path.join(root, String(id))), findExecutable });
+  assert.deepEqual(result.map((r) => r.slug), ["custom-steam-10", "custom-steam-20"]);
+});
+
+test("GOG native/uninstall records work in arbitrary folders and deduplicate", (t) => {
+  const { root, write, findExecutable } = fixture(t);
+  const exe = write("odd-location/game.exe");
+  const row = { PSChildName: "GOG 123_is1", DisplayName: "Old Game", InstallLocation: path.dirname(exe), DisplayIcon: `"${exe}",0` };
+  const result = readStoreInventory({ uninstallRows: [row, { ...row, PSChildName: "GOG 123" }, { ...row, PSChildName: "Not a game" }], findExecutable });
+  assert.equal(result.length, 1);
+  assert.equal(result[0].exe, exe);
+  assert.equal(result[0].dir, path.join(root, "odd-location"));
+});
+
+test("unreadable libraries, tools, traversal, and external icon targets do not become games", (t) => {
+  const { root, write, findExecutable } = fixture(t);
+  write("steamapps/appmanifest_10.acf", '"appid" "10" "name" "Bad" "StateFlags" "4" "installdir" "../escape"');
+  const exe = write("outside/game.exe");
+  fs.mkdirSync(path.join(root, "empty"));
+  const result = readStoreInventory({ steamRoots: [root, path.join(root, "missing")], uninstallRows: [
+    { PSChildName: "GOG 1", DisplayName: "Old Game", InstallLocation: path.join(root, "empty"), DisplayIcon: exe },
+    { PSChildName: "GOG 2", DisplayName: "Dedicated Server", InstallLocation: path.dirname(exe) },
+  ], findExecutable });
+  assert.deepEqual(result, []);
+});
+
+test("catalog registry discovery trusts exact custom-folder matches but never a sequel prefix", () => {
+  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+  const body = source.slice(source.indexOf("function matchUninstallDump("), source.indexOf("let libraryScanCandidates"));
+  const remembered = [];
+  const exe = path.resolve("custom/Game.exe");
+  const context = { fs: { existsSync: (p) => p === exe }, path,
+    knownExecutablePathsFor: () => [], stripRegQuotes: (s) => s,
+    isUninstallerExe: () => false, rememberLocatedRoot: (p) => remembered.push(p),
+    findExecutable: () => null, exeHintFor: () => null };
+  vm.createContext(context);
+  vm.runInContext(body, context);
+  const entry = { title: "Old Game" };
+  assert.equal(context.matchUninstallDump(entry, [{ DisplayName: "Old Game 2", DisplayIcon: exe }]), null);
+  assert.equal(context.matchUninstallDump(entry, [{ DisplayName: "Old Game", DisplayIcon: exe }]), exe);
+  assert.deepEqual(remembered, [exe]);
+});
+
+test("Add Game checks Steam manifests, imports selected non-catalog records, and rechecks files", async () => {
+  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+  const start = source.indexOf("let libraryScanCandidates");
+  const end = source.indexOf("/**\n * One-shot:", start);
+  const endCrlf = source.indexOf("/**\r\n * One-shot:", start);
+  const stored = {};
+  let exists = true;
+  const entry = { slug: "catalog-game", title: "Catalog Game" };
+  const context = {
+    path,
+    _steamLibraryDirs: [], _steamLibraryRoots: [], catalog: [entry], process: { platform: "win32" },
+    loadState: () => stored, saveState: (next) => Object.assign(stored, next),
+    exeOnDisk: (record) => exists && record?.exe,
+    findKnownPathOnly: () => null, findExeInSlugGamesDir: () => null,
+    findSteamInstallExe: () => "C:\\Steam\\Catalog\\game.exe", findExeInStoreTitleDirs: () => null,
+    listUninstallRegistryDump: async () => [], matchUninstallDump: () => null,
+    steamLibraryDirs: () => [], listFixedDriveRoots: () => [], findExecutable: () => null,
+    normalizeFsPath: (s) => s.toLowerCase(), setImmediate, win: null,
+    catalogEntry: (slug) => slug === entry.slug ? entry : null,
+    rememberLocatedRoot: () => {}, markInstalledFromExe: (slug, _entry, exe) => { stored[slug] = { exe }; },
+    require: () => ({ standardInstallationRoots: () => ({}), readStoreInventory: () => [{ slug: "custom-steam-99", title: "Another", store: "steam", storeId: "99", dir: "D:\\Other", exe: "D:\\Other\\game.exe" }] }),
+  };
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, end >= 0 ? end : endCrlf), context);
+  const found = await context.listLibraryScanCandidates();
+  assert.equal(found.length, 2);
+  assert.equal(context.addScannedLibraryGames(["custom-steam-99", "custom-steam-777"]).added.length, 1);
+  assert.equal(stored["custom-steam-99"].editions.default.storeId, "99");
+  assert.equal(stored["catalog-game"], undefined);
+  delete stored["custom-steam-99"];
+  exists = false;
+  assert.equal(context.addScannedLibraryGames(["custom-steam-99"]).added.length, 0);
+});
+
+test("standard folder discovery accepts short exact titles and nested Xbox Content executables, not sequels", (t) => {
+  const { root, write } = fixture(t);
+  const exe = write("XboxGames/Prey/Content/Binaries/Win64/Prey.exe");
+  write("XboxGames/Prey 2/Content/Prey.exe");
+  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+  const start = source.indexOf("function findExeInStoreTitleDirs(");
+  const context = { fs, path, process: { platform: "win32" },
+    catalogFixes: { storeFolderNames: () => [] }, fixesForEntry: () => ({}),
+    expectedExeBasenames: () => ["prey.exe"], isUninstallerExe: () => false,
+    shouldSkipScanDir: () => false, rememberLocatedRoot: () => {}, isAllowedExecutablePath: () => true };
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, source.indexOf("function findKnownExecutable(", start)), context);
+  assert.equal(context.findExeInStoreTitleDirs({ title: "Prey" }, [path.join(root, "XboxGames")]), exe);
+  fs.unlinkSync(exe);
+  assert.equal(context.findExeInStoreTitleDirs({ title: "Prey" }, [path.join(root, "XboxGames")]), null);
+});
+
+test("Epic's manifest executable and launch route survive a catalog folder match", async () => {
+  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+  const start = source.indexOf("let libraryScanCandidates");
+  const entry = { slug: "catalog-game", title: "Catalog Game" };
+  const dir = path.resolve("epic-installed");
+  const exe = path.join(dir, "Binaries", "game.exe");
+  const stored = {};
+  const context = { path, process: { platform: "win32" }, catalog: [entry], setImmediate, win: null,
+    _steamLibraryDirs: [], _steamLibraryRoots: [], loadState: () => stored, saveState: () => {},
+    exeOnDisk: (record) => record?.exe, findKnownPathOnly: () => null, findExeInSlugGamesDir: () => null,
+    findSteamInstallExe: () => null, findExeInStoreTitleDirs: () => path.join(dir, "helper.exe"),
+    listUninstallRegistryDump: async () => [], listFixedDriveRoots: () => [], steamLibraryDirs: () => [],
+    findExecutable: () => null, normalizeFsPath: (value) => value.toLowerCase(), catalogEntry: () => entry,
+    markInstalledFromExe: (slug, _entry, detected) => { stored[slug] = { exe: detected, editions: { default: { exe: detected } } }; },
+    require: () => ({ standardInstallationRoots: () => ({}), readStoreInventory: () => [
+      { slug: "custom-epic-artifact", title: "Catalog Game", store: "epic", storeId: "Artifact", dir, exe },
+    ] }),
+  };
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, source.indexOf("/**", start)), context);
+  const found = await context.listLibraryScanCandidates();
+  assert.equal(found.length, 1);
+  assert.equal(found[0].slug, entry.slug);
+  assert.equal(found[0].exe, exe);
+  context.addScannedLibraryGames([entry.slug]);
+  assert.equal(stored[entry.slug].store, "epic");
+  assert.equal(stored[entry.slug].editions.default.storeId, "Artifact");
+  assert.equal(stored[entry.slug].editions.default.dir, dir);
+});
+
+test("Epic manifests discover relocated games and use the declared executable, not a helper", (t) => {
+  const { root, write, findExecutable } = fixture(t);
+  const exe = write("custom-location/Binaries/Win64/play.exe");
+  write("custom-location/game.exe");
+  const item = { AppName: "Artifact_123", DisplayName: "Epic Game", InstallLocation: path.join(root, "custom-location"),
+    LaunchExecutable: "Binaries/Win64/play.exe", AppCategories: ["games"], MainGameAppName: "Artifact_123", bIsIncompleteInstall: false };
+  write("manifests/a.item", JSON.stringify(item));
+  write("manifests/b.item", JSON.stringify(item));
+  write("manifests/broken.item", "{");
+  const records = readStoreInventory({ epicManifestRoots: [path.join(root, "manifests"), path.join(root, "missing")], findExecutable });
+  assert.equal(records.length, 1);
+  assert.equal(records[0].store, "epic");
+  assert.equal(records[0].storeId, "Artifact_123");
+  assert.equal(records[0].exe, exe);
+});
+
+test("Epic excludes incomplete installs, DLC, tools, missing targets and escaping paths", (t) => {
+  const { root, write, findExecutable } = fixture(t);
+  write("game/game.exe");
+  write("outside.exe");
+  const base = { AppName: "Base", DisplayName: "Example", InstallLocation: path.join(root, "game"), LaunchExecutable: "game.exe" };
+  const invalid = [{ bIsIncompleteInstall: true }, { bIsIncompleteInstall: "true" }, { bIsExecutable: false },
+    { AppCategories: ["engines"] }, { MainGameAppName: "Other" }, { LaunchExecutable: "../outside.exe" },
+    { LaunchExecutable: "missing.exe" }, { InstallLocation: "relative" }, { AppName: "bad?command" }, { LaunchExecutable: "game.cmd" }];
+  invalid.forEach((extra, i) => write(`manifests/${i}.item`, JSON.stringify({ ...base, ...extra })));
+  assert.deepEqual(readStoreInventory({ epicManifestRoots: [path.join(root, "manifests")], findExecutable }), []);
+});
+
+test("GOG offline metadata discovers games without registry entries and avoids duplicate DLC", (t) => {
+  const { root, write, findExecutable } = fixture(t);
+  const exe = write("GOG Games/Classic/play.exe");
+  write("GOG Games/Classic/goggame-123.info", JSON.stringify({ gameId: "123", rootGameId: "123", name: "Classic",
+    playTasks: [{ type: "FileTask", isPrimary: true, path: "play.exe" }] }));
+  write("GOG Games/Classic/goggame-456.info", JSON.stringify({ gameId: "456", rootGameId: "123", name: "Classic DLC" }));
+  const records = readStoreInventory({ gameRoots: [path.join(root, "GOG Games")], findExecutable });
+  assert.equal(records.length, 1);
+  assert.equal(records[0].exe, exe);
+  assert.equal(records[0].slug, "custom-gog-123");
+});
+
+test("standard locations cover all supplied drives and relocated Windows program folders", () => {
+  const { standardInstallationRoots } = require("./installationRoots");
+  const roots = standardInstallationRoots({ drives: ["C:\\", "Z:\\"], env: { ProgramFiles: "F:\\Programs", ProgramData: "F:\\Data", LOCALAPPDATA: "F:\\User\\Local" } });
+  for (const folder of ["Epic Games", "EA Games", "Origin Games", "XboxGames", "GOG Games", "Battle.net", "Ubisoft\\Ubisoft Game Launcher\\games"]) {
+    assert.ok(roots.gameRoots.includes(`Z:\\${folder}`), folder);
+  }
+  assert.ok(roots.gameRoots.includes("F:\\Programs\\EA Games"));
+  assert.ok(roots.steamRoots.includes("Z:\\SteamLibrary"));
+  assert.ok(roots.epicManifestRoots.includes("F:\\Data\\Epic\\EpicGamesLauncher\\Data\\Manifests"));
+  assert.ok(!roots.gameRoots.some((root) => /WindowsApps/i.test(root)));
+  assert.equal(roots.gameRoots.length, new Set(roots.gameRoots.map((root) => root.toLowerCase())).size);
+});

@@ -229,3 +229,31 @@ test("corrupt restore backup propagates failure without deleting backup or chang
   assert.equal(f.removals.length, 0);
   assert.equal(f.saves, 0);
 });
+
+test("failed rollback state persistence retains the backup and permits a safe retry", t => {
+  const f = fixture(t), rollback = f.installUpdate(), before = f.state;
+  const save = f.context.saveState;
+  f.context.saveState = () => { throw new Error("state disk full"); };
+  assert.throws(() => f.context.settleModRollback("mod", true, { manual: true }), /state disk full/);
+  assert.deepEqual(f.state, before);
+  assert.equal(fs.existsSync(rollback.dir), true);
+  assert.equal(f.read(f.target, "engine.dll"), "engine-v1");
+  assert.equal(f.removals.length, 0);
+  assert.equal(f.notices.length, 0);
+  f.context.saveState = save;
+  assert.equal(f.context.settleModRollback("mod", true, { manual: true }).status, "restored");
+  assert.equal(f.record.version, "1");
+  assert.equal(f.record.rollback, undefined);
+});
+
+test("cleanup failure after persisted rollback keeps restored files and version", t => {
+  const f = fixture(t), rollback = f.installUpdate();
+  f.context.fs.renameSync = () => { throw new Error("backup directory locked"); };
+  assert.equal(f.context.settleModRollback("mod", true, { manual: true }).status, "restored");
+  assert.equal(f.record.version, "1");
+  assert.equal(f.record.rollback, undefined);
+  assert.equal(f.read(f.target, "engine.dll"), "engine-v1");
+  assert.equal(fs.existsSync(rollback.dir), true);
+  assert.equal(f.removals.length, 0);
+  assert.match(f.notices.at(-1), /restored to 1/);
+});

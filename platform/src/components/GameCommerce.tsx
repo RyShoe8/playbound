@@ -11,6 +11,7 @@ import { withStoreAffiliate, type StoreAffiliateMap } from "@/lib/access/storeUr
 import { TelemetryAnchor } from "@/components/TelemetryAnchor";
 import { useGameTier } from "@/components/AccessTiersProvider";
 import { cn } from "@/lib/utils";
+import { ebayGameSearch } from "@/lib/commerce/marketplaceSearch";
 
 export type { StoreAffiliateMap };
 
@@ -145,25 +146,24 @@ export function GetGameStoreButtons({
 }
 
 /**
- * Where to buy a paid title, and that PlayBound is not the shop.
- *
- * Free games render nothing. Engines that need a paid original point at that
- * game rather than pretending the engine is for sale.
+ * Verified offers plus an optional marketplace search for every title.
  */
 export function GameCommerce({
   game,
   affiliates,
+  marketplaceOnly = false,
 }: {
   game: Game;
   affiliates?: StoreAffiliateMap;
+  marketplaceOnly?: boolean;
 }) {
   const paid = gameRequiresPurchase(game.access);
-  const buy = bestPurchase(game.access);
-  const sources = activeOffers(game.access).slice().sort((a, b) => a.priceCents - b.priceCents);
+  const buy = marketplaceOnly ? null : bestPurchase(game.access);
+  const sources = marketplaceOnly ? [] : activeOffers(game.access).slice().sort((a, b) => a.priceCents - b.priceCents);
   const tier = useGameTier(game.slug);
-  const required = tier.requires.filter((r) => r.slug && r.slug !== game.slug);
+  const required = marketplaceOnly ? [] : tier.requires.filter((r) => r.slug && r.slug !== game.slug);
 
-  if (!paid) return null;
+  const marketplace = ebayGameSearch(game, affiliates);
 
   const usual =
     game.access?.regularPriceCents &&
@@ -174,7 +174,7 @@ export function GameCommerce({
 
   return (
     <section className="max-w-md rounded-xl border border-border bg-card p-5">
-      <h2 className="text-lg font-bold">{buy ? `Get ${game.title}` : `To play ${game.title}`}</h2>
+      <h2 className="text-lg font-bold">{buy ? `Get ${game.title}` : paid && !marketplaceOnly ? `To play ${game.title}` : "Marketplace"}</h2>
       {buy ? (
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <p className="text-3xl font-extrabold tabular-nums">{formatCents(buy.priceCents)}</p>
@@ -184,7 +184,7 @@ export function GameCommerce({
             </p>
           ) : null}
         </div>
-      ) : game.access?.qualifyingPriceCents ? (
+      ) : !marketplaceOnly && game.access?.qualifyingPriceCents ? (
         <p className="mt-3 text-3xl font-extrabold tabular-nums">
           {formatCents(game.access.qualifyingPriceCents)}
         </p>
@@ -249,10 +249,27 @@ export function GameCommerce({
         </ul>
       ) : null}
 
-      <p className="mt-4 text-xs text-muted-foreground">
+      <div className="mt-4 border-t border-border pt-4">
+        <TelemetryAnchor
+          href={marketplace.url}
+          target="_blank"
+          rel={marketplace.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+          className="inline-flex items-center gap-2 font-semibold hover:text-primary"
+          event="purchase_clicked"
+          properties={{ gameSlug: game.slug, retailer: "eBay", affiliate: marketplace.affiliate, surface: "marketplace_search" }}
+        >
+          <ExternalLink className="size-4" /> Search eBay
+        </TelemetryAnchor>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Listings vary. Check the platform, edition, condition, and any required activation key before buying.
+          {!paid ? " This game is available to play free; a marketplace purchase is optional." : ""}
+          {marketplace.affiliate ? " PlayBound may earn a commission from qualifying purchases." : ""}
+        </p>
+      </div>
+      {paid && !marketplaceOnly ? <p className="mt-4 text-xs text-muted-foreground">
         PlayBound does not sell this game. Once you own it, install the PlayBound
         edition from the header or the Install tab.
-      </p>
+      </p> : null}
     </section>
   );
 }

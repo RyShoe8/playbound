@@ -260,6 +260,47 @@ test("rollback supports a partial merge and repeat restore", t => {
   assert.deepEqual(restoreModFiles(f.rollback, f.target), { restored: 0, preserved: 0 });
 });
 
+for (const phase of ["update", "restore"]) {
+  test(`${phase} refuses a locked destination without deleting the installed file`, t => {
+    const f = rollbackFixture(t);
+    if (phase === "restore") mergeModFiles(f.incoming, f.target, f.stamps);
+    const originalRename = fs.renameSync;
+    const locked = path.join(f.target, "changed.cfg");
+    const rename = t.mock.method(fs, "renameSync", (source, dest) => {
+      if (dest === locked) throw Object.assign(new Error("locked destination"), { code: "EPERM" });
+      return originalRename(source, dest);
+    });
+    assert.throws(() => phase === "update" ? mergeModFiles(f.incoming, f.target, f.stamps)
+      : restoreModFiles(f.rollback, f.target), /locked destination/);
+    rename.mock.restore();
+    assert.equal(f.read("target/changed.cfg"), phase === "update" ? "old!" : "new!");
+    assert.equal(restoreModFiles(f.rollback, f.target).preserved, 0);
+    assert.ok(!fs.readdirSync(f.target).some(name => name.startsWith(".playbound-mod-write-")));
+  });
+  test(`${phase} copy failure leaves whole files so rollback remains retryable`, t => {
+    const f = rollbackFixture(t);
+    if (phase === "restore") mergeModFiles(f.incoming, f.target, f.stamps);
+    const originalCopy = fs.copyFileSync;
+    const failingSource = path.join(phase === "update" ? f.incoming : f.rollback.dir, "changed.cfg");
+    const copy = t.mock.method(fs, "copyFileSync", (source, dest, ...args) => {
+      if (source === failingSource) {
+        fs.writeFileSync(dest, "partial bytes");
+        throw Object.assign(new Error("injected disk full"), { code: "ENOSPC" });
+      }
+      return originalCopy(source, dest, ...args);
+    });
+    assert.throws(() => phase === "update"
+      ? mergeModFiles(f.incoming, f.target, f.stamps)
+      : restoreModFiles(f.rollback, f.target), /injected disk full/);
+    copy.mock.restore();
+    assert.equal(f.read("target/changed.cfg"), phase === "update" ? "old!" : "new!");
+    assert.equal(restoreModFiles(f.rollback, f.target).preserved, 0);
+    assert.equal(f.read("target/changed.cfg"), "old!");
+    assert.deepEqual(restoreModFiles(f.rollback, f.target), { restored: 0, preserved: 0 });
+    assert.ok(!fs.readdirSync(f.target).some(name => name.startsWith(".playbound-mod-write-")));
+  });
+}
+
 for (const rel of ["../outside.cfg", "nested/../../outside.cfg", "C:/outside.cfg", "C:outside.cfg", "file:stream", "dir./file", "dir /file"]) {
   test(`mod snapshot and merge reject unsafe saved path ${rel}`, t => {
     const f = rollbackFixture(t);

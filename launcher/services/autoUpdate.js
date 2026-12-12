@@ -162,6 +162,24 @@ function carryPlayerFiles(previousDir, newDir, installedAtMs) {
   return carried;
 }
 
+function replaceModFile(source, dest) {
+  // Keep the installed file intact if copying runs out of room or is
+  // interrupted. Rename within the same directory only after a complete copy;
+  // a locked destination must fail without deleting the current file.
+  const temporary = path.join(path.dirname(dest), `.playbound-mod-write-${crypto.randomUUID()}.tmp`);
+  let cleanup = true;
+  try {
+    try { fs.copyFileSync(source, temporary, fs.constants.COPYFILE_EXCL); }
+    catch (error) {
+      if (error.code === "EEXIST") cleanup = false;
+      throw error;
+    }
+    fs.renameSync(temporary, dest);
+  } finally {
+    if (cleanup) fs.rmSync(temporary, { force: true });
+  }
+}
+
 /**
  * Lays an unpacked mod over its target folder and returns the new stamps. With
  * the previous stamps, a file the player edited is left alone and a file the
@@ -183,7 +201,7 @@ function mergeModFiles(unpackedDir, targetDir, previousStamps) {
       continue;
     }
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(path.join(unpackedDir, rel), dest);
+    replaceModFile(path.join(unpackedDir, rel), dest);
     const stat = fs.statSync(dest);
     stamps[rel] = { size: stat.size, mtimeMs: stat.mtimeMs };
   }
@@ -315,7 +333,7 @@ function restoreModFiles({ dir: rollbackDir, saved = [], added = [] }, targetDir
     if (remove) fs.rmSync(dest, { force: true });
     else {
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.copyFileSync(source, dest);
+      replaceModFile(source, dest);
     }
   }
   return { restored: operations.length, preserved };

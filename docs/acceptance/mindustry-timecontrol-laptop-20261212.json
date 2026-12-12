@@ -67,5 +67,37 @@
     "method": "Downloaded pinned GitHub archive, extracted it and ran normalizeGithubModSource",
     "executed": false,
     "note": "Separate static archive check; native initialization evidence above uses the compatible v7 revisions"
+  },
+  "atomicCopyRecheck": {
+    "status": "passed-native-initialization",
+    "jarSha256": "67b2e5c7575e564b184ed11e139c01ddc140afd28b238715e7d42e81612fdfbe",
+    "updateFilesMatch": true,
+    "rollbackFilesMatch": true,
+    "runs": [
+      {
+        "label": "updated",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "initialized": true,
+        "scriptError": false,
+        "logSha256": "84dbdd203e5d6675d514a637b126400ac2a0fa7b8b7b0e9e54e9a7f1601efd89"
+      },
+      {
+        "label": "restored",
+        "code": 0,
+        "signal": null,
+        "timedOut": false,
+        "initialized": true,
+        "scriptError": false,
+        "logSha256": "e216d3eb310082905a27967384a5779ffcc814d295e789eeb838721e1b4c80f4"
+      }
+    ],
+    "rollback": {
+      "restored": 8,
+      "preserved": 0
+    },
+    "localEvidenceDirectory": "playbound-laptop-20261212/timecontrol-native-atomic (Codex validation directory)",
+    "note": "Same reviewed v7 source revisions, separate profile, uncommitted atomic-copy implementation. Native initialization only."
   }
 }

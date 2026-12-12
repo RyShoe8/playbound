@@ -308,8 +308,7 @@ async function toggleLibraryAddPanel(forceOpen = false) {
   panel.classList.remove("hidden");
   panel.innerHTML = `<p class="view-sub">Scanning this ${isMacOS() ? "Mac" : "PC"} for installed games…</p>`;
 
-  const [catalog, installed, scanned] = await Promise.all([
-    window.playbound.getCatalog(),
+  const [installed, scanned] = await Promise.all([
     window.playbound.getInstalled(),
     window.playbound.scanLibraryCandidates
       ? window.playbound.scanLibraryCandidates().catch(() => [])
@@ -318,10 +317,6 @@ async function toggleLibraryAddPanel(forceOpen = false) {
   const ready = new Set(
     (installed || []).filter((g) => g.exe && !g.pending).map((g) => g.slug)
   );
-  const catalogList = Array.isArray(catalog) ? catalog : catalog?.games || [];
-  const games = catalogList
-    .filter((g) => g?.slug && !ready.has(g.slug))
-    .sort((a, b) => String(a.title).localeCompare(String(b.title)));
   const candidates = (Array.isArray(scanned) ? scanned : []).filter((g) => g?.slug && !ready.has(g.slug));
 
   panel.innerHTML = `
@@ -331,7 +326,7 @@ async function toggleLibraryAddPanel(forceOpen = false) {
     </div>
     <div id="library-scan-block" style="margin: 12px 0; padding: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px;">
       <strong style="display:block;font-size:13px;color:var(--text,#fff)">Found on this ${isMacOS() ? "Mac" : "PC"}</strong>
-      <p class="view-sub" style="margin:4px 0 8px;font-size:11px;">Select catalog games the scanner located, then add them to your library.</p>
+      <p class="view-sub" style="margin:4px 0 8px;font-size:11px;">Select installed games to add. Steam, Epic Games, and GOG installs outside the PlayBound catalog can be added too. Other games are checked in standard installation folders and registered locations.</p>
       <div id="library-scan-list"></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
         <button type="button" class="btn-primary btn-sm" id="btn-add-scanned" ${candidates.length ? "" : "disabled"}>Add selected</button>
@@ -344,15 +339,12 @@ async function toggleLibraryAddPanel(forceOpen = false) {
       </div>
       <button type="button" class="btn-secondary btn-sm" id="btn-add-custom-exe">Browse ${executableNoun()}</button>
     </div>
-    <input type="search" id="library-add-search" class="library-add-search" placeholder="Search catalog games to locate…" autocomplete="off" />
-    <p class="view-sub" style="margin:8px 0">Pick a catalog game if the scanner missed it:</p>
-    <div id="library-add-list" class="library-add-list"></div>
   `;
 
   const scanList = document.getElementById("library-scan-list");
   if (scanList) {
     if (!candidates.length) {
-      scanList.innerHTML = `<p class="view-sub" style="margin:0;font-size:12px;">No catalog installs found automatically.</p>`;
+      scanList.innerHTML = `<p class="view-sub" style="margin:0;font-size:12px;">No additional installed games found automatically.</p>`;
     } else {
       scanList.innerHTML = candidates
         .map(
@@ -375,8 +367,8 @@ async function toggleLibraryAddPanel(forceOpen = false) {
     try {
       setStatus(`Adding ${slugs.length} game${slugs.length === 1 ? "" : "s"}…`);
       const res = await window.playbound.addScannedGames(slugs);
-      const added = res?.added?.length || slugs.length;
-      setStatus(`Added ${added} game${added === 1 ? "" : "s"} to your library.`);
+      const added = res?.added?.length || 0;
+      setStatus(`Added ${added} of ${slugs.length} selected game${slugs.length === 1 ? "" : "s"} to your library.${added < slugs.length ? " Some installs could no longer be found; scan again or browse to locate them." : ""}`);
       toggleLibraryAddPanel(false);
       api.renderLibraryView();
     } catch (err) {
@@ -400,54 +392,11 @@ async function toggleLibraryAddPanel(forceOpen = false) {
     }
   });
 
-  const listEl = document.getElementById("library-add-list");
-  const searchEl = document.getElementById("library-add-search");
-
-  function paint(filter = "") {
-    const q = filter.trim().toLowerCase();
-    const filtered = q
-      ? games.filter(
-          (g) =>
-            String(g.title).toLowerCase().includes(q) ||
-            String(g.slug).toLowerCase().includes(q)
-        )
-      : games;
-    listEl.replaceChildren();
-    if (!filtered.length) {
-      listEl.innerHTML = `<p class="view-sub">No matching games.</p>`;
-      return;
-    }
-    for (const game of filtered) {
-      const row = document.createElement("button");
-      row.type = "button";
-      row.className = "library-add-row";
-      row.innerHTML = `<span class="library-add-row-title">${escapeHtml(game.title)}</span>
-        <span class="library-add-row-hint">Find install automatically; choose a file if needed</span>`;
-      row.addEventListener("click", async () => {
-        try {
-          setStatus(`Searching this PC for ${game.title}…`);
-          const res = await window.playbound.locateExe(game.slug);
-          if (res?.status === "cancelled") {
-            setStatus("Locate cancelled.");
-            return;
-          }
-          setStatus(`${game.title} added to library.`);
-          api.renderLibraryView();
-        } catch (err) {
-          setStatus(err.message || String(err), true);
-        }
-      });
-      listEl.appendChild(row);
-    }
-  }
-
-  paint();
-  searchEl?.addEventListener("input", () => paint(searchEl.value));
   document.getElementById("library-add-close")?.addEventListener("click", () => {
     panel.classList.add("hidden");
     panel.replaceChildren();
   });
-  searchEl?.focus();
+
 }
 
 /**
@@ -901,10 +850,13 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
 
     if (allEditions.length > 1) {
       const partyBtn = buildStartPartyButton(game, { ...opts, editions: allEditions });
-      if (partyBtn) {
+      const saveEdition = allEditions.find((ed) => ed.isInstalled && ed.slug === game.editionSlug) || allEditions.find((ed) => ed.isInstalled);
+      const cloudButton = saveEdition ? buildCloudSavesButton(block, game, saveEdition) : null;
+      if (partyBtn || cloudButton) {
         const group = document.createElement("div");
         group.className = "library-action-group";
-        group.appendChild(partyBtn);
+        if (partyBtn) group.appendChild(partyBtn);
+        if (cloudButton) group.appendChild(cloudButton);
         actions.appendChild(group);
         head.appendChild(actions);
       }
@@ -979,6 +931,8 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
             launchEdition(ed);
           });
           rowActions.appendChild(playBtn);
+          const cloudButton = buildCloudSavesButton(block, game, ed, true);
+          if (cloudButton) rowActions.appendChild(cloudButton);
 
           const edPartyBtn = buildStartPartyButton(game, { ...opts, editions: allEditions }, ed);
           if (edPartyBtn) rowActions.appendChild(edPartyBtn);
@@ -996,7 +950,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
             },
           });
           rowMenuItems.push({
-            label: "Save backups",
+            label: "Cloud saves & backups",
             onClick: () => toggleSavesPanel(block, game, ed.slug),
           });
           if (game.slug === "openciv3") {
@@ -1092,8 +1046,10 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
           launchEdition(ed);
         });
         group.appendChild(play);
+        const cloudButton = buildCloudSavesButton(block, game, ed);
+        if (cloudButton) group.appendChild(cloudButton);
 
-        const partyBtn = buildStartPartyButton(game, { ...opts, editions: allEditions });
+        const partyBtn = buildStartPartyButton(game, { ...opts, editions: allEditions }, ed);
         if (partyBtn) group.appendChild(partyBtn);
 
         const joinBtn = buildPlayOnlineButton(game, ed, opts);
@@ -1109,7 +1065,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
             },
           },
           {
-            label: "Save backups",
+            label: "Cloud saves & backups",
             onClick: () => toggleSavesPanel(block, game, ed.slug),
           },
         ];
@@ -1663,10 +1619,37 @@ const MULTIPLAYER_PATTERNS = [
   /\bmatchmaking\b/i,
 ];
 
+function buildCloudSavesButton(block, game, edition, compact = false) {
+  const supported = edition?.installedRecord?.cloudSavesSupported ?? game.cloudSavesSupported;
+  if (!supported) return null;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `btn-secondary ${compact ? "btn-xs" : "btn-sm"} btn-lib-cloud-saves`;
+  button.textContent = "Cloud Saves";
+  button.title = "Manage cloud sync and local save backups";
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    void toggleSavesPanel(block, game, edition?.slug || game.editionSlug);
+  });
+  return button;
+}
+
+function explicitPartySupport(...records) {
+  // A canonical multiplayer answer takes precedence over legacy browser flags.
+  for (const key of ["isMultiplayer", "multiplayer"]) {
+    for (const record of records) {
+      if (typeof record?.[key] === "boolean") return record[key];
+    }
+  }
+  return null;
+}
+
 function editionSupportsParty(ed, game, opts = {}) {
   if (!ed) return false;
-  const catEd = ed.catalogRecord || ed;
-  const feat = (catEd.features || []).map((f) => String(f).toLowerCase());
+  const explicit = explicitPartySupport(ed.catalogRecord, ed.installedRecord, ed);
+  if (explicit !== null) return explicit;
+  const catEd = ed.catalogRecord || ed.installedRecord || ed;
+  const feat = (catEd.partyFeatures || catEd.features || []).map((f) => String(f).toLowerCase());
   const tags = (catEd.tags || []).map((t) => String(t).toLowerCase());
   const haystack = [...feat, ...tags].join(" | ");
   if (MULTIPLAYER_PATTERNS.some((p) => p.test(haystack))) return true;
@@ -1676,17 +1659,10 @@ function editionSupportsParty(ed, game, opts = {}) {
   if (MULTIPLAYER_PATTERNS.some((p) => p.test(desc))) return true;
 
   const cat = opts?.catalogEntry;
-  const gameMp =
-    typeof game?.isMultiplayer === "boolean"
-      ? game.isMultiplayer
-      : typeof game?.multiplayer === "boolean"
-      ? game.multiplayer
-      : typeof cat?.isMultiplayer === "boolean"
-      ? cat.isMultiplayer
-      : typeof cat?.multiplayer === "boolean"
-      ? cat.multiplayer
-      : false;
-  return gameMp;
+  const gameMp = explicitPartySupport(cat, game);
+  if (gameMp !== null) return gameMp;
+  const gameFeatures = [...(cat?.features || []), ...(game?.features || []), ...(cat?.tags || []), ...(game?.tags || [])].join(" | ");
+  return Boolean(game?.hasServerBrowser || cat?.hasServerBrowser) || MULTIPLAYER_PATTERNS.some((p) => p.test(gameFeatures));
 }
 
 function gameSupportsParty(game, opts = {}) {
@@ -1696,10 +1672,8 @@ function gameSupportsParty(game, opts = {}) {
   const allEds = opts?.editions || game?.editions || [];
 
   let isMp = false;
-  if (typeof game?.isMultiplayer === "boolean") isMp = game.isMultiplayer;
-  else if (typeof game?.multiplayer === "boolean") isMp = game.multiplayer;
-  else if (typeof cat?.isMultiplayer === "boolean") isMp = cat.isMultiplayer;
-  else if (typeof cat?.multiplayer === "boolean") isMp = cat.multiplayer;
+  const explicit = explicitPartySupport(cat, game);
+  if (explicit !== null) isMp = explicit;
   else if (Boolean(game?.hasServerBrowser || cat?.hasServerBrowser)) isMp = true;
   else {
     const feat = [...(game?.features || []), ...(cat?.features || [])];

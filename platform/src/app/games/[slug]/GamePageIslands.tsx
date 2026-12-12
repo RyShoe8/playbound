@@ -350,7 +350,7 @@ export async function GameFeaturingAside({ gameSlug }: { gameSlug: string }) {
   );
 }
 
-/** Purchase card — hidden once the signed-in viewer already has this title. */
+/** Owned games retain the optional marketplace search without a purchase prompt. */
 export async function GameCommerceSection({
   game,
   affiliates,
@@ -359,6 +359,5 @@ export async function GameCommerceSection({
   affiliates?: StoreAffiliateMap;
 }) {
   const { initiallyInLibrary } = await resolveInitiallyInLibrary(game.slug);
-  if (initiallyInLibrary) return null;
-  return <GameCommerce game={game} affiliates={affiliates} />;
+  return <GameCommerce game={game} affiliates={affiliates} marketplaceOnly={initiallyInLibrary} />;
 }

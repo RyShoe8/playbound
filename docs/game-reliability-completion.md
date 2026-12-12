@@ -1,5 +1,39 @@
 # Game reliability: integrated status and remaining acceptance
 
+## Mod interruption follow-up — December 12, uncommitted
+
+Injected partial-copy failures reproduced corruption during both mod update
+and rollback: direct overwrites left partial bytes that subsequent recovery
+classified as a player edit. Copies now stage a separate file in the destination
+directory and replace the installed file only after copying succeeds. Locked
+destination failures preserve the current file; caught failures remove staging
+files and allow recovery to retry.
+
+Rollback also retired its backup before persisting the restored version. A
+failed state write could leave a record pointing to a removed backup. Restoration
+now persists state first and retains the backup on failure; success notifications
+follow persistence. Cleanup failures after persistence leave the restored version
+usable and log deferred cleanup. Install-state JSON is itself written and flushed
+to an exclusive temporary file before replacement, so failed writes do not truncate
+the prior install record.
+
+These are file-operation and persistence failure checks, not proof of recovery
+from power loss at every point in a multi-file update. A hard process termination
+between snapshot promotion, merge and final state recording still needs a durable
+update journal and restart acceptance. No cloud-save behavior or catalog record
+was changed. This follow-up remains uncommitted at the user's request.
+
+Validation: 1,392 launcher tests passed with two platform-specific skips;
+all three Electron rollback/recovery checks passed on the final run, along
+with changed-file ESLint and whitespace checks. The recovery smoke's initial
+concurrent run missed its early-exit window because the failure fixture booted
+another Electron runtime; it now uses a minimal native exit process for failed
+attempts. The recovery production timing was not relaxed. Native Mindustry with
+the reviewed Time Control revisions passed both updated and restored startup
+again using the new copy behavior, exact file inventories and a separate profile.
+Raw evidence: `playbound-laptop-20261212/timecontrol-native-atomic` in the local
+Codex validation directory; no visual gameplay or multiplayer acceptance implied.
+
 ## Recovery and native mod validation — December 12
 
 The real Electron launch flow now has regression coverage for two short-lived
@@ -274,3 +308,41 @@ SRB2Kart's filtered cloud-save rule is mapped to the package's declared persiste
 Rollout completed: implementation 5fb04e90 passed all repository checks; Linux build 48689027145 also passed the native wrapper test. Both public desktop feeds now serve 0.3.257. Catalog wave daeb4a22 applied all three exact Linux URL changes successfully (48689724285) and was cleared by 7b0548dc; activation repository checks 48689724451 passed. Fresh per-game install endpoints confirm Hedgewars and SRB2Kart's Flathub routes. OpenSpades remains Watchlist and is intentionally absent from the anonymous catalog. Local regression suite: 1,334 passed, one Linux-only test deferred locally and passed in Linux CI; 20 platform install-audit tests passed. No physical gameplay/controller test is claimed.
 
 Eight original records remain open: Unknown Horizons, Warframe, Wings of Dawn, Unreal Tournament, ANEURISM IV customer isolation, Risk of Rain 2 hosting, Starbound hosting, and Stardew Valley hosting. Unknown Horizons' available Flatpak repo is archived and its manifest still uses runtime 21.08; it was not enabled as a maintained route. The other remaining requirements above are unchanged.
+
+## December 12 laptop: eBay marketplace searches (uncommitted)
+
+Every game detail now has a Search eBay option on the website and in the launcher, including free titles and games already in a website library. The shared builder searches the curated game title plus PC game and reads the existing eBay StoreProvider affiliate campaign/template through getStoreAffiliateMap. EPN fields follow https://developer.ebay.com/api-docs/buy/static/ref-epn-link.html; search-page promotion is supported by https://partnernetwork.ebay.com/resources/create-your-affiliate-link.
+
+Search links are separate from priced RetailOffer records and never change best-price selection, eligibility, or purchase requirements. Free titles explain that buying is optional. Marketplace copy asks buyers to check platform, edition, condition, and activation requirements; tracked links disclose commission. No per-game catalog mutation is needed.
+
+Validation: 31 focused platform tests and two launcher renderer tests passed; platform typecheck and changed-file lint passed. No live deployment, release, commit, or push. Production affiliate-account verification remains outstanding: the laptop's existing local database configuration failed parsing in a read-only check. The implementation uses the saved account when present and does not invent a campaign ID or mark unconfigured links as affiliate links. Confirm the existing eBay campaign/template in Admin > Ecommerce > Stores before rollout.
+
+## December 12 laptop: installed Steam/GOG discovery (uncommitted)
+
+Add Game now checks Steam manifests for catalog titles, discovers Steam's registered custom installation location, refreshes library roots on each scan, and accepts current and legacy library indexes. A primary non-Steam URL no longer masks a separate Steam link. GOG detection reads native GOG installation keys as well as uninstall entries and accepts exact-title matches in custom folders; prefix matches can no longer confuse sequels. Windows store inventory can also import non-catalog games as local custom records. Imported Steam games launch through Steam, and custom-game removal preserves external files. Imports recheck discovered files and do not accept arbitrary renderer-supplied paths.
+
+Removed the Pick a catalog game search/list from Add Game, retaining detected games and manual executable browsing. The result message reports actual successful additions instead of assuming every selection succeeded.
+
+The eBay Affiliate ID input now accepts a full tracking link containing campid as well as a campaign ID. Empty template/query-param fields use the existing campid default. Unresolved short links are not treated as campaign IDs; no account identifier is invented. The existing saved account has not been read from production on this laptop.
+
+Validation: full launcher suite 1,400 passed, two skipped; six targeted scanner tests and an additional Add Game UI regression passed. Thirty focused platform commerce tests, platform typecheck and changed-file lint passed. A read-only native inventory probe found one Steam library and no populated Steam/GOG game installs on this laptop; coverage improvement on the desktop and actual imported-game launches still need native acceptance. No installed-library records were changed by the probe. No commits, pushes, deployment, or release.
+
+## December 12 laptop: capability-driven Library controls (uncommitted)
+
+Fixed installed-game payloads dropping canonical isMultiplayer while forcing absent legacy multiplayer metadata to false. Library party visibility now prioritizes canonical multiplayer metadata, respects edition-specific answers, and retains feature/tag fallback when metadata is unknown. A multiplayer game no longer needs a public server browser to show Start Party. The single-edition control submits its selected edition; multiplayer-only editions can expose a party action independently of the parent.
+
+Installed game and edition payloads expose cloudSavesSupported using the same saveLocations policy and saveContextFor context as save operations. Supported installed editions have a visible Cloud Saves control, including a header control for the selected installed edition when the edition list is collapsed. It opens the existing save/history/sync panel, preserving sign-in guidance, account binding, conflict handling and restore confirmation. The overflow label now identifies cloud saves as well as backups. No save copies or account settings are changed while rendering controls. Unknown imported games still require real multiplayer metadata and a verified save profile; importing an executable does not establish either capability.
+
+Validation: full launcher suite 1,407 passed, two skipped (library-capabilities.log); eight focused Library-control tests passed, including selected-edition party payload and shared cloud support policy; changed-file lint and diff checks passed. Actual multiplayer sessions and cloud restore across physical devices were not run. Changes remain uncommitted and unreleased.
+
+## December 12 laptop: Epic and broader installation discovery (uncommitted)
+
+Add Game reads Epic Launcher .item manifests from ProgramData and the user manifest location. The recorded InstallLocation supports games on custom drives; LaunchExecutable selects the actual game executable. Missing targets, incomplete installations, separate DLC, engine/tool categories and paths escaping the installation are excluded. Epic games outside the catalog can be imported. When a catalog scan finds another executable in the same Epic install, the manifest executable and Epic launch route take precedence without adding a duplicate. Existing installed editions are included in duplicate checks.
+
+Epic imports launch through a constructed, encoded install-path protocol URL so Epic handles authentication and its own launch arguments. This follows [Epic's protocol activation documentation](https://assets-unreal2-epic-prod-us2.s3.dualstack.us-east-1.amazonaws.com/original/4X/f/c/4/fc4342c50e1a0abf34943e019ee90bacccc62950.pdf). Arbitrary external links still cannot invoke Epic launch commands. Mod launches retain their existing route.
+
+Catalog discovery checks exact title/recipe folder matches in common Steam, GOG, Epic, EA/Origin, Ubisoft, Battle.net, XboxGames, Amazon, Riot, Rockstar and legacy publisher directories across fixed local drives, Windows Program Files environment locations, user Games, LocalAppData Programs and itch apps. Short and Unicode titles are supported; a matching executable is still required. Folder listings are cached within each scan. Steam additionally discovers standard secondary libraries and their libraryfolders.vdf files. GOG offline goggame metadata enables non-catalog discovery without a registry entry; Windows uninstall discovery now includes the per-user 32-bit view.
+
+These are bounded discovery paths, not an exhaustive disk crawl. Other-store folders still require a catalog match; protected Microsoft Store packages and arbitrary unregistered portable folders are not automatically imported. This does not infer multiplayer or cloud-save support for custom imports. A read-only laptop probe found one fixed drive, six existing standard roots and zero Epic manifests, so real Epic authentication/launch acceptance remains outstanding. No installed-library state was changed by that probe. No commits, pushes or release.
+
+Validation: final full launcher suite 1,416 passed, two skipped, zero failures (epic-installation-scanner-final.log). Twenty-seven focused scanner, Epic, Add Game and mod-launch checks passed; changed-file lint passed. The initial full run exposed an unconditional Epic helper dependency in the mod-launch fixture; loading it only for Epic records resolved that regression before the successful full rerun.

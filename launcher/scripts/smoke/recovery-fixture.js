@@ -13,8 +13,13 @@ module.exports = root => {
   // Only process creation is substituted. Real tracking/classification, prompts,
   // settings storage, save-operation guards and telemetry calls run in main.js.
   require('../../services/GameLauncher').spawnGame = () => {
-    const child = spawn(process.execPath, ['-e', ++attempts <= 2
-      ? 'process.exit(17)' : 'setTimeout(() => process.exit(0), 3500)'], {
+    const fail = ++attempts <= 2;
+    // Starting another Electron runtime can exceed the early-exit window on
+    // a busy laptop. A native shell exits immediately without that bootstrap.
+    const command = fail ? (process.platform === 'win32' ? process.env.ComSpec || 'cmd.exe' : '/bin/sh') : process.execPath;
+    const args = fail ? (process.platform === 'win32' ? ['/d', '/c', 'exit', '17'] : ['-c', 'exit 17'])
+      : ['-e', 'setTimeout(() => process.exit(0), 3500)'];
+    const child = spawn(command, args, {
       env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, windowsHide: true,
       stdio: ['ignore', 'ignore', 'pipe'],
     });

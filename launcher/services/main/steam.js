@@ -5,7 +5,7 @@
  * (no windows, sessions or timers). main.js requires what it needs from here.
  */
 
-const { spawn } = require("child_process");
+const { spawn, execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const net = require("net");
@@ -117,6 +117,16 @@ function steamBaseDir() {
         path.join(process.env["ProgramFiles(x86)"] || "", "Steam"),
         path.join(process.env.PROGRAMFILES || "", "Steam"),
       ];
+      for (const [key, value] of [
+        ["HKCU\\Software\\Valve\\Steam", "SteamPath"],
+        ["HKLM\\Software\\WOW6432Node\\Valve\\Steam", "InstallPath"],
+      ]) {
+        try {
+          const output = execFileSync("reg.exe", ["query", key, "/v", value], { encoding: "utf8", windowsHide: true, timeout: 2000 });
+          const registered = /REG_SZ\s+(.+)/.exec(output)?.[1]?.trim();
+          if (registered) candidates.unshift(registered);
+        } catch { /* Steam may not have this registry key. */ }
+      }
       return candidates.find((p) => p && fs.existsSync(path.join(p, "steam.exe"))) || null;
     }
     const home = process.env.HOME || "";
@@ -168,11 +178,12 @@ function steamAppIdFor(entry) {
   if (platformRoute) return platformRoute.appId;
   const direct = String(entry?.steamAppId || "").trim();
   if (/^\d+$/.test(direct)) return direct;
-  const url = entry?.url || entry?.links?.steam || entry?.editionLinks?.steam || "";
-  const m =
-    String(url).match(/store\.steampowered\.com\/app\/(\d+)/i) ||
-    String(url).match(/steam:\/\/(?:install|run|rungameid)\/(\d+)/i);
-  return m ? m[1] : null;
+  for (const url of [entry?.url, entry?.links?.steam, entry?.editionLinks?.steam]) {
+    const m = String(url || "").match(/store\.steampowered\.com\/app\/(\d+)/i) ||
+      String(url || "").match(/steam:\/\/(?:install|run|rungameid)\/(\d+)/i);
+    if (m) return m[1];
+  }
+  return null;
 }
 
 module.exports = { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamBaseDir, steamAppIdFor };

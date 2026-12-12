@@ -89,4 +89,15 @@ async function epicStoreOpenUrl(rawUrl, deps) {
   return (await isEpicLauncherInstalled(deps)) ? epicLauncherStoreLink(slug) : null;
 }
 
-module.exports = { epicStoreSlug, epicLauncherStoreLink, isEpicLauncherStoreLink, isEpicLauncherInstalled, epicStoreOpenUrl };
+/** Epic accepts an encoded installed path and supplies its own authentication/arguments. */
+function installedEpicLaunchUrl(record, exists = fs.existsSync) {
+  if (record?.store !== "epic" || !record.storeId || typeof record.dir !== "string" || typeof record.exe !== "string") return null;
+  const p = path.win32;
+  if (!p.isAbsolute(record.dir) || !p.isAbsolute(record.exe)) return null;
+  const relative = p.relative(record.dir, record.exe);
+  if (!relative || relative === ".." || relative.startsWith("..\\") || p.isAbsolute(relative) || !/\.exe$/i.test(record.exe)) return null;
+  if (!exists(record.exe)) return null;
+  return `com.epicgames.launcher://apps/${encodeURIComponent(record.dir.replace(/\\/g, "/"))}?action=launch&silent=true`;
+}
+
+module.exports = { epicStoreSlug, epicLauncherStoreLink, isEpicLauncherStoreLink, isEpicLauncherInstalled, epicStoreOpenUrl, installedEpicLaunchUrl };
