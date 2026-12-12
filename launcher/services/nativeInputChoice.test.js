@@ -8,7 +8,9 @@ test('native wheel, touch and flightstick choices deactivate mapping without wri
   const source = fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8');
   const begin = source.indexOf('async function applyControllerConfig(');
   let deactivated = 0;
+  let watchCancelled = 0;
   const context = vm.createContext({
+    cancelStoreControlsWatch: () => watchCancelled++,
     gamepadBridge: { deactivatePlayBoundControls: () => deactivated++ },
     notifyPlayBoundControlsState: active => assert.equal(active, false),
     // Other dependencies are deliberately absent: reaching config writers or
@@ -19,4 +21,5 @@ test('native wheel, touch and flightstick choices deactivate mapping without wri
     assert.equal(await context.applyControllerConfig('fixture', 'unused', { inputMode }), false);
   }
   assert.equal(deactivated, 3);
+  assert.equal(watchCancelled, 1);
 });

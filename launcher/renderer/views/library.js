@@ -326,7 +326,7 @@ async function toggleLibraryAddPanel(forceOpen = false) {
     </div>
     <div id="library-scan-block" style="margin: 12px 0; padding: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px;">
       <strong style="display:block;font-size:13px;color:var(--text,#fff)">Found on this ${isMacOS() ? "Mac" : "PC"}</strong>
-      <p class="view-sub" style="margin:4px 0 8px;font-size:11px;">Select installed games to add. Steam, Epic Games, and GOG installs outside the PlayBound catalog can be added too. Other games are checked in standard installation folders and registered locations.</p>
+      <p class="view-sub" style="margin:4px 0 8px;font-size:11px;">Select installed games to add. Steam, Epic Games, GOG, and EA app / Origin installs outside the PlayBound catalog can be added too. Other games are checked in standard installation folders and registered locations.</p>
       <div id="library-scan-list"></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
         <button type="button" class="btn-primary btn-sm" id="btn-add-scanned" ${candidates.length ? "" : "disabled"}>Add selected</button>

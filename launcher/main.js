@@ -4161,8 +4161,8 @@ async function listLibraryScanCandidates() {
       };
       if (installedRecords.some((record) => inInstall(record?.exe) && exeOnDisk(record))) continue;
       const catalogMatch = found.find((candidate) => inInstall(candidate.exe));
-      if (catalogMatch && item.store === "epic") {
-        Object.assign(catalogMatch, { exe: item.exe, store: item.store, storeId: item.storeId, dir: item.dir });
+      if (catalogMatch && ["epic", "ea"].includes(item.store)) {
+        Object.assign(catalogMatch, { exe: item.exe, store: item.store, storeId: item.storeId, storeNamespace: item.storeNamespace, storeItemId: item.storeItemId, dir: item.dir });
         knownPaths.add(normalizeFsPath(item.exe));
       }
       if (knownPaths.has(normalizeFsPath(item.exe)) || exeOnDisk(installed[item.slug])) continue;
@@ -4182,7 +4182,7 @@ function addScannedLibraryGames(slugs) {
     if (scanned?.custom) {
       if (!exeOnDisk(scanned) || exeOnDisk(installed[slug])) continue;
       rememberLocatedRoot(scanned.exe);
-      const record = { ...scanned, version: "local", installedAt: new Date().toISOString(), editionSlug: "default", editionName: { steam: "Steam", gog: "GOG", epic: "Epic Games" }[scanned.store] || "Local" };
+      const record = { ...scanned, version: "local", installedAt: new Date().toISOString(), editionSlug: "default", editionName: { steam: "Steam", gog: "GOG", epic: "Epic Games", ea: "EA app / Origin" }[scanned.store] || "Local" };
       const latest = loadState();
       latest[slug] = { ...record, editions: { default: { ...record } } };
       saveState(latest);
@@ -4197,11 +4197,11 @@ function addScannedLibraryGames(slugs) {
       (scanned && exeOnDisk(scanned)) || findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) || findKnownExecutable(entry);
     if (!known) continue;
     markInstalledFromExe(slug, entry, known, existing?.version || "detected");
-    if (scanned?.store === "epic") {
+    if (["epic", "ea"].includes(scanned?.store)) {
       const latest = loadState();
       const record = latest[slug];
       if (record) {
-        const route = { store: "epic", storeId: scanned.storeId, dir: scanned.dir };
+        const route = { store: scanned.store, storeId: scanned.storeId, storeNamespace: scanned.storeNamespace, storeItemId: scanned.storeItemId, dir: scanned.dir };
         Object.assign(record, route);
         for (const edition of Object.values(record.editions || {})) {
           if (edition.exe === known) Object.assign(edition, route);
@@ -4450,10 +4450,13 @@ const BUNDLED_CONTROL_PROFILES = {
   "visual-pinball-x": "./services/inputEngine/profiles/visual-pinball-x.json",
 };
 
-function bundledControlProfile(slug) {
+function bundledControlProfile(slug, editionSlug = null) {
   const file = BUNDLED_CONTROL_PROFILES[slug];
   // A fresh copy: the engine mutates stickMouseSettings for live overrides.
-  return file ? JSON.parse(JSON.stringify(require(file))) : null;
+  if (file) return JSON.parse(JSON.stringify(require(file)));
+  const game = loadState()[slug];
+  const installed = editionSlug ? game?.editions?.[editionSlug] : game;
+  return require("./services/storeControlProfiles").storeControlProfile(installed, slug, editionSlug);
 }
 
 async function playBoundControlsResolution(slug, editionSlug, allowPreview = false) {
@@ -4486,7 +4489,10 @@ function notifyPlayBoundControlsState(active) {
   }
 }
 
+let cancelStoreControlsWatch = null;
 async function applyControllerConfig(slug, installDir, opts = {}) {
+  cancelStoreControlsWatch?.();
+  cancelStoreControlsWatch = null;
   const inputMode = opts?.inputMode || (couchHost?.getState?.()?.active ? "phone" : null);
   let enhancedControlsActive = false;
   let enhancedControlsSupplemental = false;
@@ -8244,14 +8250,25 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   const importedSteamId = info.custom && info.store === "steam" && /^\d+$/.test(String(info.storeId || "")) ? String(info.storeId) : null;
   const steamLaunchId = importedSteamId || (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId ? steamRoute.appId : null);
   const epicLaunchUrl = info.store === "epic" ? require("./services/epicLauncher").installedEpicLaunchUrl(info) : null;
-  if ((steamLaunchId || epicLaunchUrl) && !opts?.modLaunch) {
-    if (epicLaunchUrl) {
+  const eaLaunchUrl = info.store === "ea" ? require("./services/eaInventory").installedEaLaunchUrl(info) : null;
+  if ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch) {
+    if (epicLaunchUrl || eaLaunchUrl) {
       // Constructed only from the validated installed record; general external links
-      // still cannot invoke Epic launch commands.
-      await shell.openExternal(epicLaunchUrl);
+      // still cannot invoke storefront launch commands.
+      await shell.openExternal(epicLaunchUrl || eaLaunchUrl);
     } else {
       await ensureSteamRunning();
       await safeOpenExternal(`steam://rungameid/${steamLaunchId}`, { skipUtm: true });
+    }
+    if (gamepadBridge.isPlayBoundControlsActive()) {
+      cancelStoreControlsWatch = require("./services/storeLaunchWatch").watchStoreLaunch({
+        isRunning: () => isAnyImageRunning([normalizeProcessImageName(info.exe)]),
+        onEnd: () => {
+          gamepadBridge.deactivatePlayBoundControls();
+          notifyPlayBoundControlsState(false);
+          cancelStoreControlsWatch = null;
+        },
+      });
     }
     const settings = loadSettings();
     settings.recentlyPlayed ||= {};
@@ -10924,8 +10941,8 @@ function listInstalledGames() {
       genres: entry?.genres || (isCustom ? ["Custom"] : []),
       tags: entry?.tags || [],
       features: entry?.features || [],
-      controllerSupport: entry?.controllerSupport || null,
-      hasControllerSupport: entry?.hasControllerSupport ?? null,
+      controllerSupport: entry?.controllerSupport || raw.controllerSupport || require("./services/storeControllerSupport").storeControllerSupport(raw)?.controllerSupport || null,
+      hasControllerSupport: entry?.hasControllerSupport ?? raw.hasControllerSupport ?? require("./services/storeControllerSupport").storeControllerSupport(raw)?.hasControllerSupport ?? null,
       hasServerBrowser: Boolean(entry?.hasServerBrowser),
       // isMultiplayer describes party support; multiplayer is also used by
       // older catalog payloads for server-browser support. Keep them distinct.
@@ -13178,7 +13195,8 @@ ipcMain.on("gamepad-bridge-frame", (_event, frame) => gamepadBridge.applyInputFr
 ipcMain.handle("get-controller-support", (_event, slug) => {
   try {
     const { controllerSupportFor } = require("./services/gameControllerConfig");
-    return controllerSupportFor(slug);
+    const known = controllerSupportFor(slug);
+    return known.kind !== "unknown" ? known : require("./services/storeControllerSupport").storeControllerSupport(loadState()[slug]) || known;
   } catch (err) {
     return { kind: "unknown", note: err?.message };
   }

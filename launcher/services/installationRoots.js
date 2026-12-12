@@ -13,6 +13,7 @@ function standardInstallationRoots({ drives = [], env = process.env } = {}) {
     "Riot Games", "Rockstar Games", "Microsoft Games", "Electronic Arts", "Activision", "Bethesda Softworks",
     "LucasArts", "THQ", "Sierra", "Atari", "2K Games", "id Software"];
   const gameRoots = [
+    ...require("./eaInventory").eaLibraryRoots(env),
     ...drives.flatMap((drive) => [p.join(drive, "Games"), ...storeFolders.flatMap((folder) => [p.join(drive, folder), p.join(drive, "Games", folder)])]),
     ...programRoots.flatMap((root) => [root, ...storeFolders.map((folder) => p.join(root, folder))]),
     ...(env.LOCALAPPDATA ? [p.join(env.LOCALAPPDATA, "Programs"), p.join(env.LOCALAPPDATA, "itch", "apps")] : []),

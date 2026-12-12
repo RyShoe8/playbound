@@ -2,6 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { readEaInstall } = require("./eaInventory");
 
 function inside(root, file) {
   const relative = path.relative(root, file);
@@ -38,7 +39,8 @@ function readStoreInventory({ steamRoots = [], epicManifestRoots = [], gameRoots
         if (typeof item.InstallLocation !== "string" || typeof item.LaunchExecutable !== "string" || !/\.exe$/i.test(item.LaunchExecutable)) continue;
         const exe = path.resolve(item.InstallLocation, item.LaunchExecutable);
         add({ slug: `custom-epic-${item.AppName.toLowerCase()}`, title: item.DisplayName, dir: item.InstallLocation,
-          store: "epic", storeId: item.AppName }, exe, true);
+          store: "epic", storeId: item.AppName,
+          storeNamespace: item.CatalogNamespace, storeItemId: item.CatalogItemId }, exe, true);
       } catch { /* A stale or damaged manifest must not hide other installs. */ }
     }
   }
@@ -60,6 +62,9 @@ function readStoreInventory({ steamRoots = [], epicManifestRoots = [], gameRoots
     }
   }
   for (const row of uninstallRows) {
+    const registeredDir = String(row.InstallLocation || "").replace(/^"|"$/g, "").trim();
+    const ea = readEaInstall(registeredDir);
+    if (ea) add(ea);
     const id = /^GOG (\d+)(?:_is1)?$/i.exec(String(row.PSChildName || ""))?.[1];
     if (!id) continue;
     const dir = String(row.InstallLocation || "").replace(/^"|"$/g, "").trim();
@@ -72,6 +77,8 @@ function readStoreInventory({ steamRoots = [], epicManifestRoots = [], gameRoots
     try { folders = fs.readdirSync(root, { withFileTypes: true }); } catch { continue; }
     for (const folder of folders.filter((folder) => folder.isDirectory())) {
       const dir = path.join(root, folder.name);
+      const ea = readEaInstall(dir);
+      if (ea) add(ea);
       let names;
       try { names = fs.readdirSync(dir); } catch { continue; }
       for (const name of names.filter((name) => /^goggame-\d+\.info$/i.test(name))) {

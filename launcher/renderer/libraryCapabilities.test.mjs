@@ -83,15 +83,19 @@ test("cloud visibility uses the same edition context and policy as save operatio
 
 test("installed payload preserves canonical multiplayer and unknown values", () => {
   const main = fs.readFileSync(new URL("../main.js", import.meta.url), "utf8");
-  const records = { online: { exe: "game.exe" }, unknown: { exe: "other.exe" } };
+  const records = { online: { exe: "game.exe" }, unknown: { exe: "other.exe" },
+    imported: { custom: true, exe: "third.exe", hasControllerSupport: true, controllerSupport: "Partial controller support" } };
   const c = { loadState: () => records, ensureGameInstallRecord: (r) => r, syncGameInstallSummary() {},
     installedEditionsPayload: () => [], playableExePath: (r) => r.exe,
     catalogEntry: (slug) => slug === "online" ? { isMultiplayer: true, multiplayer: false } : null,
-    resolveMediaUrl: () => null, libraryCloudSavesSupported: (slug) => slug === "online" };
+    resolveMediaUrl: () => null, libraryCloudSavesSupported: (slug) => slug === "online",
+    require: () => ({ storeControllerSupport: () => null }) };
   vm.createContext(c);
   vm.runInContext(main.slice(main.indexOf("function listInstalledGames("), main.indexOf("function listInstalledMods(")), c);
   const games = c.listInstalledGames();
   assert.equal(games.find((g) => g.slug === "online").isMultiplayer, true);
   assert.equal(games.find((g) => g.slug === "online").cloudSavesSupported, true);
   assert.equal(games.find((g) => g.slug === "unknown").multiplayer, null);
+  assert.equal(games.find((g) => g.slug === "imported").hasControllerSupport, true);
+  assert.equal(games.find((g) => g.slug === "imported").controllerSupport, "Partial controller support");
 });

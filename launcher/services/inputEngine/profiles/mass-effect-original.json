@@ -1,0 +1,401 @@
+{
+  "gameSlug": "mass-effect-original",
+  "editionSlug": null,
+  "name": "PlayBound Controls Preview — Mass Effect (original PC)",
+  "version": "0.1.0",
+  "platform": "windows",
+  "inputStrategy": "keyboard_mouse",
+  "status": "testing",
+  "antiCheatCompatibility": "unknown",
+  "testedControllers": [],
+  "sources": [
+    "https://eaassets-a.akamaihd.net/eahelp/manuals/mass-effect-manuals_PC_en_US.pdf"
+  ],
+  "notes": "Original PC release only, using the EA manual controls on pages 4–5. Not for Legendary Edition. Hold LB for weapons and utility shortcuts. Right stick controls the cursor/aim; RT clicks menus. Hold RB for the tactical HUD. Keyboard still needed for text. Untested in-game; opt-in preview only.",
+  "actions": [
+    {
+      "id": "forward",
+      "label": "Advance",
+      "output": {
+        "type": "key",
+        "vk": "W"
+      }
+    },
+    {
+      "id": "back",
+      "label": "Retreat",
+      "output": {
+        "type": "key",
+        "vk": "S"
+      }
+    },
+    {
+      "id": "left",
+      "label": "Move left",
+      "output": {
+        "type": "key",
+        "vk": "A"
+      }
+    },
+    {
+      "id": "right",
+      "label": "Move right",
+      "output": {
+        "type": "key",
+        "vk": "D"
+      }
+    },
+    {
+      "id": "fire",
+      "label": "Fire / select",
+      "output": {
+        "type": "mouseButton",
+        "button": "left"
+      }
+    },
+    {
+      "id": "aim",
+      "label": "Aim / vehicle cannon",
+      "output": {
+        "type": "mouseButton",
+        "button": "right"
+      }
+    },
+    {
+      "id": "interact",
+      "label": "Interact",
+      "output": {
+        "type": "key",
+        "vk": "E"
+      }
+    },
+    {
+      "id": "cancel",
+      "label": "Cancel / leave vehicle",
+      "output": {
+        "type": "key",
+        "vk": "Q"
+      }
+    },
+    {
+      "id": "grenade",
+      "label": "Grenade",
+      "output": {
+        "type": "key",
+        "vk": "R"
+      }
+    },
+    {
+      "id": "heal",
+      "label": "First aid / repair",
+      "output": {
+        "type": "key",
+        "vk": "F"
+      }
+    },
+    {
+      "id": "tactics",
+      "label": "Tactics / vehicle thrusters",
+      "output": {
+        "type": "key",
+        "vk": "Space"
+      }
+    },
+    {
+      "id": "sprint",
+      "label": "Sprint / vehicle zoom",
+      "output": {
+        "type": "key",
+        "vk": "LeftShift"
+      }
+    },
+    {
+      "id": "crouch",
+      "label": "Crouch",
+      "output": {
+        "type": "key",
+        "vk": "LeftCtrl"
+      }
+    },
+    {
+      "id": "menu",
+      "label": "Menu",
+      "output": {
+        "type": "key",
+        "vk": "Escape"
+      }
+    },
+    {
+      "id": "map",
+      "label": "Map",
+      "output": {
+        "type": "key",
+        "vk": "M"
+      }
+    },
+    {
+      "id": "move",
+      "label": "Squad advance",
+      "output": {
+        "type": "key",
+        "vk": "ArrowUp"
+      }
+    },
+    {
+      "id": "cover",
+      "label": "Squad cover",
+      "output": {
+        "type": "key",
+        "vk": "ArrowDown"
+      }
+    },
+    {
+      "id": "rally",
+      "label": "Squad regroup",
+      "output": {
+        "type": "key",
+        "vk": "ArrowLeft"
+      }
+    },
+    {
+      "id": "attack",
+      "label": "Squad attack",
+      "output": {
+        "type": "key",
+        "vk": "ArrowRight"
+      }
+    },
+    {
+      "id": "pistol",
+      "label": "Pistol",
+      "output": {
+        "type": "key",
+        "vk": "F1"
+      }
+    },
+    {
+      "id": "shotgun",
+      "label": "Shotgun",
+      "output": {
+        "type": "key",
+        "vk": "F2"
+      }
+    },
+    {
+      "id": "rifle",
+      "label": "Assault rifle",
+      "output": {
+        "type": "key",
+        "vk": "F3"
+      }
+    },
+    {
+      "id": "sniper",
+      "label": "Sniper rifle",
+      "output": {
+        "type": "key",
+        "vk": "F4"
+      }
+    },
+    {
+      "id": "equipment",
+      "label": "Equipment",
+      "output": {
+        "type": "key",
+        "vk": "I"
+      }
+    },
+    {
+      "id": "journal",
+      "label": "Journal",
+      "output": {
+        "type": "key",
+        "vk": "J"
+      }
+    },
+    {
+      "id": "squad",
+      "label": "Squad",
+      "output": {
+        "type": "key",
+        "vk": "U"
+      }
+    },
+    {
+      "id": "normandy",
+      "label": "Return to Normandy",
+      "output": {
+        "type": "key",
+        "vk": "N"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "actionId": "forward",
+      "physicalInput": "LEFT_UP"
+    },
+    {
+      "actionId": "back",
+      "physicalInput": "LEFT_DOWN"
+    },
+    {
+      "actionId": "left",
+      "physicalInput": "LEFT_LEFT"
+    },
+    {
+      "actionId": "right",
+      "physicalInput": "LEFT_RIGHT"
+    },
+    {
+      "actionId": "fire",
+      "physicalInput": "RT"
+    },
+    {
+      "actionId": "aim",
+      "physicalInput": "LT"
+    },
+    {
+      "actionId": "interact",
+      "physicalInput": "A"
+    },
+    {
+      "actionId": "cancel",
+      "physicalInput": "B"
+    },
+    {
+      "actionId": "grenade",
+      "physicalInput": "X"
+    },
+    {
+      "actionId": "heal",
+      "physicalInput": "Y"
+    },
+    {
+      "actionId": "tactics",
+      "physicalInput": "RB"
+    },
+    {
+      "actionId": "sprint",
+      "physicalInput": "LS"
+    },
+    {
+      "actionId": "crouch",
+      "physicalInput": "RS"
+    },
+    {
+      "actionId": "menu",
+      "physicalInput": "START"
+    },
+    {
+      "actionId": "map",
+      "physicalInput": "BACK"
+    },
+    {
+      "actionId": "move",
+      "physicalInput": "DPAD_UP"
+    },
+    {
+      "actionId": "cover",
+      "physicalInput": "DPAD_DOWN"
+    },
+    {
+      "actionId": "rally",
+      "physicalInput": "DPAD_LEFT"
+    },
+    {
+      "actionId": "attack",
+      "physicalInput": "DPAD_RIGHT"
+    }
+  ],
+  "contexts": [
+    {
+      "id": "utility",
+      "name": "Hold LB: shortcuts",
+      "trigger": "LB",
+      "bindings": [
+        {
+          "actionId": "forward",
+          "physicalInput": "LEFT_UP"
+        },
+        {
+          "actionId": "back",
+          "physicalInput": "LEFT_DOWN"
+        },
+        {
+          "actionId": "left",
+          "physicalInput": "LEFT_LEFT"
+        },
+        {
+          "actionId": "right",
+          "physicalInput": "LEFT_RIGHT"
+        },
+        {
+          "actionId": "fire",
+          "physicalInput": "RT"
+        },
+        {
+          "actionId": "aim",
+          "physicalInput": "LT"
+        },
+        {
+          "actionId": "cancel",
+          "physicalInput": "B"
+        },
+        {
+          "actionId": "tactics",
+          "physicalInput": "RB"
+        },
+        {
+          "actionId": "sprint",
+          "physicalInput": "LS"
+        },
+        {
+          "actionId": "crouch",
+          "physicalInput": "RS"
+        },
+        {
+          "actionId": "menu",
+          "physicalInput": "START"
+        },
+        {
+          "actionId": "pistol",
+          "physicalInput": "DPAD_UP"
+        },
+        {
+          "actionId": "shotgun",
+          "physicalInput": "DPAD_RIGHT"
+        },
+        {
+          "actionId": "rifle",
+          "physicalInput": "DPAD_DOWN"
+        },
+        {
+          "actionId": "sniper",
+          "physicalInput": "DPAD_LEFT"
+        },
+        {
+          "actionId": "equipment",
+          "physicalInput": "X"
+        },
+        {
+          "actionId": "journal",
+          "physicalInput": "Y"
+        },
+        {
+          "actionId": "squad",
+          "physicalInput": "BACK"
+        },
+        {
+          "actionId": "normandy",
+          "physicalInput": "A"
+        }
+      ]
+    }
+  ],
+  "stickMouseSettings": {
+    "enabled": true,
+    "deadzone": 0.16,
+    "sensitivity": 1.1
+  }
+}

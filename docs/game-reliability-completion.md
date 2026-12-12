@@ -1,5 +1,54 @@
 # Game reliability: integrated status and remaining acceptance
 
+## December 12 — EA scanning and expanded controller coverage (in progress)
+
+EA app/Origin discovery reads installed DiP manifests from standard libraries,
+registry install directories, and each EA user's configured library folder.
+Imports deduplicate by install path, require a contained executable, retain the
+EA content ID, and launch through the EA client. XML entities, malformed manifests,
+invalid protocol IDs, and missing executables are rejected. This has fixture
+coverage; a live EA-client launch still needs acceptance.
+
+The checked-in controller coverage snapshot tracks 100 Steam chart entries and
+100 Epic Most Played entries. Steam's chart includes non-game software; this is
+a chart snapshot, not a claim of 100 distinct games. Epic data comes from the
+EGData mirror because direct collection fetching was unavailable. The explicit
+refresh script retains source URLs and a retrieval date. 112 entries declare
+controller support. Exact installed Steam IDs or Epic namespace/catalog-item
+IDs can now supply native controller capability to library controls when curated
+metadata is absent. These declarations are not verified PlayBound mappings.
+
+Original PC Dragon Age: Origins and Mass Effect now have manual-sourced,
+opt-in keyboard/mouse controller previews. They match Steam IDs or exact EA
+titles plus executable identities, preserve settings, keep mutable overrides
+isolated, and do not match sequels/remasters. Store-launched mapping sessions
+release controls after process exit or startup timeout. Layer-switch and key
+release behavior is exercised through the input engine.
+
+The EA public PC catalog snapshot contains 76 current listings, including bundles
+and upcoming releases. `refresh-ea-controller-targets.cjs` validates pagination
+and preserves those titles as assessment targets, never as completed profiles.
+
+Remaining work for the new request: extend that inventory with retired Origin
+PC titles, resolve undeclared native capabilities,
+author game-specific mappings for the remaining keyboard-only titles, and test
+each mapping's gameplay, menus, reconnects, and relevant online compatibility.
+Neither all 200 ranked entries nor all EA/Origin games have completed controller
+profiles. No mappings were marked verified and no production catalog was changed.
+
+Validation: 29 focused scanner, profile, availability, and launch-watch checks
+passed; changed-file lint passed. The final full launcher run passed 1,432 tests,
+skipped two, and failed the pre-existing Steam identity replacement-during-open
+race test. Its focused 16-test file passed on rerun. The earlier full run exposed
+two VM harness dependencies introduced by this change; both were corrected and
+their nine focused checks passed. A completely green final full-suite run and
+native EA gameplay acceptance remain outstanding.
+
+Sources are recorded in `launcher/services/inputEngine/store-controller-coverage.json`
+and the two profile JSON files. The official manuals are
+[Dragon Age: Origins](https://eaassets-a.akamaihd.net/eahelp/manuals/dragon-age-origins-manuals_PC.pdf)
+and [Mass Effect](https://eaassets-a.akamaihd.net/eahelp/manuals/mass-effect-manuals_PC_en_US.pdf).
+
 ## December 12 checkpoint and interrupted mod-update continuation
 
 The laptop changes previously marked uncommitted below were committed and pushed

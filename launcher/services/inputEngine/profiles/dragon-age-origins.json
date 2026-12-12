@@ -1,0 +1,401 @@
+{
+  "gameSlug": "dragon-age-origins",
+  "editionSlug": null,
+  "name": "PlayBound Controls Preview — Dragon Age: Origins",
+  "version": "0.1.0",
+  "platform": "windows",
+  "inputStrategy": "keyboard_mouse",
+  "status": "testing",
+  "antiCheatCompatibility": "unknown",
+  "testedControllers": [],
+  "sources": [
+    "https://eaassets-a.akamaihd.net/eahelp/manuals/dragon-age-origins-manuals_PC.pdf"
+  ],
+  "notes": "Original PC default bindings from the EA manual, pages 6–7. Right stick is a cursor; hold LT while moving it to rotate the camera. Hold LB for eight quickbar slots. Remaining abilities are clickable. Keyboard still needed for text entry. Not tested in-game; opt-in preview only. Does not change game settings.",
+  "actions": [
+    {
+      "id": "forward",
+      "label": "Advance",
+      "output": {
+        "type": "key",
+        "vk": "W"
+      }
+    },
+    {
+      "id": "back",
+      "label": "Retreat",
+      "output": {
+        "type": "key",
+        "vk": "S"
+      }
+    },
+    {
+      "id": "left",
+      "label": "Move left",
+      "output": {
+        "type": "key",
+        "vk": "Q"
+      }
+    },
+    {
+      "id": "right",
+      "label": "Move right",
+      "output": {
+        "type": "key",
+        "vk": "E"
+      }
+    },
+    {
+      "id": "select",
+      "label": "Select / target",
+      "output": {
+        "type": "mouseButton",
+        "button": "left"
+      }
+    },
+    {
+      "id": "interact",
+      "label": "Interact / hold to rotate camera",
+      "output": {
+        "type": "mouseButton",
+        "button": "right"
+      }
+    },
+    {
+      "id": "pause",
+      "label": "Tactical pause",
+      "output": {
+        "type": "key",
+        "vk": "Space"
+      }
+    },
+    {
+      "id": "menu",
+      "label": "Menu / back",
+      "output": {
+        "type": "key",
+        "vk": "Escape"
+      }
+    },
+    {
+      "id": "inventory",
+      "label": "Inventory",
+      "output": {
+        "type": "key",
+        "vk": "I"
+      }
+    },
+    {
+      "id": "highlight",
+      "label": "Highlight objects",
+      "output": {
+        "type": "key",
+        "vk": "Tab"
+      }
+    },
+    {
+      "id": "hold",
+      "label": "Party hold / move",
+      "output": {
+        "type": "key",
+        "vk": "H"
+      }
+    },
+    {
+      "id": "map",
+      "label": "Map",
+      "output": {
+        "type": "key",
+        "vk": "M"
+      }
+    },
+    {
+      "id": "party",
+      "label": "Select party",
+      "output": {
+        "type": "key",
+        "vk": "Equals"
+      }
+    },
+    {
+      "id": "one",
+      "label": "Character 1",
+      "output": {
+        "type": "key",
+        "vk": "F1"
+      }
+    },
+    {
+      "id": "two",
+      "label": "Character 2",
+      "output": {
+        "type": "key",
+        "vk": "F2"
+      }
+    },
+    {
+      "id": "three",
+      "label": "Character 3",
+      "output": {
+        "type": "key",
+        "vk": "F3"
+      }
+    },
+    {
+      "id": "four",
+      "label": "Character 4",
+      "output": {
+        "type": "key",
+        "vk": "F4"
+      }
+    },
+    {
+      "id": "zoomIn",
+      "label": "Zoom in",
+      "output": {
+        "type": "key",
+        "vk": "PageDown"
+      }
+    },
+    {
+      "id": "zoomOut",
+      "label": "Zoom out",
+      "output": {
+        "type": "key",
+        "vk": "PageUp"
+      }
+    },
+    {
+      "id": "slot1",
+      "label": "Ability 1",
+      "output": {
+        "type": "key",
+        "vk": "1"
+      }
+    },
+    {
+      "id": "slot2",
+      "label": "Ability 2",
+      "output": {
+        "type": "key",
+        "vk": "2"
+      }
+    },
+    {
+      "id": "slot3",
+      "label": "Ability 3",
+      "output": {
+        "type": "key",
+        "vk": "3"
+      }
+    },
+    {
+      "id": "slot4",
+      "label": "Ability 4",
+      "output": {
+        "type": "key",
+        "vk": "4"
+      }
+    },
+    {
+      "id": "slot5",
+      "label": "Ability 5",
+      "output": {
+        "type": "key",
+        "vk": "5"
+      }
+    },
+    {
+      "id": "slot6",
+      "label": "Ability 6",
+      "output": {
+        "type": "key",
+        "vk": "6"
+      }
+    },
+    {
+      "id": "slot7",
+      "label": "Ability 7",
+      "output": {
+        "type": "key",
+        "vk": "7"
+      }
+    },
+    {
+      "id": "slot8",
+      "label": "Ability 8",
+      "output": {
+        "type": "key",
+        "vk": "8"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "actionId": "forward",
+      "physicalInput": "LEFT_UP"
+    },
+    {
+      "actionId": "back",
+      "physicalInput": "LEFT_DOWN"
+    },
+    {
+      "actionId": "left",
+      "physicalInput": "LEFT_LEFT"
+    },
+    {
+      "actionId": "right",
+      "physicalInput": "LEFT_RIGHT"
+    },
+    {
+      "actionId": "select",
+      "physicalInput": "RT"
+    },
+    {
+      "actionId": "interact",
+      "physicalInput": "LT"
+    },
+    {
+      "actionId": "pause",
+      "physicalInput": "A"
+    },
+    {
+      "actionId": "menu",
+      "physicalInput": "START"
+    },
+    {
+      "actionId": "inventory",
+      "physicalInput": "Y"
+    },
+    {
+      "actionId": "highlight",
+      "physicalInput": "X"
+    },
+    {
+      "actionId": "hold",
+      "physicalInput": "B"
+    },
+    {
+      "actionId": "map",
+      "physicalInput": "BACK"
+    },
+    {
+      "actionId": "party",
+      "physicalInput": "RB"
+    },
+    {
+      "actionId": "one",
+      "physicalInput": "DPAD_UP"
+    },
+    {
+      "actionId": "two",
+      "physicalInput": "DPAD_RIGHT"
+    },
+    {
+      "actionId": "three",
+      "physicalInput": "DPAD_DOWN"
+    },
+    {
+      "actionId": "four",
+      "physicalInput": "DPAD_LEFT"
+    },
+    {
+      "actionId": "zoomIn",
+      "physicalInput": "RS"
+    },
+    {
+      "actionId": "zoomOut",
+      "physicalInput": "LS"
+    }
+  ],
+  "contexts": [
+    {
+      "id": "utility",
+      "name": "Hold LB: shortcuts",
+      "trigger": "LB",
+      "bindings": [
+        {
+          "actionId": "forward",
+          "physicalInput": "LEFT_UP"
+        },
+        {
+          "actionId": "back",
+          "physicalInput": "LEFT_DOWN"
+        },
+        {
+          "actionId": "left",
+          "physicalInput": "LEFT_LEFT"
+        },
+        {
+          "actionId": "right",
+          "physicalInput": "LEFT_RIGHT"
+        },
+        {
+          "actionId": "select",
+          "physicalInput": "RT"
+        },
+        {
+          "actionId": "interact",
+          "physicalInput": "LT"
+        },
+        {
+          "actionId": "menu",
+          "physicalInput": "START"
+        },
+        {
+          "actionId": "map",
+          "physicalInput": "BACK"
+        },
+        {
+          "actionId": "party",
+          "physicalInput": "RB"
+        },
+        {
+          "actionId": "zoomIn",
+          "physicalInput": "RS"
+        },
+        {
+          "actionId": "zoomOut",
+          "physicalInput": "LS"
+        },
+        {
+          "actionId": "slot1",
+          "physicalInput": "A"
+        },
+        {
+          "actionId": "slot2",
+          "physicalInput": "B"
+        },
+        {
+          "actionId": "slot3",
+          "physicalInput": "X"
+        },
+        {
+          "actionId": "slot4",
+          "physicalInput": "Y"
+        },
+        {
+          "actionId": "slot5",
+          "physicalInput": "DPAD_UP"
+        },
+        {
+          "actionId": "slot6",
+          "physicalInput": "DPAD_RIGHT"
+        },
+        {
+          "actionId": "slot7",
+          "physicalInput": "DPAD_DOWN"
+        },
+        {
+          "actionId": "slot8",
+          "physicalInput": "DPAD_LEFT"
+        }
+      ]
+    }
+  ],
+  "stickMouseSettings": {
+    "enabled": true,
+    "deadzone": 0.16,
+    "sensitivity": 1.1
+  }
+}

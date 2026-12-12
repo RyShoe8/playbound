@@ -31,7 +31,13 @@ $gogPaths = @('HKLM:\\Software\\GOG.com\\Games\\*', 'HKLM:\\Software\\WOW6432Nod
 $gog = @(Get-ItemProperty $gogPaths | Where-Object { $_.gameName -and $_.path } | ForEach-Object {
   [PSCustomObject]@{ DisplayName = $_.gameName; InstallLocation = $_.path; DisplayIcon = $_.exe; PSChildName = ('GOG ' + $_.PSChildName) }
 })
-@($uninstall + $gog) | ConvertTo-Json -Compress
+$eaPaths = @('HKLM:\\Software\\EA Games\\*', 'HKLM:\\Software\\WOW6432Node\\EA Games\\*', 'HKLM:\\Software\\Origin Games\\*', 'HKLM:\\Software\\WOW6432Node\\Origin Games\\*', 'HKCU:\\Software\\EA Games\\*')
+$ea = @(Get-ItemProperty $eaPaths | ForEach-Object {
+  $location = $_.'Install Dir'
+  if (-not $location) { $location = $_.InstallLocation }
+  if ($location) { [PSCustomObject]@{ DisplayName = $_.PSChildName; InstallLocation = $location; PSChildName = $_.PSChildName } }
+})
+@($uninstall + $gog + $ea) | ConvertTo-Json -Compress
 `;
   return new Promise((resolve) => {
     execFile(
