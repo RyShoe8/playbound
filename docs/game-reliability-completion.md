@@ -28,6 +28,11 @@ Changed launcher/platform files
 passed ESLint. Manual update
 tests execute actual installer orchestration with synthetic archive contents
 and real filesystem backup/restore; runner tests simulate OS selection.
+Full platform TypeScript checking passed with the exact npm lockfile dependencies
+and a 4 GiB Node heap; all 39 focused platform tests passed again in that setup.
+The initial 2 GiB compiler run exhausted its heap. The laptop's first dependency
+install also resolved newer packages; those were replaced using `npm ci` before
+the final passing check. No dependency manifests or lockfiles were changed.
 
 These changes are not released. Remaining physical acceptance for the original
 nine items includes two clients correcting versions and joining, measured
