@@ -27,7 +27,8 @@ test("store declarations match exact IDs and do not promote utilities or unknown
 test("EA preview matching excludes sequels/remasters and requires the executable", () => {
   const record = { store: "ea", title: "Mass Effect™", exe: "C:\\EA Games\\Mass Effect\\Binaries\\MassEffect.exe" };
   assert.equal(storeControlProfile(record, "imported").gameSlug, "imported");
-  for (const override of [{ title: "Mass Effect Legendary Edition" }, { title: "Mass Effect 2" }, { exe: "launcher.exe" }, { store: "gog" }]) {
+  assert.match(storeControlProfile({ ...record, title: "Mass Effect 2", exe: "MassEffect2.exe" }, "imported").name, /Mass Effect 2/);
+  for (const override of [{ title: "Mass Effect Legendary Edition" }, { exe: "launcher.exe" }, { store: "gog" }]) {
     assert.equal(storeControlProfile({ ...record, ...override }, "imported"), null);
   }
 });

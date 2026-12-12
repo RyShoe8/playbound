@@ -1,6 +1,393 @@
 [
   {
     "titles": [
+      "Plants vs. Zombies GOTY Edition"
+    ],
+    "steamId": "3590",
+    "template": "pointer",
+    "assurance": "documented",
+    "keys": {
+      "select": {
+        "key": "mouse:left",
+        "label": "Collect / select seed / plant"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Collect / select seed / plant"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Cancel selected seed"
+      },
+      "back": {
+        "key": "mouse:right",
+        "label": "Cancel selected seed"
+      }
+    },
+    "sources": [
+      "https://akamai.cdn.ea.com/eadownloads/u/f/manuals/GAME-PVZ/en_US_readme.html"
+    ],
+    "notes": "Original game mouse controls from the publisher readme. Use the right stick to point, RT or A to collect sun and choose or place plants, and LT or B to cancel a seed selection. Select the shovel and then a plant to remove it. Menus are reached with the pointer. This is not the Replanted edition. Gameplay acceptance remains unverified."
+  },
+  {
+    "titles": [
+      "League of Legends"
+    ],
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://wiki.leagueoflegends.com/en-us/Controls_and_Hotkeys/Click_to_Move",
+      "https://support.riotgames.com/en-us/league-of-legends/performance/hotkeys-keybindings-faq"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "Q",
+        "label": "Ability Q"
+      },
+      "back": {
+        "key": "W",
+        "label": "Ability W"
+      },
+      "space": {
+        "key": "E",
+        "label": "Ability E"
+      },
+      "tab": {
+        "key": "R",
+        "label": "Ultimate"
+      },
+      "inventory": {
+        "key": "Tab",
+        "label": "Scoreboard"
+      },
+      "middle": {
+        "key": "Space",
+        "label": "Center camera"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Move / attack target"
+      },
+      "previous": {
+        "key": "D",
+        "label": "Summoner spell D"
+      },
+      "next": {
+        "key": "F",
+        "label": "Summoner spell F"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "B"
+    ],
+    "notes": "Community control reference for the traditional click-to-move scheme. LT moves or attacks the pointed target; face buttons cast Q/W/E/R and D-pad left/right cast summoner spells. RS centers the camera. Hold LS with an ability to level it. LB exposes item slots and recall. This layout does not select or change the newer WASD scheme. Keyboard needed for chat. Online compatibility and gameplay acceptance remain unverified."
+  },
+  {
+    "titles": [
+      "Bloons TD 6"
+    ],
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://steamcommunity.com/app/960090/discussions/0/3561682880014875212/"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / place tower"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Start round / fast forward"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Cycle targeting"
+      },
+      "inventory": {
+        "key": "Backspace",
+        "label": "Sell selected tower"
+      },
+      "previous": {
+        "key": "Comma",
+        "label": "Upgrade path 1"
+      },
+      "next": {
+        "key": "Period",
+        "label": "Upgrade path 2"
+      },
+      "middle": {
+        "key": "Slash",
+        "label": "Upgrade path 3"
+      }
+    },
+    "shortcuts": [
+      "Q",
+      "W",
+      "E",
+      "R",
+      "U",
+      "1",
+      "2",
+      "3"
+    ],
+    "notes": "Developer-published Steam hotkeys. RT/A places towers, X starts or accelerates a round, Y changes targeting, and BACK sells the selected tower. D-pad left/right and RS buy upgrades. Hold RB while placing to repeat the tower. LB provides primary towers, hero and the first three powers; other towers and powers remain available through the cursor. Gameplay acceptance pending."
+  },
+  {
+    "titles": [
+      "Limbus Company"
+    ],
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://steamcommunity.com/app/1973530/discussions/0/4842022878891853173/"
+    ],
+    "keys": {
+      "tab": {
+        "key": "P",
+        "label": "Win-rate / damage selection"
+      },
+      "confirm": {
+        "key": "Enter",
+        "label": "Confirm / begin combat"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Battle control"
+      }
+    },
+    "notes": "Community-documented PC layout. A confirms, Y selects win-rate/damage and RT clicks or drags skill chains. Right stick points the cursor. Arrow movement remains available on the left stick for story sequences. New story mechanics may need keyboard input. Gameplay acceptance pending."
+  },
+  {
+    "titles": [
+      "Yu-Gi-Oh! Master Duel"
+    ],
+    "template": "pointer",
+    "assurance": "documented",
+    "sources": [
+      "https://steamcommunity.com/app/1449850/discussions/0/3189112650398564712/"
+    ],
+    "notes": "Community-documented mouse layout for the PC release, not native controller support. Right stick points at cards and menus; RT/A selects or drags, LT/B right-clicks, and D-pad scrolls lists. Deck searches and names need a keyboard. No arbitrary number-key shortcuts are injected. Gameplay acceptance pending."
+  },
+  {
+    "titles": [
+      "Overlord II"
+    ],
+    "steamId": "12810",
+    "strategy": "native",
+    "sources": [
+      "https://store.steampowered.com/manual/12810/"
+    ],
+    "notes": "PC manual explicitly supports the Xbox 360 Controller for Windows. Uses native game controls."
+  },
+  {
+    "titles": [
+      "SimCity™"
+    ],
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/simcity-manuals_PC.pdf"
+    ],
+    "keys": {
+      "space": {
+        "key": "Grave",
+        "label": "Pause simulation"
+      },
+      "previous": {
+        "key": "Q",
+        "label": "Rotate camera left"
+      },
+      "next": {
+        "key": "E",
+        "label": "Rotate camera right"
+      },
+      "middle": {
+        "key": "B",
+        "label": "Bulldoze tool"
+      },
+      "inventory": {
+        "key": "Backspace",
+        "label": "Region view"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / place"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "R",
+      "F2",
+      "F3",
+      "F4",
+      "Tab"
+    ],
+    "notes": "PC manual bindings. Left stick pans; right stick positions the cursor; RT places and LT uses the secondary mouse button. X pauses. LB provides simulation speeds, road upgrade, city information and menu navigation. RB/LS retain Shift/Control for shortcuts. Gameplay acceptance pending."
+  },
+  {
+    "titles": [
+      "The Sims™: Legacy Collection",
+      "The Sims™ Legacy Collection"
+    ],
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://help.ea.com/en/articles/the-sims/the-sims-legacy-collection/the-sims-legacy-controls/"
+    ],
+    "keys": {
+      "space": {
+        "key": "P",
+        "label": "Pause simulation"
+      },
+      "tab": {
+        "key": "Space",
+        "label": "Next household Sim"
+      },
+      "previous": {
+        "key": "Comma",
+        "label": "Rotate counter-clockwise"
+      },
+      "next": {
+        "key": "Period",
+        "label": "Rotate clockwise"
+      },
+      "inventory": {
+        "key": "F5",
+        "label": "Options"
+      },
+      "middle": {
+        "key": "Enter",
+        "label": "Center on active Sim"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "P",
+      "F1",
+      "F2",
+      "F3",
+      "Tab"
+    ],
+    "notes": "EA PC control guide. Right stick positions the cursor; RT clicks or drags, LT cancels or selects a Sim. X pauses, Y changes Sim, and LB provides speed and mode shortcuts. RB/LS retain Shift/Control for building tools. Text entry requires a keyboard. Gameplay acceptance pending."
+  },
+  {
+    "titles": [
+      "The Sims™ 2 Legacy Collection"
+    ],
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://help.ea.com/en/articles/the-sims/the-sims-2-legacy-collection/the-sims-2-legacy-controls/"
+    ],
+    "keys": {
+      "space": {
+        "key": "P",
+        "label": "Pause simulation"
+      },
+      "tab": {
+        "key": "Space",
+        "label": "Next household Sim"
+      },
+      "previous": {
+        "key": "Comma",
+        "label": "Rotate counter-clockwise"
+      },
+      "next": {
+        "key": "Period",
+        "label": "Rotate clockwise"
+      },
+      "inventory": {
+        "key": "F5",
+        "label": "Options"
+      },
+      "middle": {
+        "key": "Enter",
+        "label": "Center on active Sim"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "P",
+      "F1",
+      "F2",
+      "F3",
+      "Tab"
+    ],
+    "notes": "EA PC control guide. Right stick positions the cursor; RT clicks or drags, LT cancels or selects a Sim. X pauses, Y changes Sim, and LB provides speed and mode shortcuts. RB/LS retain Shift/Control for building tools. Text entry requires a keyboard. Gameplay acceptance pending."
+  },
+  {
+    "titles": [
+      "Medal of Honor Warfighter"
+    ],
+    "assurance": "documented",
+    "template": "fps",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/medal-of-honor-warfighter-manuals_PC.pdf"
+    ],
+    "keys": {
+      "inventory": {
+        "key": "4",
+        "label": "Show HUD"
+      },
+      "map": {
+        "key": "mouse:middle",
+        "label": "Scope zoom"
+      },
+      "slot1": {
+        "key": "1",
+        "label": "Primary weapon"
+      },
+      "slot2": {
+        "key": "2",
+        "label": "Secondary weapon"
+      },
+      "slot3": {
+        "key": "G",
+        "label": "Grenade"
+      },
+      "slot4": {
+        "key": "Z",
+        "label": "Prone"
+      }
+    },
+    "shortcuts": [
+      "Space",
+      "LeftCtrl",
+      "R",
+      "E",
+      "LeftAlt",
+      "V",
+      "7",
+      "4"
+    ],
+    "notes": "PC manual bindings. LT aims and RS changes scope zoom. D-pad selects weapons, throws a grenade or goes prone. Hold LB and D-pad up to peek/lean while moving. Default keyboard controls are preserved; gameplay acceptance pending."
+  },
+  {
+    "titles": [
+      "Warp"
+    ],
+    "strategy": "native",
+    "sources": [
+      "https://store.steampowered.com/app/102850/Warp?l=english"
+    ],
+    "notes": "Publisher Steam listing declares partial Xbox controller support for the PC release. Use native controls; menus may require a mouse."
+  },
+  {
+    "titles": [
       "Wallpaper Engine",
       "OBS Studio",
       "Crosshair X",
@@ -118,7 +505,8 @@
     "strategy": "native",
     "sources": [
       "https://eaassets-a.akamaihd.net/eahelp/manuals/pvz-garden-warfare-2-manual_PC_na.pdf"
-    ]
+    ],
+    "steamId": "1922560"
   },
   {
     "titles": [
@@ -285,9 +673,60 @@
       "map": {
         "key": "M",
         "label": "Map"
+      },
+      "up": {
+        "key": "W",
+        "label": "Increase throttle / aircraft boost"
+      },
+      "down": {
+        "key": "S",
+        "label": "Decrease throttle / aircraft slow"
+      },
+      "left": {
+        "key": "A",
+        "label": "Steer left"
+      },
+      "right": {
+        "key": "D",
+        "label": "Steer right"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Hold free look"
+      },
+      "slot1": {
+        "key": "1",
+        "label": "Shell / squadron 1"
+      },
+      "slot2": {
+        "key": "2",
+        "label": "Shell / squadron 2"
+      },
+      "slot3": {
+        "key": "3",
+        "label": "Torpedoes / squadron 3"
+      },
+      "slot4": {
+        "key": "O",
+        "label": "Priority AA sector"
       }
     },
-    "notes": "Ship-control starter: left stick uses W/S throttle and A/D rudder; triggers fire/secondary mouse. Check consumable bindings for your ship. Not tested online."
+    "notes": "Publisher control guide and official wiki. Left stick changes throttle and steers; A toggles binoculars, B exposes the cursor and RS opens the tactical map. LT holds free look, RT fires. Consumables depend on the selected ship. LB exposes additional camera, aircraft and submarine controls. No online compatibility has been verified.",
+    "assurance": "documented",
+    "sources": [
+      "https://worldofwarships.com/en/content/education/game_controls/",
+      "https://wiki.worldofwarships.com/Ship%3AControls"
+    ],
+    "shortcuts": [
+      "C",
+      "F",
+      "X",
+      "O",
+      "P",
+      "Z",
+      "H",
+      "B"
+    ]
   },
   {
     "titles": [
@@ -300,9 +739,7 @@
       "VALORANT",
       "RAVEN2",
       "Petit Planet",
-      "Medal of Honor Warfighter",
-      "Plants vs. Zombies™ Garden Warfare",
-      "Warp"
+      "Plants vs. Zombies™ Garden Warfare"
     ],
     "template": "fps",
     "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified."
@@ -316,9 +753,7 @@
   },
   {
     "titles": [
-      "The Sims™ 4",
-      "The Sims™ 2 Legacy Collection",
-      "The Sims™: Legacy Collection"
+      "The Sims™ 4"
     ],
     "template": "cursor",
     "keys": {
@@ -353,8 +788,7 @@
   },
   {
     "titles": [
-      "Dota 2",
-      "League of Legends"
+      "Dota 2"
     ],
     "template": "cursor",
     "shortcuts": [
@@ -390,7 +824,6 @@
       "Cities: Skylines",
       "Command & Conquer™ Remastered Collection",
       "Warhammer 40,000: Dawn of War IV",
-      "SimCity™",
       "Dungeon Keeper™",
       "Syndicate™ (1993)"
     ],
@@ -423,27 +856,47 @@
     "keys": {
       "jump": {
         "key": "Space",
-        "label": "Use / sprint / cover"
-      },
-      "use": {
-        "key": "Space",
-        "label": "Use / sprint / cover"
+        "label": "Use / cover / hold to sprint"
       },
       "crouch": {
-        "key": "LeftShift",
-        "label": "Combat HUD"
+        "key": "LeftCtrl",
+        "label": "Walk"
+      },
+      "use": {
+        "key": "X",
+        "label": "Swap weapon"
       },
       "melee": {
-        "key": "F",
-        "label": "Melee"
+        "key": "LeftShift",
+        "label": "Hold power / weapon interface"
       },
       "sprint": {
         "key": "Space",
         "label": "Sprint / cover"
       },
-      "map": {
+      "inventory": {
         "key": "V",
-        "label": "Journal / V"
+        "label": "Navigation / map"
+      },
+      "map": {
+        "key": "F",
+        "label": "Melee"
+      },
+      "slot1": {
+        "key": "C",
+        "label": "Rally squad"
+      },
+      "slot2": {
+        "key": "E",
+        "label": "Order squadmate 2"
+      },
+      "slot3": {
+        "key": "Z",
+        "label": "Squad attack"
+      },
+      "slot4": {
+        "key": "Q",
+        "label": "Order squadmate 1"
       }
     },
     "shortcuts": [
@@ -456,7 +909,14 @@
       "7",
       "8"
     ],
-    "notes": "Original 2012 PC release starter, not Legendary Edition. Space performs contextual use/cover/sprint; Shift opens the combat HUD. Review your custom bindings before play."
+    "notes": "Original PC release manual bindings. A uses cover/interacts; hold A or LS to sprint. RB holds the power/weapon interface; RT selects within it. Y swaps weapons. D-pad commands the squad. Right stick aims and selects in menus. Gameplay acceptance pending.",
+    "assurance": "documented",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/mass-effect-3-manuals_PC.pdf"
+    ],
+    "aliases": [
+      "Mass Effect 3"
+    ]
   },
   {
     "titles": [
@@ -464,7 +924,52 @@
     ],
     "steamId": "17480",
     "legacy": true,
-    "template": "cursor"
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://store.steampowered.com/manual/17480/"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "Q",
+        "label": "Select army"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Jump to base"
+      },
+      "space": {
+        "key": "Space",
+        "label": "View radar event"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Cycle unit subgroup"
+      },
+      "previous": {
+        "key": "A",
+        "label": "Attack-move mode"
+      },
+      "next": {
+        "key": "F",
+        "label": "Unit special ability"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Order units / drag camera"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "S",
+      "Z",
+      "C",
+      "E"
+    ],
+    "notes": "PC manual bindings. RT selects and drags groups; LT issues orders. A selects the army; BACK jumps home. D-pad left arms attack-move, followed by LT on the destination; right uses the selected unit ability. LB offers four control groups, stop, sell, repair and construction. Hold LS while choosing a group to assign it. Gameplay acceptance pending."
   },
   {
     "titles": [
@@ -480,7 +985,52 @@
     ],
     "steamId": "24800",
     "legacy": true,
-    "template": "cursor"
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://store.steampowered.com/manual/24800/"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "Q",
+        "label": "Select army"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Jump to base"
+      },
+      "space": {
+        "key": "Space",
+        "label": "View radar event"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Cycle unit subgroup"
+      },
+      "previous": {
+        "key": "A",
+        "label": "Attack-move mode"
+      },
+      "next": {
+        "key": "F",
+        "label": "Unit special ability"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Order units / drag camera"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "S",
+      "Z",
+      "C",
+      "E"
+    ],
+    "notes": "PC manual bindings. RT selects and drags groups; LT issues orders. A selects the army; BACK jumps home. D-pad left arms attack-move, followed by LT on the destination; right uses the selected unit ability. LB offers four control groups, stop, sell, repair and construction. Hold LS while choosing a group to assign it. Gameplay acceptance pending."
   },
   {
     "titles": [
@@ -508,19 +1058,148 @@
   },
   {
     "titles": [
-      "Dragon Age II: Ultimate Edition"
+      "Dragon Age II: Ultimate Edition",
+      "Dragon Age II",
+      "Dragon Age 2"
     ],
     "steamId": "1238040",
     "legacy": true,
-    "template": "fps"
+    "template": "cursor",
+    "assurance": "documented",
+    "aliases": [
+      "Dragon Age II",
+      "Dragon Age 2"
+    ],
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/dragon-age-ii-manuals_PC.pdf"
+    ],
+    "notes": "PC manual bindings. LT interacts or rotates the camera while held; RT selects a target. X pauses combat; Y highlights objects. Right stick points the cursor. LB opens quickbar shortcuts. Keyboard required for text entry; gameplay acceptance pending.",
+    "keys": {
+      "up": {
+        "key": "W",
+        "label": "Move forward"
+      },
+      "down": {
+        "key": "S",
+        "label": "Move backward"
+      },
+      "left": {
+        "key": "Q",
+        "label": "Strafe left"
+      },
+      "right": {
+        "key": "E",
+        "label": "Strafe right"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Pause combat"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Highlight objects"
+      },
+      "middle": {
+        "key": "R",
+        "label": "Attack nearest enemy"
+      },
+      "previous": {
+        "key": "F1",
+        "label": "Select Hawke"
+      },
+      "next": {
+        "key": "F2",
+        "label": "Select second companion"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Interact / drag camera"
+      },
+      "inventory": {
+        "key": "I",
+        "label": "Inventory"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ]
   },
   {
     "titles": [
-      "Mass Effect 2 (2010 Edition)"
+      "Mass Effect 2 (2010 Edition)",
+      "Mass Effect 2"
     ],
     "steamId": "24980",
     "legacy": true,
-    "template": "fps"
+    "template": "fps",
+    "assurance": "documented",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/mass-effect-2-manuals_PC.pdf"
+    ],
+    "notes": "Original PC release manual bindings. A uses cover/interacts; hold A or LS to sprint. RB holds the power/weapon interface; RT selects within it. Y swaps weapons. D-pad commands the squad. Right stick aims and selects in menus. Gameplay acceptance pending.",
+    "keys": {
+      "jump": {
+        "key": "Space",
+        "label": "Use / cover / hold to sprint"
+      },
+      "crouch": {
+        "key": "H",
+        "label": "Holster weapon"
+      },
+      "use": {
+        "key": "X",
+        "label": "Swap weapon"
+      },
+      "melee": {
+        "key": "LeftShift",
+        "label": "Hold power / weapon interface"
+      },
+      "sprint": {
+        "key": "Space",
+        "label": "Sprint / cover"
+      },
+      "inventory": {
+        "key": "M",
+        "label": "Navigation / map"
+      },
+      "map": {
+        "key": "F",
+        "label": "Melee"
+      },
+      "slot1": {
+        "key": "C",
+        "label": "Rally squad"
+      },
+      "slot2": {
+        "key": "E",
+        "label": "Order squadmate 2"
+      },
+      "slot3": {
+        "key": "H",
+        "label": "Holster weapon"
+      },
+      "slot4": {
+        "key": "Q",
+        "label": "Order squadmate 1"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ]
   },
   {
     "titles": [
@@ -544,7 +1223,12 @@
     ],
     "steamId": "17300",
     "legacy": true,
-    "template": "fps"
+    "template": "fps",
+    "strategy": "native",
+    "sources": [
+      "https://store.steampowered.com/manual/17300/"
+    ],
+    "notes": "Original PC manual explicitly supports an Xbox 360 controller. Use native input; custom keyboard bindings are preserved."
   },
   {
     "titles": [

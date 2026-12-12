@@ -38,6 +38,7 @@ Object.assign(VK, {
   End: 0x23,
   Comma: 0xbc,
   Period: 0xbe,
+  Slash: 0xbf,
   Equals: 0xbb, // VK_OEM_PLUS, unshifted '=' on the default PC bindings.
   Grave: 0xc0, // VK_OEM_3 — the `~` key, e.g. Star Wars Galaxies' interact bind.
   F1: 0x70,

@@ -37,15 +37,6 @@
     },
     {
       "store": "steam",
-      "storeId": "431960",
-      "rank": 4,
-      "title": "Wallpaper Engine",
-      "type": "game",
-      "support": "unknown",
-      "source": "https://store.steampowered.com/api/appdetails?appids=431960&l=english&cc=us"
-    },
-    {
-      "store": "steam",
       "storeId": "4262460",
       "rank": 5,
       "title": "ROB RUN",
@@ -514,15 +505,6 @@
     },
     {
       "store": "steam",
-      "storeId": "1905180",
-      "rank": 57,
-      "title": "OBS Studio",
-      "type": "game",
-      "support": "unknown",
-      "source": "https://store.steampowered.com/api/appdetails?appids=1905180&l=english&cc=us"
-    },
-    {
-      "store": "steam",
       "storeId": "1623730",
       "rank": 58,
       "title": "Palworld",
@@ -628,15 +610,6 @@
       "type": "game",
       "support": "partial",
       "source": "https://store.steampowered.com/api/appdetails?appids=291550&l=english&cc=us"
-    },
-    {
-      "store": "steam",
-      "storeId": "1366800",
-      "rank": 70,
-      "title": "Crosshair X",
-      "type": "game",
-      "support": "partial",
-      "source": "https://store.steampowered.com/api/appdetails?appids=1366800&l=english&cc=us"
     },
     {
       "store": "steam",
@@ -982,34 +955,6 @@
     },
     {
       "store": "epic",
-      "offerId": "d57e7490007f453e9ef040bdd45baa19",
-      "namespace": "74ef4349fd684c438077d9e5287c7b2e",
-      "rank": 6,
-      "title": "Crosshair X",
-      "productSlug": null,
-      "support": "declared",
-      "evidence": "Controller Support",
-      "source": "https://api.egdata.app/collections/most-played?limit=50&page=1",
-      "itemIds": [
-        "a79dd906682c45d081a25ee1b8f67e84"
-      ]
-    },
-    {
-      "store": "epic",
-      "offerId": "1a19c3c5f2c04145ae884d6e9c0da53c",
-      "namespace": "4de5e06a60314c12ada34d918e65cfda",
-      "rank": 7,
-      "title": "Crosshair V2",
-      "productSlug": null,
-      "support": "unknown",
-      "evidence": null,
-      "source": "https://api.egdata.app/collections/most-played?limit=50&page=1",
-      "itemIds": [
-        "46ae72ba19e04c35aef1de4345ee82a5"
-      ]
-    },
-    {
-      "store": "epic",
       "offerId": "1f7a8dd0345c4a63ba762e10a91df1fd",
       "namespace": "6827387b744d4a46bd70ea8a145e595b",
       "rank": 8,
@@ -1146,20 +1091,6 @@
       "source": "https://api.egdata.app/collections/most-played?limit=50&page=1",
       "itemIds": [
         "8bd34212021840d397b951e9a872f991"
-      ]
-    },
-    {
-      "store": "epic",
-      "offerId": "d4577842a55f4f008219584dffb7f834",
-      "namespace": "6f8addca2fba41539d30094249b6aa91",
-      "rank": 18,
-      "title": "Hone",
-      "productSlug": null,
-      "support": "unknown",
-      "evidence": null,
-      "source": "https://api.egdata.app/collections/most-played?limit=50&page=1",
-      "itemIds": [
-        "e5db87be837349efa19d5b388e2d1fd3"
       ]
     },
     {
@@ -2311,6 +2242,157 @@
       "itemIds": [
         "f366215091d04c9590f2a2c04b7b8469"
       ]
+    },
+    {
+      "store": "steam",
+      "storeId": "3932890",
+      "rank": 57,
+      "title": "Escape from Tarkov",
+      "type": "game",
+      "support": "unknown",
+      "source": "https://store.steampowered.com/api/appdetails?appids=3932890&l=english&cc=us",
+      "rankingSource": "https://api.steampowered.com/ISteamChartsService/GetGamesByConcurrentPlayers/v1/",
+      "selection": "current-player supplement replacing a utility"
+    },
+    {
+      "store": "steam",
+      "storeId": "2399830",
+      "rank": 67,
+      "title": "ARK: Survival Ascended",
+      "type": "game",
+      "support": "full",
+      "source": "https://store.steampowered.com/api/appdetails?appids=2399830&l=english&cc=us",
+      "rankingSource": "https://api.steampowered.com/ISteamChartsService/GetGamesByConcurrentPlayers/v1/",
+      "selection": "current-player supplement replacing a utility"
+    },
+    {
+      "store": "steam",
+      "storeId": "3218350",
+      "rank": 71,
+      "title": "Melvor Idle 2: A RuneScape Adventure",
+      "type": "game",
+      "support": "unknown",
+      "source": "https://store.steampowered.com/api/appdetails?appids=3218350&l=english&cc=us",
+      "rankingSource": "https://api.steampowered.com/ISteamChartsService/GetGamesByConcurrentPlayers/v1/",
+      "selection": "current-player supplement replacing a utility"
+    },
+    {
+      "store": "epic",
+      "offerId": "9e7b92eab41d4c5a82131f6e8069cdb4",
+      "namespace": "3f07eae55114477f880439c65368b0f1",
+      "itemIds": [
+        "ad2f33e85b734b259a6a7128a15939b8"
+      ],
+      "rank": 5,
+      "title": "Ember and Blade",
+      "productSlug": null,
+      "support": "declared",
+      "evidence": "Controller Support",
+      "source": "https://api.egdata.app/collections/top-sellers?limit=50&page=1",
+      "selection": "top-seller supplement replacing a utility"
+    },
+    {
+      "store": "epic",
+      "offerId": "6810130eb6ce491cbdf7f2f58df3429a",
+      "namespace": "5823541f594a4f9897921b0ce97ba646",
+      "itemIds": [
+        "d21e572ea3944834817d42ac1757936c"
+      ],
+      "rank": 12,
+      "title": "The Legend of Heroes: Trails through Daybreak II",
+      "productSlug": null,
+      "support": "declared",
+      "evidence": "Controller Support",
+      "source": "https://api.egdata.app/collections/top-sellers?limit=50&page=1",
+      "selection": "top-seller supplement replacing a utility"
+    },
+    {
+      "store": "epic",
+      "offerId": "48cf9f64345a4729a3fadb84c57202e9",
+      "namespace": "b0beeaad664a41ddb029247838a5a930",
+      "itemIds": [
+        "9085e1a0bb5e4f3aafc2595d44318c4e"
+      ],
+      "rank": 14,
+      "title": "The Legend of Heroes: Trails through Daybreak",
+      "productSlug": null,
+      "support": "declared",
+      "evidence": "Controller Support",
+      "source": "https://api.egdata.app/collections/top-sellers?limit=50&page=1",
+      "selection": "top-seller supplement replacing a utility"
     }
-  ]
+  ],
+  "excludedEntries": [
+    {
+      "store": "steam",
+      "storeId": "431960",
+      "rank": 4,
+      "title": "Wallpaper Engine",
+      "type": "game",
+      "support": "unknown",
+      "source": "https://store.steampowered.com/api/appdetails?appids=431960&l=english&cc=us"
+    },
+    {
+      "store": "steam",
+      "storeId": "1905180",
+      "rank": 57,
+      "title": "OBS Studio",
+      "type": "game",
+      "support": "unknown",
+      "source": "https://store.steampowered.com/api/appdetails?appids=1905180&l=english&cc=us"
+    },
+    {
+      "store": "steam",
+      "storeId": "1366800",
+      "rank": 70,
+      "title": "Crosshair X",
+      "type": "game",
+      "support": "partial",
+      "source": "https://store.steampowered.com/api/appdetails?appids=1366800&l=english&cc=us"
+    },
+    {
+      "store": "epic",
+      "offerId": "d57e7490007f453e9ef040bdd45baa19",
+      "namespace": "74ef4349fd684c438077d9e5287c7b2e",
+      "rank": 6,
+      "title": "Crosshair X",
+      "productSlug": null,
+      "support": "declared",
+      "evidence": "Controller Support",
+      "source": "https://api.egdata.app/collections/most-played?limit=50&page=1",
+      "itemIds": [
+        "a79dd906682c45d081a25ee1b8f67e84"
+      ]
+    },
+    {
+      "store": "epic",
+      "offerId": "1a19c3c5f2c04145ae884d6e9c0da53c",
+      "namespace": "4de5e06a60314c12ada34d918e65cfda",
+      "rank": 7,
+      "title": "Crosshair V2",
+      "productSlug": null,
+      "support": "unknown",
+      "evidence": null,
+      "source": "https://api.egdata.app/collections/most-played?limit=50&page=1",
+      "itemIds": [
+        "46ae72ba19e04c35aef1de4345ee82a5"
+      ]
+    },
+    {
+      "store": "epic",
+      "offerId": "d4577842a55f4f008219584dffb7f834",
+      "namespace": "6f8addca2fba41539d30094249b6aa91",
+      "rank": 18,
+      "title": "Hone",
+      "productSlug": null,
+      "support": "unknown",
+      "evidence": null,
+      "source": "https://api.egdata.app/collections/most-played?limit=50&page=1",
+      "itemIds": [
+        "e5db87be837349efa19d5b388e2d1fd3"
+      ]
+    }
+  ],
+  "selectionPolicy": "Retain playable games from the original most-played snapshots; replace utilities with the highest available distinct current-player Steam entries and Epic top-selling base games. Supplemental rankings use their own metric, not an invented most-played rank.",
+  "supplementedAt": "2026-12-12T09:02:06.584Z"
 }

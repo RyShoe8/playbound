@@ -128,10 +128,7 @@ function activatePlayBoundControls(profile) {
     name: profile.name || "PlayBound Controls",
     gameSlug: profile.gameSlug || null,
     editionSlug: profile.editionSlug || null,
-    bindings: (profile.bindings || []).map((binding) => ({
-      input: binding.physicalInput,
-      action: (profile.actions || []).find((action) => action.id === binding.actionId)?.label || binding.actionId,
-    })),
+    ...require("./inputEngine/profileGuide").profileGuide(profile),
   };
   lastTickAt = null;
   return true;

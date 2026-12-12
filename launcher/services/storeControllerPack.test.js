@@ -9,12 +9,49 @@ const { compileStoreProfile } = require("./inputEngine/storeProfileTemplates");
 const { createInputEngine } = require("./inputEngine");
 const { VK } = require("./inputEngine/vkCodes");
 const { BUTTON, emptyPadState } = require("./couch/protocol");
+const { profileGuide } = require("./inputEngine/profileGuide");
+test("ranked coverage contains 100 playable selections for each of three stores", () => {
+  const { playable } = require("../scripts/refresh-controller-coverage.cjs");
+  const coverage = require("./inputEngine/store-controller-coverage.json");
+  for (const store of ["steam", "epic", "ea"]) {
+    const rows = pack.entries.filter(row => row.targetSet === `popular-${store}-100`);
+    assert.equal(rows.length, 100, store);
+    assert.ok(rows.every(row => row.strategy !== "excluded"));
+    assert.equal(new Set(rows.map(row => JSON.stringify(row.selector))).size, 100);
+  }
+  assert.ok(coverage.entries.every(playable));
+  assert.equal(coverage.excludedEntries.length, 6);
+  const ea = require("./inputEngine/ea-popular-controller-targets.json");
+  assert.match(ea.methodology, /proxy/);
+  assert.ok(ea.entries.every((row, index) => row.rank === index + 1 && (index === 0 || row.playerCount <= ea.entries[index - 1].playerCount)));
+});
+test("documented RPG and strategy profiles retain their distinct commands", () => {
+  const output = (id, action) => storeControlProfile({ store: "steam", storeId: id }, "fixture").actions.find(row => row.id === action).output.vk;
+  assert.equal(output("1238040", "space"), "Space");
+  assert.equal(output("1238040", "left"), "Q");
+  assert.equal(output("24980", "use"), "X");
+  assert.equal(output("24980", "melee"), "LeftShift");
+  assert.equal(output("17480", "confirm"), "Q");
+  assert.equal(output("24800", "inventory"), "H");
+  assert.equal(storeControlProfile({ store: "steam", storeId: "17300" }, "fixture"), null);
+});
+test("guide exposes emitted keys, notes and shortcut layers without mutating the profile", () => {
+  const profile = storeControlProfile({ store: "steam", storeId: "24980" }, "fixture");
+  const snapshot = JSON.stringify(profile);
+  const guide = profileGuide(profile);
+  assert.equal(guide.bindings.find(binding => binding.input === "Y").output, "X");
+  assert.equal(guide.contexts[0].trigger, "LB");
+  assert.equal(guide.contexts[0].bindings.find(binding => binding.input === "A").output, "1");
+  assert.match(guide.notes, /manual/);
+  assert.equal(JSON.stringify(profile), snapshot);
+});
 test("pack is reproducible and every starter has executable outputs and valid layers", () => {
   assert.deepEqual(pack, JSON.parse(JSON.stringify(build())));
   for (const row of pack.entries.filter(row => row.strategy === "keyboard_mouse")) {
     const profile = compileStoreProfile(row, "imported", "edition");
     assert.equal(profile.status, "testing");
-    assert.equal(profile.assurance, "starter");
+    assert.equal(profile.assurance, row.assurance);
+    if (row.assurance === "documented") assert.ok(row.sources.length > 0);
     assert.deepEqual(profile.testedControllers, []);
     for (const action of profile.actions) {
       if (action.output.type === "key") assert.ok(VK[action.output.vk], `${row.title}: ${action.output.vk}`);
@@ -53,4 +90,17 @@ test("wheel fires once per press and never during release or cleanup", () => {
   assert.deepEqual(tick(BUTTON.A), []);
   assert.deepEqual(tick(0), []);
   assert.deepEqual(engine.releaseAll(), []);
+});
+
+test("pointer layouts avoid arbitrary keyboard shortcuts and retain shared mouse holds", () => {
+  const profile = storeControlProfile({ store: "ea", title: "Plants vs. Zombies GOTY Edition" }, "fixture");
+  assert.equal(profile.assurance, "documented");
+  assert.deepEqual(profile.contexts, []);
+  assert.ok(profile.actions.every(action => action.output.type !== "key"));
+  const engine = createInputEngine(profile);
+  const tick = (buttons, rt) => engine.tick({ ...emptyPadState(0), buttons, rt }, 1 / 60);
+  assert.deepEqual(tick(BUTTON.A, 0), [{ cmd: "mouseButton", button: "left", action: "down" }]);
+  assert.deepEqual(tick(BUTTON.A, 1), []);
+  assert.deepEqual(tick(0, 1), []);
+  assert.deepEqual(tick(0, 0), [{ cmd: "mouseButton", button: "left", action: "up" }]);
 });

@@ -744,6 +744,7 @@ function activeControlsHtml() {
   const bindings = guideControlsHtml(g, { hideHeader: true });
   if (!info) return bindings ? `<p class="guide-section">Controls</p>${bindings}` : "";
   const s = info.settings;
+  const renderBindings = rows => (rows || []).map(binding => `<p><strong>${escapeHtml(String(binding.input || "").replace(/_/g, " "))}</strong> — ${escapeHtml(binding.action)}${binding.output ? ` (${escapeHtml(binding.output)})` : ""}</p>`).join("");
   return `
     <p class="guide-section">Controls</p>
     <p class="note"><strong>${escapeHtml(info.profileName)}</strong>${
@@ -754,9 +755,11 @@ function activeControlsHtml() {
       <input type="checkbox" id="cs-invert-y" ${s.invertY ? "checked" : ""} />
     </label>
     <p class="hint">Changes apply instantly — no need to alt-tab.</p>
-    ${bindings || `<details class="note" open><summary>View controls</summary>
-      ${(info.bindings || []).map((binding) => `<p><strong>${escapeHtml(binding.input.replace(/_/g, " "))}</strong> — ${escapeHtml(binding.action)}</p>`).join("") || "No button bindings are listed."}
-    </details>`}`;
+    ${info.notes ? `<p class="note">${escapeHtml(info.notes)}</p>` : ""}
+    <details class="note" open><summary>View controls</summary>
+      ${renderBindings(info.bindings) || "No button bindings are listed."}
+    </details>
+    ${(info.contexts || []).map(context => `<details class="note"><summary>${escapeHtml(context.name)} — hold ${escapeHtml(context.trigger)}</summary>${renderBindings(context.bindings)}</details>`).join("")}`;
 }
 
 function wireActiveControls() {

@@ -15393,7 +15393,7 @@ function overlayControlsContext() {
   const info = gamepadBridge.getActiveControlsInfo();
   if (!info) return null;
   const title = catalogEntry(info.gameSlug)?.title || info.gameSlug;
-  return { profileName: info.name, gameSlug: info.gameSlug, gameTitle: title, settings: info.settings, bindings: info.bindings };
+  return { profileName: info.name, gameSlug: info.gameSlug, gameTitle: title, settings: info.settings, bindings: info.bindings, contexts: info.contexts, notes: info.notes };
 }
 
 /*

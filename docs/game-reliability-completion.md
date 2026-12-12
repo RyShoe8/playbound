@@ -1,6 +1,44 @@
 # Game reliability: integrated status and remaining acceptance
 
-## December 12 — expanded store controller pack
+## December 12 — 100 popular games per store
+
+The revised scope selects 100 games each for Steam, Epic and EA (300 store
+slots, with overlap between stores). Utilities have been removed and replaced.
+Steam and Epic retain their most-played snapshots; supplements use Steam current
+players and Epic top sellers, explicitly labeled with their separate metrics.
+EA's selection ranks 172 released EA-published Steam games by concurrent players
+and takes 100. This is a Steam popularity proxy, not EA app telemetry or a claim
+to include every retired Origin release. Counts were fetched sequentially.
+
+The 300 selected slots contain 217 native controller declarations, 13 documented
+keyboard/mouse previews and 70 generic starter layouts. Supplemental coverage is
+retained, bringing the complete pack to 350 entries: 243 native, 106 mapped and
+one excluded bundle. Entries are not unique games. Existing manual-sourced
+Dragon Age: Origins and Mass Effect profiles still take precedence at runtime.
+
+Documented previews now include game-specific RPG, RTS, simulation and pointer
+controls. The running game's overlay shows the actual emitted keys, recipe notes
+and LB shortcut layers. Pointer-only layouts avoid invented keyboard shortcuts;
+shared key and mouse holds persist until their final holder releases. Recipes
+remain opt-in testing previews, preserve game settings, and do not claim tested
+controller hardware or online/anti-cheat compatibility.
+
+Validation: the final full launcher suite passed 1,443 tests with zero failures
+and two skips. Changed-module lint and diff checks passed. Exact ranked store
+identities, deterministic regeneration, valid recipe outputs, shortcut layers,
+shared mouse holds and overlay rendering are covered.
+
+The ranked selection and profile infrastructure are implemented. The complete
+profile request still needs individual binding research for the 70 starter slots
+and live gameplay acceptance. Do not describe all 300 as verified profiles.
+No production release or catalog/database mutation was performed.
+
+Sources, selection methodology and recipe evidence are checked in beside the
+pack. Refresh explicitly using `refresh-controller-coverage.cjs` and
+`refresh-ea-popular-controller-targets.cjs`, then regenerate using
+`node launcher/scripts/build-store-controller-pack.cjs`.
+
+## Earlier checkpoint — expanded store controller pack
 
 The deterministic pack now resolves 306 store-specific entries: 219 native
 controller declarations, 80 opt-in keyboard/mouse starter layouts, and seven
