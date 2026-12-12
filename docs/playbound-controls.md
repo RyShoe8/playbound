@@ -52,8 +52,8 @@ The launcher tests cover action edges, context changes, directional/trigger inpu
 # December 12 research follow-up
 
 The original 70 starter storefront entries have a per-entry research outcome in
-`controller-research-audit-20261212.json`: 52 documented keyboard/mouse previews,
-five publisher-declared native controller routes, and 13 unresolved starters.
+`controller-research-audit-20261212.json`: 53 documented keyboard/mouse previews,
+five publisher-declared native controller routes, and 12 unresolved starters.
 The previous pass added twelve documented previews using original PC instructions,
 in-game captures, publisher patch notes, and attributed game-data extractions.
 Documented previews may cover a basic pointer route or a subset of actions;
@@ -62,7 +62,7 @@ These are storefront slots, including games appearing in multiple stores.
 The pack still selects 100 games per store (Steam, Epic and EA); EA popularity is
 a Steam concurrency proxy, as recorded in the target snapshot.
 
-Research is not gameplay acceptance. The 13 unresolved entries are not finished
+Research is not gameplay acceptance. The 12 unresolved entries are not finished
 game-specific profiles. Their notes identify the missing evidence, incompatible
 platform evidence, or unavailable manual. They remain testing previews with no
 tested-controller claims. The documented previews also require gameplay testing.
@@ -101,3 +101,8 @@ crouch, maps prone, lean and the raid timer, and removes generic shortcut keys.
 The overlay explicitly requires checking current bindings and press types;
 advanced weapon handling remains on keyboard/mouse. Online compatibility and
 physical controller gameplay remain unverified.
+
+VALORANT now uses an authored PC keyboard baseline for abilities, walk, interact,
+weapons and Spike controls. Agent-specific overrides and hold/toggle preferences
+remain unchanged and must match the selected preview. This is not a console
+controller mapping or a claim of Vanguard compatibility.

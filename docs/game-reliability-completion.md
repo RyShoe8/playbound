@@ -39,8 +39,9 @@ cut: 51 documented previews, five native declarations, and 14 unresolved slots. 
 
 The subsequent Tarkov follow-up corrects generic interact/crouch bindings and
 adds a limited combat preview based on a 2021 firsthand settings transcription.
-Current source totals are 52 documented previews, five native declarations and
-13 unresolved slots. Historical defaults require checking in the current game;
+VALORANT also gains a PC keyboard-baseline preview for its abilities, weapons,
+Spike and walk controls, preserving agent-specific settings. Current source
+totals are 53 documented previews, five native declarations and 12 unresolved slots. Historical defaults require checking in the current game;
 this does not establish online compatibility or physical gameplay acceptance.
 
 Remaining acceptance includes populated store-library discovery and launch,

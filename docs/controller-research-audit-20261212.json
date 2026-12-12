@@ -1,11 +1,11 @@
 {
-  "reviewedAt": "2026-12-12T11:44:44.450783+00:00",
+  "reviewedAt": "2026-12-12T11:45:55.298520+00:00",
   "baselineCommit": "1975ec99",
   "scope": "Original 70 starter storefront slots across Steam, Epic and EA (65 distinct game identities). Research review is complete for each slot; unresolved means evidence was insufficient, not that a game-specific profile is finished.",
   "summary": {
-    "documented_preview": 52,
+    "documented_preview": 53,
     "publisher_declared_native": 5,
-    "reviewed_unresolved": 13
+    "reviewed_unresolved": 12
   },
   "entries": [
     {
@@ -474,11 +474,11 @@
         ],
         "appNames": []
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Riot’s beginner guide was reviewed but did not supply a complete PC binding table in the accessible content. Console controller support is not evidence of PC controller support.",
+      "outcome": "documented_preview",
+      "finding": "PC keyboard-baseline preview from Setup.gg's authored controls guide, not console controls. A jumps, B crouches, X reloads, Y interacts; RB equips melee, LS walks, RS pings and Back shows scores. D-pad uses C/Q/E/X abilities. LB exposes primary, secondary, melee, Spike (hold 4), drop, inspect, map and scores. Compare bindings with your selected agent profile, plus walk/crouch toggles; Riot supports per-agent overrides and these are preserved. Keyboard/mouse preview only: no physical-controller gameplay or Vanguard compatibility has been verified.",
       "sources": [
-        "https://api.egdata.app/collections/most-played?limit=50&page=1",
-        "https://playvalorant.com/en-us/news/announcements/beginners-guide/"
+        "https://www.setup.gg/game/valorant/best-keybinds/",
+        "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-3-12/"
       ],
       "manualSearch": {
         "title": "VALORANT",
