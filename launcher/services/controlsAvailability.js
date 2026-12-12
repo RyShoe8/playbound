@@ -40,7 +40,7 @@ async function resolveControlsAvailability({
   if (couchDisqualifies) return { profile: null, reason: REASONS.COUCH_PARTY };
   if (!hasControlsHost) return { profile: null, reason: REASONS.NO_HOST };
 
-  const profile = (await fetchProfile(slug, editionSlug, allowPreview)) || bundledProfile(slug);
+  const profile = (await fetchProfile(slug, editionSlug, allowPreview)) || bundledProfile(slug, editionSlug);
   if (!profile) return { profile: null, reason: REASONS.NO_PROFILE };
 
   const approved = profile.status === "verified" && profile.antiCheatCompatibility === "verified";

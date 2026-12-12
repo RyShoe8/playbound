@@ -128,10 +128,7 @@ function activatePlayBoundControls(profile) {
     name: profile.name || "PlayBound Controls",
     gameSlug: profile.gameSlug || null,
     editionSlug: profile.editionSlug || null,
-    bindings: (profile.bindings || []).map((binding) => ({
-      input: binding.physicalInput,
-      action: (profile.actions || []).find((action) => action.id === binding.actionId)?.label || binding.actionId,
-    })),
+    ...require("./inputEngine/profileGuide").profileGuide(profile),
   };
   lastTickAt = null;
   return true;
@@ -181,6 +178,7 @@ function sendCommandsToSidecar(commands) {
       if (cmd.cmd === "key") prov.sendKey(cmd.vk, cmd.action);
       else if (cmd.cmd === "mouseMove") prov.sendMouseMove(cmd.dx, cmd.dy);
       else if (cmd.cmd === "mouseButton") prov.sendMouseButton(cmd.button, cmd.action);
+      else if (cmd.cmd === "mouseWheel") prov.sendMouseWheel(cmd.delta);
     } catch (err) {
       /* one bad command must not stop the rest, or a dropped release could stick a key down */
     }

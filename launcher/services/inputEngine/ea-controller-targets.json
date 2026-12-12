@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 1,
+  "retrievedAt": "2026-12-12T08:37:29.482Z",
+  "source": "https://www.ea.com/games/library/pc-games",
+  "scope": "Current public EA PC catalog. Includes bundles and upcoming games; excludes delisted legacy Origin products absent from this listing. Entries are assessment targets, not controller profiles.",
+  "entries": [
+    {
+      "slug": "ultima-7",
+      "title": "Ultima™ VII: The Complete Edition",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "ultima-8-pagan",
+      "title": "Ultima™ VIII Gold Edition",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "fc-27",
+      "title": "EA SPORTS FC™ 27",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "zero-company",
+      "title": "STAR WARS Zero Company™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "madden-nfl-27",
+      "title": "EA SPORTS™ Madden NFL 27",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "college-football-27",
+      "title": "EA SPORTS™ College Football 27",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "the-sims-2-25th-anniv-edition",
+      "title": "The Sims™ 2 Legacy Collection",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "the-sims-25th-anniv-edition",
+      "title": "The Sims™: Legacy Collection",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "the-sims-25th-birthday-bundle",
+      "title": "The Sims™: 25th Birthday Bundle",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "redsec",
+      "title": "Battlefield™ REDSEC",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "battlefield-6",
+      "title": "Battlefield™ 6",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "fc-26",
+      "title": "EA SPORTS FC™ 26",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "madden-nfl-26",
+      "title": "EA SPORTS™ Madden NFL 26",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "f1-25",
+      "title": "F1® 25",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "fc-25",
+      "title": "EA SPORTS FC™ 25",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "f1-24",
+      "title": "F1® 24",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "zau",
+      "title": "Tales of Kenzera™: ZAU",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "super-mega-baseball-4",
+      "title": "Super Mega Baseball™ 4",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "wrc-24",
+      "title": "EA SPORTS™ WRC",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "fc-24",
+      "title": "EA SPORTS FC™24",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "jedi-survivor",
+      "title": "STAR WARS Jedi: Survivor™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "pga-tour",
+      "title": "EA SPORTS™ PGA TOUR™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "wild-hearts",
+      "title": "WILD HEARTS™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "dead-space",
+      "title": "Dead Space™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "mass-effect-3",
+      "title": "Mass Effect™ 3 (2012)",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "crysis-2-remastered",
+      "title": "Crysis 2 Remastered",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "crysis-3-remastered",
+      "title": "Crysis 3 Remastered",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "need-for-speed-unbound",
+      "title": "Need for Speed™ Unbound",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "grid-legends",
+      "title": "GRID Legends",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "battlefield-2042",
+      "title": "Battlefield™ 2042",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "crysis-remastered",
+      "title": "Crysis Remastered",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "lost-in-random",
+      "title": "Lost in Random™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "mass-effect-legendary-edition",
+      "title": "Mass Effect™ Legendary Edition",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "it-takes-two",
+      "title": "It Takes Two",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "need-for-speed-hot-pursuit-remastered",
+      "title": "Need for Speed™ Hot Pursuit Remastered",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "squadrons",
+      "title": "STAR WARS™: Squadrons",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "command-and-conquer-remastered",
+      "title": "Command & Conquer™ Remastered Collection",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "super-mega-baseball-3",
+      "title": "Super Mega Baseball 3",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "jedi-fallen-order",
+      "title": "STAR WARS Jedi: Fallen Order™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "need-for-speed-heat",
+      "title": "Need for Speed™ Heat",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "plants-vs-zombies-battle-for-neighborville",
+      "title": "Plants vs. Zombies™: Battle for Neighborville",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "sea-of-solitude",
+      "title": "Sea of Solitude",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "apex-legends",
+      "title": "Apex Legends",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "battlefield-5",
+      "title": "Battlefield V",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "burnout-paradise-remastered",
+      "title": "Burnout™ Paradise Remastered",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "unravel-two",
+      "title": "Unravel Two",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "a-way-out",
+      "title": "A Way Out",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "fe",
+      "title": "Fe",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "star-wars-battlefront-2",
+      "title": "STAR WARS™ Battlefront™ II",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "need-for-speed-payback",
+      "title": "Need for Speed™ Payback",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "mass-effect-andromeda",
+      "title": "Mass Effect: Andromeda",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "titanfall-2",
+      "title": "Titanfall 2",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "battlefield-1",
+      "title": "Battlefield 1",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "mirrors-edge-catalyst",
+      "title": "Mirror's Edge™ Catalyst",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "need-for-speed",
+      "title": "Need for Speed",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "plants-vs-zombies-garden-warfare-2",
+      "title": "Plants vs. Zombies Garden Warfare 2",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "unravel",
+      "title": "Unravel",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "star-wars-battlefront",
+      "title": "STAR WARS™ Battlefront™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "dragon-age-inquisition",
+      "title": "Dragon Age: Inquisition",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "super-mega-baseball-extra-innings",
+      "title": "Super Mega Baseball: Extra Innings",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "battlefield-hardline",
+      "title": "Battlefield™ Hardline",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "the-sims-4",
+      "title": "The Sims™ 4",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "plants-vs-zombies-garden-warfare",
+      "title": "Plants vs. Zombies™ Garden Warfare",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "need-for-speed-rivals",
+      "title": "Need for Speed™ Rivals",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "battlefield-4",
+      "title": "Battlefield 4",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "amazing-adventures-riddle-of-the-two-knights",
+      "title": "Amazing Adventures Riddle of the Two Knights™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "simcity",
+      "title": "SimCity™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "dead-space-3",
+      "title": "Dead Space 3",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "need-for-speed-most-wanted",
+      "title": "Need for Speed™ Most Wanted",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "medal-of-honor-warfighter",
+      "title": "Medal of Honor Warfighter",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "warp",
+      "title": "Warp",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "vacation-quest-australia",
+      "title": "Vacation Quest™ - Australia",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "mystery-p-i-the-curious-case-of-counterfeit-cove",
+      "title": "Mystery P.I.™ - The Curious Case of Counterfeit Cove",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "bejeweled-3",
+      "title": "Bejeweled 3",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "dungeon-keeper",
+      "title": "Dungeon Keeper™",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    },
+    {
+      "slug": "syndicate-1993",
+      "title": "Syndicate™ (1993)",
+      "source": "https://www.ea.com/games/library/pc-games",
+      "status": "needs_assessment"
+    }
+  ]
+}

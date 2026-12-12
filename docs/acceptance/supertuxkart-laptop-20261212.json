@@ -1,0 +1,52 @@
+{
+  "gameSlug": "supertuxkart",
+  "version": "1.5",
+  "status": "native-profiler-completed-preset-inconclusive",
+  "date": "2026-12-12",
+  "executableSha256": "f5d164dd52242c8aa356dc8b141579680290e67dc1a1dea0ba02667ffd5a37ca",
+  "hardware": {
+    "cpu": "Intel Core i3-7100U 2.40GHz",
+    "gpu": "Intel HD Graphics 620",
+    "driver": "27.20.100.9664",
+    "physicalMemoryBytes": 8453545984,
+    "renderer": "OpenGL 4.3.0"
+  },
+  "procedure": {
+    "script": "launcher/scripts/acceptance-stk.cjs",
+    "track": "lighthouse",
+    "karts": 8,
+    "seed": 42,
+    "requestedProfileTime": 45,
+    "requestedResolution": "1280x720",
+    "windowsHide": true,
+    "freshProfilePerRun": true,
+    "isolation": "SUPERTUXKART_SAVEDIR and SUPERTUXKART_DATADIR",
+    "upstreamSource": "https://github.com/supertuxkart/stk-code/blob/1.5/src/io/file_manager.cpp",
+    "reducedArguments": [
+      "--disable-dynamic-lights", "--disable-hd-textures", "--disable-motion-blur",
+      "--disable-mlaa", "--disable-ssao", "--shadows=0"
+    ]
+  },
+  "runsInOrder": [
+    { "variant": "baseline-initial", "frames": 6005, "seconds": 68.244003, "averageFps": 87.993079, "exitCode": null, "note": "Manual invocation with same arguments; exit status was not captured." },
+    { "variant": "reduced", "frames": 6005, "seconds": 60.613003, "averageFps": 99.071152, "exitCode": 0 },
+    { "variant": "baseline-repeat", "frames": 6005, "seconds": 61.674003, "averageFps": 97.366795, "exitCode": 0 }
+  ],
+  "conclusion": "Default-run variability exceeds the reduced-versus-repeat-default difference. No performance preset is justified by this sample.",
+  "verified": [
+    "Installed native game completed automated graphical profiling on the Intel driver",
+    "Separate profiles and explicit data roots were used",
+    "Collector refuses existing output directories",
+    "Failure control with a non-game executable recorded exit code 9, no measurement, and collector failure",
+    "Collector syntax, ESLint and git diff whitespace checks passed"
+  ],
+  "remaining": [
+    "Visual gameplay acceptance: capture failed with SetIsBorderRequired 0x80004002",
+    "Repeat controlled measurements with visible-window startup, consistent power and background load",
+    "Game stores XML; hardware-defaults currently supports INI/JSON only",
+    "No launcher-path, multiplayer, save restore, graphics-wrapper or Mac acceptance is implied"
+  ],
+  "catalogChanged": false,
+  "localEvidenceDirectory": "playbound-laptop-20261212 (Codex validation directory)",
+  "startupObservation": "An initial invocation from an unrelated working directory could not locate game data. Explicit SUPERTUXKART_DATADIR resolved it; this does not establish a defect in the normal launcher path."
+}

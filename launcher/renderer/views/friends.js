@@ -16,7 +16,7 @@ import { ensureHostDisplayStream } from "../hostDisplayStream.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
 import { browserPartyUrl, catalogGameSupportsParty } from "../partyGameEligibility.js";
 import { mountPlayAvailability } from "../playAvailability.js";
-import { buildPartyVersionGapsHtml } from "../partyVersionGaps.js";
+import { buildPartyVersionGapsHtml, updatePartyMods } from "../partyVersionGaps.js";
 import { partyConnectFailed, partyConnectReady } from "../partyConnectState.js";
 import {
   api,
@@ -2545,6 +2545,8 @@ function buildPartyConfigSyncCardHtml(party, userId) {
   // server older than this build still sends.
   const inSync = sync.allInSync !== undefined ? sync.allInSync : sync.allReady;
   if (inSync) {
+    // The separate version-warning card explains reported build differences.
+    if ((sync.members || []).some(m => !m.isHost && m.versionGaps?.length)) return "";
     /*
      * Headline is the server's, so this card and the website's cannot disagree
      * — the two panels are separately written and had already drifted. It also
@@ -3253,11 +3255,15 @@ function partyAreaSignature(active, discoverable) {
               : active.configSync.allReady,
             active.configSync.editionSlug || null,
             active.configSync.editionName || null,
+            active.configSync.hostUsername || null,
             (active.configSync.members || []).map((m) => [
               m.userId,
               m.hasGame,
               m.hasEdition,
               (m.missingMods || []).length,
+              // File presence can stay unchanged while an update clears or
+              // changes a build mismatch. The warning must repaint as well.
+              (m.versionGaps || []).map(gap => [gap.kind, gap.slug, gap.theirs, gap.host, gap.behind]),
             ]),
           ]
         : null,
@@ -3647,13 +3653,19 @@ function wirePartyView(slot, party) {
       if (!mods.length || !window.playbound.installMod) return;
       btn.disabled = true;
       try {
-        for (const mod of mods) await window.playbound.installMod(mod, null);
-        setStatus("Updated to match the host.");
-        void window.playbound.syncLibraryNow?.({ quiet: true, force: true });
-        void api.refreshFriendsData();
+        await updatePartyMods(mods, window.playbound, () => {
+          // Release this completed action's focus without interrupting a
+          // different party field the player started editing during the install.
+          if (document.activeElement === btn) btn.blur();
+          return api.refreshFriendsData();
+        });
+        setStatus("Mods updated. Check party versions before joining.");
       } catch (err) {
-        btn.disabled = false;
         setStatus(err?.message || String(err), true);
+      } finally {
+        // A latest-version update can still differ from an older host. If the
+        // panel was not replaced, leave its action usable for another attempt.
+        btn.disabled = false;
       }
     });
   });

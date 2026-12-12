@@ -75,6 +75,18 @@ export type StoreAffiliateStamp = {
 
 export type StoreAffiliateMap = Record<string, StoreAffiliateStamp>;
 
+/** Accept an EPN campaign ID or the full eBay tracking link pasted by an admin. */
+export function ebayCampaignId(value: string | null | undefined): string {
+  const raw = String(value || "").trim();
+  if (!/^https?:\/\//i.test(raw)) return raw;
+  try {
+    const url = new URL(raw);
+    if (!/(^|\.)ebay\.(com|co\.uk|ca|com\.au|de|fr|it|es)$/i.test(url.hostname)) return "";
+    const campaign = url.searchParams.get("campid") || "";
+    return /^\d+$/.test(campaign) ? campaign : "";
+  } catch { return ""; }
+}
+
 /**
  * Apply store affiliate tracking on paid outbound URLs.
  *
@@ -132,8 +144,8 @@ export function withStoreAffiliate(
       : `${template}?url=${encodeURIComponent(raw)}`);
   }
 
-  const id = typeof opts.id === "string" ? opts.id.trim() : "";
   const param = typeof opts.param === "string" ? opts.param.trim() : "";
+  const id = param === "campid" ? ebayCampaignId(opts.id) : typeof opts.id === "string" ? opts.id.trim() : "";
   if (!id || !param) return raw;
   if (!/^[A-Za-z0-9_-]+$/.test(param)) return raw;
 

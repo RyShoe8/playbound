@@ -71,7 +71,7 @@ export async function fetchSteamConcurrentPlayers(
   }
   const players = data.response.player_count;
   if (typeof players !== "number" || !Number.isSafeInteger(players) || players < 0) {
-    throw new Error("Steam returned an invalid current-player count");
+    throw new Error("Steam current-player count unavailable: invalid response");
   }
 
   /*

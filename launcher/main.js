@@ -296,24 +296,26 @@ function isDiscordInstalled() {
 let _steamLibraryDirs = null;
 function steamLibraryDirs() {
   if (_steamLibraryDirs) return _steamLibraryDirs;
-  const dirs = [];
+  const dirs = process.platform === "win32"
+    ? require("./services/installationRoots").standardInstallationRoots({ drives: listFixedDriveRoots() }).steamRoots.filter((dir) => fs.existsSync(path.join(dir, "steamapps")))
+    : [];
   const base = steamBaseDir();
-  if (base) {
-    dirs.push(base);
+  if (base) dirs.unshift(base);
+  for (const library of [...new Set(dirs)]) {
     // Current Steam writes steamapps/libraryfolders.vdf; older builds used
     // config/libraryfolders.vdf. Read whichever exists.
     for (const rel of [
       ["steamapps", "libraryfolders.vdf"],
       ["config", "libraryfolders.vdf"],
     ]) {
-      const vdf = path.join(base, ...rel);
+      const vdf = path.join(library, ...rel);
       try {
         if (!fs.existsSync(vdf)) continue;
         const text = fs.readFileSync(vdf, "utf8");
-        for (const m of text.matchAll(/"path"\s*"([^"]+)"/gi)) {
+        for (const m of text.matchAll(/"(?:path|\d+)"\s*"([^"]+)"/gi)) {
           // VDF escapes backslashes.
           const p = m[1].replace(/\\\\/g, "\\");
-          if (p && fs.existsSync(p)) dirs.push(p);
+          if (p && path.isAbsolute(p) && fs.existsSync(p)) dirs.push(p);
         }
       } catch {
         /* unreadable library index — fall back to what we have */
@@ -1575,6 +1577,10 @@ function installedEditionsPayload(slug, state = loadState()) {
         dir: e.dir || null,
         exe,
         pending: Boolean(e.pending) && !exe,
+        cloudSavesSupported: libraryCloudSavesSupported(slug, edSlug),
+        isMultiplayer: catEd?.isMultiplayer ?? e.isMultiplayer ?? null,
+        multiplayer: catEd?.multiplayer ?? e.multiplayer ?? null,
+        partyFeatures: pickList(catEd?.features, e.features),
         connectArgs: Array.isArray(e.connectArgs) ? e.connectArgs : null,
         features: pickList(e.features, catEd?.features, catEntry?.features),
         tags: pickList(e.tags, catEd?.tags, catEntry?.tags),
@@ -2014,26 +2020,34 @@ function modRollbackRoot() {
 
 function takeModRollback(slug, unpackedDir, targetDir, previousRecord, toVersion) {
   if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(slug)) throw new Error("Invalid mod backup identity");
+  if (previousRecord.rollback?.needsReview) throw new Error("The previous mod backup needs review before updating again.");
   if (previousRecord.rollback && !previousRecord.rollback.accepted) throw new Error("The previous mod update still has a pending backup. Launch the game before updating again.");
-  const dir = path.join(modRollbackRoot(), slug.replace(/[^A-Za-z0-9._-]/g, "_"));
+  // Never replace the backup named by the current state. A restart before the
+  // new state is saved must still resolve the old backup and its exact contents.
+  const dir = path.join(modRollbackRoot(), `${slug}.snapshot-${crypto.randomUUID()}`);
   const stagedDir = `${dir}.staging-${crypto.randomUUID()}`;
-  let retiredDir = null;
+  let published = false;
   try {
     const { saved, added } = snapshotModFiles(unpackedDir, targetDir, previousRecord.fileStamps, stagedDir);
-    if (fs.existsSync(dir)) {
-      retiredDir = `${dir}.retired-${crypto.randomUUID()}`;
-      fs.renameSync(dir, retiredDir);
+    fs.renameSync(stagedDir, dir);
+    const rollback = { dir, targetDir, saved, added, fromVersion: previousRecord.version || null, toVersion: toVersion || null, fileStamps: previousRecord.fileStamps };
+    const state = loadState();
+    if (!state.__mods__?.[slug]) throw new Error("Installed mod record disappeared before update");
+    state.__mods__[slug].rollback = { ...rollback, interrupted: true };
+    saveState(state); // Must finish before mergeModFiles changes any installed file.
+    published = true;
+    const oldDir = previousRecord.rollback?.dir;
+    if (require("./services/modRollbackControl").isModRollbackPath(modRollbackRoot(), slug, oldDir)) {
+      try { fs.rm(oldDir, { recursive: true, force: true }, () => {}); }
+      catch (error) { console.warn(`[mod-update] ${slug}: old backup cleanup deferred:`, error?.message || error); }
     }
-    try { fs.renameSync(stagedDir, dir); }
-    catch (error) {
-      if (retiredDir) fs.renameSync(retiredDir, dir);
-      throw error;
-    }
-    if (retiredDir) fs.rm(retiredDir, { recursive: true, force: true }, () => {});
-    return { dir, targetDir, saved, added, fromVersion: previousRecord.version || null, toVersion: toVersion || null, fileStamps: previousRecord.fileStamps };
+    return rollback;
   } catch (err) {
     console.warn(`[mod-update] ${slug}: no rollback copy:`, err?.message || err);
     fs.rmSync(stagedDir, { recursive: true, force: true });
+    // The new unique snapshot is not referenced if persistence failed. Previous
+    // accepted backups are left intact throughout preparation.
+    if (!published) fs.rmSync(dir, { recursive: true, force: true });
     throw new Error(`Could not back up ${slug}; the update was stopped before changing game files. ${err?.message || err}`);
   }
 }
@@ -2043,17 +2057,18 @@ function settleModRollback(modSlug, restore, { manual = false } = {}) {
   const record = state.__mods__?.[modSlug];
   const rollback = record?.rollback;
   if (!rollback) return;
-  if (typeof modSlug !== "string" || !/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(modSlug) ||
-      typeof rollback.dir !== "string" || path.resolve(rollback.dir) !== path.resolve(modRollbackRoot(), modSlug)) {
+  if (!require("./services/modRollbackControl").isModRollbackPath(modRollbackRoot(), modSlug, rollback.dir)) {
     throw new Error("Invalid mod backup location; no files were changed.");
   }
   if (!restore) {
+    if (rollback.interrupted) throw new Error("Restore the interrupted mod update before launching again.");
     // Keep one previous version for a later manual rollback. The next update
     // replaces this backup; successful startup alone does not prove gameplay.
     rollback.accepted = true;
     saveState(state);
     return { status: "retained" };
   }
+  let restoredMessage = null;
   if (restore) {
     if (!rollback.targetDir || !fs.existsSync(rollback.dir)) throw new Error("The mod backup is missing; no files or version records were changed.");
     const result = restoreModFiles(rollback, rollback.targetDir);
@@ -2067,17 +2082,24 @@ function settleModRollback(modSlug, restore, { manual = false } = {}) {
     record.fileStamps = rollback.fileStamps;
     // autoUpdateTriedTo stays on the failed release, so it is not fetched again.
     record.latestSeen = rollback.toVersion || record.latestSeen;
-    notifyUpdated(manual
+    restoredMessage = manual
       ? `${record.title || modSlug} restored to ${rollback.fromVersion || "its previous version"}.`
-      : `${record.title || modSlug} ${rollback.toVersion || "update"} stopped ${entryTitleFor(record.baseGameSlug)} from starting, so the mod is back on ${rollback.fromVersion || "its previous version"}.`);
+      : `${record.title || modSlug} ${rollback.toVersion || "update"} stopped ${entryTitleFor(record.baseGameSlug)} from starting, so the mod is back on ${rollback.fromVersion || "its previous version"}.`;
   }
   // Detach the completed backup before asynchronous cleanup so a new update
   // cannot recreate the same path while an old deletion is still in flight.
-  const retiredDir = `${rollback.dir}.retired-${crypto.randomUUID()}`;
-  fs.renameSync(rollback.dir, retiredDir);
-  fs.rm(retiredDir, { recursive: true, force: true }, () => {});
   delete record.rollback;
   saveState(state);
+  // Persist the restored identity before retiring its only recovery copy. A
+  // failed state write can then retry the already-restored files safely.
+  const retiredDir = `${rollback.dir}.retired-${crypto.randomUUID()}`;
+  try {
+    fs.renameSync(rollback.dir, retiredDir);
+    fs.rm(retiredDir, { recursive: true, force: true }, () => {});
+  } catch (error) {
+    console.warn(`[mod-update] ${modSlug}: restored; backup cleanup deferred:`, error?.message || error);
+  }
+  if (restoredMessage) notifyUpdated(restoredMessage);
   return { status: "restored" };
 }
 
@@ -2086,7 +2108,7 @@ function watchFirstLaunchAfterModUpdate(slug, child) {
   const mods = loadState().__mods__;
   if (!mods || typeof mods !== "object") return;
   const pending = Object.entries(mods)
-    .filter(([modSlug, record]) => record?.rollback && !record.rollback.accepted && !record.rollback.needsReview && (record.baseGameSlug === slug || modSlug === slug))
+    .filter(([modSlug, record]) => record?.rollback && !record.rollback.accepted && !record.rollback.needsReview && !record.rollback.interrupted && (record.baseGameSlug === slug || modSlug === slug))
     .map(([modSlug]) => modSlug);
   if (pending.length === 0) return;
   const startedAt = Date.now();
@@ -3584,23 +3606,19 @@ function findSteamInstallExe(entry) {
 }
 
 /** Search only matching game folders in common store roots before opening a file picker. */
-function findExeInStoreTitleDirs(entry, driveRoots) {
+function findExeInStoreTitleDirs(entry, scanRoots, folderCache = new Map()) {
   if (process.platform !== "win32" || !entry?.title) return null;
-  const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const titles = [entry.title, ...(entry.registryTitles || [])].map(normalize).filter((s) => s.length >= 6);
+  const normalize = (value) => String(value || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const titles = [entry.title, ...(entry.registryTitles || [])].map(normalize).filter(Boolean);
   titles.push(...catalogFixes.storeFolderNames(fixesForEntry(entry)).map(normalize));
   const bases = expectedExeBasenames(entry);
   if (!titles.length || !bases.length) return null;
-  const drives = driveRoots || listFixedDriveRoots();
-  const roots = drives.flatMap((drive) => [
-    path.join(drive, "GOG"),
-    path.join(drive, "GOG Games"),
-    path.join(drive, "Program Files (x86)", "GOG Galaxy", "Games"),
-    path.join(drive, "Program Files", "GOG Galaxy", "Games"),
-  ]);
+  const roots = scanRoots || require("./services/installationRoots").standardInstallationRoots({ drives: listFixedDriveRoots() }).gameRoots;
   for (const root of roots) {
-    let folders;
-    try { folders = fs.readdirSync(root, { withFileTypes: true }); } catch { continue; }
+    if (!folderCache.has(root)) {
+      try { folderCache.set(root, fs.readdirSync(root, { withFileTypes: true })); } catch { folderCache.set(root, []); }
+    }
+    const folders = folderCache.get(root);
     for (const folder of folders) {
       if (!folder.isDirectory() || !titles.includes(normalize(folder.name))) continue;
       const gameDir = path.join(root, folder.name);
@@ -4058,34 +4076,35 @@ function matchUninstallDump(entry, dump) {
     String(entry.title || "").trim().toLowerCase(),
     ...((entry.registryTitles || []).map((t) => String(t || "").trim().toLowerCase())),
   ].filter(Boolean);
-  const bases = knownExecutablePathsFor(entry)
-    .map((p) => path.basename(expandWinPath(p)).toLowerCase())
-    .filter(Boolean);
   for (const row of dump) {
     const name = String(row.DisplayName || "").toLowerCase();
     const icon = stripRegQuotes(row.DisplayIcon);
     const loc = stripRegQuotes(row.InstallLocation);
-    const titleHit = titles.some((t) => name === t || (t && name.startsWith(t)));
-    const baseHit = bases.some(
-      (b) =>
-        (icon && icon.toLowerCase().includes(b)) ||
-        (loc && fs.existsSync(path.join(loc, b)))
-    );
-    if (!titleHit && !baseHit) continue;
+    // A shared executable name or title prefix must not claim a sequel or tool.
+    const normalize = (value) => value.replace(/[^\p{L}\p{N}]/gu, "");
+    if (!titles.some((t) => normalize(name) === normalize(t))) continue;
     if (
       icon &&
       /\.exe$/i.test(icon) &&
       !isUninstallerExe(icon) &&
-      fs.existsSync(icon) &&
-      isAllowedExecutablePath(icon)
+      fs.existsSync(icon)
     ) {
+      rememberLocatedRoot(icon);
       return icon;
     }
     if (loc && fs.existsSync(loc)) {
       for (const raw of knownExecutablePathsFor(entry)) {
         const base = path.basename(expandWinPath(raw));
         const c = path.join(loc, base);
-        if (fs.existsSync(c) && isAllowedExecutablePath(c)) return c;
+        if (fs.existsSync(c) && !isUninstallerExe(c)) {
+          rememberLocatedRoot(c);
+          return c;
+        }
+      }
+      const exe = findExecutable(loc, exeHintFor(entry));
+      if (exe) {
+        rememberLocatedRoot(exe);
+        return exe;
       }
     }
   }
@@ -4095,6 +4114,7 @@ function matchUninstallDump(entry, dump) {
 let reviewedLibraryCandidates = new Map();
 let latestLibraryScan = 0;
 async function listLibraryScanCandidates(includeFolder = false) {
+  _steamLibraryDirs = null;
   const scanId = ++latestLibraryScan;
   _steamLibraryRoots = null;
   const installed = loadState();
@@ -4105,16 +4125,17 @@ async function listLibraryScanCandidates(includeFolder = false) {
   const [drives, registeredRoot] = process.platform === "win32" ?
     await Promise.all([stores.windowsStoreRoots(), stores.registeredSteamRoot()]) : [[], null];
   steamLibraryRoots(typeof registeredRoot === "string" ? registeredRoot : null);
+  const scanRoots = process.platform === "win32" ? require("./services/installationRoots").standardInstallationRoots({ drives }) : {};
+  const folderCache = new Map();
   let checked = 0;
   for (const entry of catalog) {
     if (!entry?.slug) continue;
     if (++checked % 12 === 0) await new Promise(resolve => setImmediate(resolve));
     const existing = installed[entry.slug];
     if (exeOnDisk(existing)) continue;
-    // GOG's default folder adds "Collection" to the catalog title. Find it
-    // before the broader uninstall-registry pass below.
+    // Reuse exact Steam manifests and matching store folders before the registry.
     const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
-      (catalogFixes.storeFolderNames(fixesForEntry(entry)).length ? findExeInStoreTitleDirs(entry, drives) : null);
+      findSteamInstallExe(entry) || findExeInStoreTitleDirs(entry, scanRoots.gameRoots, folderCache);
     if (known) {
       found.push({
         slug: entry.slug,
@@ -4125,9 +4146,9 @@ async function listLibraryScanCandidates(includeFolder = false) {
       remaining.push(entry);
     }
   }
+  const dump = await registry;
   if (remaining.length > 0) {
     await new Promise((r) => setImmediate(r));
-    const dump = await registry;
     for (const entry of remaining) {
       const fromReg = matchUninstallDump(entry, dump);
       if (!fromReg) continue;
@@ -4136,6 +4157,32 @@ async function listLibraryScanCandidates(includeFolder = false) {
         title: entry.title || entry.slug,
         exe: fromReg,
       });
+    }
+  }
+  if (process.platform === "win32") {
+    const inventory = require("./services/storeInventory").readStoreInventory({
+      steamRoots: steamLibraryDirs(), epicManifestRoots: scanRoots.epicManifestRoots, gameRoots: scanRoots.gameRoots,
+      uninstallRows: dump, findExecutable,
+    });
+    const installedRecords = Object.values(installed).flatMap((record) => [record, ...Object.values(record?.editions || {})]);
+    const knownPaths = new Set([...found, ...installedRecords]
+      .filter((item) => item?.exe).map((item) => normalizeFsPath(item.exe)));
+    for (const item of inventory) {
+      // Preserve store identity when a catalog folder found the same install.
+      const inInstall = (exe) => {
+        if (!exe) return false;
+        const relative = path.relative(item.dir, exe);
+        return relative && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+      };
+      if (installedRecords.some((record) => inInstall(record?.exe) && exeOnDisk(record))) continue;
+      const catalogMatch = found.find((candidate) => inInstall(candidate.exe));
+      if (catalogMatch && ["steam", "epic", "ea"].includes(item.store)) {
+        Object.assign(catalogMatch, { exe: item.store === "steam" ? catalogMatch.exe : item.exe, store: item.store, storeId: item.storeId, storeNamespace: item.storeNamespace, storeItemId: item.storeItemId, dir: item.dir });
+        knownPaths.add(normalizeFsPath(item.exe));
+      }
+      if (knownPaths.has(normalizeFsPath(item.exe)) || exeOnDisk(installed[item.slug])) continue;
+      found.push({ ...item, custom: true });
+      knownPaths.add(normalizeFsPath(item.exe));
     }
   }
   const detected = new Set(found.map(game => game.slug));
@@ -4160,7 +4207,11 @@ async function listLibraryScanCandidates(includeFolder = false) {
         continue;
       }
     }
-    if (!installed[game.slug]) found.push(game);
+    if (!installed[game.slug] && !found.some(row => row.slug === game.slug ||
+      (row.dir && normalizeFsPath(row.dir) === normalizeFsPath(game.dir)) ||
+      normalizeFsPath(row.exe) === normalizeFsPath(game.exe))) {
+      found.push({ ...game, store: "steam", storeId: game.steamId });
+    }
   }
   if (process.platform === "win32") {
     const { discoverEpicGames, discoverGogGames, discoverRegisteredGames, discoverXboxGames } = require("./services/discoverStoreGames");
@@ -4233,7 +4284,7 @@ function addScannedLibraryGames(slugs) {
     const candidate = reviewedLibraryCandidates.get(slug);
     const previous = state[slug];
     if (!candidate || !fs.existsSync(candidate.exe) || previous?.pending || exeOnDisk(previous)) continue;
-    const custom = Boolean(candidate.provider || candidate.steamId);
+    const custom = Boolean(candidate.custom || candidate.provider || candidate.steamId);
     const entry = custom ? null : catalogEntry(slug);
     if (!custom && !entry) continue;
     const dir = candidate.dir || resolveInstallDir(entry, candidate.exe);
@@ -4245,7 +4296,9 @@ function addScannedLibraryGames(slugs) {
       editionSlug: key, editionName: entry?.editionName || candidate.provider || (candidate.steamId ? "Steam" : "Official"),
       editionType: entry?.editionType || "official", version: previous?.version || "detected",
       pending: false, scanning: false, connectArgs: entry?.connectArgs,
+      store: candidate.store, storeId: candidate.storeId, storeNamespace: candidate.storeNamespace, storeItemId: candidate.storeItemId,
     };
+    Object.assign(game, { store: candidate.store, storeId: candidate.storeId, storeNamespace: candidate.storeNamespace, storeItemId: candidate.storeItemId });
     game.editions = {...game.editions, [key]:edition};
     if (custom) Object.assign(game, {custom:true, slug, title:candidate.title, steamImportId:candidate.steamId, flatpakId:candidate.flatpakId});
     state[slug] = syncGameInstallSummary(game);
@@ -4494,10 +4547,13 @@ const BUNDLED_CONTROL_PROFILES = {
   "visual-pinball-x": "./services/inputEngine/profiles/visual-pinball-x.json",
 };
 
-function bundledControlProfile(slug) {
+function bundledControlProfile(slug, editionSlug = null) {
   const file = BUNDLED_CONTROL_PROFILES[slug];
   // A fresh copy: the engine mutates stickMouseSettings for live overrides.
-  return file ? JSON.parse(JSON.stringify(require(file))) : null;
+  if (file) return JSON.parse(JSON.stringify(require(file)));
+  const game = loadState()[slug];
+  const installed = editionSlug ? game?.editions?.[editionSlug] : game;
+  return require("./services/storeControlProfiles").storeControlProfile(installed, slug, editionSlug);
 }
 
 async function playBoundControlsResolution(slug, editionSlug, allowPreview = false) {
@@ -4530,7 +4586,10 @@ function notifyPlayBoundControlsState(active) {
   }
 }
 
+let cancelStoreControlsWatch = null;
 async function applyControllerConfig(slug, installDir, opts = {}) {
+  cancelStoreControlsWatch?.();
+  cancelStoreControlsWatch = null;
   const inputMode = opts?.inputMode || (couchHost?.getState?.()?.active ? "phone" : null);
   let enhancedControlsActive = false;
   let enhancedControlsSupplemental = false;
@@ -4545,6 +4604,9 @@ async function applyControllerConfig(slug, installDir, opts = {}) {
    */
   gamepadBridge.deactivatePlayBoundControls();
   notifyPlayBoundControlsState(false);
+  // Native non-gamepad methods must not activate a gamepad mapper or rewrite
+  // controller bindings selected for a previous launch.
+  if (["wheel", "touch", "flightstick"].includes(inputMode)) return false;
   if (process.platform === "win32" && !couchDisqualifiesPlayBoundControls() && inputMode !== "keyboard") {
     // Testing profiles activate only after the player chooses Preview.
     const profile = await availablePlayBoundControlsProfile(slug, opts?.editionSlug || null, opts?.controlsPreview === true);
@@ -5663,7 +5725,10 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
     await shell.openPath(installerPath);
     return;
   }
-  const spec = buildRunnerLaunchSpec(installerPath, [], { gameSlug });
+  const spec = buildRunnerLaunchSpec(installerPath, [], {
+    gameSlug,
+    fixes: fixesForEntry(catalogEntry(gameSlug)),
+  });
   await new Promise((resolve, reject) => {
     const child = spawn(spec.command, spec.args, {
       cwd: spec.cwd,
@@ -7722,9 +7787,12 @@ async function placeModFiles(slug, install, baseDirOverride) {
       const unpacked = await fsp.mkdtemp(path.join(app.getPath("temp"), "playbound-mod-"));
       try {
         await extractArchive(downloadPath, unpacked);
-        const previousRecord = backgroundInstallActive ? loadState().__mods__?.[slug] : null;
+        if (dl.sourceArchiveRoot) {
+          require("./services/githubModSource").normalizeGithubModSource(unpacked, dl.sourceArchiveRoot);
+        }
+        const previousRecord = loadState().__mods__?.[slug];
         const previous = previousRecord?.fileStamps;
-        // An automatic update keeps what it replaces, so a broken release can be undone.
+        // Manual and automatic updates both keep a recoverable previous version.
         if (previous) modRollback = takeModRollback(slug, unpacked, targetDir, previousRecord, dl.version);
         try {
           modFileStamps = mergeModFiles(unpacked, targetDir, previous || null);
@@ -7738,11 +7806,18 @@ async function placeModFiles(slug, install, baseDirOverride) {
             } catch (restoreError) {
               console.warn(`[mod-update] ${slug}: backup retained:`, restoreError?.message || restoreError);
             }
-            if (restored) fs.rmSync(modRollback.dir, { recursive: true, force: true });
+            if (restored) {
+              const recoveryState = loadState();
+              if (recoveryState.__mods__?.[slug]) {
+                delete recoveryState.__mods__[slug].rollback;
+                saveState(recoveryState);
+              }
+              fs.rmSync(modRollback.dir, { recursive: true, force: true });
+            }
             else {
               const recoveryState = loadState();
               if (recoveryState.__mods__?.[slug]) {
-                recoveryState.__mods__[slug].rollback = { ...modRollback, needsReview: true };
+                recoveryState.__mods__[slug].rollback = { ...modRollback, interrupted: true, needsReview: true };
                 saveState(recoveryState);
               }
             }
@@ -7996,6 +8071,9 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
 
 async function playGameInner(slug, join = null, editionSlug = null, opts = null) {
   const state = loadState();
+  const interruptedMod = Object.entries(state.__mods__ || {}).find(([modSlug, record]) =>
+    record?.rollback?.interrupted && (record.baseGameSlug === slug || modSlug === slug));
+  if (interruptedMod) throw new Error(`${interruptedMod[1].title || interruptedMod[0]} has an interrupted update. Open the mod's backup controls and restore the previous version before playing.`);
   const game = ensureGameInstallRecord(state[slug]);
   function recordImportedLaunch() {
     const settings = loadSettings();
@@ -8317,8 +8395,29 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   // Steam must own its Proton selection and prefix. Do not start the Windows
   // executable in a fresh PlayBound Wine prefix after a Linux store install.
   const steamRoute = require("./services/downloadSelection").platformSteamRoute(entry);
-  if (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId && !opts?.modLaunch) {
-    await safeOpenExternal(`steam://rungameid/${steamRoute.appId}`, { skipUtm: true });
+  const importedSteamId = info.custom && info.store === "steam" && /^\d+$/.test(String(info.storeId || "")) ? String(info.storeId) : null;
+  const steamLaunchId = importedSteamId || (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId ? steamRoute.appId : null);
+  const epicLaunchUrl = info.store === "epic" ? require("./services/epicLauncher").installedEpicLaunchUrl(info) : null;
+  const eaLaunchUrl = info.store === "ea" ? require("./services/eaInventory").installedEaLaunchUrl(info) : null;
+  if ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch) {
+    if (epicLaunchUrl || eaLaunchUrl) {
+      // Constructed only from the validated installed record; general external links
+      // still cannot invoke storefront launch commands.
+      await shell.openExternal(epicLaunchUrl || eaLaunchUrl);
+    } else {
+      await ensureSteamRunning();
+      await safeOpenExternal(`steam://rungameid/${steamLaunchId}`, { skipUtm: true });
+    }
+    if (gamepadBridge.isPlayBoundControlsActive()) {
+      cancelStoreControlsWatch = require("./services/storeLaunchWatch").watchStoreLaunch({
+        isRunning: () => isAnyImageRunning([normalizeProcessImageName(info.exe)]),
+        onEnd: () => {
+          gamepadBridge.deactivatePlayBoundControls();
+          notifyPlayBoundControlsState(false);
+          cancelStoreControlsWatch = null;
+        },
+      });
+    }
     const settings = loadSettings();
     settings.recentlyPlayed ||= {};
     const previous = settings.recentlyPlayed[slug] || {};
@@ -10154,6 +10253,7 @@ async function playMod(slug) {
   const mods = state.__mods__ && typeof state.__mods__ === "object" ? state.__mods__ : {};
   let info = mods[slug];
   if (!info || typeof info !== "object") throw new Error("Mod is not installed");
+  if (info.rollback?.interrupted) throw new Error("This mod update was interrupted. Restore the previous version from its backup controls before playing.");
   let liveInstall;
   try { liveInstall = await fetchModInstall(slug, 2000); } catch { /* Offline: use installed metadata. */ }
   const modLaunch = require("./services/modLaunchConfig");
@@ -10964,6 +11064,14 @@ async function uninstallGame(slug, editionSlug = null) {
   return { status: "uninstalled", dir: game.dir || null, warning: warnings[0] || null };
 }
 
+function libraryCloudSavesSupported(slug, editionSlug) {
+  try {
+    return saveLocations.supportsCloudSaves(slug, saveContextFor(slug, editionSlug));
+  } catch {
+    return false;
+  }
+}
+
 function listInstalledGames() {
   const recent = loadSettings().recentlyPlayed || {};
   const state = loadState();
@@ -10994,10 +11102,14 @@ function listInstalledGames() {
       genres: entry?.genres || (isCustom ? ["Custom"] : []),
       tags: entry?.tags || [],
       features: entry?.features || [],
-      controllerSupport: entry?.controllerSupport || null,
-      hasControllerSupport: entry?.hasControllerSupport ?? null,
+      controllerSupport: entry?.controllerSupport || raw.controllerSupport || require("./services/storeControllerSupport").storeControllerSupport(raw)?.controllerSupport || null,
+      hasControllerSupport: entry?.hasControllerSupport ?? raw.hasControllerSupport ?? require("./services/storeControllerSupport").storeControllerSupport(raw)?.hasControllerSupport ?? null,
       hasServerBrowser: Boolean(entry?.hasServerBrowser),
-      multiplayer: Boolean(entry?.multiplayer),
+      // isMultiplayer describes party support; multiplayer is also used by
+      // older catalog payloads for server-browser support. Keep them distinct.
+      isMultiplayer: entry?.isMultiplayer ?? raw.isMultiplayer ?? null,
+      multiplayer: entry?.multiplayer ?? raw.multiplayer ?? null,
+      cloudSavesSupported: libraryCloudSavesSupported(slug, game.editionSlug),
       platforms: Array.isArray(entry?.platforms) ? entry.platforms : [isCustom ? ({win32:"Windows", darwin:"macOS", linux:"Linux"}[process.platform] || process.platform) : "Windows"],
       browserPlayable: Boolean(entry?.browserPlayable),
       steamDeck: Boolean(entry?.steamDeck),
@@ -13282,10 +13394,13 @@ ipcMain.handle("gamepad-bridge-start", async (_event, profile) => {
 });
 ipcMain.handle("gamepad-bridge-stop", async () => gamepadBridge.stopBridge());
 ipcMain.on("gamepad-bridge-frame", (_event, frame) => gamepadBridge.applyInputFrame(frame));
-ipcMain.handle("get-controller-support", (_event, slug) => {
+ipcMain.handle("get-controller-support", (_event, slug, editionSlug = null) => {
   try {
     const { controllerSupportFor } = require("./services/gameControllerConfig");
-    return controllerSupportFor(slug);
+    const known = controllerSupportFor(slug);
+    const game = loadState()[slug];
+    const installed = editionSlug ? game?.editions?.[editionSlug] : game;
+    return known.kind !== "unknown" ? known : require("./services/storeControllerSupport").storeControllerSupport(installed) || known;
   } catch (err) {
     return { kind: "unknown", note: err?.message };
   }
@@ -14972,6 +15087,7 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
     blurb: rich?.blurb || entry.blurb,
     description: rich?.description || entry.blurb || "",
     longDescription: rich?.longDescription || null,
+    controls: resolveControlsForGame(slug, { ...entry, ...rich }),
     features: Array.isArray(rich?.features) ? rich.features : [],
     genres: Array.isArray(rich?.genres) ? rich.genres : entry.genres || [],
     tags: Array.isArray(rich?.tags) ? rich.tags : entry.tags || [],
@@ -15485,7 +15601,7 @@ function overlayControlsContext() {
   const info = gamepadBridge.getActiveControlsInfo();
   if (!info) return null;
   const title = catalogEntry(info.gameSlug)?.title || info.gameSlug;
-  return { profileName: info.name, gameSlug: info.gameSlug, gameTitle: title, settings: info.settings, bindings: info.bindings };
+  return { profileName: info.name, gameSlug: info.gameSlug, gameTitle: title, settings: info.settings, bindings: info.bindings, contexts: info.contexts, notes: info.notes };
 }
 
 /*
@@ -15645,7 +15761,7 @@ ipcMain.handle("get-playbound-controls-availability", async (_event, slug, editi
   // launch dialog keeps its ordinary Controller choice and this activates
   // underneath it, so it is not offered as an alternative control scheme.
   if (profile?.supplementsNativePad && slug !== "visual-pinball-x") return { available: false };
-  return { available: Boolean(profile), preview: Boolean(profile?.status === "testing"), supplementsNativePad: Boolean(profile?.supplementsNativePad), name: profile?.name || null, reason: reason || null };
+  return { available: Boolean(profile), preview: Boolean(profile?.status === "testing"), supplementsNativePad: Boolean(profile?.supplementsNativePad), name: profile?.name || null, assurance: profile?.assurance || null, reason: reason || null };
 });
 ipcMain.handle("get-overlay-shortcut", () => ({
   accelerator: overlayShortcut(),

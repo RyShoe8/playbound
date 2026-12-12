@@ -7,6 +7,7 @@ import type { ConfigSyncMember } from "@/lib/playTogether/types";
 import { usePartyStore } from "@/stores/partyStore";
 import { telemetry } from "@/lib/telemetry";
 import { PartyHostInstallPicker } from "@/components/friends/PartyHostInstallPicker";
+import { PartyVersionWarnings } from "@/components/friends/PartyVersionWarnings";
 
 const BASE_EDITION_KEY = "__base__";
 
@@ -89,8 +90,11 @@ export function PartyConfigSync({
   }
 
   const isYouHost = Boolean(currentUserId) && sync.hostUserId === currentUserId;
+  const hasVersionGaps = sync.members.some(m => !m.isHost && m.versionGaps?.length);
+  const versionWarnings = <PartyVersionWarnings members={sync.members} currentUserId={currentUserId} gameSlug={gameSlug} />;
 
   if (sync.allInSync) {
+    if (hasVersionGaps) return versionWarnings;
     /*
      * Headline comes from the server so this panel and the launcher's say the
      * same thing. It deliberately distinguishes "everyone has the files" from
@@ -134,7 +138,7 @@ export function PartyConfigSync({
   const outOfSync = sync.members.filter((m) => {
     return missingSummary(m, sync.editionSlug).length > 0;
   });
-  if (outOfSync.length === 0) return null;
+  if (outOfSync.length === 0) return versionWarnings;
 
   const installEdition =
     usableEditionSlug(sync.editionSlug) ||
@@ -143,6 +147,8 @@ export function PartyConfigSync({
   const href = installHref(gameSlug, installEdition, sync.modSlugs);
 
   return (
+    <div className="space-y-2">
+    {versionWarnings}
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border bg-destructive/10 px-3 py-2">
         <AlertCircle className="size-4 text-destructive" />
@@ -268,6 +274,7 @@ export function PartyConfigSync({
           </p>
         )}
       </div>
+    </div>
     </div>
   );
 }

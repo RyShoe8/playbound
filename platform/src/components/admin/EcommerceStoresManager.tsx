@@ -219,7 +219,7 @@ export function EcommerceStoresManager() {
                         key={`aff-id-${store.slug}-${store.affiliateId}`}
                         type="text"
                         defaultValue={store.affiliateId}
-                        placeholder="optional"
+                        placeholder={store.slug === "ebay" ? "Campaign ID or full eBay affiliate link" : "optional"}
                         className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2 text-sm"
                         onBlur={(e) => {
                           const next = e.currentTarget.value.trim();

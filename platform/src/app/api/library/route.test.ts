@@ -15,6 +15,9 @@ vi.mock("@/lib/library", () => ({
   userFromLauncherBearer: (...args: unknown[]) => userFromLauncherBearer(...args),
 }));
 vi.mock("@/lib/db", () => ({ default: vi.fn(async () => undefined) }));
+vi.mock("@/lib/models/ImportedDeviceLibrary", () => ({
+  default: { find: () => ({ select: () => ({ lean: async () => [] }) }) },
+}));
 vi.mock("@/lib/catalog", () => ({
   getGame: (...args: unknown[]) => getGame(...args),
   gamesFor: vi.fn(async () => []),

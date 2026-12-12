@@ -118,10 +118,14 @@ No new per-game support claims are implied by adding this capability.
 The `hardware-defaults` config writer creates a **missing** settings file. It
 never edits an existing file, including malformed settings. Specify one `path`
 and `params: { format: "json" | "ini", profiles: [...] }`. Each profile has a
-`label`, `values`, and optional `minRamMB`, `minVramMB`, and `dedicatedGpu` gates.
+`label`, `values`, and optional `minRamMB`, `minVramMB`, `dedicatedGpu`, and
+`integratedGpu` gates. The two GPU gates cannot both be true.
 The first matching profile wins, so order tested profiles from most demanding
 to least. Unknown memory does not meet a memory gate; integrated or virtual
-GPUs do not meet `dedicatedGpu`. A profile with no gates is an explicit fallback.
+GPUs do not meet `dedicatedGpu`. `integratedGpu` requires a known physical
+integrated primary GPU; unknown and virtual GPUs do not qualify. A profile
+with no gates is an explicit fallback. Integrated-only recipes require a
+launcher containing this gate before catalog activation.
 
 For JSON, `values` is the settings object. For INI, it maps section names to
 key/value objects. Settings keys must meet the catalog's key rules. For example:

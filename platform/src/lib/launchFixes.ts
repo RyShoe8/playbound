@@ -251,8 +251,9 @@ const hardwareDefaultsParams = z.object({
     minRamMB: z.number().int().nonnegative().max(1048576).optional(),
     minVramMB: z.number().int().nonnegative().max(1048576).optional(),
     dedicatedGpu: z.boolean().optional(),
+    integratedGpu: z.boolean().optional(),
     values: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), jsonValue),
-  }).strict()).min(1).max(10),
+  }).strict().refine(p => !(p.dedicatedGpu && p.integratedGpu), "A profile cannot require both integrated and dedicated graphics")).min(1).max(10),
 }).strict();
 
 const configRule = z

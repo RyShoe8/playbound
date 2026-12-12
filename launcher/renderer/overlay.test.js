@@ -310,3 +310,18 @@ test("companion library keeps the ninth install and deduplicates synced games", 
   assert.match(html, /data-game-details="cloud"/);
   assert.doesNotMatch(html, /data-play="cloud"/);
 });
+
+
+test("active mapper controls include shortcut layers and escaped notes ahead of catalog bindings", async () => {
+  const overlay = await renderOverlay({ party: null,
+    controls: { profileName: "Documented layout", gameTitle: "Game", settings: { sensitivity: 1, invertY: false },
+      notes: "Hold <LB> for squad commands", bindings: [{ input: "Y", action: "Swap weapon", output: "X" }],
+      contexts: [{ name: "Squad <layer>", trigger: "LB", bindings: [{ input: "A", action: "Power", output: "1" }] }] },
+    guide: { title: "Game", controls: { schemes: [{ scheme: "keyboard", bindings: [{ action: "Stale guide", input: "Z" }] }] } }
+  });
+  assert.ok(overlay.root.innerHTML.includes("Swap weapon (X)"));
+  assert.match(overlay.root.innerHTML, /Squad &lt;layer&gt;/);
+  assert.match(overlay.root.innerHTML, /Hold &lt;LB&gt;/);
+  assert.match(overlay.root.innerHTML, /Power/);
+  assert.doesNotMatch(overlay.root.innerHTML, /Stale guide/);
+});

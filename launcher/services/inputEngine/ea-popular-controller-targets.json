@@ -1,0 +1,1323 @@
+{
+  "retrievedAt": "2026-12-12T09:05:26.600Z",
+  "methodology": "100 released EA-published PC games ranked by Steam concurrent players. Steam is a popularity proxy: EA app/Origin player counts and delisted-only releases are unavailable. Demo, trial and friend-pass apps are excluded. Counts were collected sequentially, not at one instant.",
+  "candidateCount": 172,
+  "source": "https://store.steampowered.com/search/results/?publisher=Electronic%20Arts&category1=998&count=100&infinite=1&l=english&start=0",
+  "entries": [
+    {
+      "store": "ea",
+      "steamId": "1172470",
+      "title": "Apex Legends™",
+      "support": "full",
+      "playerCount": 129338,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1172470&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1172470",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 1
+    },
+    {
+      "store": "ea",
+      "steamId": "4080220",
+      "title": "EA SPORTS FC™ 27",
+      "support": "full",
+      "playerCount": 29464,
+      "source": "https://store.steampowered.com/api/appdetails?appids=4080220&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=4080220",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 2
+    },
+    {
+      "store": "ea",
+      "steamId": "1426210",
+      "title": "It Takes Two",
+      "support": "full",
+      "playerCount": 24880,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1426210&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1426210",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 3
+    },
+    {
+      "store": "ea",
+      "steamId": "2807960",
+      "title": "Battlefield™ 6",
+      "support": "full",
+      "playerCount": 22781,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2807960&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2807960",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 4
+    },
+    {
+      "store": "ea",
+      "steamId": "1222670",
+      "title": "The Sims™ 4",
+      "support": "unknown",
+      "playerCount": 17629,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1222670",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 5
+    },
+    {
+      "store": "ea",
+      "steamId": "3405690",
+      "title": "EA SPORTS FC™ 26",
+      "support": "full",
+      "playerCount": 13643,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3405690&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3405690",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 6
+    },
+    {
+      "store": "ea",
+      "steamId": "2001120",
+      "title": "Split Fiction",
+      "support": "full",
+      "playerCount": 9292,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2001120&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2001120",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 7
+    },
+    {
+      "store": "ea",
+      "steamId": "1238840",
+      "title": "Battlefield™ 1",
+      "support": "full",
+      "playerCount": 6468,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1238840&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1238840",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 8
+    },
+    {
+      "store": "ea",
+      "steamId": "1238810",
+      "title": "Battlefield™ V",
+      "support": "full",
+      "playerCount": 6354,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1238810&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1238810",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 9
+    },
+    {
+      "store": "ea",
+      "steamId": "3059520",
+      "title": "F1® 25",
+      "support": "full",
+      "playerCount": 4022,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3059520&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3059520",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 10
+    },
+    {
+      "store": "ea",
+      "steamId": "3590",
+      "title": "Plants vs. Zombies GOTY Edition",
+      "support": "unknown",
+      "playerCount": 3474,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3590&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3590",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 11
+    },
+    {
+      "store": "ea",
+      "steamId": "1222680",
+      "title": "Need for Speed™ Heat",
+      "support": "partial",
+      "playerCount": 2400,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1222680&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1222680",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 12
+    },
+    {
+      "store": "ea",
+      "steamId": "1286830",
+      "title": "STAR WARS™: The Old Republic™",
+      "support": "unknown",
+      "playerCount": 2049,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1286830&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1286830",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 13
+    },
+    {
+      "store": "ea",
+      "steamId": "2669320",
+      "title": "EA SPORTS FC™ 25",
+      "support": "full",
+      "playerCount": 1928,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2669320&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2669320",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 14
+    },
+    {
+      "store": "ea",
+      "steamId": "1328670",
+      "title": "Mass Effect™ Legendary Edition",
+      "support": "full",
+      "playerCount": 1909,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1328670&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1328670",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 15
+    },
+    {
+      "store": "ea",
+      "steamId": "1237970",
+      "title": "Titanfall® 2",
+      "support": "full",
+      "playerCount": 1791,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1237970&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1237970",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 16
+    },
+    {
+      "store": "ea",
+      "steamId": "3940610",
+      "title": "EA SPORTS™ Madden NFL 27",
+      "support": "full",
+      "playerCount": 1763,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3940610&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3940610",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 17
+    },
+    {
+      "store": "ea",
+      "steamId": "4032350",
+      "title": "EA SPORTS™ College Football 27",
+      "support": "full",
+      "playerCount": 1654,
+      "source": "https://store.steampowered.com/api/appdetails?appids=4032350&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=4032350",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 18
+    },
+    {
+      "store": "ea",
+      "steamId": "2229850",
+      "title": "Command & Conquer Red Alert™ 2 and Yuri’s Revenge™",
+      "support": "unknown",
+      "playerCount": 1617,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2229850&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2229850",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 19
+    },
+    {
+      "store": "ea",
+      "steamId": "3354750",
+      "title": "skate.",
+      "support": "partial",
+      "playerCount": 1185,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3354750&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3354750",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 20
+    },
+    {
+      "store": "ea",
+      "steamId": "1693980",
+      "title": "Dead Space",
+      "support": "full",
+      "playerCount": 890,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1693980&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1693980",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 21
+    },
+    {
+      "store": "ea",
+      "steamId": "2732960",
+      "title": "Command & Conquer™ Generals Zero Hour",
+      "support": "unknown",
+      "playerCount": 875,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2732960&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2732960",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 22
+    },
+    {
+      "store": "ea",
+      "steamId": "1517290",
+      "title": "Battlefield™ 2042",
+      "support": "full",
+      "playerCount": 865,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1517290&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1517290",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 23
+    },
+    {
+      "store": "ea",
+      "steamId": "1774580",
+      "title": "STAR WARS Jedi: Survivor™",
+      "support": "full",
+      "playerCount": 836,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1774580&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1774580",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 24
+    },
+    {
+      "store": "ea",
+      "steamId": "2075800",
+      "title": "STAR WARS Zero Company™",
+      "support": "partial",
+      "playerCount": 754,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2075800&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2075800",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 25
+    },
+    {
+      "store": "ea",
+      "steamId": "1922560",
+      "title": "Plants vs. Zombies™ Garden Warfare 2: Deluxe Edition",
+      "support": "unknown",
+      "playerCount": 731,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1922560&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1922560",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 26
+    },
+    {
+      "store": "ea",
+      "steamId": "3654560",
+      "title": "Plants vs. Zombies™: Replanted",
+      "support": "full",
+      "playerCount": 711,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3654560&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3654560",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 27
+    },
+    {
+      "store": "ea",
+      "steamId": "1237950",
+      "title": "STAR WARS™ Battlefront™ II",
+      "support": "unknown",
+      "playerCount": 705,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1237950&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1237950",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 28
+    },
+    {
+      "store": "ea",
+      "steamId": "3330",
+      "title": "Zuma Deluxe",
+      "support": "unknown",
+      "playerCount": 691,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3330&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3330",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 29
+    },
+    {
+      "store": "ea",
+      "steamId": "47890",
+      "title": "The Sims™ 3",
+      "support": "unknown",
+      "playerCount": 686,
+      "source": "https://store.steampowered.com/api/appdetails?appids=47890&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=47890",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 30
+    },
+    {
+      "store": "ea",
+      "steamId": "1846380",
+      "title": "Need for Speed™ Unbound",
+      "support": "partial",
+      "playerCount": 673,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1846380&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1846380",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 31
+    },
+    {
+      "store": "ea",
+      "steamId": "1213210",
+      "title": "Command & Conquer™ Remastered Collection",
+      "support": "unknown",
+      "playerCount": 529,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1213210&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1213210",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 32
+    },
+    {
+      "store": "ea",
+      "steamId": "690790",
+      "title": "DiRT Rally 2.0",
+      "support": "full",
+      "playerCount": 510,
+      "source": "https://store.steampowered.com/api/appdetails?appids=690790&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=690790",
+      "publishers": [
+        "Codemasters",
+        "Electronic Arts"
+      ],
+      "rank": 33
+    },
+    {
+      "store": "ea",
+      "steamId": "3314070",
+      "title": "The Sims™ 2 Legacy Collection",
+      "support": "unknown",
+      "playerCount": 483,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3314070&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3314070",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 34
+    },
+    {
+      "store": "ea",
+      "steamId": "1238860",
+      "title": "Battlefield 4™",
+      "support": "full",
+      "playerCount": 482,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1238860&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1238860",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 35
+    },
+    {
+      "store": "ea",
+      "steamId": "1222700",
+      "title": "A Way Out",
+      "support": "full",
+      "playerCount": 462,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1222700&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1222700",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 36
+    },
+    {
+      "store": "ea",
+      "steamId": "17390",
+      "title": "SPORE™",
+      "support": "unknown",
+      "playerCount": 459,
+      "source": "https://store.steampowered.com/api/appdetails?appids=17390&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=17390",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 37
+    },
+    {
+      "store": "ea",
+      "steamId": "1506830",
+      "title": "FIFA 22",
+      "support": "partial",
+      "playerCount": 448,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1506830&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1506830",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 38
+    },
+    {
+      "store": "ea",
+      "steamId": "1172380",
+      "title": "STAR WARS Jedi: Fallen Order™",
+      "support": "full",
+      "playerCount": 440,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1172380&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1172380",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 39
+    },
+    {
+      "store": "ea",
+      "steamId": "3230400",
+      "title": "EA SPORTS™ Madden NFL 26",
+      "support": "full",
+      "playerCount": 400,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3230400&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3230400",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 40
+    },
+    {
+      "store": "ea",
+      "steamId": "17480",
+      "title": "Command & Conquer™ Red Alert™ 3",
+      "support": "unknown",
+      "playerCount": 365,
+      "source": "https://store.steampowered.com/api/appdetails?appids=17480&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=17480",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 41
+    },
+    {
+      "store": "ea",
+      "steamId": "1845910",
+      "title": "Dragon Age™: The Veilguard",
+      "support": "full",
+      "playerCount": 327,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1845910&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1845910",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 42
+    },
+    {
+      "store": "ea",
+      "steamId": "24810",
+      "title": "Command & Conquer™ 3: Kane’s Wrath",
+      "support": "unknown",
+      "playerCount": 326,
+      "source": "https://store.steampowered.com/api/appdetails?appids=24810&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=24810",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 43
+    },
+    {
+      "store": "ea",
+      "steamId": "1222690",
+      "title": "Dragon Age™ Inquisition",
+      "support": "full",
+      "playerCount": 318,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1222690&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1222690",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 44
+    },
+    {
+      "store": "ea",
+      "steamId": "24800",
+      "title": "Command & Conquer: Red Alert 3 - Uprising",
+      "support": "unknown",
+      "playerCount": 306,
+      "source": "https://store.steampowered.com/api/appdetails?appids=24800&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=24800",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 45
+    },
+    {
+      "store": "ea",
+      "steamId": "78000",
+      "title": "Bejeweled® 3",
+      "support": "unknown",
+      "playerCount": 298,
+      "source": "https://store.steampowered.com/api/appdetails?appids=78000&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=78000",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 46
+    },
+    {
+      "store": "ea",
+      "steamId": "24790",
+      "title": "Command & Conquer 3 Tiberium Wars™",
+      "support": "unknown",
+      "playerCount": 280,
+      "source": "https://store.steampowered.com/api/appdetails?appids=24790&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=24790",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 47
+    },
+    {
+      "store": "ea",
+      "steamId": "47810",
+      "title": "Dragon Age: Origins - Ultimate Edition",
+      "support": "unknown",
+      "playerCount": 269,
+      "source": "https://store.steampowered.com/api/appdetails?appids=47810&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=47810",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 48
+    },
+    {
+      "store": "ea",
+      "steamId": "1262580",
+      "title": "Need for Speed™ Payback",
+      "support": "unknown",
+      "playerCount": 240,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1262580&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1262580",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 49
+    },
+    {
+      "store": "ea",
+      "steamId": "19680",
+      "title": "Alice: Madness Returns",
+      "support": "partial",
+      "playerCount": 237,
+      "source": "https://store.steampowered.com/api/appdetails?appids=19680&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=19680",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 50
+    },
+    {
+      "store": "ea",
+      "steamId": "1262560",
+      "title": "Need for Speed™ Most Wanted",
+      "support": "unknown",
+      "playerCount": 226,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1262560&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1262560",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 51
+    },
+    {
+      "store": "ea",
+      "steamId": "24780",
+      "title": "SimCity™ 4 Deluxe Edition",
+      "support": "unknown",
+      "playerCount": 223,
+      "source": "https://store.steampowered.com/api/appdetails?appids=24780&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=24780",
+      "publishers": [
+        "Electronic Arts",
+        "Aspyr (Mac)"
+      ],
+      "rank": 52
+    },
+    {
+      "store": "ea",
+      "steamId": "1238000",
+      "title": "Mass Effect™: Andromeda Deluxe Edition",
+      "support": "full",
+      "playerCount": 209,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1238000&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1238000",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 53
+    },
+    {
+      "store": "ea",
+      "steamId": "3620",
+      "title": "Zuma's Revenge!",
+      "support": "unknown",
+      "playerCount": 207,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3620&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3620",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 54
+    },
+    {
+      "store": "ea",
+      "steamId": "1262540",
+      "title": "Need for Speed™",
+      "support": "full",
+      "playerCount": 199,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1262540&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1262540",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 55
+    },
+    {
+      "store": "ea",
+      "steamId": "2488620",
+      "title": "F1® 24",
+      "support": "full",
+      "playerCount": 197,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2488620&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2488620",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 56
+    },
+    {
+      "store": "ea",
+      "steamId": "1328660",
+      "title": "Need for Speed™ Hot Pursuit Remastered",
+      "support": "full",
+      "playerCount": 185,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1328660&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1328660",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 57
+    },
+    {
+      "store": "ea",
+      "steamId": "1849250",
+      "title": "EA SPORTS™ WRC",
+      "support": "full",
+      "playerCount": 165,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1849250&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1849250",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 58
+    },
+    {
+      "store": "ea",
+      "steamId": "1225570",
+      "title": "Unravel Two",
+      "support": "full",
+      "playerCount": 161,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1225570&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1225570",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 59
+    },
+    {
+      "store": "ea",
+      "steamId": "47780",
+      "title": "Dead Space™ 2",
+      "support": "partial",
+      "playerCount": 135,
+      "source": "https://store.steampowered.com/api/appdetails?appids=47780&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=47780",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 60
+    },
+    {
+      "store": "ea",
+      "steamId": "3480",
+      "title": "Peggle Deluxe",
+      "support": "unknown",
+      "playerCount": 132,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3480&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3480",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 61
+    },
+    {
+      "store": "ea",
+      "steamId": "2229870",
+      "title": "Command & Conquer™ Generals",
+      "support": "unknown",
+      "playerCount": 130,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2229870&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2229870",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 62
+    },
+    {
+      "store": "ea",
+      "steamId": "24720",
+      "title": "SPORE™ Galactic Adventures",
+      "support": "unknown",
+      "playerCount": 114,
+      "source": "https://store.steampowered.com/api/appdetails?appids=24720&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=24720",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 63
+    },
+    {
+      "store": "ea",
+      "steamId": "1238040",
+      "title": "Dragon Age II: Ultimate Edition",
+      "support": "unknown",
+      "playerCount": 113,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1238040&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1238040",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 64
+    },
+    {
+      "store": "ea",
+      "steamId": "1238820",
+      "title": "Battlefield 3™",
+      "support": "full",
+      "playerCount": 109,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1238820&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1238820",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 65
+    },
+    {
+      "store": "ea",
+      "steamId": "1262240",
+      "title": "Plants vs. Zombies: Battle for Neighborville™",
+      "support": "full",
+      "playerCount": 103,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1262240&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1262240",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 66
+    },
+    {
+      "store": "ea",
+      "steamId": "2229880",
+      "title": "Command & Conquer™ Tiberian Sun™ and Firestorm™",
+      "support": "unknown",
+      "playerCount": 98,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2229880&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2229880",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 67
+    },
+    {
+      "store": "ea",
+      "steamId": "1238060",
+      "title": "Dead Space™ 3",
+      "support": "unknown",
+      "playerCount": 95,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1238060&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1238060",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 68
+    },
+    {
+      "store": "ea",
+      "steamId": "1938010",
+      "title": "WILD HEARTS™",
+      "support": "full",
+      "playerCount": 92,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1938010&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1938010",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 69
+    },
+    {
+      "store": "ea",
+      "steamId": "3314060",
+      "title": "The Sims™ Legacy Collection",
+      "support": "unknown",
+      "playerCount": 83,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3314060&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3314060",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 70
+    },
+    {
+      "store": "ea",
+      "steamId": "2582560",
+      "title": "EA SPORTS™ Madden NFL 25",
+      "support": "full",
+      "playerCount": 76,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2582560&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2582560",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 71
+    },
+    {
+      "store": "ea",
+      "steamId": "2448570",
+      "title": "Road Rash™: 30th Anniversary Edition",
+      "support": "partial",
+      "playerCount": 65,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2448570&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2448570",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 72
+    },
+    {
+      "store": "ea",
+      "steamId": "3320",
+      "title": "Insaniquarium Deluxe",
+      "support": "unknown",
+      "playerCount": 61,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3320&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3320",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 73
+    },
+    {
+      "store": "ea",
+      "steamId": "1262600",
+      "title": "Need for Speed™ Rivals",
+      "support": "full",
+      "playerCount": 61,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1262600&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1262600",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 74
+    },
+    {
+      "store": "ea",
+      "steamId": "3310",
+      "title": "Chuzzle Deluxe",
+      "support": "unknown",
+      "playerCount": 57,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3310&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3310",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 75
+    },
+    {
+      "store": "ea",
+      "steamId": "1233570",
+      "title": "Mirror's Edge™ Catalyst",
+      "support": "full",
+      "playerCount": 55,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1233570&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1233570",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 76
+    },
+    {
+      "store": "ea",
+      "steamId": "3540",
+      "title": "Peggle™ Nights",
+      "support": "unknown",
+      "playerCount": 53,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3540&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3540",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 77
+    },
+    {
+      "store": "ea",
+      "steamId": "1487210",
+      "title": "Super Mega Baseball™ 4",
+      "support": "partial",
+      "playerCount": 53,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1487210&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1487210",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 78
+    },
+    {
+      "store": "ea",
+      "steamId": "2229840",
+      "title": "Command & Conquer Red Alert™, Counterstrike™ and The Aftermath™",
+      "support": "unknown",
+      "playerCount": 53,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2229840&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2229840",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 79
+    },
+    {
+      "store": "ea",
+      "steamId": "24880",
+      "title": "The Saboteur™",
+      "support": "unknown",
+      "playerCount": 48,
+      "source": "https://store.steampowered.com/api/appdetails?appids=24880&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=24880",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 80
+    },
+    {
+      "store": "ea",
+      "steamId": "1677350",
+      "title": "EA SPORTS™ PGA TOUR™",
+      "support": "full",
+      "playerCount": 44,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1677350&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1677350",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 81
+    },
+    {
+      "store": "ea",
+      "steamId": "1238080",
+      "title": "Burnout™ Paradise Remastered",
+      "support": "full",
+      "playerCount": 41,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1238080&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1238080",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 82
+    },
+    {
+      "store": "ea",
+      "steamId": "2616460",
+      "title": "Dungeon Keeper™ 2",
+      "support": "unknown",
+      "playerCount": 40,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2616460&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2616460",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 83
+    },
+    {
+      "store": "ea",
+      "steamId": "2229820",
+      "title": "Theme Hospital™",
+      "support": "unknown",
+      "playerCount": 37,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2229820&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2229820",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 84
+    },
+    {
+      "store": "ea",
+      "steamId": "17470",
+      "title": "Dead Space (2008)",
+      "support": "full",
+      "playerCount": 36,
+      "source": "https://store.steampowered.com/api/appdetails?appids=17470&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=17470",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 85
+    },
+    {
+      "store": "ea",
+      "steamId": "2741560",
+      "title": "SimCity™ 3000 Unlimited",
+      "support": "unknown",
+      "playerCount": 35,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2741560&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2741560",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 86
+    },
+    {
+      "store": "ea",
+      "steamId": "47790",
+      "title": "Medal of Honor™",
+      "support": "unknown",
+      "playerCount": 34,
+      "source": "https://store.steampowered.com/api/appdetails?appids=47790&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=47790",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 87
+    },
+    {
+      "store": "ea",
+      "steamId": "3390",
+      "title": "Feeding Frenzy 2 Deluxe",
+      "support": "unknown",
+      "playerCount": 32,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3390&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3390",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 88
+    },
+    {
+      "store": "ea",
+      "steamId": "1307710",
+      "title": "GRID Legends",
+      "support": "partial",
+      "playerCount": 32,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1307710&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1307710",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 89
+    },
+    {
+      "store": "ea",
+      "steamId": "3380",
+      "title": "Dynomite Deluxe",
+      "support": "unknown",
+      "playerCount": 31,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3380&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3380",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 90
+    },
+    {
+      "store": "ea",
+      "steamId": "1222730",
+      "title": "STAR WARS™: Squadrons",
+      "support": "full",
+      "playerCount": 31,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1222730&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1222730",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 91
+    },
+    {
+      "store": "ea",
+      "steamId": "17410",
+      "title": "Mirror's Edge™",
+      "support": "full",
+      "playerCount": 30,
+      "source": "https://store.steampowered.com/api/appdetails?appids=17410&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=17410",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 92
+    },
+    {
+      "store": "ea",
+      "steamId": "3106530",
+      "title": "Command & Conquer™ Tiberium Alliances",
+      "support": "unknown",
+      "playerCount": 28,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3106530&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3106530",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 93
+    },
+    {
+      "store": "ea",
+      "steamId": "3300",
+      "title": "Bejeweled 2 Deluxe",
+      "support": "unknown",
+      "playerCount": 27,
+      "source": "https://store.steampowered.com/api/appdetails?appids=3300&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=3300",
+      "publishers": [
+        "PopCap Games, Inc.",
+        "Electronic Arts"
+      ],
+      "rank": 94
+    },
+    {
+      "store": "ea",
+      "steamId": "11450",
+      "title": "Overlord™",
+      "support": "partial",
+      "playerCount": 27,
+      "source": "https://store.steampowered.com/api/appdetails?appids=11450&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=11450",
+      "publishers": [
+        "Codemasters",
+        "Electronic Arts"
+      ],
+      "rank": 95
+    },
+    {
+      "store": "ea",
+      "steamId": "12810",
+      "title": "Overlord II",
+      "support": "unknown",
+      "playerCount": 24,
+      "source": "https://store.steampowered.com/api/appdetails?appids=12810&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=12810",
+      "publishers": [
+        "Codemasters",
+        "Electronic Arts"
+      ],
+      "rank": 96
+    },
+    {
+      "store": "ea",
+      "steamId": "1038250",
+      "title": "DIRT 5",
+      "support": "full",
+      "playerCount": 24,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1038250&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1038250",
+      "publishers": [
+        "Codemasters",
+        "Electronic Arts"
+      ],
+      "rank": 97
+    },
+    {
+      "store": "ea",
+      "steamId": "1237980",
+      "title": "STAR WARS™ Battlefront",
+      "support": "full",
+      "playerCount": 24,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1237980&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1237980",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 98
+    },
+    {
+      "store": "ea",
+      "steamId": "1238880",
+      "title": "Battlefield™ Hardline",
+      "support": "full",
+      "playerCount": 23,
+      "source": "https://store.steampowered.com/api/appdetails?appids=1238880&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1238880",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 99
+    },
+    {
+      "store": "ea",
+      "steamId": "2204130",
+      "title": "Sid Meier's Alpha Centauri™ Planetary Pack",
+      "support": "unknown",
+      "playerCount": 23,
+      "source": "https://store.steampowered.com/api/appdetails?appids=2204130&l=english&cc=us",
+      "popularitySource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2204130",
+      "publishers": [
+        "Electronic Arts"
+      ],
+      "rank": 100
+    }
+  ]
+}

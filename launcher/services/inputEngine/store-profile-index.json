@@ -1,0 +1,14 @@
+[
+  {
+    "file": "dragon-age-origins.json",
+    "steamIds": ["17450", "47810"],
+    "eaTitles": ["Dragon Age: Origins", "Dragon Age: Origins - Ultimate Edition", "Dragon Age: Origins Ultimate Edition"],
+    "executables": ["daorigins.exe"]
+  },
+  {
+    "file": "mass-effect-original.json",
+    "steamIds": ["17460"],
+    "eaTitles": ["Mass Effect"],
+    "executables": ["masseffect.exe"]
+  }
+]

@@ -22,6 +22,7 @@ Object.assign(VK, {
   Enter: 0x0d,
   Tab: 0x09,
   Backspace: 0x08,
+  Delete: 0x2e,
   LeftShift: 0xa0,
   RightShift: 0xa1,
   LeftCtrl: 0xa2,
@@ -34,6 +35,12 @@ Object.assign(VK, {
   ArrowRight: 0x27,
   PageUp: 0x21,
   PageDown: 0x22,
+  Home: 0x24,
+  End: 0x23,
+  Comma: 0xbc,
+  Period: 0xbe,
+  Slash: 0xbf,
+  Equals: 0xbb, // VK_OEM_PLUS, unshifted '=' on the default PC bindings.
   Grave: 0xc0, // VK_OEM_3 — the `~` key, e.g. Star Wars Galaxies' interact bind.
   F1: 0x70,
   F2: 0x71,

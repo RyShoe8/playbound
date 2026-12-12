@@ -1,6 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildPartyVersionGapsHtml } from "./partyVersionGaps.js";
+import fs from "node:fs";
+import vm from "node:vm";
+import { buildPartyVersionGapsHtml, updatePartyMods } from "./partyVersionGaps.js";
+
+test("launcher never shows a matching-version card beside a known mismatch", () => {
+  const source = fs.readFileSync(new URL("./views/friends.js", import.meta.url), "utf8");
+  const start = source.indexOf("function buildPartyConfigSyncCardHtml(");
+  const context = vm.createContext({});
+  vm.runInContext(source.slice(start, source.indexOf("\n}", start) + 2), context);
+  const party = { gameSlug: "game", configSync: { allInSync: true, members: [{ userId: "guest", versionGaps: [{ kind: "edition", theirs: "1", host: "2" }] }] } };
+  assert.equal(context.buildPartyConfigSyncCardHtml(party, "guest"), "");
+});
+
+test("party refresh waits for library publication and clears the stale version warning", async () => {
+  let release;
+  const published = new Promise(resolve => { release = resolve; });
+  const calls = [];
+  let version = "1.0";
+  let html;
+  const task = updatePartyMods(["mod", "mod"], {
+    installMod: async () => { calls.push("install"); return { status: "installed" }; },
+    syncLibraryNow: async opts => { assert.deepEqual(opts, { quiet: true, force: true }); calls.push("sync"); await published; version = "2.0"; return { connected: true }; },
+  }, async () => { calls.push("refresh"); html = buildPartyVersionGapsHtml({ members: [{ userId: "a", versionGaps: version === "2.0" ? [] : [{ kind: "mod", slug: "mod", theirs: version, host: "2.0", behind: true }] }] }, "a"); });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(calls, ["install", "sync"]);
+  release();
+  await task;
+  assert.deepEqual(calls, ["install", "sync", "refresh"]);
+  assert.equal(html, "");
+});
+
+test("incomplete installs and failed syncs never claim party versions were refreshed", async () => {
+  for (const status of ["external", "waiting-base", "cancelled"]) {
+    await assert.rejects(updatePartyMods(["mod"], { installMod: async () => ({ status }), syncLibraryNow: () => assert.fail("must not sync incomplete install") }, () => assert.fail("must not refresh")), /Finish the mod/);
+  }
+  for (const sync of [{ connected: false }, { connected: true, error: "offline" }, { connected: true, skipped: ["mod"] }]) {
+    await assert.rejects(updatePartyMods(["mod"], { installMod: async () => ({ status: "installed" }), syncLibraryNow: async () => sync }, () => assert.fail("must not refresh")), /sync is incomplete/);
+  }
+});
 
 const sync = (members) => ({ hostUsername: "Ryan", members: [{ userId: "h", isHost: true, versionGaps: [] }, ...members] });
 

@@ -1,5 +1,318 @@
 # Game reliability: integrated status and remaining acceptance
 
+## December 12 — 100 popular games per store
+
+The revised scope selects 100 games each for Steam, Epic and EA (300 store
+slots, with overlap between stores). Utilities have been removed and replaced.
+Steam and Epic retain their most-played snapshots; supplements use Steam current
+players and Epic top sellers, explicitly labeled with their separate metrics.
+EA's selection ranks 172 released EA-published Steam games by concurrent players
+and takes 100. This is a Steam popularity proxy, not EA app telemetry or a claim
+to include every retired Origin release. Counts were fetched sequentially.
+
+The 300 selected slots contain 217 native controller declarations, 13 documented
+keyboard/mouse previews and 70 generic starter layouts. Supplemental coverage is
+retained, bringing the complete pack to 350 entries: 243 native, 106 mapped and
+one excluded bundle. Entries are not unique games. Existing manual-sourced
+Dragon Age: Origins and Mass Effect profiles still take precedence at runtime.
+
+Documented previews now include game-specific RPG, RTS, simulation and pointer
+controls. The running game's overlay shows the actual emitted keys, recipe notes
+and LB shortcut layers. Pointer-only layouts avoid invented keyboard shortcuts;
+shared key and mouse holds persist until their final holder releases. Recipes
+remain opt-in testing previews, preserve game settings, and do not claim tested
+controller hardware or online/anti-cheat compatibility.
+
+Validation: the final full launcher suite passed 1,443 tests with zero failures
+and two skips. Changed-module lint and diff checks passed. Exact ranked store
+identities, deterministic regeneration, valid recipe outputs, shortcut layers,
+shared mouse holds and overlay rendering are covered.
+
+The ranked selection and profile infrastructure are implemented. The complete
+profile request still needs individual binding research for the 70 starter slots
+and live gameplay acceptance. Do not describe all 300 as verified profiles.
+No production release or catalog/database mutation was performed.
+
+Sources, selection methodology and recipe evidence are checked in beside the
+pack. Refresh explicitly using `refresh-controller-coverage.cjs` and
+`refresh-ea-popular-controller-targets.cjs`, then regenerate using
+`node launcher/scripts/build-store-controller-pack.cjs`.
+
+## Earlier checkpoint — expanded store controller pack
+
+The deterministic pack now resolves 306 store-specific entries: 219 native
+controller declarations, 80 opt-in keyboard/mouse starter layouts, and seven
+excluded utility/bundle entries. These are not 306 unique games. Scope is the
+100-entry Steam chart snapshot, 100-entry Epic snapshot, 76 current EA listings,
+and 15 additional Origin-era releases represented for both EA and Steam.
+Existing manual-sourced Dragon Age: Origins and Mass Effect profiles take
+precedence over starter recipes.
+
+Native declarations use storefront metadata and linked publisher PC sources.
+Starter layouts explicitly disclose their unverified status in the launch
+choice; they do not establish native capability or overwrite game settings.
+Exact Steam IDs, Epic namespace/item IDs, and EA edition titles select recipes.
+Imported slugs retain their custom prefix, selected editions reach capability
+lookup, and Steam catalog imports retain store identity. The input host now
+supports wheel events; shared key bindings release only after every holder lets
+go. The existing Controls view provides the active mapping and sensitivity.
+
+Validation: full launcher suite passed 1,437 tests with two skipped and zero
+failures. Subsequent focused scanner, pack, and renderer checks passed 34 tests,
+including the final Steam metadata and imported-identity changes. Changed-module
+lint and diff checks passed. The Windows self-contained input host built with
+.NET 6.0.428. No live gameplay or anti-cheat verification was performed.
+
+The user's complete profile request is **not yet fulfilled**: generic starters
+still need individual binding research and gameplay acceptance; the chart's
+utility entries have not been backfilled to reach 100 actual Steam games; and
+15 legacy releases are not an exhaustive inventory of all retired Origin games.
+Do not present this pack as verified coverage of every requested game. Catalog
+and production data remain unchanged. Sources and recipe decisions are checked
+in beside the generated pack. Regenerate with
+`node launcher/scripts/build-store-controller-pack.cjs`.
+
+## December 12 — EA scanning and expanded controller coverage (in progress)
+
+EA app/Origin discovery reads installed DiP manifests from standard libraries,
+registry install directories, and each EA user's configured library folder.
+Imports deduplicate by install path, require a contained executable, retain the
+EA content ID, and launch through the EA client. XML entities, malformed manifests,
+invalid protocol IDs, and missing executables are rejected. This has fixture
+coverage; a live EA-client launch still needs acceptance.
+
+The checked-in controller coverage snapshot tracks 100 Steam chart entries and
+100 Epic Most Played entries. Steam's chart includes non-game software; this is
+a chart snapshot, not a claim of 100 distinct games. Epic data comes from the
+EGData mirror because direct collection fetching was unavailable. The explicit
+refresh script retains source URLs and a retrieval date. 112 entries declare
+controller support. Exact installed Steam IDs or Epic namespace/catalog-item
+IDs can now supply native controller capability to library controls when curated
+metadata is absent. These declarations are not verified PlayBound mappings.
+
+Original PC Dragon Age: Origins and Mass Effect now have manual-sourced,
+opt-in keyboard/mouse controller previews. They match Steam IDs or exact EA
+titles plus executable identities, preserve settings, keep mutable overrides
+isolated, and do not match sequels/remasters. Store-launched mapping sessions
+release controls after process exit or startup timeout. Layer-switch and key
+release behavior is exercised through the input engine.
+
+The EA public PC catalog snapshot contains 76 current listings, including bundles
+and upcoming releases. `refresh-ea-controller-targets.cjs` validates pagination
+and preserves those titles as assessment targets, never as completed profiles.
+
+Remaining work for the new request: extend that inventory with retired Origin
+PC titles, resolve undeclared native capabilities,
+author game-specific mappings for the remaining keyboard-only titles, and test
+each mapping's gameplay, menus, reconnects, and relevant online compatibility.
+Neither all 200 ranked entries nor all EA/Origin games have completed controller
+profiles. No mappings were marked verified and no production catalog was changed.
+
+Validation: 29 focused scanner, profile, availability, and launch-watch checks
+passed; changed-file lint passed. The final full launcher run passed 1,432 tests,
+skipped two, and failed the pre-existing Steam identity replacement-during-open
+race test. Its focused 16-test file passed on rerun. The earlier full run exposed
+two VM harness dependencies introduced by this change; both were corrected and
+their nine focused checks passed. A completely green final full-suite run and
+native EA gameplay acceptance remain outstanding.
+
+Sources are recorded in `launcher/services/inputEngine/store-controller-coverage.json`
+and the two profile JSON files. The official manuals are
+[Dragon Age: Origins](https://eaassets-a.akamaihd.net/eahelp/manuals/dragon-age-origins-manuals_PC.pdf)
+and [Mass Effect](https://eaassets-a.akamaihd.net/eahelp/manuals/mass-effect-manuals_PC_en_US.pdf).
+
+## December 12 checkpoint and interrupted mod-update continuation
+
+The laptop changes previously marked uncommitted below were committed and pushed
+at the user's request as `683b1b45` on `codex/game-reliability-laptop`. No release
+or catalog activation was performed.
+
+Mod updates now prepare a uniquely named snapshot, then persist an interrupted
+update record through the atomic install-state writer before changing installed
+files. The previous accepted snapshot remains intact until the new record is
+saved. Process termination before that save leaves the prior record/backup usable;
+termination during or after the merge leaves the new recovery record available.
+Successful installation replaces the interrupted marker with the normal pending
+first-launch backup. Failed merges clear recovery state only after restoring the
+files and persisting that result; failed persistence retains the backup for retry.
+
+An interrupted update cannot be accepted by first-launch monitoring, launched
+through the game or mod path, or replaced by another update. Existing backup
+controls explain the interruption and allow restoration. Legacy snapshot paths
+remain supported; new paths must name the same mod and a valid unique snapshot.
+Player-edited files remain preserved for review.
+
+Subprocess fixtures terminate the actual installer orchestration before merge,
+after one file changes, and after merge but before final state persistence. A
+fresh context reads the on-disk state and restores through the production rollback
+control/settlement path. These prove process-restart recovery for tracked ZIP/7z
+updates, not power-loss durability of all snapshot data, first-time installs,
+other archive formats, or native gameplay compatibility. Termination while staging
+an unpublished unique snapshot can leave an unreferenced directory; automatic
+orphan cleanup remains follow-up work.
+
+Validation: full launcher suite passed 1,422 tests with two platform-specific
+skips (`mod-interruption-final.log`). All three Electron rollback UI/IPC cases
+passed, including the interrupted snapshot (`mod-interruption-smoke.log`). A
+final refinement allows interrupted recovery to retry after the player resolves
+conflicts; all 31 focused rollback/restart/renderer checks passed afterward,
+including proof that repeated retries never overwrite an unresolved player edit.
+Changed-file lint and whitespace checks passed. No live game or save data was
+used by these fixtures.
+
+## Mod interruption follow-up — December 12, uncommitted
+
+Injected partial-copy failures reproduced corruption during both mod update
+and rollback: direct overwrites left partial bytes that subsequent recovery
+classified as a player edit. Copies now stage a separate file in the destination
+directory and replace the installed file only after copying succeeds. Locked
+destination failures preserve the current file; caught failures remove staging
+files and allow recovery to retry.
+
+Rollback also retired its backup before persisting the restored version. A
+failed state write could leave a record pointing to a removed backup. Restoration
+now persists state first and retains the backup on failure; success notifications
+follow persistence. Cleanup failures after persistence leave the restored version
+usable and log deferred cleanup. Install-state JSON is itself written and flushed
+to an exclusive temporary file before replacement, so failed writes do not truncate
+the prior install record.
+
+These are file-operation and persistence failure checks, not proof of recovery
+from power loss at every point in a multi-file update. A hard process termination
+between snapshot promotion, merge and final state recording still needs a durable
+update journal and restart acceptance. No cloud-save behavior or catalog record
+was changed. This follow-up remains uncommitted at the user's request.
+
+Validation: 1,392 launcher tests passed with two platform-specific skips;
+all three Electron rollback/recovery checks passed on the final run, along
+with changed-file ESLint and whitespace checks. The recovery smoke's initial
+concurrent run missed its early-exit window because the failure fixture booted
+another Electron runtime; it now uses a minimal native exit process for failed
+attempts. The recovery production timing was not relaxed. Native Mindustry with
+the reviewed Time Control revisions passed both updated and restored startup
+again using the new copy behavior, exact file inventories and a separate profile.
+Raw evidence: `playbound-laptop-20261212/timecontrol-native-atomic` in the local
+Codex validation directory; no visual gameplay or multiplayer acceptance implied.
+
+## Recovery and native mod validation — December 12
+
+The real Electron launch flow now has regression coverage for two short-lived
+child processes, the recovery prompt, edition-scoped graphics disablement and
+a successful retry resetting the failure counter. Telemetry reports both early
+exits and the successful retry. Game settings and a preference changed while
+the prompt is open survive. Process creation is substituted; these are real
+child processes, not proof of a game-specific crash fix.
+
+Mindustry 159.7 loaded Time Control after an update and after restoration of a
+compatible earlier v7 revision, using a separate Windows APPDATA directory.
+The production merge/snapshot/restore helpers produced exact file inventories;
+both native client starts reported the mod enabled with no script errors.
+An older v6 control restored its files correctly but the game rejected it as
+unsupported. Rollback cannot make an incompatible mod compatible. See
+[native evidence](acceptance/mindustry-timecontrol-laptop-20261212.json).
+The reproducible driver is `launcher/scripts/acceptance-mindustry-mod.cjs`;
+it requires Java, the game JAR, two reviewed extracted source trees and a new
+output directory. In-game behavior and the complete native launcher/manual
+rollback UI sequence remain unverified.
+
+GitHub mods without release assets previously stored a mutable branch label
+as their version. Source downloads now resolve and record an exact commit,
+and normalize the extracted folder to the existing branch layout before
+merging, preserving tracked player edits and rollback paths. Release assets
+retain their release versions. This does not add branch-change polling or
+guarantee that an update matches a host's older revision.
+
+Validation: 1,367 launcher tests passed with two platform-specific skips;
+all 23 Electron smoke checks passed, including graphics, rollback, party-version,
+recovery, hosting, install/remove and resizing flows. Full launcher ESLint passed.
+After the full suite, the source archive filename was bounded and an additional
+manual source-update regression was added: all nine source/manual-update tests
+passed. A downloaded immutable Time Control archive also passed extraction and
+stable-root normalization; that separate revision was not executed. No catalog activation or launcher release was
+performed. Cloud saves remain outside this continuation's scope.
+
+## Party panel correction — December 12
+
+The laptop continuation still lacked the desktop handoff's stale-warning fix.
+The party panel's render signature did not include version gaps, so publishing
+an updated library could leave the previous mismatch visible even after a fresh
+server response. The signature now includes each gap's game/mod identity,
+reported versions and behind/ahead state, plus the host's displayed name.
+Completed updates release only their own button focus; actions remain retryable
+if the panel is retained. Other focused party fields remain protected from polling.
+
+The new Electron regression reproduced the stale warning before the fix. All
+three cases pass afterward: matching versions clear the warning, an update past
+the host retains the new mismatch, and failed library sync preserves the warning
+and enables retry. Sixteen focused party tests, changed-file ESLint and whitespace
+checks also pass. Install/server responses are fixtures through the real renderer
+and preload/IPC bridge; real two-machine correction and Join remain unverified.
+Cloud saves were left unchanged, per the continuation scope.
+
+## Native laptop measurements — December 12
+
+SuperTuxKart 1.5's own graphical profiler ran on the laptop's Intel HD Graphics
+620 with an isolated profile and explicit data root. Evidence is recorded in
+`acceptance/supertuxkart-laptop-20261212.json`. This advances native performance
+research; it does not close visual gameplay, launcher-path or multiplayer acceptance.
+The Windows window-capture helper failed (`SetIsBorderRequired`, `0x80004002`),
+so no visual acceptance is claimed. The test processes used hidden-window startup.
+
+Reproduce from `launcher` with
+`node scripts/acceptance-stk.cjs EXE DATA_ROOT NEW_OUTPUT baseline`, then a
+different output directory with `reduced`. `DATA_ROOT` contains
+`data/supertuxkart.1.5`; the output's parent must already exist. The command
+records executable identity, arguments, logs, exit status and profiler averages,
+refuses an existing output directory, and terminates its own child after ten
+minutes. Each run has a fresh settings/cache directory. Keep raw evidence local;
+review paths before sharing it.
+
+No recipe was activated: SuperTuxKart stores settings as XML, which the current
+INI/JSON hardware-defaults writer cannot seed. Any automatic preset needs a
+reusable, guarded XML capability plus visual checks and broader hardware evidence.
+The command-line reduced-effects variant is a measurement candidate only.
+
+## Laptop continuation — December 11
+
+Resumed from pushed commit `8456d072` in `C:/Playbound-worktrees/game-reliability-laptop`.
+The desktop handoff described local fixes absent from that commit. The laptop
+now restores the following behavior:
+
+- Party mod updates await forced library sync before refreshing the party.
+  Incomplete installers and failed syncs report incomplete progress; updating
+  to latest no longer claims an exact match with the host.
+- The web party panel shows game/mod version differences even when everyone
+  has the required files, with guidance for ahead and unordered builds.
+- First-launch profiles support `integratedGpu`, requiring a known physical
+  integrated primary GPU. The schema rejects contradictory GPU requirements.
+  No unmeasured per-game presets have been activated.
+- Failed enhancement config writes retain applied state so failed reversals
+  can retry on the next launch.
+- Manual ZIP/7z mod updates preserve tracked player edits and keep a previous
+  version backup. Backups needing review cannot be replaced by another update.
+- Windows installers on Mac/Linux receive the game's catalog runner preset.
+
+Laptop validation: **1,360 launcher tests passed, two platform-specific tests
+skipped; 39 focused platform tests passed; three Electron graphics/rollback
+checks passed.** Final version-card and partial-enhancement corrections passed
+all seven party-warning tests and all six enhancement tests after the full suite.
+Changed launcher/platform files
+passed ESLint. Manual update
+tests execute actual installer orchestration with synthetic archive contents
+and real filesystem backup/restore; runner tests simulate OS selection.
+Full platform TypeScript checking passed with the exact npm lockfile dependencies
+and a 4 GiB Node heap; all 39 focused platform tests passed again in that setup.
+The initial 2 GiB compiler run exhausted its heap. The laptop's first dependency
+install also resolved newer packages; those were replaced using `npm ci` before
+the final passing check. No dependency manifests or lockfiles were changed.
+
+These changes are not released. Remaining physical acceptance for the original
+nine items includes two clients correcting versions and joining, measured
+game-specific presets, graphics-wrapper enable/restore checks, native Mac
+runner checks, real mod-update/rollback, and launch-recovery telemetry.
+Automated fixtures do not close these gates. The six longer-term ideas remain
+outside the original nine-item implementation scope.
+
 Updated 2026-12-07 against the nine-item checklist in “Playbound making games run better.docx” and the integrated checkout. The capabilities below are implemented to the stated scope; **they are not all physically accepted or released**. The combined A/B/C/E cloud-save rollout applied 14 guarded records: 13 games and one OpenPrivateer edition opt-out. Fresh guards, schema and post-apply public checks passed. **DB apply succeeded in workflow [47959676227](https://github.com/RyShoe8/playbound/actions/runs/47959676227); all 14 public results freshly matched.** The new launcher changes are not yet released.
 
 ## Validation
@@ -155,3 +468,41 @@ SRB2Kart's filtered cloud-save rule is mapped to the package's declared persiste
 Rollout completed: implementation 5fb04e90 passed all repository checks; Linux build 48689027145 also passed the native wrapper test. Both public desktop feeds now serve 0.3.257. Catalog wave daeb4a22 applied all three exact Linux URL changes successfully (48689724285) and was cleared by 7b0548dc; activation repository checks 48689724451 passed. Fresh per-game install endpoints confirm Hedgewars and SRB2Kart's Flathub routes. OpenSpades remains Watchlist and is intentionally absent from the anonymous catalog. Local regression suite: 1,334 passed, one Linux-only test deferred locally and passed in Linux CI; 20 platform install-audit tests passed. No physical gameplay/controller test is claimed.
 
 Eight original records remain open: Unknown Horizons, Warframe, Wings of Dawn, Unreal Tournament, ANEURISM IV customer isolation, Risk of Rain 2 hosting, Starbound hosting, and Stardew Valley hosting. Unknown Horizons' available Flatpak repo is archived and its manifest still uses runtime 21.08; it was not enabled as a maintained route. The other remaining requirements above are unchanged.
+
+## December 12 laptop: eBay marketplace searches (uncommitted)
+
+Every game detail now has a Search eBay option on the website and in the launcher, including free titles and games already in a website library. The shared builder searches the curated game title plus PC game and reads the existing eBay StoreProvider affiliate campaign/template through getStoreAffiliateMap. EPN fields follow https://developer.ebay.com/api-docs/buy/static/ref-epn-link.html; search-page promotion is supported by https://partnernetwork.ebay.com/resources/create-your-affiliate-link.
+
+Search links are separate from priced RetailOffer records and never change best-price selection, eligibility, or purchase requirements. Free titles explain that buying is optional. Marketplace copy asks buyers to check platform, edition, condition, and activation requirements; tracked links disclose commission. No per-game catalog mutation is needed.
+
+Validation: 31 focused platform tests and two launcher renderer tests passed; platform typecheck and changed-file lint passed. No live deployment, release, commit, or push. Production affiliate-account verification remains outstanding: the laptop's existing local database configuration failed parsing in a read-only check. The implementation uses the saved account when present and does not invent a campaign ID or mark unconfigured links as affiliate links. Confirm the existing eBay campaign/template in Admin > Ecommerce > Stores before rollout.
+
+## December 12 laptop: installed Steam/GOG discovery (uncommitted)
+
+Add Game now checks Steam manifests for catalog titles, discovers Steam's registered custom installation location, refreshes library roots on each scan, and accepts current and legacy library indexes. A primary non-Steam URL no longer masks a separate Steam link. GOG detection reads native GOG installation keys as well as uninstall entries and accepts exact-title matches in custom folders; prefix matches can no longer confuse sequels. Windows store inventory can also import non-catalog games as local custom records. Imported Steam games launch through Steam, and custom-game removal preserves external files. Imports recheck discovered files and do not accept arbitrary renderer-supplied paths.
+
+Removed the Pick a catalog game search/list from Add Game, retaining detected games and manual executable browsing. The result message reports actual successful additions instead of assuming every selection succeeded.
+
+The eBay Affiliate ID input now accepts a full tracking link containing campid as well as a campaign ID. Empty template/query-param fields use the existing campid default. Unresolved short links are not treated as campaign IDs; no account identifier is invented. The existing saved account has not been read from production on this laptop.
+
+Validation: full launcher suite 1,400 passed, two skipped; six targeted scanner tests and an additional Add Game UI regression passed. Thirty focused platform commerce tests, platform typecheck and changed-file lint passed. A read-only native inventory probe found one Steam library and no populated Steam/GOG game installs on this laptop; coverage improvement on the desktop and actual imported-game launches still need native acceptance. No installed-library records were changed by the probe. No commits, pushes, deployment, or release.
+
+## December 12 laptop: capability-driven Library controls (uncommitted)
+
+Fixed installed-game payloads dropping canonical isMultiplayer while forcing absent legacy multiplayer metadata to false. Library party visibility now prioritizes canonical multiplayer metadata, respects edition-specific answers, and retains feature/tag fallback when metadata is unknown. A multiplayer game no longer needs a public server browser to show Start Party. The single-edition control submits its selected edition; multiplayer-only editions can expose a party action independently of the parent.
+
+Installed game and edition payloads expose cloudSavesSupported using the same saveLocations policy and saveContextFor context as save operations. Supported installed editions have a visible Cloud Saves control, including a header control for the selected installed edition when the edition list is collapsed. It opens the existing save/history/sync panel, preserving sign-in guidance, account binding, conflict handling and restore confirmation. The overflow label now identifies cloud saves as well as backups. No save copies or account settings are changed while rendering controls. Unknown imported games still require real multiplayer metadata and a verified save profile; importing an executable does not establish either capability.
+
+Validation: full launcher suite 1,407 passed, two skipped (library-capabilities.log); eight focused Library-control tests passed, including selected-edition party payload and shared cloud support policy; changed-file lint and diff checks passed. Actual multiplayer sessions and cloud restore across physical devices were not run. Changes remain uncommitted and unreleased.
+
+## December 12 laptop: Epic and broader installation discovery (uncommitted)
+
+Add Game reads Epic Launcher .item manifests from ProgramData and the user manifest location. The recorded InstallLocation supports games on custom drives; LaunchExecutable selects the actual game executable. Missing targets, incomplete installations, separate DLC, engine/tool categories and paths escaping the installation are excluded. Epic games outside the catalog can be imported. When a catalog scan finds another executable in the same Epic install, the manifest executable and Epic launch route take precedence without adding a duplicate. Existing installed editions are included in duplicate checks.
+
+Epic imports launch through a constructed, encoded install-path protocol URL so Epic handles authentication and its own launch arguments. This follows [Epic's protocol activation documentation](https://assets-unreal2-epic-prod-us2.s3.dualstack.us-east-1.amazonaws.com/original/4X/f/c/4/fc4342c50e1a0abf34943e019ee90bacccc62950.pdf). Arbitrary external links still cannot invoke Epic launch commands. Mod launches retain their existing route.
+
+Catalog discovery checks exact title/recipe folder matches in common Steam, GOG, Epic, EA/Origin, Ubisoft, Battle.net, XboxGames, Amazon, Riot, Rockstar and legacy publisher directories across fixed local drives, Windows Program Files environment locations, user Games, LocalAppData Programs and itch apps. Short and Unicode titles are supported; a matching executable is still required. Folder listings are cached within each scan. Steam additionally discovers standard secondary libraries and their libraryfolders.vdf files. GOG offline goggame metadata enables non-catalog discovery without a registry entry; Windows uninstall discovery now includes the per-user 32-bit view.
+
+These are bounded discovery paths, not an exhaustive disk crawl. Other-store folders still require a catalog match; protected Microsoft Store packages and arbitrary unregistered portable folders are not automatically imported. This does not infer multiplayer or cloud-save support for custom imports. A read-only laptop probe found one fixed drive, six existing standard roots and zero Epic manifests, so real Epic authentication/launch acceptance remains outstanding. No installed-library state was changed by that probe. No commits, pushes or release.
+
+Validation: final full launcher suite 1,416 passed, two skipped, zero failures (epic-installation-scanner-final.log). Twenty-seven focused scanner, Epic, Add Game and mod-launch checks passed; changed-file lint passed. The initial full run exposed an unconditional Epic helper dependency in the mod-launch fixture; loading it only for Epic records resolved that regression before the successful full rerun.

@@ -6,6 +6,34 @@ const os = require("node:os");
 const path = require("node:path");
 const { hasManifest, carryPlayerFiles, mergeModFiles, modUpdateAction, restoreModFiles, snapshotModFiles, shouldUpdateEdition, writeManifest } = require("./autoUpdate");
 
+test("rollback keeps shipped files updateable and pre-update player edits protected", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-mod-restamp-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const target = path.join(root, "target"), incoming = path.join(root, "incoming");
+  fs.mkdirSync(target); fs.mkdirSync(incoming);
+  const oldTime = new Date("2020-01-01T00:00:00Z");
+  const stamps = {};
+  for (const name of ["mod.json", "settings.ini", "removed.txt"]) {
+    const file = path.join(target, name);
+    fs.writeFileSync(file, "old");
+    fs.utimesSync(file, oldTime, oldTime);
+    const stat = fs.statSync(file);
+    stamps[name] = { size: stat.size, mtimeMs: stat.mtimeMs };
+  }
+  fs.writeFileSync(path.join(target, "settings.ini"), "player custom settings");
+  fs.writeFileSync(path.join(incoming, "mod.json"), "new");
+  fs.writeFileSync(path.join(incoming, "settings.ini"), "new defaults");
+  const dir = path.join(root, "backup");
+  const backup = { dir, ...snapshotModFiles(incoming, target, stamps, dir) };
+  mergeModFiles(incoming, target, stamps);
+  restoreModFiles(backup, target);
+  assert.equal(fs.readFileSync(path.join(target, "mod.json"), "utf8"), "old");
+  mergeModFiles(incoming, target, stamps);
+  assert.equal(fs.readFileSync(path.join(target, "mod.json"), "utf8"), "new");
+  assert.equal(fs.existsSync(path.join(target, "removed.txt")), false);
+  assert.equal(fs.readFileSync(path.join(target, "settings.ini"), "utf8"), "player custom settings");
+});
+
 test("editions update once per new, comparable release", () => {
   assert.equal(shouldUpdateEdition({ fromVersion: "v0.5.5", toVersion: "0.5.7" }), true);
   assert.equal(shouldUpdateEdition({ fromVersion: "0.5.7", toVersion: "v0.5.7" }), false);
@@ -231,6 +259,47 @@ test("rollback supports a partial merge and repeat restore", t => {
   assert.equal(f.read("target/changed.cfg"), "old!");
   assert.deepEqual(restoreModFiles(f.rollback, f.target), { restored: 0, preserved: 0 });
 });
+
+for (const phase of ["update", "restore"]) {
+  test(`${phase} refuses a locked destination without deleting the installed file`, t => {
+    const f = rollbackFixture(t);
+    if (phase === "restore") mergeModFiles(f.incoming, f.target, f.stamps);
+    const originalRename = fs.renameSync;
+    const locked = path.join(f.target, "changed.cfg");
+    const rename = t.mock.method(fs, "renameSync", (source, dest) => {
+      if (dest === locked) throw Object.assign(new Error("locked destination"), { code: "EPERM" });
+      return originalRename(source, dest);
+    });
+    assert.throws(() => phase === "update" ? mergeModFiles(f.incoming, f.target, f.stamps)
+      : restoreModFiles(f.rollback, f.target), /locked destination/);
+    rename.mock.restore();
+    assert.equal(f.read("target/changed.cfg"), phase === "update" ? "old!" : "new!");
+    assert.equal(restoreModFiles(f.rollback, f.target).preserved, 0);
+    assert.ok(!fs.readdirSync(f.target).some(name => name.startsWith(".playbound-mod-write-")));
+  });
+  test(`${phase} copy failure leaves whole files so rollback remains retryable`, t => {
+    const f = rollbackFixture(t);
+    if (phase === "restore") mergeModFiles(f.incoming, f.target, f.stamps);
+    const originalCopy = fs.copyFileSync;
+    const failingSource = path.join(phase === "update" ? f.incoming : f.rollback.dir, "changed.cfg");
+    const copy = t.mock.method(fs, "copyFileSync", (source, dest, ...args) => {
+      if (source === failingSource) {
+        fs.writeFileSync(dest, "partial bytes");
+        throw Object.assign(new Error("injected disk full"), { code: "ENOSPC" });
+      }
+      return originalCopy(source, dest, ...args);
+    });
+    assert.throws(() => phase === "update"
+      ? mergeModFiles(f.incoming, f.target, f.stamps)
+      : restoreModFiles(f.rollback, f.target), /injected disk full/);
+    copy.mock.restore();
+    assert.equal(f.read("target/changed.cfg"), phase === "update" ? "old!" : "new!");
+    assert.equal(restoreModFiles(f.rollback, f.target).preserved, 0);
+    assert.equal(f.read("target/changed.cfg"), "old!");
+    assert.deepEqual(restoreModFiles(f.rollback, f.target), { restored: 0, preserved: 0 });
+    assert.ok(!fs.readdirSync(f.target).some(name => name.startsWith(".playbound-mod-write-")));
+  });
+}
 
 for (const rel of ["../outside.cfg", "nested/../../outside.cfg", "C:/outside.cfg", "C:outside.cfg", "file:stream", "dir./file", "dir /file"]) {
   test(`mod snapshot and merge reject unsafe saved path ${rel}`, t => {

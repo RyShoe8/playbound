@@ -1,0 +1,4571 @@
+{
+  "retrievedAt": "2026-12-12T08:41:04.068Z",
+  "entries": [
+    {
+      "store": "epic",
+      "title": "Grand Theft Auto V Enhanced",
+      "candidates": [
+        {
+          "id": 3240220,
+          "title": "Grand Theft Auto V Enhanced"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3240220",
+          "title": "Grand Theft Auto V Enhanced",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Rockstar Games"
+          ],
+          "developers": [
+            "Rockstar North"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Mar 4, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3240220&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Genshin Impact",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "VALORANT",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "Crosshair V2",
+      "candidates": [
+        {
+          "id": 2250040,
+          "title": "Crosshair V2"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2250040",
+          "title": "Crosshair V2",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "CenterPoint Gaming"
+          ],
+          "developers": [
+            "CenterPoint Gaming"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jan 26, 2023"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2250040&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Zenless Zone Zero",
+      "candidates": [
+        {
+          "id": 4162040,
+          "title": "Zenless Zone Zero"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "4162040",
+          "title": "Zenless Zone Zero",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "COGNOSPHERE PTE. LTD."
+          ],
+          "developers": [
+            "COGNOSPHERE PTE. LTD."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 16, 2026"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=4162040&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Red Dead Redemption 2",
+      "candidates": [
+        {
+          "id": 1174180,
+          "title": "Red Dead Redemption 2"
+        },
+        {
+          "id": 4147110,
+          "title": "Deadrock Redemption 2"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1174180",
+          "title": "Red Dead Redemption 2",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Rockstar Games"
+          ],
+          "developers": [
+            "Rockstar Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Dec 5, 2019"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1174180&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Petit Planet",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "Hogwarts Legacy",
+      "candidates": [
+        {
+          "id": 990080,
+          "title": "Hogwarts Legacy"
+        },
+        {
+          "id": 1880832,
+          "title": "Hogwarts Legacy: Dark Arts Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "990080",
+          "title": "Hogwarts Legacy",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Warner Bros. Games"
+          ],
+          "developers": [
+            "Avalanche Software"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Feb 10, 2023"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=990080&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Marvel Rivals",
+      "candidates": [
+        {
+          "id": 2767030,
+          "title": "Marvel Rivals"
+        },
+        {
+          "id": 4406010,
+          "title": "Marvel Rivals - High-Resolution Pack"
+        },
+        {
+          "id": 5554080,
+          "title": "Marvel Rivals – Enabling In-Game Performance (Experimental)"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2767030",
+          "title": "Marvel Rivals",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "NetEase Games"
+          ],
+          "developers": [
+            "NetEase Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Dec 5, 2024"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2767030&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Sid Meier’s Civilization® VI",
+      "candidates": [
+        {
+          "id": 289070,
+          "title": "Sid Meier’s Civilization® VI"
+        },
+        {
+          "id": 947510,
+          "title": "Sid Meier's Civilization® VI: Gathering Storm"
+        },
+        {
+          "id": 645402,
+          "title": "Sid Meier’s Civilization® VI: Rise and Fall"
+        },
+        {
+          "id": 1478300,
+          "title": "Sid Meier's Civilization® VI: Portugal Pack"
+        },
+        {
+          "id": 1388850,
+          "title": "Sid Meier's Civilization® VI: Babylon Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "289070",
+          "title": "Sid Meier’s Civilization® VI",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "2K",
+            "Aspyr (Mac)",
+            "Aspyr (Linux)"
+          ],
+          "developers": [
+            "Firaxis Games",
+            "Aspyr (Mac)",
+            "Aspyr (Linux)"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 20, 2016"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=289070&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Dead by Daylight",
+      "candidates": [
+        {
+          "id": 381210,
+          "title": "Dead by Daylight"
+        },
+        {
+          "id": 5510420,
+          "title": "Dead by Daylight: Terrifier"
+        },
+        {
+          "id": 4791830,
+          "title": "Dead by Daylight: Jason"
+        },
+        {
+          "id": 1324970,
+          "title": "Dead By Daylight - Silent Hill Chapter"
+        },
+        {
+          "id": 1634040,
+          "title": "Dead by Daylight - Resident Evil Chapter"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "381210",
+          "title": "Dead by Daylight",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Behaviour Interactive Inc."
+          ],
+          "developers": [
+            "Behaviour Interactive Inc."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 14, 2016"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=381210&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "The Sims™ 4",
+      "candidates": [
+        {
+          "id": 1222670,
+          "title": "The Sims™ 4"
+        },
+        {
+          "id": 1235733,
+          "title": "The Sims™ 4 Seasons"
+        },
+        {
+          "id": 1235721,
+          "title": "The Sims™ 4 Cats & Dogs"
+        },
+        {
+          "id": 1235731,
+          "title": "The Sims™ 4 City Living"
+        },
+        {
+          "id": 1235743,
+          "title": "The Sims™ 4 Vampires"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1222670",
+          "title": "The Sims™ 4",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Maxis"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 18, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Hone",
+      "candidates": [
+        {
+          "id": 4376930,
+          "title": "Disney Dreamlight Valley: Honeyglow Woods"
+        },
+        {
+          "id": 1631080,
+          "title": "HoneySelect2Libido DX"
+        },
+        {
+          "id": 1510440,
+          "title": "Honeycomb: The World Beyond"
+        },
+        {
+          "id": 4604660,
+          "title": "Honel's Identification"
+        },
+        {
+          "id": 841190,
+          "title": "Honey, I Joined a Cult"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "Bloons TD 6",
+      "candidates": [
+        {
+          "id": 960090,
+          "title": "Bloons TD 6"
+        },
+        {
+          "id": 2117950,
+          "title": "Bloons TD 6 Soundtrack"
+        },
+        {
+          "id": 3377850,
+          "title": "Bloons TD 6: Rogue Legends"
+        },
+        {
+          "id": 4096360,
+          "title": "Bloons TD 6: Frontier Legends"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "960090",
+          "title": "Bloons TD 6",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Ninja Kiwi"
+          ],
+          "developers": [
+            "Ninja Kiwi"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Dec 17, 2018"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=960090&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "EA SPORTS FC™ 26 Standard Edition",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "PUBG: BATTLEGROUNDS",
+      "candidates": [
+        {
+          "id": 578080,
+          "title": "PUBG: BATTLEGROUNDS"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "578080",
+          "title": "PUBG: BATTLEGROUNDS",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "KRAFTON, Inc."
+          ],
+          "developers": [
+            "PUBG Corporation"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Dec 21, 2017"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=578080&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "EA SPORTS FC™ 27",
+      "candidates": [
+        {
+          "id": 4080220,
+          "title": "EA SPORTS FC™ 27"
+        },
+        {
+          "id": 4407750,
+          "title": "EA SPORTS FC™ 27 Lite"
+        },
+        {
+          "id": 4314910,
+          "title": "EA SPORTS FC™ 27 - FC Points"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "4080220",
+          "title": "EA SPORTS FC™ 27",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "EA CANADA",
+            "EA Romania"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Sep 24, 2026"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=4080220&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Magic: The Gathering Arena",
+      "candidates": [
+        {
+          "id": 2141910,
+          "title": "Magic: The Gathering Arena"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2141910",
+          "title": "Magic: The Gathering Arena",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Wizards of the Coast"
+          ],
+          "developers": [
+            "Wizards of the Coast"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "May 23, 2023"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2141910&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Farming Simulator 22",
+      "candidates": [
+        {
+          "id": 1248130,
+          "title": "Farming Simulator 22"
+        },
+        {
+          "id": 2024410,
+          "title": "Farming Simulator 22: Platinum Expansion"
+        },
+        {
+          "id": 1967740,
+          "title": "Farming Simulator 22: AGI Pack"
+        },
+        {
+          "id": 2243190,
+          "title": "Farming Simulator 22: OXBO Pack"
+        },
+        {
+          "id": 1988850,
+          "title": "Farming Simulator 22: Kubota Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1248130",
+          "title": "Farming Simulator 22",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "GIANTS Software"
+          ],
+          "developers": [
+            "GIANTS Software"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 21, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1248130&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Tom Clancy's Rainbow Six® Siege - Free Access",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "League of Legends",
+      "candidates": [
+        {
+          "id": 1276800,
+          "title": "CONVERGENCE: A League of Legends Story™"
+        },
+        {
+          "id": 1276790,
+          "title": "Ruined King: A League of Legends Story™"
+        },
+        {
+          "id": 1457080,
+          "title": "The Mageseeker: A League of Legends Story™"
+        },
+        {
+          "id": 1759380,
+          "title": "Bandle Tale: A League of Legends Story"
+        },
+        {
+          "id": 1651960,
+          "title": "Hextech Mayhem: A League of Legends Story™"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "Among Us",
+      "candidates": [
+        {
+          "id": 945360,
+          "title": "Among Us"
+        },
+        {
+          "id": 3884860,
+          "title": "The Wolf Among Us Remastered"
+        },
+        {
+          "id": 3168600,
+          "title": "Among Us 3D"
+        },
+        {
+          "id": 1849900,
+          "title": "Among Us 3D: VR"
+        },
+        {
+          "id": 2160150,
+          "title": "AmongUs Challenger"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "945360",
+          "title": "Among Us",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Innersloth"
+          ],
+          "developers": [
+            "Innersloth"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 16, 2018"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=945360&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Firestone – Idle Clicker Online RPG",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "Satisfactory",
+      "candidates": [
+        {
+          "id": 526870,
+          "title": "Satisfactory"
+        },
+        {
+          "id": 5276140,
+          "title": "Satisfactory - Core Values Expansion"
+        },
+        {
+          "id": 2873550,
+          "title": "Satisfactory Soundtrack"
+        },
+        {
+          "id": 3187030,
+          "title": "Satisfactory Modeler"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "526870",
+          "title": "Satisfactory",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Coffee Stain Publishing"
+          ],
+          "developers": [
+            "Coffee Stain Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Sep 10, 2024"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=526870&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Football Manager 27",
+      "candidates": [
+        {
+          "id": 4530370,
+          "title": "Football Manager 27"
+        },
+        {
+          "id": 4530440,
+          "title": "Football Manager 27 In-Game Editor"
+        },
+        {
+          "id": 4540240,
+          "title": "International Football Manager 27"
+        },
+        {
+          "id": 4530410,
+          "title": "Football Manager 27 Demo"
+        },
+        {
+          "id": 4896050,
+          "title": "Football Legacy Manager 27"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "4530370",
+          "title": "Football Manager 27",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "SEGA"
+          ],
+          "developers": [
+            "Sports Interactive"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 10, 2026"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=4530370&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Apex Legends™",
+      "candidates": [
+        {
+          "id": 1172470,
+          "title": "Apex Legends™"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1172470",
+          "title": "Apex Legends™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Respawn"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 4, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1172470&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Idle Champions of the Forgotten Realms",
+      "candidates": [
+        {
+          "id": 627690,
+          "title": "Idle Champions of the Forgotten Realms"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "627690",
+          "title": "Idle Champions of the Forgotten Realms",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Codename Entertainment Inc."
+          ],
+          "developers": [
+            "Codename Entertainment Inc."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Mar 25, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=627690&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Hell Let Loose",
+      "candidates": [
+        {
+          "id": 686810,
+          "title": "Hell Let Loose"
+        },
+        {
+          "id": 3079210,
+          "title": "Hell Let Loose: Vietnam"
+        },
+        {
+          "id": 2885540,
+          "title": "Hell Let Loose - Oak Leaf"
+        },
+        {
+          "id": 1793011,
+          "title": "Hell Let Loose - Hot Drop"
+        },
+        {
+          "id": 1793010,
+          "title": "Hell Let Loose - False Front"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "686810",
+          "title": "Hell Let Loose",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Team17"
+          ],
+          "developers": [
+            "Expression Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jul 27, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=686810&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "ARK: Survival Evolved",
+      "candidates": [
+        {
+          "id": 346110,
+          "title": "ARK: Survival Evolved"
+        },
+        {
+          "id": 1646550,
+          "title": "ARK: Survival Evolved Original Soundtrack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "346110",
+          "title": "ARK: Survival Evolved",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Studio Wildcard",
+            "Snail Games USA"
+          ],
+          "developers": [
+            "Studio Wildcard",
+            "Instinct Games",
+            "Efecto Studios",
+            "Virtual Basement LLC"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Aug 27, 2017"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=346110&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Dying Light: Essentials Edition",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "Doki Doki Literature Club Plus!",
+      "candidates": [
+        {
+          "id": 1388880,
+          "title": "Doki Doki Literature Club Plus!"
+        },
+        {
+          "id": 1781690,
+          "title": "Doki Doki Literature Club Plus! Soundtrack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1388880",
+          "title": "Doki Doki Literature Club Plus!",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Serenity Forge"
+          ],
+          "developers": [
+            "Team Salvato"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 30, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1388880&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "theHunter: Call of the Wild™",
+      "candidates": [
+        {
+          "id": 518790,
+          "title": "theHunter: Call of the Wild™"
+        },
+        {
+          "id": 5164050,
+          "title": "theHunter: Call of the Wild™ - Texas Hunting Reserve"
+        },
+        {
+          "id": 4467980,
+          "title": "theHunter: Call of the Wild™ - Peru Hunting Reserve"
+        },
+        {
+          "id": 4868870,
+          "title": "theHunter: Call of the Wild™ - Old West Weapon Pack"
+        },
+        {
+          "id": 3570290,
+          "title": "theHunter: Call of the Wild™ - Alberta Hunting Preserve"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "518790",
+          "title": "theHunter: Call of the Wild™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Avalanche Studios"
+          ],
+          "developers": [
+            "Expansive Worlds"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Feb 16, 2017"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=518790&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Battlefield™ 6",
+      "candidates": [
+        {
+          "id": 2807960,
+          "title": "Battlefield™ 6"
+        },
+        {
+          "id": 4888270,
+          "title": "Season 5 Battlefield Pro - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 4888690,
+          "title": "Ultimate Shortcut Kit - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 4888300,
+          "title": "Season 5 Starter Pack - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 3933070,
+          "title": "Lead the Way Pack - Battlefield™ 6 and REDSEC"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2807960",
+          "title": "Battlefield™ 6",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Battlefield Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 10, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2807960&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Destiny 2",
+      "candidates": [
+        {
+          "id": 1085660,
+          "title": "Destiny 2"
+        },
+        {
+          "id": 3186540,
+          "title": "Destiny 2: Renegades"
+        },
+        {
+          "id": 2336880,
+          "title": "Destiny 2: The Final Shape"
+        },
+        {
+          "id": 3186490,
+          "title": "Destiny 2: The Edge of Fate"
+        },
+        {
+          "id": 1656330,
+          "title": "Destiny 2: The Witch Queen"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1085660",
+          "title": "Destiny 2",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Bungie"
+          ],
+          "developers": [
+            "Bungie"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 1, 2019"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1085660&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "RAVEN2",
+      "candidates": [
+        {
+          "id": 1900690,
+          "title": "Mystery Solitaire. The Black Raven 2"
+        },
+        {
+          "id": 284770,
+          "title": "Enigmatis 2: The Mists of Ravenwood"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "SnowRunner",
+      "candidates": [
+        {
+          "id": 1465360,
+          "title": "SnowRunner"
+        },
+        {
+          "id": 2353720,
+          "title": "SnowRunner - The Mastodon"
+        },
+        {
+          "id": 3777630,
+          "title": "SnowRunner - Season 19: Research & Restore"
+        },
+        {
+          "id": 1585816,
+          "title": "SnowRunner - GMC Brigadier"
+        },
+        {
+          "id": 1533011,
+          "title": "SnowRunner - Clasico Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1465360",
+          "title": "SnowRunner",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Focus Entertainment"
+          ],
+          "developers": [
+            "Saber Interactive"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "May 17, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1465360&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Europa Universalis IV",
+      "candidates": [
+        {
+          "id": 236850,
+          "title": "Europa Universalis IV"
+        },
+        {
+          "id": 2504220,
+          "title": "Europa Universalis IV: 10th Anniversary Community Music Pack"
+        },
+        {
+          "id": 2223660,
+          "title": "Expansion - Europa Universalis IV: Domination"
+        },
+        {
+          "id": 1259360,
+          "title": "Expansion - Europa Universalis IV: Emperor"
+        },
+        {
+          "id": 415680,
+          "title": "Europa Universalis IV: Sabaton Soundtrack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "236850",
+          "title": "Europa Universalis IV",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Paradox Interactive"
+          ],
+          "developers": [
+            "Paradox Development Studio",
+            "Paradox Tinto"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Aug 13, 2013"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=236850&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Mount & Blade II: Bannerlord",
+      "candidates": [
+        {
+          "id": 261550,
+          "title": "Mount & Blade II: Bannerlord"
+        },
+        {
+          "id": 2927200,
+          "title": "Mount & Blade II: Bannerlord - War Sails"
+        },
+        {
+          "id": 2194520,
+          "title": "Mount & Blade II: Bannerlord Original Soundtrack"
+        },
+        {
+          "id": 2240110,
+          "title": "Mount & Blade II: Bannerlord Digital Companion"
+        },
+        {
+          "id": 4456490,
+          "title": "Mount & Blade II: Bannerlord - War Sails Modding Kit"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "261550",
+          "title": "Mount & Blade II: Bannerlord",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "TaleWorlds Entertainment"
+          ],
+          "developers": [
+            "TaleWorlds Entertainment"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 25, 2022"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=261550&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "LEGO® Star Wars™: The Skywalker Saga",
+      "candidates": [
+        {
+          "id": 920210,
+          "title": "LEGO® Star Wars™: The Skywalker Saga"
+        },
+        {
+          "id": 1353946,
+          "title": "LEGO® Star Wars™: The Skywalker Saga Trooper Pack"
+        },
+        {
+          "id": 2150635,
+          "title": "LEGO® Star Wars™: The Skywalker Saga Andor Pack"
+        },
+        {
+          "id": 2150631,
+          "title": "LEGO® Star Wars™: The Skywalker Saga Rebels Pack"
+        },
+        {
+          "id": 785847,
+          "title": "LEGO® Star Wars™: The Skywalker Saga Galactic Edition"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "920210",
+          "title": "LEGO® Star Wars™: The Skywalker Saga",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Warner Bros. Games",
+            "Warner Bros. Interactive Entertainment"
+          ],
+          "developers": [
+            "TT Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Apr 5, 2022"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=920210&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "STAR WARS™ Battlefront™ II: Celebration Edition",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "Alan Wake 2",
+      "candidates": [
+        {
+          "id": 3274290,
+          "title": "Beat Saber - Monstercat Mixtape 2 - Alan Walker - \"Wake Up\""
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "Cities: Skylines",
+      "candidates": [
+        {
+          "id": 255710,
+          "title": "Cities: Skylines"
+        },
+        {
+          "id": 949230,
+          "title": "Cities: Skylines II"
+        },
+        {
+          "id": 4544310,
+          "title": "Cities: Skylines II - Park Adventures"
+        },
+        {
+          "id": 2225940,
+          "title": "Cities: Skylines - 80's Movies Tunes"
+        },
+        {
+          "id": 2313323,
+          "title": "Cities: Skylines - 90's Pop Radio"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "255710",
+          "title": "Cities: Skylines",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Paradox Interactive"
+          ],
+          "developers": [
+            "Colossal Order"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Mar 10, 2015"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=255710&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Total War: THREE KINGDOMS",
+      "candidates": [
+        {
+          "id": 779340,
+          "title": "Total War: THREE KINGDOMS"
+        },
+        {
+          "id": 1970200,
+          "title": "Total War: THREE KINGDOMS - Original Soundtrack"
+        },
+        {
+          "id": 1493250,
+          "title": "Total War: THREE KINGDOMS - Fates Divided"
+        },
+        {
+          "id": 1299591,
+          "title": "Total War: THREE KINGDOMS - The Furious Wild"
+        },
+        {
+          "id": 1209110,
+          "title": "Total War: THREE KINGDOMS - A World Betrayed"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "779340",
+          "title": "Total War: THREE KINGDOMS",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "SEGA",
+            "Feral Interactive (Mac)",
+            "Feral Interactive (Linux)"
+          ],
+          "developers": [
+            "CREATIVE ASSEMBLY",
+            "Feral Interactive (Mac)",
+            "Feral Interactive (Linux)"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "May 23, 2019"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=779340&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Total War: WARHAMMER III",
+      "candidates": [
+        {
+          "id": 1142710,
+          "title": "Total War: WARHAMMER III"
+        },
+        {
+          "id": 1824060,
+          "title": "Total War: WARHAMMER III - Champions of Chaos"
+        },
+        {
+          "id": 2059190,
+          "title": "Total War: WARHAMMER III - Forge of the Chaos Dwarfs"
+        },
+        {
+          "id": 1670540,
+          "title": "Total War: WARHAMMER III - Ogre Kingdoms"
+        },
+        {
+          "id": 3450960,
+          "title": "Total War: WARHAMMER III - Aislinn – Tides of Torment"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1142710",
+          "title": "Total War: WARHAMMER III",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "SEGA",
+            "Feral Interactive"
+          ],
+          "developers": [
+            "CREATIVE ASSEMBLY",
+            "Feral Interactive"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Feb 16, 2022"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1142710&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Fallout: New Vegas",
+      "candidates": [
+        {
+          "id": 22380,
+          "title": "Fallout: New Vegas"
+        },
+        {
+          "id": 461160,
+          "title": "Fallout New Vegas - Soundtrack"
+        },
+        {
+          "id": 72760,
+          "title": "Fallout New Vegas®: Lonesome Road™"
+        },
+        {
+          "id": 72740,
+          "title": "Fallout New Vegas: Honest Hearts"
+        },
+        {
+          "id": 72730,
+          "title": "Fallout New Vegas: Dead Money"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "22380",
+          "title": "Fallout: New Vegas",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Bethesda Softworks"
+          ],
+          "developers": [
+            "Obsidian Entertainment"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 19, 2010"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=22380&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "World of Warships",
+      "candidates": [
+        {
+          "id": 552990,
+          "title": "World of Warships"
+        },
+        {
+          "id": 2964090,
+          "title": "World of Warships: Legends"
+        },
+        {
+          "id": 1005550,
+          "title": "World of Warships — Huanghe"
+        },
+        {
+          "id": 934650,
+          "title": "World of Warships — Smith "
+        },
+        {
+          "id": 1230450,
+          "title": "World of Warships — Wukong"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "552990",
+          "title": "World of Warships",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Wargaming Group Limited"
+          ],
+          "developers": [
+            "Wargaming Group Limited"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 15, 2017"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=552990&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "F1® Manager 2024",
+      "candidates": [
+        {
+          "id": 2591280,
+          "title": "F1® Manager 2024"
+        },
+        {
+          "id": 2934790,
+          "title": "F1® Manager 2024 - Deluxe Upgrade Pack"
+        },
+        {
+          "id": 3205030,
+          "title": "F1® Manager 2024: Historical Livery Pack "
+        },
+        {
+          "id": 3205040,
+          "title": "F1® Manager 2024: Abstract Livery Pack "
+        },
+        {
+          "id": 2934780,
+          "title": "F1® Manager 2024 - Prepurchase Bonus"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2591280",
+          "title": "F1® Manager 2024",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Frontier Developments"
+          ],
+          "developers": [
+            "Frontier Developments"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jul 23, 2024"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2591280&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Jurassic World Evolution 2",
+      "candidates": [
+        {
+          "id": 1244460,
+          "title": "Jurassic World Evolution 2"
+        },
+        {
+          "id": 1966010,
+          "title": "Jurassic World Evolution 2: Dominion Biosyn Expansion"
+        },
+        {
+          "id": 2177430,
+          "title": "Jurassic World Evolution 2: Dominion Malta Expansion"
+        },
+        {
+          "id": 2610980,
+          "title": "Jurassic World Evolution 2: Cretaceous Predator Pack"
+        },
+        {
+          "id": 2314000,
+          "title": "Jurassic World Evolution 2: Feathered Species Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1244460",
+          "title": "Jurassic World Evolution 2",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Frontier Developments"
+          ],
+          "developers": [
+            "Frontier Developments"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 9, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1244460&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Shop Titans",
+      "candidates": [
+        {
+          "id": 1258080,
+          "title": "Shop Titans"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1258080",
+          "title": "Shop Titans",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Kabam Games, Inc."
+          ],
+          "developers": [
+            "Kabam Games, Inc."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "May 5, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1258080&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Control",
+      "candidates": [
+        {
+          "id": 3669870,
+          "title": "CONTROL Resonant"
+        },
+        {
+          "id": 4165870,
+          "title": "Steam Controller"
+        },
+        {
+          "id": 870780,
+          "title": "CONTROL Ultimate Edition"
+        },
+        {
+          "id": 4455810,
+          "title": "WPCA: World Phasebound Control Authority"
+        },
+        {
+          "id": 3328490,
+          "title": "Airport Control 27"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "epic",
+      "title": "The Lord of The Rings: Return to Moria™",
+      "candidates": [
+        {
+          "id": 2933130,
+          "title": "The Lord of the Rings: Return to Moria™"
+        },
+        {
+          "id": 3080090,
+          "title": "The Lord of the Rings: Return to Moria™ Soundtrack"
+        },
+        {
+          "id": 3308250,
+          "title": "The Lord of the Rings: Return to Moria™ Rohan Pack"
+        },
+        {
+          "id": 3560550,
+          "title": "The Lord of the Rings: Return to Moria™ Ent-craft Pack"
+        },
+        {
+          "id": 3184500,
+          "title": "The Lord of the Rings: Return to Moria™ Digital Art Exhibition"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2933130",
+          "title": "The Lord of the Rings: Return to Moria™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "North Beach Games"
+          ],
+          "developers": [
+            "Free Range Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Aug 27, 2024"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2933130&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Elite Dangerous",
+      "candidates": [
+        {
+          "id": 359320,
+          "title": "Elite Dangerous"
+        },
+        {
+          "id": 1336350,
+          "title": "Elite Dangerous: Odyssey"
+        },
+        {
+          "id": 1496130,
+          "title": "Elite Dangerous: Odyssey Official Soundtrack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "359320",
+          "title": "Elite Dangerous",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Frontier Developments"
+          ],
+          "developers": [
+            "Frontier Developments"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Apr 2, 2015"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=359320&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "SMITE 2",
+      "candidates": [
+        {
+          "id": 2437170,
+          "title": "SMITE 2"
+        },
+        {
+          "id": 2855200,
+          "title": "SMITE 2 Founder's Edition Contents"
+        },
+        {
+          "id": 2855220,
+          "title": "SMITE 2 Ultimate Founder's Edition Contents"
+        },
+        {
+          "id": 2856730,
+          "title": "SMITE 2 Founders Edition Cosmetics"
+        },
+        {
+          "id": 2855210,
+          "title": "SMITE 2 Deluxe Founder's Edition Contents"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2437170",
+          "title": "SMITE 2",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Hi-Rez Studios"
+          ],
+          "developers": [
+            "Titan Forge Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Aug 27, 2024"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2437170&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Arena Breakout: Infinite",
+      "candidates": [
+        {
+          "id": 2073620,
+          "title": "Arena Breakout: Infinite"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2073620",
+          "title": "Arena Breakout: Infinite",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Morefun Studios"
+          ],
+          "developers": [
+            "Morefun Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Sep 15, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2073620&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "The Long Dark",
+      "candidates": [
+        {
+          "id": 305620,
+          "title": "The Long Dark"
+        },
+        {
+          "id": 4922630,
+          "title": "The Long Dark: Iron Road"
+        },
+        {
+          "id": 2091330,
+          "title": "The Long Dark: Tales from the Far Territory"
+        },
+        {
+          "id": 1586260,
+          "title": "BLACKFROST: The Long Dark 2"
+        },
+        {
+          "id": 2225180,
+          "title": "Music for The Long Dark -- Volume Three"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "305620",
+          "title": "The Long Dark",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Hinterland Studio Inc."
+          ],
+          "developers": [
+            "Hinterland Studio Inc."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Aug 1, 2017"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=305620&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "God of War",
+      "candidates": [
+        {
+          "id": 1593500,
+          "title": "God of War"
+        },
+        {
+          "id": 2322010,
+          "title": "God of War Ragnarök"
+        },
+        {
+          "id": 2974330,
+          "title": "God of War Ragnarök - Digital Deluxe Edition Upgrade"
+        },
+        {
+          "id": 2974310,
+          "title": "God of War Ragnarök Soundtrack"
+        },
+        {
+          "id": 2974340,
+          "title": "God of War Ragnarök - Digital Artbook"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1593500",
+          "title": "God of War",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "PlayStation Publishing LLC"
+          ],
+          "developers": [
+            "Santa Monica Studio",
+            "Jetpack Interactive"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jan 14, 2022"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1593500&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Farming Simulator 19",
+      "candidates": [
+        {
+          "id": 787860,
+          "title": "Farming Simulator 19"
+        },
+        {
+          "id": 1374450,
+          "title": "Farming Simulator 19: Season Pass"
+        },
+        {
+          "id": 1107840,
+          "title": "Farming Simulator 19: Platinum Expansion"
+        },
+        {
+          "id": 1186560,
+          "title": "Farming Simulator 19: Bourgault DLC"
+        },
+        {
+          "id": 1492030,
+          "title": "Farming Simulator 19: Rottne DLC"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "787860",
+          "title": "Farming Simulator 19",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "GIANTS Software"
+          ],
+          "developers": [
+            "GIANTS Software"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 19, 2018"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=787860&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "The Elder Scrolls Online",
+      "candidates": [
+        {
+          "id": 306130,
+          "title": "The Elder Scrolls® Online"
+        },
+        {
+          "id": 3571620,
+          "title": "The Elder Scrolls Online: 10-Year Anniversary Pack"
+        },
+        {
+          "id": 460760,
+          "title": "The Elder Scrolls Online - Soundtrack"
+        },
+        {
+          "id": 535880,
+          "title": "The Elder Scrolls Online: Plus Membership"
+        },
+        {
+          "id": 2986220,
+          "title": "The Elder Scrolls Online: Ghostly Privateers Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "306130",
+          "title": "The Elder Scrolls® Online",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Bethesda Softworks"
+          ],
+          "developers": [
+            "ZeniMax Online Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "May 22, 2017"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=306130&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Detroit: Become Human",
+      "candidates": [
+        {
+          "id": 1222140,
+          "title": "Detroit: Become Human"
+        },
+        {
+          "id": 1224230,
+          "title": "Detroit: Become Human Demo"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1222140",
+          "title": "Detroit: Become Human",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Quantic Dream"
+          ],
+          "developers": [
+            "Quantic Dream"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 18, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1222140&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "epic",
+      "title": "Delta Force",
+      "candidates": [
+        {
+          "id": 2507950,
+          "title": "Delta Force"
+        },
+        {
+          "id": 32630,
+          "title": "Delta Force 2"
+        },
+        {
+          "id": 32620,
+          "title": "Delta Force 1"
+        },
+        {
+          "id": 32660,
+          "title": "Delta Force: Xtreme"
+        },
+        {
+          "id": 32610,
+          "title": "Delta Force Xtreme 2"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2507950",
+          "title": "Delta Force",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "TiMi Studio Group"
+          ],
+          "developers": [
+            "Team Jade"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Dec 4, 2024"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2507950&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Ultima™ VII: The Complete Edition",
+      "candidates": [
+        {
+          "id": 3067540,
+          "title": "Ultima™ VII: The Complete Edition"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3067540",
+          "title": "Ultima™ VII: The Complete Edition",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Origin Systems"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 5, 2026"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3067540&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Ultima™ VIII Gold Edition",
+      "candidates": [
+        {
+          "id": 3067550,
+          "title": "Ultima™ VIII Gold Edition"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3067550",
+          "title": "Ultima™ VIII Gold Edition",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Origin Systems"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 5, 2026"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3067550&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "EA SPORTS FC™ 27",
+      "candidates": [
+        {
+          "id": 4080220,
+          "title": "EA SPORTS FC™ 27"
+        },
+        {
+          "id": 4407750,
+          "title": "EA SPORTS FC™ 27 Lite"
+        },
+        {
+          "id": 4314910,
+          "title": "EA SPORTS FC™ 27 - FC Points"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "4080220",
+          "title": "EA SPORTS FC™ 27",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "EA CANADA",
+            "EA Romania"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Sep 24, 2026"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=4080220&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "STAR WARS Zero Company™",
+      "candidates": [
+        {
+          "id": 2075800,
+          "title": "STAR WARS Zero Company™"
+        },
+        {
+          "id": 3701350,
+          "title": "STAR WARS Zero Company™ Deluxe Edition Upgrade"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2075800",
+          "title": "STAR WARS Zero Company™",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Bit Reactor"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Aug 27, 2026"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2075800&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "EA SPORTS™ Madden NFL 27",
+      "candidates": [
+        {
+          "id": 3940610,
+          "title": "EA SPORTS™ Madden NFL 27"
+        },
+        {
+          "id": 4681420,
+          "title": "EA SPORTS™ MVP Bundle (College Football 27 Deluxe Edition & Madden NFL 27 Deluxe Edition) Pre-order Content"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3940610",
+          "title": "EA SPORTS™ Madden NFL 27",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Tiburon"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Aug 13, 2026"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3940610&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "EA SPORTS™ College Football 27",
+      "candidates": [
+        {
+          "id": 4032350,
+          "title": "EA SPORTS™ College Football 27"
+        },
+        {
+          "id": 4113870,
+          "title": "EA SPORTS™ College Football 27 - College Football Points"
+        },
+        {
+          "id": 4681420,
+          "title": "EA SPORTS™ MVP Bundle (College Football 27 Deluxe Edition & Madden NFL 27 Deluxe Edition) Pre-order Content"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "4032350",
+          "title": "EA SPORTS™ College Football 27",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Tiburon"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jul 9, 2026"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=4032350&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "The Sims™ 2 Legacy Collection",
+      "candidates": [
+        {
+          "id": 3314070,
+          "title": "The Sims™ 2 Legacy Collection"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3314070",
+          "title": "The Sims™ 2 Legacy Collection",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "MAXIS"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jan 31, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3314070&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "The Sims™: Legacy Collection",
+      "candidates": [
+        {
+          "id": 3314060,
+          "title": "The Sims™ Legacy Collection"
+        },
+        {
+          "id": 3314070,
+          "title": "The Sims™ 2 Legacy Collection"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3314060",
+          "title": "The Sims™ Legacy Collection",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "MAXIS"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jan 31, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3314060&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "The Sims™: 25th Birthday Bundle",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Battlefield™ REDSEC",
+      "candidates": [
+        {
+          "id": 3028330,
+          "title": "Battlefield™ REDSEC"
+        },
+        {
+          "id": 4888270,
+          "title": "Season 5 Battlefield Pro - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 4888690,
+          "title": "Ultimate Shortcut Kit - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 4888300,
+          "title": "Season 5 Starter Pack - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 3933070,
+          "title": "Lead the Way Pack - Battlefield™ 6 and REDSEC"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3028330",
+          "title": "Battlefield™ REDSEC",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Battlefield Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 28, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3028330&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Battlefield™ 6",
+      "candidates": [
+        {
+          "id": 2807960,
+          "title": "Battlefield™ 6"
+        },
+        {
+          "id": 4888270,
+          "title": "Season 5 Battlefield Pro - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 4888690,
+          "title": "Ultimate Shortcut Kit - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 4888300,
+          "title": "Season 5 Starter Pack - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 3933070,
+          "title": "Lead the Way Pack - Battlefield™ 6 and REDSEC"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2807960",
+          "title": "Battlefield™ 6",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Battlefield Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 10, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2807960&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "EA SPORTS FC™ 26",
+      "candidates": [
+        {
+          "id": 3405690,
+          "title": "EA SPORTS FC™ 26"
+        },
+        {
+          "id": 3707320,
+          "title": "EA SPORTS FC™ 26 - FC Points"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3405690",
+          "title": "EA SPORTS FC™ 26",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "EA Canada",
+            "EA Romania"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Sep 25, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3405690&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "EA SPORTS™ Madden NFL 26",
+      "candidates": [
+        {
+          "id": 3230400,
+          "title": "EA SPORTS™ Madden NFL 26"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3230400",
+          "title": "EA SPORTS™ Madden NFL 26",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Tiburon"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Aug 14, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3230400&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "F1® 25",
+      "candidates": [
+        {
+          "id": 3059520,
+          "title": "F1® 25"
+        },
+        {
+          "id": 3493820,
+          "title": "F1® 25 Iconic Edition Upgrade"
+        },
+        {
+          "id": 3335220,
+          "title": "F1® 25: F1® The Movie - Chapter Scenarios"
+        },
+        {
+          "id": 4148930,
+          "title": "F1® 25: 2026 Season Pack"
+        },
+        {
+          "id": 3692310,
+          "title": "Sim Racing Telemetry - F1 25"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3059520",
+          "title": "F1® 25",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Codemasters"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "May 30, 2025"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=3059520&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "EA SPORTS FC™ 25",
+      "candidates": [
+        {
+          "id": 2669320,
+          "title": "EA SPORTS FC™ 25"
+        },
+        {
+          "id": 3170610,
+          "title": "EA SPORTS FC™ 25 - FC Points"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2669320",
+          "title": "EA SPORTS FC™ 25",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "EA Canada",
+            "EA Romania"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Sep 26, 2024"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2669320&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "F1® 24",
+      "candidates": [
+        {
+          "id": 2488620,
+          "title": "F1® 24"
+        },
+        {
+          "id": 3075400,
+          "title": "F1® 24: PitCoin"
+        },
+        {
+          "id": 2994700,
+          "title": "F1® 24 VIP Podium Pass Pack"
+        },
+        {
+          "id": 2962200,
+          "title": "Sim Racing Telemetry - F1 24"
+        },
+        {
+          "id": 3283570,
+          "title": "MXGP 24 - Fox 180 Emotion"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2488620",
+          "title": "F1® 24",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Codemasters"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "May 31, 2024"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2488620&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Tales of Kenzera™: ZAU",
+      "candidates": [
+        {
+          "id": 2316580,
+          "title": "Tales of Kenzera™: ZAU"
+        },
+        {
+          "id": 2739950,
+          "title": "Tales of Kenzera™: ZAU Demo"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2316580",
+          "title": "Tales of Kenzera™: ZAU",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Surgent Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Apr 23, 2024"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2316580&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Super Mega Baseball™ 4",
+      "candidates": [
+        {
+          "id": 1487210,
+          "title": "Super Mega Baseball™ 4"
+        },
+        {
+          "id": 2378182,
+          "title": "Super Mega Baseball™ 4 Castillo Arena Stadium"
+        },
+        {
+          "id": 2378180,
+          "title": "Super Mega Baseball™ 4 Peril Point Stadium"
+        },
+        {
+          "id": 2378181,
+          "title": "Super Mega Baseball™ 4 Ciudad de Colores Stadium"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1487210",
+          "title": "Super Mega Baseball™ 4",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Metalhead Software Inc."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 2, 2023"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1487210&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "EA SPORTS™ WRC",
+      "candidates": [
+        {
+          "id": 1849250,
+          "title": "EA SPORTS™ WRC"
+        },
+        {
+          "id": 3128480,
+          "title": "EA SPORTS™ WRC 24 Season Expansion Bundle"
+        },
+        {
+          "id": 3128500,
+          "title": "EA SPORTS™ WRC 24 Le Maestros Content Pack"
+        },
+        {
+          "id": 3128510,
+          "title": "EA SPORTS™ WRC 24 Hard Chargers Content Pack"
+        },
+        {
+          "id": 3054770,
+          "title": "EA SPORTS™ WRC 24 Locations & Cars Content Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1849250",
+          "title": "EA SPORTS™ WRC",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Codemasters"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 2, 2023"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1849250&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "EA SPORTS FC™24",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "STAR WARS Jedi: Survivor™",
+      "candidates": [
+        {
+          "id": 1774580,
+          "title": "STAR WARS Jedi: Survivor™"
+        },
+        {
+          "id": 2161370,
+          "title": "STAR WARS Jedi: Survivor™ Deluxe Upgrade"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1774580",
+          "title": "STAR WARS Jedi: Survivor™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Respawn"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Apr 27, 2023"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1774580&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "EA SPORTS™ PGA TOUR™",
+      "candidates": [
+        {
+          "id": 1677350,
+          "title": "EA SPORTS™ PGA TOUR™"
+        },
+        {
+          "id": 2337580,
+          "title": "EA SPORTS™ PGA TOUR™ Deluxe Upgrade"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1677350",
+          "title": "EA SPORTS™ PGA TOUR™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Electronic Arts - Tiburon"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Apr 6, 2023"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1677350&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "WILD HEARTS™",
+      "candidates": [
+        {
+          "id": 1938010,
+          "title": "WILD HEARTS™"
+        },
+        {
+          "id": 1122720,
+          "title": "Sayonara Wild Hearts"
+        },
+        {
+          "id": 1202460,
+          "title": "Sayonara Wild Hearts - Original Soundtrack"
+        },
+        {
+          "id": 2092830,
+          "title": "WILD HEARTS™ Karakuri Upgrade"
+        },
+        {
+          "id": 1233280,
+          "title": "The Witcher 3: Wild Hunt - Hearts of Stone Soundtrack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1938010",
+          "title": "WILD HEARTS™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "KOEI TECMO GAMES CO., LTD."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Feb 16, 2023"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1938010&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Dead Space™",
+      "candidates": [
+        {
+          "id": 1693980,
+          "title": "Dead Space"
+        },
+        {
+          "id": 1238060,
+          "title": "Dead Space™ 3"
+        },
+        {
+          "id": 47780,
+          "title": "Dead Space™ 2"
+        },
+        {
+          "id": 17470,
+          "title": "Dead Space (2008)"
+        },
+        {
+          "id": 1238070,
+          "title": "Dead Space™ 3 Awakened"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1693980",
+          "title": "Dead Space",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Motive"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jan 27, 2023"
+          },
+          "manual": null,
+          "website": "https://www.ea.com/games/dead-space/dead-space",
+          "source": "https://store.steampowered.com/api/appdetails?appids=1693980&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Mass Effect™ 3 (2012)",
+      "candidates": [
+        {
+          "id": 1238020,
+          "title": "Mass Effect™ 3 N7 Digital Deluxe Edition (2012)"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Crysis 2 Remastered",
+      "candidates": [
+        {
+          "id": 2096600,
+          "title": "Crysis 2 Remastered"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2096600",
+          "title": "Crysis 2 Remastered",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Crytek"
+          ],
+          "developers": [
+            "Crytek",
+            "Saber Interactive"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 17, 2022"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2096600&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Crysis 3 Remastered",
+      "candidates": [
+        {
+          "id": 2096610,
+          "title": "Crysis 3 Remastered"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "2096610",
+          "title": "Crysis 3 Remastered",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Crytek"
+          ],
+          "developers": [
+            "Crytek",
+            "Saber Interactive"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 17, 2022"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=2096610&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Need for Speed™ Unbound",
+      "candidates": [
+        {
+          "id": 1846380,
+          "title": "Need for Speed™ Unbound"
+        },
+        {
+          "id": 3156380,
+          "title": "Need for Speed™ Unbound Ultimate Collection Upgrade"
+        },
+        {
+          "id": 2339281,
+          "title": "Need for Speed™ Unbound - Robojets Swag Pack"
+        },
+        {
+          "id": 2298540,
+          "title": "Need for Speed™ Unbound - Keys to the Map"
+        },
+        {
+          "id": 2339283,
+          "title": "Need for Speed™ Unbound - Vol.4 Customs Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1846380",
+          "title": "Need for Speed™ Unbound",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Criterion Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Dec 1, 2022"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1846380&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "GRID Legends",
+      "candidates": [
+        {
+          "id": 1307710,
+          "title": "GRID Legends"
+        },
+        {
+          "id": 1745471,
+          "title": "GRID Legends: Mechanic Pass"
+        },
+        {
+          "id": 1745475,
+          "title": "GRID Legends: Enduring Spirit"
+        },
+        {
+          "id": 1745476,
+          "title": "GRID Legends: Rise of Ravenwest"
+        },
+        {
+          "id": 1745470,
+          "title": "GRID Legends Deluxe Upgrade"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1307710",
+          "title": "GRID Legends",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Codemasters"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Feb 24, 2022"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1307710&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Battlefield™ 2042",
+      "candidates": [
+        {
+          "id": 1517290,
+          "title": "Battlefield™ 2042"
+        },
+        {
+          "id": 3269070,
+          "title": "Battlefield™ 2042 - BFC"
+        },
+        {
+          "id": 2363740,
+          "title": "Battlefield™ 2042 Elite Upgrade"
+        },
+        {
+          "id": 1932460,
+          "title": "Battlefield 2042 (Official Soundtrack)"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1517290",
+          "title": "Battlefield™ 2042",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "DICE"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 19, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1517290&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Crysis Remastered",
+      "candidates": [
+        {
+          "id": 1715130,
+          "title": "Crysis Remastered"
+        },
+        {
+          "id": 2096610,
+          "title": "Crysis 3 Remastered"
+        },
+        {
+          "id": 2096600,
+          "title": "Crysis 2 Remastered"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1715130",
+          "title": "Crysis Remastered",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Crytek"
+          ],
+          "developers": [
+            "Crytek"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Sep 17, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1715130&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Lost in Random™",
+      "candidates": [
+        {
+          "id": 1462570,
+          "title": "Lost in Random™"
+        },
+        {
+          "id": 2564520,
+          "title": "Lost in Random: The Eternal Die"
+        },
+        {
+          "id": 3381200,
+          "title": "Lost in Random: The Eternal Die Demo"
+        },
+        {
+          "id": 3573930,
+          "title": "Lost In Random: The Eternal Die - Wardrobe Expansion"
+        },
+        {
+          "id": 3478380,
+          "title": "Lost in Random: The Eternal Die - Artbook"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1462570",
+          "title": "Lost in Random™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Zoink",
+            "Thunderful"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Sep 10, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1462570&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Mass Effect™ Legendary Edition",
+      "candidates": [
+        {
+          "id": 1328670,
+          "title": "Mass Effect™ Legendary Edition"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1328670",
+          "title": "Mass Effect™ Legendary Edition",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "BioWare"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "May 14, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1328670&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "It Takes Two",
+      "candidates": [
+        {
+          "id": 1426210,
+          "title": "It Takes Two"
+        },
+        {
+          "id": 4377440,
+          "title": "It Takes Another Two"
+        },
+        {
+          "id": 4110940,
+          "title": "It Takes Two - Original Soundtrack"
+        },
+        {
+          "id": 2995920,
+          "title": "It Takes Two Friend's Pass"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1426210",
+          "title": "It Takes Two",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Hazelight Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Mar 25, 2021"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1426210&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Need for Speed™ Hot Pursuit Remastered",
+      "candidates": [
+        {
+          "id": 1328660,
+          "title": "Need for Speed™ Hot Pursuit Remastered"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1328660",
+          "title": "Need for Speed™ Hot Pursuit Remastered",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Stellar Entertainment Limited"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 6, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1328660&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "STAR WARS™: Squadrons",
+      "candidates": [
+        {
+          "id": 1222730,
+          "title": "STAR WARS™: Squadrons"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1222730",
+          "title": "STAR WARS™: Squadrons",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "MOTIVE"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 1, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1222730&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Command & Conquer™ Remastered Collection",
+      "candidates": [
+        {
+          "id": 1213210,
+          "title": "Command & Conquer™ Remastered Collection"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1213210",
+          "title": "Command & Conquer™ Remastered Collection",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Petroglyph",
+            "Lemon Sky Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 5, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1213210&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Super Mega Baseball 3",
+      "candidates": [
+        {
+          "id": 988910,
+          "title": "Super Mega Baseball 3"
+        },
+        {
+          "id": 1208310,
+          "title": "Super Mega Baseball 3 Demo"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "988910",
+          "title": "Super Mega Baseball 3",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Metalhead Software Inc."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "May 13, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=988910&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "STAR WARS Jedi: Fallen Order™",
+      "candidates": [
+        {
+          "id": 1172380,
+          "title": "STAR WARS Jedi: Fallen Order™"
+        },
+        {
+          "id": 401587,
+          "title": "STAR WARS Jedi: Fallen Order Deluxe Edition"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1172380",
+          "title": "STAR WARS Jedi: Fallen Order™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Respawn Entertainment"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 14, 2019"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1172380&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Need for Speed™ Heat",
+      "candidates": [
+        {
+          "id": 1222680,
+          "title": "Need for Speed™ Heat"
+        },
+        {
+          "id": 1281881,
+          "title": "Need for Speed™ Heat - Keys to the Map"
+        },
+        {
+          "id": 1281880,
+          "title": "Need for Speed™ Heat - McLaren F1 Black Market Delivery"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1222680",
+          "title": "Need for Speed™ Heat",
+          "type": "game",
+          "support": "partial",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Ghost Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1222680&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Plants vs. Zombies™: Battle for Neighborville",
+      "candidates": [
+        {
+          "id": 1262240,
+          "title": "Plants vs. Zombies: Battle for Neighborville™"
+        },
+        {
+          "id": 1317080,
+          "title": "Plants vs. Zombies: Battle for Neighborville™ Season’s Eatingz Upgrade"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1262240",
+          "title": "Plants vs. Zombies: Battle for Neighborville™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "PopCap"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "manual": null,
+          "website": "https://www.ea.com/games/plants-vs-zombies/plants-vs-zombies-battle-for-neighborville",
+          "source": "https://store.steampowered.com/api/appdetails?appids=1262240&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Sea of Solitude",
+      "candidates": [
+        {
+          "id": 1225590,
+          "title": "Sea of Solitude"
+        },
+        {
+          "id": 5132800,
+          "title": "Sea of Solitude: The Director’s Cut"
+        },
+        {
+          "id": 3312670,
+          "title": "Seasons of Solitude"
+        },
+        {
+          "id": 3976230,
+          "title": "Seasons of Solitude Demo"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1225590",
+          "title": "Sea of Solitude",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Jo-Mei Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1225590&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Apex Legends",
+      "candidates": [
+        {
+          "id": 1172470,
+          "title": "Apex Legends™"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1172470",
+          "title": "Apex Legends™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Respawn"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Nov 4, 2020"
+          },
+          "manual": null,
+          "website": "https://www.ea.com/games/apex-legends",
+          "source": "https://store.steampowered.com/api/appdetails?appids=1172470&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Battlefield V",
+      "candidates": [
+        {
+          "id": 1238810,
+          "title": "Battlefield™ V"
+        },
+        {
+          "id": 2807960,
+          "title": "Battlefield™ 6"
+        },
+        {
+          "id": 4888270,
+          "title": "Season 5 Battlefield Pro - Battlefield™ 6 and REDSEC"
+        },
+        {
+          "id": 1264171,
+          "title": "Battlefield V - Starter Pack"
+        },
+        {
+          "id": 1264170,
+          "title": "Battlefield V - Premium Starter Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1238810",
+          "title": "Battlefield™ V",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "DICE"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 22, 2020"
+          },
+          "manual": null,
+          "website": "https://www.ea.com/games/battlefield/battlefield-5",
+          "source": "https://store.steampowered.com/api/appdetails?appids=1238810&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Burnout™ Paradise Remastered",
+      "candidates": [
+        {
+          "id": 1238080,
+          "title": "Burnout™ Paradise Remastered"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1238080",
+          "title": "Burnout™ Paradise Remastered",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Stellar Entertainment",
+            "Criterion Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1238080&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Unravel Two",
+      "candidates": [
+        {
+          "id": 1225570,
+          "title": "Unravel Two"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1225570",
+          "title": "Unravel Two",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Coldwood Interactive"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1225570&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "A Way Out",
+      "candidates": [
+        {
+          "id": 1222700,
+          "title": "A Way Out"
+        },
+        {
+          "id": 4885270,
+          "title": "Backrooms: A Way Out"
+        },
+        {
+          "id": 4738910,
+          "title": "Labyrinth A Way Out"
+        },
+        {
+          "id": 1883600,
+          "title": "Find a way out: Abode of darkness."
+        },
+        {
+          "id": 536960,
+          "title": "No Way Out - A Dead Realm Tale"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1222700",
+          "title": "A Way Out",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Hazelight Studios"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 18, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1222700&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Fe",
+      "candidates": [
+        {
+          "id": 3493540,
+          "title": "Transport Fever 3"
+        },
+        {
+          "id": 4653750,
+          "title": "The Brave Few"
+        },
+        {
+          "id": 3602290,
+          "title": "FEMBOY FUTA HOUSE"
+        },
+        {
+          "id": 1225580,
+          "title": "Fe"
+        },
+        {
+          "id": 4121170,
+          "title": "Fears to Fathom® - Scratch Creek"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1225580",
+          "title": "Fe",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Zoink"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1225580&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "STAR WARS™ Battlefront™ II",
+      "candidates": [
+        {
+          "id": 1237950,
+          "title": "STAR WARS™ Battlefront™ II"
+        },
+        {
+          "id": 6060,
+          "title": "STAR WARS™ Battlefront II (Classic, 2005)"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1237950",
+          "title": "STAR WARS™ Battlefront™ II",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "DICE"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 11, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1237950&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Need for Speed™ Payback",
+      "candidates": [
+        {
+          "id": 1262580,
+          "title": "Need for Speed™ Payback"
+        },
+        {
+          "id": 1262591,
+          "title": "Need for Speed™ Payback - Fortune Valley Map Shortcuts"
+        },
+        {
+          "id": 1262590,
+          "title": "Need for Speed™ Payback: All DLC cars bundle"
+        },
+        {
+          "id": 1328031,
+          "title": "Need for Speed™ Payback: Pontiac Firebird & Aston Martin DB5 Superbuild Bundle"
+        },
+        {
+          "id": 1328032,
+          "title": "Need for Speed™ Payback: Chevrolet Colorado ZR2, Range Rover Sport SVR & Alfa Romeo Quadrifoglio Bundle"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1262580",
+          "title": "Need for Speed™ Payback",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Ghost Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 18, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1262580&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Mass Effect: Andromeda",
+      "candidates": [
+        {
+          "id": 1238000,
+          "title": "Mass Effect™: Andromeda Deluxe Edition"
+        },
+        {
+          "id": 1238012,
+          "title": "Mass Effect™: Andromeda Krogan Vanguard Multiplayer Recruit Pack"
+        },
+        {
+          "id": 1238013,
+          "title": "Mass Effect™: Andromeda Salarian Infiltrator Multiplayer Recruit Pack"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Titanfall 2",
+      "candidates": [
+        {
+          "id": 1237970,
+          "title": "Titanfall® 2"
+        },
+        {
+          "id": 1238103,
+          "title": "Titanfall® 2: Prime Titan Bundle"
+        },
+        {
+          "id": 1238102,
+          "title": "Titanfall® 2: Colony Reborn Bundle"
+        },
+        {
+          "id": 1238100,
+          "title": "Titanfall® 2: Monarch's Reign Bundle"
+        },
+        {
+          "id": 1238105,
+          "title": "Titanfall® 2 Nitro Scorch Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1237970",
+          "title": "Titanfall® 2",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Respawn Entertainment"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 18, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1237970&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Battlefield 1",
+      "candidates": [
+        {
+          "id": 1238840,
+          "title": "Battlefield™ 1"
+        },
+        {
+          "id": 1238851,
+          "title": "Battlefield 1 ™ Shortcut Kit: Ultimate Bundle"
+        },
+        {
+          "id": 1314760,
+          "title": "Battlefield 1 Shortcut Kit: Assault Bundle"
+        },
+        {
+          "id": 1314764,
+          "title": "Battlefield 1 Shortcut Kit: Infantry Bundle"
+        },
+        {
+          "id": 1314761,
+          "title": "Battlefield 1 Shortcut Kit: Support Bundle"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1238840",
+          "title": "Battlefield™ 1",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "DICE"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 11, 2020"
+          },
+          "manual": null,
+          "website": "https://www.ea.com/games/battlefield/battlefield-1",
+          "source": "https://store.steampowered.com/api/appdetails?appids=1238840&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Mirror's Edge™ Catalyst",
+      "candidates": [
+        {
+          "id": 1233570,
+          "title": "Mirror's Edge™ Catalyst"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1233570",
+          "title": "Mirror's Edge™ Catalyst",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "DICE"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1233570&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Need for Speed",
+      "candidates": [
+        {
+          "id": 1262540,
+          "title": "Need for Speed™"
+        },
+        {
+          "id": 1222680,
+          "title": "Need for Speed™ Heat"
+        },
+        {
+          "id": 1846380,
+          "title": "Need for Speed™ Unbound"
+        },
+        {
+          "id": 1262560,
+          "title": "Need for Speed™ Most Wanted"
+        },
+        {
+          "id": 1262580,
+          "title": "Need for Speed™ Payback"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1262540",
+          "title": "Need for Speed™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Ghost Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "manual": null,
+          "website": "https://www.ea.com/games/need-for-speed",
+          "source": "https://store.steampowered.com/api/appdetails?appids=1262540&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Plants vs. Zombies Garden Warfare 2",
+      "candidates": [
+        {
+          "id": 1922560,
+          "title": "Plants vs. Zombies™ Garden Warfare 2: Deluxe Edition"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Unravel",
+      "candidates": [
+        {
+          "id": 1225570,
+          "title": "Unravel Two"
+        },
+        {
+          "id": 1225560,
+          "title": "Unravel"
+        },
+        {
+          "id": 1021860,
+          "title": "Unravel Cyndy"
+        },
+        {
+          "id": 3589600,
+          "title": "Drums Rock: TK from Ling tosite sigure - 'unravel'"
+        },
+        {
+          "id": 2881920,
+          "title": "Unraveling Angel Demo"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1225560",
+          "title": "Unravel",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Coldwood Interactive"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1225560&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "STAR WARS™ Battlefront™",
+      "candidates": [
+        {
+          "id": 1237950,
+          "title": "STAR WARS™ Battlefront™ II"
+        },
+        {
+          "id": 1237980,
+          "title": "STAR WARS™ Battlefront"
+        },
+        {
+          "id": 6060,
+          "title": "STAR WARS™ Battlefront II (Classic, 2005)"
+        },
+        {
+          "id": 1058020,
+          "title": "STAR WARS™ Battlefront (Classic, 2004)"
+        },
+        {
+          "id": 2446550,
+          "title": "STAR WARS™: Battlefront Classic Collection"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1237980",
+          "title": "STAR WARS™ Battlefront",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "DICE"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 11, 2020"
+          },
+          "manual": null,
+          "website": null,
+          "source": "https://store.steampowered.com/api/appdetails?appids=1237980&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Dragon Age: Inquisition",
+      "candidates": [
+        {
+          "id": 1222690,
+          "title": "Dragon Age™ Inquisition"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1222690",
+          "title": "Dragon Age™ Inquisition",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "BioWare"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "manual": null,
+          "website": "https://www.ea.com/games/dragon-age/dragon-age-inquisition",
+          "source": "https://store.steampowered.com/api/appdetails?appids=1222690&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Super Mega Baseball: Extra Innings",
+      "candidates": [
+        {
+          "id": 314070,
+          "title": "Super Mega Baseball: Extra Innings"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "314070",
+          "title": "Super Mega Baseball: Extra Innings",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Metalhead Software Inc."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Aug 21, 2015"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=314070&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Battlefield™ Hardline",
+      "candidates": [
+        {
+          "id": 1238880,
+          "title": "Battlefield™ Hardline"
+        },
+        {
+          "id": 1238891,
+          "title": "Battlefield™ Hardline Ultimate Shortcut Unlock"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1238880",
+          "title": "Battlefield™ Hardline",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "DICE"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 11, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1238880&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "The Sims™ 4",
+      "candidates": [
+        {
+          "id": 1222670,
+          "title": "The Sims™ 4"
+        },
+        {
+          "id": 1235733,
+          "title": "The Sims™ 4 Seasons"
+        },
+        {
+          "id": 1235721,
+          "title": "The Sims™ 4 Cats & Dogs"
+        },
+        {
+          "id": 1235743,
+          "title": "The Sims™ 4 Vampires"
+        },
+        {
+          "id": 1235731,
+          "title": "The Sims™ 4 City Living"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1222670",
+          "title": "The Sims™ 4",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Maxis"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 18, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Plants vs. Zombies™ Garden Warfare",
+      "candidates": [
+        {
+          "id": 1922560,
+          "title": "Plants vs. Zombies™ Garden Warfare 2: Deluxe Edition"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Need for Speed™ Rivals",
+      "candidates": [
+        {
+          "id": 1262600,
+          "title": "Need for Speed™ Rivals"
+        },
+        {
+          "id": 1282190,
+          "title": "Need for Speed™ Rivals Timesaver Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1262600",
+          "title": "Need for Speed™ Rivals",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Criterion Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 4, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1262600&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Battlefield 4",
+      "candidates": [
+        {
+          "id": 1238860,
+          "title": "Battlefield 4™"
+        },
+        {
+          "id": 1272650,
+          "title": "Battlefield 4™ Community Operations"
+        },
+        {
+          "id": 1272657,
+          "title": "Battlefield 4™ Legacy Operations"
+        },
+        {
+          "id": 1272654,
+          "title": "Battlefield 4™ Night Operations"
+        },
+        {
+          "id": 1238871,
+          "title": "Battlefield 4™ Ultimate Shortcut Bundle"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1238860",
+          "title": "Battlefield 4™",
+          "type": "game",
+          "support": "full",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "DICE"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 11, 2020"
+          },
+          "manual": null,
+          "website": null,
+          "source": "https://store.steampowered.com/api/appdetails?appids=1238860&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Amazing Adventures Riddle of the Two Knights™",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "SimCity™",
+      "candidates": [
+        {
+          "id": 24780,
+          "title": "SimCity™ 4 Deluxe Edition"
+        },
+        {
+          "id": 2741560,
+          "title": "SimCity™ 3000 Unlimited"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Dead Space 3",
+      "candidates": [
+        {
+          "id": 1238060,
+          "title": "Dead Space™ 3"
+        },
+        {
+          "id": 1238070,
+          "title": "Dead Space™ 3 Awakened"
+        },
+        {
+          "id": 1303193,
+          "title": "Dead Space™ 3 Tau Volantis Survival Kit"
+        },
+        {
+          "id": 1303191,
+          "title": "Dead Space™ 3 Witness the Truth Pack"
+        },
+        {
+          "id": 1303197,
+          "title": "Dead Space™ 3 Enervator"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1238060",
+          "title": "Dead Space™ 3",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Visceral Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 18, 2020"
+          },
+          "manual": null,
+          "website": "https://www.ea.com/games/dead-space/dead-space-3",
+          "source": "https://store.steampowered.com/api/appdetails?appids=1238060&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Need for Speed™ Most Wanted",
+      "candidates": [
+        {
+          "id": 1262560,
+          "title": "Need for Speed™ Most Wanted"
+        },
+        {
+          "id": 1262572,
+          "title": "Need for Speed™ Most Wanted Complete DLC Bundle"
+        },
+        {
+          "id": 1271371,
+          "title": "Need for Speed™ Most Wanted Terminal Velocity Pack"
+        },
+        {
+          "id": 1262570,
+          "title": "Need for Speed™ Most Wanted Premium Modification Unlock"
+        },
+        {
+          "id": 1262571,
+          "title": "Need for Speed™ Most Wanted Premium Timesavers Pack"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "1262560",
+          "title": "Need for Speed™ Most Wanted",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Electronic Arts"
+          ],
+          "developers": [
+            "Criterion Games"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Jun 18, 2020"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=1262560&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Medal of Honor Warfighter",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Warp",
+      "candidates": [
+        {
+          "id": 4349320,
+          "title": "Pre-Warp Age"
+        },
+        {
+          "id": 301380,
+          "title": "Date Warp"
+        },
+        {
+          "id": 226280,
+          "title": "Warp Frontier"
+        },
+        {
+          "id": 668320,
+          "title": "Perilous Warp"
+        },
+        {
+          "id": 1539160,
+          "title": "Horny Warp: Hentai Fantasy"
+        }
+      ],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Vacation Quest™ - Australia",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Mystery P.I.™ - The Curious Case of Counterfeit Cove",
+      "candidates": [],
+      "exact": []
+    },
+    {
+      "store": "ea",
+      "title": "Bejeweled 3",
+      "candidates": [
+        {
+          "id": 78000,
+          "title": "Bejeweled® 3"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "78000",
+          "title": "Bejeweled® 3",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "PopCap Games, Inc.",
+            "Electronic Arts"
+          ],
+          "developers": [
+            "PopCap Games, Inc."
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Dec 7, 2010"
+          },
+          "source": "https://store.steampowered.com/api/appdetails?appids=78000&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Dungeon Keeper™",
+      "candidates": [
+        {
+          "id": 2616460,
+          "title": "Dungeon Keeper™ 2"
+        },
+        {
+          "id": 3946420,
+          "title": "Dungeon Keeper"
+        },
+        {
+          "id": 1996630,
+          "title": "Dungeon Keeper Gold™"
+        },
+        {
+          "id": 2931260,
+          "title": "Dungeon Keeper: Labyrinth Legacy"
+        },
+        {
+          "id": 978520,
+          "title": "Legend of Keepers: Career of a Dungeon Manager"
+        }
+      ],
+      "exact": [
+        {
+          "steamId": "3946420",
+          "title": "Dungeon Keeper",
+          "type": "game",
+          "support": "unknown",
+          "publishers": [
+            "Ssyphus Games"
+          ],
+          "developers": [
+            "Silvain"
+          ],
+          "release": {
+            "coming_soon": false,
+            "date": "Oct 22, 2025"
+          },
+          "manual": null,
+          "website": null,
+          "source": "https://store.steampowered.com/api/appdetails?appids=3946420&l=english&cc=us"
+        }
+      ]
+    },
+    {
+      "store": "ea",
+      "title": "Syndicate™ (1993)",
+      "candidates": [],
+      "exact": []
+    }
+  ]
+}

@@ -61,6 +61,9 @@ internal static class Program
                     case "mouseMove":
                         SendMouseMove(RawNumber(root, "dx"), RawNumber(root, "dy"));
                         break;
+                    case "mouseWheel":
+                        SendMouseWheel(RawNumber(root, "delta"));
+                        break;
                     case "mouseButton":
                         SendMouseButton(root.GetProperty("button").GetString() ?? "", root.GetProperty("action").GetString() ?? "");
                         break;
@@ -328,6 +331,27 @@ internal static class Program
                     mouseData = 0,
                     dwFlags = MouseeventfMove,
                     time = 0,
+                    dwExtraInfo = IntPtr.Zero,
+                },
+            },
+        };
+        SendInput(1, new[] { input }, Marshal.SizeOf<Input>());
+    }
+
+    private static void SendMouseWheel(double delta)
+    {
+        if (!double.IsFinite(delta)) return;
+        var amount = (int)Math.Clamp(Math.Round(delta), -1200, 1200);
+        if (amount == 0) return;
+        var input = new Input
+        {
+            type = InputMouse,
+            u = new InputUnion
+            {
+                mi = new MouseInputData
+                {
+                    mouseData = unchecked((uint)amount),
+                    dwFlags = 0x0800, // MOUSEEVENTF_WHEEL; signed wheel delta in mouseData.
                     dwExtraInfo = IntPtr.Zero,
                 },
             },

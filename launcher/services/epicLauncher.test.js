@@ -5,6 +5,16 @@ const assert = require("node:assert/strict");
 const { epicStoreSlug, isEpicLauncherStoreLink, isEpicLauncherInstalled, epicStoreOpenUrl } = require("./epicLauncher");
 const { createSecurity } = require("./security");
 
+test("installed Epic games launch through Epic with an encoded verified install path", () => {
+  const { installedEpicLaunchUrl } = require("./epicLauncher");
+  const record = { store: "epic", storeId: "Artifact", dir: "D:\\Epic Games\\A & B", exe: "D:\\Epic Games\\A & B\\bin\\game.exe" };
+  assert.equal(installedEpicLaunchUrl(record, () => true), "com.epicgames.launcher://apps/D%3A%2FEpic%20Games%2FA%20%26%20B?action=launch&silent=true");
+  assert.equal(installedEpicLaunchUrl(record, () => false), null);
+  assert.equal(installedEpicLaunchUrl({ ...record, exe: "D:\\outside.exe" }, () => true), null);
+  assert.equal(installedEpicLaunchUrl({ ...record, store: "gog" }, () => true), null);
+  assert.equal(installedEpicLaunchUrl({ ...record, dir: "relative" }, () => true), null);
+});
+
 test("reads the product slug from Epic store URLs, with or without a locale", () => {
   assert.equal(epicStoreSlug("https://store.epicgames.com/p/pinball-fx"), "pinball-fx");
   assert.equal(epicStoreSlug("https://store.epicgames.com/en-US/p/pinball-fx"), "pinball-fx");

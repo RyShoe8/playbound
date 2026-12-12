@@ -30,6 +30,9 @@ function commandsForOutput(output, down) {
   if (output.type === "mouseButton") {
     return [{ cmd: "mouseButton", button: output.button, action: down ? "down" : "up" }];
   }
+  if (output.type === "mouseWheel" && down && Number.isFinite(output.delta)) {
+    return [{ cmd: "mouseWheel", delta: Math.max(-1200, Math.min(1200, Math.round(output.delta))) }];
+  }
   return [];
 }
 
@@ -41,6 +44,9 @@ function createInputEngine(profile) {
   let prevFrame = null;
   const smoothState = { vx: 0, vy: 0 };
   const actionsById = new Map((profile.actions || []).map((a) => [a.id, a]));
+  const heldActions = new Set();
+  const outputs = () => new Map([...heldActions].map(id => actionsById.get(id)?.output)
+    .filter(output => output && output.type !== "mouseWheel").map(output => [JSON.stringify(output), output]));
 
   /**
    * @param {object} frame physical frame `{ buttons, lx, ly, rx, ry, lt, rt }`
@@ -51,8 +57,16 @@ function createInputEngine(profile) {
   function tick(frame, dtSeconds, precisionActive = false) {
     const commands = [];
     const { down, up } = diffActionEvents(prevFrame, frame, profile);
-    for (const id of down) commands.push(...commandsForOutput(actionsById.get(id)?.output, true));
-    for (const id of up) commands.push(...commandsForOutput(actionsById.get(id)?.output, false));
+    const before = outputs();
+    for (const id of up) heldActions.delete(id);
+    for (const id of down) heldActions.add(id);
+    const after = outputs();
+    for (const [key, output] of after) if (!before.has(key)) commands.push(...commandsForOutput(output, true));
+    for (const [key, output] of before) if (!after.has(key)) commands.push(...commandsForOutput(output, false));
+    for (const id of down) {
+      const output = actionsById.get(id)?.output;
+      if (output?.type === "mouseWheel") commands.push(...commandsForOutput(output, true));
+    }
 
     const mouseSettings = profile.stickMouseSettings || DEFAULT_SETTINGS;
     if (mouseSettings.enabled !== false) {
@@ -105,6 +119,7 @@ function createInputEngine(profile) {
       commands.push(...commandsForOutput(action.output, false));
     }
     prevFrame = null;
+    heldActions.clear();
     smoothState.vx = 0;
     smoothState.vy = 0;
     return commands;

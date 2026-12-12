@@ -317,6 +317,9 @@ function createWindowsVigemProvider({ spawnHost = spawn, resolveDir = resolveVig
     sendMouseButton(button, action) {
       void send({ cmd: "mouseButton", button, action }, false);
     },
+    sendMouseWheel(delta) {
+      if (Number.isFinite(delta)) void send({ cmd: "mouseWheel", delta: Math.max(-1200, Math.min(1200, Math.round(delta))) }, false);
+    },
   };
 }
 

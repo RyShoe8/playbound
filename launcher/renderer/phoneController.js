@@ -69,6 +69,10 @@ function firstNonEmptyList(...candidates) {
  * by the parent game — pass `detail.gameSlug` or the game slug as `slug`.
  */
 export async function gameSupportsController(detail, slug) {
+  if (typeof detail?.editionHasControllerSupport === "boolean") return detail.editionHasControllerSupport;
+  const documented = detail?.controls?.schemes?.find((s) => s?.scheme === "controller");
+  if (typeof documented?.supported === "boolean") return documented.supported;
+  if (typeof detail?.hasControllerSupport === "boolean") return detail.hasControllerSupport;
   // Prefer parent game slug, but check both: edition slugs like `ddnet` or `rvgl-online`
   // and parent game slugs like `teeworlds` should both be probed.
   const candidates = [
@@ -78,13 +82,15 @@ export async function gameSupportsController(detail, slug) {
     detail?.editionSlug,
   ]
     .filter(Boolean)
-    .map((s) => String(s).toLowerCase().replace(/^custom-/, ""));
-  const uniqueCandidates = [...new Set(candidates)];
+    .map((s) => String(s).toLowerCase());
+  // Installed store profiles are keyed by the complete import slug. Keep the
+  // legacy stripped alias only after trying the real install identity.
+  const uniqueCandidates = [...new Set([...candidates, ...candidates.map(s => s.replace(/^custom-/, ""))])];
 
   // 1. Controller configuration profile or native runner exists for this title or edition
   for (const candidate of uniqueCandidates) {
     try {
-      const support = await window.playbound.getControllerSupport?.(candidate);
+      const support = await window.playbound.getControllerSupport?.(candidate, detail?.editionSlug || null);
       if (support && (support.kind === "native" || support.kind === "config" || support.kind === "unwritable")) {
         return true;
       }
@@ -118,7 +124,7 @@ export async function gameSupportsController(detail, slug) {
       .toLowerCase();
     if (hay.trim()) {
       if (/\b(no controller|controller not supported|unsupported)\b/.test(hay)) return false;
-      if (/\b(controller|gamepad|joystick|flightstick|hotas|wheel|marathon|alephone|aleph one)\b/.test(hay)) return true;
+      if (/\b(controller|gamepad|marathon|alephone|aleph one)\b/.test(hay)) return true;
     }
     // Only treat hasControllerSupport === false as definitive rejection if parent game also has no controller features
     if (detail.hasControllerSupport === false && !hay.includes("controller") && !hay.includes("gamepad")) return false;
@@ -152,6 +158,9 @@ async function gameReadsDirectInput(detail, slug) {
 }
 
 function gameSupportsFlightstick(detail, slug) {
+  const documented = detail?.controls?.schemes?.find((s) => s?.scheme === "flightstick");
+  if (typeof documented?.supported === "boolean") return documented.supported;
+  if (typeof detail?.hasFlightstickSupport === "boolean") return detail.hasFlightstickSupport;
   if (slug === "star-wars-fate-of-the-galaxy" || detail?.gameSlug === "star-wars-fate-of-the-galaxy") return true;
   return [...firstNonEmptyList(detail?.features), ...firstNonEmptyList(detail?.gameFeatures),
     ...firstNonEmptyList(detail?.tags), ...firstNonEmptyList(detail?.gameTags)]
@@ -182,14 +191,16 @@ function hideOverlay() {
 /**
  * Modal: choose Mouse & Keyboard, Controller, or Phone.
  * @param {{ title?: string }} opts
- * @returns {Promise<"keyboard"|"controller"|"flightstick"|"phone"|"cancel">}
+ * @returns {Promise<"keyboard"|"controller"|"flightstick"|"wheel"|"touch"|"phone"|"mixed"|"cancel">}
  */
 export function promptPlayControllerChoice(opts = {}) {
   const title = opts.title || "this game";
   const enhancedOnly = opts.playBoundControlsOnly === true;
   const preview = opts.playBoundControlsPreview === true;
+  const starter = opts.playBoundControlsStarter === true;
   const supplementsNativePad = opts.supplementsNativePad === true;
   const flightstick = opts.flightstick === true;
+  const controller = opts.controller !== false;
   return new Promise((resolve) => {
     const root = ensureOverlayRoot();
     root.classList.remove("hidden");
@@ -202,7 +213,7 @@ export function promptPlayControllerChoice(opts = {}) {
           </div>
           <h2 id="phone-controller-title">How do you want to play?</h2>
           <p class="phone-controller-lead">
-            <strong>${escapeHtml(title)}</strong> ${preview ? "has a PlayBound Controls preview layout that is still being tested. Choose your control setup:" : enhancedOnly ? "has a PlayBound Controls profile. Choose your control setup:" : "supports controllers. Choose your control setup:"}
+            <strong>${escapeHtml(title)}</strong> ${preview ? "has a PlayBound Controls preview layout that is still being tested. Choose your control setup:" : enhancedOnly ? "has a PlayBound Controls profile. Choose your control setup:" : "supports multiple input methods. Choose your control setup:"}
           </p>
         </div>
 
@@ -220,18 +231,18 @@ export function promptPlayControllerChoice(opts = {}) {
             </div>
           </button>
 
-          <button type="button" class="phone-controller-choice-card" data-choice="controller">
+          ${controller ? `<button type="button" class="phone-controller-choice-card" data-choice="controller">
             <div class="phone-controller-choice-icon-wrap icon-controller">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
             </div>
             <div class="phone-controller-choice-text">
               <div class="phone-controller-choice-header">
-                <span class="phone-controller-choice-title">${preview ? "PlayBound Controls Preview" : enhancedOnly ? "PlayBound Controls" : "Controller (Gamepad)"}</span>
+                <span class="phone-controller-choice-title">${starter ? "Controller Starter Layout" : preview ? "PlayBound Controls Preview" : enhancedOnly ? "PlayBound Controls" : "Controller (Gamepad)"}</span>
                 <span class="phone-controller-choice-tag">${preview ? "Testing" : enhancedOnly ? "Enhanced" : "Direct"}</span>
               </div>
-              <span class="phone-controller-choice-sub">${supplementsNativePad ? "Triggers control the flippers; the game's native pad controls the plunger and nudge. This layout is still being tested." : preview ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls. This layout is still being tested." : enhancedOnly ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls." : "Use a connected Xbox, PlayStation, Switch Pro, or USB controller with this game's own controller controls."}</span>
+              <span class="phone-controller-choice-sub">${supplementsNativePad ? "Triggers control the flippers; the game's native pad controls the plunger and nudge. This layout is still being tested." : starter ? "Suggested keyboard/mouse mapping. Check the bindings in Controls before playing; this layout has not been verified for this game." : preview ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls. This layout is still being tested." : enhancedOnly ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls." : "Use a connected Xbox, PlayStation, Switch Pro, or USB controller with this game's own controller controls."}</span>
             </div>
-          </button>
+          </button>` : ""}
 
           ${flightstick ? `<button type="button" class="phone-controller-choice-card" data-choice="flightstick">
             <div class="phone-controller-choice-icon-wrap icon-controller">✈</div>
@@ -241,7 +252,9 @@ export function promptPlayControllerChoice(opts = {}) {
             </div>
           </button>` : ""}
 
-          ${enhancedOnly ? "" : `<button type="button" class="phone-controller-choice-card is-featured" data-choice="phone">
+          ${["wheel", "touch"].filter((method) => opts[method] === true).map((method) => `<button type="button" class="phone-controller-choice-card" data-choice="${method}"><span class="phone-controller-choice-text"><span class="phone-controller-choice-title">${method === "wheel" ? "Wheel & Pedals" : "Touchscreen"}</span><span class="phone-controller-choice-sub">${method === "wheel" ? "Use your wheel and pedals with the game's own input settings." : "Use this device's touchscreen with the game's own touch controls."}</span></span></button>`).join("")}
+
+          ${enhancedOnly || !controller ? "" : `<button type="button" class="phone-controller-choice-card is-featured" data-choice="phone">
             <div class="phone-controller-choice-icon-wrap icon-phone">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             </div>
@@ -255,7 +268,7 @@ export function promptPlayControllerChoice(opts = {}) {
           </button>`}
         </div>
 
-        ${!enhancedOnly ? `<button type="button" class="phone-controller-choice-card" data-choice="mixed"><span class="phone-controller-choice-text"><span class="phone-controller-choice-title">USB controllers + phone controller</span><span class="phone-controller-choice-sub">Local multiplayer: press a button on each USB controller first, then pair the extra controller through your phone before launching.</span></span></button>` : ""}
+        ${!enhancedOnly && controller ? `<button type="button" class="phone-controller-choice-card" data-choice="mixed"><span class="phone-controller-choice-text"><span class="phone-controller-choice-title">USB controllers + phone controller</span><span class="phone-controller-choice-sub">Local multiplayer: press a button on each USB controller first, then pair the extra controller through your phone before launching.</span></span></button>` : ""}
         <div class="phone-controller-footer">
           <button type="button" class="btn-ghost phone-controller-cancel-btn" data-choice="cancel">Cancel</button>
         </div>
@@ -560,6 +573,18 @@ function showPhoneJoinBanner(state) {
  * Returns false if the user cancelled.
  */
 export async function maybeOfferPhoneControllerThenPlay(detail, playFn, slug) {
+  // Library, edition and deep-link launch cards may omit the controls block.
+  // Load the same authenticated game detail used by the controls page; its
+  // visibility already covers testing, ready and published games.
+  const targetSlug = detail?.gameSlug || slug || detail?.slug;
+  if (!Array.isArray(detail?.controls?.schemes) && targetSlug) {
+    try {
+      const full = await pb()?.getGameDetail?.(targetSlug);
+      if (full) detail = { ...full, ...detail, controls: full.controls,
+        hasControllerSupport: detail?.hasControllerSupport ?? full.hasControllerSupport,
+        hasFlightstickSupport: detail?.hasFlightstickSupport ?? full.hasFlightstickSupport };
+    } catch { /* Offline launches retain their available metadata. */ }
+  }
   let activeCouchState = null;
   let couchAlreadyActive = false;
   try {
@@ -572,18 +597,26 @@ export async function maybeOfferPhoneControllerThenPlay(detail, playFn, slug) {
   const gameSlug = detail?.gameSlug || slug || detail?.slug;
   let enhancedAvailable = false;
   let enhancedPreview = false;
+  let enhancedStarter = false;
   let enhancedSupplemental = false;
   try {
     const availability = await pb()?.getPlayBoundControlsAvailability?.(gameSlug, detail?.editionSlug || null);
     enhancedAvailable = Boolean(availability?.available);
     enhancedPreview = enhancedAvailable && Boolean(availability?.preview);
+    enhancedStarter = availability?.assurance === "starter";
     enhancedSupplemental = enhancedAvailable && Boolean(availability?.supplementsNativePad);
     if (!enhancedAvailable && availability?.reason) console.info(`[playbound-controls] no controls popup for ${gameSlug}: ${availability.reason}`);
   } catch {
     // A failed profile lookup must not block an ordinary game launch.
   }
   const hasFlightstick = gameSupportsFlightstick(detail, gameSlug);
-  const isSupported = enhancedAvailable || hasFlightstick || await gameSupportsController(detail, gameSlug);
+  const hasController = enhancedAvailable || await gameSupportsController(detail, gameSlug);
+  const hasScheme = (method) => detail?.controls?.schemes?.some((s) => s?.scheme === method && s.supported === true) === true;
+  const wheelScheme = detail?.controls?.schemes?.find((s) => s?.scheme === "wheel");
+  const hasWheel = typeof wheelScheme?.supported === "boolean" ? wheelScheme.supported :
+    [...firstNonEmptyList(detail?.features), ...firstNonEmptyList(detail?.tags)].some((value) => /\bwheel support\b/i.test(String(value)));
+  const hasTouch = hasScheme("touch");
+  const isSupported = hasController || hasFlightstick || hasWheel || hasTouch;
   if (!isSupported) {
     await playFn({ inputMode: "keyboard" });
     return true;
@@ -595,8 +628,12 @@ export async function maybeOfferPhoneControllerThenPlay(detail, playFn, slug) {
     title: detail?.title || detail?.editionName || "This game",
     playBoundControlsOnly: enhancedAvailable,
     playBoundControlsPreview: enhancedPreview,
+    playBoundControlsStarter: enhancedStarter,
     supplementsNativePad: enhancedSupplemental,
     flightstick: hasFlightstick,
+    controller: hasController,
+    wheel: hasWheel,
+    touch: hasTouch,
   });
   if (choice === "cancel") {
     setStatus("Launch cancelled");
@@ -606,7 +643,10 @@ export async function maybeOfferPhoneControllerThenPlay(detail, playFn, slug) {
   let finalMode = "keyboard";
   let phoneHubSession = null;
 
-  if (choice === "flightstick") {
+  if (choice === "wheel" || choice === "touch") {
+    finalMode = choice;
+    await disableGamepadBridge();
+  } else if (choice === "flightstick") {
     finalMode = "flightstick";
     await disableGamepadBridge();
     if (gameSlug === "star-wars-fate-of-the-galaxy") {

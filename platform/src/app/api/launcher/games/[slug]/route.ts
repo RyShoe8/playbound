@@ -110,6 +110,8 @@ export async function GET(
         hardwareRequirements: game.hardwareRequirements || null,
         // Same block the web controls page renders, so the two cannot drift.
         controls: game.controls || null,
+        hasControllerSupport: game.hasControllerSupport ?? null,
+        hasFlightstickSupport: game.hasFlightstickSupport ?? null,
         installSteps:
           Array.isArray(game.installSteps) && game.installSteps.length > 0
             ? game.installSteps

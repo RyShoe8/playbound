@@ -498,7 +498,22 @@ function loadState() {
 
 function saveState(state) {
   fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
-  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  const data = JSON.stringify(state, null, 2);
+  const temporary = `${STATE_FILE}.tmp-${crypto.randomUUID()}`;
+  let fd;
+  let owned = false;
+  try {
+    fd = fs.openSync(temporary, "wx", 0o600);
+    owned = true;
+    fs.writeFileSync(fd, data);
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = undefined;
+    fs.renameSync(temporary, STATE_FILE);
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+    if (owned) fs.rmSync(temporary, { force: true });
+  }
 }
 
 const DEFAULT_EDITION_SLUG = "official";
@@ -1344,17 +1359,9 @@ async function resolveModDownload(install) {
     }
   }
 
-  // No matching release asset — fall back to default-branch source archive.
-  const repoRes = await fetch(`https://api.github.com/repos/${install.repo}`, { headers: ghHeaders });
-  if (!repoRes.ok) throw new Error(`GitHub API ${repoRes.status} for ${install.repo}`);
-  const repo = await repoRes.json();
-  const branch = repo.default_branch || "master";
-  const shortName = String(install.repo).split("/").pop() || "mod";
-  return {
-    url: `https://github.com/${install.repo}/archive/refs/heads/${encodeURIComponent(branch)}.zip`,
-    name: `${shortName}-${branch}.zip`,
-    version: branch,
-  };
+  // Branch labels are mutable and cannot identify a party member's installed
+  // build. Pin source downloads, while retaining their existing folder layout.
+  return require("../githubModSource").resolveGithubModSource(install.repo, ghHeaders);
 }
 
 /* ── install queue & download with progress ────────────────── */

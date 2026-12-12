@@ -345,7 +345,7 @@ contextBridge.exposeInMainWorld("playbound", {
   onCouchStatus: (cb) => ipcRenderer.on("couch-status", (_event, data) => cb(data || {})),
   onCouchPeerSend: (cb) =>
     ipcRenderer.on("couch-peer-send", (_event, data) => cb(data || {})),
-  getControllerSupport: (slug) => ipcRenderer.invoke("get-controller-support", slug),
+  getControllerSupport: (slug, editionSlug = null) => ipcRenderer.invoke("get-controller-support", slug, editionSlug),
   getPlayBoundControlsAvailability: (slug, editionSlug) =>
     ipcRenderer.invoke("get-playbound-controls-availability", slug, editionSlug || null),
 
