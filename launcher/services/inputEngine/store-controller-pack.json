@@ -4851,21 +4851,51 @@
       },
       "strategy": "keyboard_mouse",
       "targetSet": "popular-steam-100",
-      "assurance": "starter",
+      "assurance": "documented",
       "template": "fps",
-      "keys": {},
-      "shortcuts": [
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8"
-      ],
-      "notes": "Official patch notes mention repairing empty keybind entries but do not enumerate current defaults. Replaced the inappropriate strategy cursor template with a clearly unverified shooter starter.",
+      "keys": {
+        "crouch": {
+          "key": "C",
+          "label": "Toggle crouch"
+        },
+        "use": {
+          "key": "F",
+          "label": "Interact / loot"
+        },
+        "melee": {
+          "key": "X",
+          "label": "Toggle prone"
+        },
+        "sprint": {
+          "key": "LeftShift",
+          "label": "Toggle sprint"
+        },
+        "map": {
+          "key": "O",
+          "label": "Check time (tap twice for exits)"
+        },
+        "menu": null,
+        "slot1": {
+          "key": "wheel:120",
+          "label": "Next context option / movement speed"
+        },
+        "slot2": {
+          "key": "E",
+          "label": "Lean right (hold)"
+        },
+        "slot3": {
+          "key": "wheel:-120",
+          "label": "Previous context option / movement speed"
+        },
+        "slot4": {
+          "key": "Q",
+          "label": "Lean left (hold)"
+        }
+      },
+      "shortcuts": [],
+      "notes": "Basic combat preview from GameSpot's firsthand transcription of PC settings (2021). Left stick moves; triggers fire/aim; A jumps, B crouches, X reloads, Y interacts, RB goes prone, LS sprints, Back opens inventory. D-pad left/right holds lean; up/down selects context options or adjusts speed. RS checks time; tap it twice yourself for exits. Advanced weapon handling, inventory shortcuts and weapon selection still require keyboard/mouse. Compare every binding and press type with your installed version: this historical source predates the current release. No game files are changed. No physical-controller gameplay or anti-cheat compatibility has been verified.",
       "sources": [
+        "https://www.gamespot.com/articles/escape-from-tarkov-controls-guide-hotkeys-and-keybindings/1100-6472601/",
         "https://store.steampowered.com/api/appdetails?appids=3932890&l=english&cc=us"
       ]
     },

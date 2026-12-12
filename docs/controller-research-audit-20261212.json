@@ -1,11 +1,11 @@
 {
-  "reviewedAt": "2026-12-12T11:37:45.110955+00:00",
+  "reviewedAt": "2026-12-12T11:44:44.450783+00:00",
   "baselineCommit": "1975ec99",
   "scope": "Original 70 starter storefront slots across Steam, Epic and EA (65 distinct game identities). Research review is complete for each slot; unresolved means evidence was insufficient, not that a game-specific profile is finished.",
   "summary": {
-    "documented_preview": 51,
+    "documented_preview": 52,
     "publisher_declared_native": 5,
-    "reviewed_unresolved": 14
+    "reviewed_unresolved": 13
   },
   "entries": [
     {
@@ -874,10 +874,10 @@
         "store": "steam",
         "storeId": "3932890"
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Official patch notes mention repairing empty keybind entries but do not enumerate current defaults. Replaced the inappropriate strategy cursor template with a clearly unverified shooter starter.",
+      "outcome": "documented_preview",
+      "finding": "Basic combat preview from GameSpot's firsthand transcription of PC settings (2021). Left stick moves; triggers fire/aim; A jumps, B crouches, X reloads, Y interacts, RB goes prone, LS sprints, Back opens inventory. D-pad left/right holds lean; up/down selects context options or adjusts speed. RS checks time; tap it twice yourself for exits. Advanced weapon handling, inventory shortcuts and weapon selection still require keyboard/mouse. Compare every binding and press type with your installed version: this historical source predates the current release. No game files are changed. No physical-controller gameplay or anti-cheat compatibility has been verified.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=3932890&l=english&cc=us"
+        "https://www.gamespot.com/articles/escape-from-tarkov-controls-guide-hotkeys-and-keybindings/1100-6472601/"
       ],
       "officialNewsArticlesChecked": 93,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
