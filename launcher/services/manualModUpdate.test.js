@@ -14,26 +14,34 @@ function extract(name) {
   return source.slice(start, source.indexOf("\n}", start) + 2);
 }
 
-for (const extension of ["zip", "7z"]) test(`manual ${extension} update keeps rollback and player edits`, async t => {
+for (const variant of ["zip", "7z", "source"]) test(`manual ${variant} update keeps rollback and player edits`, async t => {
+  const extension = variant === "source" ? "zip" : variant;
+  const relative = variant === "source" ? "Mod-main" : ".";
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-manual-update-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const target = path.join(root, "game");
   const old = path.join(root, "old");
-  fs.mkdirSync(old);
-  fs.writeFileSync(path.join(old, "mod.dat"), "old version");
-  fs.writeFileSync(path.join(old, "settings.ini"), "default");
+  fs.mkdirSync(path.join(old, relative), { recursive: true });
+  fs.writeFileSync(path.join(old, relative, "mod.dat"), "old version");
+  fs.writeFileSync(path.join(old, relative, "settings.ini"), "default");
   const fileStamps = update.mergeModFiles(old, target, null);
-  fs.writeFileSync(path.join(target, "settings.ini"), "player custom settings");
+  fs.writeFileSync(path.join(target, relative, "settings.ini"), "player custom settings");
   let state = { __mods__: { mod: { dir: target, version: "1", fileStamps } } };
   const context = {
     fs, fsp: fs.promises, path, crypto, console, Date,
-    require: () => require("./modLaunchConfig"),
+    require: name => require(name.replace("./services/", "./")),
     app: { getPath: () => root }, backgroundInstallActive: false,
-    resolveModDownloadSigningIn: async () => ({ name: `mod.${extension}`, url: "https://example.test/mod", version: "2" }),
+    resolveModDownloadSigningIn: async () => ({ name: `mod.${extension}`, url: "https://example.test/mod", version: "2",
+      ...(variant === "source" ? { sourceArchiveRoot: "Mod-main" } : {}) }),
     resolveModTargetDir: () => target, fixesForEntry: () => null, catalogEntry: () => null,
     registerDownloadHostFromUrl: () => {}, sendProgress: () => {},
     downloadTo: async (_url, file) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, "fixture archive"); },
-    extractArchive: async (_file, dir) => { fs.writeFileSync(path.join(dir, "mod.dat"), "new version"); fs.writeFileSync(path.join(dir, "settings.ini"), "new defaults"); },
+    extractArchive: async (_file, dir) => {
+      const extracted = path.join(dir, variant === "source" ? `Mod-${"a".repeat(40)}` : ".");
+      fs.mkdirSync(extracted, { recursive: true });
+      fs.writeFileSync(path.join(extracted, "mod.dat"), "new version");
+      fs.writeFileSync(path.join(extracted, "settings.ini"), "new defaults");
+    },
     removeFileWithRetries: file => fs.promises.unlink(file), findExecutable: () => null,
     loadState: () => structuredClone(state), saveState: next => { state = structuredClone(next); },
     reportModInstallTelemetry: () => {}, syncLibrary: async () => {},
@@ -44,10 +52,11 @@ for (const extension of ["zip", "7z"]) test(`manual ${extension} update keeps ro
   await context.placeModFiles("mod", { baseGameSlug: "base" }, null);
   assert.equal(state.__mods__.mod.version, "2");
   assert.equal(state.__mods__.mod.rollback.fromVersion, "1");
-  assert.equal(fs.readFileSync(path.join(target, "settings.ini"), "utf8"), "player custom settings");
+  assert.equal(fs.readFileSync(path.join(target, relative, "mod.dat"), "utf8"), "new version");
+  assert.equal(fs.readFileSync(path.join(target, relative, "settings.ini"), "utf8"), "player custom settings");
   update.restoreModFiles(state.__mods__.mod.rollback, target);
-  assert.equal(fs.readFileSync(path.join(target, "mod.dat"), "utf8"), "old version");
-  assert.equal(fs.readFileSync(path.join(target, "settings.ini"), "utf8"), "player custom settings");
+  assert.equal(fs.readFileSync(path.join(target, relative, "mod.dat"), "utf8"), "old version");
+  assert.equal(fs.readFileSync(path.join(target, relative, "settings.ini"), "utf8"), "player custom settings");
 });
 
 for (const platform of ["darwin", "linux"]) test(`${platform} Windows installer receives catalog compatibility preference`, async () => {

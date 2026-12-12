@@ -14,4 +14,11 @@ Party state lives in `renderer/partyStore.js`. Reads carry a token from the star
 
 `party-versions.spec.js` clicks the real party mod-update action through preload/IPC. Its fixture publishes an updated version only after forced library sync finishes. It checks that an exact match removes the warning, updating past the host retains the new warning, and failed sync leaves the action retryable. Game downloads, server comparison and multiplayer Join are not exercised by this fixture.
 
+`recovery.spec.js` substitutes only game process creation with short-lived real
+child processes. The main launch path observes two early exits, offers its
+recovery prompt, disables graphics only for the selected edition and resets
+the counter after a successful retry. It checks telemetry, untouched game
+settings and preservation of a preference changed while the prompt is open.
+This validates orchestration; it does not establish native game compatibility.
+
 Resizing smoke coverage opens the main screens signed in and signed out at 1440, 1200, 1024 and 900 pixels wide. It checks the scrolling content itself for overflow, and uses a populated server list with long names, map names and IPv6 addresses to catch overlap with the multiplayer sidebar. Wide tables remain keyboard-focusable and scroll inside their own panel.

@@ -7580,6 +7580,9 @@ async function placeModFiles(slug, install, baseDirOverride) {
       const unpacked = await fsp.mkdtemp(path.join(app.getPath("temp"), "playbound-mod-"));
       try {
         await extractArchive(downloadPath, unpacked);
+        if (dl.sourceArchiveRoot) {
+          require("./services/githubModSource").normalizeGithubModSource(unpacked, dl.sourceArchiveRoot);
+        }
         const previousRecord = loadState().__mods__?.[slug];
         const previous = previousRecord?.fileStamps;
         // Manual and automatic updates both keep a recoverable previous version.

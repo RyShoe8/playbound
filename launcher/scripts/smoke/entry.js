@@ -120,6 +120,7 @@ if (process.env.PLAYBOUND_SMOKE_HOSTING) handlers['workspace-request'] = require
 if (process.env.PLAYBOUND_SMOKE_PARTY_VERSIONS) {
   Object.assign(handlers, require('./party-versions-fixture')(root, process.env.PLAYBOUND_SMOKE_PARTY_VERSIONS));
 }
+if (process.env.PLAYBOUND_SMOKE_RECOVERY) require('./recovery-fixture')(root);
 if (process.env.PLAYBOUND_SMOKE_ARMA) {
   const arma = require('./arma-fixture');
   Object.assign(handlers, arma(root));

@@ -6,6 +6,34 @@ const os = require("node:os");
 const path = require("node:path");
 const { hasManifest, carryPlayerFiles, mergeModFiles, modUpdateAction, restoreModFiles, snapshotModFiles, shouldUpdateEdition, writeManifest } = require("./autoUpdate");
 
+test("rollback keeps shipped files updateable and pre-update player edits protected", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-mod-restamp-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const target = path.join(root, "target"), incoming = path.join(root, "incoming");
+  fs.mkdirSync(target); fs.mkdirSync(incoming);
+  const oldTime = new Date("2020-01-01T00:00:00Z");
+  const stamps = {};
+  for (const name of ["mod.json", "settings.ini", "removed.txt"]) {
+    const file = path.join(target, name);
+    fs.writeFileSync(file, "old");
+    fs.utimesSync(file, oldTime, oldTime);
+    const stat = fs.statSync(file);
+    stamps[name] = { size: stat.size, mtimeMs: stat.mtimeMs };
+  }
+  fs.writeFileSync(path.join(target, "settings.ini"), "player custom settings");
+  fs.writeFileSync(path.join(incoming, "mod.json"), "new");
+  fs.writeFileSync(path.join(incoming, "settings.ini"), "new defaults");
+  const dir = path.join(root, "backup");
+  const backup = { dir, ...snapshotModFiles(incoming, target, stamps, dir) };
+  mergeModFiles(incoming, target, stamps);
+  restoreModFiles(backup, target);
+  assert.equal(fs.readFileSync(path.join(target, "mod.json"), "utf8"), "old");
+  mergeModFiles(incoming, target, stamps);
+  assert.equal(fs.readFileSync(path.join(target, "mod.json"), "utf8"), "new");
+  assert.equal(fs.existsSync(path.join(target, "removed.txt")), false);
+  assert.equal(fs.readFileSync(path.join(target, "settings.ini"), "utf8"), "player custom settings");
+});
+
 test("editions update once per new, comparable release", () => {
   assert.equal(shouldUpdateEdition({ fromVersion: "v0.5.5", toVersion: "0.5.7" }), true);
   assert.equal(shouldUpdateEdition({ fromVersion: "0.5.7", toVersion: "v0.5.7" }), false);

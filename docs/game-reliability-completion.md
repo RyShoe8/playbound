@@ -1,5 +1,40 @@
 # Game reliability: integrated status and remaining acceptance
 
+## Recovery and native mod validation — December 12
+
+The real Electron launch flow now has regression coverage for two short-lived
+child processes, the recovery prompt, edition-scoped graphics disablement and
+a successful retry resetting the failure counter. Telemetry reports both early
+exits and the successful retry. Game settings and a preference changed while
+the prompt is open survive. Process creation is substituted; these are real
+child processes, not proof of a game-specific crash fix.
+
+Mindustry 159.7 loaded Time Control after an update and after restoration of a
+compatible earlier v7 revision, using a separate Windows APPDATA directory.
+The production merge/snapshot/restore helpers produced exact file inventories;
+both native client starts reported the mod enabled with no script errors.
+An older v6 control restored its files correctly but the game rejected it as
+unsupported. Rollback cannot make an incompatible mod compatible. See
+[native evidence](acceptance/mindustry-timecontrol-laptop-20261212.json).
+The reproducible driver is `launcher/scripts/acceptance-mindustry-mod.cjs`;
+it requires Java, the game JAR, two reviewed extracted source trees and a new
+output directory. In-game behavior and the complete native launcher/manual
+rollback UI sequence remain unverified.
+
+GitHub mods without release assets previously stored a mutable branch label
+as their version. Source downloads now resolve and record an exact commit,
+and normalize the extracted folder to the existing branch layout before
+merging, preserving tracked player edits and rollback paths. Release assets
+retain their release versions. This does not add branch-change polling or
+guarantee that an update matches a host's older revision.
+
+Validation: 1,367 launcher tests passed with two platform-specific skips;
+seven Electron graphics, rollback, party-version and recovery checks passed.
+After the full suite, the source archive filename was bounded and an additional
+manual source-update regression was added: all nine source/manual-update tests
+and changed-file ESLint passed. No catalog activation or launcher release was
+performed. Cloud saves remain outside this continuation's scope.
+
 ## Party panel correction — December 12
 
 The laptop continuation still lacked the desktop handoff's stale-warning fix.
