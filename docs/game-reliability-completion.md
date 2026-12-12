@@ -1,5 +1,15 @@
 # Game reliability: integrated status and remaining acceptance
 
+## December 12 — OpenHV Linux save follow-up
+
+The standard Linux save profile is reviewed for the guarded catalog rollout.
+Released Linux 0.3.262 modules passed synthetic root-precedence, backup, restore
+and undo checks after the AppImage matched its public/admin feed SHA-512.
+The recipe preserves version subfolders, selects only `.orasav`, and leaves
+settings, replays and other mods alone. Native gameplay and custom/portable
+engine roots remain outside this evidence. See
+`catalog-reviews/openhv-linux-saves-20261212.json` for rollout status.
+
 ## December 12 — controller and Windows save coverage follow-up
 
 Public Mac and Linux feeds were verified at 0.3.262 after successful builds and
