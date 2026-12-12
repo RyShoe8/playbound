@@ -1,0 +1,32 @@
+name: Enable existing eBay affiliate tracking
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: enable-ebay-affiliate
+  cancel-in-progress: false
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - run: npm ci
+        working-directory: platform
+      - name: Enable the saved eBay campaign only
+        run: npx tsx scripts/enable-ebay-affiliate.ts --apply
+        working-directory: platform
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      - name: Verify redacted configuration
+        run: npx tsx scripts/diagnose-ebay-affiliate.ts
+        working-directory: platform
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
