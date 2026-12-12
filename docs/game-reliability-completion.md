@@ -1,5 +1,28 @@
 # Game reliability: integrated status and remaining acceptance
 
+## Native laptop measurements — December 12
+
+SuperTuxKart 1.5's own graphical profiler ran on the laptop's Intel HD Graphics
+620 with an isolated profile and explicit data root. Evidence is recorded in
+`acceptance/supertuxkart-laptop-20261212.json`. This advances native performance
+research; it does not close visual gameplay, launcher-path or multiplayer acceptance.
+The Windows window-capture helper failed (`SetIsBorderRequired`, `0x80004002`),
+so no visual acceptance is claimed. The test processes used hidden-window startup.
+
+Reproduce from `launcher` with
+`node scripts/acceptance-stk.cjs EXE DATA_ROOT NEW_OUTPUT baseline`, then a
+different output directory with `reduced`. `DATA_ROOT` contains
+`data/supertuxkart.1.5`; the output's parent must already exist. The command
+records executable identity, arguments, logs, exit status and profiler averages,
+refuses an existing output directory, and terminates its own child after ten
+minutes. Each run has a fresh settings/cache directory. Keep raw evidence local;
+review paths before sharing it.
+
+No recipe was activated: SuperTuxKart stores settings as XML, which the current
+INI/JSON hardware-defaults writer cannot seed. Any automatic preset needs a
+reusable, guarded XML capability plus visual checks and broader hardware evidence.
+The command-line reduced-effects variant is a measurement candidate only.
+
 ## Laptop continuation — December 11
 
 Resumed from pushed commit `8456d072` in `C:/Playbound-worktrees/game-reliability-laptop`.
