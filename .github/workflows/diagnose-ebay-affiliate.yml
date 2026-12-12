@@ -1,0 +1,27 @@
+name: Diagnose eBay affiliate configuration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - platform/scripts/diagnose-ebay-affiliate.ts
+      - .github/workflows/diagnose-ebay-affiliate.yml
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: platform/package-lock.json
+      - run: npm ci
+        working-directory: platform
+      - name: Read redacted eBay configuration (no writes)
+        run: npx tsx scripts/diagnose-ebay-affiliate.ts
+        working-directory: platform
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
