@@ -1,0 +1,38 @@
+{
+  "reviewedAt": "2026-12-12T12:57:49.797726+00:00",
+  "game": "openhv",
+  "platform": "linux",
+  "wave": "openhv-linux-saves-20261212",
+  "status": "reviewed for guarded rollout",
+  "sourceReceipts": [
+    {
+      "url": "https://raw.githubusercontent.com/OpenHV/OpenHV/42af818757856be2a0ec8f785b5c53de5d3fb1ee/mod.config",
+      "sha256": "7f40cbdcc643f6e2c9218632fa427afb308114754f8385a0860f7ee37afe2b85"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenRA/OpenRA/b4f3d8ae02b6bd6f4a3a5441e6d0daf7c5073787/OpenRA.Game/Platform.cs",
+      "sha256": "9bff79fa04cc151f2fcd1a26584a69b841fb5e028bc65b1a89183da9cd6721ba"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OpenRA/OpenRA/b4f3d8ae02b6bd6f4a3a5441e6d0daf7c5073787/OpenRA.Mods.Common/Widgets/Logic/GameSaveBrowserLogic.cs",
+      "sha256": "5b952b253fbc1be0648226e3b4d00692ca723935f12b23989e12e08ddbf39974"
+    }
+  ],
+  "rootSemantics": "OpenHV 20250725 pins OpenRA release-20250330. Standard Linux support root is XDG_CONFIG_HOME/openra (HOME/.config fallback for unset/empty); existing modern root wins, otherwise existing HOME/.openra wins, otherwise modern. Save child is Saves/hv/<version> and extension .orasav.",
+  "distributedClient": {
+    "version": "0.3.262",
+    "feedChannels": [
+      "latest-linux.yml",
+      "admin-linux.yml"
+    ],
+    "url": "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/PlayBound-Linux-0.3.262.AppImage",
+    "bytes": 139550264,
+    "sha512": "dVpLWBiDWAfzI3m+Ljnokh4YZo2c4L3qFemNA3AG0v/IJGws5z3rFV5D2MAoraH5XISrbIjNkGyifdzAn7M33g==",
+    "feedHashVerified": true,
+    "saveLocationsSha256": "f97f919cc2e2d192861baefcd825d45f6175852ec42682260afd11a3504a6454",
+    "validation": "Extracted packaged JavaScript executed on Windows with simulated Linux context. Both recipe tests passed against distributed modules: root precedence, invalid XDG, Windows-executable rejection, missing executable, edition opt-out, removal, junction refusal; four SaveData backup/restore/safety-undo round trips, two saves each, preserving settings/replays/other mods."
+  },
+  "scope": "Adds Linux only; preserves existing Windows/macOS recipes and sibling fields. Full expected-fixes guard. No installation, hosting or publication-state changes.",
+  "limitations": "No native Linux gameplay or in-game loading tested. Standard user folders only; Engine.SupportDir, portable Support folders and custom engine roots excluded. Same OpenHV release and maps required.",
+  "validation": "33 focused tests passed; catalog wave offline schema check passed."
+}
