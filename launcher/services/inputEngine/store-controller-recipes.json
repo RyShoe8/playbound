@@ -4,18 +4,19 @@
       "Bejeweled 2 Deluxe"
     ],
     "template": "pointer",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=3300&l=english&cc=us",
-      "https://www.scribd.com/document/51460084/readme"
+      "https://scholarworks.iu.edu/journals/index.php/artifact/article/download/3904/3599"
     ],
     "keys": {
       "middle": null,
       "scrollUp": null,
-      "scrollDown": null
+      "scrollDown": null,
+      "secondary": null,
+      "back": null
     },
     "shortcuts": [],
-    "notes": "The original GameHouse-distributed PC readme was retrieved, but covers setup/troubleshooting rather than gameplay controls. Pointer-only starter retained without claiming documented bindings."
+    "notes": "Basic pointer preview for the PC swap-gem interface shown in the original in-game How To Play screen, reproduced in Jesper Juul (2007), Figure 2, PDF page 2. Right stick positions the cursor; RT/A selects or drags adjacent gems. No undocumented right-click, wheel or keyboard actions are emitted. Keyboard/mouse preview; not tested in gameplay with a physical controller."
   },
   {
     "titles": [
@@ -39,35 +40,60 @@
       "Feeding Frenzy 2 Deluxe"
     ],
     "template": "pointer",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=3390&l=english&cc=us"
+      "https://www.gamezebo.com/reviews/feeding-frenzy-2-review/"
     ],
     "keys": {
       "middle": null,
       "scrollUp": null,
-      "scrollDown": null
+      "scrollDown": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Dash / select"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Dash / select"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Suck in prey"
+      },
+      "back": {
+        "key": "mouse:right",
+        "label": "Suck in prey"
+      }
     },
     "shortcuts": [],
-    "notes": "The PC store/manual/news review did not establish a complete control table. Pointer-only starter retained; console controller layouts do not apply to the original PC release."
+    "notes": "First-hand PC review documents mouse movement, left-click dash and right-click suck. Right stick moves the fish, RT/A dashes, LT/B sucks prey once unlocked. Use on-screen menus; console layouts are not used. Keyboard/mouse preview; not tested in gameplay with a physical controller."
   },
   {
     "titles": [
       "Peggle™ Nights"
     ],
     "template": "pointer",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=3540&l=english&cc=us",
-      "https://www.ea.com/games/peggle/peggle-nights"
+      "https://www.shockwave.com/gamelanding/pegglenights"
     ],
     "keys": {
       "middle": null,
       "scrollUp": null,
-      "scrollDown": null
+      "scrollDown": null,
+      "secondary": null,
+      "back": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Launch ball / select"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Launch ball / select"
+      }
     },
     "shortcuts": [],
-    "notes": "EA’s product page lists keyboard/mouse but not a binding table. Pointer-only starter retained; Peggle Deluxe or console controls are not silently substituted."
+    "notes": "Distributor instructions for this PC release document mouse aiming and launching. Right stick aims; RT/A launches and selects menus. This basic pointer route omits undocumented precision-aim shortcuts and secondary buttons. Keyboard/mouse preview; not tested in gameplay with a physical controller."
   },
   {
     "titles": [
@@ -96,17 +122,27 @@
       "Peggle Deluxe"
     ],
     "template": "pointer",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=3480&l=english&cc=us"
+      "https://www.shockwave.com/gamelanding/peggle"
     ],
     "keys": {
       "middle": null,
       "scrollUp": null,
-      "scrollDown": null
+      "scrollDown": null,
+      "secondary": null,
+      "back": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Launch ball / select"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Launch ball / select"
+      }
     },
     "shortcuts": [],
-    "notes": "The original PC readme reference was located but accessible control documentation was not obtained. Pointer-only starter retained; enhanced community ports do not establish original PC support."
+    "notes": "Distributor instructions for this PC release document mouse aiming and launching. Right stick aims; RT/A launches and selects menus. This basic pointer route omits undocumented precision-aim shortcuts and secondary buttons. Keyboard/mouse preview; not tested in gameplay with a physical controller."
   },
   {
     "titles": [
@@ -130,39 +166,60 @@
       "Command & Conquer™ Remastered Collection"
     ],
     "template": "cursor",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=1213210&l=english&cc=us"
+      "https://www.cnc-inside.de/remastered/guide/command-and-conquer-remastered-hotkeys",
+      "https://db.cnc-inside.com/storage/v1/object/public/article-images/command-and-conquer-remastered-hotkeys-1743370037577-1.png",
+      "https://www.reddit.com/r/commandandconquer/comments/i7h0ih/list_of_cc_remastered_hotkeys/"
     ],
-    "keys": {},
-    "shortcuts": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8"
-    ],
-    "notes": "EA-released original engine key defaults are not sufficient for the remaster’s frontend and selectable presets. Official hotkey page retrieval failed. Remaster-specific defaults remain unverified."
+    "keys": {
+      "up": null, "down": null, "left": null, "right": null,
+      "select": { "key": "mouse:left", "label": "Left click (check mouse preset)" },
+      "secondary": { "key": "mouse:right", "label": "Right click (check mouse preset)" },
+      "confirm": { "key": "A", "label": "Select all visible units" },
+      "back": { "key": "S", "label": "Stop" },
+      "space": { "key": "G", "label": "Guard" },
+      "tab": { "key": "X", "label": "Scatter" },
+      "inventory": { "key": "H", "label": "Construction yard" },
+      "previous": { "key": "Comma", "label": "Previous unit" },
+      "next": { "key": "Period", "label": "Next unit" },
+      "scrollUp": null, "scrollDown": null, "middle": null, "menu": null
+    },
+    "shortcuts": ["1", "2", "3", "4", "W", "E", "R", "T"],
+    "notes": "Remaster-specific config-file transcription by daiwuff, reproduced by C&C Inside. A selects visible units, B stops, X guards, Y scatters; Back returns to the construction yard. D-pad cycles units. LB exposes four command groups and structures/infantry/vehicles/superweapons tabs. Hold LS (Ctrl) with a group to assign it, RB (Shift) to add. Right stick points and edge-scrolls. Mouse order/cancel behavior depends on the selected classic/modern preset; compare in settings. Preview; not gameplay tested."
   },
   {
     "titles": [
       "Zuma Deluxe"
     ],
     "template": "pointer",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=3330&l=english&cc=us"
+      "https://www.scribd.com/document/26206789/Zuma-Deluxe-Copyright-2003-2004-PopCap"
     ],
     "keys": {
       "middle": null,
       "scrollUp": null,
-      "scrollDown": null
+      "scrollDown": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Fire ball / select"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Fire ball / select"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Swap ball"
+      },
+      "back": {
+        "key": "mouse:right",
+        "label": "Swap ball"
+      }
     },
     "shortcuts": [],
-    "notes": "The original PC manual/readme could not be obtained in this review. Pointer-only starter retained; console ports and community ports are not evidence of original PC native support."
+    "notes": "Original PopCap PC readme, distributed by GameHouse: aim with right stick, fire with RT/A, swap the held/next ball with LT/B. Use the on-screen Menu button for options. Extra keyboard shortcuts are omitted. Keyboard/mouse preview; not tested in gameplay with a physical controller."
   },
   {
     "titles": [
@@ -256,23 +313,33 @@
     "titles": [
       "RAVEN2"
     ],
-    "template": "fps",
-    "assurance": "starter",
+    "template": "cursor",
+    "assurance": "documented",
     "sources": [
-      "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      "https://guide.netmarble.com/raven2/58",
+      "https://guide.netmarble.com/raven2/59",
+      "https://sgimage.netmarble.com/images/netmarble/raven2/20251016/pwbd1760615278054.png"
     ],
-    "keys": {},
-    "shortcuts": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8"
-    ],
-    "notes": "Store identity evidence was checked; searches did not establish an accessible publisher PC control table. Mobile or other-platform support must not be substituted."
+    "keys": {
+      "up": { "key": "W", "label": "Move forward" },
+      "down": { "key": "S", "label": "Move back" },
+      "left": { "key": "A", "label": "Move left" },
+      "right": { "key": "D", "label": "Move right" },
+      "secondary": null,
+      "confirm": { "key": "Space", "label": "Attack" },
+      "back": { "key": "Tab", "label": "Change target" },
+      "space": { "key": "Z", "label": "Pick up" },
+      "tab": { "key": "T", "label": "Toggle auto-combat" },
+      "shift": { "key": "C", "label": "Camera perspective" },
+      "control": null,
+      "middle": null,
+      "inventory": { "key": "I", "label": "Inventory" },
+      "menu": { "key": "U", "label": "Menu" },
+      "previous": { "key": "M", "label": "Map" },
+      "next": { "key": "K", "label": "Skills" }
+    },
+    "shortcuts": ["F1", "F2", "F3", "F4", "F5", "F6", "Q", "Enter"],
+    "notes": "Netmarble PC guide and Key Bindings screenshot: left stick moves; A attacks, B changes target, X picks up loot, Y toggles auto-combat, RB changes camera perspective. Back opens Inventory, Start the menu, D-pad zooms/opens map and skills; LB exposes six quick slots, quest and chat. Right stick points; RT selects/drags. Terrain-click movement depends on the player setting, which is not changed. Preview; no physical-controller gameplay or online compatibility verification."
   },
   {
     "titles": [
@@ -506,23 +573,58 @@
       "Probably Stolen - Cyberpunk Shopkeeper Sim"
     ],
     "steamId": "4348910",
-    "template": "fps",
-    "assurance": "starter",
+    "template": "cursor",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=4348910&l=english&cc=us"
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137119282",
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643347661",
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302240176",
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262702145"
     ],
-    "keys": {},
-    "shortcuts": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8"
-    ],
-    "notes": "Official updates describe toolbox number-key assignment and mouse/keyboard fixes, but do not establish all defaults. Number keys may depend on the player’s assigned tools."
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / drag"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Item menu / cancel"
+      },
+      "confirm": {
+        "key": "Space",
+        "label": "Advance dialogue"
+      },
+      "back": {
+        "key": "B",
+        "label": "Call next customer / hold to dismiss"
+      },
+      "space": {
+        "key": "Q",
+        "label": "Rotate left"
+      },
+      "tab": {
+        "key": "E",
+        "label": "Rotate right"
+      },
+      "shift": null,
+      "control": null,
+      "middle": {
+        "key": "mouse:middle",
+        "label": "Flip held item"
+      },
+      "menu": null,
+      "inventory": null,
+      "scrollUp": null,
+      "scrollDown": null,
+      "previous": null,
+      "next": null
+    },
+    "shortcuts": [],
+    "notes": "Developer patch notes establish pointer-driven inventory, Q/E rotation, middle-click flip, Space dialogue advance and B bell (hold dismisses). Right stick points, triggers click/drag and cancel, X/Y rotate, RS flips, A advances dialogue, B operates the bell. Tool assignments remain in the interface; this replaces the inappropriate shooter starter. Keyboard/mouse preview; not tested in gameplay with a physical controller."
   },
   {
     "titles": [
@@ -530,22 +632,68 @@
     ],
     "steamId": "2272360",
     "template": "cursor",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=2272360&l=english&cc=us"
+      "https://metabot.gg/en/dawn-of-war-4/hotkeys"
     ],
-    "keys": {},
+    "keys": {
+      "up": {
+        "key": "W",
+        "label": "Camera forward"
+      },
+      "down": {
+        "key": "S",
+        "label": "Camera back"
+      },
+      "left": {
+        "key": "A",
+        "label": "Camera left"
+      },
+      "right": {
+        "key": "D",
+        "label": "Camera right"
+      },
+      "confirm": {
+        "key": "Y",
+        "label": "Attack move"
+      },
+      "back": {
+        "key": "C",
+        "label": "Halt"
+      },
+      "space": {
+        "key": "F",
+        "label": "Ability 1 / production 1"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Cycle units"
+      },
+      "inventory": {
+        "key": "B",
+        "label": "Build menu"
+      },
+      "previous": {
+        "key": "Q",
+        "label": "Rotate clockwise"
+      },
+      "next": {
+        "key": "E",
+        "label": "Rotate counter-clockwise"
+      },
+      "middle": null
+    },
     "shortcuts": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8"
+      "G",
+      "H",
+      "J",
+      "K",
+      "F1",
+      "F2",
+      "F3",
+      "F4"
     ],
-    "notes": "Official Patch 1 documents input and selection fixes, without a usable complete default key table. Do not reuse Dawn of War III controls as evidence."
+    "notes": "Standard hotkey preset, build 7037.119288, extracted by MetaBot. Camera movement/rotation, selection/orders, attack-move, halt, unit cycling, build menu, ability grid and stratagems. Context changes the ability keys when a building is selected. Unmapped retreat/reinforce and specialist menus remain available through the pointer; do not use the Classic preset. Keyboard/mouse preview; compare with the named preset in your installed build. No physical-controller gameplay or online compatibility has been verified."
   },
   {
     "titles": [
@@ -577,22 +725,71 @@
     ],
     "steamId": "3393110",
     "template": "fps",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=3393110&l=english&cc=us"
+      "https://aion2data.com/controls"
     ],
-    "keys": {},
+    "keys": {
+      "crouch": {
+        "key": "V",
+        "label": "Start / stop flight"
+      },
+      "reload": {
+        "key": "C",
+        "label": "Mount / dismount"
+      },
+      "use": {
+        "key": "F",
+        "label": "Interact"
+      },
+      "melee": {
+        "key": "Tab",
+        "label": "Change target"
+      },
+      "inventory": {
+        "key": "I",
+        "label": "Cube inventory"
+      },
+      "map": {
+        "key": "M",
+        "label": "Map"
+      },
+      "select": {
+        "key": "mouse:left",
+        "label": "Quick skill 1 / select"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Quick skill 2"
+      },
+      "slot1": {
+        "key": "F1",
+        "label": "Consumable 1"
+      },
+      "slot2": {
+        "key": "F2",
+        "label": "Consumable 2"
+      },
+      "slot3": {
+        "key": "F3",
+        "label": "Consumable 3"
+      },
+      "slot4": {
+        "key": "F4",
+        "label": "Consumable 4"
+      }
+    },
     "shortcuts": [
       "1",
       "2",
       "3",
       "4",
-      "5",
-      "6",
-      "7",
-      "8"
+      "Q",
+      "E",
+      "LeftAlt",
+      "K"
     ],
-    "notes": "Official October patch notes mention movement-control settings fixes but do not specify the default bindings. No native controller claim established."
+    "notes": "Aion2Data extraction of PC key settings for build 2026.11.11. WASD movement, jump/glide, sprint, flight, mount, interaction, quick skills and four consumables. LB gives skill slots, cursor modifier and Skills. Higher quickslots and modified flight commands still require keyboard/menu access. This does not certify the separate native gamepad route. Keyboard/mouse preview; compare with the named preset in your installed build. No physical-controller gameplay or online compatibility has been verified."
   },
   {
     "titles": [
@@ -623,22 +820,32 @@
     ],
     "steamId": "4262460",
     "template": "fps",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=4262460&l=english&cc=us"
+      "https://robrunwikijp.com/en/controls/"
     ],
-    "keys": {},
+    "keys": {
+      "melee": {
+        "key": "V",
+        "label": "Melee"
+      },
+      "map": {
+        "key": "mouse:middle",
+        "label": "Party marker"
+      },
+      "inventory": null
+    },
     "shortcuts": [
-      "1",
-      "2",
-      "3",
-      "4",
+      "F",
+      "Z",
+      "X",
+      "B",
       "5",
       "6",
-      "7",
-      "8"
+      "Q",
+      "G"
     ],
-    "notes": "Reviewed 25 official announcements; the controls keyword match describes territory control, not input bindings. No complete default control table was established."
+    "notes": "Build 4055 PC input settings transcribed by ROB RUN WIKI. Core on-foot movement, aim, fire, reload and interaction; RB melees and RS marks. Hold Y for Take All; LB+A masks up or drops cargo. LB also exposes holster, shoulder, aim mode, quick slots, surrender and bribe. This is an on-foot layout; vehicle and helicopter-specific actions may require a keyboard. Keyboard/mouse preview; compare with the named preset in your installed build. No physical-controller gameplay or online compatibility has been verified."
   },
   {
     "titles": [
@@ -646,31 +853,61 @@
     ],
     "steamId": "570",
     "template": "cursor",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=570&l=english&cc=us"
+      "https://dota2-tools.com/hotkeys/"
     ],
     "keys": {
-      "inventory": {
-        "key": "Tab",
-        "label": "Scoreboard"
+      "confirm": {
+        "key": "Q",
+        "label": "Ability 1"
+      },
+      "back": {
+        "key": "W",
+        "label": "Ability 2"
       },
       "space": {
-        "key": "Space",
-        "label": "Camera / Space"
-      }
+        "key": "E",
+        "label": "Ability 3"
+      },
+      "tab": {
+        "key": "R",
+        "label": "Ultimate"
+      },
+      "inventory": {
+        "key": "F1",
+        "label": "Select hero"
+      },
+      "previous": {
+        "key": "A",
+        "label": "Attack move"
+      },
+      "next": {
+        "key": "S",
+        "label": "Stop"
+      },
+      "scrollUp": {
+        "key": "D",
+        "label": "Ability 4"
+      },
+      "scrollDown": {
+        "key": "F",
+        "label": "Ability 5"
+      },
+      "control": null,
+      "shift": null
     },
     "shortcuts": [
-      "Q",
-      "W",
-      "E",
-      "R",
-      "D",
-      "F",
-      "1",
-      "2"
+      "Z",
+      "X",
+      "C",
+      "V",
+      "B",
+      "N",
+      "T",
+      "F4"
     ],
-    "notes": "Recent official announcements do not establish current controller support or a complete default binding table. Historical experimental controller support is insufficient to claim current native support."
+    "notes": "Valve default template transcribed from the game key file by Dota2 Tools. Face buttons cast core abilities, D-pad up/down covers extra abilities, Back selects the hero; LB provides six item slots, teleport and shop. Left stick pans the camera; RT selects and LT issues orders. Uses normal cursor-targeted casting; legacy and WASD presets differ. Keyboard/mouse preview; compare with the named preset in your installed build. No physical-controller gameplay or online compatibility has been verified."
   },
   {
     "titles": [

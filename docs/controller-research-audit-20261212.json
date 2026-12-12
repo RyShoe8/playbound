@@ -3,8 +3,8 @@
   "baselineCommit": "1975ec99",
   "scope": "Original 70 starter storefront slots across Steam, Epic and EA (65 distinct game identities). Research review is complete for each slot; unresolved means evidence was insufficient, not that a game-specific profile is finished.",
   "summary": {
-    "documented_preview": 36,
-    "reviewed_unresolved": 29,
+    "documented_preview": 48,
+    "reviewed_unresolved": 17,
     "publisher_declared_native": 5
   },
   "entries": [
@@ -35,11 +35,10 @@
         "store": "steam",
         "storeId": "570"
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Recent official announcements do not establish current controller support or a complete default binding table. Historical experimental controller support is insufficient to claim current native support. Follow-up inspection of shipped game/dota/cfg user_keys_default, configdefaults.pc and configschema found no gameplay-default table; game/core/cfg contains engine/debug bindings and must not be used as Dota gameplay defaults.",
+      "outcome": "documented_preview",
+      "finding": "Valve default template transcribed from the game key file by Dota2 Tools. Face buttons cast core abilities, D-pad up/down covers extra abilities, Back selects the hero; LB provides six item slots, teleport and shop. Left stick pans the camera; RT selects and LT issues orders. Uses normal cursor-targeted casting; legacy and WASD presets differ. Keyboard/mouse preview; compare with the named preset in your installed build. No physical-controller gameplay or online compatibility has been verified.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=570&l=english&cc=us",
-        "https://github.com/SteamTracking/GameTracking-Dota2/tree/master/game/dota/cfg"
+        "https://dota2-tools.com/hotkeys/"
       ],
       "officialNewsArticlesChecked": 100,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -57,10 +56,10 @@
         "store": "steam",
         "storeId": "4262460"
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Reviewed 25 official announcements; the controls keyword match describes territory control, not input bindings. No complete default control table was established.",
+      "outcome": "documented_preview",
+      "finding": "Build 4055 PC input settings transcribed by ROB RUN WIKI. Core on-foot movement, aim, fire, reload and interaction; RB melees and RS marks. Hold Y for Take All; LB+A masks up or drops cargo. LB also exposes holster, shoulder, aim mode, quick slots, surrender and bribe. This is an on-foot layout; vehicle and helicopter-specific actions may require a keyboard. Keyboard/mouse preview; compare with the named preset in your installed build. No physical-controller gameplay or online compatibility has been verified.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=4262460&l=english&cc=us"
+        "https://robrunwikijp.com/en/controls/"
       ],
       "officialNewsArticlesChecked": 25,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -141,10 +140,10 @@
         "store": "steam",
         "storeId": "3393110"
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Official October patch notes mention movement-control settings fixes but do not specify the default bindings. No native controller claim established.",
+      "outcome": "documented_preview",
+      "finding": "Aion2Data extraction of PC key settings for build 2026.11.11. WASD movement, jump/glide, sprint, flight, mount, interaction, quick skills and four consumables. LB gives skill slots, cursor modifier and Skills. Higher quickslots and modified flight commands still require keyboard/menu access. This does not certify the separate native gamepad route. Keyboard/mouse preview; compare with the named preset in your installed build. No physical-controller gameplay or online compatibility has been verified.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=3393110&l=english&cc=us"
+        "https://aion2data.com/controls"
       ],
       "officialNewsArticlesChecked": 100,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -184,10 +183,10 @@
         "store": "steam",
         "storeId": "2272360"
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Official Patch 1 documents input and selection fixes, without a usable complete default key table. Do not reuse Dawn of War III controls as evidence.",
+      "outcome": "documented_preview",
+      "finding": "Standard hotkey preset, build 7037.119288, extracted by MetaBot. Camera movement/rotation, selection/orders, attack-move, halt, unit cycling, build menu, ability grid and stratagems. Context changes the ability keys when a building is selected. Unmapped retreat/reinforce and specialist menus remain available through the pointer; do not use the Classic preset. Keyboard/mouse preview; compare with the named preset in your installed build. No physical-controller gameplay or online compatibility has been verified.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=2272360&l=english&cc=us"
+        "https://metabot.gg/en/dawn-of-war-4/hotkeys"
       ],
       "officialNewsArticlesChecked": 53,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -227,10 +226,13 @@
         "store": "steam",
         "storeId": "4348910"
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Official updates describe toolbox number-key assignment and mouse/keyboard fixes, but do not establish all defaults. Number keys may depend on the player’s assigned tools.",
+      "outcome": "documented_preview",
+      "finding": "Developer patch notes establish pointer-driven inventory, Q/E rotation, middle-click flip, Space dialogue advance and B bell (hold dismisses). Right stick points, triggers click/drag and cancel, X/Y rotate, RS flips, A advances dialogue, B operates the bell. Tool assignments remain in the interface; this replaces the inappropriate shooter starter. Keyboard/mouse preview; not tested in gameplay with a physical controller.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=4348910&l=english&cc=us"
+        "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137119282",
+        "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643347661",
+        "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302240176",
+        "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262702145"
       ],
       "officialNewsArticlesChecked": 26,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -683,10 +685,12 @@
         ],
         "appNames": []
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Store identity evidence was checked; searches did not establish an accessible publisher PC control table. Mobile or other-platform support must not be substituted.",
+      "outcome": "documented_preview",
+      "finding": "Netmarble PC guide and Key Bindings screenshot: left stick moves; A attacks, B changes target, X picks up loot, Y toggles auto-combat, RB changes camera perspective. Back opens Inventory, Start the menu, D-pad zooms/opens map and skills; LB exposes six quick slots, quest and chat. Right stick points; RT selects/drags. Terrain-click movement depends on the player setting, which is not changed. Preview; no physical-controller gameplay or online compatibility verification.",
       "sources": [
-        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+        "https://guide.netmarble.com/raven2/58",
+        "https://guide.netmarble.com/raven2/59",
+        "https://sgimage.netmarble.com/images/netmarble/raven2/20251016/pwbd1760615278054.png"
       ],
       "manualSearch": {
         "title": "RAVEN2",
@@ -1007,10 +1011,10 @@
           "Zuma Deluxe"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "The original PC manual/readme could not be obtained in this review. Pointer-only starter retained; console ports and community ports are not evidence of original PC native support.",
+      "outcome": "documented_preview",
+      "finding": "Original PopCap PC readme, distributed by GameHouse: aim with right stick, fire with RT/A, swap the held/next ball with LT/B. Use the on-screen Menu button for options. Extra keyboard shortcuts are omitted. Keyboard/mouse preview; not tested in gameplay with a physical controller.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=3330&l=english&cc=us"
+        "https://www.scribd.com/document/26206789/Zuma-Deluxe-Copyright-2003-2004-PopCap"
       ],
       "officialNewsArticlesChecked": 0,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -1052,10 +1056,12 @@
           "Command & Conquer™ Remastered Collection"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "EA-released original engine key defaults are not sufficient for the remaster’s frontend and selectable presets. Official hotkey page retrieval failed. Remaster-specific defaults remain unverified.",
+      "outcome": "documented_preview",
+      "finding": "Remaster-specific config-file transcription by daiwuff, reproduced by C&C Inside. A selects visible units, B stops, X guards, Y scatters; Back returns to the construction yard. D-pad cycles units. LB exposes four command groups and structures/infantry/vehicles/superweapons tabs. Hold LS (Ctrl) with a group to assign it, RB (Shift) to add. Right stick points and edge-scrolls. Mouse order/cancel behavior depends on the selected classic/modern preset; compare in settings. Preview; not gameplay tested.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=1213210&l=english&cc=us"
+        "https://www.cnc-inside.de/remastered/guide/command-and-conquer-remastered-hotkeys",
+        "https://db.cnc-inside.com/storage/v1/object/public/article-images/command-and-conquer-remastered-hotkeys-1743370037577-1.png",
+        "https://www.reddit.com/r/commandandconquer/comments/i7h0ih/list_of_cc_remastered_hotkeys/"
       ],
       "officialNewsArticlesChecked": 12,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -1242,10 +1248,10 @@
           "Peggle Deluxe"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "The original PC readme reference was located but accessible control documentation was not obtained. Pointer-only starter retained; enhanced community ports do not establish original PC support.",
+      "outcome": "documented_preview",
+      "finding": "Distributor instructions for this PC release document mouse aiming and launching. Right stick aims; RT/A launches and selects menus. This basic pointer route omits undocumented precision-aim shortcuts and secondary buttons. Keyboard/mouse preview; not tested in gameplay with a physical controller.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=3480&l=english&cc=us"
+        "https://www.shockwave.com/gamelanding/peggle"
       ],
       "officialNewsArticlesChecked": 0,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -1380,11 +1386,10 @@
           "Peggle™ Nights"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "EA’s product page lists keyboard/mouse but not a binding table. Pointer-only starter retained; Peggle Deluxe or console controls are not silently substituted.",
+      "outcome": "documented_preview",
+      "finding": "Distributor instructions for this PC release document mouse aiming and launching. Right stick aims; RT/A launches and selects menus. This basic pointer route omits undocumented precision-aim shortcuts and secondary buttons. Keyboard/mouse preview; not tested in gameplay with a physical controller.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=3540&l=english&cc=us",
-        "https://www.ea.com/games/peggle/peggle-nights"
+        "https://www.shockwave.com/gamelanding/pegglenights"
       ],
       "officialNewsArticlesChecked": 10,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -1541,10 +1546,10 @@
           "Feeding Frenzy 2 Deluxe"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "The PC store/manual/news review did not establish a complete control table. Pointer-only starter retained; console controller layouts do not apply to the original PC release.",
+      "outcome": "documented_preview",
+      "finding": "First-hand PC review documents mouse movement, left-click dash and right-click suck. Right stick moves the fish, RT/A dashes, LT/B sucks prey once unlocked. Use on-screen menus; console layouts are not used. Keyboard/mouse preview; not tested in gameplay with a physical controller.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=3390&l=english&cc=us"
+        "https://www.gamezebo.com/reviews/feeding-frenzy-2-review/"
       ],
       "officialNewsArticlesChecked": 0,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -1611,11 +1616,10 @@
           "Bejeweled 2 Deluxe"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "The original GameHouse-distributed PC readme was retrieved, but covers setup/troubleshooting rather than gameplay controls. Pointer-only starter retained without claiming documented bindings.",
+      "outcome": "documented_preview",
+      "finding": "Basic pointer preview for the PC swap-gem interface shown in the original in-game How To Play screen, reproduced in Jesper Juul (2007), Figure 2, PDF page 2. Right stick positions the cursor; RT/A selects or drags adjacent gems. No undocumented right-click, wheel or keyboard actions are emitted. Keyboard/mouse preview; not tested in gameplay with a physical controller.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=3300&l=english&cc=us",
-        "https://www.scribd.com/document/51460084/readme"
+        "https://scholarworks.iu.edu/journals/index.php/artifact/article/download/3904/3599"
       ],
       "officialNewsArticlesChecked": 0,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
