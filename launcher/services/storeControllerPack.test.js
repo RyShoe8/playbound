@@ -35,6 +35,21 @@ test("documented RPG and strategy profiles retain their distinct commands", () =
   assert.equal(output("24800", "inventory"), "H");
   assert.equal(storeControlProfile({ store: "steam", storeId: "17300" }, "fixture"), null);
 });
+
+test("DayZ preview uses current on-foot actions instead of legacy vault and stance keys", () => {
+  const profile = storeControlProfile({ store: "steam", storeId: "221100" }, "fixture");
+  const output = id => profile.actions.find(row => row.id === id).output;
+  assert.equal(profile.assurance, "documented");
+  assert.equal(output("jump").vk, "Space");
+  assert.equal(output("crouch").vk, "C");
+  assert.equal(output("map").vk, "LeftAlt");
+  assert.equal(output("slot4").vk, "Q");
+  assert.equal(output("slot2").vk, "E");
+  assert.deepEqual(output("slot1"), { type: "mouseWheel", delta: 120 });
+  assert.ok(!profile.actions.some(row => ["V", "Z"].includes(row.output.vk)));
+  assert.equal(profile.antiCheatCompatibility, "unknown");
+  assert.deepEqual(profile.testedControllers, []);
+});
 test("guide exposes emitted keys, notes and shortcut layers without mutating the profile", () => {
   const profile = storeControlProfile({ store: "steam", storeId: "24980" }, "fixture");
   const snapshot = JSON.stringify(profile);

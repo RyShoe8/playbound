@@ -1,11 +1,11 @@
 {
-  "reviewedAt": "2026-12-12T11:45:55.298520+00:00",
+  "reviewedAt": "2026-12-12T12:25:34.368633+00:00",
   "baselineCommit": "1975ec99",
   "scope": "Original 70 starter storefront slots across Steam, Epic and EA (65 distinct game identities). Research review is complete for each slot; unresolved means evidence was insufficient, not that a game-specific profile is finished.",
   "summary": {
-    "documented_preview": 53,
+    "documented_preview": 54,
     "publisher_declared_native": 5,
-    "reviewed_unresolved": 12
+    "reviewed_unresolved": 11
   },
   "entries": [
     {
@@ -318,10 +318,10 @@
         "store": "steam",
         "storeId": "221100"
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Controller references in recent official announcements explicitly concern console players. PC defaults and PC native support were not established by those announcements.",
+      "outcome": "documented_preview",
+      "finding": "Basic on-foot PC preview from Sam Chandler's May 2025 controls reference. A jumps/vaults; B crouches (hold for prone); Y interacts; RB holds breath/walks; RS free-looks. D-pad left/right leans and up/down sends the mouse wheel. LB provides hotbar slots 1–8. R has context-sensitive chamber/magazine behavior; inventory dragging, vehicles and advanced actions may need mouse/keyboard. Compare against your current PC bindings. Physical controller gameplay and anti-cheat compatibility are untested.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=221100&l=english&cc=us"
+        "https://www.shacknews.com/article/144311/dayz-pc-keybindings-controls"
       ],
       "officialNewsArticlesChecked": 100,
       "newsEvidence": "controller-publisher-news-research-20261212.json",

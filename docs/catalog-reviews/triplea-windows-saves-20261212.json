@@ -1,0 +1,73 @@
+{
+  "reviewedAt": "2026-12-12T12:29:31.783943+00:00",
+  "game": "triplea",
+  "platform": "win32",
+  "upstreamVersion": "2026-12.16.15929",
+  "upstreamCommit": "1cd11485925101bc2bee0f0eb3af058151d2df12",
+  "sourceReceipts": [
+    {
+      "url": "https://raw.githubusercontent.com/triplea-game/triplea/1cd11485925101bc2bee0f0eb3af058151d2df12/game-app/game-core/src/main/java/games/strategy/engine/ClientFileSystemHelper.java",
+      "sha256": "b5d2ad80fc10ecab26b554db0f637a2794126b8605dde1faaa67b97883774e72"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/triplea-game/triplea/1cd11485925101bc2bee0f0eb3af058151d2df12/game-app/game-core/src/main/java/games/strategy/triplea/settings/ClientSetting.java",
+      "sha256": "fc7c4964854642bbc990a88318986267ae185557c426c365aeb172f213ba61c8"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/triplea-game/triplea/1cd11485925101bc2bee0f0eb3af058151d2df12/game-app/game-core/src/main/java/games/strategy/engine/framework/GameDataFileUtils.java",
+      "sha256": "a586bf29f82a48735e79c636b19220023acbd40e9a3dcef95ed765fc95bf9a62"
+    }
+  ],
+  "distributedClients": [
+    {
+      "version": "0.3.258",
+      "packageVersion": "0.3.258",
+      "installerBytes": 133560518,
+      "installerSha512": "5UgEVIf7LpVD+UVy6w75yojECdk1IpeL8PjV38uKqYcxxlngr53dOcW8qdqGqMbQLnsvYQUZ7I3ldWo8+6HLBw==",
+      "moduleSha256": "143c8b064de0333d38b534ccbfb55deeb50c99629c6e79dcf74e577933cdf174",
+      "preferredRoot": true,
+      "missingRootFallback": true,
+      "filteredPolicy": true
+    },
+    {
+      "version": "0.3.260",
+      "packageVersion": "0.3.260",
+      "installerBytes": 133600528,
+      "installerSha512": "KSWva8sIzbSwN/hkxl7/OVg8REQ6mtGaLhuTYaeV5KItmowQrKBDEgDUWePHS1lG22+IWP0hEXtoxvL8e5YbsA==",
+      "moduleSha256": "143c8b064de0333d38b534ccbfb55deeb50c99629c6e79dcf74e577933cdf174",
+      "preferredRoot": true,
+      "missingRootFallback": true,
+      "filteredPolicy": true
+    }
+  ],
+  "syntheticRoundtrips": [
+    {
+      "version": "0.3.258",
+      "preferredRoot": false,
+      "selectedFilesRestored": 3,
+      "settingsPreserved": true
+    },
+    {
+      "version": "0.3.258",
+      "preferredRoot": true,
+      "selectedFilesRestored": 3,
+      "settingsPreserved": true
+    },
+    {
+      "version": "0.3.260",
+      "preferredRoot": false,
+      "selectedFilesRestored": 3,
+      "settingsPreserved": true
+    },
+    {
+      "version": "0.3.260",
+      "preferredRoot": true,
+      "selectedFilesRestored": 3,
+      "settingsPreserved": true
+    }
+  ],
+  "scope": "Adds Windows standard-user-folder saves only. Existing macOS profile and all sibling fixes preserved. No changes to installation, multiplayer, hosting, editions or publication state.",
+  "limitations": "No native gameplay or in-game save loading performed. Custom save-folder preference, Java user.home overrides and externally saved files are outside this profile. Matching engine and maps required.",
+  "wave": "triplea-windows-saves-20261212",
+  "status": "prepared; not applied"
+}
