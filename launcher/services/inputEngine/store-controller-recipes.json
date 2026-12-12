@@ -319,24 +319,55 @@
       "Europa Universalis IV"
     ],
     "template": "cursor",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=236850&l=english&cc=us",
-      "https://api.egdata.app/collections/most-played?limit=50&page=2",
-      "https://eu4.paradoxwikis.com/Controls"
+      "https://forumcontent.paradoxplaza.com/public/79250/EuropaUniversalisIV_Manual.pdf",
+      "https://support.paradoxplaza.com/hc/en-us/articles/203530477-Manuals"
     ],
-    "keys": {},
-    "shortcuts": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8"
-    ],
-    "notes": "Official news did not provide a current binding table and the Paradox controls page could not be retrieved. Political controller references are not gamepad evidence."
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "tab": null,
+      "shift": null,
+      "control": null,
+      "middle": null,
+      "menu": null,
+      "inventory": null,
+      "previous": null,
+      "next": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Select army / interface"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Move selected army / dismiss alert"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select army / interface"
+      },
+      "back": {
+        "key": "mouse:right",
+        "label": "Move selected army / dismiss alert"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Pause / resume"
+      },
+      "scrollUp": {
+        "key": "wheel:120",
+        "label": "Zoom in"
+      },
+      "scrollDown": {
+        "key": "wheel:-120",
+        "label": "Zoom out"
+      }
+    },
+    "shortcuts": [],
+    "notes": "Basic strategy preview from Paradox's original PC manual, pages 18, 22, 24, 27 and 67. Right stick points and pans at screen edges; RT/A selects; LT/B moves the selected army or dismisses the pointed alert; X pauses; D-pad up/down zooms. Use the pointer for speed buttons and other panels. Generic numeric shortcuts and undocumented camera keys are omitted. Original manual defaults may differ from later patches or custom bindings; compare with your installed build. Not tested in gameplay with a physical controller."
   },
   {
     "titles": [

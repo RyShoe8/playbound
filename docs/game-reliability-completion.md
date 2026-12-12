@@ -32,9 +32,9 @@ changes and passed all repository checks (`48969061126`). Blank template and
 query-parameter fields correctly use the default campaign handling.
 
 The follow-up in PR #106 adds a manual-sourced Galactic Adventures captain
-mapping and a firsthand-review-sourced Zuma's Revenge pointer preview after
-the release cut: 50 documented previews, five native declarations, and 15
-unresolved slots. These profiles are not included in released 0.3.261 artifacts.
+mapping, a firsthand-review-sourced Zuma's Revenge pointer preview, and a
+manual-sourced Europa Universalis IV basic strategy preview after the release
+cut: 51 documented previews, five native declarations, and 14 unresolved slots. These profiles are not included in released 0.3.261 artifacts.
 
 Remaining acceptance includes populated store-library discovery and launch,
 two-machine party correction and Join,
