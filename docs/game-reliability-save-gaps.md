@@ -2,7 +2,7 @@
 
 ## December 12 follow-up
 
-OpenHV Linux now has a reviewed standard-folder recipe in
+OpenHV Linux now has an applied standard-folder recipe in
 `platform/scripts/catalog-waves/openhv-linux-saves-20261212.json`. The current
 public/admin Linux 0.3.262 AppImage was downloaded and verified against its feed
 SHA-512. Its packaged save modules passed root-selection and four synthetic
@@ -15,6 +15,9 @@ and Stardew Linux already has a native-runtime-gated XDG profile. Unknown Horizo
 now has a Debian Linux install route, but its live saves remain Windows-only;
 Linux save activation still needs package/runtime validation. Do not reuse the
 old missing-route or missing-client-capability explanations as current blockers.
+The current Debian stable index has no Unknown Horizons package; oldstable,
+testing and unstable do. The distribution route is implemented but availability
+depends on configured repositories. See the December 12 package review.
 
 
 Audit date: 2026-12-07. Observed live data: 2026-12-08T00:41:03.787Z.
