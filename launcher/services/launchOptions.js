@@ -57,8 +57,8 @@ async function applyOptions({ fixes, slug, editionSlug, settings, ctx, run = cat
   const applied = { ...(settings?.launchOptionsApplied?.[appliedKey] || {}) };
   for (const option of options) {
     if (isOn(settings, slug, editionSlug, option.id)) {
-      const result = await run({ configs: option.whenOn }, { ...ctx, slug, editionSlug });
-      if (result?.ok === false) continue;
+      await run({ configs: option.whenOn }, { ...ctx, slug, editionSlug });
+      // A partially successful enable still needs its off rules later.
       applied[option.id] = true;
     } else if (applied[option.id]) {
       if (Array.isArray(option.whenOff)) {

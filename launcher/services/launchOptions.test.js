@@ -26,6 +26,21 @@ const fps = {
 };
 const fixes = { options: [widescreen, fps] };
 
+test("partially applied enhancements retain their off rules", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "option-partial-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const ini = path.join(dir, "game.ini");
+  fs.writeFileSync(ini, "[Display]\nWidescreen=0\n");
+  const partial = { options: [{ ...widescreen, whenOn: [...widescreen.whenOn, { writer: "unknown-writer" }] }] };
+  const input = { fixes: partial, slug: "g", ctx: { info: { dir }, platform: "win32" } };
+  let settings = await options.applyOptions({ ...input, settings: options.choose({}, "g", null, "widescreen", true) });
+  assert.match(fs.readFileSync(ini, "utf8"), /Widescreen=1/);
+  settings = options.choose(settings, "g", null, "widescreen", false);
+  const restored = await options.applyOptions({ ...input, settings });
+  assert.match(fs.readFileSync(ini, "utf8"), /Widescreen=0/);
+  assert.deepEqual(restored.launchOptionsApplied, {});
+});
+
 test("failed real config writes retain reversal state and retry successfully", async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "option-retry-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

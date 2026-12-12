@@ -22,8 +22,9 @@ now restores the following behavior:
 
 Laptop validation: **1,360 launcher tests passed, two platform-specific tests
 skipped; 39 focused platform tests passed; three Electron graphics/rollback
-checks passed.** A final launcher version-card correction passed all seven
-party-warning tests after the full suite. Changed launcher/platform files
+checks passed.** Final version-card and partial-enhancement corrections passed
+all seven party-warning tests and all six enhancement tests after the full suite.
+Changed launcher/platform files
 passed ESLint. Manual update
 tests execute actual installer orchestration with synthetic archive contents
 and real filesystem backup/restore; runner tests simulate OS selection.
