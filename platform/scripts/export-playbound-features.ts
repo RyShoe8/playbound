@@ -22,6 +22,7 @@ import { getMultiplayerAdapter } from "../src/lib/multiplayer/adapters";
 import { multiplayerFaqAnswer } from "../src/lib/multiplayerFaq";
 import { hasServerProvider } from "../src/lib/servers/registry";
 import { refreshCatalogIntegrations } from "../src/lib/integrations/overlayLoader";
+import ServerListSnapshot from "../src/lib/models/ServerListSnapshot";
 
 const OUT = process.argv[2] || "../docs/catalog-reviews/playbound-features.json";
 
@@ -46,6 +47,8 @@ async function main() {
   await dbConnect();
   await refreshCatalogIntegrations();
   const cov = await coverage();
+  const countSnapshots = new Map((await ServerListSnapshot.find({}).select("slug totals error okAt fetchedAt").lean())
+    .map(row => [String(row.slug), { totals: row.totals ?? null, failed: Boolean(row.error), okAt: row.okAt ?? null, fetchedAt: row.fetchedAt ?? null }]));
   const couchOnly = new Set(couchOnlyGameSlugs());
   const docs = await CatalogGame.find({ $or: [
     { status: { $in: ["published", "ready", "testing"] } },
@@ -76,6 +79,7 @@ async function main() {
       playerCountAudit: {
         steamAppId: doc.steamAppId ?? null,
         providerRegistered: hasServerProvider(slug),
+        snapshot: countSnapshots.get(slug) ?? null,
         configuredCounter: (doc.integrations as { playerCounter?: unknown } | undefined)?.playerCounter ?? null,
       },
       longDescription: doc.longDescription ?? "",
