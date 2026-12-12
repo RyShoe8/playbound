@@ -6551,16 +6551,33 @@
       },
       "strategy": "keyboard_mouse",
       "targetSet": "popular-ea-100",
-      "assurance": "starter",
+      "assurance": "documented",
       "template": "pointer",
       "keys": {
         "middle": null,
         "scrollUp": null,
-        "scrollDown": null
+        "scrollDown": null,
+        "select": {
+          "key": "mouse:left",
+          "label": "Fire / select"
+        },
+        "confirm": {
+          "key": "mouse:left",
+          "label": "Fire / select"
+        },
+        "secondary": {
+          "key": "mouse:right",
+          "label": "Swap ball color"
+        },
+        "back": {
+          "key": "mouse:right",
+          "label": "Swap ball color"
+        }
       },
       "shortcuts": [],
-      "notes": "Store and official news were checked without a complete PC control table. Pointer-only starter retained; Xbox controls are not applied to the original PC release.",
+      "notes": "Basic PC pointer preview based on Marc Saltzman's firsthand Gamezebo review: right stick aims, RT/A fires or selects, and LT/B swaps the current and next ball. No undocumented keyboard, middle-click or wheel actions. Menus and lily-pad positioning use the pointer. Keyboard/mouse preview; not tested in gameplay with a physical controller.",
       "sources": [
+        "https://www.gamezebo.com/reviews/zumas-revenge-review/",
         "https://store.steampowered.com/api/appdetails?appids=3620&l=english&cc=us"
       ]
     },

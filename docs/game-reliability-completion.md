@@ -23,17 +23,21 @@ with sampled results, bringing configured coverage to 137 of 237 games. The
 remaining 100 have no validated provider; unavailable data is not reported as
 zero. See `catalog-reviews/player-count-audit-20261212.json`.
 
-The live Stardew Valley launcher detail response now includes Search eBay, but
-reports `affiliate:false` with no campaign attached. The saved affiliate link or
-campaign ID is needed to diagnose its configuration; tracking is not verified.
+eBay affiliate tracking is verified live. The saved campaign was valid; the
+store's affiliate-default toggle was off. Guarded workflow `48969081127` enabled
+it while preserving the existing ID. Stardew Valley, Morrowind and SuperTux
+launcher responses now carry tracked eBay searches; Morrowind's website link
+also includes the campaign. Commit `61f933f0` fixes cache invalidation on toggle
+changes and passed all repository checks (`48969061126`). Blank template and
+query-parameter fields correctly use the default campaign handling.
 
 The follow-up in PR #106 adds a manual-sourced Galactic Adventures captain
-mapping after the release cut: 49 documented previews, five native declarations,
-and 16 unresolved slots. All 13 focused controller tests pass. This profile is
-not included in the released 0.3.261 artifacts.
+mapping and a firsthand-review-sourced Zuma's Revenge pointer preview after
+the release cut: 50 documented previews, five native declarations, and 15
+unresolved slots. These profiles are not included in released 0.3.261 artifacts.
 
 Remaining acceptance includes populated store-library discovery and launch,
-production eBay affiliate tracking, two-machine party correction and Join,
+two-machine party correction and Join,
 game-specific measured presets, graphics enable/restore, native Mac gameplay,
 and complete in-game save/restore and mod rollback checks. The six longer-term
 ideas remain outside the nine core improvements.

@@ -1,11 +1,11 @@
 {
-  "reviewedAt": "2026-12-12T10:14:49.461Z",
+  "reviewedAt": "2026-12-12T11:35:41.996920+00:00",
   "baselineCommit": "1975ec99",
   "scope": "Original 70 starter storefront slots across Steam, Epic and EA (65 distinct game identities). Research review is complete for each slot; unresolved means evidence was insufficient, not that a game-specific profile is finished.",
   "summary": {
-    "documented_preview": 49,
+    "documented_preview": 50,
     "publisher_declared_native": 5,
-    "reviewed_unresolved": 16
+    "reviewed_unresolved": 15
   },
   "entries": [
     {
@@ -1225,10 +1225,10 @@
           "Zuma's Revenge!"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Store and official news were checked without a complete PC control table. Pointer-only starter retained; Xbox controls are not applied to the original PC release.",
+      "outcome": "documented_preview",
+      "finding": "Basic PC pointer preview based on Marc Saltzman's firsthand Gamezebo review: right stick aims, RT/A fires or selects, and LT/B swaps the current and next ball. No undocumented keyboard, middle-click or wheel actions. Menus and lily-pad positioning use the pointer. Keyboard/mouse preview; not tested in gameplay with a physical controller.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=3620&l=english&cc=us"
+        "https://www.gamezebo.com/reviews/zumas-revenge-review/"
       ],
       "officialNewsArticlesChecked": 6,
       "newsEvidence": "controller-publisher-news-research-20261212.json",

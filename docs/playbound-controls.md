@@ -52,8 +52,8 @@ The launcher tests cover action edges, context changes, directional/trigger inpu
 # December 12 research follow-up
 
 The original 70 starter storefront entries have a per-entry research outcome in
-`controller-research-audit-20261212.json`: 49 documented keyboard/mouse previews,
-five publisher-declared native controller routes, and 16 unresolved starters.
+`controller-research-audit-20261212.json`: 50 documented keyboard/mouse previews,
+five publisher-declared native controller routes, and 15 unresolved starters.
 The previous pass added twelve documented previews using original PC instructions,
 in-game captures, publisher patch notes, and attributed game-data extractions.
 Documented previews may cover a basic pointer route or a subset of actions;
@@ -62,7 +62,7 @@ These are storefront slots, including games appearing in multiple stores.
 The pack still selects 100 games per store (Steam, Epic and EA); EA popularity is
 a Steam concurrency proxy, as recorded in the target snapshot.
 
-Research is not gameplay acceptance. The 16 unresolved entries are not finished
+Research is not gameplay acceptance. The 15 unresolved entries are not finished
 game-specific profiles. Their notes identify the missing evidence, incompatible
 platform evidence, or unavailable manual. They remain testing previews with no
 tested-controller claims. The documented previews also require gameplay testing.
@@ -84,3 +84,8 @@ pages 8-10, and replaced the generic strategy layout with captain movement,
 right-button camera rotation, stance, stealth, sprint, targeting and abilities.
 The archive identifier spells Galactic as `galatic`; the earlier lookup missed it.
 This profile follows the 0.3.261 release cut and requires a later launcher build.
+
+Zuma's Revenge now uses a documented PC pointer preview from Marc Saltzman's
+firsthand Gamezebo review: aiming, firing/selecting and right-click ball swapping.
+The overlay names these game actions; undocumented wheel and keyboard actions
+remain omitted. This also follows the 0.3.261 release cut.
