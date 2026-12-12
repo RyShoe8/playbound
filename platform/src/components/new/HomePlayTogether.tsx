@@ -6,7 +6,7 @@ import { type FriendActivity } from "@/lib/friends/friendActivity";
 import { acceptsGame, nextPlayTime, defaultPlayPreferences, type MatchGame, type PlayPreferences } from "@/lib/friends/playPreferences";
 import { PlayTogetherPanel } from "./PlayTogetherPanel";
 
-type Friend = FriendActivity & { id: string; username: string; online: boolean; availability: Availability; preferences?: PlayPreferences; recentGames?: string[]; sharedGames: {slug: string; editionSlug?: string}[] };
+type Friend = FriendActivity & { id: string; username: string; online: boolean; availability: Availability; preferences?: PlayPreferences; recentGames?: string[]; sharedGames: {slug: string; title?: string; editionSlug?: string}[] };
 type Snapshot = { recentGames?: string[]; availability: Availability; preferences?: PlayPreferences; friends: Friend[]; matchCandidates?: Friend[] };
 async function request(path: string, method = "GET", body?: unknown) {
   const response = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -85,7 +85,8 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   const matches = (snapshot?.matchCandidates || []).flatMap(friend => {
     const p = friend.preferences || defaultPlayPreferences;
     const shared = new Set(friend.sharedGames.map(g => g.slug));
-    const acceptable = games.filter(g => acceptsGame(activePrefs, g) && acceptsGame(p, g));
+    const external = friend.sharedGames.filter(g => g.slug.startsWith("custom-") && g.title).map(g => ({slug:g.slug,title:g.title!,genres:[],free:false}));
+    const acceptable = [...games, ...external].filter(g => acceptsGame(activePrefs, g) && acceptsGame(p, g));
     const game = acceptable.find(g => shared.has(g.slug)) || acceptable.find(g => g.free && activePrefs.downloads && p.downloads);
     if (!game) return [];
     const at = nextPlayTime(friend.availability, when || now, now + 6 * 3600000);
@@ -93,19 +94,21 @@ export function HomePlayTogether({ games }: { games: MatchGame[] }) {
   }).sort((a,b) => a.at-b.at || Number(b.installed)-Number(a.installed) || a.friend.username.localeCompare(b.friend.username));
   const target = [...(snapshot?.friends || []), ...(snapshot?.matchCandidates || [])].find(f => f.id === selected);
   const chosen = matches.find(m => m.friend.id === selected);
-  async function plan(at: number, gameSlug?: string) {
+  async function plan(at: number, gameSlug?: string, title?: string) {
     if (plans[at]) return plans[at];
-    const res = await request("/api/events","POST",{title:"Play together with friends", plannedParty:true, gameSlug, eventType:"party", visibility:"unlisted", hostType:"community", startsAt:new Date(at).toISOString(), endsAt:new Date(at+7200000).toISOString(), timezone:Intl.DateTimeFormat().resolvedOptions().timeZone});
+    const res = await request("/api/events","POST",{title:title || "Play together with friends", plannedParty:true, gameSlug, eventType:"party", visibility:"unlisted", hostType:"community", startsAt:new Date(at).toISOString(), endsAt:new Date(at+7200000).toISOString(), timezone:Intl.DateTimeFormat().resolvedOptions().timeZone});
     const id = res.event.id; setPlans(old => ({...old,[at]:id})); return id;
   }
   async function invite(friend: Friend, at: number, slug?: string) {
+    const external = friend.sharedGames.find(g => g.slug === slug && slug?.startsWith("custom-"));
+    if (external) slug = undefined;
     if (at > now) {
-      const id = await plan(at, slug);
+      const id = await plan(at, slug, external?.title);
       await request("/api/friends/message","POST",{friendId:friend.id,eventId:id,message:`Join my party on ${new Date(at).toLocaleString([], { weekday:"short", hour:"numeric", minute:"2-digit", timeZoneName:"short" })}. Open the invitation to RSVP.`});
     } else {
       const list = await request("/api/parties?discoverable=0");
       const editionSlug = friend.sharedGames.find(g => g.slug === slug)?.editionSlug;
-      const party = list.myParties[0] || (await request("/api/parties","POST",{gameSlug:slug,editionSlug,visibility:"friends"})).party;
+      const party = list.myParties[0] || (await request("/api/parties","POST",{importedSlug:external?.slug,name:external?.title?.slice(0,60),gameSlug:slug,editionSlug,visibility:"friends"})).party;
       setPartyId(party.id);
       const result = await request(`/api/parties/${party.id}/invite`,"POST",{friendIds:[friend.id]});
       if (result.results[0]?.status !== 201) throw Error(result.results[0]?.error || "Invite failed.");

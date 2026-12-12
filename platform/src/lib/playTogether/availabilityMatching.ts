@@ -3,6 +3,7 @@ import dbConnect from "@/lib/db";
 import User from "@/lib/models/User";
 import Friend from "@/lib/models/Friend";
 import Party from "@/lib/models/Party";
+import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import PlayTogetherLease from "@/lib/models/PlayTogetherLease";
 import Notification from "@/lib/models/Notification";
@@ -20,7 +21,7 @@ import type { LtpMatchResult } from "./ltpMatch";
 type MatchJournal = { key: string; userIds: string[]; expiresAt: Date };
 type OpenParty = {
   _id: unknown; leaderId: unknown; status: string; visibility: string;
-  gameSlug?: string; editionSlug?: string; maxSize: number;
+  importedSlug?: string; gameSlug?: string; editionSlug?: string; maxSize: number;
   members: { userId: unknown }[]; availabilityMatch?: MatchJournal;
 };
 const sameEdition = (a?: string | null, b?: string | null) =>
@@ -79,7 +80,7 @@ export async function matchAvailablePlayers(): Promise<LtpMatchResult> {
     const names = new Map(users.map(user => [String(user._id), String(user.username)]));
     result.activeLookingUsers = ids.length;
     if (ids.length < 2) return result;
-    const [games, library, blocked, parties] = await Promise.all([
+    const [games, library, blocked, parties, devices] = await Promise.all([
       listGames(),
       LibraryEntry.find({ userId: { $in: ids }, installed: true })
         .select("userId gameSlug installed platform editionSlug installedEditions").lean(),
@@ -88,15 +89,40 @@ export async function matchAvailablePlayers(): Promise<LtpMatchResult> {
       Party.find({ $or: [
         { status: { $ne: "ended" }, "members.userId": { $in: ids } },
         { "availabilityMatch.expiresAt": { $gt: new Date(now) } },
-      ] }).select("leaderId members status visibility gameSlug editionSlug maxSize availabilityMatch").lean<OpenParty[]>(),
+      ] }).select("leaderId members status visibility gameSlug importedSlug editionSlug maxSize availabilityMatch").lean<OpenParty[]>(),
+      ImportedDeviceLibrary.find({userId:{$in:ids}, "games.matchable":true}).select("userId platform games")
+        .lean<{userId:unknown;platform:string;games:{slug:string;title:string;matchable?:boolean}[]}[]>(),
     ]);
     const catalog = games.filter(supportsMultiplayer).map(g => ({ slug: g.slug, title: g.title, requiredEditionSlug: requiredPartyEditionSlug(g.slug),
       genres: g.genres || [], free: g.launchMethods.includes("install") && !gameRequiresPurchase(g.access) }));
-    const byGame = new Map(catalog.map(game => [game.slug, game]));
     const installs = new Map<string, MatchInstall[]>();
     for (const row of library) {
       const id = String(row.userId);
       installs.set(id, [...(installs.get(id) || []), row as unknown as MatchInstall]);
+    }
+    const external = new Map<string, Map<string,string>>();
+    for (const device of devices) {
+      const id = String(device.userId);
+      const owned = external.get(id) || new Map<string,string>();
+      for (const game of device.games) {
+        if (!game.matchable || !/^custom-(steam|gog|epic|flatpak|xbox)-/.test(game.slug)) continue;
+        owned.set(device.platform + ":" + game.slug, game.title);
+      }
+      external.set(id, owned);
+    }
+    function sharedImports(a:string,b:string) {
+      const other = external.get(b);
+      if (!other) return [];
+      return [...(external.get(a) || [])].flatMap(([key,title]) =>
+        other.has(key) ? [{slug:key.split(":")[1],title,genres:[] as string[],free:false}] : []);
+    }
+    function pairChoice(a:string,b:string, only?:string) {
+      const shared = sharedImports(a,b);
+      const copies = shared.map(game => ({gameSlug:game.slug,installed:true}));
+      const pool = [...catalog,...shared];
+      return selectMatchGame(only === undefined ? pool : pool.filter(game => game.slug === only),
+        {preferences: available.get(a)!.preferences, installs:[...(installs.get(a) || []), ...copies]},
+        {preferences: available.get(b)!.preferences, installs:[...(installs.get(b) || []), ...copies]});
     }
     const blockPairs = new Set(blocked.map(row => [String(row.requesterId), String(row.recipientId)].sort().join(":")));
     const isBlocked = (a: string, b: string) => blockPairs.has([a, b].sort().join(":"));
@@ -110,12 +136,10 @@ export async function matchAvailablePlayers(): Promise<LtpMatchResult> {
       const match = party.availabilityMatch;
       if (!match || new Date(match.expiresAt).getTime() <= now) continue;
       if (match.userIds.length !== 2 || match.userIds.some(id => !names.has(id)) || isBlocked(...match.userIds as [string, string])) continue;
-      const game = byGame.get(party.gameSlug || "");
+      const [a,b] = match.userIds;
+      const choice = pairChoice(a,b,party.gameSlug || party.importedSlug || "");
+      const game = choice?.game;
       if (!game) continue;
-      const [a, b] = match.userIds;
-      const choice = selectMatchGame([game],
-        { preferences: available.get(a)!.preferences, installs: installs.get(a) || [] },
-        { preferences: available.get(b)!.preferences, installs: installs.get(b) || [] });
       if (!choice || !sameEdition(choice.editionSlug, party.editionSlug)) continue;
       match.userIds.forEach(id => matched.add(id));
       if (party.status === "ended" || match.userIds.some(id => active.has(id) && String(active.get(id)!._id) !== String(party._id))) continue;
@@ -140,9 +164,7 @@ export async function matchAvailablePlayers(): Promise<LtpMatchResult> {
           || !["forming", "ready"].includes(existing.status)
           || existing.members.length >= existing.maxSize
           || existing.members.some(member => isBlocked(guest, String(member.userId))))) continue;
-        const choice = selectMatchGame(existing ? catalog.filter(g => g.slug === existing.gameSlug) : catalog,
-          { preferences: available.get(a)!.preferences, installs: installs.get(a) || [] },
-          { preferences: available.get(b)!.preferences, installs: installs.get(b) || [] });
+        const choice = pairChoice(a,b,existing ? existing.gameSlug || existing.importedSlug || "" : undefined);
         if (!choice) continue;
         const editionSlug = choice.editionSlug || requiredPartyEditionSlug(choice.game.slug) || undefined;
         if (existing && !sameEdition(existing.editionSlug, editionSlug)) continue;
@@ -164,7 +186,7 @@ export async function matchAvailablePlayers(): Promise<LtpMatchResult> {
         } else {
           // Re-read the roster after the lease; a person may have joined a party during the scan.
           if (await Party.exists({ status: { $ne: "ended" }, "members.userId": { $in: [a, b] } })) continue;
-          const created = await createParty({ userId: host, gameSlug: choice.game.slug, editionSlug,
+          const created = await createParty({ userId: host, ...(choice.game.slug.startsWith("custom-") ? {importedSlug:choice.game.slug} : {gameSlug:choice.game.slug}), editionSlug,
             visibility: "public", name: `${choice.game.title} party`.slice(0, 60),
             availabilityMatch: match });
           if (!("party" in created) || created.existing) continue;

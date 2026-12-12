@@ -1,3 +1,4 @@
+import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
 import { editionsFromRow } from "@/lib/library/installedEditions";
 import dbConnect from "@/lib/db";
@@ -232,6 +233,29 @@ export async function listSharedLibraryByFriend(
     }
     if (!list.some((g) => g.slug === slug)) list.push({ slug, title, ...(editionSlug && {editionSlug}) });
     byFriend.set(uid, list);
+  }
+
+  type Device = { userId: unknown; platform: string; games: { slug: string; title: string; matchable?: boolean }[] };
+  const ownDevices = await ImportedDeviceLibrary.find({ userId, "games.matchable": true }).select("games platform").lean<Device[]>();
+  const own = new Map(ownDevices.flatMap(device => device.games.map(game => ({...game, platform:device.platform})))
+    .filter(game => game.matchable && /^custom-(steam|gog|epic|flatpak|xbox)-[a-z0-9_-]+$/i.test(game.slug))
+    .map(game => [game.platform + ":" + game.slug, game.title]));
+  if (own.size) {
+    const devices = await ImportedDeviceLibrary.find({ userId: { $in: friendIds },
+      games: { $elemMatch: { matchable: true, slug: { $in: [...own.keys()].map(key => key.split(":")[1]) } } }
+    }).select("userId games platform").lean<Device[]>();
+    for (const device of devices) {
+      const id = String(device.userId);
+      const list = byFriend.get(id) || [];
+      const seen = new Set(list.map(game => game.slug));
+      for (const game of device.games) {
+        const title = own.get(device.platform + ":" + game.slug);
+        if (!title || !game.matchable || seen.has(game.slug)) continue;
+        list.push({ slug: game.slug, title });
+        seen.add(game.slug);
+      }
+      byFriend.set(id, list);
+    }
   }
 
   for (const [id, gamesForFriend] of byFriend) {

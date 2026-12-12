@@ -85,7 +85,7 @@ test("installed payload preserves canonical multiplayer and unknown values", () 
   const main = fs.readFileSync(new URL("../main.js", import.meta.url), "utf8");
   const records = { online: { exe: "game.exe" }, unknown: { exe: "other.exe" },
     imported: { custom: true, exe: "third.exe", hasControllerSupport: true, controllerSupport: "Partial controller support" } };
-  const c = { loadState: () => records, ensureGameInstallRecord: (r) => r, syncGameInstallSummary() {},
+  const c = { process, loadSettings: () => ({}), loadState: () => records, ensureGameInstallRecord: (r) => r, syncGameInstallSummary() {},
     installedEditionsPayload: () => [], playableExePath: (r) => r.exe,
     catalogEntry: (slug) => slug === "online" ? { isMultiplayer: true, multiplayer: false } : null,
     resolveMediaUrl: () => null, libraryCloudSavesSupported: (slug) => slug === "online",

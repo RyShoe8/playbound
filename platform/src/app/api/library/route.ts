@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
+import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import { gamesFor, getGame } from "@/lib/catalog";
 import { getEditionBySlug } from "@/lib/editions";
@@ -109,13 +110,16 @@ export async function GET(req: Request) {
       all.map((r) => [String(r.gameSlug), new Date(r.addedAt).toISOString()])
     );
 
+    const currentDevice = req.headers.get("x-playbound-device");
+    const devices = await ImportedDeviceLibrary.find({ userId, ...(currentDevice ? {deviceId:{$ne:currentDevice}} : {}) }).select("games").lean<{games:{slug:string;title:string}[]}[]>();
+    const imports = new Map(devices.flatMap(device => device.games.map(game => [game.slug,game] as const)));
     return NextResponse.json({
-      entries: entries.map((e) =>
+      entries: [...entries.filter(e => !imports.has(e.gameSlug)).map((e) =>
         toDto({
           ...e,
           addedAt: addedBySlug.get(e.gameSlug),
         })
-      ),
+      ), ...[...imports.values()].map(game => ({...toDto({gameSlug:game.slug,installed:false,saved:true,ownedElsewhere:true}),title:game.title}))],
       savedEditionsByGame,
       platform,
       hiddenElsewhereCount,

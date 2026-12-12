@@ -68,7 +68,8 @@ export function findMatches({ matchCandidates, preferences }, games, when, now) 
   return (matchCandidates || []).flatMap((friend) => {
     const theirs = friend.preferences || defaultPlayPreferences;
     const shared = new Set((friend.sharedGames || []).map((game) => game.slug));
-    const acceptable = games.filter((game) => acceptsGame(mine, game) && acceptsGame(theirs, game));
+    const external = (friend.sharedGames || []).filter(g => g.slug.startsWith("custom-") && g.title).map(g => ({ ...g, genres: [], free: false }));
+    const acceptable = [...games, ...external].filter((game) => acceptsGame(mine, game) && acceptsGame(theirs, game));
     const game = acceptable.find((candidate) => shared.has(candidate.slug)) ||
       acceptable.find((candidate) => candidate.free && mine.downloads && theirs.downloads);
     if (!game) return [];

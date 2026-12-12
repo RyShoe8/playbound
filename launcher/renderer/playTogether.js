@@ -102,10 +102,10 @@ export function mountPlayTogether(host, { isShowing = () => !document.hidden } =
     paint();
   }
 
-  async function plan(at, gameSlug) {
+  async function plan(at, gameSlug, title) {
     if (s.plans[at]) return s.plans[at];
     const result = await call(() => window.playbound.createEvent({
-      title: "Play together with friends", plannedParty: true, gameSlug, eventType: "party", visibility: "unlisted", hostType: "community",
+      title: title || "Play together with friends", plannedParty: true, gameSlug, eventType: "party", visibility: "unlisted", hostType: "community",
       startsAt: new Date(at).toISOString(), endsAt: new Date(at + PLAN_LENGTH).toISOString(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }));
     s.plans[at] = result.event.id;
@@ -113,14 +113,16 @@ export function mountPlayTogether(host, { isShowing = () => !document.hidden } =
   }
 
   async function invite(friend, at, gameSlug) {
+    const external = friend.sharedGames?.find(g => g.slug === gameSlug && gameSlug?.startsWith("custom-"));
+    if (external) gameSlug = undefined;
     if (at > s.now) {
-      const eventId = await plan(at, gameSlug);
+      const eventId = await plan(at, gameSlug, external?.title);
       const when = new Date(at).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
       await call(() => window.playbound.sendFriendMessage({ friendId: friend.id, eventId, message: `Join my party on ${when}.` }));
     } else {
       const list = await call(() => window.playbound.getParties({ includeDiscoverable: false }));
       const editionSlug = friend.sharedGames?.find((game) => game.slug === gameSlug)?.editionSlug;
-      const party = list.myParties?.[0] || (await call(() => window.playbound.createParty({ gameSlug, editionSlug, visibility: "friends" }))).party;
+      const party = list.myParties?.[0] || (await call(() => window.playbound.createParty({ importedSlug: external?.slug, name: external?.title?.slice(0,60), gameSlug, editionSlug, visibility: "friends" }))).party;
       s.partyId = party.id;
       const result = await call(() => window.playbound.inviteToParty(party.id, [friend.id]));
       if (result.results?.[0]?.status !== 201) throw new Error(result.results?.[0]?.error || "Invite failed.");

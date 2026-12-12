@@ -1,0 +1,4028 @@
+{
+  "capturedAt": "2026-12-12T10:06:40.177Z",
+  "scope": [
+    "published",
+    "ready",
+    "testing"
+  ],
+  "summary": {
+    "games": 237,
+    "registered": 137,
+    "added": 59,
+    "addedWithSuccessfulSample": 59,
+    "unresolved": 100
+  },
+  "publicVerification": {
+    "measured": 45,
+    "nonPublic": [
+      {
+        "slug": "ballisticng",
+        "status": "ready",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "bang-average-football",
+        "status": "ready",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "bombanana",
+        "status": "ready",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "blastlane-racers",
+        "status": "ready",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "ironwolf",
+        "status": "ready",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "loria",
+        "status": "testing",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "metal-slug",
+        "status": "testing",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "sephiria",
+        "status": "testing",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "shock-troopers",
+        "status": "testing",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "star-wars-empire-at-war-gold-pack",
+        "status": "testing",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "tung",
+        "status": "ready",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "unfortunate-spacemen",
+        "status": "ready",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "wing-commander-35th-anniversary-edition",
+        "status": "testing",
+        "verifiedVia": "authenticated catalog export snapshot"
+      },
+      {
+        "slug": "wendyquest-legend-of-the-four-corner-stones",
+        "status": "ready",
+        "verifiedVia": "authenticated catalog export snapshot"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "slug": "0ad",
+      "title": "0 A.D.",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2188200",
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.413Z",
+        "fetchedAt": "2026-12-12T10:05:49.413Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "2045-drone-aces",
+      "title": "2045: Drone Aces",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "8bit-killer",
+      "title": "8Bit Killer",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "albion-online",
+      "title": "Albion Online",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "761890",
+      "snapshot": {
+        "totals": {
+          "players": 4873,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.346Z",
+        "fetchedAt": "2026-12-12T10:05:50.346Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "alien-swarm",
+      "title": "Alien Swarm",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 630,
+        "label": "Alien Swarm"
+      },
+      "steamAppId": "630",
+      "snapshot": {
+        "totals": {
+          "players": 5,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.024Z",
+        "fetchedAt": "2026-12-12T10:05:51.024Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "among-us",
+      "title": "Among Us",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 945360,
+        "label": "Among Us"
+      },
+      "steamAppId": "945360",
+      "snapshot": {
+        "totals": {
+          "players": 2827,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.915Z",
+        "fetchedAt": "2026-12-12T10:05:50.915Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "aneurism-iv",
+      "title": "ANEURISM IV",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 2773280,
+        "label": "ANEURISM IV"
+      },
+      "steamAppId": "2773280",
+      "snapshot": {
+        "totals": {
+          "players": 68,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.235Z",
+        "fetchedAt": "2026-12-12T10:05:51.235Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "apex-legends",
+      "title": "Apex Legends",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1172470",
+      "snapshot": {
+        "totals": {
+          "players": 115767,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.426Z",
+        "fetchedAt": "2026-12-12T10:05:50.426Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "arma-cold-war-assault-remastered",
+      "title": "ARMA: Cold War Assault Remastered",
+      "status": "ready",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 10
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:48.624Z",
+        "fetchedAt": "2026-12-12T10:05:48.624Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "asphalt-legends",
+      "title": "Asphalt Legends",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1815780",
+      "snapshot": {
+        "totals": {
+          "players": 1429,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.504Z",
+        "fetchedAt": "2026-12-12T10:05:50.504Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "assaultcube",
+      "title": "AssaultCube",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "ballisticng",
+      "title": "BallisticNG",
+      "status": "ready",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 473770,
+        "label": "BallisticNG"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 5,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.324Z",
+        "fetchedAt": "2026-12-12T10:05:51.324Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "bang-average-football",
+      "title": "Bang Average Football",
+      "status": "ready",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 2393770,
+        "label": "Bang Average Football – Play, Manage, Create"
+      },
+      "steamAppId": "2393770",
+      "snapshot": {
+        "totals": {
+          "players": 3,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.313Z",
+        "fetchedAt": "2026-12-12T10:05:51.313Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "barotrauma",
+      "title": "Barotrauma",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 602960,
+        "label": "Barotrauma"
+      },
+      "steamAppId": "602960",
+      "snapshot": {
+        "totals": {
+          "players": 6579,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.169Z",
+        "fetchedAt": "2026-12-12T10:05:51.169Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "baseball-9",
+      "title": "BASEBALL 9",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "baseball-stars-2",
+      "title": "Baseball Stars 2",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 366230,
+        "label": "BASEBALL STARS 2"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.047Z",
+        "fetchedAt": "2026-12-12T10:05:51.047Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "battle-drones",
+      "title": "Battle Drones",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "battle-for-wesnoth",
+      "title": "The Battle for Wesnoth",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "599390",
+      "snapshot": {
+        "totals": {
+          "players": 26,
+          "servers": 12
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.345Z",
+        "fetchedAt": "2026-12-12T10:05:49.345Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "battlefield-1942-anthology",
+      "title": "Battlefield 1942 Anthology",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "beyond-all-reason",
+      "title": "Beyond All Reason",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 454,
+          "servers": 95
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.254Z",
+        "fetchedAt": "2026-12-12T10:05:49.254Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "bigboard",
+      "title": "Bigboard",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "blastlane-racers",
+      "title": "Blastlane Racers",
+      "status": "ready",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 4398020,
+        "label": "Blastlane Racers"
+      },
+      "steamAppId": "4398020",
+      "snapshot": {
+        "totals": {
+          "players": 2,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.392Z",
+        "fetchedAt": "2026-12-12T10:05:51.392Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "boll-deluxe",
+      "title": "Boll Deluxe",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "bombanana",
+      "title": "BOMBANANA!",
+      "status": "ready",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 4656000,
+        "label": "BOMBANANA!"
+      },
+      "steamAppId": "4656000",
+      "snapshot": {
+        "totals": {
+          "players": 891,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.347Z",
+        "fetchedAt": "2026-12-12T10:05:51.347Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "bombsquad",
+      "title": "BombSquad",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "brawlhalla",
+      "title": "Brawlhalla",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "291550",
+      "snapshot": {
+        "totals": {
+          "players": 5865,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.336Z",
+        "fetchedAt": "2026-12-12T10:05:50.336Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "c-dogs-sdl",
+      "title": "C-Dogs SDL",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "caesar-3",
+      "title": "Caesar 3",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "call-of-duty-mobile",
+      "title": "Call of Duty: Mobile",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": "2000950",
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "Existing Steam ID points to a different PC game/platform and must not be used as a mobile population proxy."
+    },
+    {
+      "slug": "caravan-sandwitch",
+      "title": "Caravan SandWitch",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1582650,
+        "label": "Caravan SandWitch"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 17,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.927Z",
+        "fetchedAt": "2026-12-12T10:05:50.927Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "castlevania-revamped",
+      "title": "Castlevania ReVamped",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "castlevania-simons-destiny",
+      "title": "Castlevania: Simon's Destiny",
+      "status": "testing",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "citadel-remonstered",
+      "title": "Citadel Remonstered",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "city-of-heroes-homecoming",
+      "title": "City of Heroes: Homecoming",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "cityrt",
+      "title": "CityRT",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "core-keeper",
+      "title": "Core Keeper",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1621690,
+        "label": "Core Keeper"
+      },
+      "steamAppId": "1621690",
+      "snapshot": {
+        "totals": {
+          "players": 4130,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.146Z",
+        "fetchedAt": "2026-12-12T10:05:51.146Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "counter-strike-2",
+      "title": "Counter-Strike 2",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "730",
+      "snapshot": {
+        "totals": {
+          "players": 806223,
+          "servers": 101
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.788Z",
+        "fetchedAt": "2026-12-12T10:05:49.788Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "counter-strike-source",
+      "title": "Counter-Strike: Source",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 240,
+        "label": "Counter-Strike: Source"
+      },
+      "steamAppId": "240",
+      "snapshot": {
+        "totals": {
+          "players": 2028,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.137Z",
+        "fetchedAt": "2026-12-12T10:05:51.137Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "cry-of-fear",
+      "title": "Cry of Fear",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 223710,
+        "label": "Cry of Fear"
+      },
+      "steamAppId": "223710",
+      "snapshot": {
+        "totals": {
+          "players": 483,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.009Z",
+        "fetchedAt": "2026-12-12T10:05:51.009Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "daggerfall",
+      "title": "The Elder Scrolls II: Daggerfall",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": "1812390",
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "Catalog port/edition scope is not established as the exact Steam audience; no substitute count applied."
+    },
+    {
+      "slug": "dc-universe-online",
+      "title": "DC Universe Online",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "24200",
+      "snapshot": {
+        "totals": {
+          "players": 321,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.381Z",
+        "fetchedAt": "2026-12-12T10:05:50.381Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "deadeus",
+      "title": "Deadeus",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "deponia",
+      "title": "Deponia",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 214340,
+        "label": "Deponia"
+      },
+      "steamAppId": "214340",
+      "snapshot": {
+        "totals": {
+          "players": 66,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.939Z",
+        "fetchedAt": "2026-12-12T10:05:50.939Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "deus-ex-goty-edition",
+      "title": "Deus Ex GOTY Edition",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 6910,
+        "label": "Deus Ex: Game of the Year Edition"
+      },
+      "steamAppId": "6910",
+      "snapshot": {
+        "totals": {
+          "players": 22,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.091Z",
+        "fetchedAt": "2026-12-12T10:05:51.091Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "diablo-hellfire",
+      "title": "Diablo + Hellfire",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "disciples-2-gold",
+      "title": "Disciples 2 Gold",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "dont-starve-together",
+      "title": "Don't Starve Together",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 322330,
+        "label": "Don't Starve Together"
+      },
+      "steamAppId": "322330",
+      "snapshot": {
+        "totals": {
+          "players": 36124,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.179Z",
+        "fetchedAt": "2026-12-12T10:05:51.179Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "dota-2",
+      "title": "Dota 2",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "570",
+      "snapshot": {
+        "totals": {
+          "players": 632825,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.287Z",
+        "fetchedAt": "2026-12-12T10:05:50.287Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "double-dragon-trilogy",
+      "title": "Double Dragon Trilogy",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 314150,
+        "label": "Double Dragon Trilogy"
+      },
+      "steamAppId": "314150",
+      "snapshot": {
+        "totals": {
+          "players": 1,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.246Z",
+        "fetchedAt": "2026-12-12T10:05:51.246Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "dragons-dogma-online",
+      "title": "Dragon's Dogma Online",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "drift-legends-2",
+      "title": "Drift Legends 2",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 3664010,
+        "label": "Drift Legends 2"
+      },
+      "steamAppId": "3664010",
+      "snapshot": {
+        "totals": {
+          "players": 232,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.403Z",
+        "fetchedAt": "2026-12-12T10:05:51.403Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "dune-legacy",
+      "title": "Dune Legacy",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "dungeon-keeper-gold",
+      "title": "Dungeon Keeper Gold",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "endless-sky",
+      "title": "Endless Sky",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "404410",
+      "snapshot": {
+        "totals": {
+          "players": 78,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.465Z",
+        "fetchedAt": "2026-12-12T10:05:50.465Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "enlisted",
+      "title": "Enlisted",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2051620",
+      "snapshot": {
+        "totals": {
+          "players": 2554,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.574Z",
+        "fetchedAt": "2026-12-12T10:05:50.574Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "eve-online",
+      "title": "EVE Online",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "8500",
+      "snapshot": {
+        "totals": {
+          "players": 3505,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.551Z",
+        "fetchedAt": "2026-12-12T10:05:50.551Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "everquest",
+      "title": "EverQuest",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 205710,
+        "label": "EverQuest"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 116,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.840Z",
+        "fetchedAt": "2026-12-12T10:05:50.840Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "f-e-a-r-platinum",
+      "title": "F.E.A.R. Platinum",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "factorio",
+      "title": "Factorio",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 427520,
+        "label": "Factorio"
+      },
+      "steamAppId": "427520",
+      "snapshot": {
+        "totals": {
+          "players": 12499,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.158Z",
+        "fetchedAt": "2026-12-12T10:05:51.158Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "final-fantasy-xi",
+      "title": "Final Fantasy XI",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "230330",
+      "snapshot": {
+        "totals": {
+          "players": 584,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.212Z",
+        "fetchedAt": "2026-12-12T10:05:50.212Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "fishing-planet",
+      "title": "Fishing Planet",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 380600,
+        "label": "Fishing Planet"
+      },
+      "steamAppId": "380600",
+      "snapshot": {
+        "totals": {
+          "players": 2320,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.860Z",
+        "fetchedAt": "2026-12-12T10:05:50.860Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "flightgear",
+      "title": "FlightGear",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 14
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.899Z",
+        "fetchedAt": "2026-12-12T10:05:49.899Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "fountains",
+      "title": "FOUNTAINS",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1841240,
+        "label": "FOUNTAINS"
+      },
+      "steamAppId": "1841240",
+      "snapshot": {
+        "totals": {
+          "players": 12,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.381Z",
+        "fetchedAt": "2026-12-12T10:05:51.381Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "freeciv",
+      "title": "Freeciv",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 34,
+          "servers": 9
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.823Z",
+        "fetchedAt": "2026-12-12T10:05:49.823Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "freedoom",
+      "title": "Freedoom",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "gamebuddies-io",
+      "title": "GameBuddies.io",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "genshin-impact",
+      "title": "Genshin Impact",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 4,
+          "servers": 4
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.298Z",
+        "fetchedAt": "2026-12-12T10:05:50.298Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "goldeneye-source",
+      "title": "GoldenEye: Source",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "goose-goose-duck",
+      "title": "Goose Goose Duck",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1568590,
+        "label": "Goose Goose Duck"
+      },
+      "steamAppId": "1568590",
+      "snapshot": {
+        "totals": {
+          "players": 1953,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.872Z",
+        "fetchedAt": "2026-12-12T10:05:50.872Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "ground-control-2-operation-exodus",
+      "title": "Ground Control 2: Operation Exodus",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 3,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.750Z",
+        "fetchedAt": "2026-12-12T10:05:50.750Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "ground-control-anthology",
+      "title": "Ground Control Anthology",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.740Z",
+        "fetchedAt": "2026-12-12T10:05:50.740Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "guild-wars-2",
+      "title": "Guild Wars 2",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1284210",
+      "snapshot": {
+        "totals": {
+          "players": 2751,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.358Z",
+        "fetchedAt": "2026-12-12T10:05:50.358Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "hawken-hawkening",
+      "title": "Hawken: Hawkening",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "hearthstone",
+      "title": "Hearthstone",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "hedgewars",
+      "title": "Hedgewars",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2223810",
+      "snapshot": {
+        "totals": null,
+        "failed": true,
+        "okAt": null,
+        "fetchedAt": "2026-12-12T09:35:48.871Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "heroes-of-might-and-magic-3-complete",
+      "title": "Heroes of Might and Magic III: Complete",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "holocure",
+      "title": "HoloCure - Save the Fans!",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2420510",
+      "snapshot": {
+        "totals": {
+          "players": 229,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.045Z",
+        "fetchedAt": "2026-12-12T10:05:50.045Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "hurrican",
+      "title": "Hurrican",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "hurry-curry",
+      "title": "Hurry Curry!",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 2
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.082Z",
+        "fetchedAt": "2026-12-12T10:05:49.082Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "hydorah",
+      "title": "Hydorah",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "hyperdisc-arena",
+      "title": "HyperDisc Arena",
+      "status": "testing",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "hypersomnia",
+      "title": "Hypersomnia",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2660970",
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 12
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.195Z",
+        "fetchedAt": "2026-12-12T10:05:50.195Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "idle-slayer",
+      "title": "Idle Slayer",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1353300,
+        "label": "Idle Slayer"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 1002,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.882Z",
+        "fetchedAt": "2026-12-12T10:05:50.882Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "initial-unity",
+      "title": "Initial Unity: Reborn",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "ironwolf",
+      "title": "IronWolf: Free Non-VR Edition",
+      "status": "ready",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 2530670,
+        "label": "IronWolf: Free Non-VR Edition"
+      },
+      "steamAppId": "2530670",
+      "snapshot": {
+        "totals": {
+          "players": 2,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.358Z",
+        "fetchedAt": "2026-12-12T10:05:51.358Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "last-resort",
+      "title": "Last Resort",
+      "status": "testing",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "league-of-legends",
+      "title": "League of Legends",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 10,
+          "servers": 10
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.275Z",
+        "fetchedAt": "2026-12-12T10:05:50.275Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "librecorsa",
+      "title": "LibreCorsa",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "lord-of-the-rings-online",
+      "title": "The Lord of the Rings Online",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "212500",
+      "snapshot": {
+        "totals": {
+          "players": 694,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.369Z",
+        "fetchedAt": "2026-12-12T10:05:50.369Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "loria",
+      "title": "Loria",
+      "status": "testing",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 946660,
+        "label": "Loria"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 1,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.104Z",
+        "fetchedAt": "2026-12-12T10:05:51.104Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "luanti",
+      "title": "Luanti",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 271,
+          "servers": 100
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:48.773Z",
+        "fetchedAt": "2026-12-12T10:05:48.773Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "marathon-2",
+      "title": "Marathon 2",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2398490",
+      "snapshot": {
+        "totals": {
+          "players": 1,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.080Z",
+        "fetchedAt": "2026-12-12T10:05:50.080Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "marvel-snap",
+      "title": "MARVEL SNAP",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1997040",
+      "snapshot": {
+        "totals": {
+          "players": 1210,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.585Z",
+        "fetchedAt": "2026-12-12T10:05:50.585Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "medal-of-honor-allied-assault",
+      "title": "Medal of Honor: Allied Assault War Chest",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 64,
+          "servers": 141
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.807Z",
+        "fetchedAt": "2026-12-12T10:05:50.807Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "medal-of-honor-retro-remake",
+      "title": "Medal of Honor Retro Remake",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "mega-man-unlimited",
+      "title": "Mega Man Unlimited",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "metal-slug",
+      "title": "Metal Slug",
+      "status": "testing",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 366250,
+        "label": "METAL SLUG"
+      },
+      "steamAppId": "366250",
+      "snapshot": {
+        "totals": {
+          "players": 18,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.449Z",
+        "fetchedAt": "2026-12-12T10:05:51.449Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "metal-slug-awakening",
+      "title": "Metal Slug: Awakening",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 2963870,
+        "label": "Metal Slug: Awakening"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 63,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.949Z",
+        "fetchedAt": "2026-12-12T10:05:50.949Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "meteorite",
+      "title": "Meteorite",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "mindustry",
+      "title": "Mindustry",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1127400",
+      "snapshot": {
+        "totals": {
+          "players": 206,
+          "servers": 100
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.336Z",
+        "fetchedAt": "2026-12-12T10:05:49.336Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "morrowind",
+      "title": "The Elder Scrolls III: Morrowind",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 10,
+          "servers": 100
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.749Z",
+        "fetchedAt": "2026-12-12T10:05:49.749Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "mrboom",
+      "title": "Mr. Boom",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1351050",
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.238Z",
+        "fetchedAt": "2026-12-12T10:05:50.238Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "naev",
+      "title": "Naev",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "598530",
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.484Z",
+        "fetchedAt": "2026-12-12T10:05:50.484Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "necesse",
+      "title": "Necesse",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1169040,
+        "label": "Necesse"
+      },
+      "steamAppId": "1169040",
+      "snapshot": {
+        "totals": {
+          "players": 803,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.190Z",
+        "fetchedAt": "2026-12-12T10:05:51.190Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "next-gen-chess",
+      "title": "Next-Gen Chess",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "no-one-lives-forever-browser",
+      "title": "No One Lives Forever (browser port)",
+      "status": "testing",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "old-school-runescape",
+      "title": "Old School RuneScape",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1343370",
+      "snapshot": {
+        "totals": {
+          "players": 63512,
+          "servers": 353
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.110Z",
+        "fetchedAt": "2026-12-12T10:05:50.110Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "omega-strikers",
+      "title": "Omega Strikers",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1869590,
+        "label": "Omega Strikers"
+      },
+      "steamAppId": "1869590",
+      "snapshot": {
+        "totals": {
+          "players": 76,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.069Z",
+        "fetchedAt": "2026-12-12T10:05:51.069Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "once-human",
+      "title": "Once Human",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2139460",
+      "snapshot": {
+        "totals": {
+          "players": 12111,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.630Z",
+        "fetchedAt": "2026-12-12T10:05:50.630Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "openarena",
+      "title": "OpenArena",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 0
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.837Z",
+        "fetchedAt": "2026-12-12T10:05:49.837Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "openciv3",
+      "title": "OpenCiv3",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "openclonk",
+      "title": "OpenClonk",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "openhv",
+      "title": "OpenHV",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "openra",
+      "title": "OpenRA",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 39,
+          "servers": 344
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:48.624Z",
+        "fetchedAt": "2026-12-12T10:05:48.624Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "opensc2k",
+      "title": "OpenSC2K",
+      "status": "testing",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "openseek",
+      "title": "openSEEK",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "opents",
+      "title": "OpenTS",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "openttd",
+      "title": "OpenTTD",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1536610",
+      "snapshot": {
+        "totals": {
+          "players": 120,
+          "servers": 100
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.184Z",
+        "fetchedAt": "2026-12-12T10:05:49.184Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "opentyrian-2000",
+      "title": "OpenTyrian 2000",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "outrun",
+      "title": "OutRun",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "palia",
+      "title": "Palia",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2707930",
+      "snapshot": {
+        "totals": {
+          "players": 3034,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.596Z",
+        "fetchedAt": "2026-12-12T10:05:50.596Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "panzer-marshal",
+      "title": "Panzer Marshal",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "path-of-exile",
+      "title": "Path of Exile",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "238960",
+      "snapshot": {
+        "totals": {
+          "players": 6778,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.642Z",
+        "fetchedAt": "2026-12-12T10:05:50.642Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "pinball-fx",
+      "title": "Pinball FX",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 2328760,
+        "label": "Pinball FX"
+      },
+      "steamAppId": "2328760",
+      "snapshot": {
+        "totals": {
+          "players": 75,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.413Z",
+        "fetchedAt": "2026-12-12T10:05:51.413Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "pixreveal",
+      "title": "PixReveal",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "planetside-2",
+      "title": "PlanetSide 2",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 218230,
+        "label": "PlanetSide 2"
+      },
+      "steamAppId": "218230",
+      "snapshot": {
+        "totals": {
+          "players": 280,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.035Z",
+        "fetchedAt": "2026-12-12T10:05:51.035Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "pokemon-blaze-online",
+      "title": "Pokémon Blaze Online",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "pokemon-dawn-of-darkness",
+      "title": "Pokemon: Dawn of Darkness",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "poolsim",
+      "title": "PoolSim",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "privateer-gemini-gold",
+      "title": "Privateer Gemini Gold",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "project-celeste",
+      "title": "Project Celeste",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "property-rush",
+      "title": "Property Rush",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "quake-champions",
+      "title": "Quake Champions",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "611500",
+      "snapshot": {
+        "totals": {
+          "players": 107,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.265Z",
+        "fetchedAt": "2026-12-12T10:05:50.265Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "quake-ii-enhanced",
+      "title": "Quake II Enhanced",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2320",
+      "snapshot": {
+        "totals": {
+          "players": 41,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.224Z",
+        "fetchedAt": "2026-12-12T10:05:50.224Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "rainbow-six-siege",
+      "title": "Tom Clancy's Rainbow Six Siege",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "359550",
+      "snapshot": {
+        "totals": {
+          "players": 38198,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.620Z",
+        "fetchedAt": "2026-12-12T10:05:50.620Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "re-volt-rvgl",
+      "title": "Re-Volt (RVGL)",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "red-eclipse",
+      "title": "Red Eclipse",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 967460,
+        "label": "Red Eclipse"
+      },
+      "steamAppId": "967460",
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.972Z",
+        "fetchedAt": "2026-12-12T10:05:50.972Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "regular-human-basketball",
+      "title": "Regular Human Basketball",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 661940,
+        "label": "Regular Human Basketball"
+      },
+      "steamAppId": "661940",
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.292Z",
+        "fetchedAt": "2026-12-12T10:05:51.292Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "relic-hunters-zero-remix",
+      "title": "Relic Hunters Zero: Remix",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 382490,
+        "label": "Relic Hunters Zero: Remix"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 1,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.058Z",
+        "fetchedAt": "2026-12-12T10:05:51.058Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "renegade-x",
+      "title": "Renegade X",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 2,
+          "servers": 12
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.775Z",
+        "fetchedAt": "2026-12-12T10:05:50.775Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "resident-evil",
+      "title": "Resident Evil",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "resident-evil-containment",
+      "title": "Resident Evil: Containment",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "reticulating-splines",
+      "title": "Reticulating Splines",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "richard-burns-rally-rally-sim-fans",
+      "title": "Richard Burns Rally - Rally Sim Fans",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "rimworld",
+      "title": "RimWorld",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "294100",
+      "snapshot": {
+        "totals": {
+          "players": 116,
+          "servers": 108
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:48.624Z",
+        "fetchedAt": "2026-12-12T10:05:48.624Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "risk-of-rain-2",
+      "title": "Risk of Rain 2",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 632360,
+        "label": "Risk of Rain 2"
+      },
+      "steamAppId": "632360",
+      "snapshot": {
+        "totals": {
+          "players": 3963,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.224Z",
+        "fetchedAt": "2026-12-12T10:05:51.224Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "rollercoaster-tycoon",
+      "title": "RollerCoaster Tycoon",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 81,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.444Z",
+        "fetchedAt": "2026-12-12T10:05:50.444Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "ryzom",
+      "title": "Ryzom",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 373720,
+        "label": "Ryzom"
+      },
+      "steamAppId": "373720",
+      "snapshot": {
+        "totals": {
+          "players": 1,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.961Z",
+        "fetchedAt": "2026-12-12T10:05:50.961Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "sephiria",
+      "title": "Sephiria",
+      "status": "testing",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 2436940,
+        "label": "Sephiria"
+      },
+      "steamAppId": "2436940",
+      "snapshot": {
+        "totals": {
+          "players": 1486,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.302Z",
+        "fetchedAt": "2026-12-12T10:05:51.302Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "seven-kingdoms-ancient-adversaries",
+      "title": "Seven Kingdoms: Ancient Adversaries",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 450140,
+        "label": "Seven Kingdoms: Ancient Adversaries"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 14,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.992Z",
+        "fetchedAt": "2026-12-12T10:05:50.992Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "shadow-warrior-classic-complete",
+      "title": "Shadow Warrior Classic Complete",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "shattered-pixel-dungeon",
+      "title": "Shattered Pixel Dungeon",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1769170,
+        "label": "Shattered Pixel Dungeon"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 90,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.818Z",
+        "fetchedAt": "2026-12-12T10:05:50.818Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "shock-troopers",
+      "title": "Shock Troopers",
+      "status": "testing",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 366270,
+        "label": "SHOCK TROOPERS"
+      },
+      "steamAppId": "366270",
+      "snapshot": {
+        "totals": {
+          "players": 3,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.461Z",
+        "fetchedAt": "2026-12-12T10:05:51.461Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "sky-children-of-the-light",
+      "title": "Sky: Children of the Light",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 2325290,
+        "label": "Sky: Children of the Light"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 2806,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.850Z",
+        "fetchedAt": "2026-12-12T10:05:50.850Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "slapshot-rebound",
+      "title": "Slapshot: Rebound",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1173370",
+      "snapshot": {
+        "totals": {
+          "players": 52,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.056Z",
+        "fetchedAt": "2026-12-12T10:05:50.056Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "soccer-brawl",
+      "title": "Soccer Brawl",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "soldier-of-fortune-platinum-edition",
+      "title": "Soldier of Fortune: Platinum Edition",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "sonic-robo-blast-2-kart",
+      "title": "Sonic Robo Blast 2 Kart",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "space-station-14",
+      "title": "Space Station 14",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1255460",
+      "snapshot": {
+        "totals": {
+          "players": 2084,
+          "servers": 100
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.433Z",
+        "fetchedAt": "2026-12-12T10:05:49.433Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "sport-animals",
+      "title": "Sport Animals",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 3950190,
+        "label": "Sport Animals"
+      },
+      "steamAppId": "3950190",
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.281Z",
+        "fetchedAt": "2026-12-12T10:05:51.281Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "stalker-anomaly",
+      "title": "S.T.A.L.K.E.R. Anomaly",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "stalker-lost-alpha",
+      "title": "S.T.A.L.K.E.R. Lost Alpha Directors Cut",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "star-trek-online",
+      "title": "Star Trek Online",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "9900",
+      "snapshot": {
+        "totals": {
+          "players": 756,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.652Z",
+        "fetchedAt": "2026-12-12T10:05:50.652Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "star-wars-empire-at-war-gold-pack",
+      "title": "Star Wars Empire at War: Gold Pack",
+      "status": "testing",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 32470,
+        "label": "STAR WARS™ Empire at War - Gold Pack"
+      },
+      "steamAppId": "32470",
+      "snapshot": {
+        "totals": {
+          "players": 980,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.472Z",
+        "fetchedAt": "2026-12-12T10:05:51.472Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "star-wars-fate-of-the-galaxy",
+      "title": "Star Wars: Fate of the Galaxy",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "star-wars-galactic-battlegrounds-saga",
+      "title": "Star Wars: Galactic Battlegrounds Saga",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 356500,
+        "label": "STAR WARS™ Galactic Battlegrounds Saga"
+      },
+      "steamAppId": "356500",
+      "snapshot": {
+        "totals": {
+          "players": 88,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.080Z",
+        "fetchedAt": "2026-12-12T10:05:51.080Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "star-wars-galaxies",
+      "title": "Star Wars Galaxies",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 353,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.182Z",
+        "fetchedAt": "2026-12-12T10:05:50.182Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "star-wars-jedi-knight-ii",
+      "title": "Star Wars™: Jedi Knight™ II",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 6030,
+        "label": "STAR WARS™ Jedi Knight II - Jedi Outcast™"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 18,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.424Z",
+        "fetchedAt": "2026-12-12T10:05:51.424Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "star-wars-knights-of-the-old-republic",
+      "title": "STAR WARS™: Knights of the Old Republic",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 336,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.697Z",
+        "fetchedAt": "2026-12-12T10:05:50.697Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "star-wars-knights-of-the-old-republic-ii-the-sith-lords",
+      "title": "STAR WARS™ Knights of the Old Republic™ II: The Sith Lords™",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 214,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.707Z",
+        "fetchedAt": "2026-12-12T10:05:50.707Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "star-wars-the-old-republic",
+      "title": "Star Wars: The Old Republic",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1286830",
+      "snapshot": {
+        "totals": {
+          "players": 2084,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.164Z",
+        "fetchedAt": "2026-12-12T10:05:50.164Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "starbound",
+      "title": "Starbound",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 211820,
+        "label": "Starbound"
+      },
+      "steamAppId": "211820",
+      "snapshot": {
+        "totals": {
+          "players": 492,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.201Z",
+        "fetchedAt": "2026-12-12T10:05:51.201Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "starcraft",
+      "title": "StarCraft",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 1380,
+          "servers": 5
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.452Z",
+        "fetchedAt": "2026-12-12T10:05:49.452Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "stardew-valley",
+      "title": "Stardew Valley",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 413150,
+        "label": "Stardew Valley"
+      },
+      "steamAppId": "413150",
+      "snapshot": {
+        "totals": {
+          "players": 48285,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.212Z",
+        "fetchedAt": "2026-12-12T10:05:51.212Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "steel-legions",
+      "title": "Steel Legions",
+      "status": "testing",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "streets-of-rage-remake",
+      "title": "Streets of Rage Remake",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "strikers-club",
+      "title": "Strikers Club",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1952920",
+      "snapshot": {
+        "totals": {
+          "players": 391,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.325Z",
+        "fetchedAt": "2026-12-12T10:05:50.325Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "stronghold-crusader-hd",
+      "title": "Stronghold Crusader HD",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 618,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.663Z",
+        "fetchedAt": "2026-12-12T10:05:50.663Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "sudden-strike-2-gold",
+      "title": "Sudden Strike 2 Gold",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 612520,
+        "label": "Sudden Strike 2 Gold"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 11,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.257Z",
+        "fetchedAt": "2026-12-12T10:05:51.257Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "super-sidekicks",
+      "title": "Super Sidekicks",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "supertux",
+      "title": "SuperTux",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1572920,
+        "label": "SuperTux"
+      },
+      "steamAppId": "1572920",
+      "snapshot": {
+        "totals": {
+          "players": 14,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.829Z",
+        "fetchedAt": "2026-12-12T10:05:50.829Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "supertuxkart",
+      "title": "SuperTuxKart",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "746560",
+      "snapshot": {
+        "totals": {
+          "players": 48,
+          "servers": 44
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.258Z",
+        "fetchedAt": "2026-12-12T10:05:49.258Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "syndicate-wars",
+      "title": "Syndicate Wars",
+      "status": "testing",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "team-fortress-2",
+      "title": "Team Fortress 2",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "440",
+      "snapshot": {
+        "totals": {
+          "players": 100795,
+          "servers": 101
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.905Z",
+        "fetchedAt": "2026-12-12T10:05:49.905Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "teeworlds",
+      "title": "Teeworlds",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 3001,
+          "servers": 100
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.848Z",
+        "fetchedAt": "2026-12-12T10:05:49.848Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "terraria",
+      "title": "Terraria",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 105600,
+        "label": "Terraria"
+      },
+      "steamAppId": "105600",
+      "snapshot": {
+        "totals": {
+          "players": 26405,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.126Z",
+        "fetchedAt": "2026-12-12T10:05:51.126Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "tes-arena",
+      "title": "The Elder Scrolls: Arena",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": "1812290",
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "Catalog port/edition scope is not established as the exact Steam audience; no substitute count applied."
+    },
+    {
+      "slug": "the-dark-mod",
+      "title": "The Dark Mod",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "the-finals",
+      "title": "THE FINALS",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2073850",
+      "snapshot": {
+        "totals": {
+          "players": 7226,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.535Z",
+        "fetchedAt": "2026-12-12T10:05:50.535Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "the-king-of-fighters-97-global-match",
+      "title": "The King of Fighters '97 Global Match",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 702120,
+        "label": "THE KING OF FIGHTERS '97 GLOBAL MATCH"
+      },
+      "steamAppId": "702120",
+      "snapshot": {
+        "totals": {
+          "players": 43,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.269Z",
+        "fetchedAt": "2026-12-12T10:05:51.269Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "the-legend-of-zelda-book-of-mudora",
+      "title": "The Legend of Zelda: Book of Mudora",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "the-legend-of-zelda-mystery-of-solarus-dx",
+      "title": "The Legend of Zelda: Mystery of Solarus DX",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "the-legend-of-zelda-return-of-the-hylian",
+      "title": "The Legend of Zelda: Return of the Hylian",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "the-legend-of-zelda-xd2-mercuris-chess",
+      "title": "The Legend of Zelda XD2: Mercuris' Chess",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "the-spike-cross",
+      "title": "The Spike Cross",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 3983810,
+        "label": "The Spike Cross"
+      },
+      "steamAppId": "3983810",
+      "snapshot": {
+        "totals": {
+          "players": 717,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.893Z",
+        "fetchedAt": "2026-12-12T10:05:50.893Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "the-ur-quan-masters",
+      "title": "The Ur-Quan Masters",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 2645580,
+        "label": "Free Stars: The Ur-Quan Masters"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 3,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.982Z",
+        "fetchedAt": "2026-12-12T10:05:50.982Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "theme-hospital",
+      "title": "Theme Hospital",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "thief-2-the-metal-age",
+      "title": "Thief™ 2: The Metal Age",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 11,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.729Z",
+        "fetchedAt": "2026-12-12T10:05:50.729Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "thief-gold",
+      "title": "Thief™ Gold",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 10,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.717Z",
+        "fetchedAt": "2026-12-12T10:05:50.717Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "tinywind",
+      "title": "TinyWind",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": "4827130",
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "Steam current-player endpoint returned unavailable; no count fabricated."
+    },
+    {
+      "slug": "tmnt-rescue-palooza",
+      "title": "Teenage Mutant Ninja Turtles: Rescue-Palooza!",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "tomb-raider-123",
+      "title": "Tomb Raider 1+2+3",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 8,
+          "servers": 3
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.761Z",
+        "fetchedAt": "2026-12-12T10:05:50.761Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "trigger-rally",
+      "title": "Trigger Rally",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "triplea",
+      "title": "TripleA",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 1,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.308Z",
+        "fetchedAt": "2026-12-12T10:05:50.308Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "tung",
+      "title": "TUNG",
+      "status": "ready",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 4341400,
+        "label": "TUNG"
+      },
+      "steamAppId": "4341400",
+      "snapshot": {
+        "totals": {
+          "players": 13,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.337Z",
+        "fetchedAt": "2026-12-12T10:05:51.337Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "unfortunate-spacemen",
+      "title": "Unfortunate Spacemen",
+      "status": "ready",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 408900,
+        "label": "Unfortunate Spacemen"
+      },
+      "steamAppId": "408900",
+      "snapshot": {
+        "totals": {
+          "players": 1,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.370Z",
+        "fetchedAt": "2026-12-12T10:05:51.370Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "unknown-horizons",
+      "title": "Unknown Horizons",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "unmech3",
+      "title": "UnMech3",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "unturned",
+      "title": "Unturned",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "304930",
+      "snapshot": {
+        "totals": {
+          "players": 17410,
+          "servers": 0
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:48.624Z",
+        "fetchedAt": "2026-12-12T10:05:48.624Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "unvanquished",
+      "title": "Unvanquished",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 14
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.286Z",
+        "fetchedAt": "2026-12-12T10:05:49.286Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "valorant",
+      "title": "VALORANT",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "vector-pinball",
+      "title": "Vector Pinball",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "veloren",
+      "title": "Veloren",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1687530",
+      "snapshot": {
+        "totals": {
+          "players": 8,
+          "servers": 39
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.214Z",
+        "fetchedAt": "2026-12-12T10:05:49.214Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "villagers-and-heroes",
+      "title": "Villagers & Heroes",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "263540",
+      "snapshot": {
+        "totals": {
+          "players": 27,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.979Z",
+        "fetchedAt": "2026-12-12T10:05:49.979Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "vintage-story",
+      "title": "Vintage Story",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "visual-pinball-x",
+      "title": "Visual Pinball X",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "war-thunder",
+      "title": "War Thunder",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "236390",
+      "snapshot": {
+        "totals": {
+          "players": 59792,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.085Z",
+        "fetchedAt": "2026-12-12T10:05:50.085Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "warframe",
+      "title": "Warframe",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "230410",
+      "snapshot": {
+        "totals": {
+          "players": 84563,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.405Z",
+        "fetchedAt": "2026-12-12T10:05:50.405Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "warframe-mobile",
+      "title": "Warframe Mobile",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": "230410",
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "Existing Steam ID points to a different PC game/platform and must not be used as a mobile population proxy."
+    },
+    {
+      "slug": "warzone-2100",
+      "title": "Warzone 2100",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1241950",
+      "snapshot": {
+        "totals": {
+          "players": 0,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.372Z",
+        "fetchedAt": "2026-12-12T10:05:49.372Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "wendyquest-legend-of-the-four-corner-stones",
+      "title": "WendyQuest: Legend of the Four Corner Stones",
+      "status": "ready",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 3339970,
+        "label": "WendyQuest: Legend of the Four Corner Stones"
+      },
+      "steamAppId": "3339970",
+      "snapshot": {
+        "totals": {
+          "players": 24,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.436Z",
+        "fetchedAt": "2026-12-12T10:05:51.436Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "where-winds-meet",
+      "title": "Where Winds Meet",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "3564740",
+      "snapshot": {
+        "totals": {
+          "players": 11429,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.608Z",
+        "fetchedAt": "2026-12-12T10:05:50.608Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "widelands",
+      "title": "Widelands",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "wild-rift",
+      "title": "League of Legends: Wild Rift",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "wing-commander-35th-anniversary-edition",
+      "title": "Wing Commander: 35th Anniversary Edition",
+      "status": "testing",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 1996640,
+        "label": "Wing Commander™: 35th Anniversary Edition"
+      },
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 1,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:51.115Z",
+        "fetchedAt": "2026-12-12T10:05:51.115Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "wings-of-dawn",
+      "title": "Wings of Dawn",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "wolfenstein",
+      "title": "Wolfenstein 3D via ECWolf",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": "2270",
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "Catalog port/edition scope is not established as the exact Steam audience; no substitute count applied."
+    },
+    {
+      "slug": "wolfenstein-enemy-territory",
+      "title": "Wolfenstein: Enemy Territory",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "1873030",
+      "snapshot": {
+        "totals": {
+          "players": 86,
+          "servers": 5
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.782Z",
+        "fetchedAt": "2026-12-12T10:05:49.782Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "world-of-sea-battle",
+      "title": "World of Sea Battle",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "2948190",
+      "snapshot": {
+        "totals": {
+          "players": 1411,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.097Z",
+        "fetchedAt": "2026-12-12T10:05:50.097Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "wreckage",
+      "title": "Wreckage",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "x-men-arcade-remake",
+      "title": "X-Men Arcade Remake",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "xonotic",
+      "title": "Xonotic",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": {
+        "totals": {
+          "players": 3,
+          "servers": 100
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.264Z",
+        "fetchedAt": "2026-12-12T10:05:49.264Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    },
+    {
+      "slug": "yarntown",
+      "title": "Yarntown",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "ye-guild-clerk",
+      "title": "Ye Guild Clerk!",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": {
+        "provider": "steam-concurrent",
+        "appId": 3715020,
+        "label": "Ye Guild Clerk!"
+      },
+      "steamAppId": "3715020",
+      "snapshot": {
+        "totals": {
+          "players": 3,
+          "servers": 1
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:50.904Z",
+        "fetchedAt": "2026-12-12T10:05:50.904Z"
+      },
+      "disposition": "exact-steam-counter-added-and-sampled",
+      "note": "Counts players running the exact Steam application; other stores/platforms are not included."
+    },
+    {
+      "slug": "ysoccer",
+      "title": "YSoccer",
+      "status": "published",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "zeldamon",
+      "title": "Zeldamon",
+      "status": "ready",
+      "providerRegistered": false,
+      "configuredCounter": null,
+      "steamAppId": null,
+      "snapshot": null,
+      "disposition": "no-validated-count-source",
+      "note": "No exact measured source validated in this audit; unknown is not zero. Store-search candidates are research only."
+    },
+    {
+      "slug": "zero-k",
+      "title": "Zero-K",
+      "status": "published",
+      "providerRegistered": true,
+      "configuredCounter": null,
+      "steamAppId": "334920",
+      "snapshot": {
+        "totals": {
+          "players": 9,
+          "servers": 18
+        },
+        "failed": false,
+        "okAt": "2026-12-12T10:05:49.394Z",
+        "fetchedAt": "2026-12-12T10:05:49.394Z"
+      },
+      "disposition": "existing-provider-preserved",
+      "note": "Existing source retained; availability is reflected by its snapshot."
+    }
+  ]
+}

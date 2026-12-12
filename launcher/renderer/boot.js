@@ -262,7 +262,7 @@ export async function navigateTo(viewName, params = {}) {
     if (!force && isViewReady(views.eventDetail, params.eventId)) return;
     return api.renderEventDetailView?.(params.eventId);
   }
-  if (viewName === "library") return api.renderLibraryView?.();
+  if (viewName === "library") return api.renderLibraryView?.(params);
   if (viewName === "couch") return api.renderCouchView?.();
   if (viewName === "friends") return api.renderFriendsView?.();
   if (viewName === "deals") return api.renderDealsView?.();

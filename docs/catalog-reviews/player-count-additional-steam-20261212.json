@@ -1,0 +1,225 @@
+[
+  {
+    "slug": "2045-drone-aces",
+    "appId": 5643750,
+    "steamTitle": "2045: Drone Aces",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=5643750&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=5643750",
+    "response": {
+      "result": 42
+    },
+    "description": "Tear colossal machine bosses apart, weapon by weapon. A 3D arcade shoot 'em up with vertical and horizontal combat, solo or two-player local co-op. Dodge bullet storms, slow time, turn enemy fire into points, and take on twelve bosses in Boss Rush.",
+    "checkedAt": "2026-12-12T09:41:13.970Z"
+  },
+  {
+    "slug": "ballisticng",
+    "appId": 473770,
+    "steamTitle": "BallisticNG",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=473770&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=473770",
+    "response": {
+      "player_count": 5,
+      "result": 1
+    },
+    "description": "BallisticNG is a high speed, all thrills anti-gravity combat racer and open modding environment developed as a tribute to old school classics such as Wipeout, Rollcage and Jet Moto.",
+    "checkedAt": "2026-12-12T09:41:14.165Z"
+  },
+  {
+    "slug": "baseball-stars-2",
+    "appId": 366230,
+    "steamTitle": "BASEBALL STARS 2",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=366230&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=366230",
+    "response": {
+      "player_count": 0,
+      "result": 1
+    },
+    "description": "Lace up your cleats, and step onto the diamond with the pros of “BASEBALL STARS 2” on Steam!",
+    "checkedAt": "2026-12-12T09:41:14.365Z"
+  },
+  {
+    "slug": "caravan-sandwitch",
+    "appId": 1582650,
+    "steamTitle": "Caravan SandWitch",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=1582650&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1582650",
+    "response": {
+      "player_count": 18,
+      "result": 1
+    },
+    "description": "Embark on a journey across vast landscapes in Caravan SandWitch, a captivating narrative-driven exploration adventure.",
+    "checkedAt": "2026-12-12T09:41:14.590Z"
+  },
+  {
+    "slug": "everquest",
+    "appId": 205710,
+    "steamTitle": "EverQuest",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=205710&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=205710",
+    "response": {
+      "player_count": 116,
+      "result": 1
+    },
+    "description": "Welcome to EverQuest® - the original fantasy MMORPG. Explore huge worlds, fight challenging foes, and grow your character with friends. Discover why players have quested, grouped, and raided in Norrath for more than two decades.",
+    "checkedAt": "2026-12-12T09:41:14.808Z"
+  },
+  {
+    "slug": "idle-slayer",
+    "appId": 1353300,
+    "steamTitle": "Idle Slayer",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=1353300&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1353300",
+    "response": {
+      "player_count": 914,
+      "result": 1
+    },
+    "description": "Start from nothing and grow into a legendary Slayer. Explore countless dimensions, collect souls, unlock powerful upgrades, craft powerful gear, defeat epic bosses, and enjoy a deep idle RPG with active and offline progression.",
+    "checkedAt": "2026-12-12T09:41:14.964Z"
+  },
+  {
+    "slug": "loria",
+    "appId": 946660,
+    "steamTitle": "Loria",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=946660&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=946660",
+    "response": {
+      "player_count": 1,
+      "result": 1
+    },
+    "description": "Loria is a homage to classics from golden era of strategy games, with modern spin on controls and user experience.",
+    "checkedAt": "2026-12-12T09:41:15.220Z"
+  },
+  {
+    "slug": "metal-slug-awakening",
+    "appId": 2963870,
+    "steamTitle": "Metal Slug: Awakening",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=2963870&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2963870",
+    "response": {
+      "player_count": 62,
+      "result": 1
+    },
+    "description": "Metal Slug: Awakening continues the classic gameplay loved by fans, with exciting new features like World Adventure, 3-player Team-up, and Roguelike challenges. Join forces with your friends online to take on powerful bosses anytime, anywhere!",
+    "checkedAt": "2026-12-12T09:41:15.412Z"
+  },
+  {
+    "slug": "relic-hunters-zero-remix",
+    "appId": 382490,
+    "steamTitle": "Relic Hunters Zero: Remix",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=382490&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=382490",
+    "response": {
+      "player_count": 1,
+      "result": 1
+    },
+    "description": "Relic Hunters Zero: Remix is a remaster of the FREE 1 million player hit game about blasting evil space ducks and turtles with tiny cute guns. It’s fast, it’s tactical, and feels deliciously smooth to play. Unlock new weapons, characters and relics to defeat the Ducan Commander!",
+    "checkedAt": "2026-12-12T09:41:15.579Z"
+  },
+  {
+    "slug": "seven-kingdoms-ancient-adversaries",
+    "appId": 450140,
+    "steamTitle": "Seven Kingdoms: Ancient Adversaries",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=450140&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=450140",
+    "response": {
+      "player_count": 16,
+      "result": 1
+    },
+    "description": "Conquer the world and build your empire! Lead one civilization to glory through sophisticated trade, diplomacy, espionage and conquest.",
+    "checkedAt": "2026-12-12T09:41:15.803Z"
+  },
+  {
+    "slug": "shattered-pixel-dungeon",
+    "appId": 1769170,
+    "steamTitle": "Shattered Pixel Dungeon",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=1769170&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1769170",
+    "response": {
+      "player_count": 87,
+      "result": 1
+    },
+    "description": "Shattered Pixel Dungeon is a traditional roguelike dungeon crawler that's simple to start but hard to master! Every game is a unique challenge, with six different heroes, randomized levels and enemies, and hundreds of items to collect and use.",
+    "checkedAt": "2026-12-12T09:41:15.979Z"
+  },
+  {
+    "slug": "sky-children-of-the-light",
+    "appId": 2325290,
+    "steamTitle": "Sky: Children of the Light",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=2325290&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2325290",
+    "response": {
+      "player_count": 2806,
+      "result": 1
+    },
+    "description": "A breathtaking open-world adventure awaits! Explore magical realms, restore lost light, and form wordless bonds with players worldwide. Complete quests and solve puzzles in seasonal events that celebrate kindness, discovery, and heartfelt connection.",
+    "checkedAt": "2026-12-12T09:41:16.129Z"
+  },
+  {
+    "slug": "star-wars-jedi-knight-ii",
+    "appId": 6030,
+    "steamTitle": "STAR WARS™ Jedi Knight II - Jedi Outcast™",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=6030&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=6030",
+    "response": {
+      "player_count": 14,
+      "result": 1
+    },
+    "description": "The Legacy of Star Wars Dark Forces™ and Star Wars® Jedi Knight lives on in the intense first-person action of Jedi Outcast.",
+    "checkedAt": "2026-12-12T09:41:16.275Z"
+  },
+  {
+    "slug": "sudden-strike-2-gold",
+    "appId": 612520,
+    "steamTitle": "Sudden Strike 2 Gold",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=612520&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=612520",
+    "response": {
+      "player_count": 13,
+      "result": 1
+    },
+    "description": "At the height of World War 2, take command of German, Russian, British, American and Imperial Japanese armies on battelfields across the globe. Sudden Strike 2 expands on all aspects of the classic RTS game with new units, maps and epic campaigns.",
+    "checkedAt": "2026-12-12T09:41:16.545Z"
+  },
+  {
+    "slug": "the-ur-quan-masters",
+    "appId": 2645580,
+    "steamTitle": "Free Stars: The Ur-Quan Masters",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=2645580&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=2645580",
+    "response": {
+      "player_count": 2,
+      "result": 1
+    },
+    "description": "Experience the award-winning space saga. Travel to hyperspace, discover alien worlds, and meet an eclectic cast of characters. Find out what happened after the Ur-Quan invasion. And if the war still rages, fight for Earth and the Alliance of Free Stars!",
+    "checkedAt": "2026-12-12T09:41:16.724Z"
+  },
+  {
+    "slug": "wing-commander-35th-anniversary-edition",
+    "appId": 1996640,
+    "steamTitle": "Wing Commander™: 35th Anniversary Edition",
+    "type": "game",
+    "source": "https://store.steampowered.com/api/appdetails?appids=1996640&l=english&cc=us",
+    "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1996640",
+    "response": {
+      "player_count": 1,
+      "result": 1
+    },
+    "description": "Wing Commander defined the space combat genre upon its release in 1990. Now celebrated in this special 35th Anniversary Edition, the game has been restored in collaboration with the dedicated Wing Commander community.",
+    "checkedAt": "2026-12-12T09:41:16.919Z"
+  }
+]

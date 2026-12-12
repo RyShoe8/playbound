@@ -429,6 +429,7 @@ export function PartyView({
 
   return (
     <div className="party-lobby rounded-xl border border-border bg-card overflow-hidden">
+      {party.importedSlug && party.status !== "ended" && <a className="inline-flex rounded-lg bg-primary px-3 py-2 font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(party.importedSlug)}`}>Launch my installed copy</a>}
       {/* Header */}
       <div className="party-lobby-header bg-muted border-b border-border">
         {/* Identity and the two party-wide settings */}

@@ -1,6 +1,8 @@
 import { listGames } from "@/lib/catalog";
 import { settleWithLimit } from "@/lib/settleWithLimit";
-import { listServersForGame } from "@/lib/servers/registry";
+import { hasServerProvider, listServersForGame } from "@/lib/servers/registry";
+import { populationSummary } from "@/lib/servers/populationSummary";
+import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { listAllJoinableCommunityServers } from "@/lib/communityHosting/discovery";
 import { SITE_URL } from "@/lib/site";
 
@@ -9,7 +11,7 @@ type GameServerSummary = {
   title: string;
   supported: boolean;
   serverCount: number;
-  playerCount: number;
+  playerCount: number | null;
   license: string;
   url: string;
 };
@@ -24,7 +26,8 @@ type GameServerSummary = {
  */
 export async function GET() {
   const games = await listGames();
-  const multiplayer = games.filter((g) => g.launchMethods.includes("server"));
+  await ensureCatalogIntegrations();
+  const multiplayer = games.filter((g) => g.launchMethods.includes("server") || hasServerProvider(g.slug));
   // One community-server read for the whole list, not one query per game.
   const hostedSnapshot = await listAllJoinableCommunityServers().catch(() => undefined);
 
@@ -32,13 +35,11 @@ export async function GET() {
   const settled = await settleWithLimit(multiplayer, 6,
     async (game): Promise<GameServerSummary> => {
       const result = await listServersForGame(game.slug, hostedSnapshot);
-      const servers = result.servers ?? [];
       return {
         slug: game.slug,
         title: game.title,
         supported: Boolean(result.supported),
-        serverCount: servers.length,
-        playerCount: servers.reduce((sum, s) => sum + (Number(s.players) || 0), 0),
+        ...populationSummary(result),
         license: game.license,
         url: `${SITE_URL}/games/${game.slug}/servers`,
       };
@@ -49,7 +50,7 @@ export async function GET() {
   for (const result of settled) {
     if (result.status === "fulfilled") rows.push(result.value);
   }
-  rows.sort((a, b) => b.playerCount - a.playerCount);
+  rows.sort((a, b) => (b.playerCount ?? -1) - (a.playerCount ?? -1));
 
   return Response.json(
     {
@@ -60,7 +61,9 @@ export async function GET() {
       totals: {
         games: rows.length,
         servers: rows.reduce((sum, g) => sum + g.serverCount, 0),
-        players: rows.reduce((sum, g) => sum + g.playerCount, 0),
+        players: rows.reduce((sum, g) => sum + (g.playerCount ?? 0), 0),
+        gamesWithKnownCounts: rows.filter(g => g.playerCount !== null).length,
+        gamesWithUnavailableCounts: rows.filter(g => g.playerCount === null).length,
       },
       games: rows,
     },

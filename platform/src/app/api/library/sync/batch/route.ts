@@ -33,6 +33,7 @@ const batchSchema = z.object({
     .max(100)
     .optional()
     .default([]),
+  deviceScopedImports: z.boolean().optional(),
   prune: z.boolean().optional().default(true),
 });
 
@@ -167,12 +168,12 @@ export async function POST(req: Request) {
         keepGames.length > 0
           ? { userId: user._id, gameSlug: { $nin: keepGames, $regex: /^custom-/ } }
           : { userId: user._id, gameSlug: { $regex: /^custom-/ } };
-      await LibraryEntry.deleteMany(customFilter);
+      if (!body.deviceScopedImports) await LibraryEntry.deleteMany(customFilter);
 
       const uninstalledFilter: Record<string, unknown> = {
         userId: user._id,
         installed: true,
-        ...(keepGames.length > 0 ? { gameSlug: { $nin: keepGames } } : {}),
+        gameSlug: { $nin: keepGames, ...(body.deviceScopedImports ? { $not: /^custom-/ } : {}) },
         $and: [
           {
             $or: [
@@ -224,7 +225,7 @@ export async function POST(req: Request) {
         saved: true,
         source: "launcher",
         installedAt: { $exists: true, $ne: null },
-        ...(keepGames.length > 0 ? { gameSlug: { $nin: keepGames } } : {}),
+        gameSlug: { $nin: keepGames, ...(body.deviceScopedImports ? { $not: /^custom-/ } : {}) },
         $or: [{ platform: "desktop" }, { platform: { $exists: false } }, { platform: null }],
       });
       pruned = (removed.deletedCount || 0) + (gameRes.modifiedCount || 0) + (ghosts.deletedCount || 0);

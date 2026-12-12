@@ -4,6 +4,7 @@ import { refreshServerListSnapshot, serverProviderSlugs } from "@/lib/servers/re
 import dbConnect from "@/lib/db";
 import ServerListSnapshot from "@/lib/models/ServerListSnapshot";
 import { settleWithLimit } from "@/lib/settleWithLimit";
+import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 
 export const maxDuration = 300;
 
@@ -22,6 +23,7 @@ async function run(req: Request) {
   }
   const started = Date.now();
   await dbConnect();
+  await ensureCatalogIntegrations();
   // A refused connection cannot recover by negotiating a different protocol.
   // Probe again after 30 minutes; continue serving the last successful list.
   const deferred: string[] = await ServerListSnapshot.distinct("slug", {

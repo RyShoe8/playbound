@@ -2,7 +2,15 @@ import type { LauncherInstall } from "./launcherInstall";
 
 /** Query capability keeps CDN variants separate without user-specific caching. */
 export function installerRecipeForClient(recipe: LauncherInstall, request: Request): LauncherInstall {
-  if (new URL(request.url).searchParams.get("installCapabilities") === "platform-routes-v1") return recipe;
+  const capability = new URL(request.url).searchParams.get("installCapabilities");
+  if (capability === "platform-routes-v2") return recipe;
+  if (capability === "platform-routes-v1") {
+    if (!recipe.fixes?.macUnrealAssets) return recipe;
+    const result = { ...recipe };
+    delete result.urlMac;
+    delete result.fileNameMac;
+    return result;
+  }
   const result = { ...recipe };
   const scoped = recipe.addons?.filter(addon => addon.platforms?.length || addon.architectures?.length) || [];
   if (scoped.length) result.addons = recipe.addons?.filter(addon => !scoped.includes(addon));
@@ -11,7 +19,7 @@ export function installerRecipeForClient(recipe: LauncherInstall, request: Reque
     ["linux", "urlLinux", "fileNameLinux"], ["darwin", "urlMac", "fileNameMac"],
   ] as const) {
     const url = recipe[urlKey] || "";
-    const needsNewRuntime = fixes?.nativeSetup?.[platform] ||
+    const needsNewRuntime = (platform === "darwin" && recipe.fixes?.macUnrealAssets) || fixes?.nativeSetup?.[platform] ||
       /^https:\/\/packages\.debian\.org\/stable\//.test(url) ||
       /^https:\/\/store\.steampowered\.com\/app\//.test(url) ||
       scoped.some(addon => addon.required && (!addon.platforms?.length || addon.platforms.includes(platform)));

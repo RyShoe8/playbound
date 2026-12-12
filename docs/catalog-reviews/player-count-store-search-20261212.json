@@ -1,0 +1,944 @@
+[
+  {
+    "slug": "2045-drone-aces",
+    "title": "2045: Drone Aces",
+    "source": "https://store.steampowered.com/api/storesearch/?term=2045%3A%20Drone%20Aces&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 5643750,
+        "name": "2045: Drone Aces"
+      },
+      {
+        "id": 5768050,
+        "name": "2045: Drone Aces Demo"
+      }
+    ]
+  },
+  {
+    "slug": "8bit-killer",
+    "title": "8Bit Killer",
+    "source": "https://store.steampowered.com/api/storesearch/?term=8Bit%20Killer&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "assaultcube",
+    "title": "AssaultCube",
+    "source": "https://store.steampowered.com/api/storesearch/?term=AssaultCube&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "ballisticng",
+    "title": "BallisticNG",
+    "source": "https://store.steampowered.com/api/storesearch/?term=BallisticNG&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 473770,
+        "name": "BallisticNG"
+      },
+      {
+        "id": 837830,
+        "name": "BallisticNG - Soundtrack"
+      },
+      {
+        "id": 4700630,
+        "name": "BallisticNG - Neurodrome"
+      }
+    ]
+  },
+  {
+    "slug": "baseball-9",
+    "title": "BASEBALL 9",
+    "source": "https://store.steampowered.com/api/storesearch/?term=BASEBALL%209&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 3170540,
+        "name": "Backyard Baseball '97"
+      },
+      {
+        "id": 1536600,
+        "name": "Digital Diamond Baseball V9"
+      }
+    ]
+  },
+  {
+    "slug": "baseball-stars-2",
+    "title": "Baseball Stars 2",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Baseball%20Stars%202&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 366230,
+        "name": "BASEBALL STARS 2"
+      }
+    ]
+  },
+  {
+    "slug": "battle-drones",
+    "title": "Battle Drones",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Battle%20Drones&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2205520,
+        "name": "Battle Drones: Red Rock Resistance"
+      },
+      {
+        "id": 2228950,
+        "name": "Battle Drones: Red Rock Resistance Demo"
+      }
+    ]
+  },
+  {
+    "slug": "battlefield-1942-anthology",
+    "title": "Battlefield 1942 Anthology",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Battlefield%201942%20Anthology&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "bigboard",
+    "title": "Bigboard",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Bigboard&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "boll-deluxe",
+    "title": "Boll Deluxe",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Boll%20Deluxe&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "bombsquad",
+    "title": "BombSquad",
+    "source": "https://store.steampowered.com/api/storesearch/?term=BombSquad&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2463650,
+        "name": "Bomb Squad"
+      },
+      {
+        "id": 591380,
+        "name": "Bomb Squad Academy"
+      }
+    ]
+  },
+  {
+    "slug": "c-dogs-sdl",
+    "title": "C-Dogs SDL",
+    "source": "https://store.steampowered.com/api/storesearch/?term=C-Dogs%20SDL&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "caesar-3",
+    "title": "Caesar 3",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Caesar%203&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 517790,
+        "name": "Caesar™ 3"
+      }
+    ]
+  },
+  {
+    "slug": "caravan-sandwitch",
+    "title": "Caravan SandWitch",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Caravan%20SandWitch&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 1582650,
+        "name": "Caravan SandWitch"
+      },
+      {
+        "id": 3036980,
+        "name": "Caravan Sandwitch Demo"
+      },
+      {
+        "id": 3140220,
+        "name": "Caravan SandWitch Soundtrack"
+      }
+    ]
+  },
+  {
+    "slug": "castlevania-revamped",
+    "title": "Castlevania ReVamped",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Castlevania%20ReVamped&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "castlevania-simons-destiny",
+    "title": "Castlevania: Simon's Destiny",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Castlevania%3A%20Simon's%20Destiny&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "citadel-remonstered",
+    "title": "Citadel Remonstered",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Citadel%20Remonstered&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "city-of-heroes-homecoming",
+    "title": "City of Heroes: Homecoming",
+    "source": "https://store.steampowered.com/api/storesearch/?term=City%20of%20Heroes%3A%20Homecoming&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "cityrt",
+    "title": "CityRT",
+    "source": "https://store.steampowered.com/api/storesearch/?term=CityRT&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "deadeus",
+    "title": "Deadeus",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Deadeus&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "diablo-hellfire",
+    "title": "Diablo + Hellfire",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Diablo%20%2B%20Hellfire&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "disciples-2-gold",
+    "title": "Disciples 2 Gold",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Disciples%202%20Gold&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "dragons-dogma-online",
+    "title": "Dragon's Dogma Online",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Dragon's%20Dogma%20Online&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "dune-legacy",
+    "title": "Dune Legacy",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Dune%20Legacy&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "dungeon-keeper-gold",
+    "title": "Dungeon Keeper Gold",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Dungeon%20Keeper%20Gold&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 1996630,
+        "name": "Dungeon Keeper Gold™"
+      }
+    ]
+  },
+  {
+    "slug": "everquest",
+    "title": "EverQuest",
+    "source": "https://store.steampowered.com/api/storesearch/?term=EverQuest&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 205710,
+        "name": "EverQuest"
+      },
+      {
+        "id": 201230,
+        "name": "EverQuest II"
+      },
+      {
+        "id": 227440,
+        "name": "EverQuest: Rain of Fear"
+      }
+    ]
+  },
+  {
+    "slug": "f-e-a-r-platinum",
+    "title": "F.E.A.R. Platinum",
+    "source": "https://store.steampowered.com/api/storesearch/?term=F.E.A.R.%20Platinum&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "freedoom",
+    "title": "Freedoom",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Freedoom&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "gamebuddies-io",
+    "title": "GameBuddies.io",
+    "source": "https://store.steampowered.com/api/storesearch/?term=GameBuddies.io&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "goldeneye-source",
+    "title": "GoldenEye: Source",
+    "source": "https://store.steampowered.com/api/storesearch/?term=GoldenEye%3A%20Source&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "hawken-hawkening",
+    "title": "Hawken: Hawkening",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Hawken%3A%20Hawkening&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "hearthstone",
+    "title": "Hearthstone",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Hearthstone&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "heroes-of-might-and-magic-3-complete",
+    "title": "Heroes of Might and Magic III: Complete",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Heroes%20of%20Might%20and%20Magic%20III%3A%20Complete&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "hurrican",
+    "title": "Hurrican",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Hurrican&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 361930,
+        "name": "Farm Frenzy: Hurricane Season"
+      },
+      {
+        "id": 1467121,
+        "name": "IL-2 Sturmovik: Hurricane Mk.II Collector Plane"
+      },
+      {
+        "id": 1738890,
+        "name": "Naval Hurricane"
+      }
+    ]
+  },
+  {
+    "slug": "hydorah",
+    "title": "Hydorah",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Hydorah&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 628800,
+        "name": "Super Hydorah"
+      },
+      {
+        "id": 2579160,
+        "name": "Super Hydorah - Original Soundtrack"
+      }
+    ]
+  },
+  {
+    "slug": "hyperdisc-arena",
+    "title": "HyperDisc Arena",
+    "source": "https://store.steampowered.com/api/storesearch/?term=HyperDisc%20Arena&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "idle-slayer",
+    "title": "Idle Slayer",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Idle%20Slayer&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 1353300,
+        "name": "Idle Slayer"
+      },
+      {
+        "id": 5497040,
+        "name": "Idle Demon Slayer"
+      }
+    ]
+  },
+  {
+    "slug": "initial-unity",
+    "title": "Initial Unity: Reborn",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Initial%20Unity%3A%20Reborn&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "last-resort",
+    "title": "Last Resort",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Last%20Resort&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2535810,
+        "name": "Last Resort"
+      },
+      {
+        "id": 1491650,
+        "name": "Last Resort"
+      },
+      {
+        "id": 4405430,
+        "name": "Last Resort"
+      }
+    ]
+  },
+  {
+    "slug": "librecorsa",
+    "title": "LibreCorsa",
+    "source": "https://store.steampowered.com/api/storesearch/?term=LibreCorsa&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "loria",
+    "title": "Loria",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Loria&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 946660,
+        "name": "Loria"
+      },
+      {
+        "id": 987650,
+        "name": "Loria Demo"
+      }
+    ]
+  },
+  {
+    "slug": "medal-of-honor-retro-remake",
+    "title": "Medal of Honor Retro Remake",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Medal%20of%20Honor%20Retro%20Remake&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "mega-man-unlimited",
+    "title": "Mega Man Unlimited",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Mega%20Man%20Unlimited&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "metal-slug-awakening",
+    "title": "Metal Slug: Awakening",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Metal%20Slug%3A%20Awakening&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2963870,
+        "name": "Metal Slug: Awakening"
+      }
+    ]
+  },
+  {
+    "slug": "meteorite",
+    "title": "Meteorite",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Meteorite&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 1272100,
+        "name": "Geezer Gus: The Meteorite Motel"
+      },
+      {
+        "id": 2858810,
+        "name": "重燃星陨Reburning meteorite"
+      },
+      {
+        "id": 5009740,
+        "name": "METEORITE"
+      }
+    ]
+  },
+  {
+    "slug": "next-gen-chess",
+    "title": "Next-Gen Chess",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Next-Gen%20Chess&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "no-one-lives-forever-browser",
+    "title": "No One Lives Forever (browser port)",
+    "source": "https://store.steampowered.com/api/storesearch/?term=No%20One%20Lives%20Forever%20(browser%20port)&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "openciv3",
+    "title": "OpenCiv3",
+    "source": "https://store.steampowered.com/api/storesearch/?term=OpenCiv3&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "openclonk",
+    "title": "OpenClonk",
+    "source": "https://store.steampowered.com/api/storesearch/?term=OpenClonk&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "openhv",
+    "title": "OpenHV",
+    "source": "https://store.steampowered.com/api/storesearch/?term=OpenHV&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "opensc2k",
+    "title": "OpenSC2K",
+    "source": "https://store.steampowered.com/api/storesearch/?term=OpenSC2K&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "openseek",
+    "title": "openSEEK",
+    "source": "https://store.steampowered.com/api/storesearch/?term=openSEEK&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "opents",
+    "title": "OpenTS",
+    "source": "https://store.steampowered.com/api/storesearch/?term=OpenTS&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "opentyrian-2000",
+    "title": "OpenTyrian 2000",
+    "source": "https://store.steampowered.com/api/storesearch/?term=OpenTyrian%202000&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "outrun",
+    "title": "OutRun",
+    "source": "https://store.steampowered.com/api/storesearch/?term=OutRun&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 756700,
+        "name": "Neon Seoul: Outrun"
+      },
+      {
+        "id": 3187540,
+        "name": "OutRUN"
+      },
+      {
+        "id": 229660,
+        "name": "Sonic and All-Stars Racing Transformed: Metal Sonic & Outrun DLC"
+      }
+    ]
+  },
+  {
+    "slug": "panzer-marshal",
+    "title": "Panzer Marshal",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Panzer%20Marshal&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "pixreveal",
+    "title": "PixReveal",
+    "source": "https://store.steampowered.com/api/storesearch/?term=PixReveal&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "pokemon-blaze-online",
+    "title": "Pokémon Blaze Online",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Pok%C3%A9mon%20Blaze%20Online&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "pokemon-dawn-of-darkness",
+    "title": "Pokemon: Dawn of Darkness",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Pokemon%3A%20Dawn%20of%20Darkness&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "poolsim",
+    "title": "PoolSim",
+    "source": "https://store.steampowered.com/api/storesearch/?term=PoolSim&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "privateer-gemini-gold",
+    "title": "Privateer Gemini Gold",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Privateer%20Gemini%20Gold&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "project-celeste",
+    "title": "Project Celeste",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Project%20Celeste&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "property-rush",
+    "title": "Property Rush",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Property%20Rush&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "re-volt-rvgl",
+    "title": "Re-Volt (RVGL)",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Re-Volt%20(RVGL)&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "relic-hunters-zero-remix",
+    "title": "Relic Hunters Zero: Remix",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Relic%20Hunters%20Zero%3A%20Remix&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 382490,
+        "name": "Relic Hunters Zero: Remix"
+      },
+      {
+        "id": 1547020,
+        "name": "Relic Hunters Zero: Remix - Soundtrack"
+      }
+    ]
+  },
+  {
+    "slug": "resident-evil",
+    "title": "Resident Evil",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Resident%20Evil&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2050650,
+        "name": "Resident Evil 4"
+      },
+      {
+        "id": 3764200,
+        "name": "Resident Evil Requiem"
+      },
+      {
+        "id": 418370,
+        "name": "Resident Evil 7 Biohazard"
+      }
+    ]
+  },
+  {
+    "slug": "resident-evil-containment",
+    "title": "Resident Evil: Containment",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Resident%20Evil%3A%20Containment&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "reticulating-splines",
+    "title": "Reticulating Splines",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Reticulating%20Splines&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "richard-burns-rally-rally-sim-fans",
+    "title": "Richard Burns Rally - Rally Sim Fans",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Richard%20Burns%20Rally%20-%20Rally%20Sim%20Fans&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "seven-kingdoms-ancient-adversaries",
+    "title": "Seven Kingdoms: Ancient Adversaries",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Seven%20Kingdoms%3A%20Ancient%20Adversaries&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 450140,
+        "name": "Seven Kingdoms: Ancient Adversaries"
+      }
+    ]
+  },
+  {
+    "slug": "shadow-warrior-classic-complete",
+    "title": "Shadow Warrior Classic Complete",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Shadow%20Warrior%20Classic%20Complete&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "shattered-pixel-dungeon",
+    "title": "Shattered Pixel Dungeon",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Shattered%20Pixel%20Dungeon&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 1769170,
+        "name": "Shattered Pixel Dungeon"
+      },
+      {
+        "id": 1939650,
+        "name": "Shattered Pixel Dungeon Soundtrack"
+      }
+    ]
+  },
+  {
+    "slug": "sky-children-of-the-light",
+    "title": "Sky: Children of the Light",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Sky%3A%20Children%20of%20the%20Light&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2325290,
+        "name": "Sky: Children of the Light"
+      }
+    ]
+  },
+  {
+    "slug": "soccer-brawl",
+    "title": "Soccer Brawl",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Soccer%20Brawl&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "soldier-of-fortune-platinum-edition",
+    "title": "Soldier of Fortune: Platinum Edition",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Soldier%20of%20Fortune%3A%20Platinum%20Edition&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "sonic-robo-blast-2-kart",
+    "title": "Sonic Robo Blast 2 Kart",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Sonic%20Robo%20Blast%202%20Kart&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "stalker-anomaly",
+    "title": "S.T.A.L.K.E.R. Anomaly",
+    "source": "https://store.steampowered.com/api/storesearch/?term=S.T.A.L.K.E.R.%20Anomaly&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "stalker-lost-alpha",
+    "title": "S.T.A.L.K.E.R. Lost Alpha Directors Cut",
+    "source": "https://store.steampowered.com/api/storesearch/?term=S.T.A.L.K.E.R.%20Lost%20Alpha%20Directors%20Cut&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "star-wars-fate-of-the-galaxy",
+    "title": "Star Wars: Fate of the Galaxy",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Star%20Wars%3A%20Fate%20of%20the%20Galaxy&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "star-wars-jedi-knight-ii",
+    "title": "Star Wars™: Jedi Knight™ II",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Star%20Wars%E2%84%A2%3A%20Jedi%20Knight%E2%84%A2%20II&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 6030,
+        "name": "STAR WARS™ Jedi Knight II - Jedi Outcast™"
+      },
+      {
+        "id": 32380,
+        "name": "STAR WARS™ Jedi Knight: Dark Forces II"
+      }
+    ]
+  },
+  {
+    "slug": "steel-legions",
+    "title": "Steel Legions",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Steel%20Legions&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 312440,
+        "name": "Legions of Steel"
+      },
+      {
+        "id": 388810,
+        "name": "Legions of Steel - Soundtrack"
+      }
+    ]
+  },
+  {
+    "slug": "streets-of-rage-remake",
+    "title": "Streets of Rage Remake",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Streets%20of%20Rage%20Remake&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "sudden-strike-2-gold",
+    "title": "Sudden Strike 2 Gold",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Sudden%20Strike%202%20Gold&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 612520,
+        "name": "Sudden Strike 2 Gold"
+      }
+    ]
+  },
+  {
+    "slug": "super-sidekicks",
+    "title": "Super Sidekicks",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Super%20Sidekicks&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "syndicate-wars",
+    "title": "Syndicate Wars",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Syndicate%20Wars&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "the-dark-mod",
+    "title": "The Dark Mod",
+    "source": "https://store.steampowered.com/api/storesearch/?term=The%20Dark%20Mod&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2450982,
+        "name": "Alone in the Dark - Director's Commentary Mode"
+      },
+      {
+        "id": 1644550,
+        "name": "Fantasy Grounds - FG Theme - Modern Dark Theme"
+      }
+    ]
+  },
+  {
+    "slug": "the-legend-of-zelda-book-of-mudora",
+    "title": "The Legend of Zelda: Book of Mudora",
+    "source": "https://store.steampowered.com/api/storesearch/?term=The%20Legend%20of%20Zelda%3A%20Book%20of%20Mudora&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "the-legend-of-zelda-mystery-of-solarus-dx",
+    "title": "The Legend of Zelda: Mystery of Solarus DX",
+    "source": "https://store.steampowered.com/api/storesearch/?term=The%20Legend%20of%20Zelda%3A%20Mystery%20of%20Solarus%20DX&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "the-legend-of-zelda-return-of-the-hylian",
+    "title": "The Legend of Zelda: Return of the Hylian",
+    "source": "https://store.steampowered.com/api/storesearch/?term=The%20Legend%20of%20Zelda%3A%20Return%20of%20the%20Hylian&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "the-legend-of-zelda-xd2-mercuris-chess",
+    "title": "The Legend of Zelda XD2: Mercuris' Chess",
+    "source": "https://store.steampowered.com/api/storesearch/?term=The%20Legend%20of%20Zelda%20XD2%3A%20Mercuris'%20Chess&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "the-ur-quan-masters",
+    "title": "The Ur-Quan Masters",
+    "source": "https://store.steampowered.com/api/storesearch/?term=The%20Ur-Quan%20Masters&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2645580,
+        "name": "Free Stars: The Ur-Quan Masters"
+      }
+    ]
+  },
+  {
+    "slug": "theme-hospital",
+    "title": "Theme Hospital",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Theme%20Hospital&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2229820,
+        "name": "Theme Hospital™"
+      },
+      {
+        "id": 438831,
+        "name": "FREE Hospital Theme Pack"
+      }
+    ]
+  },
+  {
+    "slug": "tmnt-rescue-palooza",
+    "title": "Teenage Mutant Ninja Turtles: Rescue-Palooza!",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Teenage%20Mutant%20Ninja%20Turtles%3A%20Rescue-Palooza!&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "trigger-rally",
+    "title": "Trigger Rally",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Trigger%20Rally&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "unknown-horizons",
+    "title": "Unknown Horizons",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Unknown%20Horizons&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "unmech3",
+    "title": "UnMech3",
+    "source": "https://store.steampowered.com/api/storesearch/?term=UnMech3&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "valorant",
+    "title": "VALORANT",
+    "source": "https://store.steampowered.com/api/storesearch/?term=VALORANT&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "vector-pinball",
+    "title": "Vector Pinball",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Vector%20Pinball&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "vintage-story",
+    "title": "Vintage Story",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Vintage%20Story&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "visual-pinball-x",
+    "title": "Visual Pinball X",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Visual%20Pinball%20X&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "widelands",
+    "title": "Widelands",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Widelands&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "wild-rift",
+    "title": "League of Legends: Wild Rift",
+    "source": "https://store.steampowered.com/api/storesearch/?term=League%20of%20Legends%3A%20Wild%20Rift&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "wing-commander-35th-anniversary-edition",
+    "title": "Wing Commander: 35th Anniversary Edition",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Wing%20Commander%3A%2035th%20Anniversary%20Edition&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 1996640,
+        "name": "Wing Commander™: 35th Anniversary Edition"
+      },
+      {
+        "id": 2008730,
+        "name": "Wing Commander™ II: Vengeance of the Kilrathi: 35th Anniversary Edition"
+      }
+    ]
+  },
+  {
+    "slug": "wings-of-dawn",
+    "title": "Wings of Dawn",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Wings%20of%20Dawn&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 2173770,
+        "name": "The Wings of Dawn"
+      }
+    ]
+  },
+  {
+    "slug": "wreckage",
+    "title": "Wreckage",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Wreckage&l=english&cc=us",
+    "candidates": [
+      {
+        "id": 4641880,
+        "name": "Silent Wreckage｜寂靜沉輪"
+      },
+      {
+        "id": 2733200,
+        "name": "Ragdoll Wreckage: Zombie Farts"
+      },
+      {
+        "id": 2444530,
+        "name": "Wreckage"
+      }
+    ]
+  },
+  {
+    "slug": "x-men-arcade-remake",
+    "title": "X-Men Arcade Remake",
+    "source": "https://store.steampowered.com/api/storesearch/?term=X-Men%20Arcade%20Remake&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "yarntown",
+    "title": "Yarntown",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Yarntown&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "ysoccer",
+    "title": "YSoccer",
+    "source": "https://store.steampowered.com/api/storesearch/?term=YSoccer&l=english&cc=us",
+    "candidates": []
+  },
+  {
+    "slug": "zeldamon",
+    "title": "Zeldamon",
+    "source": "https://store.steampowered.com/api/storesearch/?term=Zeldamon&l=english&cc=us",
+    "candidates": []
+  }
+]

@@ -20,6 +20,9 @@ import { canUseCouch, canUseDedicated, couchOnlyGameSlugs, hostModesFor } from "
 import { supportsLauncherParty } from "../src/lib/multiplayer/support";
 import { getMultiplayerAdapter } from "../src/lib/multiplayer/adapters";
 import { multiplayerFaqAnswer } from "../src/lib/multiplayerFaq";
+import { hasServerProvider } from "../src/lib/servers/registry";
+import { refreshCatalogIntegrations } from "../src/lib/integrations/overlayLoader";
+import ServerListSnapshot from "../src/lib/models/ServerListSnapshot";
 
 const OUT = process.argv[2] || "../docs/catalog-reviews/playbound-features.json";
 
@@ -42,12 +45,15 @@ const pick = (e: { key: string; title: string; detail: string; editions?: string
 
 async function main() {
   await dbConnect();
+  await refreshCatalogIntegrations();
   const cov = await coverage();
+  const countSnapshots = new Map((await ServerListSnapshot.find({}).select("slug totals error okAt fetchedAt").lean())
+    .map(row => [String(row.slug), { totals: row.totals ?? null, failed: Boolean(row.error), okAt: row.okAt ?? null, fetchedAt: row.fetchedAt ?? null }]));
   const couchOnly = new Set(couchOnlyGameSlugs());
   const docs = await CatalogGame.find({ $or: [
     { status: { $in: ["published", "ready", "testing"] } },
     { status: { $exists: false }, published: true },
-  ] }).select("slug status longDescription").sort({ slug: 1 }).lean();
+  ] }).select("slug status longDescription steamAppId integrations").sort({ slug: 1 }).lean();
   const storedEditions = await EditionModel.find({ gameSlug: { $in: docs.map((d) => d.slug) } })
     .select("gameSlug slug longDescription status visibility").lean();
   // Editions with no long text get their stored editorial fields too, so a full entry can be written against them.
@@ -70,6 +76,12 @@ async function main() {
     const adapter = getMultiplayerAdapter(slug);
     games.push({
       slug, title: game.title, status: doc.status ?? "published",
+      playerCountAudit: {
+        steamAppId: doc.steamAppId ?? null,
+        providerRegistered: hasServerProvider(slug),
+        snapshot: countSnapshots.get(slug) ?? null,
+        configuredCounter: (doc.integrations as { playerCounter?: unknown } | undefined)?.playerCounter ?? null,
+      },
       longDescription: doc.longDescription ?? "",
       platforms: game.platforms, features: game.features,
       launchMethods: game.launchMethods, browserPlayable: game.browserPlayable ?? false,

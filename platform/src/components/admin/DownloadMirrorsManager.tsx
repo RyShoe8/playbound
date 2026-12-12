@@ -631,11 +631,17 @@ export function DownloadMirrorsManager() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || data.message || "Archive failed");
+      // An upstream file replaced in place is archived under its own (new) row.
+      const archivedId = typeof data.artifactId === "string" && data.artifactId ? data.artifactId : artifactId;
+      if (archivedId !== artifactId) {
+        setMessage({ text: data.message || "The source was updated; archiving its current file.", type: "success" });
+        await loadData();
+      }
 
       // Poll artifact endpoint for live byte-level progress
       for (let i = 0; i < 30; i += 1) {
         await new Promise((resolve) => window.setTimeout(resolve, 5000));
-        const artRes = await fetch(`/api/admin/download-mirrors/artifacts/${encodeURIComponent(artifactId)}`);
+        const artRes = await fetch(`/api/admin/download-mirrors/artifacts/${encodeURIComponent(archivedId)}`);
         if (!artRes.ok) continue;
         const artData = await artRes.json().catch(() => null);
         const s3Status = artData?.artifact?.s3ArchiveStatus;
@@ -1324,6 +1330,7 @@ export function DownloadMirrorsManager() {
                                 </div>
                               </div>
                             ) : (
+                              <div className="flex flex-col items-start gap-0.5">
                               <button
                                 onClick={() => void handleArchive(item)}
                                 disabled={
@@ -1346,8 +1353,19 @@ export function DownloadMirrorsManager() {
                                   ? "Launcher"
                                   : busyAction === `archive-${item.id}`
                                   ? "Starting…"
+                                  : item.s3ArchiveStatus === "failed"
+                                  ? "Retry S3"
                                   : "Archive to S3"}
                               </button>
+                              {item.s3ArchiveStatus === "failed" && item.s3ArchiveStatusMessage ? (
+                                <span
+                                  className="max-w-[14rem] text-[10px] leading-tight text-red-400 line-clamp-2"
+                                  title={item.s3ArchiveStatusMessage}
+                                >
+                                  S3 failed: {item.s3ArchiveStatusMessage}
+                                </span>
+                              ) : null}
+                              </div>
                             )}
 
                             {/* R2 Promote Action / Protect / Evict */}

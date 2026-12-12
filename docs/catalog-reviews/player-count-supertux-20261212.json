@@ -1,0 +1,10 @@
+{
+  "slug": "supertux",
+  "previousSteamAppId": "1135850",
+  "rejectedTitle": "NearPrime VR - Net Burn",
+  "correctSteamAppId": 1572920,
+  "identitySource": "https://store.steampowered.com/app/1572920/",
+  "countSource": "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=1572920",
+  "observedCount": 19,
+  "checkedAt": "2026-12-12T09:52:57.015Z"
+}

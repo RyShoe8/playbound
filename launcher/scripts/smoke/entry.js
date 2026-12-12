@@ -136,6 +136,19 @@ if (process.env.PLAYBOUND_SMOKE_ARMA) {
   Object.assign(handlers, arma(root));
   app.whenReady().then(() => arma.verifyInstallPaths(root));
 }
+if (process.env.PLAYBOUND_SMOKE_IMPORT) {
+  delete handlers['get-installed'];
+  require('../../catalog');
+  require.cache[require.resolve('../../catalog')].exports = [];
+  const steam = require('../../services/discoverSteamGames');
+  const discover = steam.discoverSteamGames;
+  steam.discoverSteamGames = () => discover([root]);
+  const stores = require('../../services/discoverStoreGames');
+  for (const name of Object.keys(stores)) stores[name] = async () => [];
+  const native = require('../../services/discoverNativeGames');
+  for (const name of Object.keys(native)) native[name] = async () => [];
+  require('../../services/main/gameFixes').listUninstallRegistryDump = async () => [];
+}
 const handle = ipcMain.handle.bind(ipcMain);
 if (process.env.PLAYBOUND_SMOKE_GRAPHICS) {
   handlers['get-hardware-defaults'] = () => ({ profiles: ['Balanced'] });

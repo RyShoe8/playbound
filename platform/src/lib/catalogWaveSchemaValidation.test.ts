@@ -7,6 +7,18 @@ const wave = (set: Record<string, unknown>, kind = "mod", key = "example") => pa
 });
 
 describe("catalog wave offline schema validation", () => {
+  it("accepts a narrow player-counter patch and explicit removal", async () => {
+    await expect(validateWaveValues(wave({ "integrations.playerCounter": {
+      provider: "steam-concurrent", appId: 630, label: "Alien Swarm",
+    } }, "game"))).resolves.toBeUndefined();
+    await expect(validateWaveValues(wave({ "integrations.playerCounter": null }, "game"))).resolves.toBeUndefined();
+  });
+  it("rejects invalid counter providers, IDs, and unrelated Mixed children", async () => {
+    for (const counter of [{ provider: "invented", appId: 630 }, { provider: "steam-concurrent", appId: -1 }]) {
+      await expect(validateWaveValues(wave({ "integrations.playerCounter": counter }, "game"))).rejects.toThrow();
+    }
+    await expect(validateWaveValues(wave({ "integrations.unreviewed": true }, "game"))).rejects.toThrow("Unknown schema field");
+  });
   it("rejects clearing a required license before an apply can start", async () => {
     await expect(validateWaveValues(wave({ license: null }))).rejects.toThrow("license");
   });

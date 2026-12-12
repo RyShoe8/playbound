@@ -7,6 +7,25 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { readStoreInventory } = require("./storeInventory");
 
+function scannerContext(context) {
+  const inventory = context.require();
+  const empty = async () => [];
+  Object.assign(context, {
+    fs: context.fs || { existsSync: () => true },
+    app: { getPath: () => os.tmpdir() }, process: { platform: "win32", env: {} },
+    steamLibraryRoots: () => [], steamAppIdFor: () => null, steamAppIdForEntry: () => null,
+    loadSettings: () => ({}), saveSettings() {}, scheduleQuietLibrarySyncRetry() {},
+    ensureGameInstallRecord: record => record || { editions: {} },
+    syncGameInstallSummary: record => Object.assign(record, Object.values(record.editions)[0]),
+    DEFAULT_EDITION_SLUG: "default",
+    require: name => name === 'node:crypto' ? require(name) : ({ ...inventory,
+      windowsStoreRoots: empty, registeredSteamRoot: async () => null,
+      discoverSteamGames: empty, discoverEpicGames: empty, discoverGogGames: empty,
+      discoverXboxGames: empty, discoverRegisteredGames: empty,
+    }),
+  });
+}
+
 test("Steam metadata is considered even when the primary download is from GOG", () => {
   const { steamAppIdFor } = require("./main/steam");
   assert.equal(steamAppIdFor({ url: "https://www.gog.com/game/example", links: { steam: "https://store.steampowered.com/app/12345" } }), "12345");
@@ -59,7 +78,7 @@ test("unreadable libraries, tools, traversal, and external icon targets do not b
 
 test("catalog registry discovery trusts exact custom-folder matches but never a sequel prefix", () => {
   const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
-  const body = source.slice(source.indexOf("function matchUninstallDump("), source.indexOf("let libraryScanCandidates"));
+  const body = source.slice(source.indexOf("function matchUninstallDump("), source.indexOf("let reviewedLibraryCandidates"));
   const remembered = [];
   const exe = path.resolve("custom/Game.exe");
   const context = { fs: { existsSync: (p) => p === exe }, path,
@@ -76,13 +95,14 @@ test("catalog registry discovery trusts exact custom-folder matches but never a 
 
 test("Add Game checks Steam manifests, imports selected non-catalog records, and rechecks files", async () => {
   const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
-  const start = source.indexOf("let libraryScanCandidates");
+  const start = source.indexOf("let reviewedLibraryCandidates");
   const end = source.indexOf("/**\n * One-shot:", start);
   const endCrlf = source.indexOf("/**\r\n * One-shot:", start);
   const stored = {};
   let exists = true;
   const entry = { slug: "catalog-game", title: "Catalog Game" };
   const context = {
+    fs: { existsSync: () => exists },
     path,
     _steamLibraryDirs: [], _steamLibraryRoots: [], catalog: [entry], process: { platform: "win32" },
     loadState: () => stored, saveState: (next) => Object.assign(stored, next),
@@ -96,10 +116,11 @@ test("Add Game checks Steam manifests, imports selected non-catalog records, and
     rememberLocatedRoot: () => {}, markInstalledFromExe: (slug, _entry, exe) => { stored[slug] = { exe }; },
     require: () => ({ standardInstallationRoots: () => ({}), readStoreInventory: () => [{ slug: "custom-steam-99", title: "Another", store: "steam", storeId: "99", dir: "D:\\Other", exe: "D:\\Other\\game.exe" }] }),
   };
+  scannerContext(context);
   vm.createContext(context);
   vm.runInContext(source.slice(start, end >= 0 ? end : endCrlf), context);
   const found = await context.listLibraryScanCandidates();
-  assert.equal(found.length, 2);
+  assert.equal(found.games.length, 2);
   assert.equal(context.addScannedLibraryGames(["custom-steam-99", "custom-steam-777"]).added.length, 1);
   assert.equal(stored["custom-steam-99"].editions.default.storeId, "99");
   assert.equal(stored["catalog-game"], undefined);
@@ -127,13 +148,13 @@ test("standard folder discovery accepts short exact titles and nested Xbox Conte
 
 test("Epic's manifest executable and launch route survive a catalog folder match", async () => {
   const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
-  const start = source.indexOf("let libraryScanCandidates");
+  const start = source.indexOf("let reviewedLibraryCandidates");
   const entry = { slug: "catalog-game", title: "Catalog Game" };
   const dir = path.resolve("epic-installed");
   const exe = path.join(dir, "Binaries", "game.exe");
   const stored = {};
   const context = { path, process: { platform: "win32" }, catalog: [entry], setImmediate, win: null,
-    _steamLibraryDirs: [], _steamLibraryRoots: [], loadState: () => stored, saveState: () => {},
+    _steamLibraryDirs: [], _steamLibraryRoots: [], loadState: () => stored, saveState: next => Object.assign(stored, next),
     exeOnDisk: (record) => record?.exe, findKnownPathOnly: () => null, findExeInSlugGamesDir: () => null,
     findSteamInstallExe: () => null, findExeInStoreTitleDirs: () => path.join(dir, "helper.exe"),
     listUninstallRegistryDump: async () => [], listFixedDriveRoots: () => [], steamLibraryDirs: () => [],
@@ -143,13 +164,14 @@ test("Epic's manifest executable and launch route survive a catalog folder match
       { slug: "custom-epic-artifact", title: "Catalog Game", store: "epic", storeId: "Artifact", dir, exe },
     ] }),
   };
+  scannerContext(context);
   vm.createContext(context);
   vm.runInContext(source.slice(start, source.indexOf("/**", start)), context);
   const found = await context.listLibraryScanCandidates();
-  assert.equal(found.length, 1);
-  assert.equal(found[0].slug, entry.slug);
-  assert.equal(found[0].exe, exe);
+  assert.equal(found.games.length, 1);
+  assert.equal(found.games[0].slug, entry.slug);
   context.addScannedLibraryGames([entry.slug]);
+  assert.equal(stored[entry.slug].exe, exe);
   assert.equal(stored[entry.slug].store, "epic");
   assert.equal(stored[entry.slug].editions.default.storeId, "Artifact");
   assert.equal(stored[entry.slug].editions.default.dir, dir);

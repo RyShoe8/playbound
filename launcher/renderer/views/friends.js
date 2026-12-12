@@ -2428,6 +2428,7 @@ function buildPartyViewHtml(party) {
           </div>
           <div class="party-header-grid">
             <div class="party-header-game">
+              ${party.importedSlug && !ended ? '<button type="button" class="btn-secondary" id="party-launch-import">Launch my installed copy</button>' : ""}
               ${gameHtml}
               ${onlineCountHtml}
             </div>
@@ -3449,6 +3450,13 @@ function wirePartyView(slot, party) {
     });
   }
 
+  slot.querySelector("#party-launch-import")?.addEventListener("click", async () => {
+    try {
+      const installed = await window.playbound.getInstalled();
+      if (!installed.some(game => game.slug === party.importedSlug && game.exe)) throw new Error("Import your copy from Library first.");
+      await window.playbound.play(party.importedSlug);
+    } catch (error) { setStatus(error.message || "Could not launch your installed copy.", true); }
+  });
   const gameInput = slot.querySelector("#party-game-input");
   const gameList = slot.querySelector("#party-game-list");
   const multiplayerType = slot.querySelector("#party-multiplayer-type-select");

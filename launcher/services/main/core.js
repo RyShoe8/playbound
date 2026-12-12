@@ -360,7 +360,7 @@ async function syncLibraryItemsIndividually(token, installs, modInstalls) {
   return { synced, skipped, error: null };
 }
 
-async function postLibraryBatch(token, installs, modInstalls) {
+async function postLibraryBatch(token, installs, modInstalls, prune) {
   return apiFetch(
     `${getApiBase()}/api/library/sync/batch`,
     {
@@ -370,7 +370,7 @@ async function postLibraryBatch(token, installs, modInstalls) {
         authorization: `Bearer ${token}`,
         "user-agent": "playbound-launcher",
       },
-      body: JSON.stringify({ installs, modInstalls, prune: true }),
+      body: JSON.stringify({ installs, modInstalls, prune, deviceScopedImports: true }),
     },
     LIBRARY_BATCH_TIMEOUT_MS
   );
@@ -383,10 +383,16 @@ async function runLibrarySync() {
 
   const state = loadState();
   const installs = [];
+  const importedGames = [];
+  const matchable = new Set(settings.matchableImports || []);
   for (const [slug, raw] of Object.entries(state)) {
     if (slug === "__mods__") continue;
     if (!raw || typeof raw !== "object") continue;
     const game = ensureGameInstallRecord(raw);
+    if (game.custom && /^custom-[a-z0-9_-]{1,153}$/i.test(slug)) {
+      importedGames.push({ slug, matchable: matchable.has(slug) && Boolean(game.steamImportId ? fs.existsSync(game.dir) && exeOnDisk(game) : exeOnDisk(game)), title: String(game.title || slug).slice(0, 256) });
+      continue;
+    }
     const editions = listEditionEntries(game);
     /*
      * Exactly what the launcher's own library lists (listInstalledGames): a game
@@ -431,13 +437,24 @@ async function runLibrarySync() {
   }
 
   try {
+    const deviceId = getRemoteDeviceId();
+    const importFingerprint = crypto.createHash("sha256").update(JSON.stringify([getApiBase(), token, deviceId, process.platform, importedGames])).digest("hex");
+    let snapshotReady = loadSettings().lastImportFingerprint === importFingerprint;
+    if (!snapshotReady) {
+      const response = await apiFetch(getApiBase() + "/api/library/imports", {
+        method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
+        body: JSON.stringify({ deviceId, platform: process.platform, games: importedGames }),
+      }, LIBRARY_BATCH_TIMEOUT_MS).catch(() => null);
+      snapshotReady = Boolean(response?.ok);
+      if (snapshotReady) saveSettings({ ...loadSettings(), lastImportFingerprint: importFingerprint });
+    }
     let res;
     try {
-      res = await postLibraryBatch(token, installs, modInstalls);
+      res = await postLibraryBatch(token, installs, modInstalls, snapshotReady);
     } catch (err) {
       if (isSyncTimeoutError(err)) {
         await new Promise((resolve) => setTimeout(resolve, 2000));
-        res = await postLibraryBatch(token, installs, modInstalls);
+        res = await postLibraryBatch(token, installs, modInstalls, snapshotReady);
       } else {
         throw err;
       }
@@ -451,12 +468,12 @@ async function runLibrarySync() {
     }
     const data = await res.json();
     return {
-      synced: (Number(data.synced) || 0) + (Number(data.modsSynced) || 0),
+      synced: (Number(data.synced) || 0) + (Number(data.modsSynced) || 0) + (snapshotReady ? importedGames.length : 0),
       skipped: [
         ...(Array.isArray(data.skipped) ? data.skipped : []),
         ...(Array.isArray(data.modsSkipped) ? data.modsSkipped : []),
       ],
-      error: null,
+      error: !snapshotReady && importedGames.length ? "Imported games are saved on this device. Account sync needs to be retried." : null,
     };
   } catch (err) {
     console.warn("Library batch sync error:", err?.message || err);
