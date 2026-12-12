@@ -59,20 +59,22 @@ for (const variant of ["zip", "7z", "source"]) test(`manual ${variant} update ke
   assert.equal(fs.readFileSync(path.join(target, relative, "settings.ini"), "utf8"), "player custom settings");
 });
 
-for (const platform of ["darwin", "linux"]) test(`${platform} Windows installer receives catalog compatibility preference`, async () => {
+for (const platform of ["darwin", "linux"]) test(`${platform} Windows installer receives the selected edition's compatibility preference`, async () => {
   const fixes = { compatibility: { [platform]: { preferredRunners: ["wine"] } } };
   let received;
   const context = {
     path, process: { platform, env: {} },
     isDarkModSlug: () => false, isTdmInstallerBasename: () => false, isUnknownHorizonsSlug: () => false, isGoldenEyeInstaller: () => false,
     requiresCompatibilityRunner: () => true,
-    catalogEntry: () => ({ fixes }), fixesForEntry: entry => entry.fixes,
+    catalogEntry: () => { throw new Error("Installer must not re-read parent catalog fixes"); },
     buildRunnerLaunchSpec: (_exe, _args, options) => { received = options; return { command: "wine", args: [], env: {} }; },
     spawn: () => ({ on() {}, unref() {} }), setTimeout: callback => callback(),
   };
   vm.createContext(context);
   vm.runInContext(extract("openInstallerPath"), context);
-  await context.openInstallerPath("setup.exe", "fixture");
+  await context.openInstallerPath("setup.exe", "fixture", { fixes });
   assert.equal(received.fixes, fixes);
   assert.equal(received.gameSlug, "fixture");
+  await context.openInstallerPath("setup.exe", "fixture");
+  assert.equal(received.fixes, undefined, "missing selected fixes must not inherit stale parent settings");
 });

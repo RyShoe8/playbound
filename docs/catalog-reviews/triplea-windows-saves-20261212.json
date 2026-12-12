@@ -69,5 +69,12 @@
   "scope": "Adds Windows standard-user-folder saves only. Existing macOS profile and all sibling fixes preserved. No changes to installation, multiplayer, hosting, editions or publication state.",
   "limitations": "No native gameplay or in-game save loading performed. Custom save-folder preference, Java user.home overrides and externally saved files are outside this profile. Matching engine and maps required.",
   "wave": "triplea-windows-saves-20261212",
-  "status": "prepared; not applied"
+  "status": "applied and verified on both public endpoints",
+  "applyRun": 48975221502,
+  "cleanupCommit": "016c0bf1",
+  "verifiedAt": "2026-12-12T12:45:08.228311+00:00",
+  "publicEndpointsVerified": [
+    "/api/games/triplea/install?installCapabilities=platform-routes-v2",
+    "/api/launcher/catalog?installCapabilities=platform-routes-v2"
+  ]
 }

@@ -13,15 +13,20 @@ contain 54 documented previews, five native declarations and 11 unresolved slots
 Physical gameplay and anti-cheat compatibility remain unverified. This new
 preview is source-only until packaged in a later launcher release.
 
-TripleA Windows saves are prepared in the guarded `triplea-windows-saves-20261212`
-wave. Both distributed Windows installers were downloaded, matched to their
+TripleA Windows saves were applied by guarded workflow `48975221502` and cleared
+by `016c0bf1`. Fresh public per-game and launcher catalog responses match the
+reviewed profile. Both distributed Windows installers were downloaded, matched to their
 feed SHA-512 hashes, and their packaged save code inspected and exercised.
 Four synthetic round trips covered preferred and fallback roots on both builds,
 restoring selected saves and preserving settings. Current upstream release
 2026-12.16.15929 confirms the standard root and file extensions. This clears
 the old client-capability blocker, but does not establish in-game restore.
 The existing Mac profile is preserved. See
-`catalog-reviews/triplea-windows-saves-20261212.json`; application remains pending.
+`catalog-reviews/triplea-windows-saves-20261212.json`. PR #110 passed all checks
+before merge. Post-merge checks exposed two stale installer test fixtures after
+a concurrent change made selected-edition fixes an explicit argument. The fixtures
+now pass that argument and also verify that absent fixes do not re-read the parent
+catalog. No production installer behavior was changed by this fixture correction.
 
 The old eight-record installation/hosting backlog below is also partly stale.
 The capability-aware live install API now returns Warframe's Linux Steam route,
