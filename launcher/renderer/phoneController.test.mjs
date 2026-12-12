@@ -1,6 +1,55 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+for (const status of ["testing", "ready", "published"]) {
+  for (const method of ["controller", "flightstick", "wheel", "touch"]) {
+    test(`${status} catalog ${method} support offers the input choice without a registry entry`, async () => {
+      const oldWindow = globalThis.window, oldDocument = globalThis.document;
+      let choose, fetched = 0, bridgeStarts = 0;
+      const calls = [];
+      const root = { classList: { add() {}, remove() {} }, setAttribute() {}, addEventListener() {}, innerHTML: "",
+        querySelectorAll: () => [{ getAttribute: () => method, addEventListener: (_event, cb) => { choose = cb; } }] };
+      try {
+        globalThis.document = { getElementById: () => null, createElement: () => root, body: { appendChild() {} } };
+        globalThis.window = { playbound: {
+          getGameDetail: async slug => { fetched++; assert.equal(slug, "fixture"); return { status, controls: { schemes: [{ scheme: method, supported: true }] } }; },
+          couchState: async () => ({ active: false }), getPlayBoundControlsAvailability: async () => ({ available: false }),
+          getControllerSupport: async () => ({ kind: "unsupported" }), stopGamepadBridge: async () => {},
+          startGamepadBridge: async () => { bridgeStarts++; },
+        } };
+        const { maybeOfferPhoneControllerThenPlay } = await import("./phoneController.js");
+        const launch = maybeOfferPhoneControllerThenPlay({ gameSlug: "fixture", title: "Fixture" }, async opts => calls.push(opts), "fixture");
+        for (let i = 0; i < 20 && !choose; i++) await new Promise(resolve => setImmediate(resolve));
+        assert.equal(typeof choose, "function");
+        assert.match(root.innerHTML, new RegExp(`data-choice="${method}"`));
+        if (method !== "controller") assert.doesNotMatch(root.innerHTML, /data-choice="(?:controller|phone|mixed)"/);
+        choose();
+        assert.equal(await launch, true);
+        assert.deepEqual(calls, [{ inputMode: method }]);
+        assert.equal(fetched, 1);
+        assert.equal(bridgeStarts, 0);
+      } finally { globalThis.window = oldWindow; globalThis.document = oldDocument; }
+    });
+  }
+}
+
+test("explicit unsupported schemes beat stale registry claims; unknown games remain keyboard-only", async () => {
+  const oldWindow = globalThis.window;
+  try {
+    globalThis.window = { playbound: { getControllerSupport: async () => ({ kind: "native" }) } };
+    const { gameSupportsController, maybeOfferPhoneControllerThenPlay } = await import("./phoneController.js");
+    assert.equal(await gameSupportsController({ controls: { schemes: [{ scheme: "controller", supported: false }] } }, "fixture"), false);
+    assert.equal(await gameSupportsController({ hasControllerSupport: true }, "fixture"), true);
+    assert.equal(await gameSupportsController({ editionHasControllerSupport: false,
+      controls: { schemes: [{ scheme: "controller", supported: true }] } }, "fixture"), false);
+    globalThis.window.playbound.getControllerSupport = async () => ({ kind: "unknown" });
+    globalThis.window.playbound.getGameDetail = async () => { throw new Error("offline"); };
+    const calls = [];
+    await maybeOfferPhoneControllerThenPlay({ gameSlug: "fixture" }, async opts => calls.push(opts), "fixture");
+    assert.deepEqual(calls, [{ inputMode: "keyboard" }]);
+  } finally { globalThis.window = oldWindow; }
+});
+
 test("a non-native OutRun profile offers PlayBound Controls instead of forcing keyboard", async () => {
   const oldWindow = globalThis.window;
   const oldDocument = globalThis.document;

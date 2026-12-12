@@ -868,19 +868,15 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
         title: game.title,
         slug: game.slug,
         gameSlug: game.slug,
+        editionSlug: ed.slug,
+        editionHasControllerSupport: curEd?.hasControllerSupport ?? catEd?.hasControllerSupport,
         editionName: curEd?.editionName || catEd?.name || game.editionName || null,
         features: pickList(curEd?.features, catEd?.features, catalogEntry?.features, game.features),
         tags: pickList(curEd?.tags, catEd?.tags, catalogEntry?.tags, game.tags),
         gameFeatures: pickList(catalogEntry?.features, game.features),
         gameTags: pickList(catalogEntry?.tags, game.tags),
         controllerSupport: curEd?.controllerSupport || catEd?.controllerSupport || catalogEntry?.controllerSupport || game.controllerSupport,
-        hasControllerSupport:
-          curEd?.hasControllerSupport === true ||
-          catEd?.hasControllerSupport === true ||
-          catalogEntry?.hasControllerSupport === true ||
-          game.hasControllerSupport === true ||
-          (catalogEntry?.features && catalogEntry.features.some((f) => /controller|gamepad/i.test(f))) ||
-          (curEd?.hasControllerSupport ?? catEd?.hasControllerSupport ?? catalogEntry?.hasControllerSupport ?? game.hasControllerSupport),
+        hasControllerSupport: curEd?.hasControllerSupport ?? catEd?.hasControllerSupport ?? catalogEntry?.hasControllerSupport ?? game.hasControllerSupport,
       };
       try {
         const launched = await maybeOfferPhoneControllerThenPlay(

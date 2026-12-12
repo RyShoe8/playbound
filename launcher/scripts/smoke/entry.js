@@ -121,6 +121,16 @@ if (process.env.PLAYBOUND_SMOKE_PARTY_VERSIONS) {
   Object.assign(handlers, require('./party-versions-fixture')(root, process.env.PLAYBOUND_SMOKE_PARTY_VERSIONS));
 }
 if (process.env.PLAYBOUND_SMOKE_RECOVERY) require('./recovery-fixture')(root);
+if (process.env.PLAYBOUND_SMOKE_INPUT) {
+  handlers['get-game-detail'] = () => ({ ...detail(), features: [], status: process.env.PLAYBOUND_SMOKE_INPUT,
+    controls: { schemes: [{ scheme: 'controller', supported: true, bindings: [] }] } });
+  handlers['get-controller-support'] = () => ({ kind: 'unknown' });
+  handlers['get-playbound-controls-availability'] = () => ({ available: false });
+  handlers.play = (_event, _slug, _join, _edition, opts) => {
+    fs.writeFileSync(path.join(root, 'input-choice.json'), JSON.stringify(opts));
+    return { status: 'launched' };
+  };
+}
 if (process.env.PLAYBOUND_SMOKE_ARMA) {
   const arma = require('./arma-fixture');
   Object.assign(handlers, arma(root));

@@ -21,4 +21,10 @@ the counter after a successful retry. It checks telemetry, untouched game
 settings and preservation of a preference changed while the prompt is open.
 This validates orchestration; it does not establish native game compatibility.
 
+`input-choice.spec.js` supplies documented controller support without a registry
+entry or controller feature tag for testing, ready and published games. Compact
+launch details fetch the full controls through preload/IPC, show the chooser,
+and forward the selected method to the launch handler. Native game execution is
+substituted; physical controller behavior is not certified by this test.
+
 Resizing smoke coverage opens the main screens signed in and signed out at 1440, 1200, 1024 and 900 pixels wide. It checks the scrolling content itself for overflow, and uses a populated server list with long names, map names and IPv6 addresses to catch overlap with the multiplayer sidebar. Wide tables remain keyboard-focusable and scroll inside their own panel.

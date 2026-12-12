@@ -312,6 +312,8 @@ export function toGame(doc: LeanGame): Game {
       const fromDoc = sanitizeFeatures((doc.features as string[]) ?? []);
       return fromDoc.length ? fromDoc : (seed?.features ?? []);
     })(),
+    hasControllerSupport: typeof doc.hasControllerSupport === "boolean" ? doc.hasControllerSupport : undefined,
+    hasFlightstickSupport: typeof doc.hasFlightstickSupport === "boolean" ? doc.hasFlightstickSupport : undefined,
     maxPlayers:
       typeof doc.maxPlayers === "number"
         ? doc.maxPlayers

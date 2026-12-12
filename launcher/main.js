@@ -4427,6 +4427,9 @@ async function applyControllerConfig(slug, installDir, opts = {}) {
    */
   gamepadBridge.deactivatePlayBoundControls();
   notifyPlayBoundControlsState(false);
+  // Native non-gamepad methods must not activate a gamepad mapper or rewrite
+  // controller bindings selected for a previous launch.
+  if (["wheel", "touch", "flightstick"].includes(inputMode)) return false;
   if (process.platform === "win32" && !couchDisqualifiesPlayBoundControls() && inputMode !== "keyboard") {
     // Testing profiles activate only after the player chooses Preview.
     const profile = await availablePlayBoundControlsProfile(slug, opts?.editionSlug || null, opts?.controlsPreview === true);
@@ -14749,6 +14752,7 @@ ipcMain.handle("get-game-detail", async (_event, slug) => {
     blurb: rich?.blurb || entry.blurb,
     description: rich?.description || entry.blurb || "",
     longDescription: rich?.longDescription || null,
+    controls: resolveControlsForGame(slug, { ...entry, ...rich }),
     features: Array.isArray(rich?.features) ? rich.features : [],
     genres: Array.isArray(rich?.genres) ? rich.genres : entry.genres || [],
     tags: Array.isArray(rich?.tags) ? rich.tags : entry.tags || [],

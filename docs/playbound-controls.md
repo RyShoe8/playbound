@@ -4,6 +4,34 @@ PlayBound Controls maps a physical controller to keyboard and mouse input for a 
 
 ## Authoring and rollout
 
+### Input choice for catalog games
+
+The launch chooser applies to testing, ready and published games using their
+documented `controls.schemes` and explicit native-support flags. A supported
+controller, flightstick, wheel or touch scheme offers that input method without
+a per-game launcher registry entry. Publication status does not activate or
+disable the chooser. Library, edition and deep-link launch cards obtain missing
+control data through the authenticated game-detail IPC path; offline launches
+retain the metadata and bundled control documentation available locally.
+
+An explicit edition controller override wins over the parent game. Documented
+unsupported schemes are not offered, and absent control data is not treated as
+support. Phone and mixed-controller choices require gamepad support. Wheel,
+touch and flightstick choices use native game input without activating the
+gamepad mapper or rewriting gamepad configuration. These choices do not create
+new bindings or certify physical device behavior. Games still need accurate
+control-method data in the catalog.
+
+Regression coverage includes all four secondary schemes in all three statuses,
+unknown/offline behavior, edition overrides, native configuration guards and
+three Electron tests using the real preload/IPC bridge.
+
+December 12 laptop validation: 1,382 launcher tests passed with two
+platform-specific skips; all three Electron chooser tests and three catalog
+propagation tests passed. Platform TypeScript checking and changed-file ESLint
+passed. Deployment of the platform change and distribution of the matching
+launcher are still required; this validation did not alter live catalog data.
+
 Open **Admin → Games → Control Profiles**. Create a draft recipe for an existing game slug and, if needed, an existing edition slug. The editor starts with left-stick WASD bindings. Add semantic actions (`id`, `label`, keyboard or mouse-button `output`) and bind physical inputs to those actions. The supported inputs are the standard pad buttons, `LEFT_UP`, `LEFT_DOWN`, `LEFT_LEFT`, `LEFT_RIGHT`, `LT`, and `RT`. The right stick controls mouse motion using `stickMouseSettings`.
 
 Test the draft with a physical controller on Windows before setting `status` to `verified`. Record the tested controller and mark anti-cheat compatibility verified only after checking that game's behavior. The API rejects verification without those checks. Exactly one verified profile is allowed per game and edition. An edition uses its own verified profile when present, otherwise the game's base profile. Draft and testing profiles never activate for players.
