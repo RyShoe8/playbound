@@ -1,6 +1,911 @@
 [
   {
     "titles": [
+      "Bejeweled 2 Deluxe"
+    ],
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3300&l=english&cc=us",
+      "https://www.scribd.com/document/51460084/readme"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "The original GameHouse-distributed PC readme was retrieved, but covers setup/troubleshooting rather than gameplay controls. Pointer-only starter retained without claiming documented bindings."
+  },
+  {
+    "titles": [
+      "Command & Conquer™ Tiberium Alliances"
+    ],
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3106530&l=english&cc=us"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "Store and official news evidence does not establish default browser hotkeys. Pointer-only preview avoids sending unrelated strategy shortcuts to the browser."
+  },
+  {
+    "titles": [
+      "Feeding Frenzy 2 Deluxe"
+    ],
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3390&l=english&cc=us"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "The PC store/manual/news review did not establish a complete control table. Pointer-only starter retained; console controller layouts do not apply to the original PC release."
+  },
+  {
+    "titles": [
+      "Peggle™ Nights"
+    ],
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3540&l=english&cc=us",
+      "https://www.ea.com/games/peggle/peggle-nights"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "EA’s product page lists keyboard/mouse but not a binding table. Pointer-only starter retained; Peggle Deluxe or console controls are not silently substituted."
+  },
+  {
+    "titles": [
+      "SPORE™ Galactic Adventures"
+    ],
+    "template": "cursor",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=24720&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "The expansion-specific manual archive was unavailable. Base Spore documentation does not establish captain/adventure controls, so this remains a separate unverified preview."
+  },
+  {
+    "titles": [
+      "Peggle Deluxe"
+    ],
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3480&l=english&cc=us"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "The original PC readme reference was located but accessible control documentation was not obtained. Pointer-only starter retained; enhanced community ports do not establish original PC support."
+  },
+  {
+    "titles": [
+      "Zuma's Revenge!"
+    ],
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3620&l=english&cc=us"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "Store and official news were checked without a complete PC control table. Pointer-only starter retained; Xbox controls are not applied to the original PC release."
+  },
+  {
+    "titles": [
+      "Command & Conquer™ Remastered Collection"
+    ],
+    "template": "cursor",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=1213210&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "EA-released original engine key defaults are not sufficient for the remaster’s frontend and selectable presets. Official hotkey page retrieval failed. Remaster-specific defaults remain unverified."
+  },
+  {
+    "titles": [
+      "Zuma Deluxe"
+    ],
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3330&l=english&cc=us"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "The original PC manual/readme could not be obtained in this review. Pointer-only starter retained; console ports and community ports are not evidence of original PC native support."
+  },
+  {
+    "titles": [
+      "Melvor Idle 2: A RuneScape Adventure"
+    ],
+    "steamId": "3218350",
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3218350&l=english&cc=us"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "The launch notes mention a controller-focus fix and numpad Enter for eating; that does not establish complete gamepad support. Pointer preview retained pending a complete input specification."
+  },
+  {
+    "titles": [
+      "Escape from Tarkov"
+    ],
+    "steamId": "3932890",
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3932890&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Official patch notes mention repairing empty keybind entries but do not enumerate current defaults. Replaced the inappropriate strategy cursor template with a clearly unverified shooter starter."
+  },
+  {
+    "titles": [
+      "Total War: THREE KINGDOMS"
+    ],
+    "template": "cursor",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=779340&l=english&cc=us",
+      "https://api.egdata.app/collections/most-played?limit=50&page=2"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "The PC manual and official news were checked without a usable default hotkey table. A different Total War release’s defaults cannot establish this game’s scheme."
+  },
+  {
+    "titles": [
+      "Europa Universalis IV"
+    ],
+    "template": "cursor",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=236850&l=english&cc=us",
+      "https://api.egdata.app/collections/most-played?limit=50&page=2",
+      "https://eu4.paradoxwikis.com/Controls"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Official news did not provide a current binding table and the Paradox controls page could not be retrieved. Political controller references are not gamepad evidence."
+  },
+  {
+    "titles": [
+      "RAVEN2"
+    ],
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://api.egdata.app/collections/most-played?limit=50&page=2"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Store identity evidence was checked; searches did not establish an accessible publisher PC control table. Mobile or other-platform support must not be substituted."
+  },
+  {
+    "titles": [
+      "Idle Champions of the Forgotten Realms"
+    ],
+    "template": "cursor",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=627690&l=english&cc=us",
+      "https://api.egdata.app/collections/most-played?limit=50&page=1"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Developer posts discuss a gamepad UI, including the Bastion update. The exact Epic PC setup and scope still need confirmation before changing the native-support flag."
+  },
+  {
+    "titles": [
+      "Magic: The Gathering Arena"
+    ],
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=2141910&l=english&cc=us",
+      "https://api.egdata.app/collections/most-played?limit=50&page=1"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "Official support and news were reviewed; rules references to a card controller do not indicate gamepad support. A complete current default shortcut table was not established."
+  },
+  {
+    "titles": [
+      "Petit Planet"
+    ],
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://api.egdata.app/collections/most-played?limit=50&page=1",
+      "https://planet.hoyoverse.com/en-us/news/detail/167464"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "The official December 1 launch FAQ says the current PC version uses keyboard/mouse and controller support is planned. The proposed emulation layout remains unverified."
+  },
+  {
+    "titles": [
+      "VALORANT"
+    ],
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://api.egdata.app/collections/most-played?limit=50&page=1",
+      "https://playvalorant.com/en-us/news/announcements/beginners-guide/"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Riot’s beginner guide was reviewed but did not supply a complete PC binding table in the accessible content. Console controller support is not evidence of PC controller support."
+  },
+  {
+    "titles": [
+      "Arena Breakout: Infinite"
+    ],
+    "steamId": "2073620",
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=2073620&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "The official Steam launch FAQ says controllers are unsupported. Later reviewed announcements did not establish a change. This optional emulation starter is not native support or anti-cheat approval."
+  },
+  {
+    "titles": [
+      "STALZONE"
+    ],
+    "steamId": "1818450",
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=1818450&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Official updates document contextual interaction hotkeys and detector changes, without establishing a complete default scheme. Contextual keys must not be treated as general gameplay actions."
+  },
+  {
+    "titles": [
+      "TBH: Task Bar Hero"
+    ],
+    "steamId": "3678970",
+    "template": "pointer",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3678970&l=english&cc=us"
+    ],
+    "keys": {
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "Reviewed official announcements; the controller keyword match concerns legal data controllers, not gamepad support. No documented input scheme established."
+  },
+  {
+    "titles": [
+      "DayZ"
+    ],
+    "steamId": "221100",
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=221100&l=english&cc=us"
+    ],
+    "keys": {
+      "use": {
+        "key": "F",
+        "label": "Interact"
+      },
+      "crouch": {
+        "key": "C",
+        "label": "Stance"
+      },
+      "map": {
+        "key": "V",
+        "label": "Vault"
+      }
+    },
+    "shortcuts": [
+      "Z",
+      "X",
+      "C",
+      "G",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Controller references in recent official announcements explicitly concern console players. PC defaults and PC native support were not established by those announcements."
+  },
+  {
+    "titles": [
+      "Probably Stolen - Cyberpunk Shopkeeper Sim"
+    ],
+    "steamId": "4348910",
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=4348910&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Official updates describe toolbox number-key assignment and mouse/keyboard fixes, but do not establish all defaults. Number keys may depend on the player’s assigned tools."
+  },
+  {
+    "titles": [
+      "Warhammer 40,000: Dawn of War IV"
+    ],
+    "steamId": "2272360",
+    "template": "cursor",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=2272360&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Official Patch 1 documents input and selection fixes, without a usable complete default key table. Do not reuse Dawn of War III controls as evidence."
+  },
+  {
+    "titles": [
+      "Hearts of Iron IV"
+    ],
+    "steamId": "394360",
+    "template": "cursor",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=394360&l=english&cc=us",
+      "https://hoi4.paradoxwikis.com/Hotkeys"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Official patch notes describe selected new shortcuts, not the complete defaults. The Paradox hotkey page could not be retrieved; the generic layout remains unverified."
+  },
+  {
+    "titles": [
+      "AION 2"
+    ],
+    "steamId": "3393110",
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3393110&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Official October patch notes mention movement-control settings fixes but do not specify the default bindings. No native controller claim established."
+  },
+  {
+    "titles": [
+      "Monster Hunter Wilds: Ascendance Beta test"
+    ],
+    "steamId": "3065170",
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=3065170&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "The exact beta app has no official news entries in the query and its manual request failed. Retail Monster Hunter Wilds support must not be substituted for this beta."
+  },
+  {
+    "titles": [
+      "ROB RUN"
+    ],
+    "steamId": "4262460",
+    "template": "fps",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=4262460&l=english&cc=us"
+    ],
+    "keys": {},
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Reviewed 25 official announcements; the controls keyword match describes territory control, not input bindings. No complete default control table was established."
+  },
+  {
+    "titles": [
+      "Dota 2"
+    ],
+    "steamId": "570",
+    "template": "cursor",
+    "assurance": "starter",
+    "sources": [
+      "https://store.steampowered.com/api/appdetails?appids=570&l=english&cc=us"
+    ],
+    "keys": {
+      "inventory": {
+        "key": "Tab",
+        "label": "Scoreboard"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Camera / Space"
+      }
+    },
+    "shortcuts": [
+      "Q",
+      "W",
+      "E",
+      "R",
+      "D",
+      "F",
+      "1",
+      "2"
+    ],
+    "notes": "Recent official announcements do not establish current controller support or a complete default binding table. Historical experimental controller support is insufficient to claim current native support."
+  },
+  {
+    "titles": [
+      "Age of Empires II: Definitive Edition"
+    ],
+    "steamId": "813780",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://www.ageofempires.com/learn-to-play/match-goals-aoe2/"
+    ],
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "middle": null,
+      "shift": null,
+      "control": {
+        "key": "LeftCtrl",
+        "label": "Assign control group"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Select town center"
+      },
+      "previous": {
+        "key": "Period",
+        "label": "Select idle villager"
+      },
+      "next": {
+        "key": "Z",
+        "label": "Grid action Z"
+      },
+      "scrollUp": null,
+      "scrollDown": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / drag selection"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Order selected units"
+      },
+      "confirm": {
+        "key": "Q",
+        "label": "Grid action Q"
+      },
+      "space": {
+        "key": "W",
+        "label": "Grid action W"
+      },
+      "tab": {
+        "key": "E",
+        "label": "Grid action E"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "A",
+      "S",
+      "D",
+      "Z"
+    ],
+    "notes": "World’s Edge PC lessons document the Definitive grid preset: Q/W/E and A/S/D are contextual building actions, H selects the town center and period selects an idle villager. Use cursor edges to pan. LB offers groups 1–4 and lower grid actions; hold LS while selecting a group to assign it. Other hotkey presets and customized bindings require adjustment. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Chuzzle Deluxe"
+    ],
+    "steamId": "3310",
+    "template": "pointer",
+    "assurance": "documented",
+    "sources": [
+      "https://store.steampowered.com/app/3310/Chuzzle_Deluxe/",
+      "https://raptisoft.com/chuzzle/"
+    ],
+    "keys": {
+      "select": {
+        "key": "mouse:left",
+        "label": "Hold and drag Chuzzle row / column"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / drag"
+      },
+      "secondary": null,
+      "back": null,
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [],
+    "notes": "Publisher PC description documents dragging rows and columns to make matches. This pointer-only preview maps that interaction; select menu and hint buttons with the cursor. Unrelated keyboard shortcuts are omitted. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Shop Titans"
+    ],
+    "steamId": "1258080",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://playshoptitans.com/news/version-6-1-0-release-notes",
+      "https://playshoptitans.com/news/version-3-7-0-release-notes",
+      "https://playshoptitans.com/news/version-14-2-0-release-notes"
+    ],
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "middle": null,
+      "shift": null,
+      "control": null,
+      "inventory": null,
+      "previous": {
+        "key": "ArrowLeft",
+        "label": "Previous customer / window"
+      },
+      "next": {
+        "key": "ArrowRight",
+        "label": "Next customer / window"
+      },
+      "scrollUp": null,
+      "scrollDown": null,
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Hold to control camera"
+      },
+      "confirm": {
+        "key": "C",
+        "label": "Sell to customer"
+      },
+      "space": {
+        "key": "S",
+        "label": "Small talk"
+      },
+      "tab": {
+        "key": "F",
+        "label": "Surcharge"
+      }
+    },
+    "shortcuts": [
+      "Q",
+      "E",
+      "S",
+      "F",
+      "Z",
+      "C",
+      "X",
+      "Escape"
+    ],
+    "notes": "Kabam PC patch notes document the customer trading shortcuts and right-drag camera. A sells, X makes small talk, Y surcharges; LB exposes suggest, discount, small talk, surcharge, refuse, sell, wait and back. These keys act in the trading view. Based on published PC defaults; Epic build and custom bindings still require gameplay verification."
+  },
+  {
+    "titles": [
+      "Firestone – Idle Clicker Online RPG"
+    ],
+    "steamId": "1013320",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://steamcommunity.com/app/1013320/discussions/0/3272435584435565900/"
+    ],
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "middle": null,
+      "shift": null,
+      "control": null,
+      "inventory": {
+        "key": "B",
+        "label": "Bag"
+      },
+      "previous": {
+        "key": "Q",
+        "label": "Quests"
+      },
+      "next": {
+        "key": "M",
+        "label": "Map"
+      },
+      "scrollUp": null,
+      "scrollDown": null,
+      "secondary": null,
+      "confirm": {
+        "key": "Space",
+        "label": "Guardian attack"
+      },
+      "space": {
+        "key": "U",
+        "label": "Upgrades"
+      },
+      "tab": {
+        "key": "T",
+        "label": "Town"
+      },
+      "menu": {
+        "key": "S",
+        "label": "Settings"
+      },
+      "back": null
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "P",
+      "C"
+    ],
+    "notes": "The pinned moderator-maintained game FAQ documents these PC hotkeys. A attacks, X opens upgrades, Y town, Back bag; LB offers hero abilities 1–3, scrolls 4–6, party and character. Features must first be unlocked. No automatic repeated clicks. Epic build and gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Dressmaker"
+    ],
+    "steamId": "4019220",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706674044"
+    ],
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "middle": null,
+      "shift": null,
+      "control": {
+        "key": "LeftCtrl",
+        "label": "Hold with wheel to zoom"
+      },
+      "inventory": null,
+      "previous": null,
+      "next": null,
+      "scrollUp": {
+        "key": "wheel:120",
+        "label": "Wheel up; hold LS to zoom"
+      },
+      "scrollDown": {
+        "key": "wheel:-120",
+        "label": "Wheel down; hold LS to zoom"
+      },
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / drag"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Hold and drag to pan mannequin view"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / drag"
+      },
+      "space": null,
+      "tab": null,
+      "back": null,
+      "menu": null
+    },
+    "shortcuts": [],
+    "notes": "Build 443 developer notes document right-drag panning and Ctrl+wheel zoom in the mannequin scene. Hold LS with D-pad up/down for zoom. Other scene interactions use the cursor. The developer describes native gamepad support as future work; this is a limited mouse emulation preview, not native controller support. Gameplay not yet tested."
+  },
+  {
+    "titles": [
       "Command & Conquer Red Alert™, Counterstrike™ and The Aftermath™"
     ],
     "steamId": "2229840",

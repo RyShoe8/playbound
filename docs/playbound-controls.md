@@ -49,3 +49,28 @@ The existing PlayBound overlay has **Server** and **Controls** tabs. Open it wit
 The launcher renderer reads the physical pad through Chromium's Gamepad API and forwards frames over IPC. The main-process Input Engine turns button edges, left-stick directions, and trigger thresholds into game actions; the response curve turns right-stick movement into mouse deltas. The existing .NET controller sidecar sends keyboard and mouse events through Windows `SendInput`. It accumulates fractional mouse movement so low sensitivity still produces motion. No SDL3 dependency or new kernel driver is required for this version.
 
 The launcher tests cover action edges, context changes, directional/trigger inputs, response curves, release commands, and solo/party overlay rendering. Before verifying an actual game profile, test normal exit and a forced game kill with a real pad, then confirm all held inputs release and the mouse response feels appropriate in that game. Games that read only raw device input may require a future game-specific backend.
+# December 12 research follow-up
+
+The original 70 starter storefront entries have a per-entry research outcome in
+`controller-research-audit-20261212.json`: 35 documented keyboard/mouse previews,
+five publisher-declared native controller routes, and 30 unresolved starters.
+These are storefront slots, including games appearing in multiple stores.
+The pack still selects 100 games per store (Steam, Epic and EA); EA popularity is
+a Steam concurrency proxy, as recorded in the target snapshot.
+
+Research is not gameplay acceptance. The 30 unresolved entries are not finished
+game-specific profiles. Their notes identify the missing evidence, incompatible
+platform evidence, or unavailable manual. They remain testing previews with no
+tested-controller claims. The documented previews also require gameplay testing.
+No input files or existing player bindings are overwritten.
+
+Age of Empires II uses the documented Definitive grid preset. Shop Titans and
+Firestone use published PC hotkeys. Dressmaker maps the developer-documented
+mannequin camera interactions while retaining its limited-preview scope.
+Chuzzle uses a pointer-only drag layout. Unresolved mouse-driven casual games
+omit unrelated keyboard shortcut layers, and Escape from Tarkov now receives a
+shooter starter instead of a strategy cursor layout.
+
+Validation: 1,444 launcher tests passed, two skipped; 13 focused controller tests
+passed after the final research-note and starter-layout changes. No physical
+controller/gameplay acceptance or signed launcher release is claimed.

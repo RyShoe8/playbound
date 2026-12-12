@@ -1,0 +1,1652 @@
+{
+  "reviewedAt": "2026-12-12T10:14:49.461Z",
+  "baselineCommit": "1975ec99",
+  "scope": "Original 70 starter storefront slots across Steam, Epic and EA (65 distinct game identities). Research review is complete for each slot; unresolved means evidence was insufficient, not that a game-specific profile is finished.",
+  "summary": {
+    "documented_preview": 35,
+    "reviewed_unresolved": 30,
+    "publisher_declared_native": 5
+  },
+  "entries": [
+    {
+      "title": "Counter-Strike 2",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "730"
+      },
+      "outcome": "documented_preview",
+      "finding": "Valve-shipped CS2 default key configuration, preserved by SteamTracking. Standard movement, fire, secondary fire, jump, crouch, reload and use. RB inspects the weapon, LS walks, RS pings, Back shows scores; LB exposes buy menu, drop, previous weapon and slots 5–9. This is a keyboard/mouse preview, not a native controller or anti-cheat certification; gameplay not yet tested.",
+      "sources": [
+        "https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg",
+        "https://store.steampowered.com/api/appdetails?appids=730&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Counter-Strike 2",
+        "steamId": "730",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Dota 2",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "570"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Recent official announcements do not establish current controller support or a complete default binding table. Historical experimental controller support is insufficient to claim current native support.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=570&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Dota 2",
+        "steamId": "570",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "ROB RUN",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "4262460"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Reviewed 25 official announcements; the controls keyword match describes territory control, not input bindings. No complete default control table was established.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4262460&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 25,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "ROB RUN",
+        "steamId": "4262460",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Deadlock",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "1422450"
+      },
+      "outcome": "publisher_declared_native",
+      "finding": "Valve documents PC Steam Input actions, controller settings and official Steam Deck/DualSense configurations. Use the game’s Controller tab and Steam Input configurator; no PlayBound keyboard mapper is applied. Preserve existing bindings; menus may still need a mouse. Publisher-declared support, not PlayBound hardware certification.",
+      "sources": [
+        "https://forums.playdeadlock.com/threads/11-07-2024-update.44786/",
+        "https://github.com/SteamTracking/GameTracking-Deadlock/blob/master/game/citadel/cfg/user_keys_default.vcfg",
+        "https://store.steampowered.com/api/appdetails?appids=1422450&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Deadlock",
+        "steamId": "1422450",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Rust",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "252490"
+      },
+      "outcome": "publisher_declared_native",
+      "finding": "Facepunch November 2026 update adds PC Steam Input gameplay support. Use the official Steam Input layout and gamepad options; inventory/crafting use stick cursor or the optional D-pad UI. Some features still lack dedicated gamepad support. No PlayBound keyboard mapper; hardware acceptance pending.",
+      "sources": [
+        "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643342609",
+        "https://store.steampowered.com/api/appdetails?appids=252490&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Rust",
+        "steamId": "252490",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Monster Hunter Wilds: Ascendance Beta test",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "3065170"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The exact beta app has no official news entries in the query and its manual request failed. Retail Monster Hunter Wilds support must not be substituted for this beta.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3065170&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Monster Hunter Wilds: Ascendance Beta test",
+        "error": "TypeError: fetch failed"
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "AION 2",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "3393110"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Official October patch notes mention movement-control settings fixes but do not specify the default bindings. No native controller claim established.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3393110&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "AION 2",
+        "steamId": "3393110",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Hearts of Iron IV",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "394360"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Official patch notes describe selected new shortcuts, not the complete defaults. The Paradox hotkey page could not be retrieved; the generic layout remains unverified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=394360&l=english&cc=us",
+        "https://hoi4.paradoxwikis.com/Hotkeys"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Hearts of Iron IV",
+        "steamId": "394360",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Warhammer 40,000: Dawn of War IV",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "2272360"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Official Patch 1 documents input and selection fixes, without a usable complete default key table. Do not reuse Dawn of War III controls as evidence.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2272360&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 53,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Warhammer 40,000: Dawn of War IV",
+        "steamId": "2272360",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "WARDOGS",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "1867240"
+      },
+      "outcome": "publisher_declared_native",
+      "finding": "Publisher PC Season 2/3 notes document controller aiming, infantry, vehicle and menu bindings. Use the game’s controller settings and current built-in layout; button assignments changed between seasons. No PlayBound keyboard mapper; hardware acceptance pending.",
+      "sources": [
+        "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849192144179736",
+        "https://store.steampowered.com/api/appdetails?appids=1867240&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 44,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "WARDOGS",
+        "steamId": "1867240",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Probably Stolen - Cyberpunk Shopkeeper Sim",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "4348910"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Official updates describe toolbox number-key assignment and mouse/keyboard fixes, but do not establish all defaults. Number keys may depend on the player’s assigned tools.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4348910&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 26,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Probably Stolen - Cyberpunk Shopkeeper Sim",
+        "steamId": "4348910",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Garry's Mod",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "4000"
+      },
+      "outcome": "documented_preview",
+      "finding": "Facepunch-shipped PC default config and official spawn-menu guide. Standard Sandbox movement and mouse tools; RB holds spawn menu and RS holds context menu while RT selects. LB offers undo, noclip, flashlight, walk, slots and weapon wheel. Addon game modes can replace controls; compare their settings. Gameplay not yet tested.",
+      "sources": [
+        "https://raw.githubusercontent.com/Facepunch/garrysmod/master/garrysmod/cfg/config_default.cfg",
+        "https://wiki.facepunch.com/gmod/Opening_The_Spawnmenu",
+        "https://store.steampowered.com/api/appdetails?appids=4000&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Garry's Mod",
+        "steamId": "4000",
+        "manuals": [
+          "https://steamcommunity.com/linkfilter/?u=https%3A%2F%2Fwiki.facepunch.com%2Fgmod%2F"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "The Sims™ 4",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "1222670"
+      },
+      "outcome": "documented_preview",
+      "finding": "EA PC player guide, Controls p.11; EA object rotation instructions. Left stick pans, RT selects/interacts, A centers the Sim, X pauses, Y selects the next household Sim. D-pad rotates held objects and zooms. LB provides time speeds, map, next Sim and object rotation. Default Sims 4 camera; Sims 3 camera changes object rotation. Menus and build tools remain cursor-accessible. Text entry needs a keyboard. Gameplay not yet tested.",
+      "sources": [
+        "https://cdn-assets-ts4.pulse.ea.com/Guide/TheSims4_PlayersGuide_ENGLISH.pdf#page=11",
+        "https://help.ea.com/en/articles/the-sims/the-sims-4/how-to-rotate-sims-4/",
+        "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "The Sims™ 4",
+        "steamId": "1222670",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Sid Meier’s Civilization® VI",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "289070"
+      },
+      "outcome": "documented_preview",
+      "finding": "PC manual pages 29–30. RT selects, LT gives a move destination; drag the map or click the minimap to pan. A advances the next action, X skips the unit turn, Y toggles grid, Back opens technologies, D-pad left fortifies and right sleeps. LB provides attack, ranged attack, move, found city, auto-explore, civics, online pause and religion lens. Arrow outputs remain available for UI navigation; use cursor drag for documented map movement. Gameplay not yet tested.",
+      "sources": [
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/289070/manuals/CIV_VI_25TH_ONLINE_MANUAL_ENG.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=289070&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Sid Meier’s Civilization® VI",
+        "steamId": "289070",
+        "manuals": [
+          "https://store.steampowered.com/manual/289070"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "DayZ",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "221100"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Controller references in recent official announcements explicitly concern console players. PC defaults and PC native support were not established by those announcements.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=221100&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "DayZ",
+        "steamId": "221100",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "TBH: Task Bar Hero",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "3678970"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Reviewed official announcements; the controller keyword match concerns legal data controllers, not gamepad support. No documented input scheme established.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3678970&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "TBH: Task Bar Hero",
+        "steamId": "3678970",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "STALZONE",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "1818450"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Official updates document contextual interaction hotkeys and detector changes, without establishing a complete default scheme. Contextual keys must not be treated as general gameplay actions.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1818450&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "STALZONE",
+        "steamId": "1818450",
+        "manuals": [
+          "https://steamcommunity.com/linkfilter/?u=https%3A%2F%2Fstalzone.wiki"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Age of Empires II: Definitive Edition",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "813780"
+      },
+      "outcome": "documented_preview",
+      "finding": "World’s Edge PC lessons document the Definitive grid preset: Q/W/E and A/S/D are contextual building actions, H selects the town center and period selects an idle villager. Use cursor edges to pan. LB offers groups 1–4 and lower grid actions; hold LS while selecting a group to assign it. Other hotkey presets and customized bindings require adjustment. Gameplay not yet tested.",
+      "sources": [
+        "https://www.ageofempires.com/learn-to-play/match-goals-aoe2/",
+        "https://store.steampowered.com/api/appdetails?appids=813780&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Age of Empires II: Definitive Edition",
+        "steamId": "813780",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Total War: WARHAMMER III",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "1142710"
+      },
+      "outcome": "documented_preview",
+      "finding": "PC campaign and battle shortcuts published on Xbox Wire. RT selects, LT issues orders, left stick pans, right stick points. A ends the campaign turn; X holds overlays, Y opens strategic map, Back pans to capital. LB selects campaign panels or battle control groups; hold LS (Ctrl) to assign a battle group. D-pad left/right rotate the battle camera. Gameplay not yet tested.",
+      "sources": [
+        "https://news.xbox.com/en-us/2022/02/16/total-war-warhammer-3-hot-keys-revealed/",
+        "https://store.steampowered.com/api/appdetails?appids=1142710&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Total War: WARHAMMER III",
+        "steamId": "1142710",
+        "manuals": [
+          "https://store.steampowered.com/manual/1142710"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Dressmaker",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "4019220"
+      },
+      "outcome": "documented_preview",
+      "finding": "Build 443 developer notes document right-drag panning and Ctrl+wheel zoom in the mannequin scene. Hold LS with D-pad up/down for zoom. Other scene interactions use the cursor. The developer describes native gamepad support as future work; this is a limited mouse emulation preview, not native controller support. Gameplay not yet tested.",
+      "sources": [
+        "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706674044",
+        "https://store.steampowered.com/api/appdetails?appids=4019220&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 22,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Dressmaker",
+        "steamId": "4019220",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Arena Breakout: Infinite",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "2073620"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The official Steam launch FAQ says controllers are unsupported. Later reviewed announcements did not establish a change. This optional emulation starter is not native support or anti-cheat approval.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2073620&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Arena Breakout: Infinite",
+        "steamId": "2073620",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "VALORANT",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "cbd5b3d310a54b12bf3fe8c41994174f",
+        "itemIds": [
+          "dbd7d2e2f867413e8cf45bdada7927d8"
+        ],
+        "appNames": []
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Riot’s beginner guide was reviewed but did not supply a complete PC binding table in the accessible content. Console controller support is not evidence of PC controller support.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1",
+        "https://playvalorant.com/en-us/news/announcements/beginners-guide/"
+      ],
+      "manualSearch": {
+        "title": "VALORANT",
+        "sources": [
+          "https://api.egdata.app/collections/most-played?limit=50&page=1"
+        ],
+        "manual": null
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Petit Planet",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "05614eb832a74c13bb1eb1da37792df7",
+        "itemIds": [
+          "2c8febce34b8407d84f33c1776cdb6fe"
+        ],
+        "appNames": []
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The official December 1 launch FAQ says the current PC version uses keyboard/mouse and controller support is planned. The proposed emulation layout remains unverified.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1",
+        "https://planet.hoyoverse.com/en-us/news/detail/167464"
+      ],
+      "manualSearch": {
+        "title": "Petit Planet",
+        "sources": [
+          "https://api.egdata.app/collections/most-played?limit=50&page=1"
+        ],
+        "manual": null
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Sid Meier’s Civilization® VI",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "cd14dcaa4f3443f19f7169a980559c62",
+        "itemIds": [
+          "313a52ab4d664e9dad6b545d1fa8500f"
+        ],
+        "appNames": []
+      },
+      "outcome": "documented_preview",
+      "finding": "PC manual pages 29–30. RT selects, LT gives a move destination; drag the map or click the minimap to pan. A advances the next action, X skips the unit turn, Y toggles grid, Back opens technologies, D-pad left fortifies and right sleeps. LB provides attack, ranged attack, move, found city, auto-explore, civics, online pause and religion lens. Arrow outputs remain available for UI navigation; use cursor drag for documented map movement. Gameplay not yet tested.",
+      "sources": [
+        "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/289070/manuals/CIV_VI_25TH_ONLINE_MANUAL_ENG.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=289070&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ],
+      "manualSearch": {
+        "title": "Sid Meier’s Civilization® VI",
+        "steamId": "289070",
+        "manuals": [
+          "https://store.steampowered.com/manual/289070"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "The Sims™ 4",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "2a14cf8a83b149919a2399504e5686a6",
+        "itemIds": [
+          "8bd34212021840d397b951e9a872f991"
+        ],
+        "appNames": []
+      },
+      "outcome": "documented_preview",
+      "finding": "EA PC player guide, Controls p.11; EA object rotation instructions. Left stick pans, RT selects/interacts, A centers the Sim, X pauses, Y selects the next household Sim. D-pad rotates held objects and zooms. LB provides time speeds, map, next Sim and object rotation. Default Sims 4 camera; Sims 3 camera changes object rotation. Menus and build tools remain cursor-accessible. Text entry needs a keyboard. Gameplay not yet tested.",
+      "sources": [
+        "https://cdn-assets-ts4.pulse.ea.com/Guide/TheSims4_PlayersGuide_ENGLISH.pdf#page=11",
+        "https://help.ea.com/en/articles/the-sims/the-sims-4/how-to-rotate-sims-4/",
+        "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ],
+      "manualSearch": {
+        "title": "The Sims™ 4",
+        "steamId": "1222670",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Magic: The Gathering Arena",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "5fdcc0dc67294af3be740f362bd976fd",
+        "itemIds": [
+          "c5192a89967b408e86812779eb98c907"
+        ],
+        "appNames": []
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Official support and news were reviewed; rules references to a card controller do not indicate gamepad support. A complete current default shortcut table was not established.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2141910&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ],
+      "officialNewsArticlesChecked": 70,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Magic: The Gathering Arena",
+        "steamId": "2141910",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Firestone – Idle Clicker Online RPG",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "bda8d2133655435982b9118972792328",
+        "itemIds": [
+          "db3f66d2299f4d9389bcecf9a7240cbc"
+        ],
+        "appNames": []
+      },
+      "outcome": "documented_preview",
+      "finding": "The pinned moderator-maintained game FAQ documents these PC hotkeys. A attacks, X opens upgrades, Y town, Back bag; LB offers hero abilities 1–3, scrolls 4–6, party and character. Features must first be unlocked. No automatic repeated clicks. Epic build and gameplay not yet tested.",
+      "sources": [
+        "https://steamcommunity.com/app/1013320/discussions/0/3272435584435565900/",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ],
+      "manualSearch": {
+        "title": "Firestone – Idle Clicker Online RPG",
+        "sources": [
+          "https://api.egdata.app/collections/most-played?limit=50&page=1"
+        ],
+        "manual": null
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Idle Champions of the Forgotten Realms",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "7e508f543b05465abe3a935960eb70ac",
+        "itemIds": [
+          "9a4e1a1eb6b140f6a9e5e4dcb5a2bf55"
+        ],
+        "appNames": []
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Developer posts discuss a gamepad UI, including the Bastion update. The exact Epic PC setup and scope still need confirmation before changing the native-support flag.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=627690&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Idle Champions of the Forgotten Realms",
+        "steamId": "627690",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Doki Doki Literature Club Plus!",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "1311a5735ed844c0b3c47027cab321f0",
+        "itemIds": [
+          "0a13322142fa4ae1a4e0e0ed65ed4073"
+        ],
+        "appNames": []
+      },
+      "outcome": "publisher_declared_native",
+      "finding": "Publisher PC patch notes document built-in controller navigation and scrollbar/choice fixes. Use native controller input; original free DDLC is a different game. Text entry and platform dialogs may need a keyboard. Hardware acceptance pending.",
+      "sources": [
+        "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4038024692287718540",
+        "https://store.steampowered.com/api/appdetails?appids=1388880&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ],
+      "officialNewsArticlesChecked": 17,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Doki Doki Literature Club Plus!",
+        "steamId": "1388880",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "RAVEN2",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "8fac4611b4074c73bdc5cc123d505575",
+        "itemIds": [
+          "6662f558e8704962a69ce4ab538896ed"
+        ],
+        "appNames": []
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Store identity evidence was checked; searches did not establish an accessible publisher PC control table. Mobile or other-platform support must not be substituted.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ],
+      "manualSearch": {
+        "title": "RAVEN2",
+        "sources": [
+          "https://api.egdata.app/collections/most-played?limit=50&page=2"
+        ],
+        "manual": null
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Europa Universalis IV",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "80d3aeb1d7c3434981e0bcbc47700a83",
+        "itemIds": [
+          "e108073b4d0b43db8a169594f74f6db9"
+        ],
+        "appNames": []
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Official news did not provide a current binding table and the Paradox controls page could not be retrieved. Political controller references are not gamepad evidence.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=236850&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2",
+        "https://eu4.paradoxwikis.com/Controls"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Europa Universalis IV",
+        "steamId": "236850",
+        "manuals": [
+          "https://steamcommunity.com/linkfilter/?u=https%3A%2F%2Feu4.paradoxwikis.com%2FEuropa_Universalis_4_Wiki"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Cities: Skylines",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "6009be9994c2409099588cde6f3a5ed0",
+        "itemIds": [
+          "1ade8822432c411b8b187784a15cb5d4"
+        ],
+        "appNames": []
+      },
+      "outcome": "documented_preview",
+      "finding": "Original PC edition manual, not console or Cities: Skylines II. Left stick pans, RS with right stick rotates or tilts, RT/A selects, LT cancels, X pauses, Y opens bulldozer. LB provides three simulation speeds and zoning tools 4 through 8. Other tools remain cursor-accessible. Gameplay not yet tested.",
+      "sources": [
+        "https://steamcdn-a.akamaihd.net/steam/apps/255710/manuals/CitiesSkylines-UserManual_EN.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=255710&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ],
+      "manualSearch": {
+        "title": "Cities: Skylines",
+        "steamId": "255710",
+        "manuals": [
+          "https://store.steampowered.com/manual/255710"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Total War: THREE KINGDOMS",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "817686bfef41431b918f71c5bb3c5db7",
+        "itemIds": [
+          "e511920535c649749f0f18648e5d38be"
+        ],
+        "appNames": []
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The PC manual and official news were checked without a usable default hotkey table. A different Total War release’s defaults cannot establish this game’s scheme.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=779340&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Total War: THREE KINGDOMS",
+        "steamId": "779340",
+        "manuals": [
+          "https://store.steampowered.com/manual/779340"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Total War: WARHAMMER III",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "dda64c2956b54f1ba3cd97f6aaee775f",
+        "itemIds": [
+          "5f95289b3be145eeaa023a8f4344b8af",
+          "935f72f7c1c44bc1b6453f4ef9b8b670"
+        ],
+        "appNames": []
+      },
+      "outcome": "documented_preview",
+      "finding": "PC campaign and battle shortcuts published on Xbox Wire. RT selects, LT issues orders, left stick pans, right stick points. A ends the campaign turn; X holds overlays, Y opens strategic map, Back pans to capital. LB selects campaign panels or battle control groups; hold LS (Ctrl) to assign a battle group. D-pad left/right rotate the battle camera. Gameplay not yet tested.",
+      "sources": [
+        "https://news.xbox.com/en-us/2022/02/16/total-war-warhammer-3-hot-keys-revealed/",
+        "https://store.steampowered.com/api/appdetails?appids=1142710&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ],
+      "manualSearch": {
+        "title": "Total War: WARHAMMER III",
+        "steamId": "1142710",
+        "manuals": [
+          "https://store.steampowered.com/manual/1142710"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Shop Titans",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "9696e0c7c26841789a152588c744d506",
+        "itemIds": [
+          "0d2ccd8ab48f4aa1a5469a0df37de84d"
+        ],
+        "appNames": []
+      },
+      "outcome": "documented_preview",
+      "finding": "Kabam PC patch notes document the customer trading shortcuts and right-drag camera. A sells, X makes small talk, Y surcharges; LB exposes suggest, discount, small talk, surcharge, refuse, sell, wait and back. These keys act in the trading view. Based on published PC defaults; Epic build and custom bindings still require gameplay verification.",
+      "sources": [
+        "https://playshoptitans.com/news/version-6-1-0-release-notes",
+        "https://playshoptitans.com/news/version-3-7-0-release-notes",
+        "https://playshoptitans.com/news/version-14-2-0-release-notes",
+        "https://store.steampowered.com/api/appdetails?appids=1258080&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Shop Titans",
+        "steamId": "1258080",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Arena Breakout: Infinite",
+      "store": "epic",
+      "selector": {
+        "store": "epic",
+        "namespace": "6c8394f0a8b748a68503b1c339c19616",
+        "itemIds": [
+          "53cba4de67b44c4c909f6aacb62f66db"
+        ],
+        "appNames": []
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The official Steam launch FAQ says controllers are unsupported. Later reviewed announcements did not establish a change. This optional emulation starter is not native support or anti-cheat approval.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2073620&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ],
+      "officialNewsArticlesChecked": 100,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Arena Breakout: Infinite",
+        "steamId": "2073620",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Escape from Tarkov",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "3932890"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Official patch notes mention repairing empty keybind entries but do not enumerate current defaults. Replaced the inappropriate strategy cursor template with a clearly unverified shooter starter.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3932890&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 93,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Escape from Tarkov",
+        "steamId": "3932890",
+        "manuals": [
+          "https://steamcommunity.com/linkfilter/?u=https%3A%2F%2Fwww.escapefromtarkov.com%2Flegals%2Frules_of_the_game"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Melvor Idle 2: A RuneScape Adventure",
+      "store": "steam",
+      "selector": {
+        "store": "steam",
+        "storeId": "3218350"
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The launch notes mention a controller-focus fix and numpad Enter for eating; that does not establish complete gamepad support. Pointer preview retained pending a complete input specification.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3218350&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 9,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Melvor Idle 2: A RuneScape Adventure",
+        "steamId": "3218350",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "The Sims™ 4",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "The Sims™ 4"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "EA PC player guide, Controls p.11; EA object rotation instructions. Left stick pans, RT selects/interacts, A centers the Sim, X pauses, Y selects the next household Sim. D-pad rotates held objects and zooms. LB provides time speeds, map, next Sim and object rotation. Default Sims 4 camera; Sims 3 camera changes object rotation. Menus and build tools remain cursor-accessible. Text entry needs a keyboard. Gameplay not yet tested.",
+      "sources": [
+        "https://cdn-assets-ts4.pulse.ea.com/Guide/TheSims4_PlayersGuide_ENGLISH.pdf#page=11",
+        "https://help.ea.com/en/articles/the-sims/the-sims-4/how-to-rotate-sims-4/",
+        "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "The Sims™ 4",
+        "steamId": "1222670",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "STAR WARS™: The Old Republic™",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "STAR WARS™: The Old Republic™"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Original PC manual movement and quickbar defaults. Left stick moves/strafe; D-pad left/right turns, RT selects targets and LT interacts/loots. A/X/Y activate slots 1/2/3; LB covers slots 4–0 and the mission log. LS (Ctrl) changes number keys to companion commands. Additional abilities, map and UI use the cursor. Modern custom keybinds and Galactic Starfighter are outside this preview; gameplay not yet tested.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/star-wars-the-old-republic-manual_PC.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=1286830&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "STAR WARS™: The Old Republic™",
+        "steamId": "1286830",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Command & Conquer Red Alert™ 2 and Yuri’s Revenge™",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer Red Alert™ 2 and Yuri’s Revenge™"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "EA First Decade manual, Red Alert 2/Yuri’s Revenge keyboard table. RT selects and orders; A deploys, X stops, Y selects matching units. D-pad selects construction tabs, guard or scatter. Cursor-edge scrolling; no undocumented camera hotkeys. LS+LB+number assigns groups. Original PC releases, not Red Alert 3 or Remastered. Gameplay not yet tested.",
+      "sources": [
+        "https://static.wikia.nocookie.net/cnc_gamepedia_en/images/2/2b/CCDECpcMAN.pdf/revision/latest",
+        "https://store.steampowered.com/api/appdetails?appids=2229850&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Command & Conquer Red Alert™ 2 and Yuri’s Revenge™",
+        "steamId": "2229850",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Command & Conquer™ Generals Zero Hour",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer™ Generals Zero Hour"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "EA First Decade PC manual, Generals/Zero Hour selection and unit-mode tables. RT selects and issues orders; LT with right stick rapidly scrolls. X stops, Y arms guard and D-pad left arms attack-move, followed by RT on the destination. LS+LB+group assigns a control group. Left stick scrolls the map. Gameplay not yet tested.",
+      "sources": [
+        "https://static.wikia.nocookie.net/cnc_gamepedia_en/images/2/2b/CCDECpcMAN.pdf/revision/latest",
+        "https://files.cncnz.com/generals/Command_and_Conquer_-_Generals_-_UK_Manual_-_PC.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=2732960&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Command & Conquer™ Generals Zero Hour",
+        "steamId": "2732960",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Zuma Deluxe",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Zuma Deluxe"
+        ]
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The original PC manual/readme could not be obtained in this review. Pointer-only starter retained; console ports and community ports are not evidence of original PC native support.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3330&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Zuma Deluxe",
+        "steamId": "3330",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "The Sims™ 3",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "The Sims™ 3"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "PC manual key commands: X pauses, Y changes household Sim, A centers the active Sim; D-pad left/right rotates the camera or object. LB exposes time speeds, Live/Buy/Build modes and town map. Left stick pans, right stick points, RT selects. Camera and building modifiers keep their default meanings. Menus and additional tools use the cursor; gameplay not yet tested.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/the-sims-3-manual_PC.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=47890&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "The Sims™ 3",
+        "steamId": "47890",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Command & Conquer™ Remastered Collection",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer™ Remastered Collection"
+        ]
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "EA-released original engine key defaults are not sufficient for the remaster’s frontend and selectable presets. Official hotkey page retrieval failed. Remaster-specific defaults remain unverified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1213210&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 12,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Command & Conquer™ Remastered Collection",
+        "steamId": "1213210",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "SPORE™",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "SPORE™"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Publisher controls cover Cell through Space stages. Left stick uses stage-dependent arrows; RT selects and LT issues movement or rotates the camera depending on stage. X jumps as a creature and changes groups or zoom in later stages. LB exposes four abilities, pause, guide, mission log and locating/home command. Right stick points; hold RS for middle-mouse camera rotation. Editors and extra abilities remain accessible by cursor. Not a Galactic Adventures-specific layout; gameplay not yet tested.",
+      "sources": [
+        "https://www.spore.com/comm/tutorials/controls",
+        "https://store.steampowered.com/api/appdetails?appids=17390&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "SPORE™",
+        "steamId": "17390",
+        "manuals": [
+          "https://store.steampowered.com/manual/17390"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Command & Conquer™ 3: Kane’s Wrath",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer™ 3: Kane’s Wrath",
+          "Command & Conquer 3: Kane’s Wrath"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Kane’s Wrath PC manual. Left stick scrolls, RT selects, LT orders, A selects all combat units, X jumps to the last event (or advances Global Conquest), Back jumps home. Hold D-pad left while issuing an order for attack-move; D-pad right stops units. LB provides groups 1–4 and structure/support/infantry/vehicle tabs. LS (Ctrl) assigns groups; RS plus right stick rotates camera. Gameplay not yet tested.",
+      "sources": [
+        "https://cdn.akamai.steamstatic.com/steam/apps/24810/manuals/CC3KWpcMANfinal.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=24810&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Command & Conquer™ 3: Kane’s Wrath",
+        "steamId": "24810",
+        "manuals": [
+          "https://store.steampowered.com/manual/24810"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Bejeweled® 3",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Bejeweled® 3"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Original PopCap PC readme preserved verbatim by Bejeweled Wiki. Right stick points; RT/A selects gems and menu buttons. Hint, reset, mode and menu buttons stay cursor-accessible. Profile naming needs text entry; timed modes need sensitivity tuning. Gameplay not yet tested.",
+      "sources": [
+        "https://bejeweled.fandom.com/wiki/Bejeweled_3/readme.html/source",
+        "https://store.steampowered.com/api/appdetails?appids=78000&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Bejeweled® 3",
+        "steamId": "78000",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Command & Conquer 3 Tiberium Wars™",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer 3 Tiberium Wars™",
+          "Command & Conquer 3 Tiberium Wars"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "EA PC manual pp.4–6, visually checked. RT selects, LT orders, left stick pans; RS with right stick rotates/zooms the camera. A selects army, Back jumps home, X views the latest event. D-pad left/right arms attack/assault movement, followed by LT on the destination. LB offers groups 1–4, stop, sell, repair and structure tab; LS assigns groups. Gameplay not yet tested.",
+      "sources": [
+        "https://gamepedia.cursecdn.com/cnc_gamepedia_en/5/51/Command_and_Conquer_3_Tiberium_Wars_Manual.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=24790&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 2,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Command & Conquer 3 Tiberium Wars™",
+        "steamId": "24790",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Dragon Age: Origins - Ultimate Edition",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dragon Age: Origins - Ultimate Edition"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "PC Origins manual. Left stick moves using W/S/Q/E; D-pad left/right rotates using A/D. RT selects party members or confirms targeted abilities; LT/A interacts, moves or attacks. X pauses, Y highlights, Back opens inventory. LB exposes four quickbar abilities and party selection F1–F4; remaining abilities and panels use the cursor. The existing dedicated Origins layout takes precedence when available. Gameplay not yet tested.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/dragon-age-origins-manuals_PC.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=47810&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Dragon Age: Origins - Ultimate Edition",
+        "steamId": "47810",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "SimCity™ 4 Deluxe Edition",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "SimCity™ 4 Deluxe Edition",
+          "SimCity 4 Deluxe",
+          "SimCity 4 Deluxe Edition"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "PC Deluxe manual defaults. Left stick pans, RT/A selects or places, X centers the camera, Y toggles the grid, Back queries, D-pad left/right rotates the view. LB+A/B/X selects zoom levels 1/2/3; additionally hold LS (Ctrl) for simulation speeds. LB+Y plus LS pauses (Ctrl+Grave). Remaining LB shortcuts select roads, dezone and building rotation. Other tools remain cursor-accessible. Gameplay not yet tested.",
+      "sources": [
+        "https://cdn.akamai.steamstatic.com/steam/apps/24780/manuals/SIMC4DpcMAN(ukeng)_DDAM.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=24780&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "SimCity™ 4 Deluxe Edition",
+        "steamId": "24780",
+        "manuals": [
+          "https://store.steampowered.com/manual/24780"
+        ]
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Zuma's Revenge!",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Zuma's Revenge!"
+        ]
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Store and official news were checked without a complete PC control table. Pointer-only starter retained; Xbox controls are not applied to the original PC release.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3620&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 6,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Zuma's Revenge!",
+        "steamId": "3620",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Peggle Deluxe",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Peggle Deluxe"
+        ]
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The original PC readme reference was located but accessible control documentation was not obtained. Pointer-only starter retained; enhanced community ports do not establish original PC support.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3480&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Peggle Deluxe",
+        "steamId": "3480",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Command & Conquer™ Generals",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer™ Generals"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "EA First Decade PC manual, Generals/Zero Hour selection and unit-mode tables. RT selects and issues orders; LT with right stick rapidly scrolls. X stops, Y arms guard and D-pad left arms attack-move, followed by RT on the destination. LS+LB+group assigns a control group. Original Generals does not document arrow-key camera scrolling; use cursor edges or LT-drag. Gameplay not yet tested.",
+      "sources": [
+        "https://static.wikia.nocookie.net/cnc_gamepedia_en/images/2/2b/CCDECpcMAN.pdf/revision/latest",
+        "https://files.cncnz.com/generals/Command_and_Conquer_-_Generals_-_UK_Manual_-_PC.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=2229870&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Command & Conquer™ Generals",
+        "steamId": "2229870",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "SPORE™ Galactic Adventures",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "SPORE™ Galactic Adventures"
+        ]
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The expansion-specific manual archive was unavailable. Base Spore documentation does not establish captain/adventure controls, so this remains a separate unverified preview.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24720&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "SPORE™ Galactic Adventures",
+        "steamId": "24720",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Command & Conquer™ Tiberian Sun™ and Firestorm™",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer™ Tiberian Sun™ and Firestorm™"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "EA First Decade manual, Tiberian Sun/Firestorm keyboard table. RT selects and orders, A selects all, X stops, Y guards an object. Back centers the base; D-pad cycles units. LB provides four control groups, scatter, follow, waypoint and power modes. Use cursor edges to pan and the sidebar for construction. Gameplay not yet tested.",
+      "sources": [
+        "https://static.wikia.nocookie.net/cnc_gamepedia_en/images/2/2b/CCDECpcMAN.pdf/revision/latest",
+        "https://store.steampowered.com/api/appdetails?appids=2229880&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Command & Conquer™ Tiberian Sun™ and Firestorm™",
+        "steamId": "2229880",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Insaniquarium Deluxe",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Insaniquarium Deluxe"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "PopCap’s archived PC readme documents pointer-driven feeding, coin collection, alien attacks and purchases. Right stick aims and RT/A clicks. Open menus and choose upgrades with the cursor; initial player naming needs text entry. No guessed keyboard shortcuts. Gameplay not yet tested.",
+      "sources": [
+        "https://web.archive.org/web/20110612045754/http://www.popcap.com/faq/insaniquarium/1033/pc/readme.html",
+        "https://store.steampowered.com/api/appdetails?appids=3320&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Insaniquarium Deluxe",
+        "steamId": "3320",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Chuzzle Deluxe",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Chuzzle Deluxe"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Publisher PC description documents dragging rows and columns to make matches. This pointer-only preview maps that interaction; select menu and hint buttons with the cursor. Unrelated keyboard shortcuts are omitted. Gameplay not yet tested.",
+      "sources": [
+        "https://store.steampowered.com/app/3310/Chuzzle_Deluxe/",
+        "https://raptisoft.com/chuzzle/",
+        "https://store.steampowered.com/api/appdetails?appids=3310&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Chuzzle Deluxe",
+        "steamId": "3310",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Peggle™ Nights",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Peggle™ Nights"
+        ]
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "EA’s product page lists keyboard/mouse but not a binding table. Pointer-only starter retained; Peggle Deluxe or console controls are not silently substituted.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3540&l=english&cc=us",
+        "https://www.ea.com/games/peggle/peggle-nights"
+      ],
+      "officialNewsArticlesChecked": 10,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Peggle™ Nights",
+        "steamId": "3540",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Command & Conquer Red Alert™, Counterstrike™ and The Aftermath™",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer Red Alert™, Counterstrike™ and The Aftermath™"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "EA-released original Red Alert source, OptionsClass default keys. Arrow keys scroll the sidebar, not the map; pan using cursor edges. A selects screen units, X stops, Y guards and Back centers the base. LB offers groups 1–4, repair, sell, scatter and formation. LS assigns groups. These defaults apply to original Red Alert, not Remastered. Gameplay not yet tested.",
+      "sources": [
+        "https://github.com/electronicarts/CnC_Red_Alert/blob/main/CODE/OPTIONS.CPP",
+        "https://store.steampowered.com/api/appdetails?appids=2229840&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 2,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Command & Conquer Red Alert™, Counterstrike™ and The Aftermath™",
+        "steamId": "2229840",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "The Saboteur™",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "The Saboteur™"
+        ]
+      },
+      "outcome": "publisher_declared_native",
+      "finding": "Original EA PC manual explicitly documents Xbox 360 Controller for Windows support. Use a compatible XInput controller and in-game controls; older builds/controllers may need device setup. Existing bindings are preserved; no PlayBound keyboard mapper. Hardware acceptance pending.",
+      "sources": [
+        "https://archive.org/stream/the_saboteur_manual/the_saboteur_manual_djvu.txt",
+        "https://store.steampowered.com/api/appdetails?appids=24880&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "The Saboteur™",
+        "steamId": "24880",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Dungeon Keeper™ 2",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dungeon Keeper™ 2"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Bullfrog PC manual command summary. Left stick scrolls, RT/A selects or picks up, LT/B drops or slaps. X attacks while possessed, Y opens the map, Back jumps to the heart. D-pad controls zoom and view rotation. LB selects possession abilities 1–7 or jumps to the next fight. Management tools remain cursor-accessible. Gameplay not yet tested.",
+      "sources": [
+        "https://retrogamer.biz/wp-content/uploads/2016/06/Dungeon-Keeper-2-Manual.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=2616460&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Dungeon Keeper™ 2",
+        "steamId": "2616460",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Theme Hospital™",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Theme Hospital™"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Original Bullfrog PC manual preserved in this archive. Left stick scrolls the hospital, RT/A selects and places, LT/B cancels or rotates a placement. X pauses, Y opens staff, Back opens the bank. D-pad left/right sets slowest/normal speed. LB exposes the eight management screens. Not a claim about CorsixTH-specific hotkeys or controller support. Gameplay not yet tested.",
+      "sources": [
+        "https://www.bestoldgames.net/download/games/theme-hospital/theme-hospital-manual.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=2229820&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Theme Hospital™",
+        "steamId": "2229820",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "SimCity™ 3000 Unlimited",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "SimCity™ 3000 Unlimited",
+          "SimCity 3000 Unlimited"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Maxis PC manual, tutorial and navigation panel. Right stick points, RT/A selects or drags a road/zone; LT/B cancels or scrolls while held. Use the on-screen navigation panel for zoom, rotation, pause and speed, and toolbar for city tools. No guessed keyboard shortcuts; city names need text entry. Gameplay not yet tested.",
+      "sources": [
+        "https://excalet.com/technology/game_manuals/simcity_3000_unlimited.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=2741560&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "SimCity™ 3000 Unlimited",
+        "steamId": "2741560",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Medal of Honor™",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Medal of Honor™"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "PC single-player campaign defaults from the EA manual. Y uses F, RB uses X, Back shows the dynamic HUD, RS selects firing mode; D-pad left throws a grenade. LB provides lean, peek, night vision and weapons. Multiplayer has different bindings and is outside this profile. Gameplay not yet tested.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/medal-of-honor-limited-edition-2010-manuals_PC.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=47790&l=english&cc=us"
+      ],
+      "manualSearch": {
+        "title": "Medal of Honor™",
+        "steamId": "47790",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Feeding Frenzy 2 Deluxe",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Feeding Frenzy 2 Deluxe"
+        ]
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The PC store/manual/news review did not establish a complete control table. Pointer-only starter retained; console controller layouts do not apply to the original PC release.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3390&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Feeding Frenzy 2 Deluxe",
+        "steamId": "3390",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Dynomite Deluxe",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dynomite Deluxe"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Original PopCap Windows 2.01 readme, controls and pause sections, preserved by Scribd. Right stick aims; RT/A launches an egg. Pause, save/load and mode selection use on-screen buttons. No arbitrary keyboard shortcuts. Gameplay not yet tested.",
+      "sources": [
+        "https://www.scribd.com/document/92791857/Readme",
+        "https://store.steampowered.com/api/appdetails?appids=3380&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Dynomite Deluxe",
+        "steamId": "3380",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Command & Conquer™ Tiberium Alliances",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer™ Tiberium Alliances"
+        ]
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "Store and official news evidence does not establish default browser hotkeys. Pointer-only preview avoids sending unrelated strategy shortcuts to the browser.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3106530&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 1,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Command & Conquer™ Tiberium Alliances",
+        "steamId": "3106530",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Bejeweled 2 Deluxe",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Bejeweled 2 Deluxe"
+        ]
+      },
+      "outcome": "reviewed_unresolved",
+      "finding": "The original GameHouse-distributed PC readme was retrieved, but covers setup/troubleshooting rather than gameplay controls. Pointer-only starter retained without claiming documented bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3300&l=english&cc=us",
+        "https://www.scribd.com/document/51460084/readme"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Bejeweled 2 Deluxe",
+        "steamId": "3300",
+        "manuals": []
+      },
+      "gameplayTested": false
+    },
+    {
+      "title": "Sid Meier's Alpha Centauri™ Planetary Pack",
+      "store": "ea",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Sid Meier's Alpha Centauri™ Planetary Pack"
+        ]
+      },
+      "outcome": "documented_preview",
+      "finding": "Firaxis PC manual pp.20–21 and Map menu. RT/A selects a unit or base; hold and drag to set a movement destination. LT/B opens the tile action menu. D-pad zooms; cursor edges pan, and Turn Complete advances the turn. Avoids arrow keys that would move units accidentally. Core Alpha Centauri controls; Alien Crossfire-specific actions require its menus. Gameplay not yet tested.",
+      "sources": [
+        "https://manuals.plus/m/840be5ea5f1b5ddc6d3f291e8668fbb2208dc40f50e3b8c38d8c6f73592ef265.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=2204130&l=english&cc=us"
+      ],
+      "officialNewsArticlesChecked": 0,
+      "newsEvidence": "controller-publisher-news-research-20261212.json",
+      "manualSearch": {
+        "title": "Sid Meier's Alpha Centauri™ Planetary Pack",
+        "steamId": "2204130",
+        "manuals": []
+      },
+      "gameplayTested": false
+    }
+  ]
+}
