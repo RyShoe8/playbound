@@ -14,8 +14,13 @@ function extract(text, name) {
 function contextFor(root, stage) {
   const target = path.join(root, "game");
   const stateFile = path.join(root, "installed.json");
+  const localFs = Object.create(fs);
+  localFs.renameSync = (from, to) => {
+    fs.renameSync(from, to);
+    if (stage === "before-publish" && String(from).includes(".snapshot-") && String(from).includes(".staging-")) process.exit(37);
+  };
   const context = {
-    fs, fsp: fs.promises, path, crypto, console, Date, STATE_FILE: stateFile,
+    fs: localFs, fsp: fs.promises, path, crypto, console, Date, STATE_FILE: stateFile,
     require: name => require(path.join(launcher, name)),
     app: { getPath: () => root }, backgroundInstallActive: false,
     loadState: () => JSON.parse(fs.readFileSync(stateFile, "utf8")),
