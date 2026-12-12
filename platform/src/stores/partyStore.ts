@@ -25,6 +25,7 @@ interface PartyState {
 
   fetchParties: () => Promise<void>;
   createParty: (opts: {
+    importedSlug?: string;
     name?: string | null;
     gameSlug?: string | null;
     editionSlug?: string | null;

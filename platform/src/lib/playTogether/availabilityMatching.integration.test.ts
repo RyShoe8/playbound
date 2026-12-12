@@ -5,6 +5,7 @@ import User from "@/lib/models/User";
 import Friend from "@/lib/models/Friend";
 import Party from "@/lib/models/Party";
 import PlayAvailability from "@/lib/models/PlayAvailability";
+import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import LibraryEntry from "@/lib/models/LibraryEntry";
 import Presence from "@/lib/models/Presence";
 import Notification from "@/lib/models/Notification";
@@ -15,9 +16,9 @@ import { matchAvailablePlayers } from "./availabilityMatching";
 vi.mock("@/lib/db", () => ({ default: async () => {} }));
 vi.mock("@/lib/realtime/partyVersion", () => ({ bumpPartyVersion: vi.fn() }));
 vi.mock("@/lib/catalog", () => ({ getGame: async () => ({ slug: "openra", title: "OpenRA" }), listGames: async () => [{ slug: "openra", title: "OpenRA", genres: ["Strategy"], features: ["Multiplayer"], launchMethods: ["install"] }] }));
-vi.mock("./party", () => ({ createParty: async (options: { userId: string; gameSlug: string; editionSlug?: string; availabilityMatch: unknown }) => {
+vi.mock("./party", () => ({ createParty: async (options: { userId: string; importedSlug?:string; gameSlug: string; editionSlug?: string; availabilityMatch: unknown }) => {
   const doc = await Party.create({ leaderId: options.userId, members: [{ userId: options.userId, role: "leader" }],
-    gameSlug: options.gameSlug, editionSlug: options.editionSlug, visibility: "public", status: "forming", availabilityMatch: options.availabilityMatch });
+    gameSlug: options.gameSlug, importedSlug:options.importedSlug, editionSlug: options.editionSlug, visibility: "public", status: "forming", availabilityMatch: options.availabilityMatch });
   return { party: { id: String(doc._id) }, status: 201 };
 } }));
 
@@ -136,4 +137,22 @@ it("does not reopen a dismissed/ended match during the same availability window"
   await Party.updateMany({}, { $set: { status: "ended" } });
   expect((await matchAvailablePlayers()).partiesCreated).toBe(0);
   expect(await Notification.countDocuments()).toBe(2);
+});
+
+
+it("offers a shared imported game only after both players select it on the same platform", async () => {
+  await LibraryEntry.deleteMany({});
+  const slug = "custom-steam-1234";
+  const games = [{slug, title:"Imported fixture", matchable:true}];
+  await ImportedDeviceLibrary.create([
+    {userId:ids[0],deviceId:"one",digest:"1",platform:"linux",games},
+    {userId:ids[1],deviceId:"two",digest:"2",platform:"win32",games},
+  ]);
+  expect((await matchAvailablePlayers()).partiesCreated).toBe(0);
+  await ImportedDeviceLibrary.updateOne({userId:ids[1]},{$set:{platform:"linux","games.0.matchable":false}});
+  expect((await matchAvailablePlayers()).partiesCreated).toBe(0);
+  await ImportedDeviceLibrary.updateOne({userId:ids[1]},{$set:{"games.0.matchable":true}});
+  expect((await matchAvailablePlayers()).partiesCreated).toBe(1);
+  expect((await Party.findOne().lean())?.importedSlug).toBe(slug);
+  expect((await matchAvailablePlayers()).notificationsSent).toBe(0);
 });

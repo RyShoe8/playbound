@@ -204,6 +204,7 @@ const PartySchema = new Schema(
     leaderOs: { type: String, default: null },
 
     // Game configuration — optional at create; leader picks it in the party window.
+    importedSlug: { type: String, default: null },
     gameSlug: { type: String, default: "", index: true },
     /** All game slugs played during this party session. */
     gamesPlayed: { type: [String], default: [] },

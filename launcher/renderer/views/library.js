@@ -5,6 +5,7 @@ import {
   api,
   buildActivityPanelHtml,
   cacheInvoke,
+  cacheInvalidate,
   CACHE_TTL,
   editionsContextSlug,
   enhanceSelect,
@@ -27,6 +28,11 @@ import {
 } from "../shared.js";
 import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
 
+let librarySnapshot;
+let libraryPage = 0;
+let scanGeneration = 0;
+const pageSize = 60;
+
 function ensureLibraryShell() {
   const container = views.library;
   if (container.querySelector("#library-list")) return false;
@@ -37,12 +43,29 @@ function ensureLibraryShell() {
         <h1 class="view-title" style="margin: 0">Library</h1>
         <p class="view-sub" style="margin: 4px 0 0 0">Games and mods on this ${isMacOS() ? "Mac" : "PC"} — install or add an existing ${executableNoun()}.</p>
       </div>
-      <button class="btn-primary btn-sm" type="button" id="btn-library-add">Add game</button>
+      <button class="btn-primary btn-sm" type="button" id="btn-library-add">Find installed games</button>
     </div>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
+    <div class="section-header">
+      <input type="search" id="library-filter" aria-label="Search library" placeholder="Search your library">
+      <select id="library-order" aria-label="Sort library"><option value="title">Title A–Z</option><option value="reverse">Title Z–A</option><option value="installed">Installed here first</option><option value="recent">Recently played</option></select>
+      <select id="library-source" aria-label="Library source"><option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>${["Steam","GOG","Epic","Xbox","Flatpak"].map(store => `<option value="custom-${store.toLowerCase()}-">${store}</option>`).join("")}</select>
+    </div>
     <div id="library-list" class="library-grid" style="margin-top: 20px"></div>
   `;
 
+  const order = container.querySelector("#library-order");
+  order.value = localStorage.getItem("pb-library-order") || "title";
+  enhanceSelect(order);
+  const source = container.querySelector("#library-source");
+  enhanceSelect(source);
+  source.addEventListener("change", filterChanged);
+  function filterChanged() {
+    libraryPage = 0;
+    if (librarySnapshot) paintLibraryList(container.querySelector("#library-list"), librarySnapshot);
+  }
+  order.addEventListener("change", () => { localStorage.setItem("pb-library-order", order.value); filterChanged(); });
+  container.querySelector("#library-filter").addEventListener("input", filterChanged);
   document.getElementById("btn-library-add")?.addEventListener("click", () => {
     void toggleLibraryAddPanel();
   });
@@ -85,7 +108,10 @@ function paintLibraryLoading(list) {
   list.innerHTML = `<p class="view-sub" style="text-align:center;padding:40px 0">Loading library…</p>`;
 }
 
-function paintLibraryList(list, { installed, installedMods, modTitles, catalog, cloudLib }) {
+function paintLibraryList(list, snapshot) {
+  librarySnapshot = snapshot;
+  const { installed, installedMods, modTitles, catalog, cloudLib } = snapshot;
+  document.getElementById("library-pager")?.remove();
   const hasLocalGames = installed.length > 0;
   const hasMods = installedMods.length > 0;
 
@@ -94,6 +120,7 @@ function paintLibraryList(list, { installed, installedMods, modTitles, catalog, 
 
   const installedSlugs = new Set(installed.map((g) => g.slug));
   const cloudEntries = Array.isArray(cloudLib?.entries) ? cloudLib.entries : [];
+  const cloudTitles = new Map(cloudEntries.map(entry => [entry.gameSlug, entry.title]));
   const otherDeviceSlugs = cloudEntries
     .filter((e) => !installedSlugs.has(e.gameSlug))
     .map((e) => e.gameSlug);
@@ -120,14 +147,15 @@ function paintLibraryList(list, { installed, installedMods, modTitles, catalog, 
 
   // Built as a flat, ordered list and distributed into columns at the end —
   // see layoutLibraryColumns for why the columns are not a CSS grid.
-  const cards = [];
+  const rows = [];
+  const addRow = (title, local, build, slug = "", recent = "") => rows.push({ title, local, build, slug, recent });
 
   for (const game of installed) {
-    const gameMods = installedMods.filter((m) => m.baseGameSlug === game.slug);
-    cards.push(
-      buildLibraryGameBlock(game, gameMods, modTitles, {
+
+    addRow(game.title || game.slug, true, () =>
+      buildLibraryGameBlock(game, installedMods.filter(m => m.baseGameSlug === game.slug), modTitles, {
         catalogEntry: catalogBySlug.get(game.slug),
-      })
+      }), game.slug, game.lastPlayed || ""
     );
   }
 
@@ -135,7 +163,7 @@ function paintLibraryList(list, { installed, installedMods, modTitles, catalog, 
   for (const slug of otherDeviceSlugs) {
     const catEntry = catalogBySlug.get(slug);
     const title =
-      catEntry?.title ||
+      catEntry?.title || cloudTitles.get(slug) ||
       slug.replace(/^custom-/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     const cloudGame = {
       slug,
@@ -147,7 +175,7 @@ function paintLibraryList(list, { installed, installedMods, modTitles, catalog, 
       approxSize: catEntry?.approxSize || "",
       testing: Boolean(catEntry?.testing || catEntry?.status === "testing"),
     };
-    cards.push(buildLibraryGameBlock(cloudGame, [], modTitles, { ownedElsewhere: true, catalogEntry: catEntry }));
+    addRow(title, false, () => buildLibraryGameBlock(cloudGame, [], modTitles, { ownedElsewhere: true, catalogEntry: catEntry }), slug);
   }
 
   const orphanMods = installedMods.filter(
@@ -176,10 +204,36 @@ function paintLibraryList(list, { installed, installedMods, modTitles, catalog, 
       dir: null,
       exe: null,
     };
-    cards.push(buildLibraryGameBlock(fakeGame, mods, modTitles, { orphan: true }));
+    addRow(title, true, () => buildLibraryGameBlock(fakeGame, mods, modTitles, { orphan: true }));
   }
 
-  layoutLibraryColumns(list, cards);
+  const query = document.querySelector("#library-filter").value.trim().toLowerCase();
+  const order = document.querySelector("#library-order").value;
+  const source = document.querySelector("#library-source").value;
+  const matches = rows.filter(row => row.title.toLowerCase().includes(query) &&
+    (source === "catalog" ? !row.slug.startsWith("custom-") : row.slug.startsWith(source))).sort((a, b) =>
+    (order === "recent" ? b.recent.localeCompare(a.recent) : 0) ||
+    (order === "installed" ? Number(b.local) - Number(a.local) : 0) ||
+    (order === "reverse" ? -1 : 1) * a.title.localeCompare(b.title));
+  libraryPage = Math.max(0, Math.min(libraryPage, Math.ceil(matches.length / pageSize) - 1));
+  const start = libraryPage * pageSize;
+  layoutLibraryColumns(list, matches.slice(start, start + pageSize).map(row => row.build()));
+  if (!matches.length) list.textContent = "No matching games.";
+  if (matches.length > pageSize) {
+    const nav = document.createElement("nav");
+    nav.id = "library-pager";
+    nav.setAttribute("aria-label", "Library pages");
+    for (const [label, offset] of [["Previous", -1], ["Next", 1]]) {
+      const button = document.createElement("button");
+      button.className = "btn-secondary";
+      button.textContent = label;
+      button.disabled = offset < 0 ? !libraryPage : start + pageSize >= matches.length;
+      button.onclick = () => { libraryPage += offset; paintLibraryList(list, snapshot); list.scrollIntoView(); };
+      nav.append(button);
+    }
+    nav.prepend(document.createTextNode(`${start + 1}–${Math.min(start + pageSize, matches.length)} of ${matches.length} `));
+    list.after(nav);
+  }
 }
 
 /**
@@ -270,7 +324,7 @@ async function renderLibraryList() {
   await enrichLibraryList(list, local);
 }
 
-async function renderLibraryView() {
+async function renderLibraryView(options = {}) {
   const container = views.library;
   ensureLibraryShell();
   const list = document.getElementById("library-list");
@@ -292,12 +346,14 @@ async function renderLibraryView() {
   }
 
   markViewReady(container);
+  if (options.importLibrary) void toggleLibraryAddPanel(true);
   void enrichLibraryList(list, local);
 }
 
-async function toggleLibraryAddPanel(forceOpen = false) {
+async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
   const panel = document.getElementById("library-add-panel");
   if (!panel) return;
+  const generation = ++scanGeneration;
   const willOpen = forceOpen || panel.classList.contains("hidden");
   if (!willOpen) {
     panel.classList.add("hidden");
@@ -306,15 +362,18 @@ async function toggleLibraryAddPanel(forceOpen = false) {
   }
 
   panel.classList.remove("hidden");
-  panel.innerHTML = `<p class="view-sub">Scanning this ${isMacOS() ? "Mac" : "PC"} for installed games…</p>`;
+  panel.innerHTML = `<p class="view-sub">Scanning this ${isMacOS() ? "Mac" : "PC"} for installed games…</p><button type="button" class="btn-secondary btn-sm">Close</button>`;
+  panel.querySelector("button").onclick = () => toggleLibraryAddPanel(false);
 
-  const [catalog, installed, scanned] = await Promise.all([
+  const [catalog, installed, scanned, settings] = await Promise.all([
     window.playbound.getCatalog(),
     window.playbound.getInstalled(),
     window.playbound.scanLibraryCandidates
-      ? window.playbound.scanLibraryCandidates().catch(() => [])
+      ? window.playbound.scanLibraryCandidates(folder).catch(error => ({ error: error.message || "Scan failed" }))
       : Promise.resolve([]),
+    window.playbound.getSettings(),
   ]);
+  if (generation !== scanGeneration) return;
   const ready = new Set(
     (installed || []).filter((g) => g.exe && !g.pending).map((g) => g.slug)
   );
@@ -322,7 +381,7 @@ async function toggleLibraryAddPanel(forceOpen = false) {
   const games = catalogList
     .filter((g) => g?.slug && !ready.has(g.slug))
     .sort((a, b) => String(a.title).localeCompare(String(b.title)));
-  const candidates = (Array.isArray(scanned) ? scanned : []).filter((g) => g?.slug && !ready.has(g.slug));
+  const candidates = (Array.isArray(scanned) ? scanned : scanned?.games || []).filter((g) => g?.slug && !ready.has(g.slug));
 
   panel.innerHTML = `
     <div class="library-add-header">
@@ -331,43 +390,111 @@ async function toggleLibraryAddPanel(forceOpen = false) {
     </div>
     <div id="library-scan-block" style="margin: 12px 0; padding: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px;">
       <strong style="display:block;font-size:13px;color:var(--text,#fff)">Found on this ${isMacOS() ? "Mac" : "PC"}</strong>
-      <p class="view-sub" style="margin:4px 0 8px;font-size:11px;">Select catalog games the scanner located, then add them to your library.</p>
-      <div id="library-scan-list"></div>
+      <p class="view-sub" style="margin:4px 0 8px;font-size:11px;">Confirmed games are selected. Check any additional files you recognize.</p>
+      ${scanned?.error ? `<p role="alert">${escapeHtml(scanned.error)}</p>` : ""}
+      ${scanned?.truncated ? "<p>Folder scan limit reached. Choose a narrower folder to see more games.</p>" : ""}
+      ${candidates.length > 100 ? '<input type="search" id="scan-filter" placeholder="Find a detected game" aria-label="Find a detected game">' : ""}
+      <div id="library-scan-list" style="max-height:42vh;overflow:auto"></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
         <button type="button" class="btn-primary btn-sm" id="btn-add-scanned" ${candidates.length ? "" : "disabled"}>Add selected</button>
+        <button type="button" class="btn-secondary btn-sm" id="library-folder">Add a scan folder</button>
+        ${scanned?.rootCount ? '<button type="button" class="btn-secondary btn-sm" id="library-forget">Forget scan folders</button>' : ""}
+        ${candidates.length ? '<button type="button" class="btn-secondary btn-sm" id="library-ignore">Hide unchecked</button>' : ""}
+        ${settings.ignoredLibraryCount ? '<button type="button" class="btn-secondary btn-sm" id="library-reset">Restore hidden</button>' : ""}
+        ${settings.canUndoLibraryImport ? '<button type="button" class="btn-secondary btn-sm" id="library-undo">Undo last import</button>' : ""}
       </div>
     </div>
+    <details id="import-sharing"><summary>Choose imported games for Play Together</summary>
+      <p class="view-sub">Select multiplayer games you want to play with others. Players who select the same store version can find you during your shared play windows.</p>
+      <input type="search" id="import-sharing-search" placeholder="Search imported games" aria-label="Search imported games for Play Together" />
+      <div id="import-sharing-options"></div>
+    </details>
     <div class="library-add-manual">
       <div>
         <strong style="display: block; font-size: 13px; color: var(--text, #fff);">Or locate a ${executableNoun()} manually</strong>
         <span class="view-sub" style="font-size: 11px; margin: 0;">Browse for any installed game, including Steam, Epic, or a custom folder.</span>
       </div>
-      <button type="button" class="btn-secondary btn-sm" id="btn-add-custom-exe">Browse ${executableNoun()}</button>
+      <button type="button" class="btn-secondary btn-sm" id="btn-add-custom-exe">Add a missing game</button>
     </div>
     <input type="search" id="library-add-search" class="library-add-search" placeholder="Search catalog games to locate…" autocomplete="off" />
     <p class="view-sub" style="margin:8px 0">Pick a catalog game if the scanner missed it:</p>
     <div id="library-add-list" class="library-add-list"></div>
   `;
 
-  const scanList = document.getElementById("library-scan-list");
-  if (scanList) {
-    if (!candidates.length) {
-      scanList.innerHTML = `<p class="view-sub" style="margin:0;font-size:12px;">No catalog installs found automatically.</p>`;
-    } else {
-      scanList.innerHTML = candidates
-        .map(
-          (g) => `
-        <label class="filter-check" style="display:flex;align-items:center;gap:8px;margin:4px 0;">
-          <input type="checkbox" class="library-scan-pick" value="${escapeHtml(g.slug)}" checked />
-          <span>${escapeHtml(g.title || g.slug)}</span>
-        </label>`
-        )
-        .join("");
-    }
+  const sharing = panel.querySelector("#import-sharing");
+  const shareable = (installed || []).filter(game => /^custom-(steam|gog|epic|flatpak|xbox)-/.test(game.slug));
+  const sharedSlugs = new Set(settings.matchableImports || []);
+  const shareSearch = sharing.querySelector("input");
+  function showSharingChoices() {
+    if (!sharing.open) return;
+    const matches = shareable.filter(game => game.title.toLowerCase().includes(shareSearch.value.toLowerCase()));
+    sharing.querySelector("#import-sharing-options").innerHTML = matches.slice(0,50).map(game =>
+      `<label class="filter-check"><input type="checkbox" value="${escapeHtml(game.slug)}" ${sharedSlugs.has(game.slug) ? "checked" : ""} /> ${escapeHtml(game.title)}</label>`
+    ).join("") + (matches.length > 50 ? "<p>Search to narrow the list.</p>" : "") || "No matching imported games.";
   }
-
+  sharing.addEventListener("toggle", showSharingChoices);
+  shareSearch.addEventListener("input", showSharingChoices);
+  sharing.addEventListener("change", async event => {
+    const box = event.target;
+    if (box.type !== "checkbox") return;
+    if (box.checked) sharedSlugs.add(box.value);
+    else sharedSlugs.delete(box.value);
+    try { await window.playbound.saveSettings({ matchableImports:[...sharedSlugs] }); }
+    catch (error) { setStatus(error.message || "Could not save sharing choices.", true); }
+  });
+  const scanList = document.getElementById("library-scan-list");
+  const selected = new Set(candidates.filter(game => !game.review).map(game => game.slug));
+  let scanPage = 0;
+  function refreshSelection() {
+    const button = panel.querySelector("#btn-add-scanned");
+    button.disabled = !selected.size;
+    button.textContent = selected.size === candidates.length && selected.size ? `Add all ${selected.size} games` : `Add selected (${selected.size})`;
+  }
+  function paintScan() {
+    const query = panel.querySelector("#scan-filter")?.value.toLowerCase() || "";
+    const matches = candidates.filter(game => game.title.toLowerCase().includes(query));
+    const offset = scanPage * 100;
+    scanList.innerHTML = matches.slice(offset, offset + 100).map(game =>
+      `<label class="filter-check"><input type="checkbox" class="library-scan-pick" value="${escapeHtml(game.slug)}" ${selected.has(game.slug) ? "checked" : ""} />
+      <span>${escapeHtml(game.title)}${game.provider ? " · " + escapeHtml(game.provider) : ""}${game.reviewPath ? `<small style="display:block;overflow-wrap:anywhere">${escapeHtml(game.reviewPath)}</small>` : ""}</span></label>`
+    ).join("") || '<p class="view-sub">No matching games. Try another folder or add a missing game below.</p>';
+    if (matches.length > 100) {
+      const nav = document.createElement("nav");
+      for (const [label,step] of [["Previous", -1],["Next", 1]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.disabled = step < 0 ? !scanPage : offset + 100 >= matches.length;
+        button.onclick = () => { scanPage += step; paintScan(); scanList.scrollTop = 0; };
+        nav.append(button);
+      }
+      scanList.append(nav);
+    }
+    refreshSelection();
+  }
+  scanList.onchange = event => {
+    const box = event.target;
+    if (box.checked) selected.add(box.value);
+    else selected.delete(box.value);
+    refreshSelection();
+  };
+  panel.querySelector("#scan-filter")?.addEventListener("input", () => { scanPage = 0; paintScan(); });
+  paintScan();
+  panel.querySelector("#library-folder")?.addEventListener("click", () => toggleLibraryAddPanel(true, true));
+  for (const action of ["undo", "reset", "ignore", "forget"]) {
+    panel.querySelector("#library-" + action)?.addEventListener("click", async () => {
+      const hidden = candidates.filter(game => !selected.has(game.slug)).map(game => game.slug);
+      const result = await window.playbound.manageLibraryImport(action, hidden);
+      if (action === "undo") {
+        cacheInvalidate("installed");
+        await toggleLibraryAddPanel(false);
+        await api.renderLibraryView();
+        setStatus(`Removed or restored ${result} library entries. Your game files are still on disk.`);
+      } else await toggleLibraryAddPanel(true);
+    });
+  }
   document.getElementById("btn-add-scanned")?.addEventListener("click", async () => {
-    const slugs = [...panel.querySelectorAll(".library-scan-pick:checked")].map((el) => el.value);
+    const slugs = [...selected];
     if (!slugs.length) {
       setStatus("Select at least one game to add.");
       return;
@@ -375,7 +502,8 @@ async function toggleLibraryAddPanel(forceOpen = false) {
     try {
       setStatus(`Adding ${slugs.length} game${slugs.length === 1 ? "" : "s"}…`);
       const res = await window.playbound.addScannedGames(slugs);
-      const added = res?.added?.length || slugs.length;
+      cacheInvalidate("installed");
+      const added = res?.added?.length ?? 0;
       setStatus(`Added ${added} game${added === 1 ? "" : "s"} to your library.`);
       toggleLibraryAddPanel(false);
       api.renderLibraryView();
@@ -682,7 +810,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
   head.appendChild(copy);
   block.appendChild(head);
 
-  if (!opts.orphan) {
+  if (!opts.orphan && !game.slug.startsWith("custom-")) {
     copy.querySelector(".library-card-title")?.addEventListener("click", () =>
       api.openGameDetail(game.slug, "library")
     );
@@ -692,6 +820,42 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
   const actions = document.createElement("div");
   actions.className = "library-card-actions";
 
+  if (game.slug.startsWith("custom-")) {
+    const play = document.createElement("button");
+    play.type = "button";
+    play.className = "btn-primary btn-sm";
+    play.textContent = opts.ownedElsewhere ? "Find my copy" : "Play";
+    play.onclick = async () => {
+      if (opts.ownedElsewhere) return toggleLibraryAddPanel(true);
+      play.disabled = true;
+      try {
+        const result = await window.playbound.play(game.slug);
+        startGameSession(game.slug, game.title, result?.editionSlug || game.editionSlug);
+      } catch (error) { setStatus(error.message || "Could not launch the game.", true); }
+      finally { play.disabled = false; }
+    };
+    actions.append(play);
+    const party = buildStartPartyButton(game,opts);
+    if (party) actions.append(party);
+    if (!opts.ownedElsewhere) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "btn-secondary btn-sm";
+      remove.textContent = "Remove";
+      remove.onclick = async () => {
+        if (!await brandedConfirm({title:`Remove ${game.title} from your library?`,body:"Your game files stay on this device.",confirmLabel:"Remove from library",icon:"disk"})) return;
+        try {
+          await window.playbound.manageLibraryImport("remove",[game.slug]);
+          cacheInvalidate("installed");
+          cacheInvalidate("cloudLibrary");
+          await api.renderLibraryView();
+        } catch (error) { setStatus(error.message || "Could not remove the library entry.",true); }
+      };
+      actions.append(remove);
+    }
+    head.appendChild(actions);
+    return block;
+  }
   if (game.pending && !(game.exe || (game.installedEditions || []).some((e) => e.exe))) {
     actions.innerHTML = `
       <button class="btn-primary btn-sm btn-lib-locate" type="button">${selectExecutableLabel()}</button>
@@ -1590,16 +1754,10 @@ const runAsAdminState = new Map();
 
 async function loadRunAsAdminState(slugs) {
   runAsAdminState.clear();
-  if (!window.playbound?.getRunAsAdmin) return;
-  await Promise.all(
-    slugs.map(async (slug) => {
-      try {
-        runAsAdminState.set(slug, await window.playbound.getRunAsAdmin(slug));
-      } catch {
-        /* leave unset; the item just does not render */
-      }
-    })
-  );
+  const {fixed, enabled} = await window.playbound.getLibraryElevation();
+  const catalog = new Set(fixed);
+  const player = new Set(enabled);
+  for (const slug of slugs) runAsAdminState.set(slug, {enabled:catalog.has(slug) || player.has(slug),fromCatalog:catalog.has(slug)});
 }
 
 /**
@@ -1723,10 +1881,12 @@ function gameSupportsParty(game, opts = {}) {
  * Start or view a party for a multiplayer game or edition from the library card.
  */
 function buildStartPartyButton(game, opts = {}, edition = null) {
+  const imported = game.custom || game.slug?.startsWith("custom-");
+  if (edition && imported) return null;
   if (edition) {
     if (!editionSupportsParty(edition, game, opts)) return null;
   } else {
-    if (!gameSupportsParty(game, opts)) return null;
+    if (!imported && !gameSupportsParty(game, opts)) return null;
   }
 
   const inParty = Boolean(state._activeParty && state._activeParty.status !== "ended");
@@ -1762,7 +1922,7 @@ function buildStartPartyButton(game, opts = {}, edition = null) {
     btn.textContent = "Starting…";
     try {
       const payload = {
-        gameSlug: game.slug,
+        ...(imported ? { name: targetTitle.slice(0,60), importedSlug: /^custom-(steam|epic|gog|flatpak|xbox)-/.test(game.slug) ? game.slug : undefined } : { gameSlug: game.slug }),
         visibility: "friends",
         maxSize: 8,
       };

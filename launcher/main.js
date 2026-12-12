@@ -449,10 +449,10 @@ function allowedExecutableRoots() {
  * restarting too.
  */
 let _steamLibraryRoots = null;
-function steamLibraryRoots() {
+function steamLibraryRoots(registeredRoot) {
   if (_steamLibraryRoots) return _steamLibraryRoots;
   const roots = [];
-  const bases = [];
+  const bases = registeredRoot ? [registeredRoot] : [];
   try {
     if (process.platform === "win32") {
       for (const key of ["ProgramFiles(x86)", "PROGRAMFILES"]) {
@@ -462,7 +462,7 @@ function steamLibraryRoots() {
       bases.push(path.join(app.getPath("home"), "Library", "Application Support", "Steam"));
     } else {
       const home = app.getPath("home");
-      bases.push(path.join(home, ".steam", "steam"), path.join(home, ".local", "share", "Steam"));
+      bases.push(path.join(home, ".var/app/com.valvesoftware.Steam/.local/share/Steam"), path.join(home, ".steam", "steam"), path.join(home, ".local", "share", "Steam"));
     }
     for (const base of bases) {
       if (!base || !fs.existsSync(base)) continue;
@@ -1281,6 +1281,11 @@ async function handleSyncDeepLink() {
 
 function handleDeepLink(parsed) {
   if (!parsed) return;
+  if (parsed.action === "import-library") { showMainWindow({navigate:{view:"library", importLibrary:true, force:true}}); return; }
+  if (parsed.action === "play" && parsed.slug?.startsWith("custom-") && !loadState()[parsed.slug]?.custom) {
+    showMainWindow({navigate:{view:"library", importLibrary:true, force:true}});
+    return;
+  }
   if (parsed.action === "friend-size") { setFriendSize(true); return; }
   if (parsed.action === "auth") {
     openAuthWindow();
@@ -1393,7 +1398,7 @@ async function setContext(parsed) {
     }
   }
   context = parsed;
-  if (parsed?.slug && ["install", "play", "join", "uninstall"].includes(parsed.action)) {
+  if (parsed?.slug && !parsed.slug.startsWith("custom-") && ["install", "play", "join", "uninstall"].includes(parsed.action)) {
     await ensureCatalogEntry(parsed.slug);
   }
   pushContext();
@@ -1818,6 +1823,9 @@ function buildSettingsPayload() {
       ? settings.updateChannel
       : "admin";
   return {
+    canUndoLibraryImport: Boolean(settings.lastLibraryImport?.length),
+    ignoredLibraryCount: settings.ignoredLibraryCandidates?.length || 0,
+    matchableImports: settings.matchableImports || [],
     apiBase: settings.apiBase || DEFAULT_API_BASE,
     gamesDir: settings.gamesDir || DEFAULT_GAMES_DIR,
     connected: Boolean(settings.launcherToken),
@@ -2396,9 +2404,11 @@ function buildContextPayload() {
     };
   }
 
-  const entry = catalogEntry(context.slug);
-  if (!entry) return { action: context.action, slug: context.slug, entry: null };
   const state = loadState();
+  const local = state[context.slug];
+  const entry = catalogEntry(context.slug) || (context.action === "play" && local?.custom ?
+    {slug:context.slug, title:local.title, kind:"local", custom:true} : null);
+  if (!entry) return { action: context.action, slug: context.slug, entry: null };
   const installed = state[entry.slug];
   let contentInstalled = Boolean(installed);
   let baseInstalled = false;
@@ -3576,14 +3586,14 @@ function findSteamInstallExe(entry) {
 }
 
 /** Search only matching game folders in common store roots before opening a file picker. */
-function findExeInStoreTitleDirs(entry) {
+function findExeInStoreTitleDirs(entry, driveRoots) {
   if (process.platform !== "win32" || !entry?.title) return null;
   const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const titles = [entry.title, ...(entry.registryTitles || [])].map(normalize).filter((s) => s.length >= 6);
   titles.push(...catalogFixes.storeFolderNames(fixesForEntry(entry)).map(normalize));
   const bases = expectedExeBasenames(entry);
   if (!titles.length || !bases.length) return null;
-  const drives = listFixedDriveRoots();
+  const drives = driveRoots || listFixedDriveRoots();
   const roots = drives.flatMap((drive) => [
     path.join(drive, "GOG"),
     path.join(drive, "GOG Games"),
@@ -4084,18 +4094,29 @@ function matchUninstallDump(entry, dump) {
   return null;
 }
 
-async function listLibraryScanCandidates() {
+let reviewedLibraryCandidates = new Map();
+let latestLibraryScan = 0;
+async function listLibraryScanCandidates(includeFolder = false) {
+  const scanId = ++latestLibraryScan;
+  _steamLibraryRoots = null;
   const installed = loadState();
   const found = [];
   const remaining = [];
+  const registry = listUninstallRegistryDump();
+  const stores = require("./services/discoverStoreGames");
+  const [drives, registeredRoot] = process.platform === "win32" ?
+    await Promise.all([stores.windowsStoreRoots(), stores.registeredSteamRoot()]) : [[], null];
+  steamLibraryRoots(typeof registeredRoot === "string" ? registeredRoot : null);
+  let checked = 0;
   for (const entry of catalog) {
     if (!entry?.slug) continue;
+    if (++checked % 12 === 0) await new Promise(resolve => setImmediate(resolve));
     const existing = installed[entry.slug];
     if (exeOnDisk(existing)) continue;
     // GOG's default folder adds "Collection" to the catalog title. Find it
     // before the broader uninstall-registry pass below.
     const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
-      (catalogFixes.storeFolderNames(fixesForEntry(entry)).length ? findExeInStoreTitleDirs(entry) : null);
+      (catalogFixes.storeFolderNames(fixesForEntry(entry)).length ? findExeInStoreTitleDirs(entry, drives) : null);
     if (known) {
       found.push({
         slug: entry.slug,
@@ -4108,7 +4129,7 @@ async function listLibraryScanCandidates() {
   }
   if (remaining.length > 0) {
     await new Promise((r) => setImmediate(r));
-    const dump = await listUninstallRegistryDump();
+    const dump = await registry;
     for (const entry of remaining) {
       const fromReg = matchUninstallDump(entry, dump);
       if (!fromReg) continue;
@@ -4119,27 +4140,116 @@ async function listLibraryScanCandidates() {
       });
     }
   }
-  return found;
+  const detected = new Set(found.map(game => game.slug));
+  const catalogSteam = new Map(catalog.map(entry => [String(steamAppIdFor(entry) || steamAppIdForEntry(entry)), entry]));
+  const imports = await require("./services/discoverSteamGames").discoverSteamGames(steamLibraryRoots());
+  for (const game of imports) {
+    const match = catalogSteam.get(game.steamId);
+    if (match) {
+      if (exeOnDisk(installed[match.slug]) || detected.has(match.slug)) continue;
+      const known = findSteamInstallExe(match);
+      if (known) {
+        found.push({ slug: match.slug, title: match.title, exe: known });
+        detected.add(match.slug);
+        continue;
+      }
+    }
+    if (!installed[game.slug]) found.push(game);
+  }
+  if (process.platform === "win32") {
+    const { discoverEpicGames, discoverGogGames, discoverRegisteredGames, discoverXboxGames } = require("./services/discoverStoreGames");
+    const gogRoots = new Set(["C:\\GOG Games", path.join(process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)", "GOG Galaxy", "Games")]);
+    for (const drive of drives) {
+      gogRoots.add(path.join(drive, "GOG Games"));
+      gogRoots.add(path.join(drive, "GOG"));
+    }
+    const stores = await Promise.all([
+      discoverEpicGames(path.join(process.env.ProgramData || "C:\\ProgramData", "Epic/EpicGamesLauncher/Data/Manifests")),
+      discoverGogGames(gogRoots),
+      discoverXboxGames(drives),
+      discoverRegisteredGames(await registry),
+    ]);
+    const usedPaths = new Set([...Object.values(installed), ...found].filter(g => g?.exe).map(g => normalizeFsPath(g.exe)));
+    for (const game of stores.flat()) {
+      const key = normalizeFsPath(game.exe);
+      if (installed[game.slug] || usedPaths.has(key)) continue;
+      usedPaths.add(key);
+      found.push(game);
+    }
+  }
+  if (process.platform !== "win32") {
+    const { discoverMacGames, discoverLinuxGames } = require("./services/discoverNativeGames");
+    const native = await (process.platform === "darwin" ? discoverMacGames : discoverLinuxGames)(app.getPath("home"));
+    const used = new Set([...Object.values(installed), ...found].filter(g => g?.exe).map(g => normalizeFsPath(g.exe)));
+    for (const game of native) {
+      if (installed[game.slug] || used.has(normalizeFsPath(game.exe))) continue;
+      used.add(normalizeFsPath(game.exe));
+      found.push(game);
+    }
+  }
+  let truncated = false;
+  const roots = new Set(loadSettings().libraryScanRoots || []);
+  if (includeFolder) {
+    const picked = await dialog.showOpenDialog(win, { title: "Choose a game library folder", properties: ["openDirectory"] });
+    if (!picked.canceled && picked.filePaths[0]) {
+      roots.add(picked.filePaths[0]);
+      saveSettings({...loadSettings(), libraryScanRoots:[...roots]});
+    }
+  }
+  const used = new Set([...Object.values(installed), ...found].map(game => game?.exe && normalizeFsPath(game.exe)));
+  for (const root of roots) {
+      const { games, truncated: limited } = await require("./services/scanGameFolder").scanGameFolder(root);
+      truncated ||= limited;
+      for (const game of games) if (!used.has(normalizeFsPath(game.exe))) {
+        used.add(normalizeFsPath(game.exe));
+        found.push(game);
+      }
+  }
+  const ignored = new Set(loadSettings().ignoredLibraryCandidates || []);
+  if (scanId !== latestLibraryScan) return { games: [], truncated:false };
+  reviewedLibraryCandidates = new Map(found.map(game => [game.slug, game]));
+  return { rootCount:roots.size, games: found.filter(game => !ignored.has(game.slug)).map(({ slug, title, review, provider, exe }) => ({ slug, title, review, provider, reviewPath:review ? exe : undefined })), truncated };
+}
+
+function importRecordDigest(record) {
+  return require("node:crypto").createHash("sha256").update(JSON.stringify(record)).digest("hex");
 }
 
 function addScannedLibraryGames(slugs) {
-  const installed = loadState();
   const added = [];
-  for (const slug of slugs || []) {
-    const entry = catalogEntry(slug);
-    if (!entry) continue;
-    const existing = installed[slug];
-    if (exeOnDisk(existing)) continue;
-    const known =
-      findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) || findKnownExecutable(entry);
-    if (!known) continue;
-    markInstalledFromExe(slug, entry, known, existing?.version || "detected");
-    added.push({ slug, title: entry.title || slug });
+  const journal = [];
+  const state = loadState();
+  const installedAt = new Date().toISOString();
+  for (const slug of new Set(Array.isArray(slugs) ? slugs : [])) {
+    const candidate = reviewedLibraryCandidates.get(slug);
+    const previous = state[slug];
+    if (!candidate || !fs.existsSync(candidate.exe) || previous?.pending || exeOnDisk(previous)) continue;
+    const custom = Boolean(candidate.provider || candidate.steamId);
+    const entry = custom ? null : catalogEntry(slug);
+    if (!custom && !entry) continue;
+    const dir = candidate.dir || resolveInstallDir(entry, candidate.exe);
+    if (!dir || !fs.existsSync(dir)) continue;
+    const key = entry?.editionSlug || (custom ? "default" : DEFAULT_EDITION_SLUG);
+    const game = ensureGameInstallRecord(previous);
+    const edition = {
+      ...game.editions[key], exe: candidate.exe, dir, installedAt, importedExisting: true,
+      editionSlug: key, editionName: entry?.editionName || candidate.provider || (candidate.steamId ? "Steam" : "Official"),
+      editionType: entry?.editionType || "official", version: previous?.version || "detected",
+      pending: false, scanning: false, connectArgs: entry?.connectArgs,
+    };
+    game.editions = {...game.editions, [key]:edition};
+    if (custom) Object.assign(game, {custom:true, slug, title:candidate.title, steamImportId:candidate.steamId, flatpakId:candidate.flatpakId});
+    state[slug] = syncGameInstallSummary(game);
+    journal.push({slug, before:previous || null, after:importRecordDigest(game)});
+    added.push({slug,title:candidate.title});
   }
-  if (added.length > 0 && win && !win.isDestroyed()) {
-    win.webContents.send("install-detected", { slug: added[0]?.slug || null, scanned: added.length });
+  if (added.length) {
+    saveState(state);
+    saveSettings({...loadSettings(), lastLibraryImport:journal});
+    scheduleQuietLibrarySyncRetry();
+    if (win && !win.isDestroyed()) win.webContents.send("install-detected", {slug:added[0].slug,scanned:added.length});
   }
-  return { added };
+  return {added};
 }
 
 /**
@@ -7345,7 +7455,7 @@ async function addCustomGameExecutable(customTitle = null) {
             { name: "Java / binaries", extensions: ["jar", "*"] },
             { name: "All Files", extensions: ["*"] },
           ]
-        : [{ name: "Executables", extensions: ["exe", "cmd", "bat", "jar"] }],
+        : process.platform === "linux" ? [{ name: "Game or AppImage", extensions: ["*"] }] : [{ name: "Executables", extensions: ["exe", "cmd", "bat", "jar"] }],
     properties:
       process.platform === "darwin"
         ? ["openFile", "treatPackageAsDirectory"]
@@ -7374,10 +7484,12 @@ async function addCustomGameExecutable(customTitle = null) {
       .replace(/\b\w/g, (c) => c.toUpperCase())
       .trim() ||
     "Custom Game";
-  const slug = `custom-${baseName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || Date.now()}`;
+  const state = loadState();
+  const equivalent = Object.values(state).find(game => game?.custom && game.exe && normalizeFsPath(game.exe) === normalizeFsPath(exe));
+  if (equivalent) return { status: "installed", slug: equivalent.slug, title: equivalent.title, exe, dir: equivalent.dir };
+  const slug = "custom-local-" + require("node:crypto").randomUUID();
   const dir = path.dirname(exe);
 
-  const state = loadState();
   const game = {
     slug,
     title: rawTitle,
@@ -7401,6 +7513,7 @@ async function addCustomGameExecutable(customTitle = null) {
   state[slug] = game;
   saveState(state);
   notifyInstallDetected(slug);
+  scheduleQuietLibrarySyncRetry();
   return { status: "installed", slug, title: rawTitle, exe, dir };
 }
 
@@ -7875,6 +7988,30 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
 async function playGameInner(slug, join = null, editionSlug = null, opts = null) {
   const state = loadState();
   const game = ensureGameInstallRecord(state[slug]);
+  function recordImportedLaunch() {
+    const settings = loadSettings();
+    settings.recentlyPlayed ||= {};
+    const count = Number(settings.recentlyPlayed[slug]?.launchCount || 0) + 1;
+    settings.recentlyPlayed[slug] = {lastPlayed:new Date().toISOString(),launchCount:count};
+    saveSettings(settings);
+    return {status:"launched",slug,title:game.title,editionSlug:"default", launchCount:count, manualConnect:Boolean(join?.host)};
+  }
+  if (game.custom && game.flatpakId && process.platform === "linux" &&
+      /^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+){2,}$/.test(game.flatpakId) &&
+      slug === "custom-flatpak-" + game.flatpakId.toLowerCase().replaceAll(".", "_")) {
+    await new Promise((resolve, reject) => {
+      const child = spawn("flatpak", ["run", game.flatpakId], { detached: true, stdio: "ignore" });
+      child.once("error", reject);
+      child.once("spawn", () => { child.unref(); resolve(); });
+    });
+    return recordImportedLaunch();
+  }
+  if (game.custom && /^[1-9]\d*$/.test(game.steamImportId || "") && slug === "custom-steam-" + game.steamImportId) {
+    if (!fs.existsSync(game.exe) || !fs.existsSync(game.dir)) throw new Error("This Steam installation is unavailable on this device.");
+    await ensureSteamRunning();
+    await safeOpenExternal("steam://rungameid/" + game.steamImportId, { skipUtm: true });
+    return recordImportedLaunch();
+  }
   const cwrServer = slug === "arma-cold-war-assault-remastered" && join?.host && opts?.cwrModSlugs === undefined
     ? require("./services/armaCwr").serverSelection(join.mod || "") : null;
   const cwrModSlugs = cwrServer?.modSlugs || opts?.cwrModSlugs || [];
@@ -8166,7 +8303,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
 
   // Prefer connectArgs stored on the edition install; fall back to catalog entry.
   let connectArgs = Array.isArray(info.connectArgs) ? info.connectArgs : null;
-  const entry = await ensureCatalogEntry(slug, true);
+  const entry = game.custom ? null : await ensureCatalogEntry(slug, true);
   if (!connectArgs && Array.isArray(entry?.connectArgs)) connectArgs = entry.connectArgs;
   // Steam must own its Proton selection and prefix. Do not start the Windows
   // executable in a fresh PlayBound Wine prefix after a Linux store install.
@@ -9697,7 +9834,10 @@ function onSpawnedProcessGone(slug) {
  */
 async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   clearLaunchTracking(slug);
-  if (!isAllowedExecutablePath(exePath)) {
+  const imported = loadState()[slug];
+  const exactImport = (imported?.custom && imported.exe && sameFsPath(imported.exe,exePath)) ||
+    Object.values(imported?.editions || {}).some(edition => edition.importedExisting && edition.exe && sameFsPath(edition.exe,exePath));
+  if (!exactImport && !isAllowedExecutablePath(exePath)) {
     throw new Error("Executable path is outside allowed install locations");
   }
   exePath = ensureUnixExecutable(exePath);
@@ -10586,7 +10726,22 @@ async function uninstallGame(slug, editionSlug = null) {
   stopExeScan(slug);
   stopInstallerPoll();
   clearLaunchTracking(slug);
-  if (!loadState()[slug]) return { status: "not-installed" };
+  const current = loadState();
+  if (!current[slug]) return { status: "not-installed" };
+  const copies = current[slug].editions || {};
+  const keys = editionSlug ? [editionSlug] : Object.keys(copies);
+  if (current[slug].custom || (keys.length && keys.every(key => copies[key]?.importedExisting))) {
+    for (const key of keys) delete copies[key];
+    if (current[slug].custom || !Object.keys(copies).length) delete current[slug];
+    else syncGameInstallSummary(current[slug]);
+    saveState(current);
+    scheduleQuietLibrarySyncRetry();
+    notifyUninstalled(slug);
+    return {status:"uninstalled",dir:null};
+  }
+  if (!editionSlug && Object.values(copies).some(edition => edition.importedExisting)) {
+    throw new Error("Remove each edition separately so imported game files stay on disk.");
+  }
   await uninstallModsForGame(slug);
   const state = loadState();
   const game = ensureGameInstallRecord(state[slug]);
@@ -10605,13 +10760,6 @@ async function uninstallGame(slug, editionSlug = null) {
     }
   } catch (err) {
     console.warn("edition unpatch skipped:", err?.message || err);
-  }
-
-  // For custom non-catalog games, remove the record from launcher library without deleting external game files.
-  if (state[slug]?.custom || game?.custom || slug.startsWith("custom-")) {
-    delete state[slug];
-    await finishGameUninstall(slug, state);
-    return { status: "uninstalled", dir: null };
   }
 
   const warnings = [];
@@ -10808,6 +10956,7 @@ async function uninstallGame(slug, editionSlug = null) {
 }
 
 function listInstalledGames() {
+  const recent = loadSettings().recentlyPlayed || {};
   const state = loadState();
   const games = [];
   for (const [slug, raw] of Object.entries(state)) {
@@ -10828,6 +10977,7 @@ function listInstalledGames() {
     games.push({
       slug,
       title: displayTitle,
+      lastPlayed: recent[slug]?.lastPlayed || null,
       blurb: raw.blurb || entry?.blurb || (isCustom ? "Custom Game" : ""),
       art: Array.isArray(entry?.art) && entry.art.length >= 2 ? entry.art : ["#1e1b4b", "#6366f1"],
       coverImage: resolveMediaUrl(raw.coverImage || entry?.coverImage) || null,
@@ -10839,7 +10989,7 @@ function listInstalledGames() {
       hasControllerSupport: entry?.hasControllerSupport ?? null,
       hasServerBrowser: Boolean(entry?.hasServerBrowser),
       multiplayer: Boolean(entry?.multiplayer),
-      platforms: Array.isArray(entry?.platforms) ? entry.platforms : ["Windows"],
+      platforms: Array.isArray(entry?.platforms) ? entry.platforms : [isCustom ? ({win32:"Windows", darwin:"macOS", linux:"Linux"}[process.platform] || process.platform) : "Windows"],
       browserPlayable: Boolean(entry?.browserPlayable),
       steamDeck: Boolean(entry?.steamDeck),
       version: game.version || null,
@@ -11032,7 +11182,43 @@ ipcMain.handle("cancel-install-queue-item", (_event, slug, editionSlug) =>
 );
 ipcMain.handle("install-mod", (_event, slug, baseDir) => installMod(slug, baseDir || null));
 ipcMain.handle("locate-exe", (_event, slug) => locateGameExecutable(slug));
-ipcMain.handle("scan-library-candidates", () => listLibraryScanCandidates());
+ipcMain.handle("scan-library-candidates", (_event, folder) => listLibraryScanCandidates(folder === true));
+ipcMain.handle("manage-library-import", (_event, action, slugs) => {
+  const settings = loadSettings();
+  if (action === "remove" && Array.isArray(slugs) && slugs.length === 1) {
+    const slug = slugs[0];
+    const state = loadState();
+    if (typeof slug !== "string" || !slug.startsWith("custom-") || !state[slug]?.custom) return;
+    delete state[slug];
+    saveState(state);
+    settings.matchableImports = (settings.matchableImports || []).filter(item => item !== slug);
+    saveSettings(settings);
+    scheduleQuietLibrarySyncRetry();
+    notifyUninstalled(slug);
+    return;
+  }
+  if (action === "ignore" && Array.isArray(slugs)) {
+    const reviewed = slugs.filter(slug => reviewedLibraryCandidates.has(slug));
+    settings.ignoredLibraryCandidates = [...new Set([...(settings.ignoredLibraryCandidates || []), ...reviewed])];
+  } else if (action === "forget") settings.libraryScanRoots = [];
+  else if (action === "reset") settings.ignoredLibraryCandidates = [];
+  else if (action === "undo") {
+    const state = loadState();
+    let restored = 0;
+    for (const record of settings.lastLibraryImport || []) {
+      if (!state[record.slug] || importRecordDigest(state[record.slug]) !== record.after) continue;
+      if (record.before) state[record.slug] = record.before;
+      else delete state[record.slug];
+      restored++;
+    }
+    saveState(state);
+    delete settings.lastLibraryImport;
+    saveSettings(settings);
+    scheduleQuietLibrarySyncRetry();
+    return restored;
+  }
+  saveSettings(settings);
+});
 ipcMain.handle("add-scanned-games", (_event, slugs) => addScannedLibraryGames(slugs));
 ipcMain.handle("add-custom-game", (_event, customTitle) =>
   addCustomGameExecutable(customTitle || null)
@@ -11062,6 +11248,11 @@ ipcMain.handle("get-game-controls", (_event, slug) =>
  * no way to configure a game that is known to need administrator rights until
  * it has gone wrong once.
  */
+ipcMain.handle("get-library-elevation", () => {
+  const loadElevation = loadSettings().elevatedGames || {};
+  const fixed = catalog.filter(game => game.needsAdmin).map(game => game.slug);
+  return { fixed, enabled: Object.keys(loadElevation).filter(slug => loadElevation[slug]) };
+});
 ipcMain.handle("get-run-as-admin", (_event, slug) => {
   const clean = String(slug || "");
   const entry = catalogEntry(clean);
@@ -11202,7 +11393,7 @@ ipcMain.handle("get-cloud-library", async () => {
   if (!token) return { entries: [], connected: false };
   try {
     const res = await fetch(`${getApiBase()}/api/library`, {
-      headers: launcherApiHeaders(),
+      headers: launcherApiHeaders({"x-playbound-device":getRemoteDeviceId()}),
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return { entries: [], connected: true };
@@ -13258,6 +13449,11 @@ ipcMain.handle("set-graphics-enhancement", async (_event, slug, editionSlug, ena
 });
 ipcMain.handle("save-settings", (_event, patch) => {
   const settings = loadSettings();
+  if (Array.isArray(patch.matchableImports)) {
+    const state = loadState();
+    settings.matchableImports = [...new Set(patch.matchableImports)].filter(slug =>
+      typeof slug === "string" && /^custom-(steam|epic|gog|flatpak|xbox)-/.test(slug) && state[slug]?.custom);
+  }
   if (typeof patch.autoUpdates === "boolean") settings.autoUpdates = patch.autoUpdates;
   if (patch.apiBase != null) {
     if (isAllowedApiBase(patch.apiBase)) {
@@ -13281,6 +13477,7 @@ ipcMain.handle("save-settings", (_event, patch) => {
     settings.updateChannel = patch.updateChannel;
   }
   saveSettings(settings);
+  if (Array.isArray(patch.matchableImports)) scheduleQuietLibrarySyncRetry();
   applyUpdaterChannel();
   return {
     ok: true,

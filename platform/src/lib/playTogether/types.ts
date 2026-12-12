@@ -237,6 +237,7 @@ export type PartyCapacity = {
 };
 
 export type PartyPayload = {
+  importedSlug?: string | null;
   id: string;
   capacity: PartyCapacity;
   leaderId: string;

@@ -139,6 +139,7 @@ function serializeParty(
     ),
     gameSlug: String(doc.gameSlug || ""),
     gameTitle,
+    importedSlug: doc.gameSlug ? null : (doc.importedSlug as string) || null,
     editionSlug: (doc.editionSlug as string) || null,
     modSlugs: (doc.modSlugs as string[]) || [],
     versionSelectedByHost: Boolean(doc.versionSelectedByHost),

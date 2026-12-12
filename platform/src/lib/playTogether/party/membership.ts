@@ -29,6 +29,7 @@ import { hashPartyPassword, partyPayloadForDoc } from "./serialize";
 export async function createParty(opts: {
   userId: string;
   /** Internal matchmaking journal; never accepted from the public create endpoint. */
+  importedSlug?: string | null;
   availabilityMatch?: { key: string; userIds: string[]; expiresAt: Date };
   name?: string | null;
   gameSlug?: string | null;
@@ -56,6 +57,9 @@ export async function createParty(opts: {
   await dbConnect();
 
   const gameSlug = typeof opts.gameSlug === "string" ? opts.gameSlug.trim() : "";
+  if (opts.importedSlug && (gameSlug || !/^custom-(steam|epic|gog|flatpak|xbox)-[a-z0-9_-]{1,120}$/i.test(opts.importedSlug))) {
+    return { error: "Invalid imported game", status: 400 };
+  }
   const game = gameSlug ? await getGame(gameSlug, { includeTesting: true }) : null;
   if (gameSlug && !game) return { error: "Game not found", status: 404 };
   const partyEditionSlug = opts.editionSlug || requiredPartyEditionSlug(gameSlug);
@@ -169,6 +173,7 @@ export async function createParty(opts: {
       availabilityMatch: opts.availabilityMatch || null,
       leaderOs: opts.leaderOs || null,
       gameSlug,
+      importedSlug: opts.importedSlug || null,
       editionSlug: partyEditionSlug,
       modSlugs: opts.modSlugs || [],
       status: "forming",

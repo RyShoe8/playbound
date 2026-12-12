@@ -1,3 +1,4 @@
+import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { Metadata } from "next";
@@ -74,6 +75,7 @@ export default async function LibraryPage() {
   const savedEditionsByGame: Record<string, string[]> = {};
   /** Launcher-synced rows prove this account runs the launcher. */
   let launcherKnown = false;
+  let importedDevices: { games: {slug:string; title:string}[] }[] = [];
   /** Cross-platform-ineligible titles still owned only on other devices. */
   let hiddenElsewhereCount = 0;
 
@@ -84,7 +86,7 @@ export default async function LibraryPage() {
 
   try {
     await dbConnect();
-    const [rows, modRows] = await Promise.all([
+    const [rows, modRows, devices] = await Promise.all([
       LibraryEntry.find({
         userId: session.user.id,
         $or: [{ installed: true }, { saved: true }],
@@ -97,7 +99,9 @@ export default async function LibraryPage() {
       })
         .sort({ updatedAt: -1 })
         .lean(),
+      ImportedDeviceLibrary.find({ userId: session.user.id }).select("games").lean<typeof importedDevices>(),
     ]);
+    importedDevices = devices;
 
     launcherKnown = rows.some((r) => r.source === "launcher");
     for (const r of rows) {
@@ -175,7 +179,12 @@ export default async function LibraryPage() {
 
   const knownSlugs = new Set(games.map((g) => g.slug));
   const orphanEntries = entries.filter((e) => !knownSlugs.has(e.gameSlug));
-  const hasAny = entries.length > 0;
+
+  const imported = new Map(importedDevices.flatMap(device => device.games.map(game => [game.slug, game] as const)));
+  const importedOrphans = [...imported.values()].filter(game => !knownSlugs.has(game.slug)).map(game => ({
+    gameSlug: game.slug, title: game.title, installed: false, saved: true, ownedElsewhere: true, imported: true,
+  }));
+  const hasAny = entries.length > 0 || importedOrphans.length > 0;
 
   const allMods = await listMods({ includeAliases: true });
   const modBySlug = new Map(allMods.map((m) => [m.slug, m]));
@@ -200,7 +209,7 @@ export default async function LibraryPage() {
    * A→Z by title. Only the Add Game picker was sorted before.
    */
   const libraryGames = [...games].sort((a, b) => a.title.localeCompare(b.title));
-  const libraryOrphans = [...orphanEntries].sort((a, b) =>
+  const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importedOrphans].sort((a, b) =>
     String(a.gameSlug).localeCompare(String(b.gameSlug))
   );
 
@@ -210,6 +219,9 @@ export default async function LibraryPage() {
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Library</h1>
         </div>
+        {viewerPlatform === "desktop" && <a className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-bold" href={launcherKnown || importedDevices.length ? "playbound://import-library" : downloadUrl}>
+          {launcherKnown || importedDevices.length ? "Find installed games" : "Get launcher to import games"}
+        </a>}
         {isLibraryPlatform(viewerPlatform) ? (
           <AddGameButton games={installableGames} />
         ) : (

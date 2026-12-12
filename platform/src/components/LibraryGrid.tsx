@@ -167,6 +167,8 @@ export type LibraryEntryMeta = {
 };
 
 export type LibraryOrphan = {
+  title?: string;
+  imported?: boolean;
   gameSlug: string;
   installed: boolean;
   saved: boolean;
@@ -315,9 +317,13 @@ function JoinMultiplayerButton({
 function LibraryStartPartyButton({
   slug,
   editionSlug,
+  importedTitle,
+  importedSlug,
   className,
 }: {
-  slug: string;
+  slug?: string;
+  importedTitle?: string;
+  importedSlug?: string;
   editionSlug?: string;
   className?: string;
 }) {
@@ -355,7 +361,7 @@ function LibraryStartPartyButton({
       </button>
       {open ? (
         <div className="basis-full w-full">
-          <CreatePartyPanel gameSlug={slug} editionSlug={editionSlug} onCreated={() => setOpen(false)} />
+          <CreatePartyPanel importedSlug={importedSlug && /^custom-(steam|epic|gog|flatpak|xbox)-/.test(importedSlug) ? importedSlug : undefined} initialName={importedTitle} gameSlug={slug} editionSlug={editionSlug} onCreated={() => setOpen(false)} />
         </div>
       ) : null}
     </>
@@ -592,7 +598,7 @@ function MobileOrphanRow({
   entry: LibraryOrphan;
   mods: LibraryModItem[];
 }) {
-  const title = entry.gameSlug
+  const title = entry.title || entry.gameSlug
     .split("-")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
@@ -613,11 +619,11 @@ function MobileOrphanRow({
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
-        <RemoveFromLibraryButton
+        {entry.imported ? <LibraryStartPartyButton importedTitle={title} importedSlug={entry.gameSlug} /> : <RemoveFromLibraryButton
           slug={entry.gameSlug}
           label="Remove from Library"
           className="min-h-9 flex-1 justify-center !text-sm"
-        />
+        />}
       </div>
       {mods.length > 0 && (
         <div className="mt-2">
@@ -950,15 +956,27 @@ export function LibraryGrid({
   const showLauncherActions = shouldOfferLauncher(device.type);
   const bySlug = new Map(entries.map((e) => [e.gameSlug, e]));
 
-  const visibleGames =
-    mode === "compatible"
-      ? games.filter((g) => isGameCompatible(g, device.type))
-      : games;
-  // Orphans can't be classified — always keep them.
-  const visibleOrphans = orphans;
-
-  const emptyFiltered =
-    mode === "compatible" && visibleGames.length === 0 && visibleOrphans.length === 0;
+  const [search, setSearch] = useState("");
+  const [source, setSource] = useState("");
+  const [sort, setSort] = useState("az");
+  const [page, setPage] = useState(0);
+  const query = search.trim().toLowerCase();
+  const matchingGames = games.filter(game => (!source || source === "catalog") &&
+    (mode !== "compatible" || isGameCompatible(game, device.type)) &&
+    (game.title.toLowerCase().includes(query) || editionsByGame[game.slug]?.some(edition => edition.name.toLowerCase().includes(query)))
+  );
+  const matchingOrphans = orphans.filter(entry => (source === "catalog" ? !entry.imported : entry.gameSlug.startsWith(source)) && (entry.title || entry.gameSlug.replaceAll("-", " ")).toLowerCase().includes(query));
+  const ordered = [
+    ...matchingGames.map(game => ({ slug: game.slug, title: game.title })),
+    ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " ") })),
+  ].sort((a,b) => (sort === "installed" ? Number(!!bySlug.get(b.slug)?.installed) - Number(!!bySlug.get(a.slug)?.installed) : 0) ||
+    (sort === "za" ? -1 : 1) * a.title.localeCompare(b.title));
+  const pages = Math.max(1, Math.ceil(ordered.length / 60));
+  const current = Math.min(page, pages - 1);
+  const rank = new Map(ordered.slice(current * 60, current * 60 + 60).map((entry, index) => [entry.slug, index]));
+  const visibleGames = matchingGames.filter(game => rank.has(game.slug)).sort((a,b) => rank.get(a.slug)! - rank.get(b.slug)!);
+  const visibleOrphans = matchingOrphans.filter(entry => rank.has(entry.gameSlug)).sort((a,b) => rank.get(a.gameSlug)! - rank.get(b.gameSlug)!);
+  const emptyFiltered = mode === "compatible" && !source && !query && ordered.length === 0;
 
   const columnCount = useColumnCount();
 
@@ -983,7 +1001,7 @@ export function LibraryGrid({
       ),
     })),
     ...visibleOrphans.map((entry) => {
-      const title = entry.gameSlug
+      const title = entry.title || entry.gameSlug
         .split("-")
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(" ");
@@ -1007,7 +1025,10 @@ export function LibraryGrid({
                 />
               </div>
               <div className="mt-auto pt-3 flex flex-wrap gap-2">
-                {entry.installed && showLauncherActions ? (
+                {entry.imported ? <>
+                  {showLauncherActions && <a className="rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(entry.gameSlug)}`}>Open in launcher</a>}
+                  <LibraryStartPartyButton importedTitle={title} importedSlug={entry.gameSlug} />
+                </> : entry.installed && showLauncherActions ? (
                   <DesktopInstalledActions slug={entry.gameSlug} title={entry.gameSlug} />
                 ) : (
                   <RemoveFromLibraryButton slug={entry.gameSlug} />
@@ -1023,12 +1044,28 @@ export function LibraryGrid({
         ),
       };
     }),
-  ];
+  ].sort((a,b) => rank.get(a.key)! - rank.get(b.key)!);
 
 
   return (
     <LauncherKnownProvider value={launcherKnown}>
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <input type="search" aria-label="Search library" placeholder="Search your library" className="min-w-0 flex-1 rounded-lg border border-border bg-card p-2" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+        <select aria-label="Library source" className="rounded-lg border border-border bg-card p-2" value={source} onChange={event => { setSource(event.target.value); setPage(0); }}>
+          <option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>
+          {["Steam","GOG","Epic","Xbox","Flatpak"].map(store => <option key={store} value={`custom-${store.toLowerCase()}-`}>{store}</option>)}
+        </select>
+        <select aria-label="Sort library" className="rounded-lg border border-border bg-card p-2" value={sort} onChange={event => { setSort(event.target.value); setPage(0); }}>
+          <option value="az">Title A–Z</option><option value="za">Title Z–A</option><option value="installed">Installed first</option>
+        </select>
+      </div>
+      {pages > 1 && <nav aria-label="Library pages" className="flex items-center gap-4">
+        <button disabled={!current} onClick={() => setPage(current - 1)}>Previous</button>
+        <span>Page {current + 1} of {pages}</span>
+        <button disabled={current + 1 === pages} onClick={() => setPage(current + 1)}>Next</button>
+      </nav>}
+      {!ordered.length && (query || source) && <p>No games match your search.</p>}
       {emptyFiltered ? (
         <div className="rounded-xl border border-border bg-card px-4 py-8 text-center">
           <p className="text-sm text-muted-foreground">
@@ -1054,21 +1091,10 @@ export function LibraryGrid({
         <>
           {/* Mobile list */}
           <div className="space-y-3 sm:hidden">
-            {visibleGames.map((game) => (
-              <MobileLibraryRow
-                key={game.slug}
-                game={game}
-                meta={bySlug.get(game.slug)}
-                mods={modsByBase[game.slug] || []}
-              />
-            ))}
-            {visibleOrphans.map((entry) => (
-              <MobileOrphanRow
-                key={entry.gameSlug}
-                entry={entry}
-                mods={modsByBase[entry.gameSlug] || []}
-              />
-            ))}
+            {[
+              ...visibleGames.map(game => ({slug:game.slug, row:<MobileLibraryRow key={game.slug} game={game} meta={bySlug.get(game.slug)} mods={modsByBase[game.slug] || []} />})),
+              ...visibleOrphans.map(entry => ({slug:entry.gameSlug, row:<MobileOrphanRow key={entry.gameSlug} entry={entry} mods={modsByBase[entry.gameSlug] || []} />})),
+            ].sort((a,b) => rank.get(a.slug)! - rank.get(b.slug)!).map(item => item.row)}
           </div>
 
           {/*

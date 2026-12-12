@@ -25,10 +25,14 @@ const VISIBILITY_OPTIONS: { value: Exclude<PartyVisibility, "event">; hint: stri
 export function CreatePartyPanel({
   gameSlug,
   editionSlug,
+  initialName,
+  importedSlug,
   onCreated,
 }: {
   gameSlug?: string;
   editionSlug?: string;
+  initialName?: string;
+  importedSlug?: string;
   onCreated?: () => void;
 }) {
   const { createParty, inviteFriends, provisionDiscord, error: storeError } = usePartyStore();
@@ -39,7 +43,7 @@ export function CreatePartyPanel({
   const creatingRef = useRef(false);
 
   const [visibility, setVisibility] = useState<PartyVisibility>("friends");
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName?.slice(0, 60) || "");
   const [password, setPassword] = useState("");
   const [wantVoice, setWantVoice] = useState(true);
   const [selectedFriends, setSelectedFriends] = useState<Set<string>>(new Set());
@@ -75,6 +79,7 @@ export function CreatePartyPanel({
         hostMode: hostMode || "",
       });
       const party = await createParty({
+        importedSlug,
         name: name.trim() || null,
         gameSlug: gameSlug || null,
         editionSlug: partyEditionSlug || null,

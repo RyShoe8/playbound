@@ -66,6 +66,7 @@ export async function POST(req: Request) {
 
     const result = await createParty({
       userId,
+      importedSlug: typeof body.importedSlug === "string" ? body.importedSlug : null,
       name: typeof name === "string" ? name : null,
       gameSlug: gameSlug || null,
       editionSlug: editionSlug || null,
