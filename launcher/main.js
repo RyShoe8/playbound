@@ -458,11 +458,9 @@ function steamLibraryRoots(registeredRoot) {
       for (const key of ["ProgramFiles(x86)", "PROGRAMFILES"]) {
         if (process.env[key]) bases.push(path.join(process.env[key], "Steam"));
       }
-    } else if (process.platform === "darwin") {
-      bases.push(path.join(app.getPath("home"), "Library", "Application Support", "Steam"));
     } else {
-      const home = app.getPath("home");
-      bases.push(path.join(home, ".var/app/com.valvesoftware.Steam/.local/share/Steam"), path.join(home, ".steam", "steam"), path.join(home, ".local", "share", "Steam"));
+      const { unixLibraryLocations } = require("./services/unixLibraryLocations");
+      bases.push(...unixLibraryLocations(app.getPath("home"), process.platform).steam);
     }
     for (const base of bases) {
       if (!base || !fs.existsSync(base)) continue;
@@ -4142,7 +4140,15 @@ async function listLibraryScanCandidates(includeFolder = false) {
   }
   const detected = new Set(found.map(game => game.slug));
   const catalogSteam = new Map(catalog.map(entry => [String(steamAppIdFor(entry) || steamAppIdForEntry(entry)), entry]));
-  const imports = await require("./services/discoverSteamGames").discoverSteamGames(steamLibraryRoots());
+  const home = app.getPath("home");
+  const unix = require("./services/unixLibraryLocations");
+  const mounted = process.platform === "win32" ? [] : await unix.mountedVolumes(home, process.platform);
+  const steamRoots = new Set(steamLibraryRoots());
+  if (process.platform !== "win32") steamRoots.add(path.join(home, "SteamLibrary"));
+  for (const volume of mounted) {
+    for (const name of ["", "Steam", "SteamLibrary", "Games/SteamLibrary"]) steamRoots.add(path.join(volume, name));
+  }
+  const imports = await require("./services/discoverSteamGames").discoverSteamGames(steamRoots);
   for (const game of imports) {
     const match = catalogSteam.get(game.steamId);
     if (match) {
@@ -4179,7 +4185,10 @@ async function listLibraryScanCandidates(includeFolder = false) {
   }
   if (process.platform !== "win32") {
     const { discoverMacGames, discoverLinuxGames } = require("./services/discoverNativeGames");
-    const native = await (process.platform === "darwin" ? discoverMacGames : discoverLinuxGames)(app.getPath("home"));
+    const native = process.platform === "darwin"
+      ? await discoverMacGames(home, mounted.map(volume => path.join(volume, "Applications")))
+      : await discoverLinuxGames(home);
+    native.push(...await unix.discoverUnixFolders(home, process.platform, unix.unixLibraryLocations(home, process.platform), mounted));
     const used = new Set([...Object.values(installed), ...found].filter(g => g?.exe).map(g => normalizeFsPath(g.exe)));
     for (const game of native) {
       if (installed[game.slug] || used.has(normalizeFsPath(game.exe))) continue;
