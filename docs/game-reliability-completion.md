@@ -1,5 +1,44 @@
 # Game reliability: integrated status and remaining acceptance
 
+## December 12 checkpoint and interrupted mod-update continuation
+
+The laptop changes previously marked uncommitted below were committed and pushed
+at the user's request as `683b1b45` on `codex/game-reliability-laptop`. No release
+or catalog activation was performed.
+
+Mod updates now prepare a uniquely named snapshot, then persist an interrupted
+update record through the atomic install-state writer before changing installed
+files. The previous accepted snapshot remains intact until the new record is
+saved. Process termination before that save leaves the prior record/backup usable;
+termination during or after the merge leaves the new recovery record available.
+Successful installation replaces the interrupted marker with the normal pending
+first-launch backup. Failed merges clear recovery state only after restoring the
+files and persisting that result; failed persistence retains the backup for retry.
+
+An interrupted update cannot be accepted by first-launch monitoring, launched
+through the game or mod path, or replaced by another update. Existing backup
+controls explain the interruption and allow restoration. Legacy snapshot paths
+remain supported; new paths must name the same mod and a valid unique snapshot.
+Player-edited files remain preserved for review.
+
+Subprocess fixtures terminate the actual installer orchestration before merge,
+after one file changes, and after merge but before final state persistence. A
+fresh context reads the on-disk state and restores through the production rollback
+control/settlement path. These prove process-restart recovery for tracked ZIP/7z
+updates, not power-loss durability of all snapshot data, first-time installs,
+other archive formats, or native gameplay compatibility. Termination while staging
+an unpublished unique snapshot can leave an unreferenced directory; automatic
+orphan cleanup remains follow-up work.
+
+Validation: full launcher suite passed 1,422 tests with two platform-specific
+skips (`mod-interruption-final.log`). All three Electron rollback UI/IPC cases
+passed, including the interrupted snapshot (`mod-interruption-smoke.log`). A
+final refinement allows interrupted recovery to retry after the player resolves
+conflicts; all 31 focused rollback/restart/renderer checks passed afterward,
+including proof that repeated retries never overwrite an unresolved player edit.
+Changed-file lint and whitespace checks passed. No live game or save data was
+used by these fixtures.
+
 ## Mod interruption follow-up — December 12, uncommitted
 
 Injected partial-copy failures reproduced corruption during both mod update

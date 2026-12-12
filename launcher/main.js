@@ -2016,25 +2016,32 @@ function takeModRollback(slug, unpackedDir, targetDir, previousRecord, toVersion
   if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(slug)) throw new Error("Invalid mod backup identity");
   if (previousRecord.rollback?.needsReview) throw new Error("The previous mod backup needs review before updating again.");
   if (previousRecord.rollback && !previousRecord.rollback.accepted) throw new Error("The previous mod update still has a pending backup. Launch the game before updating again.");
-  const dir = path.join(modRollbackRoot(), slug.replace(/[^A-Za-z0-9._-]/g, "_"));
+  // Never replace the backup named by the current state. A restart before the
+  // new state is saved must still resolve the old backup and its exact contents.
+  const dir = path.join(modRollbackRoot(), `${slug}.snapshot-${crypto.randomUUID()}`);
   const stagedDir = `${dir}.staging-${crypto.randomUUID()}`;
-  let retiredDir = null;
+  let published = false;
   try {
     const { saved, added } = snapshotModFiles(unpackedDir, targetDir, previousRecord.fileStamps, stagedDir);
-    if (fs.existsSync(dir)) {
-      retiredDir = `${dir}.retired-${crypto.randomUUID()}`;
-      fs.renameSync(dir, retiredDir);
+    fs.renameSync(stagedDir, dir);
+    const rollback = { dir, targetDir, saved, added, fromVersion: previousRecord.version || null, toVersion: toVersion || null, fileStamps: previousRecord.fileStamps };
+    const state = loadState();
+    if (!state.__mods__?.[slug]) throw new Error("Installed mod record disappeared before update");
+    state.__mods__[slug].rollback = { ...rollback, interrupted: true };
+    saveState(state); // Must finish before mergeModFiles changes any installed file.
+    published = true;
+    const oldDir = previousRecord.rollback?.dir;
+    if (require("./services/modRollbackControl").isModRollbackPath(modRollbackRoot(), slug, oldDir)) {
+      try { fs.rm(oldDir, { recursive: true, force: true }, () => {}); }
+      catch (error) { console.warn(`[mod-update] ${slug}: old backup cleanup deferred:`, error?.message || error); }
     }
-    try { fs.renameSync(stagedDir, dir); }
-    catch (error) {
-      if (retiredDir) fs.renameSync(retiredDir, dir);
-      throw error;
-    }
-    if (retiredDir) fs.rm(retiredDir, { recursive: true, force: true }, () => {});
-    return { dir, targetDir, saved, added, fromVersion: previousRecord.version || null, toVersion: toVersion || null, fileStamps: previousRecord.fileStamps };
+    return rollback;
   } catch (err) {
     console.warn(`[mod-update] ${slug}: no rollback copy:`, err?.message || err);
     fs.rmSync(stagedDir, { recursive: true, force: true });
+    // The new unique snapshot is not referenced if persistence failed. Previous
+    // accepted backups are left intact throughout preparation.
+    if (!published) fs.rmSync(dir, { recursive: true, force: true });
     throw new Error(`Could not back up ${slug}; the update was stopped before changing game files. ${err?.message || err}`);
   }
 }
@@ -2044,11 +2051,11 @@ function settleModRollback(modSlug, restore, { manual = false } = {}) {
   const record = state.__mods__?.[modSlug];
   const rollback = record?.rollback;
   if (!rollback) return;
-  if (typeof modSlug !== "string" || !/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(modSlug) ||
-      typeof rollback.dir !== "string" || path.resolve(rollback.dir) !== path.resolve(modRollbackRoot(), modSlug)) {
+  if (!require("./services/modRollbackControl").isModRollbackPath(modRollbackRoot(), modSlug, rollback.dir)) {
     throw new Error("Invalid mod backup location; no files were changed.");
   }
   if (!restore) {
+    if (rollback.interrupted) throw new Error("Restore the interrupted mod update before launching again.");
     // Keep one previous version for a later manual rollback. The next update
     // replaces this backup; successful startup alone does not prove gameplay.
     rollback.accepted = true;
@@ -2095,7 +2102,7 @@ function watchFirstLaunchAfterModUpdate(slug, child) {
   const mods = loadState().__mods__;
   if (!mods || typeof mods !== "object") return;
   const pending = Object.entries(mods)
-    .filter(([modSlug, record]) => record?.rollback && !record.rollback.accepted && !record.rollback.needsReview && (record.baseGameSlug === slug || modSlug === slug))
+    .filter(([modSlug, record]) => record?.rollback && !record.rollback.accepted && !record.rollback.needsReview && !record.rollback.interrupted && (record.baseGameSlug === slug || modSlug === slug))
     .map(([modSlug]) => modSlug);
   if (pending.length === 0) return;
   const startedAt = Date.now();
@@ -7669,11 +7676,18 @@ async function placeModFiles(slug, install, baseDirOverride) {
             } catch (restoreError) {
               console.warn(`[mod-update] ${slug}: backup retained:`, restoreError?.message || restoreError);
             }
-            if (restored) fs.rmSync(modRollback.dir, { recursive: true, force: true });
+            if (restored) {
+              const recoveryState = loadState();
+              if (recoveryState.__mods__?.[slug]) {
+                delete recoveryState.__mods__[slug].rollback;
+                saveState(recoveryState);
+              }
+              fs.rmSync(modRollback.dir, { recursive: true, force: true });
+            }
             else {
               const recoveryState = loadState();
               if (recoveryState.__mods__?.[slug]) {
-                recoveryState.__mods__[slug].rollback = { ...modRollback, needsReview: true };
+                recoveryState.__mods__[slug].rollback = { ...modRollback, interrupted: true, needsReview: true };
                 saveState(recoveryState);
               }
             }
@@ -7927,6 +7941,9 @@ async function playGame(slug, join = null, editionSlug = null, opts = null) {
 
 async function playGameInner(slug, join = null, editionSlug = null, opts = null) {
   const state = loadState();
+  const interruptedMod = Object.entries(state.__mods__ || {}).find(([modSlug, record]) =>
+    record?.rollback?.interrupted && (record.baseGameSlug === slug || modSlug === slug));
+  if (interruptedMod) throw new Error(`${interruptedMod[1].title || interruptedMod[0]} has an interrupted update. Open the mod's backup controls and restore the previous version before playing.`);
   const game = ensureGameInstallRecord(state[slug]);
   const cwrServer = slug === "arma-cold-war-assault-remastered" && join?.host && opts?.cwrModSlugs === undefined
     ? require("./services/armaCwr").serverSelection(join.mod || "") : null;
@@ -10068,6 +10085,7 @@ async function playMod(slug) {
   const mods = state.__mods__ && typeof state.__mods__ === "object" ? state.__mods__ : {};
   let info = mods[slug];
   if (!info || typeof info !== "object") throw new Error("Mod is not installed");
+  if (info.rollback?.interrupted) throw new Error("This mod update was interrupted. Restore the previous version from its backup controls before playing.");
   let liveInstall;
   try { liveInstall = await fetchModInstall(slug, 2000); } catch { /* Offline: use installed metadata. */ }
   const modLaunch = require("./services/modLaunchConfig");

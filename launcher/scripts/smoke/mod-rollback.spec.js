@@ -6,14 +6,16 @@ const { snapshotModFiles } = require('../../services/autoUpdate');
 
 // Real preload, trusted IPC, settlement and restore; only catalog and folder
 // opening are substituted. Files are synthetic, not a gameplay compatibility test.
-for (const edited of [false, true]) {
-  test(`manual mod rollback ${edited ? 'preserves edits for inspection' : 'restores accepted backup'}`, async ({}, testInfo) => {
+for (const mode of ['accepted', 'edited', 'interrupted']) {
+  const edited = mode === 'edited';
+  const interrupted = mode === 'interrupted';
+  test(`manual mod rollback ${mode}`, async ({}, testInfo) => {
     // macOS exposes its temp folder through /var -> /private/var. Canonicalize
     // the fixture, not production inputs: rollback still rejects symlink paths.
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'playbound-mod-smoke-')));
     const target = path.join(root, 'games', 'fixture');
     const incoming = path.join(root, 'incoming');
-    const dir = path.join(root, 'mod-rollbacks', 'fixture-mod');
+    const dir = path.join(root, 'mod-rollbacks', interrupted ? 'fixture-mod.snapshot-12345678-abcd-1234-abcd-123456789abc' : 'fixture-mod');
     fs.mkdirSync(target, { recursive: true }); fs.mkdirSync(incoming);
     fs.writeFileSync(path.join(target, 'mod.txt'), 'old');
     fs.writeFileSync(path.join(incoming, 'mod.txt'), 'new');
@@ -22,7 +24,7 @@ for (const edited of [false, true]) {
     fs.writeFileSync(path.join(target, 'settings.txt'), 'preserve settings');
     fs.writeFileSync(path.join(root, 'installed.json'), JSON.stringify({ __mods__: {
       'fixture-mod': { title: 'Fixture Mod', version: '2', baseGameSlug: 'smoke-fixture', dir: target,
-        rollback: { dir, targetDir: target, fromVersion: '1', toVersion: '2', fileStamps: {}, accepted: true, ...files } },
+        rollback: { dir, targetDir: target, fromVersion: '1', toVersion: '2', fileStamps: {}, accepted: !interrupted, interrupted, ...files } },
     } }));
     const env = { ...process.env, PLAYBOUND_SMOKE_ROOT: root };
     delete env.ELECTRON_RUN_AS_NODE;
@@ -51,7 +53,7 @@ for (const edited of [false, true]) {
       const panel = page.locator('#mod-rollback-controls');
       const rollback = panel.getByRole('button', { name: 'Roll back previous mod version' });
       await expect(rollback).toBeEnabled();
-      await expect(panel).toContainText('Saved version: 1');
+      await expect(panel).toContainText(interrupted ? 'The update was interrupted' : 'Saved version: 1');
       await rollback.click();
       const prompt = page.locator('.pb-prompt-overlay.open');
       await expect(prompt).toContainText('Files you changed after the update will be preserved');

@@ -53,7 +53,10 @@ function fixture(t) {
     console: { warn: () => {} }, Date,
     UPDATE_CRASH_WINDOW_MS: 15000, UPDATE_KEEP_AFTER_MS: 60000,
     setTimeout: (callback, delay) => { timers.push({ callback, delay }); return timers.length; },
-    require: name => { assert.equal(name, "./services/updateLaunchOutcome"); return outcome; },
+    require: name => {
+      if (name === "./services/modRollbackControl") return require("./modRollbackControl");
+      assert.equal(name, "./services/updateLaunchOutcome"); return outcome;
+    },
   };
   vm.createContext(context);
   vm.runInContext(["modRollbackRoot", "takeModRollback", "settleModRollback", "watchFirstLaunchAfterModUpdate"].map(extract).join("\n"), context);
@@ -88,7 +91,7 @@ test("successful startup retains an accepted backup and later launches do not se
   assert.equal(f.read(f.target, "engine.dll"), "engine-v2");
   assert.equal(f.removals.length, 0);
   child.emit("exit", null, "SIGSEGV");
-  assert.equal(f.saves, 1, "late exit cannot undo acceptance");
+  assert.equal(f.saves, 2, "late exit cannot undo acceptance");
   const later = new EventEmitter();
   f.context.watchFirstLaunchAfterModUpdate("game", later);
   assert.equal(later.listenerCount("exit"), 0);
@@ -107,7 +110,7 @@ test("failed staged snapshot preserves the previous accepted backup and state", 
   assert.deepEqual(f.state, before);
   assert.equal(f.read(rollback.dir, "engine.dll"), "engine-v1");
   assert.equal(f.read(f.target, "engine.dll"), "engine-v2");
-  assert.deepEqual(fs.readdirSync(f.context.modRollbackRoot()), ["mod"]);
+  assert.deepEqual(fs.readdirSync(f.context.modRollbackRoot()), [path.basename(rollback.dir)]);
   assert.equal(f.removals.length, 0);
 });
 
@@ -125,26 +128,26 @@ test("failed staging promotion puts the previous accepted backup back at its ori
   f.context.settleModRollback("mod", false);
   const before = f.state;
   f.context.fs.renameSync = (from, to) => {
-    if (from.includes(".staging-") && to === rollback.dir) throw new Error("injected promotion failure");
+    if (from.includes(".staging-")) throw new Error("injected promotion failure");
     fs.renameSync(from, to);
   };
   assert.throws(() => f.context.takeModRollback("mod", f.incoming, f.target, f.record, "3"), /injected promotion failure/);
   assert.deepEqual(f.state, before);
   assert.equal(f.read(rollback.dir, "engine.dll"), "engine-v1");
-  assert.deepEqual(fs.readdirSync(f.context.modRollbackRoot()), ["mod"]);
+  assert.deepEqual(fs.readdirSync(f.context.modRollbackRoot()), [path.basename(rollback.dir)]);
   assert.equal(f.removals.length, 0);
 });
 
-test("next snapshot replaces accepted backup before deleting only the retired path", t => {
+test("next snapshot publishes its unique path before deleting the previous accepted backup", t => {
   const f = fixture(t), old = f.installUpdate();
   f.context.settleModRollback("mod", false);
   const next = f.context.takeModRollback("mod", f.incoming, f.target, f.record, "3");
-  assert.equal(next.dir, old.dir);
+  assert.notEqual(next.dir, old.dir);
   assert.equal(next.fromVersion, "2");
   assert.equal(next.toVersion, "3");
   assert.equal(f.removals.length, 1);
   const retired = f.removals[0].dir;
-  assert.ok(retired.startsWith(old.dir + ".retired-"));
+  assert.equal(retired, old.dir);
   assert.equal(f.read(retired, "engine.dll"), "engine-v1");
   assert.equal(f.read(next.dir, "engine.dll"), "engine-v2");
   f.flushRemovals();
@@ -159,6 +162,30 @@ test("pending unaccepted backup blocks replacement before any snapshot is attemp
   assert.deepEqual(f.state, before);
   assert.equal(f.read(rollback.dir, "engine.dll"), "engine-v1");
   assert.equal(f.removals.length, 0);
+});
+
+test("failed pre-merge state persistence leaves the previous accepted backup and game intact", t => {
+  const f = fixture(t), rollback = f.installUpdate();
+  f.context.settleModRollback("mod", false);
+  const before = f.state;
+  f.context.saveState = () => { throw new Error("state disk full"); };
+  assert.throws(() => f.context.takeModRollback("mod", f.incoming, f.target, f.record, "3"), /state disk full/);
+  assert.deepEqual(f.state, before);
+  assert.equal(f.read(rollback.dir, "engine.dll"), "engine-v1");
+  assert.equal(f.read(f.target, "engine.dll"), "engine-v2");
+  assert.deepEqual(fs.readdirSync(f.context.modRollbackRoot()), [path.basename(rollback.dir)]);
+  assert.equal(f.removals.length, 0);
+});
+
+test("interrupted updates cannot be accepted by first-launch monitoring", t => {
+  const f = fixture(t);
+  f.context.takeModRollback("mod", f.incoming, f.target, f.record, "2");
+  const child = new EventEmitter();
+  f.context.watchFirstLaunchAfterModUpdate("game", child);
+  assert.equal(child.listenerCount("exit"), 0);
+  assert.equal(f.timers.length, 0);
+  assert.throws(() => f.context.settleModRollback("mod", false), /interrupted/);
+  assert.equal(f.record.rollback.interrupted, true);
 });
 
 test("accepted backup needing review also blocks manual update replacement", t => {
@@ -227,7 +254,7 @@ test("corrupt restore backup propagates failure without deleting backup or chang
   assert.equal(f.read(f.target, "engine.dll"), "engine-v2");
   assert.equal(fs.existsSync(rollback.dir), true);
   assert.equal(f.removals.length, 0);
-  assert.equal(f.saves, 0);
+  assert.equal(f.saves, 1);
 });
 
 test("failed rollback state persistence retains the backup and permits a safe retry", t => {
