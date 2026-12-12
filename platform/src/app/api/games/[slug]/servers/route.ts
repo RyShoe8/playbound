@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getGame } from "@/lib/catalog";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { hasServerProvider, listServersForGame } from "@/lib/servers/registry";
+import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 
 export async function GET(
   req: Request,
@@ -14,6 +15,7 @@ export async function GET(
     return NextResponse.json({ error: "Game not found" }, { status: 404 });
   }
 
+  await ensureCatalogIntegrations();
   const markedServer = game.launchMethods.includes("server");
   const hasProvider = hasServerProvider(slug);
   if (!markedServer && !hasProvider) {

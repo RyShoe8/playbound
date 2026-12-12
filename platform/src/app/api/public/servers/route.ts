@@ -2,6 +2,7 @@ import { listGames } from "@/lib/catalog";
 import { settleWithLimit } from "@/lib/settleWithLimit";
 import { hasServerProvider, listServersForGame } from "@/lib/servers/registry";
 import { populationSummary } from "@/lib/servers/populationSummary";
+import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { listAllJoinableCommunityServers } from "@/lib/communityHosting/discovery";
 import { SITE_URL } from "@/lib/site";
 
@@ -25,6 +26,7 @@ type GameServerSummary = {
  */
 export async function GET() {
   const games = await listGames();
+  await ensureCatalogIntegrations();
   const multiplayer = games.filter((g) => g.launchMethods.includes("server") || hasServerProvider(g.slug));
   // One community-server read for the whole list, not one query per game.
   const hostedSnapshot = await listAllJoinableCommunityServers().catch(() => undefined);

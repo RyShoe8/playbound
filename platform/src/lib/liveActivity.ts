@@ -20,6 +20,7 @@ import EditionModel from "@/lib/models/Edition";
 import { isModCompatible, type DeviceType } from "@/lib/compatibility/compatibility";
 import { withLiveActivityPermit } from "@/lib/liveActivityLimiter";
 import { createSingleFlight } from "@/lib/singleFlight";
+import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 
 const singleFlight = createSingleFlight();
 
@@ -454,6 +455,7 @@ async function countModInstalls(modSlug: string): Promise<{ month: number; allTi
 
 async function computeCatalogLiveStats(): Promise<CatalogLiveStats> {
   const [games, mods] = await Promise.all([listGames(), listMods({ view: "card" })]);
+  await ensureCatalogIntegrations();
   // One Mongo query and one game-host request for the whole snapshot. Calling
   // per-game discovery for every multiplayer title at once exhausted the
   // serverless Mongo pool during cold cache refreshes.

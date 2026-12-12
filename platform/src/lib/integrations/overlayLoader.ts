@@ -4,7 +4,7 @@
  * Node server instance without any registry importing database code.
  */
 import mongoose from "mongoose";
-import { onDbConnected } from "@/lib/db";
+import dbConnect, { onDbConnected } from "@/lib/db";
 import { catalogIntegrationsLoadedAt, setCatalogIntegrations } from "./overlay";
 
 const STALE_MS = 60_000;
@@ -28,6 +28,15 @@ export function refreshCatalogIntegrations(): Promise<void> {
       });
   }
   return inFlight;
+}
+
+/** Cached catalog reads can skip the DB connect hook on a cold route instance. */
+export async function ensureCatalogIntegrations(): Promise<void> {
+  if (catalogIntegrationsLoadedAt() && Date.now() - catalogIntegrationsLoadedAt() <= STALE_MS) return;
+  await dbConnect();
+  if (!catalogIntegrationsLoadedAt() || Date.now() - catalogIntegrationsLoadedAt() > STALE_MS) {
+    await refreshCatalogIntegrations();
+  }
 }
 
 let registered = false;

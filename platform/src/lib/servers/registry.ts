@@ -1,4 +1,5 @@
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
+import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { fetchSrb2Servers, fetchSrb2PlayerCount, fetchSrb2KartServers, fetchSrb2KartPlayerCount } from "./providers/srb2";
 import { getServerLobbyAuth } from "@/lib/catalog";
 import dbConnect from "@/lib/db";
@@ -713,6 +714,7 @@ export async function getPlayerCountForGame(
   slug: string,
   hostedSnapshot?: readonly GameServer[]
 ): Promise<{ players: number; servers: number }> {
+  await ensureCatalogIntegrations();
   const provider = providerFor(slug);
   if (!provider) return { players: 0, servers: 0 };
   const summary = await loadSummaries().then(rows => rows.get(slug)).catch(() => undefined);
