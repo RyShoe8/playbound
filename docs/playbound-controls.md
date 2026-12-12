@@ -52,9 +52,9 @@ The launcher tests cover action edges, context changes, directional/trigger inpu
 # December 12 research follow-up
 
 The original 70 starter storefront entries have a per-entry research outcome in
-`controller-research-audit-20261212.json`: 48 documented keyboard/mouse previews,
-five publisher-declared native controller routes, and 17 unresolved starters.
-The latest pass added twelve documented previews using original PC instructions,
+`controller-research-audit-20261212.json`: 49 documented keyboard/mouse previews,
+five publisher-declared native controller routes, and 16 unresolved starters.
+The previous pass added twelve documented previews using original PC instructions,
 in-game captures, publisher patch notes, and attributed game-data extractions.
 Documented previews may cover a basic pointer route or a subset of actions;
 the recipe notes identify those limits. They are not hardware acceptance.
@@ -62,7 +62,7 @@ These are storefront slots, including games appearing in multiple stores.
 The pack still selects 100 games per store (Steam, Epic and EA); EA popularity is
 a Steam concurrency proxy, as recorded in the target snapshot.
 
-Research is not gameplay acceptance. The 17 unresolved entries are not finished
+Research is not gameplay acceptance. The 16 unresolved entries are not finished
 game-specific profiles. Their notes identify the missing evidence, incompatible
 platform evidence, or unavailable manual. They remain testing previews with no
 tested-controller claims. The documented previews also require gameplay testing.
@@ -78,3 +78,9 @@ shooter starter instead of a strategy cursor layout.
 Validation: 1,444 launcher tests passed, two skipped; 13 focused controller tests
 passed after the final research-note and starter-layout changes. No physical
 controller/gameplay acceptance or signed launcher release is claimed.
+
+The subsequent Galactic Adventures pass inspected the original EA manual scans,
+pages 8-10, and replaced the generic strategy layout with captain movement,
+right-button camera rotation, stance, stealth, sprint, targeting and abilities.
+The archive identifier spells Galactic as `galatic`; the earlier lookup missed it.
+This profile follows the 0.3.261 release cut and requires a later launcher build.

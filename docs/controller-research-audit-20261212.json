@@ -3,9 +3,9 @@
   "baselineCommit": "1975ec99",
   "scope": "Original 70 starter storefront slots across Steam, Epic and EA (65 distinct game identities). Research review is complete for each slot; unresolved means evidence was insufficient, not that a game-specific profile is finished.",
   "summary": {
-    "documented_preview": 48,
-    "reviewed_unresolved": 17,
-    "publisher_declared_native": 5
+    "documented_preview": 49,
+    "publisher_declared_native": 5,
+    "reviewed_unresolved": 16
   },
   "entries": [
     {
@@ -1294,10 +1294,12 @@
           "SPORE™ Galactic Adventures"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "The expansion-specific manual archive was unavailable. Base Spore documentation does not establish captain/adventure controls, so this remains a separate unverified preview.",
+      "outcome": "documented_preview",
+      "finding": "Expansion-specific captain layout from the original EA PC/Mac manual, pages 8-10, inspected as archived scans. Left stick moves and strafes; hold LT while moving the right stick to rotate the camera. A hovers, B toggles stealth, X changes stance, Y selects the nearest creature, RB toggles sprint, Back drops an item, and D-pad selects abilities 1-4. Cursor selects dialogue and targets. Camera zoom and adventure creation remain mouse/keyboard tasks. Does not overwrite settings or claim coverage of the adventure editor or base-game stages. Keyboard/mouse preview; physical-controller gameplay not yet tested.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=24720&l=english&cc=us"
+        "https://archive.org/details/spore-galatic-adventures-manual",
+        "https://archive.org/download/spore-galatic-adventures-manual/Spore6.jpg",
+        "https://archive.org/download/spore-galatic-adventures-manual/Spore7.jpg"
       ],
       "officialNewsArticlesChecked": 0,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
