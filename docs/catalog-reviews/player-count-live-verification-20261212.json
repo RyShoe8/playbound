@@ -1,0 +1,705 @@
+{
+  "checkedAt": "2026-12-12T10:02:52.871Z",
+  "rows": [
+    {
+      "slug": "among-us",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.568Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:945360",
+          "label": "Among Us (Steam players only)",
+          "players": 2827
+        }
+      ]
+    },
+    {
+      "slug": "ballisticng",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "bang-average-football",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "barotrauma",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.656Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:602960",
+          "label": "Barotrauma (Steam players only)",
+          "players": 6579
+        }
+      ]
+    },
+    {
+      "slug": "aneurism-iv",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.800Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:2773280",
+          "label": "ANEURISM IV (Steam players only)",
+          "players": 68
+        }
+      ]
+    },
+    {
+      "slug": "baseball-stars-2",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.241Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:366230",
+          "label": "BASEBALL STARS 2 (Steam players only)",
+          "players": 0
+        }
+      ]
+    },
+    {
+      "slug": "bombanana",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "caravan-sandwitch",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.683Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:1582650",
+          "label": "Caravan SandWitch (Steam players only)",
+          "players": 17
+        }
+      ]
+    },
+    {
+      "slug": "blastlane-racers",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "core-keeper",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.607Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:1621690",
+          "label": "Core Keeper (Steam players only)",
+          "players": 4130
+        }
+      ]
+    },
+    {
+      "slug": "counter-strike-source",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.577Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:240",
+          "label": "Counter-Strike: Source (Steam players only)",
+          "players": 2028
+        }
+      ]
+    },
+    {
+      "slug": "cry-of-fear",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.126Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:223710",
+          "label": "Cry of Fear (Steam players only)",
+          "players": 483
+        }
+      ]
+    },
+    {
+      "slug": "deponia",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.837Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:214340",
+          "label": "Deponia (Steam players only)",
+          "players": 66
+        }
+      ]
+    },
+    {
+      "slug": "deus-ex-goty-edition",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.368Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:6910",
+          "label": "Deus Ex: Game of the Year Edition (Steam players only)",
+          "players": 22
+        }
+      ]
+    },
+    {
+      "slug": "dont-starve-together",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.664Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:322330",
+          "label": "Don't Starve Together (Steam players only)",
+          "players": 36124
+        }
+      ]
+    },
+    {
+      "slug": "double-dragon-trilogy",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.833Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:314150",
+          "label": "Double Dragon Trilogy (Steam players only)",
+          "players": 1
+        }
+      ]
+    },
+    {
+      "slug": "drift-legends-2",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:56.433Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:3664010",
+          "label": "Drift Legends 2 (Steam players only)",
+          "players": 232
+        }
+      ]
+    },
+    {
+      "slug": "everquest",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.146Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:205710",
+          "label": "EverQuest (Steam players only)",
+          "players": 116
+        }
+      ]
+    },
+    {
+      "slug": "fishing-planet",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.276Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:380600",
+          "label": "Fishing Planet (Steam players only)",
+          "players": 2320
+        }
+      ]
+    },
+    {
+      "slug": "factorio",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.623Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:427520",
+          "label": "Factorio (Steam players only)",
+          "players": 12499
+        }
+      ]
+    },
+    {
+      "slug": "fountains",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:56.351Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:1841240",
+          "label": "FOUNTAINS (Steam players only)",
+          "players": 12
+        }
+      ]
+    },
+    {
+      "slug": "ironwolf",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "goose-goose-duck",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.284Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:1568590",
+          "label": "Goose Goose Duck (Steam players only)",
+          "players": 1953
+        }
+      ]
+    },
+    {
+      "slug": "idle-slayer",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.415Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:1353300",
+          "label": "Idle Slayer (Steam players only)",
+          "players": 1002
+        }
+      ]
+    },
+    {
+      "slug": "metal-slug-awakening",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.932Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:2963870",
+          "label": "Metal Slug: Awakening (Steam players only)",
+          "players": 63
+        }
+      ]
+    },
+    {
+      "slug": "loria",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "metal-slug",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "alien-swarm",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.127Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:630",
+          "label": "Alien Swarm (Steam players only)",
+          "players": 5
+        }
+      ]
+    },
+    {
+      "slug": "necesse",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.712Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:1169040",
+          "label": "Necesse (Steam players only)",
+          "players": 803
+        }
+      ]
+    },
+    {
+      "slug": "omega-strikers",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.264Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:1869590",
+          "label": "Omega Strikers (Steam players only)",
+          "players": 76
+        }
+      ]
+    },
+    {
+      "slug": "planetside-2",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.240Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:218230",
+          "label": "PlanetSide 2 (Steam players only)",
+          "players": 280
+        }
+      ]
+    },
+    {
+      "slug": "red-eclipse",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.000Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:967460",
+          "label": "Red Eclipse (Steam players only)",
+          "players": 0
+        }
+      ]
+    },
+    {
+      "slug": "pinball-fx",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:56.571Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:2328760",
+          "label": "Pinball FX (Steam players only)",
+          "players": 75
+        }
+      ]
+    },
+    {
+      "slug": "regular-human-basketball",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.971Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:661940",
+          "label": "Regular Human Basketball (Steam players only)",
+          "players": 0
+        }
+      ]
+    },
+    {
+      "slug": "relic-hunters-zero-remix",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.249Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:382490",
+          "label": "Relic Hunters Zero: Remix (Steam players only)",
+          "players": 1
+        }
+      ]
+    },
+    {
+      "slug": "risk-of-rain-2",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.770Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:632360",
+          "label": "Risk of Rain 2 (Steam players only)",
+          "players": 3963
+        }
+      ]
+    },
+    {
+      "slug": "ryzom",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.957Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:373720",
+          "label": "Ryzom (Steam players only)",
+          "players": 1
+        }
+      ]
+    },
+    {
+      "slug": "sephiria",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "seven-kingdoms-ancient-adversaries",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.112Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:450140",
+          "label": "Seven Kingdoms: Ancient Adversaries (Steam players only)",
+          "players": 14
+        }
+      ]
+    },
+    {
+      "slug": "shock-troopers",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "shattered-pixel-dungeon",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:53.105Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:1769170",
+          "label": "Shattered Pixel Dungeon (Steam players only)",
+          "players": 90
+        }
+      ]
+    },
+    {
+      "slug": "sky-children-of-the-light",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.219Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:2325290",
+          "label": "Sky: Children of the Light (Steam players only)",
+          "players": 2806
+        }
+      ]
+    },
+    {
+      "slug": "star-wars-empire-at-war-gold-pack",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "sport-animals",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.952Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:3950190",
+          "label": "Sport Animals (Steam players only)",
+          "players": 0
+        }
+      ]
+    },
+    {
+      "slug": "star-wars-galactic-battlegrounds-saga",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.323Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:356500",
+          "label": "STAR WARS™ Galactic Battlegrounds Saga (Steam players only)",
+          "players": 88
+        }
+      ]
+    },
+    {
+      "slug": "star-wars-jedi-knight-ii",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:56.731Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:6030",
+          "label": "STAR WARS™ Jedi Knight II - Jedi Outcast™ (Steam players only)",
+          "players": 18
+        }
+      ]
+    },
+    {
+      "slug": "starbound",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.767Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:211820",
+          "label": "Starbound (Steam players only)",
+          "players": 492
+        }
+      ]
+    },
+    {
+      "slug": "stardew-valley",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.768Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:413150",
+          "label": "Stardew Valley (Steam players only)",
+          "players": 48285
+        }
+      ]
+    },
+    {
+      "slug": "sudden-strike-2-gold",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.848Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:612520",
+          "label": "Sudden Strike 2 Gold (Steam players only)",
+          "players": 11
+        }
+      ]
+    },
+    {
+      "slug": "terraria",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.538Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:105600",
+          "label": "Terraria (Steam players only)",
+          "players": 26405
+        }
+      ]
+    },
+    {
+      "slug": "the-king-of-fighters-97-global-match",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.921Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:702120",
+          "label": "THE KING OF FIGHTERS '97 GLOBAL MATCH (Steam players only)",
+          "players": 43
+        }
+      ]
+    },
+    {
+      "slug": "the-spike-cross",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.428Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:3983810",
+          "label": "The Spike Cross (Steam players only)",
+          "players": 717
+        }
+      ]
+    },
+    {
+      "slug": "the-ur-quan-masters",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:55.073Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:2645580",
+          "label": "Free Stars: The Ur-Quan Masters (Steam players only)",
+          "players": 3
+        }
+      ]
+    },
+    {
+      "slug": "tung",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "unfortunate-spacemen",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "wing-commander-35th-anniversary-edition",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "wendyquest-legend-of-the-four-corner-stones",
+      "httpStatus": 404,
+      "error": "Game not found"
+    },
+    {
+      "slug": "ye-guild-clerk",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.470Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:3715020",
+          "label": "Ye Guild Clerk! (Steam players only)",
+          "players": 3
+        }
+      ]
+    },
+    {
+      "slug": "supertux",
+      "httpStatus": 200,
+      "supported": true,
+      "error": null,
+      "updatedAt": "2026-12-12T10:00:54.139Z",
+      "sources": [
+        {
+          "id": "steam-concurrent:1572920",
+          "label": "SuperTux (Steam players only)",
+          "players": 14
+        }
+      ]
+    }
+  ]
+}
