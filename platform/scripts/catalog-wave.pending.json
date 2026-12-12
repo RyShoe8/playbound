@@ -1,4 +1,607 @@
 {
-  "id": null,
-  "operations": []
+  "id": "player-count-exact-steam-20261212-a",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "alien-swarm",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 630,
+          "label": "Alien Swarm"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "among-us",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 945360,
+          "label": "Among Us"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "aneurism-iv",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2773280,
+          "label": "ANEURISM IV"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bang-average-football",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2393770,
+          "label": "Bang Average Football – Play, Manage, Create"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "barotrauma",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 602960,
+          "label": "Barotrauma"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "blastlane-racers",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 4398020,
+          "label": "Blastlane Racers"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bombanana",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 4656000,
+          "label": "BOMBANANA!"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "core-keeper",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1621690,
+          "label": "Core Keeper"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "counter-strike-source",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 240,
+          "label": "Counter-Strike: Source"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cry-of-fear",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 223710,
+          "label": "Cry of Fear"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "deponia",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 214340,
+          "label": "Deponia"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "deus-ex-goty-edition",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 6910,
+          "label": "Deus Ex: Game of the Year Edition"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dont-starve-together",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 322330,
+          "label": "Don't Starve Together"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "double-dragon-trilogy",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 314150,
+          "label": "Double Dragon Trilogy"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "drift-legends-2",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 3664010,
+          "label": "Drift Legends 2"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "factorio",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 427520,
+          "label": "Factorio"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fishing-planet",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 380600,
+          "label": "Fishing Planet"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fountains",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1841240,
+          "label": "FOUNTAINS"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "goose-goose-duck",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1568590,
+          "label": "Goose Goose Duck"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ironwolf",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2530670,
+          "label": "IronWolf: Free Non-VR Edition"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metal-slug",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 366250,
+          "label": "METAL SLUG"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "necesse",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1169040,
+          "label": "Necesse"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "omega-strikers",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1869590,
+          "label": "Omega Strikers"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pinball-fx",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2328760,
+          "label": "Pinball FX"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "planetside-2",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 218230,
+          "label": "PlanetSide 2"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "red-eclipse",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 967460,
+          "label": "Red Eclipse"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "regular-human-basketball",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 661940,
+          "label": "Regular Human Basketball"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "risk-of-rain-2",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 632360,
+          "label": "Risk of Rain 2"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ryzom",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 373720,
+          "label": "Ryzom"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sephiria",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2436940,
+          "label": "Sephiria"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shock-troopers",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 366270,
+          "label": "SHOCK TROOPERS"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sport-animals",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 3950190,
+          "label": "Sport Animals"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-empire-at-war-gold-pack",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 32470,
+          "label": "STAR WARS™ Empire at War - Gold Pack"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-galactic-battlegrounds-saga",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 356500,
+          "label": "STAR WARS™ Galactic Battlegrounds Saga"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "starbound",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 211820,
+          "label": "Starbound"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stardew-valley",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 413150,
+          "label": "Stardew Valley"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "terraria",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 105600,
+          "label": "Terraria"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-king-of-fighters-97-global-match",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 702120,
+          "label": "THE KING OF FIGHTERS '97 GLOBAL MATCH"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-spike-cross",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 3983810,
+          "label": "The Spike Cross"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tung",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 4341400,
+          "label": "TUNG"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "unfortunate-spacemen",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 408900,
+          "label": "Unfortunate Spacemen"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "wendyquest-legend-of-the-four-corner-stones",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 3339970,
+          "label": "WendyQuest: Legend of the Four Corner Stones"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ye-guild-clerk",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 3715020,
+          "label": "Ye Guild Clerk!"
+        }
+      }
+    }
+  ]
 }

@@ -67,11 +67,12 @@ export async function fetchSteamConcurrentPlayers(
   };
   // result === 1 means success per Steam docs.
   if (data.response?.result !== 1) {
-    return [];
+    throw new Error("Steam current-player count unavailable");
   }
-  if (typeof data.response.player_count !== "number") return [];
   const players = data.response.player_count;
-  if (!Number.isFinite(players) || players < 0) return [];
+  if (typeof players !== "number" || !Number.isSafeInteger(players) || players < 0) {
+    throw new Error("Steam returned an invalid current-player count");
+  }
 
   /*
    * "Steam players only" rather than "excludes mobile". Several games here are
