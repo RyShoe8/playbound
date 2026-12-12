@@ -217,6 +217,13 @@ describe("launch fixes", () => {
     rule.params.profiles[0].minRamMB = -1;
     expect(launchFixesSchema.safeParse({ configs: [rule] }).success).toBe(false);
   });
+  it("accepts integrated GPU gates and rejects contradictory GPU requirements", () => {
+    const profile = { label: "Integrated", integratedGpu: true, values: { quality: "low" } };
+    const parse = (p: unknown) => launchFixesSchema.safeParse({ configs: [{ writer: "hardware-defaults", path: "{installDir}/settings.json", params: { format: "json", profiles: [p] } }] });
+    expect(parse(profile).success).toBe(true);
+    expect(parse({ ...profile, dedicatedGpu: true }).success).toBe(false);
+    expect(parse({ ...profile, integratedGpu: "true" }).success).toBe(false);
+  });
   it("accepts valid graphics recipes and rejects unsupported combinations", () => {
     expect(launchFixesSchema.safeParse({ graphics: { linux: { wrapper: "dxvk", api: "d3d11", arch: "x64" } } }).success).toBe(true);
     expect(launchFixesSchema.safeParse({ graphics: { win32: { wrapper: "dgvoodoo", api: "directdraw", arch: "x86" } } }).success).toBe(true);

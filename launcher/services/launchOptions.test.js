@@ -26,6 +26,22 @@ const fps = {
 };
 const fixes = { options: [widescreen, fps] };
 
+test("failed real config writes retain reversal state and retry successfully", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "option-retry-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const ini = path.join(dir, "game.ini");
+  fs.mkdirSync(ini); // Reading a directory as an INI fails on supported desktops.
+  const settings = { launchOptionsApplied: { "g:*": { widescreen: true } } };
+  const input = { fixes: { options: [widescreen] }, slug: "g", settings, ctx: { info: { dir }, platform: "win32" } };
+  assert.equal(await options.applyOptions(input), null);
+  assert.equal(settings.launchOptionsApplied["g:*"].widescreen, true);
+  fs.rmdirSync(ini);
+  fs.writeFileSync(ini, "[Display]\nWidescreen=1\nResX=1280\n");
+  const result = await options.applyOptions(input);
+  assert.deepEqual(result.launchOptionsApplied, {});
+  assert.match(fs.readFileSync(ini, "utf8"), /Widescreen=0\nResX=1280/);
+});
+
 test("only tweaks for this platform are offered, all off by default", () => {
   assert.deepEqual(options.optionsFor(fixes, { platform: "linux" }).map((o) => o.id), ["widescreen"]);
   const shown = options.describe(fixes, {}, "g", null, "win32");

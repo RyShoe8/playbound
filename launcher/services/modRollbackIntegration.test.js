@@ -161,6 +161,17 @@ test("pending unaccepted backup blocks replacement before any snapshot is attemp
   assert.equal(f.removals.length, 0);
 });
 
+test("accepted backup needing review also blocks manual update replacement", t => {
+  const f = fixture(t), rollback = f.installUpdate();
+  f.context.settleModRollback("mod", false);
+  const record = f.record;
+  record.rollback.needsReview = true;
+  f.context.snapshotModFiles = () => assert.fail("must preserve backup needing review");
+  assert.throws(() => f.context.takeModRollback("mod", f.incoming, f.target, record, "3"), /needs review/);
+  assert.equal(f.read(rollback.dir, "engine.dll"), "engine-v1");
+  assert.equal(f.removals.length, 0);
+});
+
 test("manual restore retires the backup so delayed cleanup cannot delete the next backup", t => {
   const f = fixture(t), rollback = f.installUpdate();
   f.context.settleModRollback("mod", false);

@@ -243,19 +243,23 @@ function uninstallSettleMs(fixes, fallback = 1500) {
 /** Run each config writer the catalog names. Errors are logged; the launch goes on. */
 async function runConfigs(fixes, ctx) {
   const writers = require("./writers");
+  let ok = true;
   for (const rule of asList(fixes?.configs)) {
     if (!applies(rule, { platform: ctx.platform, editionSlug: ctx.editionSlug })) continue;
     const writer = writers.get(rule.writer);
     if (!writer) {
+      ok = false;
       console.warn(`[catalog-fix] ${ctx.slug}: unknown writer ${rule.writer}`);
       continue;
     }
     try {
       await writer(rule, ctx);
     } catch (err) {
+      ok = false;
       console.warn(`[catalog-fix] ${ctx.slug} ${rule.writer} skipped:`, err?.message || err);
     }
   }
+  return { ok };
 }
 
 module.exports = {

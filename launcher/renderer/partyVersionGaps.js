@@ -11,6 +11,21 @@ function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+/** Publish completed installs before asking the server to compare versions again. */
+export async function updatePartyMods(mods, bridge, refresh) {
+  for (const mod of [...new Set(mods)]) {
+    const result = await bridge.installMod(mod, null);
+    if (result?.status !== "installed") {
+      throw new Error("Finish the mod installation, then check party versions again.");
+    }
+  }
+  const sync = await bridge.syncLibraryNow({ quiet: true, force: true });
+  if (!sync?.connected || sync.error || sync.skipped?.length) {
+    throw new Error("Mods updated, but library sync is incomplete. Reconnect and sync your library to check party versions.");
+  }
+  await refresh();
+}
+
 function gapLabel(gap, names) {
   const what = gap.kind === "mod" ? names.mod(gap.slug) : "the game";
   return `${what} ${gap.theirs} (host ${gap.host})`;

@@ -8,6 +8,15 @@ const profiles = [
   { label: "High", minRamMB: 16000, minVramMB: 6000, dedicatedGpu: true, values: { quality: "high" } },
   { label: "Balanced", minRamMB: 8000, values: { quality: "medium" } },
 ];
+test("integrated profiles require a known physical integrated primary GPU", () => {
+  const rules = [{ label: "Integrated", integratedGpu: true, values: {} }];
+  for (const gpu of [undefined, {}, { isIntegrated: false, isVirtual: false }, { isIntegrated: true }, { isIntegrated: true, isVirtual: true }]) {
+    assert.equal(selectProfile(rules, { primaryGpuIndex: 0, gpus: [gpu] }), null);
+  }
+  const hardware = { primaryGpuIndex: 1, gpus: [{ isIntegrated: false, isVirtual: false }, { isIntegrated: true, isVirtual: false }] };
+  assert.equal(selectProfile(rules, hardware).label, "Integrated");
+  assert.equal(selectProfile([{ ...rules[0], dedicatedGpu: true }], hardware), null);
+});
 test("hardware thresholds handle integrated, virtual, and unknown devices conservatively", () => {
   const hardware = { memory: { totalMB: 16000 }, primaryGpuIndex: 0, gpus: [{ vramMB: 8000, isIntegrated: false, isVirtual: false }] };
   assert.equal(selectProfile(profiles, hardware).label, "High");

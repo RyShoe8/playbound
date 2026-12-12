@@ -1,5 +1,40 @@
 # Game reliability: integrated status and remaining acceptance
 
+## Laptop continuation — December 11
+
+Resumed from pushed commit `8456d072` in `C:/Playbound-worktrees/game-reliability-laptop`.
+The desktop handoff described local fixes absent from that commit. The laptop
+now restores the following behavior:
+
+- Party mod updates await forced library sync before refreshing the party.
+  Incomplete installers and failed syncs report incomplete progress; updating
+  to latest no longer claims an exact match with the host.
+- The web party panel shows game/mod version differences even when everyone
+  has the required files, with guidance for ahead and unordered builds.
+- First-launch profiles support `integratedGpu`, requiring a known physical
+  integrated primary GPU. The schema rejects contradictory GPU requirements.
+  No unmeasured per-game presets have been activated.
+- Failed enhancement config writes retain applied state so failed reversals
+  can retry on the next launch.
+- Manual ZIP/7z mod updates preserve tracked player edits and keep a previous
+  version backup. Backups needing review cannot be replaced by another update.
+- Windows installers on Mac/Linux receive the game's catalog runner preset.
+
+Laptop validation: **1,360 launcher tests passed, two platform-specific tests
+skipped; 39 focused platform tests passed; three Electron graphics/rollback
+checks passed.** A final launcher version-card correction passed all seven
+party-warning tests after the full suite. Changed launcher/platform files
+passed ESLint. Manual update
+tests execute actual installer orchestration with synthetic archive contents
+and real filesystem backup/restore; runner tests simulate OS selection.
+
+These changes are not released. Remaining physical acceptance for the original
+nine items includes two clients correcting versions and joining, measured
+game-specific presets, graphics-wrapper enable/restore checks, native Mac
+runner checks, real mod-update/rollback, and launch-recovery telemetry.
+Automated fixtures do not close these gates. The six longer-term ideas remain
+outside the original nine-item implementation scope.
+
 Updated 2026-12-07 against the nine-item checklist in “Playbound making games run better.docx” and the integrated checkout. The capabilities below are implemented to the stated scope; **they are not all physically accepted or released**. The combined A/B/C/E cloud-save rollout applied 14 guarded records: 13 games and one OpenPrivateer edition opt-out. Fresh guards, schema and post-apply public checks passed. **DB apply succeeded in workflow [47959676227](https://github.com/RyShoe8/playbound/actions/runs/47959676227); all 14 public results freshly matched.** The new launcher changes are not yet released.
 
 ## Validation

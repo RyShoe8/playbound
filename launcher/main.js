@@ -2008,6 +2008,7 @@ function modRollbackRoot() {
 
 function takeModRollback(slug, unpackedDir, targetDir, previousRecord, toVersion) {
   if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9._-]{0,119}$/i.test(slug)) throw new Error("Invalid mod backup identity");
+  if (previousRecord.rollback?.needsReview) throw new Error("The previous mod backup needs review before updating again.");
   if (previousRecord.rollback && !previousRecord.rollback.accepted) throw new Error("The previous mod update still has a pending backup. Launch the game before updating again.");
   const dir = path.join(modRollbackRoot(), slug.replace(/[^A-Za-z0-9._-]/g, "_"));
   const stagedDir = `${dir}.staging-${crypto.randomUUID()}`;
@@ -5544,7 +5545,10 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
     await shell.openPath(installerPath);
     return;
   }
-  const spec = buildRunnerLaunchSpec(installerPath, [], { gameSlug });
+  const spec = buildRunnerLaunchSpec(installerPath, [], {
+    gameSlug,
+    fixes: fixesForEntry(catalogEntry(gameSlug)),
+  });
   await new Promise((resolve, reject) => {
     const child = spawn(spec.command, spec.args, {
       cwd: spec.cwd,
@@ -7576,9 +7580,9 @@ async function placeModFiles(slug, install, baseDirOverride) {
       const unpacked = await fsp.mkdtemp(path.join(app.getPath("temp"), "playbound-mod-"));
       try {
         await extractArchive(downloadPath, unpacked);
-        const previousRecord = backgroundInstallActive ? loadState().__mods__?.[slug] : null;
+        const previousRecord = loadState().__mods__?.[slug];
         const previous = previousRecord?.fileStamps;
-        // An automatic update keeps what it replaces, so a broken release can be undone.
+        // Manual and automatic updates both keep a recoverable previous version.
         if (previous) modRollback = takeModRollback(slug, unpacked, targetDir, previousRecord, dl.version);
         try {
           modFileStamps = mergeModFiles(unpacked, targetDir, previous || null);

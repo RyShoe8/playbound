@@ -12,6 +12,7 @@ function selectProfile(profiles, hardware) {
     if (p.minRamMB != null && (!Number.isFinite(ram) || ram < p.minRamMB)) return false;
     if (p.minVramMB != null && (!Number.isFinite(gpu?.vramMB) || gpu.vramMB < p.minVramMB)) return false;
     if (p.dedicatedGpu && (!gpu || gpu.isIntegrated !== false || gpu.isVirtual !== false)) return false;
+    if (p.integratedGpu && (!gpu || gpu.isIntegrated !== true || gpu.isVirtual !== false)) return false;
     return true;
   }) || null;
 }

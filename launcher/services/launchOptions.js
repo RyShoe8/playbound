@@ -57,10 +57,14 @@ async function applyOptions({ fixes, slug, editionSlug, settings, ctx, run = cat
   const applied = { ...(settings?.launchOptionsApplied?.[appliedKey] || {}) };
   for (const option of options) {
     if (isOn(settings, slug, editionSlug, option.id)) {
-      await run({ configs: option.whenOn }, { ...ctx, slug, editionSlug });
+      const result = await run({ configs: option.whenOn }, { ...ctx, slug, editionSlug });
+      if (result?.ok === false) continue;
       applied[option.id] = true;
     } else if (applied[option.id]) {
-      if (Array.isArray(option.whenOff)) await run({ configs: option.whenOff }, { ...ctx, slug, editionSlug });
+      if (Array.isArray(option.whenOff)) {
+        const result = await run({ configs: option.whenOff }, { ...ctx, slug, editionSlug });
+        if (result?.ok === false) continue;
+      }
       delete applied[option.id];
     }
   }

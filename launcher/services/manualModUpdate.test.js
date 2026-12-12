@@ -1,0 +1,69 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+const vm = require("node:vm");
+const crypto = require("node:crypto");
+const update = require("./autoUpdate");
+const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+function extract(name) {
+  const start = source.search(new RegExp(`(?:async )?function ${name}\\(`));
+  assert.ok(start >= 0);
+  return source.slice(start, source.indexOf("\n}", start) + 2);
+}
+
+for (const extension of ["zip", "7z"]) test(`manual ${extension} update keeps rollback and player edits`, async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-manual-update-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const target = path.join(root, "game");
+  const old = path.join(root, "old");
+  fs.mkdirSync(old);
+  fs.writeFileSync(path.join(old, "mod.dat"), "old version");
+  fs.writeFileSync(path.join(old, "settings.ini"), "default");
+  const fileStamps = update.mergeModFiles(old, target, null);
+  fs.writeFileSync(path.join(target, "settings.ini"), "player custom settings");
+  let state = { __mods__: { mod: { dir: target, version: "1", fileStamps } } };
+  const context = {
+    fs, fsp: fs.promises, path, crypto, console, Date,
+    require: () => require("./modLaunchConfig"),
+    app: { getPath: () => root }, backgroundInstallActive: false,
+    resolveModDownloadSigningIn: async () => ({ name: `mod.${extension}`, url: "https://example.test/mod", version: "2" }),
+    resolveModTargetDir: () => target, fixesForEntry: () => null, catalogEntry: () => null,
+    registerDownloadHostFromUrl: () => {}, sendProgress: () => {},
+    downloadTo: async (_url, file) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, "fixture archive"); },
+    extractArchive: async (_file, dir) => { fs.writeFileSync(path.join(dir, "mod.dat"), "new version"); fs.writeFileSync(path.join(dir, "settings.ini"), "new defaults"); },
+    removeFileWithRetries: file => fs.promises.unlink(file), findExecutable: () => null,
+    loadState: () => structuredClone(state), saveState: next => { state = structuredClone(next); },
+    reportModInstallTelemetry: () => {}, syncLibrary: async () => {},
+    snapshotModFiles: update.snapshotModFiles, mergeModFiles: update.mergeModFiles, restoreModFiles: update.restoreModFiles,
+  };
+  vm.createContext(context);
+  vm.runInContext(["modRollbackRoot", "takeModRollback", "placeModFiles"].map(extract).join("\n"), context);
+  await context.placeModFiles("mod", { baseGameSlug: "base" }, null);
+  assert.equal(state.__mods__.mod.version, "2");
+  assert.equal(state.__mods__.mod.rollback.fromVersion, "1");
+  assert.equal(fs.readFileSync(path.join(target, "settings.ini"), "utf8"), "player custom settings");
+  update.restoreModFiles(state.__mods__.mod.rollback, target);
+  assert.equal(fs.readFileSync(path.join(target, "mod.dat"), "utf8"), "old version");
+  assert.equal(fs.readFileSync(path.join(target, "settings.ini"), "utf8"), "player custom settings");
+});
+
+for (const platform of ["darwin", "linux"]) test(`${platform} Windows installer receives catalog compatibility preference`, async () => {
+  const fixes = { compatibility: { [platform]: { preferredRunners: ["wine"] } } };
+  let received;
+  const context = {
+    path, process: { platform, env: {} },
+    isDarkModSlug: () => false, isTdmInstallerBasename: () => false, isUnknownHorizonsSlug: () => false, isGoldenEyeInstaller: () => false,
+    requiresCompatibilityRunner: () => true,
+    catalogEntry: () => ({ fixes }), fixesForEntry: entry => entry.fixes,
+    buildRunnerLaunchSpec: (_exe, _args, options) => { received = options; return { command: "wine", args: [], env: {} }; },
+    spawn: () => ({ on() {}, unref() {} }), setTimeout: callback => callback(),
+  };
+  vm.createContext(context);
+  vm.runInContext(extract("openInstallerPath"), context);
+  await context.openInstallerPath("setup.exe", "fixture");
+  assert.equal(received.fixes, fixes);
+  assert.equal(received.gameSlug, "fixture");
+});
