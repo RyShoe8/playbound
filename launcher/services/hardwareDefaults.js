@@ -23,7 +23,7 @@ function xmlAttributes(values) {
 /** Attribute-based settings only: no raw XML, DTDs, namespaces or external entities. */
 function serializeHardwareXml(root, attributes, values) {
   if (!xmlName(root) || !values || typeof values !== "object" || Array.isArray(values) || Object.keys(values).length > 100) throw new Error("Invalid XML settings");
-  const opening = `<${root}${xmlAttributes(attributes || {})}>`;
+  const opening = `<${root}${xmlAttributes(attributes === undefined ? {} : attributes)}>`;
   const elements = Object.entries(values).map(([name, attrs]) => {
     if (!xmlName(name)) throw new Error("Invalid XML element");
     return `  <${name}${xmlAttributes(attrs)} />`;

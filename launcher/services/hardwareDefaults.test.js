@@ -36,6 +36,7 @@ test("XML rejects invalid structures and characters before creating a file", asy
   const invalid = [
     { ...valid, xmlRoot: "settings><script" }, { ...valid, xmlRoot: "xmlns" },
     { ...valid, xmlAttributes: { xmlns: "external" } },
+    { ...valid, xmlAttributes: null }, { ...valid, xmlAttributes: false },
     ...[null, [], "raw XML", { bad: {} }, { bad: "\u0000" }, { bad: "\ud800" }, { bad: Infinity }, { "x:y": 1 }]
       .map(attrs => ({ ...valid, profiles: [{ label: "Low", values: { Video: attrs } }] })),
   ];
