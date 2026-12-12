@@ -1,11 +1,11 @@
 {
-  "reviewedAt": "2026-12-12T10:14:49.461Z",
+  "reviewedAt": "2026-12-12T11:37:45.110955+00:00",
   "baselineCommit": "1975ec99",
   "scope": "Original 70 starter storefront slots across Steam, Epic and EA (65 distinct game identities). Research review is complete for each slot; unresolved means evidence was insufficient, not that a game-specific profile is finished.",
   "summary": {
-    "documented_preview": 48,
-    "reviewed_unresolved": 17,
-    "publisher_declared_native": 5
+    "documented_preview": 51,
+    "publisher_declared_native": 5,
+    "reviewed_unresolved": 14
   },
   "entries": [
     {
@@ -712,12 +712,11 @@
         ],
         "appNames": []
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Official news did not provide a current binding table and the Paradox controls page could not be retrieved. Political controller references are not gamepad evidence.",
+      "outcome": "documented_preview",
+      "finding": "Basic strategy preview from Paradox's original PC manual, pages 18, 22, 24, 27 and 67. Right stick points and pans at screen edges; RT/A selects; LT/B moves the selected army or dismisses the pointed alert; X pauses; D-pad up/down zooms. Use the pointer for speed buttons and other panels. Generic numeric shortcuts and undocumented camera keys are omitted. Original manual defaults may differ from later patches or custom bindings; compare with your installed build. Not tested in gameplay with a physical controller.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=236850&l=english&cc=us",
-        "https://api.egdata.app/collections/most-played?limit=50&page=2",
-        "https://eu4.paradoxwikis.com/Controls"
+        "https://forumcontent.paradoxplaza.com/public/79250/EuropaUniversalisIV_Manual.pdf",
+        "https://support.paradoxplaza.com/hc/en-us/articles/203530477-Manuals"
       ],
       "officialNewsArticlesChecked": 100,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -1225,10 +1224,10 @@
           "Zuma's Revenge!"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "Store and official news were checked without a complete PC control table. Pointer-only starter retained; Xbox controls are not applied to the original PC release.",
+      "outcome": "documented_preview",
+      "finding": "Basic PC pointer preview based on Marc Saltzman's firsthand Gamezebo review: right stick aims, RT/A fires or selects, and LT/B swaps the current and next ball. No undocumented keyboard, middle-click or wheel actions. Menus and lily-pad positioning use the pointer. Keyboard/mouse preview; not tested in gameplay with a physical controller.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=3620&l=english&cc=us"
+        "https://www.gamezebo.com/reviews/zumas-revenge-review/"
       ],
       "officialNewsArticlesChecked": 6,
       "newsEvidence": "controller-publisher-news-research-20261212.json",
@@ -1294,10 +1293,12 @@
           "SPORE™ Galactic Adventures"
         ]
       },
-      "outcome": "reviewed_unresolved",
-      "finding": "The expansion-specific manual archive was unavailable. Base Spore documentation does not establish captain/adventure controls, so this remains a separate unverified preview.",
+      "outcome": "documented_preview",
+      "finding": "Expansion-specific captain layout from the original EA PC/Mac manual, pages 8-10, inspected as archived scans. Left stick moves and strafes; hold LT while moving the right stick to rotate the camera. A hovers, B toggles stealth, X changes stance, Y selects the nearest creature, RB toggles sprint, Back drops an item, and D-pad selects abilities 1-4. Cursor selects dialogue and targets. Camera zoom and adventure creation remain mouse/keyboard tasks. Does not overwrite settings or claim coverage of the adventure editor or base-game stages. Keyboard/mouse preview; physical-controller gameplay not yet tested.",
       "sources": [
-        "https://store.steampowered.com/api/appdetails?appids=24720&l=english&cc=us"
+        "https://archive.org/details/spore-galatic-adventures-manual",
+        "https://archive.org/download/spore-galatic-adventures-manual/Spore6.jpg",
+        "https://archive.org/download/spore-galatic-adventures-manual/Spore7.jpg"
       ],
       "officialNewsArticlesChecked": 0,
       "newsEvidence": "controller-publisher-news-research-20261212.json",

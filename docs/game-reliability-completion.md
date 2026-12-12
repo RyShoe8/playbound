@@ -6,9 +6,11 @@ PR #105 merged as `efaf91c0` after all repository checks passed on
 `df63dd9c`. The scanner, controller chooser, capability-driven library actions,
 eBay search, and recovery changes below are committed and integrated. Historical
 "uncommitted" and "not deployed" notes describe their earlier checkpoints.
-Launcher 0.3.261 is prepared to distribute these changes; verify each public
-channel after its build before claiming distribution. Windows public releases
-still require signing; Mac/Linux publication uses the existing Actions workflows.
+Launcher 0.3.261 shipped on both public Mac and Linux feeds, verified directly
+after their builds and publication workflows. Release commit `06219285` passed
+all repository checks (run `48967033364`). Windows remains at public 0.3.260:
+this laptop has no configured signing credentials or code-signing certificate.
+The source merge alone does not distribute the new Windows behavior.
 
 The original 70 controller starter slots now comprise 48 documented previews,
 five publisher-declared native routes, and 17 unresolved starters. Sources and
@@ -21,8 +23,21 @@ with sampled results, bringing configured coverage to 137 of 237 games. The
 remaining 100 have no validated provider; unavailable data is not reported as
 zero. See `catalog-reviews/player-count-audit-20261212.json`.
 
+eBay affiliate tracking is verified live. The saved campaign was valid; the
+store's affiliate-default toggle was off. Guarded workflow `48969081127` enabled
+it while preserving the existing ID. Stardew Valley, Morrowind and SuperTux
+launcher responses now carry tracked eBay searches; Morrowind's website link
+also includes the campaign. Commit `61f933f0` fixes cache invalidation on toggle
+changes and passed all repository checks (`48969061126`). Blank template and
+query-parameter fields correctly use the default campaign handling.
+
+The follow-up in PR #106 adds a manual-sourced Galactic Adventures captain
+mapping, a firsthand-review-sourced Zuma's Revenge pointer preview, and a
+manual-sourced Europa Universalis IV basic strategy preview after the release
+cut: 51 documented previews, five native declarations, and 14 unresolved slots. These profiles are not included in released 0.3.261 artifacts.
+
 Remaining acceptance includes populated store-library discovery and launch,
-production eBay affiliate tracking, two-machine party correction and Join,
+two-machine party correction and Join,
 game-specific measured presets, graphics enable/restore, native Mac gameplay,
 and complete in-game save/restore and mod rollback checks. The six longer-term
 ideas remain outside the nine core improvements.
