@@ -23,6 +23,18 @@ the old client-capability blocker, but does not establish in-game restore.
 The existing Mac profile is preserved. See
 `catalog-reviews/triplea-windows-saves-20261212.json`; application remains pending.
 
+The old eight-record installation/hosting backlog below is also partly stale.
+The capability-aware live install API now returns Warframe's Linux Steam route,
+Unknown Horizons' Debian package route and Wings of Dawn's Linux engine plus
+nine content add-ons. These were already released in 0.3.258, as recorded in
+`catalog-reviews/remaining-platform-routes-20261210.md`. Unreal Tournament Linux
+was applied in that wave, and its two-stage Mac implementation shipped in
+0.3.259; it remains a draft, so the anonymous install API cannot independently
+confirm its catalog fields. Do not count these implemented routes as missing
+software. Unknown Horizons' maintained Mac package and the separately documented
+hosting/runtime gates remain unresolved. Native gameplay evidence remains
+separate from an implemented installation route.
+
 ## Current scope — December 12 follow-up
 
 Launcher 0.3.262 is the next release candidate: it includes the five controller
