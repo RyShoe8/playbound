@@ -1,0 +1,581 @@
+[
+  {
+    "titles": [
+      "Wallpaper Engine",
+      "OBS Studio",
+      "Crosshair X",
+      "Crosshair V2",
+      "Hone"
+    ],
+    "strategy": "excluded",
+    "notes": "Utility application, not a playable game. No gameplay controller profile is applied."
+  },
+  {
+    "titles": [
+      "The Sims™: 25th Birthday Bundle"
+    ],
+    "strategy": "excluded",
+    "notes": "Purchase bundle. Controller layouts apply to its installed Sims and Sims 2 games individually."
+  },
+  {
+    "titles": [
+      "EA SPORTS FC™ 26 Standard Edition"
+    ],
+    "steamId": "3405690"
+  },
+  {
+    "titles": [
+      "Tom Clancy's Rainbow Six® Siege - Free Access"
+    ],
+    "steamId": "359550"
+  },
+  {
+    "titles": [
+      "Dying Light: Essentials Edition"
+    ],
+    "steamId": "239140"
+  },
+  {
+    "titles": [
+      "Control"
+    ],
+    "steamId": "870780"
+  },
+  {
+    "titles": [
+      "EA SPORTS FC™24"
+    ],
+    "steamId": "2195250"
+  },
+  {
+    "titles": [
+      "Mass Effect: Andromeda"
+    ],
+    "steamId": "1238000"
+  },
+  {
+    "titles": [
+      "Genshin Impact"
+    ],
+    "strategy": "native",
+    "sources": [
+      "https://genshin.hoyoverse.com/en/news/detail/103713"
+    ],
+    "notes": "Use Settings → Controls → Control Type → Controller. Uses native PC controls; keyboard/mouse may be needed for sign-in."
+  },
+  {
+    "titles": [
+      "Alan Wake 2"
+    ],
+    "strategy": "native",
+    "sources": [
+      "https://www.alanwake.com/story/gameplay-assist-alan-wake-2/"
+    ]
+  },
+  {
+    "titles": [
+      "STAR WARS™ Battlefront™ II",
+      "STAR WARS™ Battlefront™ II: Celebration Edition"
+    ],
+    "strategy": "native",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/swfbii-manuals_pc_EN.pdf"
+    ]
+  },
+  {
+    "titles": [
+      "Need for Speed™ Payback"
+    ],
+    "strategy": "native",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/nfspayback-manuals_pc_EN-US.pdf"
+    ]
+  },
+  {
+    "titles": [
+      "Need for Speed™ Most Wanted"
+    ],
+    "strategy": "native",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/need-for-speed-most-wanted-manuals_PC.pdf"
+    ],
+    "notes": "2012 Fairhaven release; native Xbox controller layout. This entry does not identify the 2005 Black Edition."
+  },
+  {
+    "titles": [
+      "Dead Space 3"
+    ],
+    "strategy": "native",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/dead-space-3-manuals_PC.pdf"
+    ],
+    "notes": "Select the controller in the game’s Controller Settings if it is disabled. Native layout; existing settings are preserved."
+  },
+  {
+    "titles": [
+      "Plants vs. Zombies Garden Warfare 2"
+    ],
+    "strategy": "native",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/pvz-garden-warfare-2-manual_PC_na.pdf"
+    ]
+  },
+  {
+    "titles": [
+      "tModLoader"
+    ],
+    "strategy": "native",
+    "sources": [
+      "https://github.com/tModLoader/tModLoader/wiki/Basic-tModLoader-Usage-FAQ"
+    ],
+    "notes": "Uses Terraria’s native controller settings. Individual mods may add keyboard-only controls; review their bindings in-game."
+  },
+  {
+    "titles": [
+      "Counter-Strike 2"
+    ],
+    "template": "fps",
+    "keys": {
+      "melee": {
+        "key": "G",
+        "label": "Drop weapon"
+      },
+      "map": {
+        "key": "F",
+        "label": "Inspect weapon"
+      }
+    },
+    "shortcuts": [
+      "B",
+      "Q",
+      "G",
+      "F",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Suggested CS2 default-key layout. LB+A opens Buy; LB+B switches weapon. No aim assistance or macros. Test in practice before online play; not anti-cheat verified."
+  },
+  {
+    "titles": [
+      "Rust"
+    ],
+    "template": "fps",
+    "keys": {
+      "map": {
+        "key": "G",
+        "label": "Map"
+      },
+      "melee": {
+        "key": "V",
+        "label": "Voice chat"
+      }
+    },
+    "notes": "Suggested Rust default-key layout. D-pad selects belt slots 1–4; hold LB for slots 1–8. Inventory and crafting use the mouse cursor. Check rebound keys before playing."
+  },
+  {
+    "titles": [
+      "Garry's Mod"
+    ],
+    "template": "fps",
+    "keys": {
+      "map": {
+        "key": "Q",
+        "label": "Spawn menu"
+      },
+      "melee": {
+        "key": "C",
+        "label": "Context menu"
+      }
+    },
+    "shortcuts": [
+      "V",
+      "F",
+      "Q",
+      "C",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Sandbox starter: hold RS for the spawn menu and RB for the context menu; use the right stick as a cursor. Add-ons and game modes can require extra bindings."
+  },
+  {
+    "titles": [
+      "Deadlock"
+    ],
+    "template": "fps",
+    "keys": {
+      "use": {
+        "key": "F",
+        "label": "Parry / F"
+      },
+      "melee": {
+        "key": "Q",
+        "label": "Melee / Q"
+      }
+    },
+    "notes": "Deadlock playtest starter: D-pad keys 1–4 for abilities, Q/F on shoulders/face. Bindings may change during development. Review the current in-game settings."
+  },
+  {
+    "titles": [
+      "DayZ"
+    ],
+    "template": "fps",
+    "keys": {
+      "use": {
+        "key": "F",
+        "label": "Interact"
+      },
+      "crouch": {
+        "key": "C",
+        "label": "Stance"
+      },
+      "map": {
+        "key": "V",
+        "label": "Vault"
+      }
+    },
+    "shortcuts": [
+      "Z",
+      "X",
+      "C",
+      "G",
+      "5",
+      "6",
+      "7",
+      "8"
+    ]
+  },
+  {
+    "titles": [
+      "World of Warships"
+    ],
+    "template": "fps",
+    "keys": {
+      "jump": {
+        "key": "LeftShift",
+        "label": "Binocular view"
+      },
+      "crouch": {
+        "key": "LeftCtrl",
+        "label": "Cursor modifier"
+      },
+      "reload": {
+        "key": "R",
+        "label": "Damage control"
+      },
+      "use": {
+        "key": "T",
+        "label": "Consumable"
+      },
+      "melee": {
+        "key": "Q",
+        "label": "Rudder left"
+      },
+      "sprint": {
+        "key": "E",
+        "label": "Rudder right"
+      },
+      "inventory": {
+        "key": "Tab",
+        "label": "Teams"
+      },
+      "map": {
+        "key": "M",
+        "label": "Map"
+      }
+    },
+    "notes": "Ship-control starter: left stick uses W/S throttle and A/D rudder; triggers fire/secondary mouse. Check consumable bindings for your ship. Not tested online."
+  },
+  {
+    "titles": [
+      "ROB RUN",
+      "WARDOGS",
+      "Probably Stolen - Cyberpunk Shopkeeper Sim",
+      "AION 2",
+      "STALZONE",
+      "Arena Breakout: Infinite",
+      "VALORANT",
+      "RAVEN2",
+      "Petit Planet",
+      "Medal of Honor Warfighter",
+      "Plants vs. Zombies™ Garden Warfare",
+      "Warp"
+    ],
+    "template": "fps",
+    "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified."
+  },
+  {
+    "titles": [
+      "Monster Hunter Wilds: Ascendance Beta test"
+    ],
+    "template": "fps",
+    "notes": "Beta-build starter only. The retail game supports native controllers, but this beta’s input metadata is unconfirmed. Prefer the game’s native controller mode when available."
+  },
+  {
+    "titles": [
+      "The Sims™ 4",
+      "The Sims™ 2 Legacy Collection",
+      "The Sims™: Legacy Collection"
+    ],
+    "template": "cursor",
+    "keys": {
+      "space": {
+        "key": "P",
+        "label": "Pause"
+      },
+      "inventory": {
+        "key": "Space",
+        "label": "Next Sim"
+      },
+      "previous": {
+        "key": "Comma",
+        "label": "Rotate left"
+      },
+      "next": {
+        "key": "Period",
+        "label": "Rotate right"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "P",
+      "PageUp",
+      "PageDown",
+      "Home",
+      "End"
+    ],
+    "notes": "Sims cursor starter: triggers click/drag, X pauses, LB+A/B/X select speed 1/2/3. Build objects and menus use the right-stick cursor. Review shortcuts for the installed Sims version."
+  },
+  {
+    "titles": [
+      "Dota 2",
+      "League of Legends"
+    ],
+    "template": "cursor",
+    "shortcuts": [
+      "Q",
+      "W",
+      "E",
+      "R",
+      "D",
+      "F",
+      "1",
+      "2"
+    ],
+    "keys": {
+      "inventory": {
+        "key": "Tab",
+        "label": "Scoreboard"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Camera / Space"
+      }
+    },
+    "notes": "MOBA cursor starter: triggers select and issue commands; hold LB for Q/W/E/R, D/F and item keys. Skill targeting uses the mouse cursor. Not game-tested or online verified."
+  },
+  {
+    "titles": [
+      "Hearts of Iron IV",
+      "Sid Meier’s Civilization® VI",
+      "Age of Empires II: Definitive Edition",
+      "Total War: WARHAMMER III",
+      "Total War: THREE KINGDOMS",
+      "Europa Universalis IV",
+      "Cities: Skylines",
+      "Command & Conquer™ Remastered Collection",
+      "Warhammer 40,000: Dawn of War IV",
+      "SimCity™",
+      "Dungeon Keeper™",
+      "Syndicate™ (1993)"
+    ],
+    "template": "cursor",
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings."
+  },
+  {
+    "titles": [
+      "Ultima™ VII: The Complete Edition",
+      "Ultima™ VIII Gold Edition"
+    ],
+    "template": "cursor",
+    "notes": "Classic Ultima cursor starter. Hold LT (right mouse button) while pointing to move; tap RT (left mouse button) for selection. Both mouse buttons are available independently for combined inputs. Menus/inventory use the cursor; text requires a keyboard."
+  },
+  {
+    "titles": [
+      "Mass Effect™ 3 (2012)"
+    ],
+    "template": "fps",
+    "keys": {
+      "jump": {
+        "key": "Space",
+        "label": "Use / sprint / cover"
+      },
+      "use": {
+        "key": "Space",
+        "label": "Use / sprint / cover"
+      },
+      "crouch": {
+        "key": "LeftShift",
+        "label": "Combat HUD"
+      },
+      "melee": {
+        "key": "F",
+        "label": "Melee"
+      },
+      "sprint": {
+        "key": "Space",
+        "label": "Sprint / cover"
+      },
+      "map": {
+        "key": "V",
+        "label": "Journal / V"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Original 2012 PC release starter, not Legendary Edition. Space performs contextual use/cover/sprint; Shift opens the combat HUD. Review your custom bindings before play."
+  },
+  {
+    "titles": [
+      "Command & Conquer Red Alert 3"
+    ],
+    "steamId": "17480",
+    "legacy": true,
+    "template": "cursor"
+  },
+  {
+    "titles": [
+      "Command & Conquer 3 Tiberium Wars"
+    ],
+    "steamId": "24790",
+    "legacy": true,
+    "template": "cursor"
+  },
+  {
+    "titles": [
+      "Command & Conquer Red Alert 3 - Uprising"
+    ],
+    "steamId": "24800",
+    "legacy": true,
+    "template": "cursor"
+  },
+  {
+    "titles": [
+      "Command & Conquer 3: Kane’s Wrath"
+    ],
+    "steamId": "24810",
+    "legacy": true,
+    "template": "cursor"
+  },
+  {
+    "titles": [
+      "SimCity 4 Deluxe Edition"
+    ],
+    "steamId": "24780",
+    "legacy": true,
+    "template": "cursor"
+  },
+  {
+    "titles": [
+      "SimCity 3000 Unlimited"
+    ],
+    "steamId": "2741560",
+    "legacy": true,
+    "template": "cursor"
+  },
+  {
+    "titles": [
+      "Dragon Age II: Ultimate Edition"
+    ],
+    "steamId": "1238040",
+    "legacy": true,
+    "template": "fps"
+  },
+  {
+    "titles": [
+      "Mass Effect 2 (2010 Edition)"
+    ],
+    "steamId": "24980",
+    "legacy": true,
+    "template": "fps"
+  },
+  {
+    "titles": [
+      "Dead Space (2008)"
+    ],
+    "steamId": "17470",
+    "legacy": true,
+    "template": "fps"
+  },
+  {
+    "titles": [
+      "Dead Space 2"
+    ],
+    "steamId": "47780",
+    "legacy": true,
+    "template": "fps"
+  },
+  {
+    "titles": [
+      "Crysis"
+    ],
+    "steamId": "17300",
+    "legacy": true,
+    "template": "fps"
+  },
+  {
+    "titles": [
+      "Crysis 2 - Maximum Edition"
+    ],
+    "steamId": "108800",
+    "legacy": true,
+    "template": "fps"
+  },
+  {
+    "titles": [
+      "Crysis 3"
+    ],
+    "steamId": "1282690",
+    "legacy": true,
+    "template": "fps"
+  },
+  {
+    "titles": [
+      "Kingdoms of Amalur: Reckoning"
+    ],
+    "steamId": "102500",
+    "legacy": true,
+    "template": "fps"
+  },
+  {
+    "titles": [
+      "Medal of Honor: Airborne"
+    ],
+    "steamId": "24840",
+    "legacy": true,
+    "template": "fps"
+  }
+]

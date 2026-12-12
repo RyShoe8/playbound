@@ -1,0 +1,1609 @@
+[
+  {
+    "steamId": "730",
+    "title": "Counter-Strike 2",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Aug 21, 2012"
+    },
+    "website": "http://counter-strike.net/",
+    "description": "For over two decades, Counter-Strike has offered an elite competitive experience, one shaped by millions of players from across the globe. And now the next chapter in the CS story is about to begin. This is Counter-Strike 2.",
+    "publishers": [
+      "Valve"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=730&l=english&cc=us"
+  },
+  {
+    "steamId": "570",
+    "title": "Dota 2",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Strategy",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jul 9, 2013"
+    },
+    "website": "http://www.dota2.com/",
+    "description": "Every day, millions of players worldwide enter battle as one of over a hundred Dota heroes. And no matter if it's their 10th hour of play or 1,000th, there's always something new to discover. With regular updates that ensure a constant evolution of gameplay, features, and heroes, Dota 2 has taken on a life of its own.",
+    "publishers": [
+      "Valve"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=570&l=english&cc=us"
+  },
+  {
+    "steamId": "431960",
+    "title": "Wallpaper Engine",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Casual",
+      "Indie",
+      "Animation & Modeling",
+      "Design & Illustration",
+      "Photo Editing",
+      "Utilities"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Nov 16, 2018"
+    },
+    "website": "https://www.wallpaperengine.io",
+    "description": "Use stunning live wallpapers on your desktop. Animate your own images to create new wallpapers or import videos/websites and share them on the Steam Workshop!",
+    "publishers": [
+      "Wallpaper Engine Team"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=431960&l=english&cc=us"
+  },
+  {
+    "steamId": "4262460",
+    "title": "ROB RUN",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Massively Multiplayer",
+      "RPG",
+      "Simulation",
+      "Free To Play",
+      "Early Access"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Nov 4, 2026"
+    },
+    "website": null,
+    "description": "ROB RUN is a brutal crime sandbox featuring thousands of players. Rise above everyone through the grit, the grime, and the struggle. Break free and take yourself from squalor by any means.",
+    "publishers": [
+      "Kefir"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=4262460&l=english&cc=us"
+  },
+  {
+    "steamId": "1422450",
+    "title": "Deadlock",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action"
+    ],
+    "release": {
+      "coming_soon": true,
+      "date": "To be announced"
+    },
+    "website": null,
+    "description": "Deadlock is a multiplayer game in early development.",
+    "publishers": [
+      "Valve"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1422450&l=english&cc=us"
+  },
+  {
+    "steamId": "1973530",
+    "title": "Limbus Company",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Feb 26, 2023"
+    },
+    "website": "https://limbuscompany.kr/",
+    "description": "As the Executive Manager of Limbus Company, lead your group of twelve Sinners, venture into the buried facilities of Lobotomy Corporation, and lay claim on the Golden Boughs.",
+    "publishers": [
+      "ProjectMoon"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1973530&l=english&cc=us"
+  },
+  {
+    "steamId": "252490",
+    "title": "Rust",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Indie",
+      "Massively Multiplayer",
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Feb 8, 2018"
+    },
+    "website": "http://rust.facepunch.com/",
+    "description": "The only aim in Rust is to survive. Everything wants you to die - the island’s wildlife, other inhabitants, the environment, and other survivors. Do whatever it takes to last another night.",
+    "publishers": [
+      "Facepunch Studios"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=252490&l=english&cc=us"
+  },
+  {
+    "steamId": "3065170",
+    "title": "Monster Hunter Wilds: Ascendance Beta test",
+    "type": "game",
+    "support": "unknown",
+    "release": {
+      "coming_soon": false,
+      "date": "Dec 10, 2026"
+    },
+    "website": null,
+    "description": "",
+    "source": "https://store.steampowered.com/api/appdetails?appids=3065170&l=english&cc=us"
+  },
+  {
+    "steamId": "3393110",
+    "title": "AION 2",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Massively Multiplayer",
+      "RPG",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Oct 5, 2026"
+    },
+    "website": "https://aion2.plaync.com/en-us/conts/teaser",
+    "description": "Your Saga Continues in Season 2. Meet the new class, the Brawler who dominates with relentless charges and devastating combos, building Rage to unleash Rampage. Plus new Expedition and Transcendence dungeons, the Abyss Middle Layer, and the all-new housing feature. The sky just got bigger.",
+    "publishers": [
+      "NC"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=3393110&l=english&cc=us"
+  },
+  {
+    "steamId": "394360",
+    "title": "Hearts of Iron IV",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Simulation",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 6, 2016"
+    },
+    "website": "http://www.heartsofiron4.com/",
+    "description": "Victory is at your fingertips! Your ability to lead your nation is your supreme weapon, the strategy game Hearts of Iron IV lets you take command of any nation in World War II; the most engaging conflict in world history.",
+    "publishers": [
+      "Paradox Interactive"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=394360&l=english&cc=us"
+  },
+  {
+    "steamId": "2272360",
+    "title": "Warhammer 40,000: Dawn of War IV",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Dec 3, 2026"
+    },
+    "website": "https://dawnofwar4.com/",
+    "description": "Return to the RTS series’ roots with deeply satisfying strategy gameplay. Take command of four unique Warhammer 40,000 factions, including the Adeptus Mechanicus in their series debut! Fight through 70+ epic campaign missions, as well as the replayable Last Stand, Skirmish and multiplayer modes.",
+    "publishers": [
+      "Deep Silver"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=2272360&l=english&cc=us"
+  },
+  {
+    "steamId": "1867240",
+    "title": "WARDOGS",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Indie",
+      "Massively Multiplayer",
+      "Simulation",
+      "Early Access"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Sep 10, 2026"
+    },
+    "website": null,
+    "description": "WARDOGS is a TACTICAL ALL OUT WARFARE FPS where one hundred players split across three teams fight over the control zone. Set in the derelict industrial mountains of Eastern Europe on a destructible battlefield where teamwork pays and cash is king.",
+    "publishers": [
+      "Team17"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1867240&l=english&cc=us"
+  },
+  {
+    "steamId": "1449850",
+    "title": "Yu-Gi-Oh! Master Duel",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Simulation",
+      "Strategy",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jan 18, 2022"
+    },
+    "website": "https://www.konami.com/yugioh/masterduel/",
+    "description": "Yu-Gi-Oh! MASTER DUEL is the ultimate free-to-play cross-platform strategy card game with fast-paced Duels, stunning HD graphics and a new, dynamic soundtrack! Get ready to challenge Duelists around the world!",
+    "publishers": [
+      "KONAMI"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1449850&l=english&cc=us"
+  },
+  {
+    "steamId": "4348910",
+    "title": "Probably Stolen - Cyberpunk Shopkeeper Sim",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Indie",
+      "RPG",
+      "Simulation",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Oct 28, 2026"
+    },
+    "website": null,
+    "description": "Probably Stolen is a cyberpunk shopkeeping simulator set in a dystopian space station. Craft, trade, and smuggle goods of questionable origin, navigate faction loyalties, and decide how far you’re willing to go to stay afloat. Earn enough to buy out your shop before rising rent forces your hand.",
+    "publishers": [
+      "tinyBuild"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=4348910&l=english&cc=us"
+  },
+  {
+    "steamId": "4000",
+    "title": "Garry's Mod",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Casual",
+      "Indie",
+      "Simulation"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Nov 29, 2006"
+    },
+    "website": "https://gmod.facepunch.com",
+    "description": "Garry's Mod is a physics sandbox. There aren't any predefined aims or goals. We give you the tools and leave you to play.",
+    "publishers": [
+      "Valve"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=4000&l=english&cc=us"
+  },
+  {
+    "steamId": "1905180",
+    "title": "OBS Studio",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Utilities",
+      "Video Production"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Mar 21, 2022"
+    },
+    "website": "https://obsproject.com",
+    "description": "Free and open-source software for video recording and live streaming",
+    "publishers": [
+      "OBS Project"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1905180&l=english&cc=us"
+  },
+  {
+    "steamId": "1222670",
+    "title": "The Sims™ 4",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Adventure",
+      "Casual",
+      "Simulation",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 18, 2020"
+    },
+    "website": "https://www.ea.com/games/the-sims/the-sims-4",
+    "description": "Play with life and discover the possibilities. Unleash your imagination and create a world of Sims that’s wholly unique. Explore and customize every detail from Sims to homes–and much more.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us"
+  },
+  {
+    "steamId": "289070",
+    "title": "Sid Meier’s Civilization® VI",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Oct 20, 2016"
+    },
+    "website": "http://www.civilization.com/",
+    "description": "Expand your empire, advance your culture and go head-to-head against history’s greatest leaders. Will your civilization stand the test of time?",
+    "publishers": [
+      "2K",
+      "Aspyr (Mac)",
+      "Aspyr (Linux)"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=289070&l=english&cc=us"
+  },
+  {
+    "steamId": "552990",
+    "title": "World of Warships",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Casual",
+      "Massively Multiplayer",
+      "RPG",
+      "Simulation",
+      "Sports",
+      "Strategy",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Nov 15, 2017"
+    },
+    "website": "https://steam.worldofwarships.com/",
+    "description": "Immerse yourself in thrilling naval battles and assemble an armada of over 800 ships from the first half of the 20th century — from stealthy destroyers to gigantic battleships. Change the look of your ship, choose upgrades to suit your play style, and go into battle with other players!",
+    "publishers": [
+      "Wargaming Group Limited"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=552990&l=english&cc=us"
+  },
+  {
+    "steamId": "960090",
+    "title": "Bloons TD 6",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Dec 17, 2018"
+    },
+    "website": "https://ninjakiwi.com",
+    "description": "The Bloons are back and better than ever! Get ready for a massive 3D tower defense game designed to give you hours and hours of the best strategy gaming available.",
+    "publishers": [
+      "Ninja Kiwi"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=960090&l=english&cc=us"
+  },
+  {
+    "steamId": "1281930",
+    "title": "tModLoader",
+    "type": "mod",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Indie",
+      "RPG",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "May 16, 2020"
+    },
+    "website": "https://tmodloader.net/",
+    "description": "Dig, Fight, and Build your way through the world of player-created mods on Terraria with tModLoader - this DLC makes modding Terraria a reality!",
+    "publishers": [
+      "Re-Logic",
+      "TML Team"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1281930&l=english&cc=us"
+  },
+  {
+    "steamId": "221100",
+    "title": "DayZ",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Massively Multiplayer"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Dec 13, 2018"
+    },
+    "website": "https://www.dayz.com",
+    "description": "How long can you survive a post-apocalyptic world? A land overrun with an infected &quot;zombie&quot; population, where you compete with other survivors for limited resources. Will you team up with strangers and stay strong together? Or play as a lone wolf to avoid betrayal? This is DayZ – this is your story.",
+    "publishers": [
+      "Bohemia Interactive"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=221100&l=english&cc=us"
+  },
+  {
+    "steamId": "3678970",
+    "title": "TBH: Task Bar Hero",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Casual",
+      "Indie",
+      "RPG",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "May 27, 2026"
+    },
+    "website": "https://www.nugemstudio.com/",
+    "description": "The ultimate tiny idle RPG! Adorable pixel heroes are waiting to join your adventure — from your taskbar. Fight off the boredom of work and daily life with diverse classes, skills, items, and builds!",
+    "publishers": [
+      "Nugem Studio",
+      "Smilegate STOVE"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=3678970&l=english&cc=us"
+  },
+  {
+    "steamId": "1818450",
+    "title": "STALZONE",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Massively Multiplayer",
+      "RPG",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Dec 9, 2022"
+    },
+    "website": "https://stalzone.com",
+    "description": "STALZONE is an open-world MMO shooter with extraction elements, set in the Chernobyl Exclusion Zone. Pick a side and set out on a long journey through abandoned settlements, anomaly-warped lands and contested faction territories, fighting your way past mutants and rival players",
+    "publishers": [
+      "EXBO"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1818450&l=english&cc=us"
+  },
+  {
+    "steamId": "813780",
+    "title": "Age of Empires II: Definitive Edition",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Nov 14, 2019"
+    },
+    "website": "https://www.ageofempires.com/games/aoeiide/",
+    "description": "42 Civilizations, 229 Campaign Missions, Singleplayer, Co-Op, Multiplayer, In-Game Editor, Mods, Cross-play...It is good to be the king.",
+    "publishers": [
+      "Xbox Game Studios"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=813780&l=english&cc=us"
+  },
+  {
+    "steamId": "1142710",
+    "title": "Total War: WARHAMMER III",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Feb 16, 2022"
+    },
+    "website": "https://warhammer3.totalwar.com/",
+    "description": "The cataclysmic conclusion to the Total War: WARHAMMER trilogy is here. Rally your forces and step into the Realm of Chaos, a dimension of mind-bending horror where the very fate of the world will be decided. Will you conquer your Daemons… or command them?",
+    "publishers": [
+      "SEGA",
+      "Feral Interactive"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1142710&l=english&cc=us"
+  },
+  {
+    "steamId": "4019220",
+    "title": "Dressmaker",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Casual",
+      "Simulation"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Sep 21, 2026"
+    },
+    "website": "https://www.freelives.net",
+    "description": "Become a dressmaker! Choose fabric, cut out pattern pieces and sew them all together to make the dresses of your dreams - in this cozy crafting game, inspired by real dressmaking.",
+    "publishers": [
+      "Free Lives"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=4019220&l=english&cc=us"
+  },
+  {
+    "steamId": "2073620",
+    "title": "Arena Breakout: Infinite",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Massively Multiplayer",
+      "RPG",
+      "Strategy",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Sep 15, 2025"
+    },
+    "website": "https://www.arenabreakoutinfinite.com/",
+    "description": "Arena Breakout: Infinite is a high-stakes tactical extraction shooter where every decision matters. Fight, loot, and extract—or lose it all. With stunningly realistic visuals, lifelike sound, and unforgiving PvPvE combat, every raid is a gamble between glory and ruin.",
+    "publishers": [
+      "Morefun Studios"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=2073620&l=english&cc=us"
+  },
+  {
+    "steamId": "2250040",
+    "title": "Crosshair V2",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Utilities"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jan 26, 2023"
+    },
+    "website": "https://www.centerpointgaming.com/",
+    "description": "Instant crosshair overlay for competitive FPS players. Pro eSports presets with 3 sizes, 6 shapes, and 7 neon colors. Pick your reticle and improve your aim in seconds. Lightweight and zero-config.",
+    "publishers": [
+      "CenterPoint Gaming"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=2250040&l=english&cc=us"
+  },
+  {
+    "steamId": "2141910",
+    "title": "Magic: The Gathering Arena",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Strategy",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "May 23, 2023"
+    },
+    "website": "https://magic.wizards.com/mtgarena",
+    "description": "Magic: The Gathering Arena empowers you to discover your strategy, meet the planeswalkers, explore the multiverse, and battle friends around the world. Start playing for free, challenge your friends, unlock cards, and feel the magic of the original fantasy CCG!",
+    "publishers": [
+      "Wizards of the Coast"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=2141910&l=english&cc=us"
+  },
+  {
+    "steamId": "627690",
+    "title": "Idle Champions of the Forgotten Realms",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Indie",
+      "Strategy",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Mar 25, 2020"
+    },
+    "website": "http://www.idlechampions.com",
+    "description": "Idle Champions of the Forgotten Realms is a Dungeons &amp; Dragons strategy management game uniting Champions from throughout the D&amp;D multiverse into a grand adventure.",
+    "publishers": [
+      "Codename Entertainment Inc."
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=627690&l=english&cc=us"
+  },
+  {
+    "steamId": "1388880",
+    "title": "Doki Doki Literature Club Plus!",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Casual",
+      "Indie"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 30, 2021"
+    },
+    "website": "https://ddlc.plus/",
+    "description": "Welcome to the club! Write poems for your crush and experience the terror of school romance in this critically-acclaimed psychological horror story.",
+    "publishers": [
+      "Serenity Forge"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1388880&l=english&cc=us"
+  },
+  {
+    "steamId": "236850",
+    "title": "Europa Universalis IV",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Simulation",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Aug 13, 2013"
+    },
+    "website": "http://www.europauniversalis4.com",
+    "description": "Rule your land and dominate the world with unparalleled freedom, depth and historical accuracy. Write a new history of the world and build an empire for the ages.",
+    "publishers": [
+      "Paradox Interactive"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=236850&l=english&cc=us"
+  },
+  {
+    "steamId": "255710",
+    "title": "Cities: Skylines",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Simulation",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Mar 10, 2015"
+    },
+    "website": null,
+    "description": "Cities: Skylines is a modern take on the classic city simulation. The game introduces new game play elements to realize the thrill and hardships of creating and maintaining a real city whilst expanding on some well-established tropes of the city building experience.",
+    "publishers": [
+      "Paradox Interactive"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=255710&l=english&cc=us"
+  },
+  {
+    "steamId": "779340",
+    "title": "Total War: THREE KINGDOMS",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "May 23, 2019"
+    },
+    "website": "https://www.totalwar.com/",
+    "description": "Unite Ancient China under your rule through a thrilling blend of turn-based empire building and real-time battles. Use the Guanxi System and diplomacy to forge alliances, and build powerful armies with hundreds of unique infantry, cavalry and war machine units.",
+    "publishers": [
+      "SEGA",
+      "Feral Interactive (Mac)",
+      "Feral Interactive (Linux)"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=779340&l=english&cc=us"
+  },
+  {
+    "steamId": "1258080",
+    "title": "Shop Titans",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Adventure",
+      "Casual",
+      "RPG",
+      "Simulation",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "May 5, 2020"
+    },
+    "website": "https://playshoptitans.com/",
+    "description": "Shop Titans is the ultimate RPG shopkeeper simulation. Craft powerful equipment, stock your shop and sell to aspiring heroes… at a markup! Hire heroes and explore dungeons to gather valuable materials to craft with. There’s never a dull moment in the world of Shop Titans!",
+    "publishers": [
+      "Kabam Games, Inc."
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1258080&l=english&cc=us"
+  },
+  {
+    "steamId": "3067540",
+    "title": "Ultima™ VII: The Complete Edition",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Adventure",
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Nov 5, 2026"
+    },
+    "website": "http://www.ea.com/games/ultima",
+    "description": "The first chapter in the third book of the award-winning Ultima saga! Includes both Ultima VII: The Black Gate and Ultima VII Part 2: Serpent Isle.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=3067540&l=english&cc=us"
+  },
+  {
+    "steamId": "3067550",
+    "title": "Ultima™ VIII Gold Edition",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Nov 5, 2026"
+    },
+    "website": "http://www.ea.com/games/ultima",
+    "description": "On the world of Pagan, the Guardian’s control is absolute. You must discover how to defeat the ruling Elemental Titans on their own terms. The time has come to bring the battle to the Guardian.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=3067550&l=english&cc=us"
+  },
+  {
+    "steamId": "3314070",
+    "title": "The Sims™ 2 Legacy Collection",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Simulation"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jan 31, 2025"
+    },
+    "website": "https://www.ea.com/games/the-sims",
+    "description": "The game you know and love. For Windows 10/11. In The Sims 2, you direct your Sims over a lifetime. Give them a long existence, or leave their lives in shambles. Guide their characteristics from one generation to the next.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=3314070&l=english&cc=us"
+  },
+  {
+    "steamId": "3314060",
+    "title": "The Sims™ Legacy Collection",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Casual",
+      "Simulation"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jan 31, 2025"
+    },
+    "website": "https://www.ea.com/games/the-sims",
+    "description": "The original game you know and love. For Windows 10/11. Create a neighborhood of Sims and guide their lives through careers and romance. Or create chaos with open-ended gameplay that lets you shape their destinies.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=3314060&l=english&cc=us"
+  },
+  {
+    "steamId": "1213210",
+    "title": "Command & Conquer™ Remastered Collection",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 5, 2020"
+    },
+    "website": "https://www.commandandconquer.com",
+    "description": "Command &amp; Conquer and Red Alert are both remastered in 4K by the former Westwood Studios team members. Includes all 3 expansions, rebuilt multiplayer, a modernized UI, Map Editor, bonus footage gallery, and over 7 hours of remastered music.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1213210&l=english&cc=us"
+  },
+  {
+    "steamId": "1237950",
+    "title": "STAR WARS™ Battlefront™ II",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 11, 2020"
+    },
+    "website": "https://www.ea.com/games/starwars/battlefront/star-wars-battlefront-2",
+    "description": "Be the hero in the ultimate STAR WARS™ battle fantasy with STAR WARS™ Battlefront™ II: Celebration Edition!",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1237950&l=english&cc=us"
+  },
+  {
+    "steamId": "1262580",
+    "title": "Need for Speed™ Payback",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Racing",
+      "Sports",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 18, 2020"
+    },
+    "website": "https://www.ea.com/games/need-for-speed/need-for-speed-payback",
+    "description": "Set in the underworld of Fortune Valley, you and your crew were divided by betrayal and reunited by revenge to take down The House, a nefarious cartel that rules the city’s casinos, criminals and cops. In this corrupt gambler’s paradise, the stakes are high and The House always wins.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1262580&l=english&cc=us"
+  },
+  {
+    "steamId": "1238060",
+    "title": "Dead Space™ 3",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 18, 2020"
+    },
+    "website": "https://www.ea.com/games/dead-space/dead-space-3",
+    "description": "Journey across space to the icy planet of Tau Volantis with Isaac Clarke and Sgt. John Carver to discover and destroy the source of the Necromorph outbreak.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1238060&l=english&cc=us"
+  },
+  {
+    "steamId": "1262560",
+    "title": "Need for Speed™ Most Wanted",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Racing"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 18, 2020"
+    },
+    "website": "https://www.ea.com/games/need-for-speed/need-for-speed-most-wanted-2012",
+    "description": "The open-world action in Need for Speed Most Wanted gives you the freedom to drive your way. Hit jumps and shortcuts, switch cars, lie low or head for terrain that plays to your vehicle’s unique strengths. Fight your way past cops and rivals using skill, high-end car tech and tons of nitrous.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1262560&l=english&cc=us"
+  },
+  {
+    "steamId": "78000",
+    "title": "Bejeweled® 3",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Casual",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Dec 7, 2010"
+    },
+    "website": "http://www.popcap.com/games/bejeweled3",
+    "description": "The biggest, brightest Bejeweled ever! Discover all-new ways to play the world’s #1 puzzle game. Find your perfect match with 8 breathtaking game modes that meet all your moods.",
+    "publishers": [
+      "PopCap Games, Inc.",
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=78000&l=english&cc=us"
+  },
+  {
+    "steamId": "3946420",
+    "title": "Dungeon Keeper",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Adventure",
+      "Casual",
+      "Indie",
+      "Simulation"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Oct 22, 2025"
+    },
+    "website": null,
+    "description": "Anomali is a psychological observation game in which the player carefully examines rooms, detects changes and abnormal situations, and attempts to keep the system stable by making the right decisions.",
+    "publishers": [
+      "Ssyphus Games"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=3946420&l=english&cc=us"
+  },
+  {
+    "steamId": "3405690",
+    "title": "EA SPORTS FC™ 26",
+    "type": "game",
+    "support": "full",
+    "genres": [
+      "Simulation",
+      "Sports"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Sep 25, 2025"
+    },
+    "website": "https://www.ea.com/en/games/ea-sports-fc/fc-26",
+    "description": "Experience The World's Game like never before in EA SPORTS FC™ 26. Go for glory in a 48-team international tournament mode, take on themed Manager Live Challenges, and step into Player Career with new international ICONs and Heroes.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=3405690&l=english&cc=us"
+  },
+  {
+    "steamId": "359550",
+    "title": "Tom Clancy's Rainbow Six Siege",
+    "type": "game",
+    "support": "full",
+    "genres": [
+      "Action",
+      "Free To Play"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Dec 1, 2015"
+    },
+    "website": "http://rainbow6.ubi.com/",
+    "description": "Tom Clancy's Rainbow Six Siege is an elite, tactical team-based shooter where superior planning and execution triumph.",
+    "publishers": [
+      "Ubisoft"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=359550&l=english&cc=us"
+  },
+  {
+    "steamId": "239140",
+    "title": "Dying Light",
+    "type": "game",
+    "support": "full",
+    "genres": [
+      "Action",
+      "Adventure",
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jan 26, 2015"
+    },
+    "website": "https://dyinglightgame.com/?utm_source=Steam&amp;utm_medium=Link&amp;utm_campaign=Dying_Light",
+    "description": "First-person action survival game set in a post-apocalyptic open world overrun by flesh-hungry zombies. Roam a city devastated by a mysterious virus epidemic. Scavenge for supplies, craft weapons, and face hordes of the infected.",
+    "publishers": [
+      "Techland"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=239140&l=english&cc=us"
+  },
+  {
+    "steamId": "870780",
+    "title": "CONTROL Ultimate Edition",
+    "type": "game",
+    "support": "full",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Aug 27, 2020"
+    },
+    "website": "https://controlgame.com",
+    "description": "Winner of over 80 awards, CONTROL is a visually stunning third-person action-adventure that will keep you on the edge of your seat.",
+    "publishers": [
+      "Remedy Entertainment"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=870780&l=english&cc=us"
+  },
+  {
+    "steamId": "2195250",
+    "title": "EA SPORTS FC™ 24",
+    "type": "game",
+    "support": "full",
+    "genres": [
+      "Simulation",
+      "Sports"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Sep 28, 2023"
+    },
+    "website": "https://www.ea.com/games/FC",
+    "description": "EA SPORTS FC™ 24 welcomes you to The World’s Game: the most true-to-football experience ever with HyperMotionV, PlayStyles optimised by Opta, and an enhanced Frostbite™ Engine.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=2195250&l=english&cc=us"
+  },
+  {
+    "steamId": "1238020",
+    "title": "Mass Effect™ 3 N7 Digital Deluxe Edition (2012)",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "RPG",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 11, 2020"
+    },
+    "website": "https://www.ea.com/games/mass-effect/mass-effect-3",
+    "description": "Earth is burning. The Reapers have taken over and other civilizations are falling like dominoes. Lead the final fight to save humanity and take back Earth from these terrifying machines, Commander Shepard.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1238020&l=english&cc=us"
+  },
+  {
+    "steamId": "1238000",
+    "title": "Mass Effect™: Andromeda Deluxe Edition",
+    "type": "game",
+    "support": "full",
+    "genres": [
+      "Action",
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 11, 2020"
+    },
+    "website": "https://www.ea.com/en-gb/games/mass-effect/mass-effect-andromeda",
+    "description": "Return to the Mass Effect universe &amp; lead the first humans in Andromeda on a desperate search for our new home.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1238000&l=english&cc=us"
+  },
+  {
+    "steamId": "1922560",
+    "title": "Plants vs. Zombies™ Garden Warfare 2: Deluxe Edition",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Casual",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "May 16, 2022"
+    },
+    "website": "https://www.ea.com/games/plants-vs-zombies/plants-vs-zombies-garden-warfare-2",
+    "description": "Ready the Peashooters and prepare for the craziest, funniest shooter in the universe: Plants vs. Zombies Garden Warfare 2.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1922560&l=english&cc=us"
+  },
+  {
+    "steamId": "102500",
+    "title": "Kingdoms of Amalur: Reckoning™",
+    "type": "game",
+    "support": "partial",
+    "genres": [
+      "Action",
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": ""
+    },
+    "website": "http://www.ea.com/kingdoms-of-amalur-reckoning",
+    "description": "The minds of New York Times bestselling author R.A. Salvatore, Spawn creator Todd McFarlane, and Elder Scrolls IV: Oblivion lead designer Ken Rolston have combined to create Kingdoms of Amalur: Reckoning, a new role-playing game set in a world worth saving.",
+    "publishers": [
+      "38 Studios",
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=102500&l=english&cc=us"
+  },
+  {
+    "steamId": "17480",
+    "title": "Command & Conquer™ Red Alert™ 3",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jan 8, 2009"
+    },
+    "website": "https://www.ea.com/games/command-and-conquer/command-and-conquer-remastered/news/steam-workshop-support",
+    "description": "The desperate leadership of a doomed Soviet Union travels back in time to change history and restore the glory of Mother Russia.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=17480&l=english&cc=us"
+  },
+  {
+    "steamId": "24790",
+    "title": "Command & Conquer 3 Tiberium Wars™",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Nov 13, 2009"
+    },
+    "website": "http://www.commandandconquer.com/",
+    "description": "The year is 2047. A massive nuclear fireball explodes high in the night sky, marking the dramatic beginning of the Third Tiberium War and the long-awaited return of the most groundbreaking Real-Time Strategy franchise of all time",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=24790&l=english&cc=us"
+  },
+  {
+    "steamId": "24800",
+    "title": "Command & Conquer: Red Alert 3 - Uprising",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Oct 6, 2009"
+    },
+    "website": null,
+    "description": "Red Alert 3: Uprising features four new mini-campaigns, giving players a deeper dive into the storyline's of the Soviets, the Allies, the Empire of the Rising Sun and a unique campaign centered on the origins of everyone’s favorite psionic Japanese schoolgirl commando, Yuriko Omega.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=24800&l=english&cc=us"
+  },
+  {
+    "steamId": "24810",
+    "title": "Command & Conquer™ 3: Kane’s Wrath",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Nov 13, 2009"
+    },
+    "website": "http://www.commandandconquer.com/",
+    "description": "In the name of Kane! The Command &amp; Conquer™ series continues to thrive with Command &amp; Conquer™ 3: Kane’s Wrath.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=24810&l=english&cc=us"
+  },
+  {
+    "steamId": "24780",
+    "title": "SimCity™ 4 Deluxe Edition",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Simulation",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jul 20, 2010"
+    },
+    "website": "http://www.simcity.com/product/simcity4",
+    "description": "SimCity 4 Deluxe Edition includes the bestselling SimCity 4 and the all-new SimCity 4 Rush Hour Expansion Pack. Create the most massive region of cities ever, with a farming town, bedroom community, high-tech commercial center, and industrial backbone.",
+    "publishers": [
+      "Electronic Arts",
+      "Aspyr (Mac)"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=24780&l=english&cc=us"
+  },
+  {
+    "steamId": "2741560",
+    "title": "SimCity™ 3000 Unlimited",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Casual",
+      "Simulation",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Mar 7, 2024"
+    },
+    "website": "https://www.ea.com/games/simcity/simcity-3000",
+    "description": "SimCity 3000 Unlimited brings you the classic strategy gaming of SimCity 3000 with all-new scenarios that open up a whole world of city planning and building possibilities! The thrills of the classic SimCity 3000 are here again!",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=2741560&l=english&cc=us"
+  },
+  {
+    "steamId": "1238040",
+    "title": "Dragon Age II: Ultimate Edition",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "Adventure",
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 4, 2020"
+    },
+    "website": "https://www.ea.com/games/dragon-age/dragon-age-2",
+    "description": "You are Hawke, a refugee seeking to escape the darkspawn-plagued land of Ferelden and become Champion of Kirkwall. Rise to power and fight epic battles while making decisions that determine the course of civilization.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1238040&l=english&cc=us"
+  },
+  {
+    "steamId": "47810",
+    "title": "Dragon Age: Origins - Ultimate Edition",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Oct 26, 2010"
+    },
+    "website": "http://dragonage.bioware.com/dao/",
+    "description": "Explore a stunning world, make complex moral choices, and engage in bone-crushing combat against massive and terrifying creatures. The Ultimate Edition includes Dragon Age: Origins, Dragon Age: Origins - Awakening and all nine content packs.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=47810&l=english&cc=us"
+  },
+  {
+    "steamId": "17460",
+    "title": "Mass Effect (2007)",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Dec 19, 2008"
+    },
+    "website": "http://masseffect.bioware.com/",
+    "description": "As Commander Shepard, you lead an elite squad on a heroic, action-packed adventure throughout the galaxy.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=17460&l=english&cc=us"
+  },
+  {
+    "steamId": "205100",
+    "title": "Dishonored",
+    "type": "game",
+    "support": "partial",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Oct 8, 2012"
+    },
+    "website": "http://www.dishonored.com",
+    "description": "Dishonored is an immersive first-person action game that casts you as a supernatural assassin driven by revenge. With Dishonored’s flexible combat system, creatively eliminate your targets as you combine the supernatural abilities, weapons and unusual gadgets at your disposal.",
+    "publishers": [
+      "Bethesda Softworks"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=205100&l=english&cc=us"
+  },
+  {
+    "steamId": "20900",
+    "title": "The Witcher: Enhanced Edition Director's Cut",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action",
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Sep 19, 2008"
+    },
+    "website": "https://www.thewitcher.com/witcher1",
+    "description": "Become The Witcher, Geralt of Rivia, a legendary monster slayer caught in a web of intrigue woven by forces vying for control of the world. Make difficult decisions and live with the consequences in a game that will immerse you in an extraordinary tale like no other.",
+    "publishers": [
+      "CD PROJEKT RED",
+      "1C-SoftClub"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=20900&l=english&cc=us"
+  },
+  {
+    "steamId": "20920",
+    "title": "The Witcher 2: Assassins of Kings Enhanced Edition",
+    "type": "game",
+    "support": "partial",
+    "genres": [
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Apr 16, 2012"
+    },
+    "website": "https://www.thewitcher.com/witcher2",
+    "description": "A time of untold chaos has come. Mighty forces clash behind the scenes in a struggle for power and influence. The Northern Kingdoms mobilize for war. But armies on the march are not enough to stop a bloody conspiracy...",
+    "publishers": [
+      "CD PROJEKT RED",
+      "1C-SoftClub"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=20920&l=english&cc=us"
+  },
+  {
+    "steamId": "24980",
+    "title": "Mass Effect 2 (2010 Edition)",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": ""
+    },
+    "website": "http://masseffect.bioware.com/",
+    "description": "Are you prepared to lose everything to save the galaxy? You'll need to be, Commander Shepard. It's time to bring together your greatest allies and recruit the galaxy's fighting elite to continue the resistance against the invading Reapers.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=24980&l=english&cc=us"
+  },
+  {
+    "steamId": "17470",
+    "title": "Dead Space (2008)",
+    "type": "game",
+    "support": "full",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jan 9, 2009"
+    },
+    "website": "http://deadspace.ea.com/agegate.aspx?returnURL=/Default.aspx",
+    "description": "You are Isaac Clarke, an engineer on the spacecraft USG Ishimura. You're not a warrior. You're not a soldier. You are, however, the last line of defense for the remaining living crew.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=17470&l=english&cc=us"
+  },
+  {
+    "steamId": "47780",
+    "title": "Dead Space™ 2",
+    "type": "game",
+    "support": "partial",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jan 25, 2011"
+    },
+    "website": "http://deadspace.ea.com/",
+    "description": "Three years after the Necromorph infestation aboard the USS Ishimura, Isaac Clarke awakens from a coma, confused, disoriented, and on a space station called The Sprawl. Explore this world and its zero-g environments to discover the truth about the Unitology and its role in the Necromorph epidemic.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=47780&l=english&cc=us"
+  },
+  {
+    "steamId": "17300",
+    "title": "Crysis",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Sep 17, 2008"
+    },
+    "website": "http://www.ea.com/crysis",
+    "description": "Adapt to Survive  An epic story thrusts players into an ever-changing environment, forcing them to adapt their tactics and approach to conquer battlefields ranging from newly frozen jungle to zero-gravity alien environments. Suit up!  A high-tech Nanosuit allows gamers to augment their abilities in real time on the battlefield.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=17300&l=english&cc=us"
+  },
+  {
+    "steamId": "108800",
+    "title": "Crysis 2 - Maximum Edition",
+    "type": "game",
+    "support": "partial",
+    "genres": [
+      "Action"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Mar 22, 2011"
+    },
+    "website": "http://www.mycrysis.com/",
+    "description": "Aliens are decimating New York City, only you have the technology to survive. Be The Weapon.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=108800&l=english&cc=us"
+  },
+  {
+    "steamId": "1282690",
+    "title": "Crysis® 3",
+    "type": "game",
+    "support": "full",
+    "genres": [
+      "Action",
+      "Adventure",
+      "Strategy"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 4, 2020"
+    },
+    "website": null,
+    "description": "The fate of the world is in your hands. New and old enemies threaten the peace you worked so hard to achieve 24 years ago. Your search for the Alpha Ceph continues, but this time you'll also need to expose the truth behind the C.E.L.L. corporation.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1282690&l=english&cc=us"
+  },
+  {
+    "steamId": "12200",
+    "title": "Bully: Scholarship Edition",
+    "type": "game",
+    "support": "partial",
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Oct 21, 2008"
+    },
+    "website": "http://www.rockstargames.com/bully",
+    "description": "Bully tells the story of mischievous 15-year-old Jimmy Hopkins as he goes through the hilarity and awkwardness of adolescence. Beat the jocks at dodge ball, play pranks on the preppies, save the nerds, kiss the girl and navigate the social hierarchy in the worst school around.",
+    "publishers": [
+      "Rockstar Games"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=12200&l=english&cc=us"
+  },
+  {
+    "steamId": "22320",
+    "title": "The Elder Scrolls III: Morrowind® Game of the Year Edition",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 16, 2009"
+    },
+    "website": "http://www.elderscrolls.com",
+    "description": "The Elder Scrolls III: Morrowind® Game of the Year Edition includes Morrowind plus all of the content from the Bloodmoon and Tribunal expansions. The original Mod Construction Set is not included in this package. An epic, open-ended single-player RPG, Morrowind allows you to create and play any kind of character imaginable.",
+    "publishers": [
+      "Bethesda Softworks"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=22320&l=english&cc=us"
+  },
+  {
+    "steamId": "24840",
+    "title": "Medal of Honor: Airborne",
+    "type": "game",
+    "support": "unknown",
+    "genres": [
+      "Action"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Oct 6, 2009"
+    },
+    "website": "http://games.ea.com/moh/airborne/",
+    "description": "Step into the boots of Boyd Travers, Private First Class of the “All-American” 82nd Airborne Division, and revolutionize the way the war is fought. From a rocky beginning in Sicily to war winning triumphs in the heart of Germany, fight the epic WWII battles that turned America’s first paratroopers into combat legends.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=24840&l=english&cc=us"
+  },
+  {
+    "steamId": "1238050",
+    "title": "Dragon Age II DLC Bundle",
+    "type": "dlc",
+    "support": "unknown",
+    "genres": [
+      "RPG"
+    ],
+    "release": {
+      "coming_soon": false,
+      "date": "Jun 4, 2020"
+    },
+    "website": null,
+    "description": "Claim three expansions (The Exiled Prince, Legacy, &amp; Mark of the Assassin), exclusive armor sets, unique weapons and more in your fight for the fate of Kirkwall.",
+    "publishers": [
+      "Electronic Arts"
+    ],
+    "source": "https://store.steampowered.com/api/appdetails?appids=1238050&l=english&cc=us"
+  }
+]

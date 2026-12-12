@@ -1,0 +1,5919 @@
+{
+  "schemaVersion": 1,
+  "rankingRetrievedAt": "2026-12-12T08:30:36.699Z",
+  "eaRetrievedAt": "2026-12-12T08:37:29.482Z",
+  "scope": "100 Steam chart entries, 100 Epic Most Played entries, all 76 current EA PC listings, and explicitly listed Origin-era releases. Starter layouts are not game-tested profiles. Utilities and bundles are excluded from gameplay support.",
+  "entries": [
+    {
+      "title": "Counter-Strike 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "730"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {
+        "melee": {
+          "key": "G",
+          "label": "Drop weapon"
+        },
+        "map": {
+          "key": "F",
+          "label": "Inspect weapon"
+        }
+      },
+      "shortcuts": [
+        "B",
+        "Q",
+        "G",
+        "F",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested CS2 default-key layout. LB+A opens Buy; LB+B switches weapon. No aim assistance or macros. Test in practice before online play; not anti-cheat verified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=730&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Dota 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "570"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {
+        "inventory": {
+          "key": "Tab",
+          "label": "Scoreboard"
+        },
+        "space": {
+          "key": "Space",
+          "label": "Camera / Space"
+        }
+      },
+      "shortcuts": [
+        "Q",
+        "W",
+        "E",
+        "R",
+        "D",
+        "F",
+        "1",
+        "2"
+      ],
+      "notes": "MOBA cursor starter: triggers select and issue commands; hold LB for Q/W/E/R, D/F and item keys. Skill targeting uses the mouse cursor. Not game-tested or online verified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=570&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "PUBG: BATTLEGROUNDS",
+      "selector": {
+        "store": "steam",
+        "storeId": "578080"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=578080&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Wallpaper Engine",
+      "selector": {
+        "store": "steam",
+        "storeId": "431960"
+      },
+      "strategy": "excluded",
+      "assurance": "not_a_game",
+      "notes": "Utility application, not a playable game. No gameplay controller profile is applied.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=431960&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "ROB RUN",
+      "selector": {
+        "store": "steam",
+        "storeId": "4262460"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4262460&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Deadlock",
+      "selector": {
+        "store": "steam",
+        "storeId": "1422450"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {
+        "use": {
+          "key": "F",
+          "label": "Parry / F"
+        },
+        "melee": {
+          "key": "Q",
+          "label": "Melee / Q"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Deadlock playtest starter: D-pad keys 1–4 for abilities, Q/F on shoulders/face. Bindings may change during development. Review the current in-game settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1422450&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Path of Exile 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "2694490"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2694490&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Apex Legends™",
+      "selector": {
+        "store": "steam",
+        "storeId": "1172470"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1172470&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Slay the Spire 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "2868840"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2868840&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Drunken Goddess Reflux",
+      "selector": {
+        "store": "steam",
+        "storeId": "4150720"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4150720&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Hollow Knight: Silksong",
+      "selector": {
+        "store": "steam",
+        "storeId": "1030300"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1030300&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Warframe",
+      "selector": {
+        "store": "steam",
+        "storeId": "230410"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=230410&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "War Thunder",
+      "selector": {
+        "store": "steam",
+        "storeId": "236390"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=236390&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Tom Clancy's Rainbow Six Siege",
+      "selector": {
+        "store": "steam",
+        "storeId": "359550"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=359550&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Call of Duty®",
+      "selector": {
+        "store": "steam",
+        "storeId": "1938090"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1938090&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Grand Theft Auto V Enhanced",
+      "selector": {
+        "store": "steam",
+        "storeId": "3240220"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3240220&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Dead by Daylight",
+      "selector": {
+        "store": "steam",
+        "storeId": "381210"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=381210&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Limbus Company",
+      "selector": {
+        "store": "steam",
+        "storeId": "1973530"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1973530&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Marvel Rivals",
+      "selector": {
+        "store": "steam",
+        "storeId": "2767030"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2767030&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Geometry Dash",
+      "selector": {
+        "store": "steam",
+        "storeId": "322170"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=322170&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Overwatch®",
+      "selector": {
+        "store": "steam",
+        "storeId": "2357570"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2357570&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Cyberpunk 2077",
+      "selector": {
+        "store": "steam",
+        "storeId": "1091500"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1091500&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Red Dead Redemption 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "1174180"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1174180&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "HELLDIVERS™ 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "553850"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=553850&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Rust",
+      "selector": {
+        "store": "steam",
+        "storeId": "252490"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {
+        "map": {
+          "key": "G",
+          "label": "Map"
+        },
+        "melee": {
+          "key": "V",
+          "label": "Voice chat"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested Rust default-key layout. D-pad selects belt slots 1–4; hold LB for slots 1–8. Inventory and crafting use the mouse cursor. Check rebound keys before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=252490&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Team Fortress 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "440"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=440&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "The Binding of Isaac: Rebirth",
+      "selector": {
+        "store": "steam",
+        "storeId": "250900"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=250900&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Monster Hunter Wilds: Ascendance Beta test",
+      "selector": {
+        "store": "steam",
+        "storeId": "3065170"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Beta-build starter only. The retail game supports native controllers, but this beta’s input metadata is unconfirmed. Prefer the game’s native controller mode when available.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3065170&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Stardew Valley",
+      "selector": {
+        "store": "steam",
+        "storeId": "413150"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=413150&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Grand Theft Auto V Legacy",
+      "selector": {
+        "store": "steam",
+        "storeId": "271590"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=271590&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Terraria",
+      "selector": {
+        "store": "steam",
+        "storeId": "105600"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=105600&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Euro Truck Simulator 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "227300"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=227300&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "VRChat",
+      "selector": {
+        "store": "steam",
+        "storeId": "438100"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=438100&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "EA SPORTS FC™ 27",
+      "selector": {
+        "store": "steam",
+        "storeId": "4080220"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4080220&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Delta Force",
+      "selector": {
+        "store": "steam",
+        "storeId": "2507950"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2507950&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Phantom Blade Zero",
+      "selector": {
+        "store": "steam",
+        "storeId": "4115450"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4115450&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Left 4 Dead 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "550"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=550&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Battlefield™ 6",
+      "selector": {
+        "store": "steam",
+        "storeId": "2807960"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2807960&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Project Zomboid",
+      "selector": {
+        "store": "steam",
+        "storeId": "108600"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=108600&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "R.E.P.O.",
+      "selector": {
+        "store": "steam",
+        "storeId": "3241660"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3241660&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "AION 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "3393110"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3393110&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Don't Starve Together",
+      "selector": {
+        "store": "steam",
+        "storeId": "322330"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=322330&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "ARC Raiders",
+      "selector": {
+        "store": "steam",
+        "storeId": "1808500"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1808500&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Hearts of Iron IV",
+      "selector": {
+        "store": "steam",
+        "storeId": "394360"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=394360&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "BeamNG.drive",
+      "selector": {
+        "store": "steam",
+        "storeId": "284160"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=284160&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "NARAKA: BLADEPOINT",
+      "selector": {
+        "store": "steam",
+        "storeId": "1203220"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1203220&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Bongo Cat",
+      "selector": {
+        "store": "steam",
+        "storeId": "3419430"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3419430&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Warhammer 40,000: Dawn of War IV",
+      "selector": {
+        "store": "steam",
+        "storeId": "2272360"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2272360&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Rocket League®",
+      "selector": {
+        "store": "steam",
+        "storeId": "252950"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=252950&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Baldur's Gate 3",
+      "selector": {
+        "store": "steam",
+        "storeId": "1086940"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1086940&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "WARDOGS",
+      "selector": {
+        "store": "steam",
+        "storeId": "1867240"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1867240&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "eFootball™",
+      "selector": {
+        "store": "steam",
+        "storeId": "1665460"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1665460&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Monster Hunter Wilds",
+      "selector": {
+        "store": "steam",
+        "storeId": "2246340"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2246340&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Yu-Gi-Oh! Master Duel",
+      "selector": {
+        "store": "steam",
+        "storeId": "1449850"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1449850&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Probably Stolen - Cyberpunk Shopkeeper Sim",
+      "selector": {
+        "store": "steam",
+        "storeId": "4348910"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4348910&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Garry's Mod",
+      "selector": {
+        "store": "steam",
+        "storeId": "4000"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {
+        "map": {
+          "key": "Q",
+          "label": "Spawn menu"
+        },
+        "melee": {
+          "key": "C",
+          "label": "Context menu"
+        }
+      },
+      "shortcuts": [
+        "V",
+        "F",
+        "Q",
+        "C",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Sandbox starter: hold RS for the spawn menu and RB for the context menu; use the right stick as a cursor. Add-ons and game modes can require extra bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4000&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "OBS Studio",
+      "selector": {
+        "store": "steam",
+        "storeId": "1905180"
+      },
+      "strategy": "excluded",
+      "assurance": "not_a_game",
+      "notes": "Utility application, not a playable game. No gameplay controller profile is applied.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1905180&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Palworld",
+      "selector": {
+        "store": "steam",
+        "storeId": "1623730"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1623730&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Marathon",
+      "selector": {
+        "store": "steam",
+        "storeId": "3065800"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3065800&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "EA SPORTS FC™ 26",
+      "selector": {
+        "store": "steam",
+        "storeId": "3405690"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3405690&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Forza Horizon 6",
+      "selector": {
+        "store": "steam",
+        "storeId": "2483190"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2483190&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "The Elder Scrolls V: Skyrim Special Edition",
+      "selector": {
+        "store": "steam",
+        "storeId": "489830"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=489830&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "The Witcher 3: Wild Hunt — Remastered",
+      "selector": {
+        "store": "steam",
+        "storeId": "292030"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=292030&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Call of Juarez: Gunslinger",
+      "selector": {
+        "store": "steam",
+        "storeId": "204450"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=204450&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Street Fighter™ 6",
+      "selector": {
+        "store": "steam",
+        "storeId": "1364780"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1364780&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "The Sims™ 4",
+      "selector": {
+        "store": "steam",
+        "storeId": "1222670"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {
+        "space": {
+          "key": "P",
+          "label": "Pause"
+        },
+        "inventory": {
+          "key": "Space",
+          "label": "Next Sim"
+        },
+        "previous": {
+          "key": "Comma",
+          "label": "Rotate left"
+        },
+        "next": {
+          "key": "Period",
+          "label": "Rotate right"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "P",
+        "PageUp",
+        "PageDown",
+        "Home",
+        "End"
+      ],
+      "notes": "Sims cursor starter: triggers click/drag, X pauses, LB+A/B/X select speed 1/2/3. Build objects and menus use the right-stick cursor. Review shortcuts for the installed Sims version.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Football Manager 27",
+      "selector": {
+        "store": "steam",
+        "storeId": "4530370"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4530370&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "ELDEN RING",
+      "selector": {
+        "store": "steam",
+        "storeId": "1245620"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1245620&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Brawlhalla",
+      "selector": {
+        "store": "steam",
+        "storeId": "291550"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=291550&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Crosshair X",
+      "selector": {
+        "store": "steam",
+        "storeId": "1366800"
+      },
+      "strategy": "excluded",
+      "assurance": "not_a_game",
+      "notes": "Utility application, not a playable game. No gameplay controller profile is applied.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1366800&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Aniimo",
+      "selector": {
+        "store": "steam",
+        "storeId": "4126040"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4126040&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Valheim",
+      "selector": {
+        "store": "steam",
+        "storeId": "892970"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=892970&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Sid Meier’s Civilization® VI",
+      "selector": {
+        "store": "steam",
+        "storeId": "289070"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=289070&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "World of Warships",
+      "selector": {
+        "store": "steam",
+        "storeId": "552990"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {
+        "jump": {
+          "key": "LeftShift",
+          "label": "Binocular view"
+        },
+        "crouch": {
+          "key": "LeftCtrl",
+          "label": "Cursor modifier"
+        },
+        "reload": {
+          "key": "R",
+          "label": "Damage control"
+        },
+        "use": {
+          "key": "T",
+          "label": "Consumable"
+        },
+        "melee": {
+          "key": "Q",
+          "label": "Rudder left"
+        },
+        "sprint": {
+          "key": "E",
+          "label": "Rudder right"
+        },
+        "inventory": {
+          "key": "Tab",
+          "label": "Teams"
+        },
+        "map": {
+          "key": "M",
+          "label": "Map"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Ship-control starter: left stick uses W/S throttle and A/D rudder; triggers fire/secondary mouse. Check consumable bindings for your ship. Not tested online.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=552990&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Bloons TD 6",
+      "selector": {
+        "store": "steam",
+        "storeId": "960090"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=960090&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Phasmophobia",
+      "selector": {
+        "store": "steam",
+        "storeId": "739630"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=739630&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "tModLoader",
+      "selector": {
+        "store": "steam",
+        "storeId": "1281930"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses Terraria’s native controller settings. Individual mods may add keyboard-only controls; review their bindings in-game.",
+      "sources": [
+        "https://github.com/tModLoader/tModLoader/wiki/Basic-tModLoader-Usage-FAQ",
+        "https://store.steampowered.com/api/appdetails?appids=1281930&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Mount & Blade II: Bannerlord",
+      "selector": {
+        "store": "steam",
+        "storeId": "261550"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=261550&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Wuthering Waves",
+      "selector": {
+        "store": "steam",
+        "storeId": "3513350"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3513350&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "DayZ",
+      "selector": {
+        "store": "steam",
+        "storeId": "221100"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {
+        "use": {
+          "key": "F",
+          "label": "Interact"
+        },
+        "crouch": {
+          "key": "C",
+          "label": "Stance"
+        },
+        "map": {
+          "key": "V",
+          "label": "Vault"
+        }
+      },
+      "shortcuts": [
+        "Z",
+        "X",
+        "C",
+        "G",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=221100&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Warhammer 40,000: Darktide",
+      "selector": {
+        "store": "steam",
+        "storeId": "1361210"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1361210&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "RimWorld",
+      "selector": {
+        "store": "steam",
+        "storeId": "294100"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=294100&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "TBH: Task Bar Hero",
+      "selector": {
+        "store": "steam",
+        "storeId": "3678970"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3678970&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Zenless Zone Zero",
+      "selector": {
+        "store": "steam",
+        "storeId": "4162040"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4162040&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Assetto Corsa",
+      "selector": {
+        "store": "steam",
+        "storeId": "244210"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=244210&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Ready or Not",
+      "selector": {
+        "store": "steam",
+        "storeId": "1144200"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1144200&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Farming Simulator 25",
+      "selector": {
+        "store": "steam",
+        "storeId": "2300320"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2300320&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Hunt: Showdown 1896",
+      "selector": {
+        "store": "steam",
+        "storeId": "594650"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=594650&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Hollow Knight",
+      "selector": {
+        "store": "steam",
+        "storeId": "367520"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=367520&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "The Outlast Trials",
+      "selector": {
+        "store": "steam",
+        "storeId": "1304930"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1304930&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "It Takes Two",
+      "selector": {
+        "store": "steam",
+        "storeId": "1426210"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1426210&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "STALZONE",
+      "selector": {
+        "store": "steam",
+        "storeId": "1818450"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1818450&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Age of Empires II: Definitive Edition",
+      "selector": {
+        "store": "steam",
+        "storeId": "813780"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=813780&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Total War: WARHAMMER III",
+      "selector": {
+        "store": "steam",
+        "storeId": "1142710"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1142710&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "PEAK",
+      "selector": {
+        "store": "steam",
+        "storeId": "3527290"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3527290&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Dressmaker",
+      "selector": {
+        "store": "steam",
+        "storeId": "4019220"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4019220&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Aimlabs",
+      "selector": {
+        "store": "steam",
+        "storeId": "714010"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=714010&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "7 Days to Die",
+      "selector": {
+        "store": "steam",
+        "storeId": "251570"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=251570&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Arena Breakout: Infinite",
+      "selector": {
+        "store": "steam",
+        "storeId": "2073620"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2073620&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Umamusume: Pretty Derby",
+      "selector": {
+        "store": "steam",
+        "storeId": "3224770"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3224770&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Fortnite",
+      "selector": {
+        "store": "epic",
+        "namespace": "fn",
+        "itemIds": [
+          "48ff3f41680e403bb2717737f68731c5"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Rocket League®",
+      "selector": {
+        "store": "epic",
+        "namespace": "9773aa1aa54f4f7b80e44bef04986cea",
+        "itemIds": [
+          "e5f19442ad29489c8a6e055dd2b6bbb1"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Grand Theft Auto V Enhanced",
+      "selector": {
+        "store": "epic",
+        "namespace": "b0cd075465c44f87be3b505ac04a2e46",
+        "itemIds": [
+          "3f56280a0cf64bc2b94a4bdada2ef7c8",
+          "d1deea7746654654a69bace466402a74",
+          "ffcbc76f622f48758cf7587725ad4851"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3240220&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Genshin Impact",
+      "selector": {
+        "store": "epic",
+        "namespace": "879b0d8776ab46a59a129983ba78f0ce",
+        "itemIds": [
+          "9e81ef5caf374f89ad95b1cb782dbf3f"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Use Settings → Controls → Control Type → Controller. Uses native PC controls; keyboard/mouse may be needed for sign-in.",
+      "sources": [
+        "https://genshin.hoyoverse.com/en/news/detail/103713",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "VALORANT",
+      "selector": {
+        "store": "epic",
+        "namespace": "cbd5b3d310a54b12bf3fe8c41994174f",
+        "itemIds": [
+          "dbd7d2e2f867413e8cf45bdada7927d8"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Crosshair X",
+      "selector": {
+        "store": "epic",
+        "namespace": "74ef4349fd684c438077d9e5287c7b2e",
+        "itemIds": [
+          "a79dd906682c45d081a25ee1b8f67e84"
+        ],
+        "appNames": []
+      },
+      "strategy": "excluded",
+      "assurance": "not_a_game",
+      "notes": "Utility application, not a playable game. No gameplay controller profile is applied.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Crosshair V2",
+      "selector": {
+        "store": "epic",
+        "namespace": "4de5e06a60314c12ada34d918e65cfda",
+        "itemIds": [
+          "46ae72ba19e04c35aef1de4345ee82a5"
+        ],
+        "appNames": []
+      },
+      "strategy": "excluded",
+      "assurance": "not_a_game",
+      "notes": "Utility application, not a playable game. No gameplay controller profile is applied.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2250040&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Zenless Zone Zero",
+      "selector": {
+        "store": "epic",
+        "namespace": "6827387b744d4a46bd70ea8a145e595b",
+        "itemIds": [
+          "61d46316874842f4b6e63f71ec05e6fe"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4162040&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Red Dead Redemption 2",
+      "selector": {
+        "store": "epic",
+        "namespace": "b30b6d1b4dfd4dcc93b5490be5e094e5",
+        "itemIds": [
+          "1f562a66ac554a40a33e291fc191ea60"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1174180&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Petit Planet",
+      "selector": {
+        "store": "epic",
+        "namespace": "05614eb832a74c13bb1eb1da37792df7",
+        "itemIds": [
+          "2c8febce34b8407d84f33c1776cdb6fe"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Hogwarts Legacy",
+      "selector": {
+        "store": "epic",
+        "namespace": "e97659b501af4e3981d5430dad170911",
+        "itemIds": [
+          "5dca75f685e542c784e6a028ce71487b"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=990080&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Honkai: Star Rail",
+      "selector": {
+        "store": "epic",
+        "namespace": "a2dcbb9e34204bda9da8415f97b3f4ea",
+        "itemIds": [
+          "c1d9ac6e15ea40e1bd64e2f91fd98d87"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Marvel Rivals",
+      "selector": {
+        "store": "epic",
+        "namespace": "38e211ced4e448a5a653a8d1e13fef18",
+        "itemIds": [
+          "58c1bd2674054898a720af29b3fd1ea7"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2767030&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Sid Meier’s Civilization® VI",
+      "selector": {
+        "store": "epic",
+        "namespace": "cd14dcaa4f3443f19f7169a980559c62",
+        "itemIds": [
+          "313a52ab4d664e9dad6b545d1fa8500f"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=289070&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Dead by Daylight",
+      "selector": {
+        "store": "epic",
+        "namespace": "611482b8586142cda48a0786eb8a127c",
+        "itemIds": [
+          "daedda2898b74feeac35f222ef02539a"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=381210&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Fall Guys",
+      "selector": {
+        "store": "epic",
+        "namespace": "50118b7f954e450f8823df1614b24e80",
+        "itemIds": [
+          "7d018dcffa00483e83e1605654f0b03b"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "The Sims™ 4",
+      "selector": {
+        "store": "epic",
+        "namespace": "2a14cf8a83b149919a2399504e5686a6",
+        "itemIds": [
+          "8bd34212021840d397b951e9a872f991"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {
+        "space": {
+          "key": "P",
+          "label": "Pause"
+        },
+        "inventory": {
+          "key": "Space",
+          "label": "Next Sim"
+        },
+        "previous": {
+          "key": "Comma",
+          "label": "Rotate left"
+        },
+        "next": {
+          "key": "Period",
+          "label": "Rotate right"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "P",
+        "PageUp",
+        "PageDown",
+        "Home",
+        "End"
+      ],
+      "notes": "Sims cursor starter: triggers click/drag, X pauses, LB+A/B/X select speed 1/2/3. Build objects and menus use the right-stick cursor. Review shortcuts for the installed Sims version.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Hone",
+      "selector": {
+        "store": "epic",
+        "namespace": "6f8addca2fba41539d30094249b6aa91",
+        "itemIds": [
+          "e5db87be837349efa19d5b388e2d1fd3"
+        ],
+        "appNames": []
+      },
+      "strategy": "excluded",
+      "assurance": "not_a_game",
+      "notes": "Utility application, not a playable game. No gameplay controller profile is applied.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Cyberpunk 2077",
+      "selector": {
+        "store": "epic",
+        "namespace": "77f2b98e2cef40c8a7437518bf420e47",
+        "itemIds": [
+          "3f0e402b13894701a037972dfe533506"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Bloons TD 6",
+      "selector": {
+        "store": "epic",
+        "namespace": "6a8dfa6e441e4f2f9048a98776c6077d",
+        "itemIds": [
+          "17b846f28fa34c3bb2bca641d9538291"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=960090&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "EA SPORTS FC™ 26 Standard Edition",
+      "selector": {
+        "store": "epic",
+        "namespace": "1d4d85b1051e41ee8f1a099e99d59f3f",
+        "itemIds": [
+          "8764c8d377c24783ac558a6e87443546"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3405690&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "PUBG: BATTLEGROUNDS",
+      "selector": {
+        "store": "epic",
+        "namespace": "eb99ee4694474e8da0b05a8ab391825c",
+        "itemIds": [
+          "10f99c74bf8b40e3803e5513e6058028"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=578080&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "EA SPORTS FC™ 27",
+      "selector": {
+        "store": "epic",
+        "namespace": "e7f4ac33ff3d4ce4b243075f0b5dba84",
+        "itemIds": [
+          "182710bd17b94c7d8022ccbaccbea316"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4080220&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Magic: The Gathering Arena",
+      "selector": {
+        "store": "epic",
+        "namespace": "5fdcc0dc67294af3be740f362bd976fd",
+        "itemIds": [
+          "c5192a89967b408e86812779eb98c907"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2141910&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Wuthering Waves",
+      "selector": {
+        "store": "epic",
+        "namespace": "e885327ce4414509bff4c10757f88334",
+        "itemIds": [
+          "33ec6f8ad946451eb53a2cd8819b873f"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Farming Simulator 22",
+      "selector": {
+        "store": "epic",
+        "namespace": "308cbcb523ad4937a8c509d10e9b688a",
+        "itemIds": [
+          "34b4ffcce8a84740ac244ec3ffe5e629"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1248130&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Strange Antiquities",
+      "selector": {
+        "store": "epic",
+        "namespace": "ca2e8ee2cacc4b69abd275a50422b010",
+        "itemIds": [
+          "b789a855edc242629987c531aa5640e1"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Arknights: Endfield",
+      "selector": {
+        "store": "epic",
+        "namespace": "14d53b5d3fcb4526a69d59f35c9dd28f",
+        "itemIds": [
+          "79db205d7c644994b11ad786d4435ba1"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Infinity Nikki",
+      "selector": {
+        "store": "epic",
+        "namespace": "ad13a7222a9b4e899e14cd021c7c5118",
+        "itemIds": [
+          "0a40296dab00413682df1c47e020a0ac"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Tom Clancy's Rainbow Six® Siege - Free Access",
+      "selector": {
+        "store": "epic",
+        "namespace": "carnation",
+        "itemIds": [
+          "18aa1d5095784a21a5f2a77f21017b4f"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=359550&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "League of Legends",
+      "selector": {
+        "store": "epic",
+        "namespace": "24b9b5e323bc40eea252a10cdd3b2f10",
+        "itemIds": [
+          "f56a2b8ab9cb472ab703833f62b56a18"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {
+        "inventory": {
+          "key": "Tab",
+          "label": "Scoreboard"
+        },
+        "space": {
+          "key": "Space",
+          "label": "Camera / Space"
+        }
+      },
+      "shortcuts": [
+        "Q",
+        "W",
+        "E",
+        "R",
+        "D",
+        "F",
+        "1",
+        "2"
+      ],
+      "notes": "MOBA cursor starter: triggers select and issue commands; hold LB for Q/W/E/R, D/F and item keys. Skill targeting uses the mouse cursor. Not game-tested or online verified.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Among Us",
+      "selector": {
+        "store": "epic",
+        "namespace": "33956bcb55d4452d8c47e16b94e294bd",
+        "itemIds": [
+          "5f7ab6e2696d48859ea258cf409ffe7b"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=945360&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Firestone – Idle Clicker Online RPG",
+      "selector": {
+        "store": "epic",
+        "namespace": "bda8d2133655435982b9118972792328",
+        "itemIds": [
+          "db3f66d2299f4d9389bcecf9a7240cbc"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Satisfactory",
+      "selector": {
+        "store": "epic",
+        "namespace": "crab",
+        "itemIds": [
+          "771b559a6a9e4fbbbc5608a980c5e83b"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=526870&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "HITMAN World of Assassination",
+      "selector": {
+        "store": "epic",
+        "namespace": "ed55aa5edc5941de92fd7f64de415793",
+        "itemIds": [
+          "a3509775467d4d6a8a7adffe518dc204"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "ARC Raiders",
+      "selector": {
+        "store": "epic",
+        "namespace": "b4bb52a95d0b43d9af543c6ec3c54e04",
+        "itemIds": [
+          "2c42e1686b504f5487fd6d123232b538"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "World War Z Year 1 Edition",
+      "selector": {
+        "store": "epic",
+        "namespace": "wombat",
+        "itemIds": [
+          "4446fc9443324b7f8f742fb913ad9ba3"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Brotato",
+      "selector": {
+        "store": "epic",
+        "namespace": "3b391953ce4b42bb9a28a2fee249154b",
+        "itemIds": [
+          "019b8beebe6940bbaedf3afc06bf527b"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Warframe",
+      "selector": {
+        "store": "epic",
+        "namespace": "244aaaa06bfa49d088205b13b9d2d115",
+        "itemIds": [
+          "56fbf648cc524042bfe7221a669b2315"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Chivalry 2",
+      "selector": {
+        "store": "epic",
+        "namespace": "bd46d4ce259349e5bd8b3ded20274737",
+        "itemIds": [
+          "daad36f10acf4ff4ba663584ad0a3d9c"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Football Manager 27",
+      "selector": {
+        "store": "epic",
+        "namespace": "d1b28a84b94e437d81a47e443bad3bc4",
+        "itemIds": [
+          "5a3ece0e649e4fc69663296bb58f7e79"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4530370&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Apex Legends™",
+      "selector": {
+        "store": "epic",
+        "namespace": "f9f24f4a353b451297e31f5db9cc54f2",
+        "itemIds": [
+          "86b467b055184892b899de50ca1ea097"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1172470&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Bread and Fred",
+      "selector": {
+        "store": "epic",
+        "namespace": "7e95faaa77054b80828dd7d64bbeb4ff",
+        "itemIds": [
+          "afb715f343c14c7e94f21d4e50a1aab7"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Farming Simulator 25",
+      "selector": {
+        "store": "epic",
+        "namespace": "e2f07405a896421fa0348e7863f7b97b",
+        "itemIds": [
+          "b192c85f4fb043238852ff4ac4045769"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Idle Champions of the Forgotten Realms",
+      "selector": {
+        "store": "epic",
+        "namespace": "7e508f543b05465abe3a935960eb70ac",
+        "itemIds": [
+          "9a4e1a1eb6b140f6a9e5e4dcb5a2bf55"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=627690&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Hell Let Loose",
+      "selector": {
+        "store": "epic",
+        "namespace": "6430e58041234e41b8f81f68f01450ed",
+        "itemIds": [
+          "ff8f74c3785b4d16be0f566b69f46c90"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=686810&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "ARK: Survival Evolved",
+      "selector": {
+        "store": "epic",
+        "namespace": "ark",
+        "itemIds": [
+          "84fb5b8e338d49d0aae5977eedf937b3"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=346110&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Flotsam",
+      "selector": {
+        "store": "epic",
+        "namespace": "27e33143fc9e4de8bbf76782292933d4",
+        "itemIds": [
+          "697883143d244f6c82e08782093f3a9e"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Dying Light: Essentials Edition",
+      "selector": {
+        "store": "epic",
+        "namespace": "2c42520d342a46d7a6e0cfa77b4715de",
+        "itemIds": [
+          "ff352501123a4c6bad94b262ac789c5d"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=239140&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "Doki Doki Literature Club Plus!",
+      "selector": {
+        "store": "epic",
+        "namespace": "1311a5735ed844c0b3c47027cab321f0",
+        "itemIds": [
+          "0a13322142fa4ae1a4e0e0ed65ed4073"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1388880&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=1"
+      ]
+    },
+    {
+      "title": "theHunter: Call of the Wild™",
+      "selector": {
+        "store": "epic",
+        "namespace": "c7f9346e3db148fca6dd63e9dd8451bd",
+        "itemIds": [
+          "87cc65381e6740be807366eb770470d4"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=518790&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Where Winds Meet",
+      "selector": {
+        "store": "epic",
+        "namespace": "4806012311744989a5f96d97a42f7829",
+        "itemIds": [
+          "72e2492ab8b24e8ab9ecfd512781b149"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Battlefield™ 6",
+      "selector": {
+        "store": "epic",
+        "namespace": "a14a02aa3c8143729605eaf7c93d7501",
+        "itemIds": [
+          "f7a076cfaf09425297682ad626a73cb6"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2807960&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Dead Island 2",
+      "selector": {
+        "store": "epic",
+        "namespace": "236c74b4cd2e4e3099cbe2ebdc9686fd",
+        "itemIds": [
+          "765d6016213a430ab73f0990edd74a98"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Destiny 2",
+      "selector": {
+        "store": "epic",
+        "namespace": "428115def4ca4deea9d69c99c5a5a99e",
+        "itemIds": [
+          "4db92972661d4ce1ae618512f5b2e2e4"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1085660&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "RAVEN2",
+      "selector": {
+        "store": "epic",
+        "namespace": "8fac4611b4074c73bdc5cc123d505575",
+        "itemIds": [
+          "6662f558e8704962a69ce4ab538896ed"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "The Witcher 3: Wild Hunt — Remastered",
+      "selector": {
+        "store": "epic",
+        "namespace": "14ee004dadc142faaaece5a6270fb628",
+        "itemIds": [
+          "1c3b0f36983d414cb4bb3485342b5de8"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Kingdom Come: Deliverance",
+      "selector": {
+        "store": "epic",
+        "namespace": "ca4058f18b0a4a9e9e2ccc28f7f33000",
+        "itemIds": [
+          "70f6d63a1b0c4f45862a049e9ba085a9"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "SnowRunner",
+      "selector": {
+        "store": "epic",
+        "namespace": "2744acda6a2e493e9894b389b6564df7",
+        "itemIds": [
+          "7b23f1e576ff442ab2d2a0e6b8a2dfcd"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1465360&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Europa Universalis IV",
+      "selector": {
+        "store": "epic",
+        "namespace": "80d3aeb1d7c3434981e0bcbc47700a83",
+        "itemIds": [
+          "e108073b4d0b43db8a169594f74f6db9"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=236850&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Metalstorm",
+      "selector": {
+        "store": "epic",
+        "namespace": "dc09ae8f1aa445b7853b5300c2345d81",
+        "itemIds": [
+          "08433c42f407476481058d7b45ea7d6d"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Borderlands 3",
+      "selector": {
+        "store": "epic",
+        "namespace": "catnip",
+        "itemIds": [
+          "c204662afac64acd8a2117590be477da"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "NTE: Neverness to Everness",
+      "selector": {
+        "store": "epic",
+        "namespace": "c2dd90ea39db4659b6ec77b68acafd79",
+        "itemIds": [
+          "a0e25f3744374b1697d70ba960201d95"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Mount & Blade II: Bannerlord",
+      "selector": {
+        "store": "epic",
+        "namespace": "aeac94c7a11048758064b82f8f8d20ed",
+        "itemIds": [
+          "08e68a8960d4417e9d30ef8a6489df4c"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=261550&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "LEGO® Star Wars™: The Skywalker Saga",
+      "selector": {
+        "store": "epic",
+        "namespace": "9c59efaabb6a48f19b3485d5d9416032",
+        "itemIds": [
+          "0bf4dc213d9c45aaab5df9f60423fa34"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=920210&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "BeamNG.drive",
+      "selector": {
+        "store": "epic",
+        "namespace": "4e53f148899a4565bded9d485880203e",
+        "itemIds": [
+          "5f2a8ad74e2445269fb6c88c52f0d6b9"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Sifu",
+      "selector": {
+        "store": "epic",
+        "namespace": "b7b42e2078524ab386a8b2a9856ef557",
+        "itemIds": [
+          "7c91310756e2410e9637513e56d2df36"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "STAR WARS™ Battlefront™ II: Celebration Edition",
+      "selector": {
+        "store": "epic",
+        "namespace": "b156c3365a5b4cb9a01a5e1108b4e3f4",
+        "itemIds": [
+          "677938c995794ceba53bc6a36885f2a6"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/swfbii-manuals_pc_EN.pdf",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Shadow of the Tomb Raider: Definitive Edition",
+      "selector": {
+        "store": "epic",
+        "namespace": "4b5461ca8d1c488787b5200b420de066",
+        "itemIds": [
+          "e7f90759e0544e42be9391d10a5c6000"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Aniimo",
+      "selector": {
+        "store": "epic",
+        "namespace": "60a36a8a594c49ab9fb58fa33be6156e",
+        "itemIds": [
+          "b79b69aed45b4638bcdd7363a391a8e5"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Alan Wake 2",
+      "selector": {
+        "store": "epic",
+        "namespace": "c4763f236d08423eb47b4c3008779c84",
+        "itemIds": [
+          "d59bd88b62394cdfa8e6911ec385f3dc"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://www.alanwake.com/story/gameplay-assist-alan-wake-2/",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Cities: Skylines",
+      "selector": {
+        "store": "epic",
+        "namespace": "6009be9994c2409099588cde6f3a5ed0",
+        "itemIds": [
+          "1ade8822432c411b8b187784a15cb5d4"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=255710&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Total War: THREE KINGDOMS",
+      "selector": {
+        "store": "epic",
+        "namespace": "817686bfef41431b918f71c5bb3c5db7",
+        "itemIds": [
+          "e511920535c649749f0f18648e5d38be"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=779340&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "EA SPORTS FC™ 25 Standard Edition",
+      "selector": {
+        "store": "epic",
+        "namespace": "b61e8ddd14e94619b7a74cf9d73f86b5",
+        "itemIds": [
+          "f4af8a16d29c475b8283a0cac5b49bf6"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Rise of the Tomb Raider: 20 Year Celebration",
+      "selector": {
+        "store": "epic",
+        "namespace": "48ffecf4a89f4fd496817b0451384f39",
+        "itemIds": [
+          "964b15ed40eb46149886d075ef357894"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Total War: WARHAMMER III",
+      "selector": {
+        "store": "epic",
+        "namespace": "dda64c2956b54f1ba3cd97f6aaee775f",
+        "itemIds": [
+          "5f95289b3be145eeaa023a8f4344b8af",
+          "935f72f7c1c44bc1b6453f4ef9b8b670"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1142710&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Once Human",
+      "selector": {
+        "store": "epic",
+        "namespace": "bb2a74164b4c44d19fe2d45cb8a13edd",
+        "itemIds": [
+          "5bcedd4471574be0ad4e28342060c947"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Fallout: New Vegas",
+      "selector": {
+        "store": "epic",
+        "namespace": "3428aaab2c674c98b3acb789dcfaa548",
+        "itemIds": [
+          "05d627d943a4435cb3fce0a0daedd014"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=22380&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "World of Warships",
+      "selector": {
+        "store": "epic",
+        "namespace": "84c76746bce94effb8e1047fabfd7eb7",
+        "itemIds": [
+          "9f6e3a7758fe468ab12187a1ead11829"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {
+        "jump": {
+          "key": "LeftShift",
+          "label": "Binocular view"
+        },
+        "crouch": {
+          "key": "LeftCtrl",
+          "label": "Cursor modifier"
+        },
+        "reload": {
+          "key": "R",
+          "label": "Damage control"
+        },
+        "use": {
+          "key": "T",
+          "label": "Consumable"
+        },
+        "melee": {
+          "key": "Q",
+          "label": "Rudder left"
+        },
+        "sprint": {
+          "key": "E",
+          "label": "Rudder right"
+        },
+        "inventory": {
+          "key": "Tab",
+          "label": "Teams"
+        },
+        "map": {
+          "key": "M",
+          "label": "Map"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Ship-control starter: left stick uses W/S throttle and A/D rudder; triggers fire/secondary mouse. Check consumable bindings for your ship. Not tested online.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=552990&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "F1® Manager 2024",
+      "selector": {
+        "store": "epic",
+        "namespace": "53ea1f0a585f4fbc9c8adc6b76af1165",
+        "itemIds": [
+          "9881250ba4e5476ebba231b15dfcbd38"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2591280&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Jurassic World Evolution 2",
+      "selector": {
+        "store": "epic",
+        "namespace": "4817ba5c11504724ba4d5817c8995dff",
+        "itemIds": [
+          "95fd31c5b4c54bb4ac9105ee14dbb500"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1244460&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Knightica",
+      "selector": {
+        "store": "epic",
+        "namespace": "02d659f31e1c43a78c43fd9fd9edc089",
+        "itemIds": [
+          "abf4eb9c26e24912ae58d2036745d5cf"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Shop Titans",
+      "selector": {
+        "store": "epic",
+        "namespace": "9696e0c7c26841789a152588c744d506",
+        "itemIds": [
+          "0d2ccd8ab48f4aa1a5469a0df37de84d"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1258080&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Control",
+      "selector": {
+        "store": "epic",
+        "namespace": "calluna",
+        "itemIds": [
+          "a844e5b523564c979b13b6677a9d4c85"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=870780&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "The Lord of The Rings: Return to Moria™",
+      "selector": {
+        "store": "epic",
+        "namespace": "1d6b5762a1d643a4830481c44d59abfb",
+        "itemIds": [
+          "bbdcdc570fbf4c998b4963de11e24501"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2933130&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Elite Dangerous",
+      "selector": {
+        "store": "epic",
+        "namespace": "3db17abfd650423f993291624b1b2ac1",
+        "itemIds": [
+          "eab3575feb67458b9753fe2d8cebf4df"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=359320&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "The Outlast Trials",
+      "selector": {
+        "store": "epic",
+        "namespace": "6504cc61472e498796e0b4963a201438",
+        "itemIds": [
+          "c49bb34a10d845f78f0337ec1ce3df58"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Asphalt Legends",
+      "selector": {
+        "store": "epic",
+        "namespace": "9159cceaae3e48bc9a5ec237d7a4f388",
+        "itemIds": [
+          "4851f7a90c2c4a319113cd273dd90f98"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "SMITE 2",
+      "selector": {
+        "store": "epic",
+        "namespace": "16ed9f15b1b449ccb59cb610b13df5b8",
+        "itemIds": [
+          "e4ce89d3da2a4a929e3d064c9084f266"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2437170&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Disney Dreamlight Valley",
+      "selector": {
+        "store": "epic",
+        "namespace": "7e2ec8a47b8d41528eb6dd2efd2b1abc",
+        "itemIds": [
+          "b93f2cf6e43540898560787cacf8a587"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Tomb Raider GAME OF THE YEAR EDITION",
+      "selector": {
+        "store": "epic",
+        "namespace": "caca23a0954f4c1aba1fdd7e277b81e2",
+        "itemIds": [
+          "eafc148cbabf4906bff7386ff6a209d2"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Arena Breakout: Infinite",
+      "selector": {
+        "store": "epic",
+        "namespace": "6c8394f0a8b748a68503b1c339c19616",
+        "itemIds": [
+          "53cba4de67b44c4c909f6aacb62f66db"
+        ],
+        "appNames": []
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2073620&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Marvel's Guardians of the Galaxy",
+      "selector": {
+        "store": "epic",
+        "namespace": "2a09fb19b47f46dfb11ebd382f132a8f",
+        "itemIds": [
+          "8343c87ac050421c93516acde139bf6a"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "The Long Dark",
+      "selector": {
+        "store": "epic",
+        "namespace": "58dfcd1952ee48c1a1fa31c6ace5fe3d",
+        "itemIds": [
+          "f07320a38c7e483fad9f49a2c7f2dff5"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=305620&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "God of War",
+      "selector": {
+        "store": "epic",
+        "namespace": "3ddd6a590da64e3686042d108968a6b2",
+        "itemIds": [
+          "1d6fdab4680a4caabbcb1399acee6440"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1593500&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Farming Simulator 19",
+      "selector": {
+        "store": "epic",
+        "namespace": "493e9ad801e8487497fe7840cb8404bb",
+        "itemIds": [
+          "71f715473dea4f8ebe5b215b408f77c1"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=787860&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "The Elder Scrolls Online",
+      "selector": {
+        "store": "epic",
+        "namespace": "27aa2ebdcda14b3bb8a669aab73ca55f",
+        "itemIds": [
+          "a442457979cf4f459612a9f4207aba16",
+          "42917e5048494666906dee5e6fef5f34"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=306130&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Detroit: Become Human",
+      "selector": {
+        "store": "epic",
+        "namespace": "columbine",
+        "itemIds": [
+          "3ebe3a6566804e19bcf7623d499e8190"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1222140&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Vampire Survivors",
+      "selector": {
+        "store": "epic",
+        "namespace": "a4e77bc04aa440a096962c14b63a41e8",
+        "itemIds": [
+          "bb1948724089427b8c7b0d14cccffccd"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Delta Force",
+      "selector": {
+        "store": "epic",
+        "namespace": "3e2c28241611405aa231308a39bee638",
+        "itemIds": [
+          "f366215091d04c9590f2a2c04b7b8469"
+        ],
+        "appNames": []
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2507950&l=english&cc=us",
+        "https://api.egdata.app/collections/most-played?limit=50&page=2"
+      ]
+    },
+    {
+      "title": "Ultima™ VII: The Complete Edition",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Ultima™ VII: The Complete Edition"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Classic Ultima cursor starter. Hold LT (right mouse button) while pointing to move; tap RT (left mouse button) for selection. Both mouse buttons are available independently for combined inputs. Menus/inventory use the cursor; text requires a keyboard.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3067540&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Ultima™ VIII Gold Edition",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Ultima™ VIII Gold Edition"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Classic Ultima cursor starter. Hold LT (right mouse button) while pointing to move; tap RT (left mouse button) for selection. Both mouse buttons are available independently for combined inputs. Menus/inventory use the cursor; text requires a keyboard.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3067550&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "EA SPORTS FC™ 27",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "EA SPORTS FC™ 27"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4080220&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "STAR WARS Zero Company™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "STAR WARS Zero Company™"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2075800&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "EA SPORTS™ Madden NFL 27",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "EA SPORTS™ Madden NFL 27"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3940610&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "EA SPORTS™ College Football 27",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "EA SPORTS™ College Football 27"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=4032350&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "The Sims™ 2 Legacy Collection",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "The Sims™ 2 Legacy Collection"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {
+        "space": {
+          "key": "P",
+          "label": "Pause"
+        },
+        "inventory": {
+          "key": "Space",
+          "label": "Next Sim"
+        },
+        "previous": {
+          "key": "Comma",
+          "label": "Rotate left"
+        },
+        "next": {
+          "key": "Period",
+          "label": "Rotate right"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "P",
+        "PageUp",
+        "PageDown",
+        "Home",
+        "End"
+      ],
+      "notes": "Sims cursor starter: triggers click/drag, X pauses, LB+A/B/X select speed 1/2/3. Build objects and menus use the right-stick cursor. Review shortcuts for the installed Sims version.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3314070&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "The Sims™: Legacy Collection",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "The Sims™: Legacy Collection"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {
+        "space": {
+          "key": "P",
+          "label": "Pause"
+        },
+        "inventory": {
+          "key": "Space",
+          "label": "Next Sim"
+        },
+        "previous": {
+          "key": "Comma",
+          "label": "Rotate left"
+        },
+        "next": {
+          "key": "Period",
+          "label": "Rotate right"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "P",
+        "PageUp",
+        "PageDown",
+        "Home",
+        "End"
+      ],
+      "notes": "Sims cursor starter: triggers click/drag, X pauses, LB+A/B/X select speed 1/2/3. Build objects and menus use the right-stick cursor. Review shortcuts for the installed Sims version.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3314060&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "The Sims™: 25th Birthday Bundle",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "The Sims™: 25th Birthday Bundle"
+        ]
+      },
+      "strategy": "excluded",
+      "assurance": "not_a_game",
+      "notes": "Purchase bundle. Controller layouts apply to its installed Sims and Sims 2 games individually.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Battlefield™ REDSEC",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Battlefield™ REDSEC"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3028330&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Battlefield™ 6",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Battlefield™ 6"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2807960&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "EA SPORTS FC™ 26",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "EA SPORTS FC™ 26"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3405690&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "EA SPORTS™ Madden NFL 26",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "EA SPORTS™ Madden NFL 26"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3230400&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "F1® 25",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "F1® 25"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3059520&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "EA SPORTS FC™ 25",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "EA SPORTS FC™ 25"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2669320&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "F1® 24",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "F1® 24"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2488620&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Tales of Kenzera™: ZAU",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Tales of Kenzera™: ZAU"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2316580&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Super Mega Baseball™ 4",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Super Mega Baseball™ 4"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1487210&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "EA SPORTS™ WRC",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "EA SPORTS™ WRC"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1849250&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "EA SPORTS FC™24",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "EA SPORTS FC™24"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2195250&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "STAR WARS Jedi: Survivor™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "STAR WARS Jedi: Survivor™"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1774580&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "EA SPORTS™ PGA TOUR™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "EA SPORTS™ PGA TOUR™"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1677350&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "WILD HEARTS™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "WILD HEARTS™"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1938010&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Dead Space™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dead Space™"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1693980&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Mass Effect™ 3 (2012)",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Mass Effect™ 3 (2012)"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {
+        "jump": {
+          "key": "Space",
+          "label": "Use / sprint / cover"
+        },
+        "use": {
+          "key": "Space",
+          "label": "Use / sprint / cover"
+        },
+        "crouch": {
+          "key": "LeftShift",
+          "label": "Combat HUD"
+        },
+        "melee": {
+          "key": "F",
+          "label": "Melee"
+        },
+        "sprint": {
+          "key": "Space",
+          "label": "Sprint / cover"
+        },
+        "map": {
+          "key": "V",
+          "label": "Journal / V"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Original 2012 PC release starter, not Legendary Edition. Space performs contextual use/cover/sprint; Shift opens the combat HUD. Review your custom bindings before play.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Crysis 2 Remastered",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Crysis 2 Remastered"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2096600&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Crysis 3 Remastered",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Crysis 3 Remastered"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2096610&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Need for Speed™ Unbound",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Need for Speed™ Unbound"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1846380&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "GRID Legends",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "GRID Legends"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1307710&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Battlefield™ 2042",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Battlefield™ 2042"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1517290&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Crysis Remastered",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Crysis Remastered"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1715130&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Lost in Random™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Lost in Random™"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1462570&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Mass Effect™ Legendary Edition",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Mass Effect™ Legendary Edition"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1328670&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "It Takes Two",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "It Takes Two"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1426210&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Need for Speed™ Hot Pursuit Remastered",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Need for Speed™ Hot Pursuit Remastered"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1328660&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "STAR WARS™: Squadrons",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "STAR WARS™: Squadrons"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1222730&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Command & Conquer™ Remastered Collection",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer™ Remastered Collection"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1213210&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Super Mega Baseball 3",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Super Mega Baseball 3"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=988910&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "STAR WARS Jedi: Fallen Order™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "STAR WARS Jedi: Fallen Order™"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1172380&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Need for Speed™ Heat",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Need for Speed™ Heat"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1222680&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Plants vs. Zombies™: Battle for Neighborville",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Plants vs. Zombies™: Battle for Neighborville"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1262240&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Sea of Solitude",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Sea of Solitude"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1225590&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Apex Legends",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Apex Legends"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1172470&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Battlefield V",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Battlefield V"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1238810&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Burnout™ Paradise Remastered",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Burnout™ Paradise Remastered"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1238080&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Unravel Two",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Unravel Two"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1225570&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "A Way Out",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "A Way Out"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1222700&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Fe",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Fe"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1225580&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "STAR WARS™ Battlefront™ II",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "STAR WARS™ Battlefront™ II"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/swfbii-manuals_pc_EN.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=1237950&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Need for Speed™ Payback",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Need for Speed™ Payback"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/nfspayback-manuals_pc_EN-US.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=1262580&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Mass Effect: Andromeda",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Mass Effect: Andromeda"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1238000&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Titanfall 2",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Titanfall 2"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1237970&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Battlefield 1",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Battlefield 1"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1238840&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Mirror's Edge™ Catalyst",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Mirror's Edge™ Catalyst"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1233570&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Need for Speed",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Need for Speed"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1262540&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Plants vs. Zombies Garden Warfare 2",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Plants vs. Zombies Garden Warfare 2"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/pvz-garden-warfare-2-manual_PC_na.pdf",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Unravel",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Unravel"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1225560&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "STAR WARS™ Battlefront™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "STAR WARS™ Battlefront™"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1237980&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Dragon Age: Inquisition",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dragon Age: Inquisition"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1222690&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Super Mega Baseball: Extra Innings",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Super Mega Baseball: Extra Innings"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=314070&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Battlefield™ Hardline",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Battlefield™ Hardline"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1238880&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "The Sims™ 4",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "The Sims™ 4"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {
+        "space": {
+          "key": "P",
+          "label": "Pause"
+        },
+        "inventory": {
+          "key": "Space",
+          "label": "Next Sim"
+        },
+        "previous": {
+          "key": "Comma",
+          "label": "Rotate left"
+        },
+        "next": {
+          "key": "Period",
+          "label": "Rotate right"
+        }
+      },
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "P",
+        "PageUp",
+        "PageDown",
+        "Home",
+        "End"
+      ],
+      "notes": "Sims cursor starter: triggers click/drag, X pauses, LB+A/B/X select speed 1/2/3. Build objects and menus use the right-stick cursor. Review shortcuts for the installed Sims version.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1222670&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Plants vs. Zombies™ Garden Warfare",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Plants vs. Zombies™ Garden Warfare"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Need for Speed™ Rivals",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Need for Speed™ Rivals"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1262600&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Battlefield 4",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Battlefield 4"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Uses the game's own PC controller layout. Existing bindings are preserved; menus or the store client may still require a mouse.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1238860&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Amazing Adventures Riddle of the Two Knights™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Amazing Adventures Riddle of the Two Knights™"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "SimCity™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "SimCity™"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Dead Space 3",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dead Space 3"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "Select the controller in the game’s Controller Settings if it is disabled. Native layout; existing settings are preserved.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/dead-space-3-manuals_PC.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=1238060&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Need for Speed™ Most Wanted",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Need for Speed™ Most Wanted"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "declared",
+      "notes": "2012 Fairhaven release; native Xbox controller layout. This entry does not identify the 2005 Black Edition.",
+      "sources": [
+        "https://eaassets-a.akamaihd.net/eahelp/manuals/need-for-speed-most-wanted-manuals_PC.pdf",
+        "https://store.steampowered.com/api/appdetails?appids=1262560&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Medal of Honor Warfighter",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Medal of Honor Warfighter"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Warp",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Warp"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "WASD and mouse starter layout. These bindings are suggested defaults, not confirmed game-specific controls. Review the controls overlay and adjust bindings to match the game. No online compatibility has been verified.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Vacation Quest™ - Australia",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Vacation Quest™ - Australia"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Mystery P.I.™ - The Curious Case of Counterfeit Cove",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Mystery P.I.™ - The Curious Case of Counterfeit Cove"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Bejeweled 3",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Bejeweled 3"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Suggested cursor and shortcut layout, not a verified game-specific control scheme. Check the game's bindings before playing.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=78000&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Dungeon Keeper™",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dungeon Keeper™"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=3946420&l=english&cc=us",
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Syndicate™ (1993)",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Syndicate™ (1993)"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "shortcuts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "notes": "Strategy cursor starter: triggers select/command, left stick sends camera arrows, D-pad up/down scrolls or zooms, RB/LS hold Shift/Ctrl for selection. Hold LB for numeric shortcuts. Confirm the game’s mouse-button and camera settings.",
+      "sources": [
+        "https://www.ea.com/games/library/pc-games"
+      ]
+    },
+    {
+      "title": "Command & Conquer Red Alert 3",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer Red Alert 3"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=17480&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Command & Conquer Red Alert 3",
+      "selector": {
+        "store": "steam",
+        "storeId": "17480"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=17480&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Command & Conquer 3 Tiberium Wars",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer 3 Tiberium Wars"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24790&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Command & Conquer 3 Tiberium Wars",
+      "selector": {
+        "store": "steam",
+        "storeId": "24790"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24790&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Command & Conquer Red Alert 3 - Uprising",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer Red Alert 3 - Uprising"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24800&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Command & Conquer Red Alert 3 - Uprising",
+      "selector": {
+        "store": "steam",
+        "storeId": "24800"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24800&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Command & Conquer 3: Kane’s Wrath",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Command & Conquer 3: Kane’s Wrath"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24810&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Command & Conquer 3: Kane’s Wrath",
+      "selector": {
+        "store": "steam",
+        "storeId": "24810"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24810&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "SimCity 4 Deluxe Edition",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "SimCity 4 Deluxe Edition"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24780&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "SimCity 4 Deluxe Edition",
+      "selector": {
+        "store": "steam",
+        "storeId": "24780"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24780&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "SimCity 3000 Unlimited",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "SimCity 3000 Unlimited"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2741560&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "SimCity 3000 Unlimited",
+      "selector": {
+        "store": "steam",
+        "storeId": "2741560"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "cursor",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=2741560&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Dragon Age II: Ultimate Edition",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dragon Age II: Ultimate Edition"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1238040&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Dragon Age II: Ultimate Edition",
+      "selector": {
+        "store": "steam",
+        "storeId": "1238040"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1238040&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Mass Effect 2 (2010 Edition)",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Mass Effect 2 (2010 Edition)"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24980&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Mass Effect 2 (2010 Edition)",
+      "selector": {
+        "store": "steam",
+        "storeId": "24980"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24980&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Dead Space (2008)",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dead Space (2008)"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=17470&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Dead Space (2008)",
+      "selector": {
+        "store": "steam",
+        "storeId": "17470"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=17470&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Dead Space 2",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Dead Space 2"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=47780&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Dead Space 2",
+      "selector": {
+        "store": "steam",
+        "storeId": "47780"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=47780&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Crysis",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Crysis"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=17300&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Crysis",
+      "selector": {
+        "store": "steam",
+        "storeId": "17300"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=17300&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Crysis 2 - Maximum Edition",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Crysis 2 - Maximum Edition"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=108800&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Crysis 2 - Maximum Edition",
+      "selector": {
+        "store": "steam",
+        "storeId": "108800"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=108800&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Crysis 3",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Crysis 3"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1282690&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Crysis 3",
+      "selector": {
+        "store": "steam",
+        "storeId": "1282690"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "full",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=1282690&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Kingdoms of Amalur: Reckoning",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Kingdoms of Amalur: Reckoning"
+        ]
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=102500&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Kingdoms of Amalur: Reckoning",
+      "selector": {
+        "store": "steam",
+        "storeId": "102500"
+      },
+      "strategy": "native",
+      "assurance": "publisher_declared",
+      "support": "partial",
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=102500&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Medal of Honor: Airborne",
+      "selector": {
+        "store": "ea",
+        "titles": [
+          "Medal of Honor: Airborne"
+        ]
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24840&l=english&cc=us"
+      ]
+    },
+    {
+      "title": "Medal of Honor: Airborne",
+      "selector": {
+        "store": "steam",
+        "storeId": "24840"
+      },
+      "strategy": "keyboard_mouse",
+      "assurance": "starter",
+      "template": "fps",
+      "keys": {},
+      "notes": "Origin-era PC release. Suggested keyboard/mouse layout; compare with your game's bindings.",
+      "sources": [
+        "https://store.steampowered.com/api/appdetails?appids=24840&l=english&cc=us"
+      ]
+    }
+  ]
+}

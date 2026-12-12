@@ -1,5 +1,39 @@
 # Game reliability: integrated status and remaining acceptance
 
+## December 12 — expanded store controller pack
+
+The deterministic pack now resolves 306 store-specific entries: 219 native
+controller declarations, 80 opt-in keyboard/mouse starter layouts, and seven
+excluded utility/bundle entries. These are not 306 unique games. Scope is the
+100-entry Steam chart snapshot, 100-entry Epic snapshot, 76 current EA listings,
+and 15 additional Origin-era releases represented for both EA and Steam.
+Existing manual-sourced Dragon Age: Origins and Mass Effect profiles take
+precedence over starter recipes.
+
+Native declarations use storefront metadata and linked publisher PC sources.
+Starter layouts explicitly disclose their unverified status in the launch
+choice; they do not establish native capability or overwrite game settings.
+Exact Steam IDs, Epic namespace/item IDs, and EA edition titles select recipes.
+Imported slugs retain their custom prefix, selected editions reach capability
+lookup, and Steam catalog imports retain store identity. The input host now
+supports wheel events; shared key bindings release only after every holder lets
+go. The existing Controls view provides the active mapping and sensitivity.
+
+Validation: full launcher suite passed 1,437 tests with two skipped and zero
+failures. Subsequent focused scanner, pack, and renderer checks passed 34 tests,
+including the final Steam metadata and imported-identity changes. Changed-module
+lint and diff checks passed. The Windows self-contained input host built with
+.NET 6.0.428. No live gameplay or anti-cheat verification was performed.
+
+The user's complete profile request is **not yet fulfilled**: generic starters
+still need individual binding research and gameplay acceptance; the chart's
+utility entries have not been backfilled to reach 100 actual Steam games; and
+15 legacy releases are not an exhaustive inventory of all retired Origin games.
+Do not present this pack as verified coverage of every requested game. Catalog
+and production data remain unchanged. Sources and recipe decisions are checked
+in beside the generated pack. Regenerate with
+`node launcher/scripts/build-store-controller-pack.cjs`.
+
 ## December 12 — EA scanning and expanded controller coverage (in progress)
 
 EA app/Origin discovery reads installed DiP manifests from standard libraries,

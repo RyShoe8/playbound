@@ -82,13 +82,15 @@ export async function gameSupportsController(detail, slug) {
     detail?.editionSlug,
   ]
     .filter(Boolean)
-    .map((s) => String(s).toLowerCase().replace(/^custom-/, ""));
-  const uniqueCandidates = [...new Set(candidates)];
+    .map((s) => String(s).toLowerCase());
+  // Installed store profiles are keyed by the complete import slug. Keep the
+  // legacy stripped alias only after trying the real install identity.
+  const uniqueCandidates = [...new Set([...candidates, ...candidates.map(s => s.replace(/^custom-/, ""))])];
 
   // 1. Controller configuration profile or native runner exists for this title or edition
   for (const candidate of uniqueCandidates) {
     try {
-      const support = await window.playbound.getControllerSupport?.(candidate);
+      const support = await window.playbound.getControllerSupport?.(candidate, detail?.editionSlug || null);
       if (support && (support.kind === "native" || support.kind === "config" || support.kind === "unwritable")) {
         return true;
       }
@@ -195,6 +197,7 @@ export function promptPlayControllerChoice(opts = {}) {
   const title = opts.title || "this game";
   const enhancedOnly = opts.playBoundControlsOnly === true;
   const preview = opts.playBoundControlsPreview === true;
+  const starter = opts.playBoundControlsStarter === true;
   const supplementsNativePad = opts.supplementsNativePad === true;
   const flightstick = opts.flightstick === true;
   const controller = opts.controller !== false;
@@ -234,10 +237,10 @@ export function promptPlayControllerChoice(opts = {}) {
             </div>
             <div class="phone-controller-choice-text">
               <div class="phone-controller-choice-header">
-                <span class="phone-controller-choice-title">${preview ? "PlayBound Controls Preview" : enhancedOnly ? "PlayBound Controls" : "Controller (Gamepad)"}</span>
+                <span class="phone-controller-choice-title">${starter ? "Controller Starter Layout" : preview ? "PlayBound Controls Preview" : enhancedOnly ? "PlayBound Controls" : "Controller (Gamepad)"}</span>
                 <span class="phone-controller-choice-tag">${preview ? "Testing" : enhancedOnly ? "Enhanced" : "Direct"}</span>
               </div>
-              <span class="phone-controller-choice-sub">${supplementsNativePad ? "Triggers control the flippers; the game's native pad controls the plunger and nudge. This layout is still being tested." : preview ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls. This layout is still being tested." : enhancedOnly ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls." : "Use a connected Xbox, PlayStation, Switch Pro, or USB controller with this game's own controller controls."}</span>
+              <span class="phone-controller-choice-sub">${supplementsNativePad ? "Triggers control the flippers; the game's native pad controls the plunger and nudge. This layout is still being tested." : starter ? "Suggested keyboard/mouse mapping. Check the bindings in Controls before playing; this layout has not been verified for this game." : preview ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls. This layout is still being tested." : enhancedOnly ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls." : "Use a connected Xbox, PlayStation, Switch Pro, or USB controller with this game's own controller controls."}</span>
             </div>
           </button>` : ""}
 
@@ -594,11 +597,13 @@ export async function maybeOfferPhoneControllerThenPlay(detail, playFn, slug) {
   const gameSlug = detail?.gameSlug || slug || detail?.slug;
   let enhancedAvailable = false;
   let enhancedPreview = false;
+  let enhancedStarter = false;
   let enhancedSupplemental = false;
   try {
     const availability = await pb()?.getPlayBoundControlsAvailability?.(gameSlug, detail?.editionSlug || null);
     enhancedAvailable = Boolean(availability?.available);
     enhancedPreview = enhancedAvailable && Boolean(availability?.preview);
+    enhancedStarter = availability?.assurance === "starter";
     enhancedSupplemental = enhancedAvailable && Boolean(availability?.supplementsNativePad);
     if (!enhancedAvailable && availability?.reason) console.info(`[playbound-controls] no controls popup for ${gameSlug}: ${availability.reason}`);
   } catch {
@@ -623,6 +628,7 @@ export async function maybeOfferPhoneControllerThenPlay(detail, playFn, slug) {
     title: detail?.title || detail?.editionName || "This game",
     playBoundControlsOnly: enhancedAvailable,
     playBoundControlsPreview: enhancedPreview,
+    playBoundControlsStarter: enhancedStarter,
     supplementsNativePad: enhancedSupplemental,
     flightstick: hasFlightstick,
     controller: hasController,

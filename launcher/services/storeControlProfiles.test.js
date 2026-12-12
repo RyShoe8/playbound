@@ -11,12 +11,15 @@ const coverage = require("./inputEngine/store-controller-coverage.json");
 test("store declarations match exact IDs and do not promote utilities or unknown entries", () => {
   assert.equal(coverage.entries.filter(item => item.store === "steam").length, 100);
   assert.equal(coverage.entries.filter(item => item.store === "epic").length, 100);
-  for (const entry of coverage.entries) {
-    const result = storeControllerSupport({ store: entry.store, storeId: entry.storeId, storeNamespace: entry.namespace, storeItemId: entry.itemIds?.[0] });
-    if (entry.support !== "unknown" && (!entry.type || entry.type === "game") && (entry.store === "steam" || entry.itemIds?.length)) {
+  const pack = require("./inputEngine/store-controller-pack.json");
+  for (const entry of pack.entries) {
+    const selector = entry.selector;
+    const record = { store: selector.store, storeId: selector.storeId, storeNamespace: selector.namespace, storeItemId: selector.itemIds?.[0], title: selector.titles?.[0] };
+    const result = storeControllerSupport(record);
+    if (entry.strategy === "native") {
       assert.equal(result?.kind, "native", entry.title);
       assert.equal(result.verified, false);
-    } else assert.equal(result, null);
+    } else assert.equal(result, null, entry.title);
   }
   assert.equal(storeControllerSupport({ store: "epic", storeId: "Fortnite" }), null);
   assert.equal(storeControllerSupport({ store: "steam", storeId: "7300", title: "Counter-Strike 2" }), null);

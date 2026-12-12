@@ -101,3 +101,15 @@ test("a non-native OutRun profile offers PlayBound Controls instead of forcing k
     globalThis.document = oldDocument;
   }
 });
+
+
+test("imported identity and selected edition reach controller support unchanged", async () => {
+  const oldWindow = globalThis.window;
+  const calls = [];
+  try {
+    globalThis.window = { playbound: { getControllerSupport: async (...args) => { calls.push(args); return { kind: "native" }; } } };
+    const { gameSupportsController } = await import("./phoneController.js");
+    assert.equal(await gameSupportsController({ gameSlug: "custom-steam-123", editionSlug: "original" }, "custom-steam-123"), true);
+    assert.deepEqual(calls, [["custom-steam-123", "original"]]);
+  } finally { globalThis.window = oldWindow; }
+});

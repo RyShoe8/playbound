@@ -4153,7 +4153,7 @@ async function listLibraryScanCandidates() {
     const knownPaths = new Set([...found, ...installedRecords]
       .filter((item) => item?.exe).map((item) => normalizeFsPath(item.exe)));
     for (const item of inventory) {
-      // Preserve Epic's launch route even when a catalog folder found the same install.
+      // Preserve store identity when a catalog folder found the same install.
       const inInstall = (exe) => {
         if (!exe) return false;
         const relative = path.relative(item.dir, exe);
@@ -4161,8 +4161,8 @@ async function listLibraryScanCandidates() {
       };
       if (installedRecords.some((record) => inInstall(record?.exe) && exeOnDisk(record))) continue;
       const catalogMatch = found.find((candidate) => inInstall(candidate.exe));
-      if (catalogMatch && ["epic", "ea"].includes(item.store)) {
-        Object.assign(catalogMatch, { exe: item.exe, store: item.store, storeId: item.storeId, storeNamespace: item.storeNamespace, storeItemId: item.storeItemId, dir: item.dir });
+      if (catalogMatch && ["steam", "epic", "ea"].includes(item.store)) {
+        Object.assign(catalogMatch, { exe: item.store === "steam" ? catalogMatch.exe : item.exe, store: item.store, storeId: item.storeId, storeNamespace: item.storeNamespace, storeItemId: item.storeItemId, dir: item.dir });
         knownPaths.add(normalizeFsPath(item.exe));
       }
       if (knownPaths.has(normalizeFsPath(item.exe)) || exeOnDisk(installed[item.slug])) continue;
@@ -4197,7 +4197,7 @@ function addScannedLibraryGames(slugs) {
       (scanned && exeOnDisk(scanned)) || findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) || findKnownExecutable(entry);
     if (!known) continue;
     markInstalledFromExe(slug, entry, known, existing?.version || "detected");
-    if (["epic", "ea"].includes(scanned?.store)) {
+    if (["steam", "epic", "ea"].includes(scanned?.store)) {
       const latest = loadState();
       const record = latest[slug];
       if (record) {
@@ -13192,11 +13192,13 @@ ipcMain.handle("gamepad-bridge-start", async (_event, profile) => {
 });
 ipcMain.handle("gamepad-bridge-stop", async () => gamepadBridge.stopBridge());
 ipcMain.on("gamepad-bridge-frame", (_event, frame) => gamepadBridge.applyInputFrame(frame));
-ipcMain.handle("get-controller-support", (_event, slug) => {
+ipcMain.handle("get-controller-support", (_event, slug, editionSlug = null) => {
   try {
     const { controllerSupportFor } = require("./services/gameControllerConfig");
     const known = controllerSupportFor(slug);
-    return known.kind !== "unknown" ? known : require("./services/storeControllerSupport").storeControllerSupport(loadState()[slug]) || known;
+    const game = loadState()[slug];
+    const installed = editionSlug ? game?.editions?.[editionSlug] : game;
+    return known.kind !== "unknown" ? known : require("./services/storeControllerSupport").storeControllerSupport(installed) || known;
   } catch (err) {
     return { kind: "unknown", note: err?.message };
   }
@@ -15551,7 +15553,7 @@ ipcMain.handle("get-playbound-controls-availability", async (_event, slug, editi
   // launch dialog keeps its ordinary Controller choice and this activates
   // underneath it, so it is not offered as an alternative control scheme.
   if (profile?.supplementsNativePad && slug !== "visual-pinball-x") return { available: false };
-  return { available: Boolean(profile), preview: Boolean(profile?.status === "testing"), supplementsNativePad: Boolean(profile?.supplementsNativePad), name: profile?.name || null, reason: reason || null };
+  return { available: Boolean(profile), preview: Boolean(profile?.status === "testing"), supplementsNativePad: Boolean(profile?.supplementsNativePad), name: profile?.name || null, assurance: profile?.assurance || null, reason: reason || null };
 });
 ipcMain.handle("get-overlay-shortcut", () => ({
   accelerator: overlayShortcut(),
