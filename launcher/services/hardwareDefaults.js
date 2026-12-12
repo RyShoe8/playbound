@@ -4,6 +4,33 @@ const fs = require("fs");
 const path = require("path");
 const { expandPath } = require("./launchFixes/catalogFixes");
 
+const xmlName = value => typeof value === "string" && /^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(value) && value !== "xmlns";
+function xmlAttributes(values) {
+  if (!values || typeof values !== "object" || Array.isArray(values) || Object.keys(values).length > 100) throw new Error("Invalid XML attributes");
+  return Object.entries(values).map(([name, value]) => {
+    if (!xmlName(name) || !["string", "number", "boolean"].includes(typeof value) ||
+      (typeof value === "number" && !Number.isFinite(value))) throw new Error("Invalid XML attribute");
+    const text = String(value);
+    if (text.length > 2000 || [...text].some(c => {
+      const n = c.codePointAt(0);
+      return (n < 32 && ![9, 10, 13].includes(n)) || (n >= 0xd800 && n <= 0xdfff) || n === 0xfffe || n === 0xffff;
+    })) throw new Error("Invalid XML attribute value");
+    const escaped = text.replace(/[&<>"'\t\n\r]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;", "\t": "&#9;", "\n": "&#10;", "\r": "&#13;" })[c]);
+    return ` ${name}="${escaped}"`;
+  }).join("");
+}
+
+/** Attribute-based settings only: no raw XML, DTDs, namespaces or external entities. */
+function serializeHardwareXml(root, attributes, values) {
+  if (!xmlName(root) || !values || typeof values !== "object" || Array.isArray(values) || Object.keys(values).length > 100) throw new Error("Invalid XML settings");
+  const opening = `<${root}${xmlAttributes(attributes || {})}>`;
+  const elements = Object.entries(values).map(([name, attrs]) => {
+    if (!xmlName(name)) throw new Error("Invalid XML element");
+    return `  <${name}${xmlAttributes(attrs)} />`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n${opening}\n${elements.join("\n")}\n</${root}>\n`;
+}
+
 /** Catalog order is deliberate: first matching tested profile wins. Unknown hardware never qualifies. */
 function selectProfile(profiles, hardware) {
   const ram = hardware?.memory?.totalMB;
@@ -51,6 +78,8 @@ async function applyHardwareDefaults(rule, ctx) {
     }).join("\n");
   } else if (rule.params.format === "json") {
     body = JSON.stringify(values, null, 2) + "\n";
+  } else if (rule.params.format === "xml") {
+    body = serializeHardwareXml(rule.params.xmlRoot, rule.params.xmlAttributes, values);
   } else throw new Error("Unknown hardware settings format");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   try { fs.writeFileSync(file, body, { encoding: "utf8", flag: "wx" }); }
@@ -58,4 +87,4 @@ async function applyHardwareDefaults(rule, ctx) {
   return { status: "created", profile: profile.label };
 }
 
-module.exports = { selectProfile, applyHardwareDefaults };
+module.exports = { selectProfile, applyHardwareDefaults, serializeHardwareXml };

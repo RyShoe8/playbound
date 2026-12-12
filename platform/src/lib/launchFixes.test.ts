@@ -217,6 +217,16 @@ describe("launch fixes", () => {
     rule.params.profiles[0].minRamMB = -1;
     expect(launchFixesSchema.safeParse({ configs: [rule] }).success).toBe(false);
   });
+  it("validates attribute-only XML hardware defaults", () => {
+    const params = { format: "xml", xmlRoot: "settings", xmlAttributes: { version: 1 }, profiles: [{ label: "Low", values: { Video: { width: 1280, fullscreen: false, caption: "<&🎮" } } }] };
+    const parse = (value: unknown) => launchFixesSchema.safeParse({ configs: [{ writer: "hardware-defaults", path: "{installDir}/config.xml", params: value }] }).success;
+    expect(parse(params)).toBe(true);
+    for (const xmlRoot of [undefined, "xmlns", "a:b", "a><b"]) expect(parse({ ...params, xmlRoot })).toBe(false);
+    for (const attrs of [null, [], "raw XML", { bad: {} }, { bad: "\u0000" }, { bad: "\ud800" }, { bad: Infinity }, { xmlns: "external" }]) {
+      expect(parse({ ...params, profiles: [{ label: "Low", values: { Video: attrs } }] })).toBe(false);
+    }
+    for (const format of ["json", "ini"]) expect(parse({ ...params, format })).toBe(false);
+  });
   it("accepts integrated GPU gates and rejects contradictory GPU requirements", () => {
     const profile = { label: "Integrated", integratedGpu: true, values: { quality: "low" } };
     const parse = (p: unknown) => launchFixesSchema.safeParse({ configs: [{ writer: "hardware-defaults", path: "{installDir}/settings.json", params: { format: "json", profiles: [p] } }] });

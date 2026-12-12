@@ -4,10 +4,46 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { selectProfile, applyHardwareDefaults } = require("./hardwareDefaults");
+const { DOMParser } = require("@xmldom/xmldom");
 const profiles = [
   { label: "High", minRamMB: 16000, minVramMB: 6000, dedicatedGpu: true, values: { quality: "high" } },
   { label: "Balanced", minRamMB: 8000, values: { quality: "medium" } },
 ];
+test("XML settings round trip escaped attributes and preserve subsequent player edits", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-tuning-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const caption = "<&\"'>\t\n\r🎮";
+  const rule = { path: "{installDir}/config.xml", params: { format: "xml", xmlRoot: "settings", xmlAttributes: { version: 1 },
+    profiles: [{ label: "Balanced", values: { Video: { width: 1280, fullscreen: false, caption } } }] } };
+  assert.equal((await applyHardwareDefaults(rule, { info: { dir } })).status, "created");
+  const file = path.join(dir, "config.xml");
+  const doc = new DOMParser().parseFromString(fs.readFileSync(file, "utf8"), "text/xml");
+  assert.equal(doc.documentElement.tagName, "settings");
+  assert.equal(doc.documentElement.getAttribute("version"), "1");
+  const video = doc.getElementsByTagName("Video")[0];
+  assert.equal(video.getAttribute("caption"), caption);
+  assert.equal(video.getAttribute("width"), "1280");
+  assert.equal(video.getAttribute("fullscreen"), "false");
+  fs.writeFileSync(file, "<player's incomplete XML");
+  assert.equal((await applyHardwareDefaults(rule, { info: { dir } })).status, "preserved");
+  assert.equal(fs.readFileSync(file, "utf8"), "<player's incomplete XML");
+});
+
+test("XML rejects invalid structures and characters before creating a file", async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-tuning-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const valid = { format: "xml", xmlRoot: "settings", profiles: [{ label: "Low", values: { Video: { width: 1280 } } }] };
+  const invalid = [
+    { ...valid, xmlRoot: "settings><script" }, { ...valid, xmlRoot: "xmlns" },
+    { ...valid, xmlAttributes: { xmlns: "external" } },
+    ...[null, [], "raw XML", { bad: {} }, { bad: "\u0000" }, { bad: "\ud800" }, { bad: Infinity }, { "x:y": 1 }]
+      .map(attrs => ({ ...valid, profiles: [{ label: "Low", values: { Video: attrs } }] })),
+  ];
+  for (const params of invalid) {
+    await assert.rejects(applyHardwareDefaults({ path: "{installDir}/bad.xml", params }, { info: { dir } }), /Invalid XML/);
+    assert.equal(fs.existsSync(path.join(dir, "bad.xml")), false);
+  }
+});
 test("integrated profiles require a known physical integrated primary GPU", () => {
   const rules = [{ label: "Integrated", integratedGpu: true, values: {} }];
   for (const gpu of [undefined, {}, { isIntegrated: false, isVirtual: false }, { isIntegrated: true }, { isIntegrated: true, isVirtual: true }]) {

@@ -317,9 +317,12 @@ refuses an existing output directory, and terminates its own child after ten
 minutes. Each run has a fresh settings/cache directory. Keep raw evidence local;
 review paths before sharing it.
 
-No recipe was activated: SuperTuxKart stores settings as XML, which the current
-INI/JSON hardware-defaults writer cannot seed. Any automatic preset needs a
-reusable, guarded XML capability plus visual checks and broader hardware evidence.
+No recipe was activated. The hardware-defaults writer now supports guarded,
+attribute-only XML settings, with schema validation and missing-file-only writes.
+Synthetic tests verify XML escaping, invalid-input rejection and preservation of
+player settings. Automatic SuperTuxKart presets still need visual checks and
+broader hardware evidence; those hardware-dependent checks are deferred at the
+user's request. XML recipes also require a launcher release containing the writer.
 The command-line reduced-effects variant is a measurement candidate only.
 
 ## Laptop continuation — December 11
