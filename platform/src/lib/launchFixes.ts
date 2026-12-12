@@ -244,8 +244,17 @@ const jsonValue: z.ZodType<unknown> = z.lazy(() =>
   ])
 );
 
+const xmlSettingsName = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,79}$/).refine(name => name !== "xmlns");
+const xmlSettingsValue = z.union([z.string().max(2000).refine(text => ![...text].some(c => {
+  const n = c.codePointAt(0)!;
+  return (n < 32 && ![9, 10, 13].includes(n)) || (n >= 0xd800 && n <= 0xdfff) || n === 0xfffe || n === 0xffff;
+})), z.number(), z.boolean()]);
+const xmlSettingsAttributes = z.record(xmlSettingsName, xmlSettingsValue).refine(attrs => Object.keys(attrs).length <= 100);
+
 const hardwareDefaultsParams = z.object({
-  format: z.enum(["json", "ini"]),
+  format: z.enum(["json", "ini", "xml"]),
+  xmlRoot: xmlSettingsName.optional(),
+  xmlAttributes: xmlSettingsAttributes.optional(),
   profiles: z.array(z.object({
     label: z.string().trim().min(1).max(80),
     minRamMB: z.number().int().nonnegative().max(1048576).optional(),
@@ -254,7 +263,16 @@ const hardwareDefaultsParams = z.object({
     integratedGpu: z.boolean().optional(),
     values: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/), jsonValue),
   }).strict().refine(p => !(p.dedicatedGpu && p.integratedGpu), "A profile cannot require both integrated and dedicated graphics")).min(1).max(10),
-}).strict();
+}).strict().superRefine((params, ctx) => {
+  if (params.format === "xml") {
+    const elements = z.record(xmlSettingsName, xmlSettingsAttributes).refine(values => Object.keys(values).length <= 100);
+    if (!params.xmlRoot || params.profiles.some(profile => !elements.safeParse(profile.values).success)) {
+      ctx.addIssue({ code: "custom", message: "XML defaults require a root and attribute-only child elements" });
+    }
+  } else if (params.xmlRoot !== undefined || params.xmlAttributes !== undefined) {
+    ctx.addIssue({ code: "custom", message: "XML root and attributes require XML format" });
+  }
+});
 
 const configRule = z
   .object({
@@ -268,7 +286,7 @@ const configRule = z
   .strict().superRefine((rule, ctx) => {
     if (rule.writer !== "hardware-defaults") return;
     if (typeof rule.path !== "string" || !hardwareDefaultsParams.safeParse(rule.params).success) {
-      ctx.addIssue({ code: "custom", message: "Hardware defaults require one path, a JSON/INI format, and valid hardware profiles" });
+      ctx.addIssue({ code: "custom", message: "Hardware defaults require one path, a JSON/INI/XML format, and valid hardware profiles" });
     }
   });
 

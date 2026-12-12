@@ -117,7 +117,7 @@ No new per-game support claims are implied by adding this capability.
 
 The `hardware-defaults` config writer creates a **missing** settings file. It
 never edits an existing file, including malformed settings. Specify one `path`
-and `params: { format: "json" | "ini", profiles: [...] }`. Each profile has a
+and `params: { format: "json" | "ini" | "xml", profiles: [...] }`. Each profile has a
 `label`, `values`, and optional `minRamMB`, `minVramMB`, `dedicatedGpu`, and
 `integratedGpu` gates. The two GPU gates cannot both be true.
 The first matching profile wins, so order tested profiles from most demanding
@@ -131,6 +131,15 @@ For JSON, `values` is the settings object. For INI, it maps section names to
 key/value objects. Settings keys must meet the catalog's key rules. For example:
 `{ "writer": "hardware-defaults", "path": "{installDir}/settings.json", "params": { "format": "json", "profiles": [{ "label": "Balanced", "minRamMB": 8192, "values": { "quality": "medium" } }] } }`.
 Use only configuration keys, paths and thresholds tested with that game.
+For XML, supply `xmlRoot` and optional `xmlAttributes` for the root element.
+Each `values` entry names a child element containing scalar attributes, for example
+`{ "Video": { "width": 1280, "fullscreen": false } }`. Names start with a letter
+and contain only letters, digits and underscores (maximum 80 characters);
+`xmlns` is excluded. Up to 100 children and 100 attributes per element are allowed.
+Values are escaped, with invalid XML characters rejected. Raw XML, nested elements,
+DTDs and external entities are not supported. XML recipes require a launcher
+containing this writer before activation; adding the capability does not activate
+an untested game preset.
 The detail page explains the selected starting profile. Removing a recipe
 stops creating defaults; existing player settings remain untouched.
 
