@@ -5622,7 +5622,7 @@ async function maybeHandleInstallerPackage(slug, entry, gameDir, editionExtra, d
       ? "Installing The Dark Mod (large download — this can take a while)…"
       : `Waiting for the ${entry.title || slug} installer to finish…`,
   });
-  await openInstallerPath(installerExe, slug, { installDir: gameDir });
+  await openInstallerPath(installerExe, slug, { installDir: gameDir, fixes: fixesForEntry(entry) });
   const known =
     findExecutable(gameDir, exeHintFor(entry)) ||
     findKnownExecutable(entry);
@@ -5655,7 +5655,7 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
   const base = path.basename(installerPath);
 
   if (isDarkModSlug(gameSlug) || isTdmInstallerBasename(base)) {
-    const spec = tdmInstallerLaunchSpec(installerPath, { gameSlug, fixes: catalogEntry(gameSlug)?.fixes });
+    const spec = tdmInstallerLaunchSpec(installerPath, { gameSlug, fixes: opts.fixes });
     await new Promise((resolve, reject) => {
       const child = spawn(spec.command, spec.args, {
         cwd: installDir,
@@ -5725,10 +5725,7 @@ async function openInstallerPath(installerPath, gameSlug, opts = {}) {
     await shell.openPath(installerPath);
     return;
   }
-  const spec = buildRunnerLaunchSpec(installerPath, [], {
-    gameSlug,
-    fixes: fixesForEntry(catalogEntry(gameSlug)),
-  });
+  const spec = buildRunnerLaunchSpec(installerPath, [], { gameSlug, fixes: opts.fixes });
   await new Promise((resolve, reject) => {
     const child = spawn(spec.command, spec.args, {
       cwd: spec.cwd,
@@ -6283,7 +6280,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
       phase: "installer-ready",
       addon: `Waiting for the ${entry.title || slug} installer to finish…`,
     });
-    await openInstallerPath(downloadPath, slug, { installDir: gameDir });
+    await openInstallerPath(downloadPath, slug, { installDir: gameDir, fixes: fixesForEntry(entry) });
     const known = findKnownExecutable(entry);
     if (known) {
       const result = markInstalledFromExe(slug, { ...entry, ...editionExtra }, known, dl.version);
@@ -7698,6 +7695,12 @@ async function placeModFiles(slug, install, baseDirOverride) {
   if (!targetDir) {
     throw new Error("Base game folder not found — install the game first or choose its folder.");
   }
+  const previousInstall = loadState().__mods__?.[slug];
+  if (previousInstall?.rollback && (!previousInstall.rollback.accepted || previousInstall.rollback.needsReview)) {
+    throw new Error(previousInstall.rollback.needsReview
+      ? "Review the previous mod update backup before updating again."
+      : "Launch the game to verify the previous mod update before updating again.");
+  }
   await fsp.mkdir(targetDir, { recursive: true });
   const downloadPath = path.join(app.getPath("temp"), "playbound-launcher", "mods", dl.name);
   // A MediaFire source page resolves to a short-lived, checksum-pinned CDN
@@ -7790,9 +7793,14 @@ async function placeModFiles(slug, install, baseDirOverride) {
         if (dl.sourceArchiveRoot) {
           require("./services/githubModSource").normalizeGithubModSource(unpacked, dl.sourceArchiveRoot);
         }
-        const previousRecord = loadState().__mods__?.[slug];
+        const installedMod = loadState().__mods__?.[slug];
+        const previousTarget = installedMod?.fileStampRoot || installedMod?.openmw?.dir || installedMod?.dir;
+        // Older FlightGear records point to the add-on nested below the extraction root.
+        const sameTarget = previousTarget && (path.relative(targetDir, previousTarget) === "" ||
+          (!installedMod.fileStampRoot && install.baseGameSlug === "flightgear" && pathUnderRoot(previousTarget, targetDir)));
+        const previousRecord = sameTarget ? installedMod : null;
         const previous = previousRecord?.fileStamps;
-        // Manual and automatic updates both keep a recoverable previous version.
+        // Party, manual and automatic updates use the same ownership and recovery checks.
         if (previous) modRollback = takeModRollback(slug, unpacked, targetDir, previousRecord, dl.version);
         try {
           modFileStamps = mergeModFiles(unpacked, targetDir, previous || null);
@@ -7882,7 +7890,7 @@ async function placeModFiles(slug, install, baseDirOverride) {
     ...(portable ? { portable: true } : {}),
     ...(backups.length > 0 ? { backups } : {}),
     ...(written.length > 0 ? { written } : {}),
-    ...(modFileStamps ? { fileStamps: modFileStamps } : {}),
+    ...(modFileStamps ? { fileStamps: modFileStamps, fileStampRoot: targetDir } : {}),
     ...(modRollback ? { rollback: modRollback } : {}),
   };
   saveState(state);

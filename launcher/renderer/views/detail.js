@@ -5,7 +5,7 @@ import { bindGamePartyButton } from "../gamePartyAction.js";
 import { bindLibraryButton, libraryButtonHtml } from "../libraryButton.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountHeroMedia } from "../heroMedia.js";
-import { isHlsUrl, upgradeHlsVideos } from "../hlsVideo.js";
+import { discardTrailers, isHlsUrl, upgradeHlsVideos } from "../hlsVideo.js";
 import { bindRatingsPanel, ratingChipsHtml, ratingsPanelHtml } from "../ratings.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
 import {
@@ -794,6 +794,7 @@ async function renderGameDetailView(slug, opts = {}) {
     cacheInvalidate(`editions:${slug}`);
   }
   if (!cachePeek(`game:${slug}`, CACHE_TTL.gameDetail)) {
+    discardTrailers(container);
     container.innerHTML = `<p class="view-sub">Loading game details...</p>`;
   }
   const [detail, editionsRes] = await Promise.all([
@@ -804,7 +805,7 @@ async function renderGameDetailView(slug, opts = {}) {
       window.playbound.getEditions?.(slug)
     ).catch(() => null),
   ]);
-  if (renderToken !== detailRenderToken) return;
+  if (renderToken !== detailRenderToken || state.currentView !== "gameDetail") return;
   if (!detail) {
     container.innerHTML = `<p class="view-sub">Game not found.</p>`;
     return;
@@ -940,6 +941,7 @@ async function renderGameDetailView(slug, opts = {}) {
   // than painting stale state over it.
   if (renderToken !== detailRenderToken) return;
 
+  discardTrailers(container);
   container.innerHTML = `
 
     <!--
@@ -1817,6 +1819,20 @@ async function renderGameDetailView(slug, opts = {}) {
   document.getElementById("detail-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-tab]");
     if (!btn) return;
+    if (state.detailActiveTab === "media" && btn.dataset.tab !== "media") {
+      const media = container.querySelector('[data-panel="media"]');
+      media?.querySelectorAll("video").forEach(video => video.pause());
+      // Unload cross-origin embeds and restore their user-initiated players on return.
+      media?.querySelectorAll("iframe[src]").forEach(frame => {
+        frame.dataset.trailerSrc = frame.src;
+        frame.removeAttribute("src");
+      });
+    } else if (btn.dataset.tab === "media") {
+      container.querySelectorAll("iframe[data-trailer-src]").forEach(frame => {
+        frame.src = frame.dataset.trailerSrc;
+        delete frame.dataset.trailerSrc;
+      });
+    }
     state.detailActiveTab = btn.dataset.tab;
     container.querySelectorAll(".detail-tab").forEach((t) => {
       t.classList.toggle("active", t.dataset.tab === state.detailActiveTab);
@@ -2362,12 +2378,14 @@ async function renderModDetailView(slug) {
   const container = views.modDetail;
   if (!container) return;
   if (!cachePeek(`mod:${slug}`, CACHE_TTL.modDetail)) {
+    discardTrailers(container);
     container.innerHTML = `<p class="view-sub">Loading mod details...</p>`;
   }
 
   const detail = await cacheInvoke(`mod:${slug}`, CACHE_TTL.modDetail, () =>
     window.playbound.getModDetail?.(slug)
   );
+  if (state.currentView !== "modDetail" || state.currentModDetailSlug !== slug) return;
   if (!detail) {
     container.innerHTML = `<p class="view-sub">Mod not found.</p>`;
     return;
@@ -2407,6 +2425,7 @@ async function renderModDetailView(slug) {
   const sourceNotice = detail.installUnavailableReason;
   const baseTitle = detail.baseGame?.title || detail.baseGame?.slug || "";
 
+  discardTrailers(container);
   container.innerHTML = `
     <!-- Same hero as the game and edition pages; see renderGameDetailView. -->
     <section class="detail-hero" style="${
@@ -2686,6 +2705,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     cacheInvalidate(`game:${gameSlug}`);
     cacheInvalidate(`editions:${gameSlug}`);
   }
+  discardTrailers(container);
   container.innerHTML = `<p class="view-sub">Loading edition…</p>`;
 
   state.editionDetailActiveTab = state.editionDetailActiveTab || "overview";
@@ -2698,7 +2718,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     window.playbound.getEditions?.(gameSlug) || Promise.resolve({ editions: [] }),
     window.playbound.getGameDetail(gameSlug),
   ]);
-  if (renderToken !== editionDetailRenderToken) return;
+  if (renderToken !== editionDetailRenderToken || state.currentView !== "editionDetail") return;
   const liveStats = cachePeek(liveKey, CACHE_TTL.liveStatsEdition)?.data || null;
   const allEditions = filterRealEditions(editionsRes?.editions);
   const edition = allEditions.find((e) => e.editionSlug === editionSlug);
@@ -2822,6 +2842,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   const hasMultiplayer = Boolean(edition.hasServerBrowser ?? gameDetail?.hasServerBrowser ?? gameDetail?.multiplayer);
   const hasMods = Boolean(gameDetail?.mods && gameDetail.mods.length > 0);
 
+  discardTrailers(container);
   container.innerHTML = `
     <!-- ── Hero ─────────────────────────────────────────────── -->
     <section class="detail-hero" style="${

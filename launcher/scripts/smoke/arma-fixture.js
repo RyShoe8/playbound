@@ -17,6 +17,18 @@ module.exports = function armaFixture(root) {
     configSync: { gameSlug: game, editionSlug: 'official', modSlugs: [], members: [], allInSync: true, referenceSource: 'party' },
   };
   const record = value => fs.appendFileSync(path.join(root, 'arma-actions.jsonl'), JSON.stringify(value) + '\n');
+  const versionTest = process.env.PLAYBOUND_SMOKE_VERSION_GAP === '1';
+  let installedUpdate = false;
+  if (versionTest) {
+    const slug = 'arma-cwr-mfcti';
+    party.leaderId = 'host';
+    party.members.unshift({userId:'host', username:'Host', ready:true});
+    party.modSlugs = [slug];
+    party.configSync = {...party.configSync, hostUserId:'host', hostUsername:'Host', modSlugs:[slug],
+      members: party.members.map(member => ({...member, hasGame:true, hasEdition:true, missingMods:[],
+        isHost:member.userId === 'host', versionGaps: member.userId === 'host' ? [] :
+          [{kind:'mod', slug, theirs:'1.0', host:'1.1', behind:true}]}))};
+  }
   return {
     'get-parties': () => ({ myParties: [party], discoverable: [] }),
     'get-party-sync': () => ({ friends: [], incoming: [], outgoing: [], myParties: [party], discoverable: [] }),
@@ -33,7 +45,18 @@ module.exports = function armaFixture(root) {
       return { party };
     },
     'install': () => { throw new Error('The owned ARMA base game must not be installed again'); },
-    'install-mod': (_event, slug) => { record({ action: 'install-mod', slug }); return { status: 'installed' }; },
+    'install-mod': (_event, slug) => {
+      record({ action: 'install-mod', slug });
+      installedUpdate = true;
+      return { status: 'installed' };
+    },
+    ...(versionTest ? {'sync-library-now': () => {
+      if (installedUpdate) {
+        record({action:'report-version', version:'1.1'});
+        party.configSync.members.find(member => !member.isHost).versionGaps = [];
+      }
+      return {connected:true};
+    }} : {}),
   };
 };
 

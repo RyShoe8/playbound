@@ -333,11 +333,12 @@ async function checkConfigSyncUncached(
   );
 
   /*
-   * Versions are compared against the host's own install of the same edition,
-   * so only when the host's setup is the reference. Advisory: never part of
+   * Compare the host's reported build of the selected edition, including when
+   * the party explicitly selected its mod set. Advisory: never part of
    * allInSync, see versionPreflight.ts.
    */
-  const hostRow = useHostConfig && hostId ? rowByUser.get(hostId) : undefined;
+  const hostRow = hostId && hostEditionsAll && libraryHasRequiredEdition(hostEditionsAll, editionSlug)
+    ? rowByUser.get(hostId) : undefined;
   const hostEditionVersion = hostRow ? editionVersionFromRow(hostRow, editionSlug) : null;
   const hostModVersions = (hostId && modVersionsByUser.get(hostId)) || new Map<string, string>();
 

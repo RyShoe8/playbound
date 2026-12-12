@@ -115,3 +115,12 @@ test("concurrent first launches preserve the exclusively created settings", asyn
   assert.deepEqual(outcomes.map(o => o.status).sort(), ["created", "preserved"]);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "settings.json"))), { quality: "medium" });
 });
+
+test("integrated GPU presets only match a known physical integrated adapter", () => {
+  const low = [{label: "Integrated", integratedGpu: true}];
+  const choose = gpu => selectProfile(low, {gpus: [gpu], primaryGpuIndex: 0});
+  assert.equal(choose({isIntegrated:true, isVirtual:false}), low[0]);
+  for (const gpu of [{}, {isIntegrated:true}, {isIntegrated:false, isVirtual:false}, {isIntegrated:true, isVirtual:true}]) {
+    assert.equal(choose(gpu), null);
+  }
+});

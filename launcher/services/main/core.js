@@ -1194,6 +1194,9 @@ async function resolveDownload(entry) {
   const release = await res.json();
 
   const findAsset = (candidate) => {
+    if (entry.repo.toLowerCase() === "openloco/openloco") {
+      return require("../openLocoRelease").openLocoReleaseAsset(candidate);
+    }
     let found = null;
     for (const pattern of assetPatternsForEntry(entry)) {
       found = pickGithubAsset(candidate.assets, pattern);

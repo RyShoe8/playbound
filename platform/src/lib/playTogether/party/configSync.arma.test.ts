@@ -48,3 +48,18 @@ it("tells every member to install an explicitly selected mod that they lack", as
   expect(result).toMatchObject({ sync: { modSlugs: ["arma-cwr-mfcti"], allInSync: false } });
   if ("sync" in result) for (const member of result.sync.members) expect(member.missingMods).toEqual(["arma-cwr-mfcti"]);
 });
+
+it("rechecks selected mod builds after the guest updates, without changing join eligibility", async () => {
+  const modSlug = "arma-cwr-mfcti";
+  const guest = { userId: "guest", modSlug, version: "1.0" };
+  fixture.mods = [{userId: "host", modSlug, version: "1.1"}, guest];
+  const party = () => sync("official", [modSlug]);
+  expect(await party()).toMatchObject({sync: {allInSync: true, members: [
+    {userId: "host", versionGaps: []},
+    {userId: "guest", versionGaps: [{kind: "mod", slug: modSlug, theirs: "1.0", host: "1.1", behind: true}]}
+  ]}});
+  guest.version = "1.2";
+  expect(await party()).toMatchObject({sync:{members:[{}, {versionGaps:[{behind:false}]}]}});
+  guest.version = "1.1";
+  expect(await party()).toMatchObject({sync:{allInSync:true, members:[{}, {versionGaps:[]}]}});
+});

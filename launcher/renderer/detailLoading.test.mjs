@@ -4,10 +4,11 @@ import { test } from "node:test";
 globalThis.window = { playbound: {} };
 const shared = await import("./shared.js");
 await import("./views/detail.js");
-shared.views.gameDetail = { innerHTML: "" };
-shared.views.editionDetail = { innerHTML: "" };
+shared.views.gameDetail = { innerHTML: "", querySelectorAll: () => [] };
+shared.views.editionDetail = { innerHTML: "", querySelectorAll: () => [] };
 
 test("edition lookup does not wait for a cold live-stats request", async () => {
+  shared.state.currentView = "editionDetail";
   shared.cacheInvalidate();
   window.playbound.getEditions = async () => ({ editions: [] });
   window.playbound.getGameDetail = async () => null;
@@ -17,6 +18,7 @@ test("edition lookup does not wait for a cold live-stats request", async () => {
 });
 
 test("editions start before a slow detail request finishes", async () => {
+  shared.state.currentView = "gameDetail";
   shared.cacheInvalidate();
   let finish;
   let editionsStarted = false;
@@ -37,6 +39,7 @@ test("editions start before a slow detail request finishes", async () => {
 });
 
 test("an older failed request cannot overwrite a newer game page", async () => {
+  shared.state.currentView = "gameDetail";
   shared.cacheInvalidate();
   const finish = new Map();
   window.playbound.getGameDetail = (slug) => new Promise((resolve) => finish.set(slug, resolve));

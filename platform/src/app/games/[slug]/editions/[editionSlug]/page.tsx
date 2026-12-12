@@ -80,6 +80,7 @@ import { launcherPlayModUrl } from "@/lib/launcher";
 import { modsForEdition } from "@/lib/mods";
 import { cn } from "@/lib/utils";
 import { classifyMediaUrl } from "@/lib/mediaEmbed";
+import { TrailerFrame } from "@/components/TrailerFrame";
 import { HlsVideo } from "@/components/HlsVideo";
 import { GameHardwareCompatibility } from "@/components/hardware/GameHardwareCompatibility";
 
@@ -1356,27 +1357,19 @@ function MediaTab({
                 className="relative aspect-video overflow-hidden rounded-lg border border-border bg-black"
               >
                 {v.kind === "youtube" || v.kind === "vimeo" ? (
-                  <iframe
+                  <TrailerFrame
                     src={v.embedUrl}
                     title={`${edition.name} video`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                     className="h-full w-full"
                   />
-                ) : v.kind === "hls" ? (
+                ) : (
                   <HlsVideo
                     src={v.src}
                     title={`${edition.name} video`}
                     poster={edition.branding.heroImage || game.coverImage || undefined}
                     className="h-full w-full object-contain"
-                  />
-                ) : (
-                  <video
-                    src={v.src}
-                    controls
-                    preload="metadata"
-                    className="h-full w-full object-contain"
-                    poster={edition.branding.heroImage || game.coverImage || undefined}
                   />
                 )}
               </div>

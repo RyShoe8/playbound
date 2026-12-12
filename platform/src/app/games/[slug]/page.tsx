@@ -82,6 +82,7 @@ import { GameHeroMedia } from "@/components/GameHeroMedia";
 import { LegacyControlsAnchor } from "./ControlTypeSwitcher";
 import { GameControlsContent } from "./GameControlsContent";
 import { GameEnhancementChips, GameEnhancementsSection } from "@/components/GameEnhancements";
+import { TrailerFrame } from "@/components/TrailerFrame";
 import { HlsVideo } from "@/components/HlsVideo";
 import { deriveInstallSteps, deriveFaq } from "@/lib/enrich";
 import {
@@ -284,7 +285,7 @@ export async function GamePageFrame({
           * untouched — this is a second view of those URLs, not a move.
           */}
         {heroMedia.length > 0 ? (
-          <GameHeroMedia items={heroMedia} title={game.title} poster={game.coverImage} />
+          <GameHeroMedia key={`${game.slug}-${tab}`} items={heroMedia} title={game.title} poster={game.coverImage} />
         ) : (
           <GameArt game={game} showTitle={false} className="absolute inset-0" />
         )}
@@ -1351,27 +1352,19 @@ function MediaTab({ game }: { game: Game }) {
                 className="relative aspect-video overflow-hidden rounded-lg border border-border bg-black"
               >
                 {v.kind === "youtube" || v.kind === "vimeo" ? (
-                  <iframe
+                  <TrailerFrame
                     src={v.embedUrl}
                     title={`${game.title} video`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                     className="h-full w-full"
                   />
-                ) : v.kind === "hls" ? (
+                ) : (
                   <HlsVideo
                     src={v.src}
                     title={`${game.title} video`}
                     poster={game.coverImage || undefined}
                     className="h-full w-full object-contain"
-                  />
-                ) : (
-                  <video
-                    src={v.src}
-                    controls
-                    preload="metadata"
-                    className="h-full w-full object-contain"
-                    poster={game.coverImage || undefined}
                   />
                 )}
               </div>

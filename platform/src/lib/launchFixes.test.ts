@@ -214,6 +214,11 @@ describe("launch fixes", () => {
     } };
     expect(launchFixesSchema.safeParse({ configs: [rule] }).success).toBe(true);
     expect(launchFixesSchema.safeParse({ configs: [{ ...rule, path: [rule.path] }] }).success).toBe(false);
+    const integrated = {...rule.params.profiles[0], integratedGpu: true};
+    const accepts = (profile: typeof integrated & {dedicatedGpu?: boolean}) =>
+      launchFixesSchema.safeParse({configs: [{...rule, params: {...rule.params, profiles: [profile]}}]}).success;
+    expect(accepts(integrated)).toBe(true);
+    expect(accepts({...integrated, dedicatedGpu:true})).toBe(false);
     rule.params.profiles[0].minRamMB = -1;
     expect(launchFixesSchema.safeParse({ configs: [rule] }).success).toBe(false);
   });

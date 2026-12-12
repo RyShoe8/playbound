@@ -21,7 +21,29 @@ test('signed-out launcher keeps discovery usable and exposes account entry', asy
     await expect(page.locator('#home-availability').getByRole('button',{name:'Sign in to share availability',exact:true})).toBeVisible();
     await page.locator('[data-view="games"]').click();
     await expect(page.locator('#games-grid .card-title-text').filter({hasText:'Smoke Fixture Game'})).toBeVisible();
+    await page.locator('#view-games .card-title-text').filter({hasText:'Smoke Fixture Game'}).first().click();
+    await expect(page.locator('.site-media-stage')).toBeVisible();
+    // A local audio track in a video element exercises real Chromium playback offline.
+    const trailer = await page.evaluateHandle(async () => {
+      const video = document.createElement('video');
+      document.querySelector('.site-media-stage').append(video);
+      const sampleRate = 8000;
+      const pcm = new Uint8Array(44 + sampleRate * 2);
+      const view = new DataView(pcm.buffer);
+      for (const [offset, text] of [[0, 'RIFF'], [8, 'WAVEfmt '], [36, 'data']]) {
+        pcm.set(new TextEncoder().encode(text), offset);
+      }
+      for (const [offset, value] of [[4, pcm.length - 8], [16, 16], [24, sampleRate], [28, sampleRate * 2], [40, pcm.length - 44]]) view.setUint32(offset, value, true);
+      for (const [offset, value] of [[20, 1], [22, 1], [32, 2], [34, 16]]) view.setUint16(offset, value, true);
+      video.src = URL.createObjectURL(new Blob([pcm], {type:'audio/wav'}));
+      video.loop = true;
+      await video.play();
+      return video;
+    });
+    expect(await trailer.evaluate(video => video.paused)).toBe(false);
     await page.locator('[data-view="deals"]').click();
+    expect(await trailer.evaluate(video => video.paused && !video.isConnected && !video.hasAttribute('src'))).toBe(true);
+    await trailer.dispose();
     await expect(page.locator('#deals-status')).toContainText('Could not reach PlayBound');
     await page.getByRole('button',{name:'Refresh deals',exact:true}).click();
     await expect(page.locator('#deals-discount-grid')).toContainText('Fixture Deal');

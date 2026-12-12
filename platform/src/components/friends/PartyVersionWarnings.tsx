@@ -1,9 +1,10 @@
 import type { ConfigSyncMember } from "@/lib/playTogether/types";
 
-export function PartyVersionWarnings({ members, currentUserId, gameSlug }: {
+export function PartyVersionWarnings({ members, currentUserId, gameSlug, editionSlug }: {
   members: ConfigSyncMember[];
   currentUserId?: string | null;
   gameSlug: string;
+  editionSlug?: string | null;
 }) {
   const mismatched = members.filter(m => !m.isHost && m.versionGaps?.length);
   if (!mismatched.length) return null;
@@ -23,7 +24,7 @@ export function PartyVersionWarnings({ members, currentUserId, gameSlug }: {
                     gap.behind === true ? (
                       <a className="font-semibold underline" href={gap.kind === "mod"
                         ? `playbound://install-mod/${encodeURIComponent(gap.slug || "")}`
-                        : `/games/${encodeURIComponent(gameSlug)}`}>
+                        : editionSlug ? `/games/${encodeURIComponent(gameSlug)}/editions/${encodeURIComponent(editionSlug)}` : `/games/${encodeURIComponent(gameSlug)}`}>
                         {gap.kind === "mod" ? "Update mod in launcher" : "Open game page"}
                       </a>
                     ) : gap.behind === false ? "The host may need to update." : "Compare builds with the host."

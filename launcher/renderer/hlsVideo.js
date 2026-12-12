@@ -13,6 +13,25 @@ export function isHlsUrl(src) {
   return /\.m3u8(\?|$)/i.test(String(src || ""));
 }
 
+const streams = new WeakMap();
+
+export function releaseTrailer(video) {
+  streams.get(video)?.destroy();
+  streams.delete(video);
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+}
+
+export function discardTrailers(root) {
+  const players = root?.querySelectorAll("video, iframe") || [];
+  for (const player of players) {
+    if (player.tagName === "VIDEO") releaseTrailer(player);
+    player.remove();
+  }
+  return players.length;
+}
+
 let hlsModule = null;
 function loadHls() {
   hlsModule ||= import("./vendor/hls.light.mjs").then((m) => m.default);
@@ -28,6 +47,7 @@ export async function attachVideoSource(video, src) {
   }
   try {
     const Hls = await loadHls();
+    if (!video.isConnected) return;
     if (!Hls.isSupported()) {
       video.src = src;
       return;
@@ -35,10 +55,9 @@ export async function attachVideoSource(video, src) {
     const hls = new Hls({ capLevelToPlayerSize: true });
     hls.loadSource(src);
     hls.attachMedia(video);
-    // Released with the element so a closed detail view does not keep streaming.
-    video.addEventListener("emptied", () => hls.destroy(), { once: true });
+    streams.set(video, hls);
   } catch {
-    video.src = src;
+    if (video.isConnected) video.src = src;
   }
 }
 

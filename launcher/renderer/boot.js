@@ -1,3 +1,4 @@
+import { discardTrailers } from "./hlsVideo.js";
 import { renderHomeView } from "./home.js";
 import { mountSiteShell } from "./siteShell.js";
 import { setSystemIdle } from "./pollGate.js";
@@ -226,6 +227,13 @@ export async function navigateTo(viewName, params = {}) {
   const cameFromParams = state.currentViewParams;
   if (!isBack && cameFromView && routeKeyFor(cameFromView, cameFromParams) !== routeKeyFor(viewName, params)) {
     pushNavHistory();
+  }
+
+  if (force || routeKeyFor(cameFromView, cameFromParams) !== routeKeyFor(viewName, params)) {
+    const previous = views[cameFromView];
+    if (["gameDetail", "editionDetail", "modDetail", "gearDetail"].includes(cameFromView)) {
+      if (discardTrailers(previous)) markViewDirty(previous);
+    }
   }
 
   state.currentView = viewName;

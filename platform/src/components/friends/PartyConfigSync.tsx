@@ -91,7 +91,7 @@ export function PartyConfigSync({
 
   const isYouHost = Boolean(currentUserId) && sync.hostUserId === currentUserId;
   const hasVersionGaps = sync.members.some(m => !m.isHost && m.versionGaps?.length);
-  const versionWarnings = <PartyVersionWarnings members={sync.members} currentUserId={currentUserId} gameSlug={gameSlug} />;
+  const versionWarnings = <PartyVersionWarnings members={sync.members} currentUserId={currentUserId} gameSlug={gameSlug} editionSlug={usableEditionSlug(sync.editionSlug)} />;
 
   if (sync.allInSync) {
     if (hasVersionGaps) return versionWarnings;
@@ -101,15 +101,8 @@ export function PartyConfigSync({
      * "everyone pressed Ready Up" — rendering the former as "everyone is ready"
      * is what put a green banner above a member list reading "Not ready".
      */
-    const headline = readiness?.headline ?? "Everyone has the right version";
-    const matchText =
-      sync.referenceSource === "host"
-        ? isYouHost
-          ? "Every member matches your setup."
-          : sync.hostUsername
-          ? `Every member matches ${sync.hostUsername}'s setup.`
-          : "All members have the required game and editions installed."
-        : "All members have the required game and editions installed.";
+    const headline = readiness?.headline ?? "Everyone has the required files";
+    const matchText = "The required game, edition and mods are installed.";
 
     /*
      * A status line, not a banner. At full card padding this was the largest

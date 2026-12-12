@@ -43,3 +43,9 @@ test("help never enables an untested wrapper or defaults to changing preferences
   assert.equal(on.spec.defaultId, on.spec.cancelId);
   assert.equal(on.spec.buttons[on.spec.cancelId], "Not now");
 });
+
+test("a second failure for the oldest retained game still offers recovery at capacity", () => {
+  const settings = {};
+  for (let i = 0; i < LIMIT; i++) recordFailure(settings, {...id, slug:String(i)}, "EARLY_EXIT", i);
+  assert.equal(recordFailure(settings, {...id, slug:"0"}, "EARLY_EXIT", LIMIT), true);
+});

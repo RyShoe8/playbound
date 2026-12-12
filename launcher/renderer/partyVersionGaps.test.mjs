@@ -58,12 +58,12 @@ test("offers to update a mod you are behind on", () => {
   assert.match(html, /data-mods="big-mod"/);
 });
 
-test("points at the game page for an older build, with no button", () => {
+test("offers the game page for an older build", () => {
   const html = buildPartyVersionGapsHtml(
     sync([{ userId: "a", username: "A", versionGaps: [{ kind: "edition", slug: null, theirs: "1.18.3", host: "1.18.4", behind: true }] }]),
     "a"
   );
-  assert.match(html, /Update the game from its page to match Ryan/);
+  assert.match(html, /party-version-game/);
   assert.doesNotMatch(html, /party-version-update/);
 });
 

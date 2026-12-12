@@ -48,7 +48,7 @@ export function buildPartyVersionGapsHtml(sync, userId, names = {}) {
       const hint = !isYou
         ? ""
         : behindGame
-        ? ` Update the game from its page to match ${host}.`
+        ? ` Check the available update against ${host}'s build.`
         : ahead && behindMods.length === 0
         ? ` ${host} may need to update.`
         : "";
@@ -62,6 +62,7 @@ export function buildPartyVersionGapsHtml(sync, userId, names = {}) {
           <span class="party-sync-who">${esc(isYou ? "You" : m.username)}</span>
           <span class="party-member-sub">${esc(`${isYou ? "have" : "has"} ${detail}.${hint}`)}</span>
         </div>
+        ${behindGame ? '<button type="button" class="party-sync-install party-version-game">View game update</button>' : ""}
         ${button}
       </li>`;
     })

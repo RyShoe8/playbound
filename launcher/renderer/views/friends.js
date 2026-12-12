@@ -2553,15 +2553,8 @@ function buildPartyConfigSyncCardHtml(party, userId) {
      * keeps "everyone has the files" distinct from "everyone pressed Ready Up",
      * which is what made this card contradict the member list above it.
      */
-    const headline = readiness?.headline || "Everyone has the right version";
-    const matchLine =
-      sync.referenceSource === "host"
-        ? isYouHost
-          ? "Every member matches your setup."
-          : sync.hostUsername
-          ? `Every member matches ${sync.hostUsername}'s setup.`
-          : "All members have the required game and editions installed."
-        : "All members have the required game and editions installed.";
+    const headline = readiness?.headline || "Everyone has the required files";
+    const matchLine = "The required game, edition and mods are installed.";
     const waiting =
       readiness && readiness.phase === "waiting_ready"
         ? `<p class="party-member-sub">${escapeHtml(readiness.detail)}</p>`
@@ -3260,9 +3253,7 @@ function partyAreaSignature(active, discoverable) {
               m.userId,
               m.hasGame,
               m.hasEdition,
-              (m.missingMods || []).length,
-              // File presence can stay unchanged while an update clears or
-              // changes a build mismatch. The warning must repaint as well.
+              m.missingMods || [],
               (m.versionGaps || []).map(gap => [gap.kind, gap.slug, gap.theirs, gap.host, gap.behind]),
             ]),
           ]
@@ -3645,6 +3636,15 @@ function wirePartyView(slot, party) {
       }
       await installFromParty(party.gameSlug, btn.dataset.edition || null, party.configSync?.modSlugs || []);
     });
+  });
+
+  slot.querySelector(".party-version-game")?.addEventListener("click", () => {
+    const edition = party.configSync?.editionSlug;
+    if (edition && !["official", "default", "__base__"].includes(edition)) {
+      void api.openEditionDetail(party.gameSlug, edition);
+    } else {
+      void api.openGameDetail(party.gameSlug, "friends");
+    }
   });
 
   slot.querySelectorAll(".party-version-update").forEach((btn) => {

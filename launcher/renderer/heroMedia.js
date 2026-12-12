@@ -1,4 +1,4 @@
-import { attachVideoSource } from './hlsVideo.js';
+import { attachVideoSource, releaseTrailer } from './hlsVideo.js';
 
 export function autoplayEmbedUrl(item) {
   const url = new URL(item.embedUrl);
@@ -46,11 +46,7 @@ export function mountHeroMedia(container, detail, classifyVideo, playableVideo) 
 
   const show = index => {
     const previousVideo = stage.querySelector('video');
-    if (previousVideo) {
-      previousVideo.pause();
-      previousVideo.removeAttribute('src');
-      previousVideo.load();
-    }
+    if (previousVideo) releaseTrailer(previousVideo);
     stage.replaceChildren();
     const item = media[index];
     if (!item) { stage.textContent = detail.title || detail.editionName || 'Game'; return; }

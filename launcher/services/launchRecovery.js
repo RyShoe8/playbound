@@ -8,16 +8,17 @@ const keyFor = ({ slug, editionSlug, version }) => JSON.stringify([slug, edition
 
 function recordFailure(settings, identity, code, now = Date.now()) {
   const source = settings.launchRecovery;
+  const key = keyFor(identity);
   const records = Object.fromEntries(Object.entries(source && typeof source === "object" ? source : {})
     .filter(([, r]) => r && Number.isFinite(r.at) && r.at <= now && now - r.at < WINDOW_MS)
-    .sort((a, b) => b[1].at - a[1].at).slice(0, LIMIT - 1));
-  const key = keyFor(identity);
+    .sort((a, b) => b[1].at - a[1].at).slice(0, LIMIT));
   if (!QUALIFYING.has(code)) {
     delete records[key];
     settings.launchRecovery = records;
     return false;
   }
   const prior = records[key];
+  if (!prior && Object.keys(records).length === LIMIT) delete records[Object.keys(records).at(-1)];
   const count = Math.min(2, (Number.isInteger(prior?.count) ? prior.count : 0) + 1);
   const offer = count >= 2 && !prior?.offered;
   records[key] = { count, at: now, offered: Boolean(prior?.offered || offer) };

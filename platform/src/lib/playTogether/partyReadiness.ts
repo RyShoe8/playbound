@@ -134,7 +134,7 @@ export function computePartyReadiness(input: {
       phase: "waiting_ready",
       allInSync: true,
       waitingUserIds: waiting,
-      headline: "Everyone has the right version",
+      headline: "Everyone has the required files",
       detail:
         waiting.length === 1
           ? "Waiting on 1 player to ready up before the party can start."
@@ -147,6 +147,6 @@ export function computePartyReadiness(input: {
     phase: "ready",
     allInSync: true,
     headline: "Everyone is ready",
-    detail: "Same version, everyone readied up. Hit Join Game.",
+    detail: "Everyone has the required files and has readied up. Hit Join Game.",
   };
 }

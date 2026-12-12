@@ -36,7 +36,7 @@ describe("the contradiction that started this", () => {
     expect(r.allInSync).toBe(true);
     expect(r.allReadyUp).toBe(false);
     // Files are fine, so the headline must not say anyone is missing anything…
-    expect(r.headline).toBe("Everyone has the right version");
+    expect(r.headline).toBe("Everyone has the required files");
     // …and it must not claim readiness either.
     expect(r.headline).not.toMatch(/ready/i);
     expect(r.detail).toMatch(/before the party can start/);

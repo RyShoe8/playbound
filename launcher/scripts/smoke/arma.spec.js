@@ -71,3 +71,28 @@ test('ARMA party picker uses the shared dropdown and a missing mod does not rein
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 });
+
+test('guest updates a mismatched mod and the party panel rechecks the reported version', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'playbound-party-version-'));
+  let application;
+  try {
+    const env = {...process.env, PLAYBOUND_SMOKE_ROOT:root, PLAYBOUND_SMOKE_ARMA:'1', PLAYBOUND_SMOKE_VERSION_GAP:'1'};
+    delete env.ELECTRON_RUN_AS_NODE;
+    const args = [path.join(__dirname, 'entry.js')];
+    if (process.platform === 'linux' && process.env.CI) args.push('--no-sandbox');
+    application = await _electron.launch({args, env});
+    const page = await application.firstWindow();
+    await expect(page.getByRole('heading', {name:'Good to see you, Smoke User.'})).toBeVisible();
+    await page.locator('[data-view="friends"]').click();
+    const versions = page.locator('.party-sync-versions');
+    await expect(versions).toContainText('1.0 (host 1.1)');
+    await versions.getByRole('button', {name:/Update/}).click();
+    await expect(versions).toHaveCount(0);
+    const actions = fs.readFileSync(path.join(root, 'arma-actions.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+    expect(actions[0]).toEqual({action:'install-mod', slug:'arma-cwr-mfcti'});
+    expect(actions).toContainEqual({action:'report-version',version:'1.1'});
+  } finally {
+    if (application) await application.close();
+    fs.rmSync(root, {recursive:true,force:true,maxRetries:5,retryDelay:200});
+  }
+});

@@ -42,9 +42,15 @@ export function HlsVideo({
     const video = ref.current;
     if (!video) return;
 
+    const release = () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+
     if (video.canPlayType("application/vnd.apple.mpegurl") || !/\.m3u8(\?|$)/i.test(src)) {
       video.src = src;
-      return;
+      return release;
     }
 
     /*
@@ -68,6 +74,7 @@ export function HlsVideo({
     return () => {
       cancelled = true;
       destroy?.();
+      release();
     };
   }, [src, ref]);
 

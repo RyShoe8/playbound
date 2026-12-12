@@ -16,6 +16,7 @@ import { DiscussionBoard } from "@/components/discussion/DiscussionBoard";
 import { CATEGORY_META, type DiscussionCategory } from "@/lib/discussion/categories";
 import { gearScopedUgcFilter } from "@/lib/ugcTarget";
 import { classifyMediaUrl, isPlayableVideoUrl } from "@/lib/mediaEmbed";
+import { TrailerFrame } from "@/components/TrailerFrame";
 import { HlsVideo } from "@/components/HlsVideo";
 import { cn } from "@/lib/utils";
 import { getGear } from "@/lib/gear";
@@ -322,7 +323,7 @@ export default async function GearProductPage({
                     className="overflow-hidden rounded-xl border border-border bg-black/40"
                   >
                     {media.kind === "youtube" || media.kind === "vimeo" ? (
-                      <iframe
+                      <TrailerFrame
                         src={media.embedUrl}
                         title={`${gear.title} video ${i + 1}`}
                         className="aspect-video w-full"
