@@ -101,6 +101,7 @@ export async function PATCH(req: Request) {
   if (body.feedUrl !== undefined) $set.feedUrl = body.feedUrl || null;
   await StoreProvider.updateOne({ slug: body.slug }, { $set }, { upsert: false });
   if (
+    body.affiliateDefault !== undefined ||
     body.affiliateId !== undefined ||
     body.affiliateParam !== undefined ||
     body.affiliateUrlTemplate !== undefined
