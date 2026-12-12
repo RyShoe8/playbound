@@ -3254,11 +3254,15 @@ function partyAreaSignature(active, discoverable) {
               : active.configSync.allReady,
             active.configSync.editionSlug || null,
             active.configSync.editionName || null,
+            active.configSync.hostUsername || null,
             (active.configSync.members || []).map((m) => [
               m.userId,
               m.hasGame,
               m.hasEdition,
               (m.missingMods || []).length,
+              // File presence can stay unchanged while an update clears or
+              // changes a build mismatch. The warning must repaint as well.
+              (m.versionGaps || []).map(gap => [gap.kind, gap.slug, gap.theirs, gap.host, gap.behind]),
             ]),
           ]
         : null,
@@ -3641,11 +3645,19 @@ function wirePartyView(slot, party) {
       if (!mods.length || !window.playbound.installMod) return;
       btn.disabled = true;
       try {
-        await updatePartyMods(mods, window.playbound, () => api.refreshFriendsData());
+        await updatePartyMods(mods, window.playbound, () => {
+          // Release this completed action's focus without interrupting a
+          // different party field the player started editing during the install.
+          if (document.activeElement === btn) btn.blur();
+          return api.refreshFriendsData();
+        });
         setStatus("Mods updated. Check party versions before joining.");
       } catch (err) {
-        btn.disabled = false;
         setStatus(err?.message || String(err), true);
+      } finally {
+        // A latest-version update can still differ from an older host. If the
+        // panel was not replaced, leave its action usable for another attempt.
+        btn.disabled = false;
       }
     });
   });

@@ -1,5 +1,23 @@
 # Game reliability: integrated status and remaining acceptance
 
+## Party panel correction — December 12
+
+The laptop continuation still lacked the desktop handoff's stale-warning fix.
+The party panel's render signature did not include version gaps, so publishing
+an updated library could leave the previous mismatch visible even after a fresh
+server response. The signature now includes each gap's game/mod identity,
+reported versions and behind/ahead state, plus the host's displayed name.
+Completed updates release only their own button focus; actions remain retryable
+if the panel is retained. Other focused party fields remain protected from polling.
+
+The new Electron regression reproduced the stale warning before the fix. All
+three cases pass afterward: matching versions clear the warning, an update past
+the host retains the new mismatch, and failed library sync preserves the warning
+and enables retry. Sixteen focused party tests, changed-file ESLint and whitespace
+checks also pass. Install/server responses are fixtures through the real renderer
+and preload/IPC bridge; real two-machine correction and Join remain unverified.
+Cloud saves were left unchanged, per the continuation scope.
+
 ## Native laptop measurements — December 12
 
 SuperTuxKart 1.5's own graphical profiler ran on the laptop's Intel HD Graphics
