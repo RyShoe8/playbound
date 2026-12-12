@@ -1,5 +1,32 @@
 # Game reliability: integrated status and remaining acceptance
 
+## Current release checkpoint — December 12
+
+PR #105 merged as `efaf91c0` after all repository checks passed on
+`df63dd9c`. The scanner, controller chooser, capability-driven library actions,
+eBay search, and recovery changes below are committed and integrated. Historical
+"uncommitted" and "not deployed" notes describe their earlier checkpoints.
+Launcher 0.3.261 is prepared to distribute these changes; verify each public
+channel after its build before claiming distribution. Windows public releases
+still require signing; Mac/Linux publication uses the existing Actions workflows.
+
+The original 70 controller starter slots now comprise 48 documented previews,
+five publisher-declared native routes, and 17 unresolved starters. Sources and
+limitations are in `controller-research-audit-20261212.json`. Mappings remain
+testing previews; physical controller gameplay and anti-cheat acceptance are
+not established by the passing automated checks.
+
+The separately deployed player-count audit added 59 validated providers, all
+with sampled results, bringing configured coverage to 137 of 237 games. The
+remaining 100 have no validated provider; unavailable data is not reported as
+zero. See `catalog-reviews/player-count-audit-20261212.json`.
+
+Remaining acceptance includes populated store-library discovery and launch,
+production eBay affiliate tracking, two-machine party correction and Join,
+game-specific measured presets, graphics enable/restore, native Mac gameplay,
+and complete in-game save/restore and mod rollback checks. The six longer-term
+ideas remain outside the nine core improvements.
+
 ## December 12 — 100 popular games per store
 
 The revised scope selects 100 games each for Steam, Epic and EA (300 store
