@@ -1,8 +1,25 @@
 # Game reliability: integrated status and remaining acceptance
 
+## December 12 — Linux package availability and 0.3.263
+
+Launcher 0.3.263 is prepared with an availability check for distribution-managed
+Linux games. It reads the configured repositories' package candidate before
+offering installation or requesting administrator authorization. Missing packages
+give software-manager/Locate guidance; existing installations continue to work.
+It never adds repositories or changes distribution releases. Seven focused tests
+cover availability, cancellation, failed probes, existing installs and installation.
+
+This addresses a verified Unknown Horizons limitation: the current Debian stable
+amd64 package index contains no package, while oldstable, testing and unstable do.
+The implemented route therefore depends on the user's configured repositories.
+See `catalog-reviews/unknown-horizons-linux-package-20261212.json`.
+The release also includes the earlier DayZ controller preview. Release preparation
+does not establish publication; Windows signing remains a separate requirement.
+
 ## December 12 — OpenHV Linux save follow-up
 
-The standard Linux save profile is reviewed for the guarded catalog rollout.
+The standard Linux save profile was applied by guarded workflow `48977671087`,
+cleared by `2ba9d6d3`, and verified in the public launcher catalog.
 Released Linux 0.3.262 modules passed synthetic root-precedence, backup, restore
 and undo checks after the AppImage matched its public/admin feed SHA-512.
 The recipe preserves version subfolders, selects only `.orasav`, and leaves

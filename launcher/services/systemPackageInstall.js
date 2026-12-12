@@ -28,6 +28,18 @@ async function install(url, dir, { platform = process.platform, run = execute, i
     catch (error) { if (error.code === 1) return false; throw error; }
   };
   if (!(await installed())) {
+    let policy;
+    try {
+      policy = (await run("/usr/bin/apt-cache", ["policy", "--", pkg], options)).stdout;
+    } catch (error) {
+      guard();
+      throw new Error("PlayBound could not check this game's Linux package availability. Refresh your software manager's package lists, then retry.", { cause: error });
+    }
+    guard();
+    const candidate = /^\s*Candidate:\s*(\S+)\s*$/m.exec(policy)?.[1];
+    if (!candidate || candidate === "(none)") {
+      throw new Error("This game is not available from your configured Linux repositories. Refresh your software manager's package lists or use Locate for an existing installation. PlayBound will not add repositories or change your distribution.");
+    }
     const answer = await ask({ title: "PlayBound setup: Linux game packages", eyebrow: "Game setup", icon: "runtime",
       message: "Install the game and its Linux dependencies",
       detail: "Your distribution's package manager will install this game and the engine libraries it needs. Linux may ask for your administrator password. The package manager will keep these files updated.",

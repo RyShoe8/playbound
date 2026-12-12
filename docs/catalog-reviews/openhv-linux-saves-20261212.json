@@ -3,7 +3,7 @@
   "game": "openhv",
   "platform": "linux",
   "wave": "openhv-linux-saves-20261212",
-  "status": "reviewed for guarded rollout",
+  "status": "applied; public launcher catalog verified; per-game cache verification pending",
   "sourceReceipts": [
     {
       "url": "https://raw.githubusercontent.com/OpenHV/OpenHV/42af818757856be2a0ec8f785b5c53de5d3fb1ee/mod.config",
@@ -34,5 +34,8 @@
   },
   "scope": "Adds Linux only; preserves existing Windows/macOS recipes and sibling fields. Full expected-fixes guard. No installation, hosting or publication-state changes.",
   "limitations": "No native Linux gameplay or in-game loading tested. Standard user folders only; Engine.SupportDir, portable Support folders and custom engine roots excluded. Same OpenHV release and maps required.",
-  "validation": "33 focused tests passed; catalog wave offline schema check passed."
+  "validation": "33 focused tests passed; catalog wave offline schema check passed.",
+  "applyRun": 48977671087,
+  "cleanupCommit": "2ba9d6d3",
+  "mergeCommit": "b8fcd373efffacf732fba6306500b2db21872bb1"
 }

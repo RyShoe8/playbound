@@ -1,5 +1,16 @@
 # Remaining platform routes — 2026-12-10
 
+## December 12 package availability correction
+
+Unknown Horizons is absent from the current Debian stable amd64 package index,
+but present in oldstable, testing and unstable. The shipped route uses the user's
+configured repositories, so the route's existence does not guarantee installation
+on every Debian/Ubuntu release. Launcher 0.3.263 adds a local `apt-cache policy`
+check before confirmation/elevation. It does not add repositories or mix releases.
+Existing installed packages bypass that availability check. Source receipts:
+`unknown-horizons-linux-package-20261212.json`. Native save activation is still
+pending actual package/runtime validation.
+
 ## Release state
 
 Released in launcher 0.3.258: public Linux and Mac channels and the unsigned

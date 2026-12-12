@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-12-12T13:06:34.642558+00:00",
+  "method": "Read official Debian amd64 Packages.xz indexes; did not install packages or alter system repositories.",
+  "suites": [
+    {
+      "suite": "stable",
+      "url": "https://deb.debian.org/debian/dists/stable/main/binary-amd64/Packages.xz",
+      "indexSha256": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+      "packagePresent": false
+    },
+    {
+      "suite": "oldstable",
+      "url": "https://deb.debian.org/debian/dists/oldstable/main/binary-amd64/Packages.xz",
+      "indexSha256": "9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5",
+      "packagePresent": true,
+      "Version": "2019.1-6",
+      "Filename": "pool/main/u/unknown-horizons/unknown-horizons_2019.1-6_all.deb",
+      "SHA256": "ff49ea196d0f57c80d4cd4509c030240cbe632881f8c5b2a1265dd3e3795f100"
+    },
+    {
+      "suite": "testing",
+      "url": "https://deb.debian.org/debian/dists/testing/main/binary-amd64/Packages.xz",
+      "indexSha256": "a2022dc8cf0e0a75fe2bb212b374f688d298a5fedac8218aa7c40d0cd0c13242",
+      "packagePresent": true,
+      "Version": "2019.1-11",
+      "Filename": "pool/main/u/unknown-horizons/unknown-horizons_2019.1-11_all.deb",
+      "SHA256": "a25c28ec4c492e82fba3004a8b9139d930c37994e98b25d011335c05fd4da19a"
+    },
+    {
+      "suite": "unstable",
+      "url": "https://deb.debian.org/debian/dists/unstable/main/binary-amd64/Packages.xz",
+      "indexSha256": "e94ac1257069b4a378021f546765aff7cba636f56b060ffb3fc28ffd5710985b",
+      "packagePresent": true,
+      "Version": "2019.1-11",
+      "Filename": "pool/main/u/unknown-horizons/unknown-horizons_2019.1-11_all.deb",
+      "SHA256": "a25c28ec4c492e82fba3004a8b9139d930c37994e98b25d011335c05fd4da19a"
+    }
+  ],
+  "decision": "Keep the existing distribution-managed route for supported configured repositories and existing installs. Probe apt-cache policy before installation confirmation or elevation. Do not add repositories or suggest mixing Debian releases. Native Unknown Horizons save activation remains deferred pending actual package/runtime verification."
+}
