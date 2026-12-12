@@ -12,7 +12,8 @@ all repository checks (run `48967033364`). Windows remains at public 0.3.260:
 this laptop has no configured signing credentials or code-signing certificate.
 The source merge alone does not distribute the new Windows behavior.
 
-The original 70 controller starter slots now comprise 48 documented previews,
+At the 0.3.261 release cut, the original 70 controller starter slots comprised
+48 documented previews,
 five publisher-declared native routes, and 17 unresolved starters. Sources and
 limitations are in `controller-research-audit-20261212.json`. Mappings remain
 testing previews; physical controller gameplay and anti-cheat acceptance are
@@ -35,6 +36,13 @@ The follow-up in PR #106 adds a manual-sourced Galactic Adventures captain
 mapping, a firsthand-review-sourced Zuma's Revenge pointer preview, and a
 manual-sourced Europa Universalis IV basic strategy preview after the release
 cut: 51 documented previews, five native declarations, and 14 unresolved slots. These profiles are not included in released 0.3.261 artifacts.
+
+The subsequent Tarkov follow-up corrects generic interact/crouch bindings and
+adds a limited combat preview based on a 2021 firsthand settings transcription.
+VALORANT also gains a PC keyboard-baseline preview for its abilities, weapons,
+Spike and walk controls, preserving agent-specific settings. Current source
+totals are 53 documented previews, five native declarations and 12 unresolved slots. Historical defaults require checking in the current game;
+this does not establish online compatibility or physical gameplay acceptance.
 
 Remaining acceptance includes populated store-library discovery and launch,
 two-machine party correction and Join,

@@ -274,22 +274,51 @@
     ],
     "steamId": "3932890",
     "template": "fps",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=3932890&l=english&cc=us"
+      "https://www.gamespot.com/articles/escape-from-tarkov-controls-guide-hotkeys-and-keybindings/1100-6472601/"
     ],
-    "keys": {},
-    "shortcuts": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-      "7",
-      "8"
-    ],
-    "notes": "Official patch notes mention repairing empty keybind entries but do not enumerate current defaults. Replaced the inappropriate strategy cursor template with a clearly unverified shooter starter."
+    "keys": {
+      "crouch": {
+        "key": "C",
+        "label": "Toggle crouch"
+      },
+      "use": {
+        "key": "F",
+        "label": "Interact / loot"
+      },
+      "melee": {
+        "key": "X",
+        "label": "Toggle prone"
+      },
+      "sprint": {
+        "key": "LeftShift",
+        "label": "Toggle sprint"
+      },
+      "map": {
+        "key": "O",
+        "label": "Check time (tap twice for exits)"
+      },
+      "menu": null,
+      "slot1": {
+        "key": "wheel:120",
+        "label": "Next context option / movement speed"
+      },
+      "slot2": {
+        "key": "E",
+        "label": "Lean right (hold)"
+      },
+      "slot3": {
+        "key": "wheel:-120",
+        "label": "Previous context option / movement speed"
+      },
+      "slot4": {
+        "key": "Q",
+        "label": "Lean left (hold)"
+      }
+    },
+    "shortcuts": [],
+    "notes": "Basic combat preview from GameSpot's firsthand transcription of PC settings (2021). Left stick moves; triggers fire/aim; A jumps, B crouches, X reloads, Y interacts, RB goes prone, LS sprints, Back opens inventory. D-pad left/right holds lean; up/down selects context options or adjusts speed. RS checks time; tap it twice yourself for exits. Advanced weapon handling, inventory shortcuts and weapon selection still require keyboard/mouse. Compare every binding and press type with your installed version: this historical source predates the current release. No game files are changed. No physical-controller gameplay or anti-cheat compatibility has been verified."
   },
   {
     "titles": [
@@ -510,23 +539,61 @@
       "VALORANT"
     ],
     "template": "fps",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://api.egdata.app/collections/most-played?limit=50&page=1",
-      "https://playvalorant.com/en-us/news/announcements/beginners-guide/"
+      "https://www.setup.gg/game/valorant/best-keybinds/",
+      "https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-3-12/"
     ],
-    "keys": {},
+    "keys": {
+      "use": {
+        "key": "F",
+        "label": "Use object / interact"
+      },
+      "melee": {
+        "key": "3",
+        "label": "Equip melee weapon"
+      },
+      "sprint": {
+        "key": "LeftShift",
+        "label": "Walk (check toggle setting)"
+      },
+      "inventory": {
+        "key": "Tab",
+        "label": "Scoreboard"
+      },
+      "map": {
+        "key": "Z",
+        "label": "Ping"
+      },
+      "menu": null,
+      "slot1": {
+        "key": "C",
+        "label": "Ability 1"
+      },
+      "slot2": {
+        "key": "Q",
+        "label": "Ability 2"
+      },
+      "slot3": {
+        "key": "E",
+        "label": "Ability 3"
+      },
+      "slot4": {
+        "key": "X",
+        "label": "Ultimate"
+      }
+    },
     "shortcuts": [
       "1",
       "2",
       "3",
       "4",
-      "5",
-      "6",
-      "7",
-      "8"
+      "G",
+      "Y",
+      "M",
+      "Tab"
     ],
-    "notes": "Riot’s beginner guide was reviewed but did not supply a complete PC binding table in the accessible content. Console controller support is not evidence of PC controller support."
+    "notes": "PC keyboard-baseline preview from Setup.gg's authored controls guide, not console controls. A jumps, B crouches, X reloads, Y interacts; RB equips melee, LS walks, RS pings and Back shows scores. D-pad uses C/Q/E/X abilities. LB exposes primary, secondary, melee, Spike (hold 4), drop, inspect, map and scores. Compare bindings with your selected agent profile, plus walk/crouch toggles; Riot supports per-agent overrides and these are preserved. Keyboard/mouse preview only: no physical-controller gameplay or Vanguard compatibility has been verified."
   },
   {
     "titles": [
