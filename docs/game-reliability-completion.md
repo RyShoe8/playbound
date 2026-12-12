@@ -1,5 +1,40 @@
 # Game reliability: integrated status and remaining acceptance
 
+## December 12 — controller and Windows save coverage follow-up
+
+Public Mac and Linux feeds were verified at 0.3.262 after successful builds and
+publication. Windows public/admin feeds remain 0.3.260/0.3.258 respectively.
+PRs #108 and #109 are merged; XML defaults and abandoned snapshot cleanup are
+released on Mac/Linux. The release-candidate notes below are historical.
+
+DayZ now has a documented on-foot controller preview, replacing the incorrect
+V/vault label and generic stance shortcuts. The original 70 starter slots now
+contain 54 documented previews, five native declarations and 11 unresolved slots.
+Physical gameplay and anti-cheat compatibility remain unverified. This new
+preview is source-only until packaged in a later launcher release.
+
+TripleA Windows saves are prepared in the guarded `triplea-windows-saves-20261212`
+wave. Both distributed Windows installers were downloaded, matched to their
+feed SHA-512 hashes, and their packaged save code inspected and exercised.
+Four synthetic round trips covered preferred and fallback roots on both builds,
+restoring selected saves and preserving settings. Current upstream release
+2026-12.16.15929 confirms the standard root and file extensions. This clears
+the old client-capability blocker, but does not establish in-game restore.
+The existing Mac profile is preserved. See
+`catalog-reviews/triplea-windows-saves-20261212.json`; application remains pending.
+
+The old eight-record installation/hosting backlog below is also partly stale.
+The capability-aware live install API now returns Warframe's Linux Steam route,
+Unknown Horizons' Debian package route and Wings of Dawn's Linux engine plus
+nine content add-ons. These were already released in 0.3.258, as recorded in
+`catalog-reviews/remaining-platform-routes-20261210.md`. Unreal Tournament Linux
+was applied in that wave, and its two-stage Mac implementation shipped in
+0.3.259; it remains a draft, so the anonymous install API cannot independently
+confirm its catalog fields. Do not count these implemented routes as missing
+software. Unknown Horizons' maintained Mac package and the separately documented
+hosting/runtime gates remain unresolved. Native gameplay evidence remains
+separate from an implemented installation route.
+
 ## Current scope — December 12 follow-up
 
 Launcher 0.3.262 is the next release candidate: it includes the five controller

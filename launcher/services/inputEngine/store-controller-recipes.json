@@ -665,35 +665,67 @@
     ],
     "steamId": "221100",
     "template": "fps",
-    "assurance": "starter",
+    "assurance": "documented",
     "sources": [
-      "https://store.steampowered.com/api/appdetails?appids=221100&l=english&cc=us"
+      "https://www.shacknews.com/article/144311/dayz-pc-keybindings-controls"
     ],
     "keys": {
-      "use": {
-        "key": "F",
-        "label": "Interact"
+      "jump": {
+        "key": "Space",
+        "label": "Jump / vault"
       },
       "crouch": {
         "key": "C",
-        "label": "Stance"
+        "label": "Crouch / hold for prone"
+      },
+      "use": {
+        "key": "F",
+        "label": "Interact / firearm melee"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Ready weapon / inspect"
+      },
+      "reload": {
+        "key": "R",
+        "label": "Chamber / magazine action"
+      },
+      "melee": {
+        "key": "LeftCtrl",
+        "label": "Hold breath / walk"
       },
       "map": {
-        "key": "V",
-        "label": "Vault"
+        "key": "LeftAlt",
+        "label": "Free look"
+      },
+      "slot1": {
+        "key": "wheel:120",
+        "label": "Mouse wheel up"
+      },
+      "slot3": {
+        "key": "wheel:-120",
+        "label": "Mouse wheel down"
+      },
+      "slot2": {
+        "key": "E",
+        "label": "Lean right"
+      },
+      "slot4": {
+        "key": "Q",
+        "label": "Lean left"
       }
     },
     "shortcuts": [
-      "Z",
-      "X",
-      "C",
-      "G",
+      "1",
+      "2",
+      "3",
+      "4",
       "5",
       "6",
       "7",
       "8"
     ],
-    "notes": "Controller references in recent official announcements explicitly concern console players. PC defaults and PC native support were not established by those announcements."
+    "notes": "Basic on-foot PC preview from Sam Chandler's May 2025 controls reference. A jumps/vaults; B crouches (hold for prone); Y interacts; RB holds breath/walks; RS free-looks. D-pad left/right leans and up/down sends the mouse wheel. LB provides hotbar slots 1–8. R has context-sensitive chamber/magazine behavior; inventory dragging, vehicles and advanced actions may need mouse/keyboard. Compare against your current PC bindings. Physical controller gameplay and anti-cheat compatibility are untested."
   },
   {
     "titles": [
@@ -3243,36 +3275,6 @@
       }
     },
     "notes": "Deadlock playtest starter: D-pad keys 1–4 for abilities, Q/F on shoulders/face. Bindings may change during development. Review the current in-game settings."
-  },
-  {
-    "titles": [
-      "DayZ"
-    ],
-    "template": "fps",
-    "keys": {
-      "use": {
-        "key": "F",
-        "label": "Interact"
-      },
-      "crouch": {
-        "key": "C",
-        "label": "Stance"
-      },
-      "map": {
-        "key": "V",
-        "label": "Vault"
-      }
-    },
-    "shortcuts": [
-      "Z",
-      "X",
-      "C",
-      "G",
-      "5",
-      "6",
-      "7",
-      "8"
-    ]
   },
   {
     "titles": [

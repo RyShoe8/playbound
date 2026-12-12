@@ -1,4 +1,75 @@
 {
-  "id": null,
-  "operations": []
+  "id": "triplea-windows-saves-20261212",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "triplea",
+      "expected": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "darwin": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "%HOME%/Documents/triplea"
+                  ],
+                  "defaultRoot": "%HOME%/triplea",
+                  "child": "savedGames"
+                },
+                "files": [
+                  "**/*.tsvg",
+                  "**/*.svg",
+                  "**/*.tsvg.gz"
+                ],
+                "notice": "Backs up TripleA saved games and autosaves in its standard user folder. Restore with a compatible engine and the same map installed. Custom save-folder settings and files saved elsewhere are outside this profile."
+              },
+              "verified": "Source-confirmed TripleA 2026-11.16.15918 user-root selection and save extensions. Synthetic backup/restore tested; gameplay restore not independently validated. Requires preferred-root selector launcher."
+            }
+          }
+        }
+      },
+      "set": {
+        "launcherInstall.fixes": {
+          "saves": {
+            "darwin": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "%HOME%/Documents/triplea"
+                  ],
+                  "defaultRoot": "%HOME%/triplea",
+                  "child": "savedGames"
+                },
+                "files": [
+                  "**/*.tsvg",
+                  "**/*.svg",
+                  "**/*.tsvg.gz"
+                ],
+                "notice": "Backs up TripleA saved games and autosaves in its standard user folder. Restore with a compatible engine and the same map installed. Custom save-folder settings and files saved elsewhere are outside this profile."
+              },
+              "verified": "Source-confirmed TripleA 2026-11.16.15918 user-root selection and save extensions. Synthetic backup/restore tested; gameplay restore not independently validated. Requires preferred-root selector launcher."
+            },
+            "win32": {
+              "path": {
+                "directory": {
+                  "preferExisting": [
+                    "%HOME%/Documents/triplea"
+                  ],
+                  "defaultRoot": "%HOME%/triplea",
+                  "child": "savedGames"
+                },
+                "files": [
+                  "**/*.tsvg",
+                  "**/*.svg",
+                  "**/*.tsvg.gz"
+                ],
+                "notice": "Backs up TripleA saved games and autosaves in its standard user folder. Restore with a compatible engine and the same map installed. Custom save-folder settings and files saved elsewhere are outside this profile."
+              },
+              "verified": "Source-confirmed TripleA 2026-12.16.15929 standard user root and save extensions. Distributed Windows launchers 0.3.258 and 0.3.260 passed synthetic preferred/fallback-root backup and restore, preserving settings. In-game restore not independently validated."
+            }
+          }
+        }
+      }
+    }
+  ]
 }
