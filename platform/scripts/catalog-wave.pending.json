@@ -1,21 +1,4 @@
 {
-  "id": "player-count-supertux-identity-20261212",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "supertux",
-      "expected": {
-        "steamAppId": "1135850",
-        "integrations.playerCounter": null
-      },
-      "set": {
-        "steamAppId": "1572920",
-        "integrations.playerCounter": {
-          "provider": "steam-concurrent",
-          "appId": 1572920,
-          "label": "SuperTux"
-        }
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
