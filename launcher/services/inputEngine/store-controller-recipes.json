@@ -1,6 +1,1335 @@
 [
   {
     "titles": [
+      "Command & Conquer Red Alert™, Counterstrike™ and The Aftermath™"
+    ],
+    "steamId": "2229840",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://github.com/electronicarts/CnC_Red_Alert/blob/main/CODE/OPTIONS.CPP"
+    ],
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "middle": null,
+      "scrollUp": {
+        "key": "ArrowUp",
+        "label": "Sidebar up"
+      },
+      "scrollDown": {
+        "key": "ArrowDown",
+        "label": "Sidebar down"
+      },
+      "confirm": {
+        "key": "E",
+        "label": "Select on-screen units"
+      },
+      "space": {
+        "key": "S",
+        "label": "Stop units"
+      },
+      "tab": {
+        "key": "G",
+        "label": "Guard"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Center on base"
+      },
+      "previous": {
+        "key": "N",
+        "label": "Next unit"
+      },
+      "next": {
+        "key": "B",
+        "label": "Previous unit"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Cancel selection"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "T",
+      "Y",
+      "X",
+      "F"
+    ],
+    "notes": "EA-released original Red Alert source, OptionsClass default keys. Arrow keys scroll the sidebar, not the map; pan using cursor edges. A selects screen units, X stops, Y guards and Back centers the base. LB offers groups 1–4, repair, sell, scatter and formation. LS assigns groups. These defaults apply to original Red Alert, not Remastered. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Sid Meier's Alpha Centauri™ Planetary Pack"
+    ],
+    "steamId": "2204130",
+    "template": "pointer",
+    "assurance": "documented",
+    "sources": [
+      "https://manuals.plus/m/840be5ea5f1b5ddc6d3f291e8668fbb2208dc40f50e3b8c38d8c6f73592ef265.pdf"
+    ],
+    "keys": {
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / hold-drag unit destination"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / hold-drag unit destination"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Open action menu"
+      },
+      "back": {
+        "key": "mouse:right",
+        "label": "Open action menu"
+      },
+      "middle": null,
+      "scrollUp": {
+        "key": "Z",
+        "label": "Zoom in"
+      },
+      "scrollDown": {
+        "key": "X",
+        "label": "Zoom out"
+      }
+    },
+    "notes": "Firaxis PC manual pp.20–21 and Map menu. RT/A selects a unit or base; hold and drag to set a movement destination. LT/B opens the tile action menu. D-pad zooms; cursor edges pan, and Turn Complete advances the turn. Avoids arrow keys that would move units accidentally. Core Alpha Centauri controls; Alien Crossfire-specific actions require its menus. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Dynomite Deluxe"
+    ],
+    "steamId": "3380",
+    "template": "pointer",
+    "assurance": "documented",
+    "sources": [
+      "https://www.scribd.com/document/92791857/Readme"
+    ],
+    "keys": {
+      "select": {
+        "key": "mouse:left",
+        "label": "Launch egg / select"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Launch egg / select"
+      },
+      "secondary": null,
+      "back": null,
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "notes": "Original PopCap Windows 2.01 readme, controls and pause sections, preserved by Scribd. Right stick aims; RT/A launches an egg. Pause, save/load and mode selection use on-screen buttons. No arbitrary keyboard shortcuts. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "The Saboteur™"
+    ],
+    "steamId": "24880",
+    "strategy": "native",
+    "sources": [
+      "https://archive.org/stream/the_saboteur_manual/the_saboteur_manual_djvu.txt"
+    ],
+    "notes": "Original EA PC manual explicitly documents Xbox 360 Controller for Windows support. Use a compatible XInput controller and in-game controls; older builds/controllers may need device setup. Existing bindings are preserved; no PlayBound keyboard mapper. Hardware acceptance pending."
+  },
+  {
+    "titles": [
+      "Doki Doki Literature Club Plus!"
+    ],
+    "steamId": "1388880",
+    "strategy": "native",
+    "sources": [
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4038024692287718540"
+    ],
+    "notes": "Publisher PC patch notes document built-in controller navigation and scrollbar/choice fixes. Use native controller input; original free DDLC is a different game. Text entry and platform dialogs may need a keyboard. Hardware acceptance pending."
+  },
+  {
+    "titles": [
+      "WARDOGS"
+    ],
+    "steamId": "1867240",
+    "strategy": "native",
+    "sources": [
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849192144179736"
+    ],
+    "notes": "Publisher PC Season 2/3 notes document controller aiming, infantry, vehicle and menu bindings. Use the game’s controller settings and current built-in layout; button assignments changed between seasons. No PlayBound keyboard mapper; hardware acceptance pending."
+  },
+  {
+    "titles": [
+      "Rust"
+    ],
+    "steamId": "252490",
+    "strategy": "native",
+    "sources": [
+      "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643342609"
+    ],
+    "notes": "Facepunch November 2026 update adds PC Steam Input gameplay support. Use the official Steam Input layout and gamepad options; inventory/crafting use stick cursor or the optional D-pad UI. Some features still lack dedicated gamepad support. No PlayBound keyboard mapper; hardware acceptance pending."
+  },
+  {
+    "titles": [
+      "Garry's Mod"
+    ],
+    "steamId": "4000",
+    "template": "fps",
+    "assurance": "documented",
+    "sources": [
+      "https://raw.githubusercontent.com/Facepunch/garrysmod/master/garrysmod/cfg/config_default.cfg",
+      "https://wiki.facepunch.com/gmod/Opening_The_Spawnmenu"
+    ],
+    "keys": {
+      "melee": {
+        "key": "Q",
+        "label": "Hold spawn menu"
+      },
+      "map": {
+        "key": "C",
+        "label": "Hold context menu"
+      }
+    },
+    "shortcuts": [
+      "Z",
+      "V",
+      "F",
+      "LeftAlt",
+      "5",
+      "6",
+      "wheel:120",
+      "wheel:-120"
+    ],
+    "notes": "Facepunch-shipped PC default config and official spawn-menu guide. Standard Sandbox movement and mouse tools; RB holds spawn menu and RS holds context menu while RT selects. LB offers undo, noclip, flashlight, walk, slots and weapon wheel. Addon game modes can replace controls; compare their settings. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Bejeweled® 3",
+      "Bejeweled 3"
+    ],
+    "steamId": "78000",
+    "template": "pointer",
+    "assurance": "documented",
+    "sources": [
+      "https://bejeweled.fandom.com/wiki/Bejeweled_3/readme.html/source"
+    ],
+    "keys": {
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / swap gem"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / swap gem"
+      },
+      "secondary": null,
+      "back": null,
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "notes": "Original PopCap PC readme preserved verbatim by Bejeweled Wiki. Right stick points; RT/A selects gems and menu buttons. Hint, reset, mode and menu buttons stay cursor-accessible. Profile naming needs text entry; timed modes need sensitivity tuning. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "SimCity™ 3000 Unlimited",
+      "SimCity 3000 Unlimited"
+    ],
+    "steamId": "2741560",
+    "template": "pointer",
+    "assurance": "documented",
+    "sources": [
+      "https://excalet.com/technology/game_manuals/simcity_3000_unlimited.pdf"
+    ],
+    "keys": {
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / place / drag zone"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / place / drag zone"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Cancel tool / hold to scroll"
+      },
+      "back": {
+        "key": "mouse:right",
+        "label": "Cancel tool / hold to scroll"
+      },
+      "middle": null,
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "notes": "Maxis PC manual, tutorial and navigation panel. Right stick points, RT/A selects or drags a road/zone; LT/B cancels or scrolls while held. Use the on-screen navigation panel for zoom, rotation, pause and speed, and toolbar for city tools. No guessed keyboard shortcuts; city names need text entry. Gameplay not yet tested.",
+    "legacy": true
+  },
+  {
+    "titles": [
+      "Command & Conquer™ Tiberian Sun™ and Firestorm™"
+    ],
+    "steamId": "2229880",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://static.wikia.nocookie.net/cnc_gamepedia_en/images/2/2b/CCDECpcMAN.pdf/revision/latest"
+    ],
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "scrollUp": null,
+      "scrollDown": null,
+      "middle": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / order"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Cancel selection"
+      },
+      "confirm": {
+        "key": "E",
+        "label": "Select all"
+      },
+      "space": {
+        "key": "S",
+        "label": "Stop units"
+      },
+      "tab": {
+        "key": "G",
+        "label": "Guard object"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Center on base"
+      },
+      "previous": {
+        "key": "N",
+        "label": "Next unit"
+      },
+      "next": {
+        "key": "B",
+        "label": "Previous unit"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "X",
+      "F",
+      "W",
+      "P"
+    ],
+    "notes": "EA First Decade manual, Tiberian Sun/Firestorm keyboard table. RT selects and orders, A selects all, X stops, Y guards an object. Back centers the base; D-pad cycles units. LB provides four control groups, scatter, follow, waypoint and power modes. Use cursor edges to pan and the sidebar for construction. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Command & Conquer Red Alert™ 2 and Yuri’s Revenge™"
+    ],
+    "steamId": "2229850",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://static.wikia.nocookie.net/cnc_gamepedia_en/images/2/2b/CCDECpcMAN.pdf/revision/latest"
+    ],
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "scrollUp": {
+        "key": "Q",
+        "label": "Structures tab"
+      },
+      "scrollDown": {
+        "key": "W",
+        "label": "Armory tab"
+      },
+      "middle": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / order"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Cancel selection"
+      },
+      "confirm": {
+        "key": "D",
+        "label": "Deploy unit"
+      },
+      "space": {
+        "key": "S",
+        "label": "Stop units"
+      },
+      "tab": {
+        "key": "T",
+        "label": "Select unit type"
+      },
+      "inventory": {
+        "key": "F",
+        "label": "Follow selected unit"
+      },
+      "previous": {
+        "key": "G",
+        "label": "Guard current area"
+      },
+      "next": {
+        "key": "X",
+        "label": "Scatter"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "EA First Decade manual, Red Alert 2/Yuri’s Revenge keyboard table. RT selects and orders; A deploys, X stops, Y selects matching units. D-pad selects construction tabs, guard or scatter. Cursor-edge scrolling; no undocumented camera hotkeys. LS+LB+number assigns groups. Original PC releases, not Red Alert 3 or Remastered. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Command & Conquer™ Generals Zero Hour"
+    ],
+    "steamId": "2732960",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://static.wikia.nocookie.net/cnc_gamepedia_en/images/2/2b/CCDECpcMAN.pdf/revision/latest",
+      "https://files.cncnz.com/generals/Command_and_Conquer_-_Generals_-_UK_Manual_-_PC.pdf"
+    ],
+    "keys": {
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / order / build"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Deselect / hold to scroll"
+      },
+      "confirm": {
+        "key": "E",
+        "label": "Select matching unit type"
+      },
+      "space": {
+        "key": "S",
+        "label": "Stop units"
+      },
+      "tab": {
+        "key": "G",
+        "label": "Guard mode, then left-click"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Command Center"
+      },
+      "previous": {
+        "key": "A",
+        "label": "Attack-move, then left-click"
+      },
+      "next": {
+        "key": "X",
+        "label": "Scatter units"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "EA First Decade PC manual, Generals/Zero Hour selection and unit-mode tables. RT selects and issues orders; LT with right stick rapidly scrolls. X stops, Y arms guard and D-pad left arms attack-move, followed by RT on the destination. LS+LB+group assigns a control group. Left stick scrolls the map. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Command & Conquer™ Generals"
+    ],
+    "steamId": "2229870",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://static.wikia.nocookie.net/cnc_gamepedia_en/images/2/2b/CCDECpcMAN.pdf/revision/latest",
+      "https://files.cncnz.com/generals/Command_and_Conquer_-_Generals_-_UK_Manual_-_PC.pdf"
+    ],
+    "keys": {
+      "up": null,
+      "down": null,
+      "left": null,
+      "right": null,
+      "select": {
+        "key": "mouse:left",
+        "label": "Select / order / build"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Deselect / hold to scroll"
+      },
+      "confirm": {
+        "key": "E",
+        "label": "Select matching unit type"
+      },
+      "space": {
+        "key": "S",
+        "label": "Stop units"
+      },
+      "tab": {
+        "key": "G",
+        "label": "Guard mode, then left-click"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Command Center"
+      },
+      "previous": {
+        "key": "A",
+        "label": "Attack-move, then left-click"
+      },
+      "next": {
+        "key": "X",
+        "label": "Scatter units"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "EA First Decade PC manual, Generals/Zero Hour selection and unit-mode tables. RT selects and issues orders; LT with right stick rapidly scrolls. X stops, Y arms guard and D-pad left arms attack-move, followed by RT on the destination. LS+LB+group assigns a control group. Original Generals does not document arrow-key camera scrolling; use cursor edges or LT-drag. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "The Sims™ 4",
+      "The Sims 4"
+    ],
+    "steamId": "1222670",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://cdn-assets-ts4.pulse.ea.com/Guide/TheSims4_PlayersGuide_ENGLISH.pdf#page=11",
+      "https://help.ea.com/en/articles/the-sims/the-sims-4/how-to-rotate-sims-4/"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "Enter",
+        "label": "Center on active Sim"
+      },
+      "space": {
+        "key": "P",
+        "label": "Pause simulation"
+      },
+      "tab": {
+        "key": "Space",
+        "label": "Next household Sim"
+      },
+      "inventory": {
+        "key": "M",
+        "label": "Map"
+      },
+      "previous": {
+        "key": "Comma",
+        "label": "Rotate object counterclockwise"
+      },
+      "next": {
+        "key": "Period",
+        "label": "Rotate object clockwise"
+      },
+      "scrollUp": {
+        "key": "Z",
+        "label": "Zoom in"
+      },
+      "scrollDown": {
+        "key": "X",
+        "label": "Zoom out"
+      },
+      "middle": null,
+      "control": null
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "P",
+      "M",
+      "Space",
+      "Comma",
+      "Period"
+    ],
+    "notes": "EA PC player guide, Controls p.11; EA object rotation instructions. Left stick pans, RT selects/interacts, A centers the Sim, X pauses, Y selects the next household Sim. D-pad rotates held objects and zooms. LB provides time speeds, map, next Sim and object rotation. Default Sims 4 camera; Sims 3 camera changes object rotation. Menus and build tools remain cursor-accessible. Text entry needs a keyboard. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Insaniquarium Deluxe",
+      "Insaniquarium! Deluxe"
+    ],
+    "steamId": "3320",
+    "template": "pointer",
+    "assurance": "documented",
+    "sources": [
+      "https://web.archive.org/web/20110612045754/http://www.popcap.com/faq/insaniquarium/1033/pc/readme.html"
+    ],
+    "keys": {
+      "select": {
+        "key": "mouse:left",
+        "label": "Feed / collect / shoot / select"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Feed / collect / shoot / select"
+      }
+    },
+    "notes": "PopCap’s archived PC readme documents pointer-driven feeding, coin collection, alien attacks and purchases. Right stick aims and RT/A clicks. Open menus and choose upgrades with the cursor; initial player naming needs text entry. No guessed keyboard shortcuts. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Dungeon Keeper™ 2",
+      "Dungeon Keeper 2"
+    ],
+    "steamId": "2616460",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://retrogamer.biz/wp-content/uploads/2016/06/Dungeon-Keeper-2-Manual.pdf"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / pick up"
+      },
+      "back": {
+        "key": "mouse:right",
+        "label": "Drop / slap / cancel"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Attack while possessed"
+      },
+      "tab": {
+        "key": "M",
+        "label": "Map"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Dungeon heart"
+      },
+      "previous": {
+        "key": "Delete",
+        "label": "Rotate view left"
+      },
+      "next": {
+        "key": "PageDown",
+        "label": "Rotate view right"
+      },
+      "scrollUp": {
+        "key": "Home",
+        "label": "Zoom in"
+      },
+      "scrollDown": {
+        "key": "End",
+        "label": "Zoom out"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "F"
+    ],
+    "notes": "Bullfrog PC manual command summary. Left stick scrolls, RT/A selects or picks up, LT/B drops or slaps. X attacks while possessed, Y opens the map, Back jumps to the heart. D-pad controls zoom and view rotation. LB selects possession abilities 1–7 or jumps to the next fight. Management tools remain cursor-accessible. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Deadlock"
+    ],
+    "steamId": "1422450",
+    "strategy": "native",
+    "sources": [
+      "https://forums.playdeadlock.com/threads/11-07-2024-update.44786/",
+      "https://github.com/SteamTracking/GameTracking-Deadlock/blob/master/game/citadel/cfg/user_keys_default.vcfg"
+    ],
+    "notes": "Valve documents PC Steam Input actions, controller settings and official Steam Deck/DualSense configurations. Use the game’s Controller tab and Steam Input configurator; no PlayBound keyboard mapper is applied. Preserve existing bindings; menus may still need a mouse. Publisher-declared support, not PlayBound hardware certification."
+  },
+  {
+    "titles": [
+      "Counter-Strike 2"
+    ],
+    "steamId": "730",
+    "template": "fps",
+    "assurance": "documented",
+    "sources": [
+      "https://github.com/SteamTracking/GameTracking-CS2/blob/master/game/csgo/cfg/user_keys_default.vcfg"
+    ],
+    "keys": {
+      "melee": {
+        "key": "F",
+        "label": "Inspect weapon"
+      },
+      "sprint": {
+        "key": "LeftShift",
+        "label": "Walk modifier"
+      },
+      "map": {
+        "key": "mouse:middle",
+        "label": "Ping"
+      },
+      "inventory": {
+        "key": "Tab",
+        "label": "Scoreboard"
+      }
+    },
+    "shortcuts": [
+      "B",
+      "G",
+      "Q",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "notes": "Valve-shipped CS2 default key configuration, preserved by SteamTracking. Standard movement, fire, secondary fire, jump, crouch, reload and use. RB inspects the weapon, LS walks, RS pings, Back shows scores; LB exposes buy menu, drop, previous weapon and slots 5–9. This is a keyboard/mouse preview, not a native controller or anti-cheat certification; gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Theme Hospital™",
+      "Theme Hospital"
+    ],
+    "steamId": "2229820",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://www.bestoldgames.net/download/games/theme-hospital/theme-hospital-manual.pdf"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / place"
+      },
+      "back": {
+        "key": "mouse:right",
+        "label": "Cancel / rotate item"
+      },
+      "space": {
+        "key": "P",
+        "label": "Pause simulation"
+      },
+      "tab": {
+        "key": "F6",
+        "label": "Staff screen"
+      },
+      "inventory": {
+        "key": "F7",
+        "label": "Bank manager"
+      },
+      "previous": {
+        "key": "1",
+        "label": "Slowest speed"
+      },
+      "next": {
+        "key": "3",
+        "label": "Normal speed"
+      }
+    },
+    "shortcuts": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6",
+      "F7",
+      "F8"
+    ],
+    "notes": "Original Bullfrog PC manual preserved in this archive. Left stick scrolls the hospital, RT/A selects and places, LT/B cancels or rotates a placement. X pauses, Y opens staff, Back opens the bank. D-pad left/right sets slowest/normal speed. LB exposes the eight management screens. Not a claim about CorsixTH-specific hotkeys or controller support. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "STAR WARS™: The Old Republic™"
+    ],
+    "steamId": "1286830",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/star-wars-the-old-republic-manual_PC.pdf"
+    ],
+    "keys": {
+      "up": {
+        "key": "W",
+        "label": "Move forward"
+      },
+      "down": {
+        "key": "S",
+        "label": "Move backward"
+      },
+      "left": {
+        "key": "Q",
+        "label": "Strafe left"
+      },
+      "right": {
+        "key": "E",
+        "label": "Strafe right"
+      },
+      "confirm": {
+        "key": "1",
+        "label": "Quickbar ability 1"
+      },
+      "space": {
+        "key": "2",
+        "label": "Quickbar ability 2"
+      },
+      "tab": {
+        "key": "3",
+        "label": "Quickbar ability 3"
+      },
+      "inventory": {
+        "key": "I",
+        "label": "Inventory"
+      },
+      "previous": {
+        "key": "A",
+        "label": "Turn left"
+      },
+      "next": {
+        "key": "D",
+        "label": "Turn right"
+      }
+    },
+    "shortcuts": [
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "0",
+      "L"
+    ],
+    "notes": "Original PC manual movement and quickbar defaults. Left stick moves/strafe; D-pad left/right turns, RT selects targets and LT interacts/loots. A/X/Y activate slots 1/2/3; LB covers slots 4–0 and the mission log. LS (Ctrl) changes number keys to companion commands. Additional abilities, map and UI use the cursor. Modern custom keybinds and Galactic Starfighter are outside this preview; gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Sid Meier’s Civilization® VI",
+      "Sid Meier's Civilization VI"
+    ],
+    "steamId": "289070",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/289070/manuals/CIV_VI_25TH_ONLINE_MANUAL_ENG.pdf"
+    ],
+    "keys": {
+      "up": {
+        "key": "ArrowUp",
+        "label": "Up arrow"
+      },
+      "down": {
+        "key": "ArrowDown",
+        "label": "Down arrow"
+      },
+      "left": {
+        "key": "ArrowLeft",
+        "label": "Left arrow"
+      },
+      "right": {
+        "key": "ArrowRight",
+        "label": "Right arrow"
+      },
+      "confirm": {
+        "key": "Enter",
+        "label": "Next action"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Skip unit turn"
+      },
+      "tab": {
+        "key": "G",
+        "label": "Toggle grid"
+      },
+      "inventory": {
+        "key": "T",
+        "label": "Technology tree"
+      },
+      "previous": {
+        "key": "F",
+        "label": "Fortify"
+      },
+      "next": {
+        "key": "Z",
+        "label": "Sleep"
+      }
+    },
+    "shortcuts": [
+      "A",
+      "R",
+      "M",
+      "B",
+      "E",
+      "C",
+      "P",
+      "1"
+    ],
+    "notes": "PC manual pages 29–30. RT selects, LT gives a move destination; drag the map or click the minimap to pan. A advances the next action, X skips the unit turn, Y toggles grid, Back opens technologies, D-pad left fortifies and right sleeps. LB provides attack, ranged attack, move, found city, auto-explore, civics, online pause and religion lens. Arrow outputs remain available for UI navigation; use cursor drag for documented map movement. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Dragon Age: Origins - Ultimate Edition",
+      "Dragon Age™: Origins - Ultimate Edition"
+    ],
+    "steamId": "47810",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/dragon-age-origins-manuals_PC.pdf"
+    ],
+    "keys": {
+      "up": {
+        "key": "W",
+        "label": "Run forward"
+      },
+      "down": {
+        "key": "S",
+        "label": "Run backward"
+      },
+      "left": {
+        "key": "Q",
+        "label": "Run left"
+      },
+      "right": {
+        "key": "E",
+        "label": "Run right"
+      },
+      "confirm": {
+        "key": "mouse:right",
+        "label": "Interact / move / attack"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Tactical pause"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Highlight objects"
+      },
+      "inventory": {
+        "key": "I",
+        "label": "Inventory"
+      },
+      "previous": {
+        "key": "A",
+        "label": "Rotate camera left"
+      },
+      "next": {
+        "key": "D",
+        "label": "Rotate camera right"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ],
+    "notes": "PC Origins manual. Left stick moves using W/S/Q/E; D-pad left/right rotates using A/D. RT selects party members or confirms targeted abilities; LT/A interacts, moves or attacks. X pauses, Y highlights, Back opens inventory. LB exposes four quickbar abilities and party selection F1–F4; remaining abilities and panels use the cursor. The existing dedicated Origins layout takes precedence when available. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Command & Conquer™ 3: Kane’s Wrath",
+      "Command & Conquer 3: Kane’s Wrath"
+    ],
+    "steamId": "24810",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://cdn.akamai.steamstatic.com/steam/apps/24810/manuals/CC3KWpcMANfinal.pdf"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "Q",
+        "label": "Select all combat units"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Jump to last event / next conquest phase"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Next production subtab"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Jump to primary base"
+      },
+      "previous": {
+        "key": "A",
+        "label": "Attack-move modifier"
+      },
+      "next": {
+        "key": "S",
+        "label": "Stop selected units"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "E",
+      "R",
+      "T",
+      "Y"
+    ],
+    "notes": "Kane’s Wrath PC manual. Left stick scrolls, RT selects, LT orders, A selects all combat units, X jumps to the last event (or advances Global Conquest), Back jumps home. Hold D-pad left while issuing an order for attack-move; D-pad right stops units. LB provides groups 1–4 and structure/support/infantry/vehicle tabs. LS (Ctrl) assigns groups; RS plus right stick rotates camera. Gameplay not yet tested.",
+    "legacy": true
+  },
+  {
+    "titles": [
+      "Cities: Skylines"
+    ],
+    "steamId": "255710",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://steamcdn-a.akamaihd.net/steam/apps/255710/manuals/CitiesSkylines-UserManual_EN.pdf"
+    ],
+    "keys": {
+      "up": {
+        "key": "W",
+        "label": "Pan forward"
+      },
+      "down": {
+        "key": "S",
+        "label": "Pan backward"
+      },
+      "left": {
+        "key": "A",
+        "label": "Pan left"
+      },
+      "right": {
+        "key": "D",
+        "label": "Pan right"
+      },
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / place"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Pause simulation"
+      },
+      "tab": {
+        "key": "B",
+        "label": "Bulldozer tool"
+      },
+      "inventory": {
+        "key": "Escape",
+        "label": "Exit menu / tool"
+      },
+      "previous": {
+        "key": "Q",
+        "label": "Rotate camera"
+      },
+      "next": {
+        "key": "E",
+        "label": "Rotate camera opposite direction"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "Original PC edition manual, not console or Cities: Skylines II. Left stick pans, RS with right stick rotates or tilts, RT/A selects, LT cancels, X pauses, Y opens bulldozer. LB provides three simulation speeds and zoning tools 4 through 8. Other tools remain cursor-accessible. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "SimCity 4 Deluxe",
+      "SimCity 4 Deluxe Edition"
+    ],
+    "steamId": "24780",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://cdn.akamai.steamstatic.com/steam/apps/24780/manuals/SIMC4DpcMAN(ukeng)_DDAM.pdf"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "mouse:left",
+        "label": "Select / place"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Center camera on cursor"
+      },
+      "tab": {
+        "key": "G",
+        "label": "Toggle grid"
+      },
+      "inventory": {
+        "key": "Slash",
+        "label": "Query tool"
+      },
+      "previous": {
+        "key": "PageUp",
+        "label": "Rotate camera counterclockwise"
+      },
+      "next": {
+        "key": "PageDown",
+        "label": "Rotate camera clockwise"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "Grave",
+      "R",
+      "V",
+      "Home",
+      "End"
+    ],
+    "notes": "PC Deluxe manual defaults. Left stick pans, RT/A selects or places, X centers the camera, Y toggles the grid, Back queries, D-pad left/right rotates the view. LB+A/B/X selects zoom levels 1/2/3; additionally hold LS (Ctrl) for simulation speeds. LB+Y plus LS pauses (Ctrl+Grave). Remaining LB shortcuts select roads, dezone and building rotation. Other tools remain cursor-accessible. Gameplay not yet tested.",
+    "legacy": true
+  },
+  {
+    "titles": [
+      "Total War: WARHAMMER III",
+      "Total War: WARHAMMER III - Standard Edition"
+    ],
+    "steamId": "1142710",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://news.xbox.com/en-us/2022/02/16/total-war-warhammer-3-hot-keys-revealed/"
+    ],
+    "keys": {
+      "up": {
+        "key": "W",
+        "label": "Pan forward"
+      },
+      "down": {
+        "key": "S",
+        "label": "Pan backward"
+      },
+      "left": {
+        "key": "A",
+        "label": "Pan left"
+      },
+      "right": {
+        "key": "D",
+        "label": "Pan right"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Hold overlays"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Strategic map"
+      },
+      "confirm": {
+        "key": "Enter",
+        "label": "End campaign turn / deselect in battle"
+      },
+      "inventory": {
+        "key": "Home",
+        "label": "Pan to capital"
+      },
+      "previous": {
+        "key": "Q",
+        "label": "Rotate battle camera left"
+      },
+      "next": {
+        "key": "E",
+        "label": "Rotate battle camera right"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "notes": "PC campaign and battle shortcuts published on Xbox Wire. RT selects, LT issues orders, left stick pans, right stick points. A ends the campaign turn; X holds overlays, Y opens strategic map, Back pans to capital. LB selects campaign panels or battle control groups; hold LS (Ctrl) to assign a battle group. D-pad left/right rotate the battle camera. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "Medal of Honor™"
+    ],
+    "steamId": "47790",
+    "template": "fps",
+    "assurance": "documented",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/medal-of-honor-limited-edition-2010-manuals_PC.pdf"
+    ],
+    "keys": {
+      "use": {
+        "key": "F",
+        "label": "Use / action"
+      },
+      "melee": {
+        "key": "X",
+        "label": "Melee (campaign)"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Dynamic HUD"
+      },
+      "map": {
+        "key": "mouse:middle",
+        "label": "Select firing mode"
+      },
+      "slot4": {
+        "key": "G",
+        "label": "Throw grenade"
+      }
+    },
+    "shortcuts": [
+      "Q",
+      "E",
+      "LeftAlt",
+      "Z",
+      "1",
+      "2",
+      "3",
+      "G"
+    ],
+    "notes": "PC single-player campaign defaults from the EA manual. Y uses F, RB uses X, Back shows the dynamic HUD, RS selects firing mode; D-pad left throws a grenade. LB provides lean, peek, night vision and weapons. Multiplayer has different bindings and is outside this profile. Gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "SPORE™"
+    ],
+    "steamId": "17390",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://www.spore.com/comm/tutorials/controls"
+    ],
+    "keys": {
+      "space": {
+        "key": "Space",
+        "label": "Stage action / creature jump"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Verb tray / tools palette"
+      },
+      "inventory": {
+        "key": "B",
+        "label": "Sporepedia"
+      },
+      "previous": {
+        "key": "Comma",
+        "label": "Rotate camera left"
+      },
+      "next": {
+        "key": "Period",
+        "label": "Rotate camera right"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "P",
+      "H",
+      "L",
+      "Backspace"
+    ],
+    "notes": "Publisher controls cover Cell through Space stages. Left stick uses stage-dependent arrows; RT selects and LT issues movement or rotates the camera depending on stage. X jumps as a creature and changes groups or zoom in later stages. LB exposes four abilities, pause, guide, mission log and locating/home command. Right stick points; hold RS for middle-mouse camera rotation. Editors and extra abilities remain accessible by cursor. Not a Galactic Adventures-specific layout; gameplay not yet tested."
+  },
+  {
+    "titles": [
+      "The Sims™ 3"
+    ],
+    "steamId": "47890",
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://eaassets-a.akamaihd.net/eahelp/manuals/the-sims-3-manual_PC.pdf"
+    ],
+    "keys": {
+      "space": {
+        "key": "P",
+        "label": "Pause"
+      },
+      "tab": {
+        "key": "Space",
+        "label": "Next household Sim"
+      },
+      "confirm": {
+        "key": "Enter",
+        "label": "Center active Sim"
+      },
+      "inventory": {
+        "key": "I",
+        "label": "Inventory"
+      },
+      "previous": {
+        "key": "Comma",
+        "label": "Rotate left"
+      },
+      "next": {
+        "key": "Period",
+        "label": "Rotate right"
+      }
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "F1",
+      "F2",
+      "F3",
+      "M"
+    ],
+    "notes": "PC manual key commands: X pauses, Y changes household Sim, A centers the active Sim; D-pad left/right rotates the camera or object. LB exposes time speeds, Live/Buy/Build modes and town map. Left stick pans, right stick points, RT selects. Camera and building modifiers keep their default meanings. Menus and additional tools use the cursor; gameplay not yet tested."
+  },
+  {
+    "titles": [
       "Plants vs. Zombies GOTY Edition"
     ],
     "steamId": "3590",
@@ -753,41 +2082,6 @@
   },
   {
     "titles": [
-      "The Sims™ 4"
-    ],
-    "template": "cursor",
-    "keys": {
-      "space": {
-        "key": "P",
-        "label": "Pause"
-      },
-      "inventory": {
-        "key": "Space",
-        "label": "Next Sim"
-      },
-      "previous": {
-        "key": "Comma",
-        "label": "Rotate left"
-      },
-      "next": {
-        "key": "Period",
-        "label": "Rotate right"
-      }
-    },
-    "shortcuts": [
-      "1",
-      "2",
-      "3",
-      "P",
-      "PageUp",
-      "PageDown",
-      "Home",
-      "End"
-    ],
-    "notes": "Sims cursor starter: triggers click/drag, X pauses, LB+A/B/X select speed 1/2/3. Build objects and menus use the right-stick cursor. Review shortcuts for the installed Sims version."
-  },
-  {
-    "titles": [
       "Dota 2"
     ],
     "template": "cursor",
@@ -977,7 +2271,54 @@
     ],
     "steamId": "24790",
     "legacy": true,
-    "template": "cursor"
+    "template": "cursor",
+    "assurance": "documented",
+    "sources": [
+      "https://gamepedia.cursecdn.com/cnc_gamepedia_en/5/51/Command_and_Conquer_3_Tiberium_Wars_Manual.pdf"
+    ],
+    "keys": {
+      "confirm": {
+        "key": "Q",
+        "label": "Select army"
+      },
+      "inventory": {
+        "key": "H",
+        "label": "Primary base"
+      },
+      "space": {
+        "key": "Space",
+        "label": "Last radar event"
+      },
+      "tab": {
+        "key": "Tab",
+        "label": "Next sidebar subtab"
+      },
+      "previous": {
+        "key": "A",
+        "label": "Attack-move then right-click"
+      },
+      "next": {
+        "key": "F",
+        "label": "Assault-move then right-click"
+      },
+      "secondary": {
+        "key": "mouse:right",
+        "label": "Order units / drag camera"
+      },
+      "scrollUp": null,
+      "scrollDown": null
+    },
+    "shortcuts": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "S",
+      "Z",
+      "C",
+      "E"
+    ],
+    "notes": "EA PC manual pp.4–6, visually checked. RT selects, LT orders, left stick pans; RS with right stick rotates/zooms the camera. A selects army, Back jumps home, X views the latest event. D-pad left/right arms attack/assault movement, followed by LT on the destination. LB offers groups 1–4, stop, sell, repair and structure tab; LS assigns groups. Gameplay not yet tested."
   },
   {
     "titles": [
@@ -1031,30 +2372,6 @@
       "E"
     ],
     "notes": "PC manual bindings. RT selects and drags groups; LT issues orders. A selects the army; BACK jumps home. D-pad left arms attack-move, followed by LT on the destination; right uses the selected unit ability. LB offers four control groups, stop, sell, repair and construction. Hold LS while choosing a group to assign it. Gameplay acceptance pending."
-  },
-  {
-    "titles": [
-      "Command & Conquer 3: Kane’s Wrath"
-    ],
-    "steamId": "24810",
-    "legacy": true,
-    "template": "cursor"
-  },
-  {
-    "titles": [
-      "SimCity 4 Deluxe Edition"
-    ],
-    "steamId": "24780",
-    "legacy": true,
-    "template": "cursor"
-  },
-  {
-    "titles": [
-      "SimCity 3000 Unlimited"
-    ],
-    "steamId": "2741560",
-    "legacy": true,
-    "template": "cursor"
   },
   {
     "titles": [

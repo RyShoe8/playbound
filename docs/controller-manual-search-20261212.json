@@ -1,0 +1,356 @@
+[
+  {
+    "title": "Counter-Strike 2",
+    "steamId": "730",
+    "manuals": []
+  },
+  {
+    "title": "Dota 2",
+    "steamId": "570",
+    "manuals": []
+  },
+  {
+    "title": "ROB RUN",
+    "steamId": "4262460",
+    "manuals": []
+  },
+  {
+    "title": "Deadlock",
+    "steamId": "1422450",
+    "manuals": []
+  },
+  {
+    "title": "Rust",
+    "steamId": "252490",
+    "manuals": []
+  },
+  {
+    "title": "Monster Hunter Wilds: Ascendance Beta test",
+    "error": "TypeError: fetch failed"
+  },
+  {
+    "title": "AION 2",
+    "steamId": "3393110",
+    "manuals": []
+  },
+  {
+    "title": "Hearts of Iron IV",
+    "steamId": "394360",
+    "manuals": []
+  },
+  {
+    "title": "Warhammer 40,000: Dawn of War IV",
+    "steamId": "2272360",
+    "manuals": []
+  },
+  {
+    "title": "WARDOGS",
+    "steamId": "1867240",
+    "manuals": []
+  },
+  {
+    "title": "Probably Stolen - Cyberpunk Shopkeeper Sim",
+    "steamId": "4348910",
+    "manuals": []
+  },
+  {
+    "title": "Garry's Mod",
+    "steamId": "4000",
+    "manuals": [
+      "https://steamcommunity.com/linkfilter/?u=https%3A%2F%2Fwiki.facepunch.com%2Fgmod%2F"
+    ]
+  },
+  {
+    "title": "The Sims™ 4",
+    "steamId": "1222670",
+    "manuals": []
+  },
+  {
+    "title": "Sid Meier’s Civilization® VI",
+    "steamId": "289070",
+    "manuals": [
+      "https://store.steampowered.com/manual/289070"
+    ]
+  },
+  {
+    "title": "DayZ",
+    "steamId": "221100",
+    "manuals": []
+  },
+  {
+    "title": "TBH: Task Bar Hero",
+    "steamId": "3678970",
+    "manuals": []
+  },
+  {
+    "title": "STALZONE",
+    "steamId": "1818450",
+    "manuals": [
+      "https://steamcommunity.com/linkfilter/?u=https%3A%2F%2Fstalzone.wiki"
+    ]
+  },
+  {
+    "title": "Age of Empires II: Definitive Edition",
+    "steamId": "813780",
+    "manuals": []
+  },
+  {
+    "title": "Total War: WARHAMMER III",
+    "steamId": "1142710",
+    "manuals": [
+      "https://store.steampowered.com/manual/1142710"
+    ]
+  },
+  {
+    "title": "Dressmaker",
+    "steamId": "4019220",
+    "manuals": []
+  },
+  {
+    "title": "Arena Breakout: Infinite",
+    "steamId": "2073620",
+    "manuals": []
+  },
+  {
+    "title": "VALORANT",
+    "sources": [
+      "https://api.egdata.app/collections/most-played?limit=50&page=1"
+    ],
+    "manual": null
+  },
+  {
+    "title": "Petit Planet",
+    "sources": [
+      "https://api.egdata.app/collections/most-played?limit=50&page=1"
+    ],
+    "manual": null
+  },
+  {
+    "title": "Magic: The Gathering Arena",
+    "steamId": "2141910",
+    "manuals": []
+  },
+  {
+    "title": "Firestone – Idle Clicker Online RPG",
+    "sources": [
+      "https://api.egdata.app/collections/most-played?limit=50&page=1"
+    ],
+    "manual": null
+  },
+  {
+    "title": "Idle Champions of the Forgotten Realms",
+    "steamId": "627690",
+    "manuals": []
+  },
+  {
+    "title": "Doki Doki Literature Club Plus!",
+    "steamId": "1388880",
+    "manuals": []
+  },
+  {
+    "title": "RAVEN2",
+    "sources": [
+      "https://api.egdata.app/collections/most-played?limit=50&page=2"
+    ],
+    "manual": null
+  },
+  {
+    "title": "Europa Universalis IV",
+    "steamId": "236850",
+    "manuals": [
+      "https://steamcommunity.com/linkfilter/?u=https%3A%2F%2Feu4.paradoxwikis.com%2FEuropa_Universalis_4_Wiki"
+    ]
+  },
+  {
+    "title": "Cities: Skylines",
+    "steamId": "255710",
+    "manuals": [
+      "https://store.steampowered.com/manual/255710"
+    ]
+  },
+  {
+    "title": "Total War: THREE KINGDOMS",
+    "steamId": "779340",
+    "manuals": [
+      "https://store.steampowered.com/manual/779340"
+    ]
+  },
+  {
+    "title": "Shop Titans",
+    "steamId": "1258080",
+    "manuals": []
+  },
+  {
+    "title": "Escape from Tarkov",
+    "steamId": "3932890",
+    "manuals": [
+      "https://steamcommunity.com/linkfilter/?u=https%3A%2F%2Fwww.escapefromtarkov.com%2Flegals%2Frules_of_the_game"
+    ]
+  },
+  {
+    "title": "Melvor Idle 2: A RuneScape Adventure",
+    "steamId": "3218350",
+    "manuals": []
+  },
+  {
+    "title": "STAR WARS™: The Old Republic™",
+    "steamId": "1286830",
+    "manuals": []
+  },
+  {
+    "title": "Command & Conquer Red Alert™ 2 and Yuri’s Revenge™",
+    "steamId": "2229850",
+    "manuals": []
+  },
+  {
+    "title": "Command & Conquer™ Generals Zero Hour",
+    "steamId": "2732960",
+    "manuals": []
+  },
+  {
+    "title": "Zuma Deluxe",
+    "steamId": "3330",
+    "manuals": []
+  },
+  {
+    "title": "The Sims™ 3",
+    "steamId": "47890",
+    "manuals": []
+  },
+  {
+    "title": "Command & Conquer™ Remastered Collection",
+    "steamId": "1213210",
+    "manuals": []
+  },
+  {
+    "title": "SPORE™",
+    "steamId": "17390",
+    "manuals": [
+      "https://store.steampowered.com/manual/17390"
+    ]
+  },
+  {
+    "title": "Command & Conquer™ 3: Kane’s Wrath",
+    "steamId": "24810",
+    "manuals": [
+      "https://store.steampowered.com/manual/24810"
+    ]
+  },
+  {
+    "title": "Bejeweled® 3",
+    "steamId": "78000",
+    "manuals": []
+  },
+  {
+    "title": "Command & Conquer 3 Tiberium Wars™",
+    "steamId": "24790",
+    "manuals": []
+  },
+  {
+    "title": "Dragon Age: Origins - Ultimate Edition",
+    "steamId": "47810",
+    "manuals": []
+  },
+  {
+    "title": "SimCity™ 4 Deluxe Edition",
+    "steamId": "24780",
+    "manuals": [
+      "https://store.steampowered.com/manual/24780"
+    ]
+  },
+  {
+    "title": "Zuma's Revenge!",
+    "steamId": "3620",
+    "manuals": []
+  },
+  {
+    "title": "Peggle Deluxe",
+    "steamId": "3480",
+    "manuals": []
+  },
+  {
+    "title": "Command & Conquer™ Generals",
+    "steamId": "2229870",
+    "manuals": []
+  },
+  {
+    "title": "SPORE™ Galactic Adventures",
+    "steamId": "24720",
+    "manuals": []
+  },
+  {
+    "title": "Command & Conquer™ Tiberian Sun™ and Firestorm™",
+    "steamId": "2229880",
+    "manuals": []
+  },
+  {
+    "title": "Insaniquarium Deluxe",
+    "steamId": "3320",
+    "manuals": []
+  },
+  {
+    "title": "Chuzzle Deluxe",
+    "steamId": "3310",
+    "manuals": []
+  },
+  {
+    "title": "Peggle™ Nights",
+    "steamId": "3540",
+    "manuals": []
+  },
+  {
+    "title": "Command & Conquer Red Alert™, Counterstrike™ and The Aftermath™",
+    "steamId": "2229840",
+    "manuals": []
+  },
+  {
+    "title": "The Saboteur™",
+    "steamId": "24880",
+    "manuals": []
+  },
+  {
+    "title": "Dungeon Keeper™ 2",
+    "steamId": "2616460",
+    "manuals": []
+  },
+  {
+    "title": "Theme Hospital™",
+    "steamId": "2229820",
+    "manuals": []
+  },
+  {
+    "title": "SimCity™ 3000 Unlimited",
+    "steamId": "2741560",
+    "manuals": []
+  },
+  {
+    "title": "Medal of Honor™",
+    "steamId": "47790",
+    "manuals": []
+  },
+  {
+    "title": "Feeding Frenzy 2 Deluxe",
+    "steamId": "3390",
+    "manuals": []
+  },
+  {
+    "title": "Dynomite Deluxe",
+    "steamId": "3380",
+    "manuals": []
+  },
+  {
+    "title": "Command & Conquer™ Tiberium Alliances",
+    "steamId": "3106530",
+    "manuals": []
+  },
+  {
+    "title": "Bejeweled 2 Deluxe",
+    "steamId": "3300",
+    "manuals": []
+  },
+  {
+    "title": "Sid Meier's Alpha Centauri™ Planetary Pack",
+    "steamId": "2204130",
+    "manuals": []
+  }
+]

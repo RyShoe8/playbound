@@ -104,3 +104,11 @@ test("pointer layouts avoid arbitrary keyboard shortcuts and retain shared mouse
   assert.deepEqual(tick(0, 1), []);
   assert.deepEqual(tick(0, 0), [{ cmd: "mouseButton", button: "left", action: "up" }]);
 });
+
+test("documented layouts can omit unsupported keys and shortcut layers", () => {
+  const profile = compileStoreProfile({ title: "Fixture", template: "cursor", keys: { inventory: null, middle: null }, shortcuts: [] }, "fixture");
+  assert.ok(!profile.actions.some(action => ["inventory", "middle"].includes(action.id)));
+  assert.ok(!profile.bindings.some(binding => ["BACK", "RS"].includes(binding.physicalInput)));
+  assert.deepEqual(profile.contexts, []);
+  assert.throws(() => compileStoreProfile({ title: "Fixture", template: "cursor", keys: { typo: null } }, "fixture"), /Unknown controller action/);
+});

@@ -1,0 +1,1102 @@
+{
+  "retrievedAt": "2026-12-12T10:02:32.704Z",
+  "entries": [
+    {
+      "title": "Monster Hunter Wilds: Ascendance Beta test",
+      "id": "3065170",
+      "checkedArticles": 0,
+      "matches": []
+    },
+    {
+      "title": "ROB RUN",
+      "id": "4262460",
+      "checkedArticles": 25,
+      "matches": [
+        {
+          "title": "ROB RUN: Your First Look at Looty Bay",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262692060",
+          "date": 1789043033,
+          "excerpts": [
+            "neutral hub location, just like in MMO games. We call that location a Bar. [/p][p align=\"justify\"]The local shot-caller controls the turf, so you don't have to worry about taking a bullet in the head here. In the bar, you can meet other players, make deals, build criminal connections, or just take a break from all the action and play roulette. However, you won't be able to store much loot here. You need y"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AION 2",
+      "id": "3393110",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "[Notice] Patch Notes | Oct. 20 (PDT) / Oct. 21 (CEST)",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114027715",
+          "date": 1792564246,
+          "excerpts": [
+            "Village in Verteron will be moved to accessible locations.  [/p][/*][*][p align=\"justify\"]An issue where the \\[Movement Controls] option appears multiple times under Settings > Key Settings will be fixed. [/p][/*][*][p align=\"justify\"]An issue where the actual title effect and the effect described in the item tooltip did not match will be fixed. [/p][/*][*][p]An issue where a message incorrectly indicated"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dota 2",
+      "id": "570",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "7.41a Gameplay Patch",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1828441623105709",
+          "date": 1774649721,
+          "excerpts": [
+            "[*] Fixed Elder Titan's Move Spirit ability not updating its keybinding when set in the settings"
+          ]
+        },
+        {
+          "title": "7.39b Gameplay Patch",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1800991756325775",
+          "date": 1748561762,
+          "excerpts": [
+            "[*] Fixed the Settings keybinder blocking input if the Settings is closed while in the middle of binding a key."
+          ]
+        },
+        {
+          "title": "Dota Labs and Crownfall Collector's Cache Voting",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5766372999959322144",
+          "date": 1715028080,
+          "excerpts": [
+            "[*] Over the last weeks (and today), we've shipped a variety of updates to the other features, including additional controls for the overlay map, new data in the pre-match analytics, and the ability to treat targeting modifier keys as toggles rather than holds."
+          ]
+        },
+        {
+          "title": "The Dragon's Gift",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5589599109266655897",
+          "date": 1707432004,
+          "excerpts": [
+            "[*]Fixed keybind not working to upgrade Ogre Magi's Multicast"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Rust",
+      "id": "252490",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "SKIN DEEP",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567574560",
+          "date": 1796323237,
+          "excerpts": [
+            "hat allows you to toggle censoring for tattoos.[/p][p]Alongside this change, we have touched up some of the painting UI controls, and added new keyboard shortcuts for [i]all [/i]of the different control options (and some extras we thought might prove useful).[/p][p][/p][p][/p][h2]TECH TREE SHUFFLE[/h2][p]Each tech tree has seen a reshuffle. The main goal was to bring them up to date with the current balan"
+          ]
+        },
+        {
+          "title": "PRINTED AND POLISHED",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643342609",
+          "date": 1793903084,
+          "excerpts": [
+            "transition: 0.2s; transform: scale(1); max-width: 100%; display: block; margin: 16px auto;\"][/img][/p][p][/p][p][/p][h2]GAMEPAD SUPPORT[/h2][p][/p][p]Gamepad support has arrived in Rust, with controller functionality now available across the core gameplay via Steam Input.[/p][p]The inventory and crafting UI is handled via a stick cursor by default, but there's a D-pad toggle in the new gamepad options sc",
+            "reen, which is definitely worth trying out! You can find a bunch of other settings there too, to tweak the feel of the gamepad.[/p][p][img src=\"https://files.facepunch.com/kaan_/2026/November/03_09-40-WatchfulCatbird.jpg\" style=\"box-sizing: inherit; width: 1814px; height: 1002.94px; object-fit: cover; opacity: 0.4; mask-image: linear-gradient(black, transparent);\"][/img][/p][p]This first release brings ",
+            "a pretty solid experience already, but not every feature or functionality will have dedicated gamepad support yet. I'll continue to add additional support over time, so if there's something in particular you feel is missing, let us know![/p][p][/p][p][/p][h2]LIVESTOCK REWORK[/h2][p][/p][p]This patch the focus has been on making livestock more intuitive and less punishing.[/p][li",
+            "formance hog. Every time you place a block, deploy something or move around a base, the game checks which tool cupboard controls that spot.[/p][p]Until now, each check ran a physics query looking for every building block nearby to find the nearest building privilege. The bigger the base, the slower it got. In a large base, a single check could take up to 5ms.[/p][p]We already had a cache system in place, "
+          ]
+        },
+        {
+          "title": "HALLOWEEN 2026",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114033781",
+          "date": 1792692733,
+          "excerpts": [
+            "e pet menu or already have a key bound to \"P\" then use the following console command:  bind X +pets or open the in-game controls menu.[/p][p][/p][p][/p][h2]THE RIFT IS OPEN[/h2][p][/p][p]Cultists are said to have been opening portals across the island, while others believe it's a Cobalt experiment code-named R.U.I.N gone horribly wrong. [/p][p]Not much is known about these portals - what they do or where "
+          ]
+        },
+        {
+          "title": "POWER TRIP",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1840310314342737",
+          "date": 1786038289,
+          "excerpts": [
+            "]DOME PUMPING[/h2][p][/p][p]Once the Power Plant is running, a new switch on the Large Oil Rig will become usable. This controls the flow of crude oil to Dome. Once activated, this will pump Crude for 20 minutes.[/p][p][img src=\"https://files.facepunch.com/kaantasan/1b0511b1/rust_domepump_5_1080_jpg.jpg\" style=\"box-sizing: inherit; cursor: pointer; box-shadow: rgba(0, 0, 0, 0.3) 0px 5px 15px; border-radiu",
+            "witch has power.[/p][p]Inside the garage, the car lift will be operable and ready for business. Lower it down using the controls and drive a car on to start using it just like any other car lift. When you're done, raise the lift back up and head down into the cave for a chance at higher quality car part spawns![/p][p][/p][p][/p][h2]AIRFIELD TERMINAL TOWER[/h2][p][/p][p]A newly refreshed control tower has "
+          ]
+        },
+        {
+          "title": "BUILT DIFFERENT",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1834602721188341",
+          "date": 1780595044,
+          "excerpts": [
+            "logic in certain situations in the game. Instead of extending and adding even more animations into our massive animator controller, we can now create small self-contained new animation behaviours and apply them in specific contexts. [/p][p]That's all a bit dense, so let's look at a real world example - the humble torch. We all start with one, and we've all turned it on at night and immediately been killed. "
+          ]
+        },
+        {
+          "title": "SPRING CLEAN",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1828894815558283",
+          "date": 1775151996,
+          "excerpts": [
+            "hcoook/1b3111b1/apr2026_light_toggle_radial_1_1080.jpg\"][/img][/p][p][b]“Light Toggle Radial”[/b] has been added to the controls menu as a replacement for the previous togglelight bind, and will use the same default/current bind.[/p][list][*][p][b]Tap[/b] the keybind to retain the original behaviour: all equipped light sources toggle simultaneously.[/p][/*][*][p][b]Hold[/b] the keybind to open a radial me",
+            "][p]We've also added a \"Recents\" tabs[/p][/*][*][p]CTRL + Scrollwheel will increase/decrease the item size[/p][/*][*][p]Keyboard controls have been added[/p][/*][/list][p][b]Server[/b][/p][p][img src=\"https://files.facepunch.com/Alistair/101/04/2026/3596/rust_console_UI_server_1_4k.jpg\"][/img][/p][list][*][p]Added player positions and team ID[/p][/*][*][p]Added teleport and mute buttons[/p][/*][*][p]Added"
+          ]
+        },
+        {
+          "title": "SHIPSHAPE",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1826362059922240",
+          "date": 1772736223,
+          "excerpts": [
+            "][/*][*][p]Windmill[/p][/*][*][p]CCTV cameras[/p][/*][*][p]Seismic sensor[/p][/*][*][p]Hanging lights[/p][/*][*][p]Door controller, hopper[/p][/*][/list][p]All subject to change in the future![/p][p][/p][p][/p][p][/p][h2]WALLPAPER ON BOATS[/h2][p][/p][p]You can now use wallpaper on boats, the same way as in your base.[/p][p][/p][p][img src=\"{STEAM_CLAN_IMAGE}/5377070/81bcd14d66176c04d3019f205902ac78abec3fd2"
+          ]
+        },
+        {
+          "title": "NAVAL UPDATE",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1823825466497600",
+          "date": 1770316987,
+          "excerpts": [
+            "rovement over the original case. [/p][p][/p][p][/p][h2]RELATIONSHIP SYSTEM[/h2][p][/p][p]The RelationshipManager system controls the Contacts system - taking images of players you meet and keeping track of your relationships. It's relatively limited in functionality, but it was taking quite a while on heavily populated servers. [/p][p][img src=\"https://files.facepunch.com/05_14-56-SaltyFruitbat/relationsh"
+          ]
+        },
+        {
+          "title": "PIVOT OR DIE",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1815580768269579",
+          "date": 1762454713,
+          "excerpts": [
+            "\"][/img][/p][p]And finally, pilots should be taking a risk when flying the helicopter, and to keep a steady grip on the controls they will need both hands. Currently healing items like the bandage and syringe aren't usable, but other items that act more like food still function (i.e. large medkit, and healing teas), meaning a quick-fingered pilot can heal from their inventory menu while flying. With this "
+          ]
+        },
+        {
+          "title": "META SHIFT",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1811772772482748",
+          "date": 1759427185,
+          "excerpts": [
+            "[/p][p]To help with this in the painting menu we have added some hot-keyed controls to help you quickly rotate your artwork, or reset the rotation/pan back to center.[/p][p][/p][p][/p][p][/p][h2]BICYCLE BUNNYHOPPING[/h2][p][/p][p]Bicycles and Tricycles have received some additional love this month with a new feature - bunnyhopping![/p][p]Pressing Right-mouse-bu"
+          ]
+        },
+        {
+          "title": "HARDER CORE",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1807332909578037",
+          "date": 1754588693,
+          "excerpts": [
+            "eceived a full overhaul. Options have been re-organized into categories and a search bar will let you filter all of the controls, highlighting the pages in which items match your query.[/p][p][img src=\"https://files.facepunch.com/Alistair/106/08/2025/9l55/rust_settings_search_ui_1080.jpg\"][/img][/p][p][b]Gesture Wheel[/b][/p][p]The gesture menu got a full overhaul from the existing experience. You can now",
+            "using the `global.god` (godmode) command now have a visual indicator when godmode is enabled[/p][p][/p][p][b]Map marker keybinds",
+            "[/b]Two new keybinds can be set in the options, one to place a marker on your current position, and one to clear all map markers[/p][p][/p][p][b]Dynamic weapon stats[/b][/p][p]Weapon stats update when adding/removing attachments[/p][p][/p][p][b]Server restart warnings"
+          ]
+        },
+        {
+          "title": "NERFED, BUFFED, BALANCED?",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1801617199398825",
+          "date": 1749144558,
+          "excerpts": [
+            "valuable item to find in high end monuments.[/p][p][/p][p][/p][p][/p][h1]NOTABLE CHANGES[/h1][p][/p][p][b]Seat swapping keybinds[/b][/p][p]New keybinds have been added to let you switch directly to specific seats in vehicles[/p][p][/p][p][b]Interaction crosshair[/b][/p][p]You can now customize how much information is displayed on your crosshair[/p][p][/p][p][b]HBHF Sensor[/b][/p][p]The range of the HBHF ",
+            "[/p][p]You can now drop items to the ground around you in the direction of your choosing.[/p][p][/p][p]I've added a new keybind option which you can set under the keybinds UI. Look for \"Directional Drop\".[/p][p][/p][p]With this key held, drag the item icon in the direction you wish to throw it - dragging directly up will throw it in front of you, dragging to the right will throw it to your side, etc.[/p]",
+            "[p][/p][p]To make it easier to drop items with a direction, holding the keybind also lets you drop items by dragging them anywhere on the UI, even over other inventory slots. This means you don't need to drag an item all the way off the inventory UI in the correct direction.  The item icon will turn red to show the item is always going to be dropped, not mo",
+            "b]watchallocs \\[Name] \\[MaxStackDepth][/b][/p][list][*][p] [b]Name[/b] (default “Allocs“, no extension, max 32 chars) - controls generated snapshot filename[/p][/*][*][p] [b]MaxStackDepth[/b] (default 16) - controls how much of the allocations callstack to record[/p][/*][/list][p]To stop, run stopwatchingallocs[/p][p][/p][p]The following server-var metrics are available as server vars and can be changed a"
+          ]
+        },
+        {
+          "title": "JUNGLE UPDATE",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1798454487610693",
+          "date": 1746121695,
+          "excerpts": [
+            "[*] Name (max 32 characters, defaults to \"Profile\") - controls the filename of the snapshot, [Name].json.gz"
+          ]
+        },
+        {
+          "title": "POLISH AND PROGRESS",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1784506359251489",
+          "date": 1733424576,
+          "excerpts": [
+            "The default keybinds are 'Page Up' to increase zoom and 'Page Down' to decrease zoom, however I fully expect more experienced players to rebind these. ",
+            "[img]https://files.facepunch.com/paddy/20241205/optionsmenu_zoomcontrols.jpg[/img]"
+          ]
+        },
+        {
+          "title": "ARMED AND ANIMATED",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/6148070194801603943",
+          "date": 1731005569,
+          "excerpts": [
+            "Once a 2nd player joins, you'll be prompted with UI to choose a hand/option to play - use the numerical keys on your keyboard to make a selection of either rock, paper or scissors. Both you and your opponent will have 10 seconds to make a choice; If the timer runs out or a player moves too far away, the mini-game will end."
+          ]
+        },
+        {
+          "title": "HALLOWEEN 2024",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/6212245217911960261",
+          "date": 1730141459,
+          "excerpts": [
+            "e pet menu or already have a key bound to \"P\" then use the following console command:  bind X +pets or open the in-game controls menu."
+          ]
+        },
+        {
+          "title": "META MADNESS",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5766372999944309193",
+          "date": 1714672200,
+          "excerpts": [
+            "While I am aware that a great many keyboards may be smashed as the death screen fades in over the droning hum of the active recycler, I still have hope this helps usher in a new era of roaming and monument combat.",
+            "[h1]DOOR CONTROLLER[/h1]",
+            "You can now use door controllers without worrying about raiders abusing them to open your doors! This is accomplished by unpairing door controllers once your TC is destroyed & requiring code lock authorization for pairing.",
+            "[img]https://files.facepunch.com/paddy/20240502/rust_doorcontroller_wiring.jpg[/img]"
+          ]
+        },
+        {
+          "title": "LIGHTING THE WAY",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5679673637653012372",
+          "date": 1709837328,
+          "excerpts": [
+            "e can be. This month’s Tutorial Island is our attempt to provide new players with a safe environment to learn the basic controls and mechanics of Rust before being set loose in the main game with other players.",
+            "The tutorial itself should take less than 30 minutes if you’re familiar with general FPS controls and concepts, likely around an hour if you are not a regular FPS player. Once complete you will be dropped off into the main game with the same resources as any other player - completing the Tutorial Island does not give you any advantages in regular gameplay."
+          ]
+        },
+        {
+          "title": "10 YEARS OF RUST",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5395938616795287179",
+          "date": 1701974798,
+          "excerpts": [
+            "[h3]Controls Search[/h3]"
+          ]
+        },
+        {
+          "title": "HAPPY HALLOWEEN",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5218041989058241775",
+          "date": 1698083595,
+          "excerpts": [
+            "e pet menu or already have a key bound to \"P\" then use the following console command:  bind X +pets or open the in-game controls menu."
+          ]
+        },
+        {
+          "title": "AIRBORNE",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5159491482909624846",
+          "date": 1694108958,
+          "excerpts": [
+            " weapons while flying, but doing so will prevent you from steering. Simply holster your weapon again to regain steering controls."
+          ]
+        },
+        {
+          "title": "BAGS TO BATTLES",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5151601211226781776",
+          "date": 1685641874,
+          "excerpts": [
+            "e ability to unclaim bags you aren't using anymore. There is a new toggle on the right side of the map (below the layer controls) to hide bags while alive."
+          ]
+        },
+        {
+          "title": "COMMUNITY UPDATE 251",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5133583099810414975",
+          "date": 1682351227,
+          "excerpts": [
+            " feature 2-axis AI motion tracking using CV, 2 T-motor pancake actuators, a servo for the trigger, and a STM32H7A3 microcontroller. It will mirror the game mechanics exactly. Most of the parts are CNC aluminum, weighing about 60 lbs.\"[/i]"
+          ]
+        },
+        {
+          "title": "MAKE YOUR MARK",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5121196841289168749",
+          "date": 1680804052,
+          "excerpts": [
+            "Map markers have received an upgrade this month, with the maximum amount of markers increasing to 5 and a new set of controls to help you store useful information along with your map.",
+            "To edit a marker simply click on it with the LMB and use the controls that pop up. You can select from multiple colour and icons as well as adding a label. Note that the label will be slimmed down to three characters when displayed on the compass.",
+            "While using any of those items (and holding down RMB when using the binoculars) you can double tap (KEYBIND) to pop down a ping. All of your teammates will see this ping, even if you are not the team leader.",
+            "Health bar, key controls, hold-to-dismount"
+          ]
+        },
+        {
+          "title": "EYE IN THE SKY",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5070528176563016110",
+          "date": 1677783606,
+          "excerpts": [
+            "There is now a new option when modifying filters to allow more advanced controls. You can now change a filter to require ANY of the listed items, ALL of the listed items, or NONE of the listed items. The default is Any, which is the behaviour from last month."
+          ]
+        },
+        {
+          "title": "HALLOWEEN 2022",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4714731755412915807",
+          "date": 1666288519,
+          "excerpts": [
+            "already have a key bound to \"P\" then use the following console command:  [b][i]bind X +pets[/i][/b] or open the in-game controls menu."
+          ]
+        },
+        {
+          "title": "Above-ground Trains Update",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4348799082190991568",
+          "date": 1651773724,
+          "excerpts": [
+            "e integrated several pull requests from the Community UI Github project this month, bringing improvements like blocking keyboard input while in text boxes, better item and skin rendering as well as fixing a handful of bugs. Thank you to Ailtop, Jake-Rich, shooter46 and Mughisi for the contributions.",
+            "[*] (Community UI) Added support for the NeedsKeyboard component",
+            "[*] (Community UI) Adding \"needsKeyboard\" to an InputField will block keyboard input only while that input field is focused"
+          ]
+        },
+        {
+          "title": "Zipline & Rail Update",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4353300134225817698",
+          "date": 1649354656,
+          "excerpts": [
+            "[*] Debug camera controls while spectating or in demos now uses the players movement bindings instead of WASD"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Warhammer 40,000: Dawn of War IV",
+      "id": "2272360",
+      "checkedArticles": 53,
+      "matches": [
+        {
+          "title": "Warhammer 40,000: Dawn of War IV – Patch 1",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137115266",
+          "date": 1796920008,
+          "excerpts": [
+            "[b][u]Gameplay & Controls[/u][/b][list][*]Improved the input and unit selection systems to reduce input delay across all game modes, including multiplayer and co-op.[/*][*]Fixed an issue where the mouse cursor was not correctly locked to the game in fullscreen mode.[/*][*]Fixed an issue where the Build M"
+          ]
+        },
+        {
+          "title": "Warhammer 40,000: Dawn of War IV – Commander Edition Out Now",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1850460852999539",
+          "date": 1796054591,
+          "excerpts": [
+            "reliable internet connections. [/p][/*][/list][list][*][p]Improvements to unit behaviour, responsiveness, abilities and controls. [/p][/*][/list][list][*][p]Improved save game reliability and AI behaviour when resuming saved games. [/p][/*][/list][list][*][p]Various improvements to the Painter, including customisation options, part selection and visual consistency. [/p][/*][/list][list][*][p]Additional re"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "WARDOGS",
+      "id": "1867240",
+      "checkedArticles": 44,
+      "matches": [
+        {
+          "title": "WARDOGS | Season 03 Patch Notes",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849192144179736",
+          "date": 1794419963,
+          "excerpts": [
+            "ect sounds.[/p][/*][*][p]Added unique 2D rain ambience sounds per space rather than per biome.[/p][/*][/list][p][/p][h1]CONTROLLER[/h1][list][*][p][b]New[/b]: You can now move directly to the driver's seat in a vehicle. To make room for this, Handbrake and Fire (Pilot) have moved from A to B.[/p][list][*][p]A: Change Seat[/p][/*][*][p]A (Hold): Change to Driver's Seat[/p][/*][*][p]B: Handbrake / Fire (Pilot"
+          ]
+        },
+        {
+          "title": "WARDOGS | Season 02 Patch Notes",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706674560",
+          "date": 1791989977,
+          "excerpts": [
+            "ed vehicles no longer get stuck when driving forward out of a backward roll.[/p][/*][*][p]Fixed the vehicle spinning on gamepad after closing the tac map.[/p][/*][*][p]Fixed inconsistent ADS on vehicle weapons when using a controller.[/p][/*][*][p]Fixed crouching and seat swapping on gamepad in mounted turrets.[/p][/*][*][p]Fixed a vehicle's smoke screen and flares not appearing for players who joined la",
+            "][/*][*][p]Reduced Vanguard CIWS damage to the Spawn Vehicle, now takes 2.25x longer to kill the SV. [/p][/*][/list][h1]Controller Improvements and Fixes [/h1][h2]Aim Assist[/h2][list][*][p]Added Aim Assist strength slider in Settings > Controller > Advanced. Default is 1; 0 turns Aim Assist off.[/p][/*][*][p]Aim Assist now works on the Target Dummies in the Firing Range.[/p][/*][*][p]General Aim Assist imp",
+            "[/p][/*][/list][h2]Controller Bind Changes[/h2][list][*][p]Added 'Cycle Minimap Zoom' to View (Press).[/p][/*][*][p]Added 'Reject Tip' to View (Press).[/p][/*][*][p]Added 'Deploy Crate' to D-Pad Up (Hold).[/p][/*][*][p]Moved 'Open Inventory' from View to Menu (Press).[/p][/*][*][p]Moved 'Toggle Weight' from ",
+            "Drop' from Y to Y (Hold).[/p][/*][*][p]LB/RB now switch primary tabs and LT/RT switch secondary tabs.[/p][/*][/list][h2]Controller Specific Bug Fixes[/h2][list][*][p]Fixed not being able to cook grenades by pressing X.[/p][/*][*][p]Fixed releasing LT on controller not cancelling a bandage self-heal."
+          ]
+        },
+        {
+          "title": "WARDOGS | Season 02 Preview",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846018067933823",
+          "date": 1791561614,
+          "excerpts": [
+            "stablishing clearer roles across weapon classes.[/p][/*][/list][p]Improvements to squad coordination, vehicle handling, controller responsiveness and progression, additional rewards for teamplay and logistics, plus performance optimisations, bug fixes and server stability work.[/p][p][/p][h3][b]Faction Balance[/b][/h3][p]WARDOGS isn’t supposed to be perfectly balanced at all times. But one team has had a no"
+          ]
+        },
+        {
+          "title": "WARDOGS | Update 0.1.2 (Minor Patch) ",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1845383656376490",
+          "date": 1790751426,
+          "excerpts": [
+            "den unless you choose to show it.[/p][/*][*][p]Region select now shows how many regions you have selected.[/p][/*][*][p]Gamepad is now supported on the DEPLOY selection screen."
+          ]
+        },
+        {
+          "title": "SCHEDULED MAINTENANCE & PATCH 0.11",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262698449",
+          "date": 1789251999,
+          "excerpts": [
+            "tr][tr][td colwidth=\"512\"][p]AFK kicking during seeding disabling[/p][/td][/tr][tr][td colwidth=\"512\"][p]Team Switching Controls[/p][/td][/tr][/table][p][/p][h2][b]Other Fixes[/b][/h2][h3]- Various cash exploits have been fixed[/h3][h3]- More GPU crashes addressed[/h3][p][/p][h2][b]Increased Capacity in Asia[/b][/h2][p]We have increased the server capacity in the Asian region to support the interest comin"
+          ]
+        },
+        {
+          "title": "PRE-ORDER NOW!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1840310314354505",
+          "date": 1786464029,
+          "excerpts": [
+            " access strategy, stair stepped pricing and long-term monetisation plans among many other points such as local VoIP and gamepad support. [/p][p]Ahead of launch, we wanted to be as clear as possible about what WARDOGS is, what it isn’t, and what you should expect from us during Early Access. Ultimately, we encourage you to try out the game and refund if the game doesn’t live up to your expectations.[/p][p"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Probably Stolen - Cyberpunk Shopkeeper Sim",
+      "id": "4348910",
+      "checkedArticles": 26,
+      "matches": [
+        {
+          "title": "Cumulative Update - 1.0.0.12",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1848664643347661",
+          "date": 1794005714,
+          "excerpts": [
+            "[*]Fixed the game ignoring all mouse and keyboard input after alt-tabbing out while holding an item."
+          ]
+        },
+        {
+          "title": "Playtest Ledger: Numbers, Lessons and What's Next",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262690182",
+          "date": 1788980625,
+          "excerpts": [
+            "we’ve already made a bunch of big quality-of-life changes, such as multi-item handling, equipping tools via the Toolbox keybind, and sorting. We’ve also squashed a ton of bugs, added better support for non-16:9 monitor users in full screen, and fixed the majority of the localization issues. A lot of these changes are especially helpful later in the game, when your inventory starts filling up and you’ve g"
+          ]
+        },
+        {
+          "title": "100,000 Wishlists and unique players + our nearest plans",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1842212951304317",
+          "date": 1787949397,
+          "excerpts": [
+            " for water trading[/p][/*][*][p]Equip mode for tool and a toolbox allowing player to bind a tool to a number key on the keyboard.[/p][/*][*][p]A ton of bug fixes.[/p][/*][*][p]Some balance changes[/p][/*][*][p]A brand new machine, a new challenge perk and a few new items.[/p][/*][*][p]Fix for all the missing translations for CN, GER, JP and RU languages."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hearts of Iron IV",
+      "id": "394360",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "Hearts of Iron IV | QoL Patch Notes 1.19.4 (Updated Nov. 5th)",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847286114049046",
+          "date": 1793109909,
+          "excerpts": [
+            "[*] Added several keyboard shortcuts in the Research window that allow you to circumvent the 'details' window, as well as selecting a research and selecting the next Research Slot without closing the window.",
+            "[*] Adds Alt+Delete keybind to delete all airborne and naval-invasion orders of selected divisions.",
+            "[*] Soviet Union demands Karelia event localization will now correctly adjust to who currently controls Karelia.",
+            "[*] Let JAP's 'Pacific Guardian' decisions target current controller."
+          ]
+        },
+        {
+          "title": "HOI IV | Patch 1.19.3",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1844115010491691",
+          "date": 1789643335,
+          "excerpts": [
+            "g Staff, Hospital Group Staff, Logistics & Service Staff, Signal & Intelligence Staff, Naval Liaison Staff, Forward Air Controller, Special Operations Coordination.",
+            "[*] AST: TT for focus Singapore Strategy requirements now reads 'Australia: Controls Singapore' instead of 'Controls Singapore'"
+          ]
+        },
+        {
+          "title": "HOI IV - Open Beta SE™ Update 1",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1837955055363467",
+          "date": 1783950330,
+          "excerpts": [
+            "g Staff, Hospital Group Staff, Logistics & Service Staff, Signal & Intelligence Staff, Naval Liaison Staff, Forward Air Controller, Special Operations Coordination"
+          ]
+        },
+        {
+          "title": "HOI IV - Open Beta Summer Edition™",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1836506165575862",
+          "date": 1783340255,
+          "excerpts": [
+            "g Staff, Hospital Group Staff, Logistics & Service Staff, Signal & Intelligence Staff, Naval Liaison Staff, Forward Air Controller, Special Operations Coordination"
+          ]
+        },
+        {
+          "title": "Thunder at our Gates | Patch 1.19.2",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1836506165562428",
+          "date": 1782824710,
+          "excerpts": [
+            "[*] AST: The Focus 'Singapore Strategy' is now available if either ENG or AST controls Singapore, instead of only ENG."
+          ]
+        },
+        {
+          "title": "HOI IV | Open Beta Weekend (1.19.2)",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1836506165549700",
+          "date": 1782399891,
+          "excerpts": [
+            "[*] AST: The Focus 'Singapore Strategy' is now available if either ENG or AST controls Singapore, instead of only ENG."
+          ]
+        },
+        {
+          "title": "Thunder at our Gates | Patch 1.19.1",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1835871199300348",
+          "date": 1781694321,
+          "excerpts": [
+            "d impassable_ignored_links for impassable states, a list of state IDs that will be ignored when computing the owner and controller of an impassable state"
+          ]
+        },
+        {
+          "title": "Thunder at our Gates | Patch Notes (1.19.0)",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1835236783557496",
+          "date": 1781096738,
+          "excerpts": [
+            "[/p][/*][*][p] Fixed a crash due to accessing invalid controller area.",
+            "[/p][/*][*][p] Fixed an OOS related to Country Controller that would occur on hotjoin."
+          ]
+        },
+        {
+          "title": "Studio Gold | January Update - What we're working on",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1821922921813172",
+          "date": 1768486221,
+          "excerpts": [
+            "PS: We do recommend to play with [url=https://www.reddit.com/r/hoi4/comments/1qau9ef/just_got_subscription/]an actual keyboard[/url]."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "DayZ",
+      "id": "221100",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "DayZ Badlands | Dev Blog (Week 76) | New Rebuilding System | Wishlist now!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1838407329259021",
+          "date": 1784282686,
+          "excerpts": [
+            "at job[/b] modding this. It is similar to that community code lock, but with the additional work on input handlings for controllers, which makes it accessible for console players. You will also need a charged V9 battery for it to work. It will stop working and automatically unlock if the battery power runs out, which can be observed on the back of the lock indoors. This means you will need to check the batt"
+          ]
+        },
+        {
+          "title": "Welcoming Vigor to Steam and the PC Community!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5762994032387947158",
+          "date": 1713376810,
+          "excerpts": [
+            "ame opens up the gritty and engrossing world of the Outlands to a broader audience, now with the precision of mouse and keyboard gameplay."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "TBH: Task Bar Hero",
+      "id": "3678970",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "Notice of Terms of Service & Privacy Policy Update",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1835236783564368",
+          "date": 1781288272,
+          "excerpts": [
+            "dium to Steam Wallet[/p][p]    funds on the Steam Community Market (ToS Art. 2(6), 9(1), 10(4))[/p][p]  - Added a joint controllers clause under GDPR Art. 26: Nugem Studio[/p][p]    (distribution, operation, contact point) and Tesseract Studio[/p][p]    (co-development), with roles set out (Privacy Art. 8)[/p][p]  - Aligned SDK statements with actual practice: limited to \"no advertising[/p][p]    cookies or"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "STALZONE",
+      "id": "1818450",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "Patch Notes [09.12.26]",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137109157",
+          "date": 1796795931,
+          "excerpts": [
+            " to make the game better and better.[/p][p]Merry Christmas to all FPS fans![/p][h1][b]Voice chat changes[/b][/h1][h2][b]Controls[/b][/h2][p]Added new voice chat features:[/p][list][*][p]Added the ability to mute a player from the interaction window by pressing [b]B[/b].[/p][p][img src=\"{STEAM_CLAN_IMAGE}/41581512/3b3a1cc4900e0b3ec6985e15880fec12bbdf6d09.png\"][/img][/p][/*][*][p]Added the ability to mute p"
+          ]
+        },
+        {
+          "title": "Patch Notes [02.12.2026]",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851095567567613",
+          "date": 1796201969,
+          "excerpts": [
+            "tomatically notify you when new signals appear nearby.[/p][p]To make searching for signals more convenient, we've added keyboard shortcuts and audio alerts to help you detect nearby signals.[/p][p]Contextual tips for beginners were also included, displayed directly on the detector's screen. They'll help you get the hang of how the updated devices work more quickly.[/p][previewyoutube=\"555wG4mOznQ;full\"][/"
+          ]
+        },
+        {
+          "title": "Patch Notes [28.10.2026]",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1847920302230198",
+          "date": 1793178642,
+          "excerpts": [
+            "p][p][img src=\"{STEAM_CLAN_IMAGE}/41581512/0488fbe61cdadd53664fe0f70645fc8804de26cf.png\"][/img][/p][h1][b]Interface and controls[/b][/h1][list][*][p][b]Player interactions menu:[/b] the menu that appears now does not block controls or capture the mouse cursor. You can still move and shoot. To select an action, use the hotkeys indicated on the buttons.[/p][/*][*][p][b]Shop:[/b] when you left-click on an it"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dressmaker",
+      "id": "4019220",
+      "checkedArticles": 22,
+      "matches": [
+        {
+          "title": "October Patch Notes - Build 443",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1846651706674044",
+          "date": 1791978573,
+          "excerpts": [
+            "ed to, but I think everyone should be able to agree it was necessary![/p][p][/p][p]Adding options for rebinding all the controls, and gamepad and other controls (e.g. Steamdeck) is a high priority for us and something we hope to get to soon. However, it makes the most sense to nail the UX first so that we aren’t designing controls around poor interactions.[/p][p][/p][p]We are aware that placing trim aroun",
+            "g existing dresses as little as possible.[/p][p][/p][p]That said, this patch is mostly aimed at improving the tutorial, controls, and UX.  We’ve also added some extra accessibility options.[/p][list][*][p]Selecting an accessory in the mannequin scene now hides the pins for all other accessory items[/p][/*][*][p]Minor change to sewing scene animation for UX[/p][/*][*][p]Improved trim placement, especially ",
+            " option (disables scrolling textures and zoom in sewing scene and cutting room)[/p][/*][*][p]WIP improvements to camera controls in mannequin scene: Zoom is now smooth rather than stepped.You can zoom in/out by holding control while scrolling mousewheel. Hold right click and drag mouse to pan view. Added keyboard controls for orbiting. Apologies for changing this but this was definitely necessary! We are ",
+            "still not happy with the controls here and will be making more improvements in the future.  We are considering a more drastic rework of camera controls, so please bear with us in the meantime.[/p][/*][*][p]\"Accessory rotation gizmo\" now has buttons for moving the accessory as well, useful for micro adjustments[/"
+          ]
+        },
+        {
+          "title": "Dressmaker - Out Now!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1844115010501162",
+          "date": 1789992024,
+          "excerpts": [
+            "me extra work to get looking right.[/p][/*][*][p]The game runs fast on the Steam Deck, but we want to give it proper [b]controller support[/b].[/p][/*][*][p]We’re also planning [b]mobile and Switch ports[/b], which have been requested constantly on our various social media channels.[/p][/*][/list][p][/p][p]Thank you for all of your support, all the way from the first prototype. The game wouldn’t have gotten"
+          ]
+        },
+        {
+          "title": "Dressmaker April Tea",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1830163047255567",
+          "date": 1776272031,
+          "excerpts": [
+            "2d02167c198b88fb49283bfb4.gif\"][/img][/p][hr][/hr][p]We've also been iterating elsewhere in the UI, trying to unify the controls and make things more intuitive. We're still gathering feedback from playtesters and hope to continue improving this over time.[/p][p][img src=\"{STEAM_CLAN_IMAGE}/45782908/267f4a005e08223d020bd1b0a9157e0c4fa8952b.gif\"][/img][/p][hr][/hr][p]And of course, we've been creating new d"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Age of Empires II: Definitive Edition",
+      "id": "813780",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "Age of Empires II: Definitive Edition – Update 185872",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1844115010504975",
+          "date": 1790097460,
+          "excerpts": [
+            "Fixed a bug that prevented the selected civilization to be highlighted when the corresponding letter was pressed on the keyboard.",
+            "[*] Fixed a bug that prevented to switch between [i]Chronicles[/i] campaign only using the keyboard.",
+            "[*] Fixed a crash happening when playing with Mouse and Keyboard and hovering around the top area of the Civilization Selection Menu in Multiplayer lobbies."
+          ]
+        },
+        {
+          "title": "Celebrating Age in 2026 – Where We’re At, and Where We’re Going",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1839676055885925",
+          "date": 1785431358,
+          "excerpts": [
+            "(as well as to XBOX Game Pass). Governors can now enjoy growing their kingdom and massive alliance battles on mouse and keyboard and in glorious 4K. [/list]",
+            "ayers can now experience the growth of their kingdoms, massive map battles with alliances and hero recruitment in 4k on keyboard and mouse. Crossplay with mobile allows players to move between devices, maintain progress and play with friends, wherever they play.  "
+          ]
+        },
+        {
+          "title": "Age of Empires II: Definitive Edition – Update 177723",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1833968530901123",
+          "date": 1780420401,
+          "excerpts": [
+            "[*] Fixed a crash on consoles that would occur when pressing Left Bumper on the gamepad while in the Villager radial Build Menu.",
+            "[*] Fixed an issue where using Mouse and Keyboard on consoles would cause the Search Bar on the Civilization Select screen to be unresponsive."
+          ]
+        },
+        {
+          "title": "Age of Empires II: Definitive Edition – Update 169123",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1824644522848240",
+          "date": 1771348982,
+          "excerpts": [
+            "ying to set Rally Points for buildings with the Site Menu for not available building types. This issue was happening in controller-only mode.",
+            "ed commands and going directly to the last waypoint/resource after force-dropping resources. The issue was happening in controller-only mode.[/list]",
+            "ed commands and going directly to the last waypoint/resource after force-dropping resources. The issue was happening in controller-only mode.[/list]"
+          ]
+        },
+        {
+          "title": "What’s Coming in 2026 for Age of Empires and Age of Mythology",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1818118366186195",
+          "date": 1765303473,
+          "excerpts": [
+            "Now optimized for PC, players can experience the game with mouse control, full keyboard navigation, refined UI and enhanced 4K visuals. Seamless Crossplay will allow players who’ve started on mobile to swap between their phone, tablet and/or PC with ease.  "
+          ]
+        },
+        {
+          "title": "Age of Empires II: Definitive Edition – Update 162286",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1817483467049172",
+          "date": 1764699125,
+          "excerpts": [
+            "Please be aware, there is a controller-only ladder visible for Red Bull Wololo: Londinium for those playing on Xbox and PS5 consoles. However, this ladder will not be eligible for qualification. Remember to enable cross-play, as qualification will only be available to those on the cross-play-enabled ladder."
+          ]
+        },
+        {
+          "title": "Age of Empires II: Definitive Edition – Update 158041",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1813041031377852",
+          "date": 1760461776,
+          "excerpts": [
+            "[list][*] Fixed an issue that forced players out of gameplay when the controller was willingly turned off from the power options."
+          ]
+        },
+        {
+          "title": "Age of Empires II: Definitive Edition – Update 153015",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1807332909738413",
+          "date": 1755018925,
+          "excerpts": [
+            "[*] Keyboard controls are no longer displayed on various menus when playing on controller.",
+            "[*] Added controller hotkeys for Dromons and Lou Chuans."
+          ]
+        },
+        {
+          "title": "Celebrating Age in 2025 and What’s Still to Come This Year!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1806698490657280",
+          "date": 1753902256,
+          "excerpts": [
+            "C Edition brings rapid pacing combined with PC elements that players demand: optimized mouse control and settings, full keyboard navigation, refined UI, enhanced 4K visuals, and seamless Steam and Xbox Live integration."
+          ]
+        },
+        {
+          "title": "Age of Empires II: Definitive Edition – Update 144358",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1799088287963980",
+          "date": 1747069922,
+          "excerpts": [
+            "[list][*] Fixed an issue with held keys when using Mouse and Keyboard.[/list][/quote]"
+          ]
+        },
+        {
+          "title": "Age of Empires II: Definitive Edition – Update 117204",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5842939267328365780",
+          "date": 1719939968,
+          "excerpts": [
+            "units & technologies from [i]Victors & Vanquished[/i] scenarios would not appear in the radial menu when playing with a controller.",
+            "Victors & Vanquished[/i] where certain scenario-specific buildings had their Command Menus disabled when playing with a controller.[/list]"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Garry's Mod",
+      "id": "4000",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "December 2024 Patch",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1785321795738903",
+          "date": 1733761088,
+          "excerpts": [
+            "[*] Fixed crashes with missing physics objects in bone followers and info_radial_link_controller",
+            "[*] Fixed character blinking by making flex controller names case insensitive again"
+          ]
+        },
+        {
+          "title": "December 2023 Patch",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5409450219988013456",
+          "date": 1702925242,
+          "excerpts": [
+            "[*] Fixed keybinds being lost if they contain semicolons"
+          ]
+        },
+        {
+          "title": "March 2020 Update is live",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/3893864668628556337",
+          "date": 1584460843,
+          "excerpts": [
+            "yer Sandbox game. There are also numerous improvements to spawnlist customization, including more intuitive drag'n'drop controls that mimic drag'n'drop controls of your Operating System and inability to delete NPCs, Weapons, Vehicles, Entities and Post Processing effects from their own tabs so players no longer have to rejoin server/restart their singleplayer game if they accidentally deleted something in"
+          ]
+        },
+        {
+          "title": "December 2018 Hotfix is live",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/2416641943172699055",
+          "date": 1544113018,
+          "excerpts": [
+            "[*]  Fixed a crash issue with env_fog_controller"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Arena Breakout: Infinite",
+      "id": "2073620",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "Season 7 UTOPIA Arrives with Massive Rewards!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262703981",
+          "date": 1789462502,
+          "excerpts": [
+            "1. Optimized input buffering for certain controls. For example, you can now input Sprint during a jump to chain into a sprint, or press the Sprint button while prone to return to a standing position."
+          ]
+        },
+        {
+          "title": "Season 5 Security Report",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1836506165569909",
+          "date": 1783069008,
+          "excerpts": [
+            "s for this violation.[/p][p][/p][p][b]Ongoing Monitoring of Illegal Content[/b][/p][p]B.D.C continues to enforce strict controls against abusive language, scam advertisements, and sexually explicit or inappropriate content in-game. A pre-filtering system has been implemented to prevent the spread of malicious content, while post-moderation models are used to detect and penalize violations. In addition, th"
+          ]
+        },
+        {
+          "title": "Season 6 Update Announcement",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1836506165559493",
+          "date": 1782719240,
+          "excerpts": [
+            "sights, inspecting weapons, and vaulting over obstacles have been visibly optimized to improve the feel of first-person controls.[/p][p align=\"justify\"]On the post-raid Combat Details Screen, we optimized the bullet hole count display and further improved the display for head and face hits to increase the realism of taking damage. Plus, you can now view your opponents' equipment details here.[/p][p align="
+          ]
+        },
+        {
+          "title": "Everything You Need to Know About Arena Breakout: Infinite",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1811138915460265",
+          "date": 1758379570,
+          "excerpts": [
+            "i-cheat system has been updated 4,516 times, resulting in an 81.7% reduction in detected cheaters. HD visuals, smoother controls, larger maps, dynamic weather, and numerous other optimizations make Arena Breakout: Infinite the best it has ever been.[/p][p][img src=\"{STEAM_CLAN_IMAGE}/44984203/3131f56331141cea2e1dac558b5bb9039bc55c83.gif\"][/img][/p][h3][b]More Than Just Another Shooter[/b][/h3][p]Unlike mo"
+          ]
+        },
+        {
+          "title": "Arena Breakout: Infinite Full Release is live on Steam now!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1810503566562926",
+          "date": 1757983906,
+          "excerpts": [
+            " Steam?[/b][/p][p]A: Yes, redownloading is required if you intend to launch the game via Steam.[/p][p] [/p][p][b]Q: Are controllers supported?[/b][/p][p]A: Controllers are currently not supported.[/p][p] [/p][p][b]Q: Does Arena Breakout: Infinite support Linux or the Steam Deck?[/b][/p][p]A: Linux and the Steam Deck are currently not supported.[/p][p] [/p][p][b]Q: Can I choose which server to play on?[/b][/"
+          ]
+        },
+        {
+          "title": "Arena Breakout: Infinite coming to Steam on Sept. 15!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1809235871750372",
+          "date": 1756821931,
+          "excerpts": [
+            "e game support Linux or Steam Deck?[/p][p][b]A:[/b] No, not at this time.[/p][p] [/p][p][b]Q: [/b]Does the game support controllers?[/p][p][b]A:[/b] Not supported for now[/p][p][b] [/b][/p][p][b]Q: [/b]How can I provide feedback or report issues?[/p][p][b]A: [/b]We take community feedback seriously. You can contact our support team through the following ways:[/p][p]● In-game: Go to Settings - Privacy - Cust"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Doki Doki Literature Club Plus!",
+      "id": "1388880",
+      "checkedArticles": 17,
+      "matches": [
+        {
+          "title": "Update Notes for 7/22/2021",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4038024692287718540",
+          "date": 1626998933,
+          "excerpts": [
+            "- Revised behavior of the 'weekend help' choice during Act 2 when specifically using keyboard or controller"
+          ]
+        },
+        {
+          "title": "Update Notes for 7/15/2021",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4204657340166772697",
+          "date": 1626386479,
+          "excerpts": [
+            "- Some users have reported issues with their mouse/controller setup that causes left or down inputs to constantly be registered. We are still looking into this issue. If submitting a ticket about this item, please include as much info as you can about what USB devices you have plugged in and what type of controller you're using."
+          ]
+        },
+        {
+          "title": "7/1: Unlock/Data Collection Fixes",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/4032392655090661630",
+          "date": 1625179269,
+          "excerpts": [
+            "[*] Fixed an issue when using controller/keyboard that could lock scrollbars when viewing poems"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Magic: The Gathering Arena",
+      "id": "2141910",
+      "checkedArticles": 70,
+      "matches": []
+    },
+    {
+      "title": "Idle Champions of the Forgotten Realms",
+      "id": "627690",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "Introducing: The Bastion",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1843481262690175",
+          "date": 1788980455,
+          "excerpts": [
+            "2]The Bastion update also allows you to customize the buttons in the DPS box in the top-left corner of the game for non-gamepad UI players, so you can prioritize features you use on a regular basis and remove ones you do not!"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Total War: THREE KINGDOMS",
+      "id": "779340",
+      "checkedArticles": 100,
+      "matches": []
+    },
+    {
+      "title": "Shop Titans",
+      "id": "1258080",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "Version 14.4.0 Release Notes",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5229301621580353562",
+          "date": 1698426917,
+          "excerpts": [
+            "[*] Fixed a few instances where the “Back” keybind would not properly exit out of some celebration screens.",
+            "[*] Fixed keybinds not working on the \"Resource Received\" celebration screen."
+          ]
+        },
+        {
+          "title": "Heroes, Terror and so Much More Update",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5220291886491321839",
+          "date": 1696007737,
+          "excerpts": [
+            "[*] Keybinds will now be properly swapped if shared between the same keybinding category.",
+            "[*] Fixed the \"C\" keybinding unintentionally closing the entire menu while typing in chat."
+          ]
+        },
+        {
+          "title": "Talents Revisited Update",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5141476355661856553",
+          "date": 1693588240,
+          "excerpts": [
+            "[h2]Keybinding Remaps[/h2]"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Escape from Tarkov",
+      "id": "3932890",
+      "checkedArticles": 93,
+      "matches": [
+        {
+          "title": "Developer’s diary: Technical improvements",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849827110424344",
+          "date": 1795010453,
+          "excerpts": [
+            "ame Generation, Reflex technology will be integrated into the engine. This will ensure minimal input lag and responsive controls regardless of graphics settings and GPU load.[/p][h3]New vegetation[/h3][p]In August, we mentioned that the visual rework of vegetation would be released alongside the transition to Unity 6. Due to technical reasons, it has been postponed to future updates.[/p][p]To ensure the r"
+          ]
+        },
+        {
+          "title": "Patch 1.1.5.0",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1842846814455578",
+          "date": 1788872664,
+          "excerpts": [
+            "t][*][p]Fixed an issue that caused saved weapon presets to disappear after a raid;[/p][/*][*][p]Fixed issues with empty keybind entries in the controls settings for some players;[/p][/*][*][p]Fixed an issue where, with the Fresh Wound effect active and the Dr. Jekyll modifier selected, bleeding effects would open too frequently;[/p][/*][*][p]Fixed the excessive optic shading in The Lab and certain other "
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Europa Universalis IV",
+      "id": "236850",
+      "checkedArticles": 100,
+      "matches": [
+        {
+          "title": "Community Mod Spotlight - Modathon season 2",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5756237364312347863",
+          "date": 1712336376,
+          "excerpts": [
+            "[*]It has to be balanced somehow, so it’s not too overpowered with all the lands it controls."
+          ]
+        },
+        {
+          "title": "EU4 Dev Diary - Aztecs, Mayans and Incas",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5688680204388488963",
+          "date": 1709647208,
+          "excerpts": [
+            "to centralize the Triple Alliance and establish a realm that drives fear to the hearts of its enemies. The Mayans, once controllers of the jungles of Chiapas and Guatemala have retreated to the Yucatan peninsula. Their once great realm is now splintered into a series of city-states, not all too unlike the Italian domains. In the heights of the Andes reigns the many different Inti kingdoms. One of them, Cusc"
+          ]
+        },
+        {
+          "title": "EU4 Dev Diary - 1.37 Roadmap",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5728086065200288791",
+          "date": 1709043051,
+          "excerpts": [
+            "ies presented to them, they might be able to expand their horizons and potentially establish a global trade empire that controls the trade and land in Arabia, East Africa, and India, extending their influence across the Indian Ocean."
+          ]
+        },
+        {
+          "title": "1.36.2 Patch is now LIVE!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5395938616812044327",
+          "date": 1702372004,
+          "excerpts": [
+            "   - Fixed a bug with removing Ming's \"Monopoly on Horses\" when a subject no longer controls Lhasa."
+          ]
+        },
+        {
+          "title": "Europa Universalis IV - 1.36 Byzantium is Now Live!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5288974951220495765",
+          "date": 1699261978,
+          "excerpts": [
+            "- Added transfer_papal_controller which will change the controller without killing the current Pope."
+          ]
+        },
+        {
+          "title": "Developer Diary - 1.36 'Byzantium' Changelog",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/5229301621594538155",
+          "date": 1698763188,
+          "excerpts": [
+            "- Added transfer_papal_controller which will change the controller without killing the current Pope."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Melvor Idle 2: A RuneScape Adventure",
+      "id": "3218350",
+      "checkedArticles": 9,
+      "matches": [
+        {
+          "title": "Melvor Idle 2: A RuneScape Adventure is now available in Steam Early Access!",
+          "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1849458702692847",
+          "date": 1794906150,
+          "excerpts": [
+            "g decimal formatting.[/p][/*][/list][p][/p][p][b]Interface, Audio and input[/b][/p][list][*][p]Fixed the game receiving controller input when not in focus.[/p][/*][*][p]Fixed numpad Enter not working for eating.[/p][/*][*][p]Fixed notifications (level up, task progress) not dismissing when clicked.[/p][/*][*][p]Fixed inconsistent background sizing on some modals (e.g. Guide, View Possible Rewards).[/p][/*]["
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Zuma Deluxe",
+      "id": "3330",
+      "checkedArticles": 0,
+      "matches": []
+    },
+    {
+      "title": "Command & Conquer™ Remastered Collection",
+      "id": "1213210",
+      "checkedArticles": 12,
+      "matches": []
+    },
+    {
+      "title": "Command & Conquer 3 Tiberium Wars™",
+      "id": "24790",
+      "checkedArticles": 2,
+      "matches": []
+    },
+    {
+      "title": "Zuma's Revenge!",
+      "id": "3620",
+      "checkedArticles": 6,
+      "matches": []
+    },
+    {
+      "title": "Peggle Deluxe",
+      "id": "3480",
+      "checkedArticles": 0,
+      "matches": []
+    },
+    {
+      "title": "Chuzzle Deluxe",
+      "id": "3310",
+      "checkedArticles": 0,
+      "matches": []
+    },
+    {
+      "title": "SPORE™ Galactic Adventures",
+      "id": "24720",
+      "checkedArticles": 0,
+      "matches": []
+    },
+    {
+      "title": "Peggle™ Nights",
+      "id": "3540",
+      "checkedArticles": 10,
+      "matches": []
+    },
+    {
+      "title": "Command & Conquer Red Alert™, Counterstrike™ and The Aftermath™",
+      "id": "2229840",
+      "checkedArticles": 2,
+      "matches": []
+    },
+    {
+      "title": "Feeding Frenzy 2 Deluxe",
+      "id": "3390",
+      "checkedArticles": 0,
+      "matches": []
+    },
+    {
+      "title": "The Saboteur™",
+      "id": "24880",
+      "checkedArticles": 0,
+      "matches": []
+    },
+    {
+      "title": "Dynomite Deluxe",
+      "id": "3380",
+      "checkedArticles": 0,
+      "matches": []
+    },
+    {
+      "title": "Command & Conquer™ Tiberium Alliances",
+      "id": "3106530",
+      "checkedArticles": 1,
+      "matches": []
+    },
+    {
+      "title": "Bejeweled 2 Deluxe",
+      "id": "3300",
+      "checkedArticles": 0,
+      "matches": []
+    },
+    {
+      "title": "Sid Meier's Alpha Centauri™ Planetary Pack",
+      "id": "2204130",
+      "checkedArticles": 0,
+      "matches": []
+    }
+  ]
+}

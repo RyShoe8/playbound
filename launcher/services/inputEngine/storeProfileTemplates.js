@@ -43,9 +43,10 @@ function outputFor(key) {
 
 function compileStoreProfile(recipe, slug, editionSlug = null) {
   if (!TEMPLATES[recipe.template]) throw new Error(`Unknown controller template: ${recipe.template}`);
-  const rows = TEMPLATES[recipe.template].map(row => [...row]);
+  const templateRows = TEMPLATES[recipe.template];
+  const rows = templateRows.filter(row => recipe.keys?.[row[0]] !== null).map(row => [...row]);
   for (const id of Object.keys(recipe.keys || {})) {
-    if (!rows.some(row => row[0] === id)) throw new Error(`Unknown controller action: ${id}`);
+    if (!templateRows.some(row => row[0] === id)) throw new Error(`Unknown controller action: ${id}`);
   }
   for (const row of rows) {
     const override = recipe.keys?.[row[0]];
@@ -53,7 +54,7 @@ function compileStoreProfile(recipe, slug, editionSlug = null) {
   }
   const actions = rows.map(([id, label, , key]) => ({ id, label, output: outputFor(key) }));
   const bindings = rows.map(([actionId, , physicalInput]) => ({ actionId, physicalInput }));
-  const shortcutInputs = recipe.template === "pointer" ? [] : ["A", "B", "X", "Y", "DPAD_UP", "DPAD_RIGHT", "DPAD_DOWN", "DPAD_LEFT"];
+  const shortcutInputs = recipe.template === "pointer" || recipe.shortcuts?.length === 0 ? [] : ["A", "B", "X", "Y", "DPAD_UP", "DPAD_RIGHT", "DPAD_DOWN", "DPAD_LEFT"];
   const shortcutKeys = recipe.shortcuts || ["1", "2", "3", "4", "5", "6", "7", "8"];
   if (shortcutInputs.length && shortcutKeys.length !== shortcutInputs.length) throw new Error("Controller shortcut layer requires eight outputs");
   const shortcuts = shortcutInputs.map((physicalInput, i) => {

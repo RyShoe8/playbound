@@ -22,6 +22,7 @@ Object.assign(VK, {
   Enter: 0x0d,
   Tab: 0x09,
   Backspace: 0x08,
+  Delete: 0x2e,
   LeftShift: 0xa0,
   RightShift: 0xa1,
   LeftCtrl: 0xa2,
