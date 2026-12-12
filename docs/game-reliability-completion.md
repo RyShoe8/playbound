@@ -1,5 +1,32 @@
 # Game reliability: integrated status and remaining acceptance
 
+## Current scope — December 12 follow-up
+
+At the user's request, remaining hardware-dependent acceptance is deferred:
+physical controller gameplay, native Mac runs, GPU comparison measurements,
+and two-machine party/save tests. Existing evidence is retained below; deferred
+checks are not counted as passes. Continue implementation and automated checks.
+
+PR #107 merged the Tarkov and VALORANT preview corrections after all repository
+checks passed. The original 70 starter slots currently contain 53 documented
+previews, five native declarations and 12 unresolved entries. These profiles
+still require a later launcher build; Windows signing is unavailable here.
+
+Live catalog inspection on December 12 confirms Stardew Valley already has the
+Linux save rule using the native-runtime selector and XDG_CONFIG_HOME. The old
+"deferred until release" note below is stale. Public Linux 0.3.261 contains the
+required resolver. No catalog write was needed, and the native-runtime guard
+remains in place to avoid selecting native saves for Proton/Wine installations.
+TripleA still has only its macOS save profile; Windows remains a separate gap.
+
+Mod rollback cleanup now retires unreferenced launcher snapshots older than
+seven days at single-instance startup, before installers run. It preserves all
+referenced recovery copies, installed mod directories, recent nested edits,
+legacy/unknown folders and linked paths. Missing or malformed state stops
+cleanup. Each startup removes at most 20 folders and inspects at most 10,000
+tree entries. A process-termination fixture verifies cleanup of an unpublished
+snapshot without altering installed files, progress or version records.
+
 ## Current release checkpoint — December 12
 
 PR #105 merged as `efaf91c0` after all repository checks passed on
@@ -198,8 +225,8 @@ fresh context reads the on-disk state and restores through the production rollba
 control/settlement path. These prove process-restart recovery for tracked ZIP/7z
 updates, not power-loss durability of all snapshot data, first-time installs,
 other archive formats, or native gameplay compatibility. Termination while staging
-an unpublished unique snapshot can leave an unreferenced directory; automatic
-orphan cleanup remains follow-up work.
+an unpublished unique snapshot can leave an unreferenced directory. The later
+startup cleanup above now retires expired, unreferenced copies conservatively.
 
 Validation: full launcher suite passed 1,422 tests with two platform-specific
 skips (`mod-interruption-final.log`). All three Electron rollback UI/IPC cases

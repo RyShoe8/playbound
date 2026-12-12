@@ -7,6 +7,22 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { contextFor } = require("./fixtures/modUpdateInterruption.cjs");
 const { createModRollbackControl, isModRollbackPath } = require("./modRollbackControl");
+const { cleanupModRollbackOrphans, RETENTION_MS } = require("./modRollbackCleanup");
+
+test("restart cleanup retires an expired unpublished snapshot after process termination", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-unpublished-mod-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const child = spawnSync(process.execPath, [path.join(__dirname, "fixtures/modUpdateInterruption.cjs"), root, "before-publish"], { windowsHide: true, timeout: 15000, encoding: "utf8" });
+  assert.equal(child.status, 37, child.stderr);
+  const context = contextFor(root), state = context.loadState(), backups = context.modRollbackRoot();
+  assert.equal(state.__mods__.mod.rollback, undefined);
+  assert.equal(fs.readdirSync(backups).length, 1);
+  assert.equal(cleanupModRollbackOrphans({ root: backups, state }).removed, 0);
+  assert.equal(cleanupModRollbackOrphans({ root: backups, state, now: Date.now() + RETENTION_MS + 60000 }).removed, 1);
+  assert.equal(fs.readFileSync(path.join(root, "game", "a.dll"), "utf8"), "a-v1");
+  assert.equal(fs.readFileSync(path.join(root, "game", "player.sav"), "utf8"), "keep-progress");
+  assert.deepEqual(context.loadState(), state);
+});
 
 for (const stage of ["before-merge", "partial-merge", "after-merge"]) test(`process exit ${stage} leaves a restartable recovery record`, async t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-interrupted-mod-"));

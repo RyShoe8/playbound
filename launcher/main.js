@@ -16506,6 +16506,13 @@ if (gotLock) {
     const uninstallIdx = process.argv.indexOf("--test-uninstall");
     if (uninstallIdx !== -1) return testUninstall(process.argv[uninstallIdx + 1]);
 
+    // Single-instance startup, before any queued installs or updates can stage
+    // new snapshots. Recovery references are read before deleting old orphans.
+    const modCleanup = require("./services/modRollbackCleanup").cleanupModRollbackOrphans({
+      root: modRollbackRoot(), state: loadState(),
+    });
+    if (modCleanup.removed) console.log(`[mod-update] retired ${modCleanup.removed} abandoned backup folder(s)`);
+
     configureYoutubeEmbedIdentity();
 
     /**
