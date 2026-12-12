@@ -1,3 +1,4 @@
+import { notifyGamePublished } from "@/lib/nucleasGamePublished";
 import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -77,6 +78,7 @@ export async function PATCH(
     }
 
     if (published && !wasPublished) {
+      notifyGamePublished();
       await queueGameAnnouncement(doc.slug, new Date(doc.publishedAt ?? Date.now()));
     }
     if (published && !hasPlayboundDiscordChannel(doc)) {

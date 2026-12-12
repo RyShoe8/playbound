@@ -1,3 +1,4 @@
+import { notifyGamePublished } from "@/lib/nucleasGamePublished";
 import { revalidateCatalog } from "@/lib/revalidateCatalog";
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
@@ -128,6 +129,7 @@ export async function POST(req: Request) {
 
     const isPublished = doc.status === "published" || Boolean(doc.published);
     if (isPublished) {
+      notifyGamePublished();
       await queueGameAnnouncement(doc.slug, new Date(doc.publishedAt ?? Date.now()));
     }
     if (isPublished && !hasPlayboundDiscordChannel(doc)) {
