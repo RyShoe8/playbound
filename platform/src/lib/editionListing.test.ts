@@ -17,4 +17,7 @@ describe("edition browse listing", () => {
  it("does not present hidden, archived or synthesized base games as editions", () => {
   expect(toEditionListing(game,[{...edition,virtual:true},{...edition,visibility:"hidden"},{...edition,status:"archived"}])).toEqual([]);
  });
+ it("leaves a game's own store release on the game card, not in Editions", () => {
+  expect(toEditionListing(game,[{...edition,type:"official",slug:"strikers-club-steam"},{...edition,type:"remaster",slug:"official"}])).toEqual([]);
+ });
 });

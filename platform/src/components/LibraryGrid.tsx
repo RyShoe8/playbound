@@ -596,7 +596,7 @@ function MobileLibraryRow({
 function ImportedCover({ entry, title }: { entry: LibraryOrphan; title: string }) {
   const [failed, setFailed] = useState("");
   if (entry.coverImage && entry.coverImage !== failed) return (
-    <img src={entry.coverImage} alt="" loading="lazy" className="absolute inset-0 size-full object-cover"
+    <img src={entry.coverImage} alt={`${title} cover art`} loading="lazy" className="absolute inset-0 size-full object-cover"
       onError={() => setFailed(entry.coverImage!)} />
   );
   return <span aria-hidden="true">{title.charAt(0)}</span>;
