@@ -7,6 +7,11 @@
  * the launcher while the website, which uses hls.js, played it fine. This uses
  * the same library, vendored in renderer/vendor (hls.js 1.6.16, Apache-2.0),
  * and loads it only when an HLS video is actually shown.
+ *
+ * It must be the full build, not hls.light. Steam's trailers carry their sound
+ * as a separate audio rendition (EXT-X-MEDIA TYPE=AUDIO), and the light build
+ * leaves out alternate-audio support, so every Steam trailer played silently
+ * and "Sound on" did nothing.
  */
 
 export function isHlsUrl(src) {
@@ -34,7 +39,7 @@ export function discardTrailers(root) {
 
 let hlsModule = null;
 function loadHls() {
-  hlsModule ||= import("./vendor/hls.light.mjs").then((m) => m.default);
+  hlsModule ||= import("./vendor/hls.mjs").then((m) => m.default);
   return hlsModule;
 }
 

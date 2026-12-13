@@ -7529,17 +7529,51 @@ async function installLocateThenZip(slug, entry, editionExtra) {
   };
 }
 
-async function locateGameExecutable(slug) {
+/**
+ * Add to Library on this PC: scan for the game, then ask for its folder.
+ *
+ * `scanOnly` stops after the scan and answers `{ status: "not-found" }`, so
+ * the page can offer its own choices (select the folder, or keep it in the
+ * account library without an install). `skipScan` goes straight to the
+ * folder picker for a player who already chose that.
+ *
+ * The folder comes first because players know where a game lives, not which
+ * of its executables is the game. findExecutable picks the binary inside it
+ * the same way a fresh install does; only when nothing in that folder looks
+ * like the game does the file picker open, starting in that folder.
+ */
+async function locateGameExecutable(slug, opts = {}) {
   stopExeScan(slug);
   const entry = (await ensureCatalogEntry(slug)) || catalogEntry(slug);
   if (!entry) throw new Error(`Unknown game: ${slug}`);
 
-  const known = findKnownExecutable(entry) || await discoverPostInstallerExecutable(entry);
-  if (known) {
-    return markInstalledFromExe(slug, entry, known, "located");
+  if (!opts?.skipScan) {
+    const known = findKnownExecutable(entry) || await discoverPostInstallerExecutable(entry);
+    if (known) {
+      return markInstalledFromExe(slug, entry, known, "located");
+    }
+    if (opts?.scanOnly) return { status: "not-found" };
+  }
+
+  const folder = await dialog.showOpenDialog(win, {
+    title: `Select the ${entry.title} game folder`,
+    buttonLabel: "Select Folder",
+    properties: ["openDirectory"],
+  });
+  if (folder.canceled || folder.filePaths.length === 0) return { status: "cancelled" };
+  const gameDir = folder.filePaths[0];
+  let inFolder = null;
+  if (process.platform === "darwin" && gameDir.endsWith(".app")) inFolder = gameDir;
+  else {
+    try { inFolder = findExecutable(gameDir, exeHintFor(entry)); } catch { inFolder = null; }
+  }
+  if (inFolder) {
+    rememberLocatedRoot(inFolder);
+    return markInstalledFromExe(slug, entry, inFolder, "located");
   }
 
   const result = await dialog.showOpenDialog(win, {
+    defaultPath: gameDir,
     title:
       process.platform === "darwin"
         ? `Locate ${entry.title}`
@@ -11411,7 +11445,12 @@ ipcMain.handle("cancel-install-queue-item", (_event, slug, editionSlug) =>
   cancelInstallQueueItem(slug, editionSlug || null)
 );
 ipcMain.handle("install-mod", (_event, slug, baseDir) => installMod(slug, baseDir || null));
-ipcMain.handle("locate-exe", (_event, slug) => locateGameExecutable(slug));
+ipcMain.handle("locate-exe", (_event, slug, opts) =>
+  locateGameExecutable(slug, {
+    scanOnly: Boolean(opts?.scanOnly),
+    skipScan: Boolean(opts?.skipScan),
+  })
+);
 ipcMain.handle("scan-library-candidates", (_event, folder) => listLibraryScanCandidates(folder === true));
 ipcMain.handle("manage-library-import", (_event, action, slugs) => {
   const settings = loadSettings();

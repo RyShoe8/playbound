@@ -60,6 +60,11 @@ import { editionPagePath, retiredEditionRedirect } from "@/lib/editionRedirects"
 import { withPageQuery } from "@/lib/pagePaths";
 import { TelemetryOnce } from "@/components/TelemetryOnce";
 import { EditionLibraryButton } from "@/components/EditionLibraryButton";
+import { GetGameCta } from "@/components/GameCommerce";
+import { bestPurchase } from "@/lib/access/offers";
+import { gameRequiresPurchase } from "@/lib/access/resolver";
+import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
+import { editionInstalledFrom } from "@/lib/editionInstalled";
 import {
   EditionInstallButton,
   EditionInstallSteps,
@@ -76,7 +81,6 @@ import { PlayingNowBadge } from "@/components/ActivityStats";
 import { ActivityStatsCard } from "@/components/ActivityStatsCard";
 import { ModCard } from "@/components/ModCard";
 import { LauncherInstallButton } from "@/components/LauncherInstallButton";
-import { LocateGameButton } from "@/components/LocateGameButton";
 import { launcherPlayModUrl } from "@/lib/launcher";
 import { modsForEdition } from "@/lib/mods";
 import { cn } from "@/lib/utils";
@@ -223,7 +227,7 @@ export default async function EditionPage({
   // Base-game edition: outlet reviews of the base game are the game's own.
   const ratings = await getRatings(game.slug, edition.slug, { baseGame: Boolean(edition.virtual) });
 
-  const [discussionCount, reviewCount, isInstalled, isSavedEdition] = await Promise.all([
+  const [discussionCount, reviewCount, installState, isSavedEdition] = await Promise.all([
     safeQuery(
       () =>
         DiscussionTopic.countDocuments({
@@ -244,17 +248,14 @@ export default async function EditionPage({
               userId: session.user.id,
               gameSlug: game.slug,
               installed: true,
-              $or: [
-                { editionSlug: edition.slug },
-                { editionSlug: null },
-                { editionSlug: { $exists: false } },
-              ],
-            }).lean();
-            return Boolean(entry);
+            })
+              .select("editionSlug installedEditions")
+              .lean<{ editionSlug?: string | null; installedEditions?: string[] }>();
+            return { baseOwned: Boolean(entry), editionInstalled: editionInstalledFrom(entry, edition) };
           },
-          false
+          { baseOwned: false, editionInstalled: false }
         )
-      : Promise.resolve(false),
+      : Promise.resolve({ baseOwned: false, editionInstalled: false }),
     // Added to the library without being installed (savedEditions).
     session?.user?.id
       ? safeQuery(
@@ -270,6 +271,11 @@ export default async function EditionPage({
         )
       : Promise.resolve(false),
   ]);
+
+  const isInstalled = installState.editionInstalled;
+  const baseGameBuy =
+    !isInstalled && !installState.baseOwned && gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
+  const storeAffiliates = baseGameBuy ? await getStoreAffiliateMap() : undefined;
 
   const siblings = (await listEditionsForGame(game)).filter((e) => e.id !== edition.id);
   const screenshots = edition.branding.screenshots?.length
@@ -389,7 +395,8 @@ export default async function EditionPage({
             ) : (
               <>
                 <EditionInstallButton action={action} telemetryProps={telemetryProps} size="lg" />
-                <LocateGameButton slug={game.slug} size="lg" />
+                {/* One Add to Library: saves it to the account and asks the
+                    launcher to find it on this PC (signed out: launcher only). */}
                 <EditionLibraryButton
                   slug={game.slug}
                   editionSlug={edition.slug}
@@ -398,6 +405,9 @@ export default async function EditionPage({
                   signedIn={Boolean(session?.user)}
                   size="lg"
                 />
+                {baseGameBuy ? (
+                  <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />
+                ) : null}
                 {secondary.map((alt) => (
                   <EditionInstallButton
                     key={alt.method}

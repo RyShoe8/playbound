@@ -32,6 +32,7 @@ import { useGameTier } from "@/components/AccessTiersProvider";
 import { accessPriceLabel } from "@/lib/access/discoveryMode";
 import { cardSale } from "@/lib/access/offers";
 import { SaleBadge } from "@/components/SaleBadge";
+import { useLibraryPriceLabel } from "@/hooks/useLibraryMembership";
 import { directPurchaseRequired, isBaseGameRequirement } from "@/lib/access/resolver";
 import {
   parseMobileOs,
@@ -298,8 +299,12 @@ export function GameCard({
   const count = playingNow ?? 0;
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const tier = useGameTier(game.parentGameSlug || game.slug);
-  const price = isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents);
-  const sale = isBaseGameReq ? null : cardSale(game.access, tier.fromPriceCents);
+  const price = useLibraryPriceLabel(
+    isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents),
+    game.parentGameSlug || game.slug,
+    game.editionSlug
+  );
+  const sale = isBaseGameReq || price === "IN LIBRARY" ? null : cardSale(game.access, tier.fromPriceCents);
   const editionChips = useEditionChips(game.parentGameSlug || game.slug);
   const displayEditions = game.editionSlug ? [] : editionChips;
 
@@ -349,7 +354,14 @@ export function GameCard({
               <SaleBadge percentOff={sale.percentOff} />
             </p>
           ) : (
-            <p className="text-xs font-extrabold tracking-wide text-muted-foreground md:text-[11px]">{price}</p>
+            <p
+              className={cn(
+                "text-xs font-extrabold tracking-wide md:text-[11px]",
+                price === "IN LIBRARY" ? "text-play" : "text-muted-foreground"
+              )}
+            >
+              {price}
+            </p>
           )}
           <CardCategoryTags
             genres={game.genres}

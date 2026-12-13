@@ -14,6 +14,7 @@ import {
 } from "./shared.js";
 import { itemSupportsController } from "./controllerTag.js";
 import { catalogGameSupportsOnlineParty } from "./partyGameEligibility.js";
+import { priceOrLibraryLabel, refreshLibraryMembership } from "./libraryMembership.js";
 
 /** Matches the web card's separate Genre and Features rows. */
 function categoryChipsHtml(item, { max = 3, controller = false } = {}) {
@@ -186,9 +187,19 @@ export function createGameCard(game, playingNow) {
   const footer = document.createElement("div");
   footer.className = "card-meta";
   const price = accessPriceLabel(game.fromPriceCents);
+  // Owned already: "In Library" rather than a price or "Free".
+  const priceSlug = game.parentGameSlug || game.gameSlug || game.slug;
+  const priceEdition = game.editionSlug || "";
+  const priceText = priceOrLibraryLabel(price, priceSlug, priceEdition || null);
+  void refreshLibraryMembership({ connected: Boolean(state.accountState?.connected) }).catch(() => {});
+  // The price text sits in its own element so the library repaint
+  // (libraryMembership.js) can swap it for "In Library" without losing the
+  // sale markup; CSS hides the sale parts once the game is owned.
+  const owned = priceText !== price;
+  const priceAttrs = `data-price-slug="${escapeHtml(priceSlug)}" data-price-edition="${escapeHtml(priceEdition)}" data-price-label="${escapeHtml(price)}"`;
   const priceHtml = onSale
-    ? `<p class="card-price card-price-sale"><span class="sale-now">${escapeHtml(price)}</span>${saleSuffixHtml(game.saleListPriceCents, game.salePercentOff)}</p>`
-    : `<p class="card-price">${escapeHtml(price)}</p>`;
+    ? `<p class="card-price card-price-sale"><span class="card-price sale-now${owned ? " card-price-in-library" : ""}" ${priceAttrs}>${escapeHtml(priceText)}</span><span class="sale-extra">${saleSuffixHtml(game.saleListPriceCents, game.salePercentOff)}</span></p>`
+    : `<p class="card-price${owned ? " card-price-in-library" : ""}" ${priceAttrs}>${escapeHtml(priceText)}</p>`;
   footer.innerHTML = `
     <div class="card-meta-copy">
       ${priceHtml}

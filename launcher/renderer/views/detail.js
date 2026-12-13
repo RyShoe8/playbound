@@ -1,9 +1,10 @@
 import { mountGameActivity } from "../gameActivity.js";
-import { brandedConfirm } from "../installPrompt.js";
+import { brandedConfirm, showBrandedPrompt } from "../installPrompt.js";
 import { mountModRollback } from "../modRollback.js";
 import { mountGraphicsEnhancement, mountHardwareDefaults, mountLaunchOptions } from "../graphicsEnhancement.js";
 import { bindGamePartyButton } from "../gamePartyAction.js";
-import { bindLibraryButton, libraryButtonHtml } from "../libraryButton.js";
+import { bindAddToLibraryButton, libraryButtonHtml } from "../libraryButton.js";
+import { inLibrary, refreshLibraryMembership } from "../libraryMembership.js";
 import { createFreeOfferCard, createGameCard, createModCard } from "../cards.js";
 import { mountHeroMedia } from "../heroMedia.js";
 import { discardTrailers, isHlsUrl, upgradeHlsVideos } from "../hlsVideo.js";
@@ -45,21 +46,36 @@ import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
 /** Sort state for game-detail servers table */
 const detailServersSort = { sort: "players", sortDir: "desc" };
 
-/** Account-library "Add to Library" toggle shared by game and edition pages. */
-function bindAccountLibraryButton(button, { slug, editionSlug = null, name }) {
-  bindLibraryButton(button, {
+/**
+ * The single "Add to Library" button on game and edition pages: scans this
+ * PC, then offers the game folder picker (or an account-only add).
+ * `rerender` repaints the page once the game was found on this PC.
+ */
+function bindAccountLibraryButton(button, { slug, editionSlug = null, name, rerender }) {
+  bindAddToLibraryButton(button, {
     slug,
     editionSlug,
     name,
     connected: Boolean(state.accountState?.connected),
     bridge: window.playbound,
+    prompt: showBrandedPrompt,
     loadCloudLibrary: () =>
       cacheInvoke("cloudLibrary", CACHE_TTL.cloudLibrary, () =>
         window.playbound.getCloudLibrary?.() || Promise.resolve(null)
       ),
     invalidate: () => cacheInvalidate("cloudLibrary"),
     report: setStatus,
+    onLocated: () => {
+      cacheInvalidate(`game:${slug}`);
+      cacheInvalidate(`editions:${slug}`);
+      cacheInvalidate("cloudLibrary");
+      setProgress(null);
+      void refreshLibraryMembership({ force: true, connected: Boolean(state.accountState?.connected) }).catch(() => {});
+      rerender?.();
+      if (state.currentView === "library") api.renderLibraryView();
+    },
     onChanged: () => {
+      void refreshLibraryMembership({ force: true, connected: Boolean(state.accountState?.connected) }).catch(() => {});
       if (state.currentView === "library") api.renderLibraryView();
     },
   });
@@ -706,10 +722,23 @@ function gameRequiresPurchase(detail) {
   return Boolean(detail?.commerce?.requiresPurchase);
 }
 
-export function buildGameCommerceHtml(detail) {
+/**
+ * The overview's buy box. `owned` (installed here, or in the account library)
+ * swaps the price and store links for "In Library": someone who already has
+ * the game should not be shown what it costs.
+ */
+export function buildGameCommerceHtml(detail, { owned = false } = {}) {
   const c = detail?.commerce;
   const copies = Array.isArray(c?.physicalCopies) ? c.physicalCopies.slice(0, 2) : [];
   if (!c?.requiresPurchase && !copies.length) return "";
+  if (owned) {
+    return `
+    <section class="detail-section detail-commerce" id="detail-commerce">
+      <h2 class="detail-section-title">${escapeHtml(detail.title || "This game")}</h2>
+      <p class="detail-commerce-amount detail-commerce-owned">In Library</p>
+    </section>
+  `;
+  }
   const buy = c.buy;
   // The server sends listPriceCents/percentOff on an offer only while the
   // store has it on sale, judged against that store's own list price.
@@ -777,7 +806,7 @@ export function buildGameCommerceHtml(detail) {
       ${ctaHtml}
       ${sourcesHtml}
       ${copiesHtml}
-      ${c.requiresPurchase ? '<p class="detail-commerce-note">PlayBound does not sell this game. Once you own it, install the PlayBound edition from the header or the Install tab.</p>' : ""}
+      ${c.requiresPurchase ? '<p class="detail-commerce-note">Buy this game from the store above. Already own it? Click Add to Library and PlayBound will find it on your PC.</p>' : ""}
     </section>
   `;
 }
@@ -943,7 +972,9 @@ async function renderGameDetailView(slug, opts = {}) {
 
   const genreFirst = (detail.genres || ["game"])[0]?.toLowerCase() || "game";
   const paid = gameRequiresPurchase(detail);
-  const commerceHtml = buildGameCommerceHtml(detail);
+  const commerceHtml = buildGameCommerceHtml(detail, {
+    owned: Boolean(detail.installed || detail.pendingInstaller) || inLibrary(slug),
+  });
   const reqGridHtml = detail.systemRequirements
     ? `<div class="req-grid">
         <div class="req-card"><div class="req-label">Minimum</div><p>${escapeHtml(detail.systemRequirements.min || "—")}</p></div>
@@ -1387,7 +1418,7 @@ async function renderGameDetailView(slug, opts = {}) {
     void runInstallGated();
   });
   document.getElementById("install-tab-locate")?.addEventListener("click", () => {
-    document.getElementById("act-locate")?.click();
+    (document.getElementById("act-library") || document.getElementById("act-locate"))?.click();
   });
   document.getElementById("install-tab-website")?.addEventListener("click", () => {
     if (detail.website) {
@@ -1956,8 +1987,8 @@ async function renderGameDetailView(slug, opts = {}) {
      * Paid titles send the player to a store. Engines that need a paid
      * original still require purchase, so they do not get Install here either
      * — the overview buy box points at that original. Free titles install.
-     * "Already installed?" stays in every case so a copy they own can still
-     * be added to Library.
+     * Add to Library stays in every case so a copy they own can still be
+     * found on this PC (scan first, then the game folder picker).
      */
     const choosable = editions.length > 1;
     const buy = detail.commerce?.buy;
@@ -2017,46 +2048,27 @@ async function renderGameDetailView(slug, opts = {}) {
       ${getGameBtn}
       ${noStoreNoteHtml}
       ${libraryButtonHtml("act-library")}
-      <button class="btn-secondary" id="act-locate" title="Find or select an existing installation on your computer">Already installed? Add to Library</button>
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
     `
       : `
       <button class="${installBtnClass}" id="act-install" title="${inQueue ? "Click to view queue" : ""}">${installBtnLabel}</button>
       ${libraryButtonHtml("act-library")}
-      <button class="btn-secondary" id="act-locate" title="Find or select an existing installation on your computer">Already installed? Add to Library</button>
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-create-party">Create Party</button>` : ""}
       ${state.accountState.connected ? `<button class="btn-secondary" id="act-play-remote" title="Stream this game from another PlayBound PC on your account">📡 Play Remotely</button>` : ""}
     `;
     document.getElementById("act-get-game")?.addEventListener("click", () => openStoreUrl(buy?.url));
-    bindAccountLibraryButton(document.getElementById("act-library"), { slug, name: detail.title });
+    bindAccountLibraryButton(document.getElementById("act-library"), {
+      slug,
+      name: detail.title,
+      rerender: () => api.renderGameDetailView(slug, { force: true }),
+    });
     document.getElementById("act-install")?.addEventListener("click", async () => {
       if (inQueue) {
         toggleQueuePopover();
         return;
       }
       await runInstallGated();
-    });
-    document.getElementById("act-locate")?.addEventListener("click", async () => {
-      setStatus("Looking for install…");
-      try {
-        cacheInvalidate(`game:${slug}`);
-        cacheInvalidate(`editions:${slug}`);
-        const res = await window.playbound.locateExe(slug);
-        cacheInvalidate(`game:${slug}`);
-        cacheInvalidate(`editions:${slug}`);
-        if (res?.status === "cancelled") {
-          setStatus("Locate cancelled.");
-          return;
-        }
-        setStatus("Install located — added to library.");
-        setProgress(null);
-        api.renderGameDetailView(slug, { force: true });
-        if (state.currentView === "library") api.renderLibraryView();
-      } catch (err) {
-        setStatus(err.message || String(err), true);
-        setProgress(null);
-      }
     });
   }
 
@@ -2766,6 +2778,18 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
       (e) => e.editionSlug === editionSlug && e.exe
     )
   );
+  /*
+   * Editions themselves are free; the game they build on may not be. Point
+   * at where to buy it, unless the player already has it.
+   */
+  const baseBuy = gameDetail?.commerce?.buy;
+  const baseOwned = Boolean(gameDetail?.installed || gameDetail?.pendingInstaller) || inLibrary(gameSlug);
+  const buyBaseGameBtn =
+    gameRequiresPurchase(gameDetail) && baseBuy?.url && !baseOwned
+      ? `<button class="btn-secondary" id="edition-buy-base" title="${escapeHtml(
+          `${gameDetail?.title || "The base game"} is sold separately`
+        )}">Buy Base Game — ${escapeHtml(formatCents(baseBuy.priceCents))}</button>`
+      : "";
 
   const playSteps = Array.isArray(edition.installAction?.steps)
     ? edition.installAction.steps
@@ -2888,7 +2912,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
               ? `<button class="btn-success" id="edition-play">Play</button>`
               : `<button class="btn-primary" id="edition-install">Install this edition</button>
                  ${libraryButtonHtml("edition-library")}
-                 <button class="btn-secondary" id="edition-locate" title="Find or select an existing installation on your computer">Already installed? Add to Library</button>`
+                 ${buyBaseGameBtn}`
           }
           <button type="button" class="btn-secondary" id="edition-open-site" title="View this edition on playbound.club">View on Web ↗</button>
           ${editionInstalled ? `<button class="btn-danger" id="edition-uninstall">Uninstall</button>` : ""}
@@ -3098,7 +3122,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
                 ? `<button class="btn-success" id="install-tab-play">Play Now</button>
                    <button class="btn-danger" id="install-tab-uninstall">Uninstall</button>`
                 : `<button class="btn-primary" id="install-tab-install-btn">Install Edition</button>
-                   <button class="btn-secondary" id="install-tab-locate-btn">Already installed? Locate</button>`
+                   <button class="btn-secondary" id="install-tab-locate-btn">Already installed? Add to Library</button>`
             }
           </div>
         </div>
@@ -3242,28 +3266,6 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
     }
   };
 
-  const triggerLocate = async () => {
-    setStatus("Looking for install…");
-    try {
-      cacheInvalidate(`game:${gameSlug}`);
-      cacheInvalidate(`editions:${gameSlug}`);
-      const res = await window.playbound.locateExe(gameSlug);
-      cacheInvalidate(`game:${gameSlug}`);
-      cacheInvalidate(`editions:${gameSlug}`);
-      if (res?.status === "cancelled") {
-        setStatus("Locate cancelled.");
-        return;
-      }
-      setStatus("Install located — added to library.");
-      setProgress(null);
-      api.renderEditionDetailView(gameSlug, editionSlug, { force: true });
-      if (state.currentView === "library") api.renderLibraryView();
-    } catch (err) {
-      setStatus(err.message || String(err), true);
-      setProgress(null);
-    }
-  };
-
   const triggerPlay = async () => {
     try {
       const pickList = (...cands) => {
@@ -3327,14 +3329,17 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   };
 
   document.getElementById("edition-install")?.addEventListener("click", triggerInstall);
+  document.getElementById("edition-buy-base")?.addEventListener("click", () => openStoreUrl(baseBuy?.url));
   document.getElementById("install-tab-install-btn")?.addEventListener("click", triggerInstall);
-  document.getElementById("edition-locate")?.addEventListener("click", triggerLocate);
   bindAccountLibraryButton(document.getElementById("edition-library"), {
     slug: gameSlug,
     editionSlug,
     name: edition.editionName,
+    rerender: () => api.renderEditionDetailView(gameSlug, editionSlug, { force: true }),
   });
-  document.getElementById("install-tab-locate-btn")?.addEventListener("click", triggerLocate);
+  document.getElementById("install-tab-locate-btn")?.addEventListener("click", () => {
+    document.getElementById("edition-library")?.click();
+  });
   document.getElementById("edition-play")?.addEventListener("click", triggerPlay);
   document.getElementById("install-tab-play")?.addEventListener("click", triggerPlay);
   document.getElementById("edition-uninstall")?.addEventListener("click", triggerUninstall);
