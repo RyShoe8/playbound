@@ -223,6 +223,7 @@ const savePath = z.union([pathOrPaths, z.object({
 export const LAUNCH_FIX_WRITERS = [
   "hardware-defaults",
   "seed-file",
+  "copy-file",
   "json-merge",
   "ini-set",
   "openbor-cfg",

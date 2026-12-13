@@ -6692,7 +6692,11 @@ async function ensureEditionMods(slug, entry, gameDir, exePath) {
     }
     const dl = path.join(targetDir, file.fileName);
     await downloadTo(file.url, dl);
-    if (file.extract) {
+    if (file.extract && file.innerArchive) {
+      sendProgress({ phase: "extracting", addon: file.fileName });
+      await extractInnerArchive(dl, file.innerArchive, targetDir);
+      await fsp.rm(dl, { force: true });
+    } else if (file.extract) {
       sendProgress({ phase: "extracting", addon: file.fileName });
       await extractArchive(dl, targetDir);
       await fsp.rm(dl, { force: true });
@@ -6729,6 +6733,30 @@ async function ensureEditionMods(slug, entry, gameDir, exePath) {
   }
 
   return { changed: steps.length > 0, steps };
+}
+
+/**
+ * Unpack one archive that sits inside a downloaded archive, and nothing else.
+ *
+ * Some upstreams only publish an installer bundle whose real payload is a
+ * nested archive (SMAPI's internal/windows/install.dat is a zip of the files
+ * its installer copies into the game folder). The outer archive goes to a
+ * scratch folder beside the target, only the named inner archive is unpacked
+ * into the target, and the scratch folder is always removed.
+ */
+async function extractInnerArchive(outerPath, innerArchive, targetDir) {
+  const scratch = path.join(targetDir, `.pb-inner-${path.basename(outerPath)}`);
+  await fsp.rm(scratch, { recursive: true, force: true });
+  try {
+    await extractArchive(outerPath, scratch);
+    const inner = resolveInsideGameDir(scratch, innerArchive);
+    if (!inner || !fs.existsSync(inner) || !fs.statSync(inner).isFile()) {
+      throw new Error(`"${innerArchive}" is not in ${path.basename(outerPath)}`);
+    }
+    await extractArchive(inner, targetDir);
+  } finally {
+    await fsp.rm(scratch, { recursive: true, force: true });
+  }
 }
 
 /**

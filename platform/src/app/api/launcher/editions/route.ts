@@ -60,12 +60,14 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Game not found" }, { status: 404 });
     }
 
-    const byGame = await listEditionsForGames(games);
+    // Testers and admins also get hidden editions, so a new edition can be
+    // installed and played from the launcher before it is made public.
+    const byGame = await listEditionsForGames(games, { includeHidden: includeTesting });
     const entries = [];
     for (const game of games) {
       const editions = byGame.get(game.slug) || [];
       for (const edition of editions) {
-        if (edition.visibility !== "public") continue;
+        if (edition.visibility !== "public" && !(includeTesting && edition.visibility === "hidden")) continue;
         if (!isLauncherInstallable(edition, handsOffToStores)) continue;
 
         entries.push({
