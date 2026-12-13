@@ -592,6 +592,11 @@ body {
   color: var(--text-muted);
 }
 
+.card-price.card-price-in-library {
+  color: var(--color-play, #34d27b);
+  text-transform: uppercase;
+}
+
 .card-meta-copy .card-tags {
   margin-top: 8px;
 }
@@ -1895,6 +1900,10 @@ body {
   font-size: 32px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+.detail-commerce-owned {
+  font-size: 24px;
+  color: var(--color-play, #34d27b);
 }
 .detail-commerce-usual {
   margin: 0 0 4px;

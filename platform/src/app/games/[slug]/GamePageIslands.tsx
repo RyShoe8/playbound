@@ -142,7 +142,7 @@ export async function GameHeroActions({
       {!initiallyInLibrary ? (
         <GetGameStoreButtons game={game} size="lg" affiliates={affiliates} />
       ) : null}
-      {!initiallyInLibrary && <LocateGameButton slug={game.slug} size="lg" />}
+      {!initiallyInLibrary && <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />}
       <GameHeroPartyButton game={game} />
     </>
   );
@@ -172,7 +172,7 @@ export function GameHeroActionsFallback({
         <PlayCta game={game} size="lg" emphasis={buy && !isBaseGameReq ? "secondary" : "primary"} />
       )}
       {/* Omit Get Game here — GameHeroActions hides it once library membership resolves. */}
-      <LocateGameButton slug={game.slug} size="lg" />
+      <LocateGameButton slug={game.slug} size="lg" label="Add to Library" />
       <GameHeroPartyButton game={game} />
     </>
   );

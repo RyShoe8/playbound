@@ -1,15 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, LibraryBig, LogIn } from "lucide-react";
+import { Check, LibraryBig } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LocateGameButton } from "@/components/LocateGameButton";
+import { useLauncherKnown } from "@/components/LauncherKnownContext";
+import { useDevice } from "@/hooks/useDevice";
+import { shouldOfferLauncher } from "@/lib/mobilePlay";
+import { launcherLocateUrl } from "@/lib/launcher";
+import { openPlayboundDeepLink } from "@/lib/openPlayboundDeepLink";
+import { invalidateLibraryMembership } from "@/hooks/useLibraryMembership";
 
 /**
- * Add one edition to the player's library without installing it, from the
- * edition's own page. Backed by the same `savedEditions` list the library page
- * uses, so adding here shows up there and removing there shows up here.
+ * The edition page's one "Add to Library" button.
+ *
+ * Signed in, it adds the edition to the account library (the same
+ * `savedEditions` list the library page uses) and, on a desktop that has the
+ * launcher, asks the launcher to find the game on this PC: it scans, then
+ * offers the game folder picker. Signed out, it is the launcher hand-off
+ * alone. This replaced a separate "Already own it?" button that sat beside
+ * it and did the second half.
  */
 export function EditionLibraryButton({
   slug,
@@ -29,6 +40,8 @@ export function EditionLibraryButton({
   const router = useRouter();
   const [saved, setSaved] = useState(initiallySaved);
   const [busy, setBusy] = useState(false);
+  const device = useDevice();
+  const launcherKnown = useLauncherKnown();
 
   const className = cn(
     "inline-flex items-center gap-2 rounded-full border border-border bg-secondary font-bold transition-all hover:bg-secondary/80 active:translate-y-px disabled:opacity-60",
@@ -37,12 +50,7 @@ export function EditionLibraryButton({
   const iconClass = size === "lg" ? "size-5" : "size-4";
 
   if (!signedIn) {
-    return (
-      <Link href={`/login?callbackUrl=/games/${slug}/editions/${editionSlug}`} className={className}>
-        <LogIn className={iconClass} />
-        Sign in to add
-      </Link>
-    );
+    return <LocateGameButton slug={slug} size={size} label="Add to Library" />;
   }
 
   async function toggle() {
@@ -62,7 +70,13 @@ export function EditionLibraryButton({
             { method: "DELETE" }
           );
       if (!res.ok) setSaved(!next);
-      else router.refresh();
+      else {
+        invalidateLibraryMembership();
+        if (next && launcherKnown && shouldOfferLauncher(device.type)) {
+          openPlayboundDeepLink(launcherLocateUrl(slug), { autoDownload: false });
+        }
+        router.refresh();
+      }
     } catch {
       setSaved(!next);
     } finally {

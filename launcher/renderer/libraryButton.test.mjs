@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindLibraryButton, librarySavedState } from './libraryButton.js';
+import { bindAddToLibraryButton, bindLibraryButton, librarySavedState } from './libraryButton.js';
 
 function fakeButton() {
   const events = {};
@@ -82,4 +82,70 @@ test('a game installed on another device cannot be removed here', async () => {
   assert.equal(button.disabled, true);
   await button.click();
   assert.equal(saves, 0);
+});
+
+test('add to library: a scan hit adds it without asking', async () => {
+  const button = fakeButton();
+  const calls = [];
+  let located = 0;
+  let prompted = 0;
+  bindAddToLibraryButton(button, {
+    slug: 'a', name: 'A', connected: true,
+    bridge: { locateExe: async (slug, opts) => { calls.push([slug, opts]); return { status: 'installed' }; } },
+    prompt: async () => { prompted++; return { response: 0 }; },
+    onLocated: () => located++,
+  });
+  assert.equal(button.textContent, 'Add to Library');
+  await button.click();
+  assert.deepEqual(calls, [['a', { scanOnly: true }]]);
+  assert.equal(located, 1);
+  assert.equal(prompted, 0);
+});
+
+test('add to library: a scan miss offers the game folder picker', async () => {
+  const button = fakeButton();
+  const calls = [];
+  let spec;
+  let located = 0;
+  bindAddToLibraryButton(button, {
+    slug: 'a', name: 'A', connected: true,
+    bridge: { locateExe: async (slug, opts) => { calls.push(opts); return opts.scanOnly ? { status: 'not-found' } : { status: 'installed' }; } },
+    prompt: async (s) => { spec = s; return { response: 0 }; },
+    onLocated: () => located++,
+  });
+  await button.click();
+  assert.equal(spec.buttons[0].label, 'Select game folder');
+  assert.deepEqual(spec.buttons.map((b) => b.label), ['Select game folder', 'Add without installing', 'Cancel']);
+  assert.deepEqual(calls, [{ scanOnly: true }, { skipScan: true }]);
+  assert.equal(located, 1);
+});
+
+test('add to library: a scan miss can still add it to the account library', async () => {
+  const button = fakeButton();
+  const saves = [];
+  bindAddToLibraryButton(button, {
+    slug: 'a', editionSlug: 'a-mp', name: 'A MP', connected: true,
+    bridge: {
+      locateExe: async () => ({ status: 'not-found' }),
+      setLibrarySaved: async (p) => { saves.push(p); return { ok: true }; },
+    },
+    prompt: async () => ({ response: 1 }),
+  });
+  await button.click();
+  assert.deepEqual(saves, [{ slug: 'a', editionSlug: 'a-mp', saved: true }]);
+  assert.equal(button.textContent, '✓ In Library');
+});
+
+test('add to library: signed out only offers the folder picker', async () => {
+  const button = fakeButton();
+  let spec;
+  bindAddToLibraryButton(button, {
+    slug: 'a', connected: false,
+    bridge: { locateExe: async () => ({ status: 'not-found' }) },
+    prompt: async (s) => { spec = s; return { response: 1 }; },
+  });
+  await button.click();
+  assert.deepEqual(spec.buttons.map((b) => b.label), ['Select game folder', 'Cancel']);
+  assert.equal(button.textContent, 'Add to Library');
+  assert.equal(button.disabled, false);
 });

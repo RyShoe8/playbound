@@ -22,7 +22,7 @@ contextBridge.exposeInMainWorld("playbound", {
   onDaggerfallBaseChoice: (cb) => ipcRenderer.on("daggerfall-base-choice", (_event, data) => cb(data)),
   replyDaggerfallBaseChoice: (requestId, choice) => ipcRenderer.invoke("daggerfall-base-choice-reply", requestId, choice),
   installMod: (slug, baseDir) => ipcRenderer.invoke("install-mod", slug, baseDir || null),
-  locateExe: (slug) => ipcRenderer.invoke("locate-exe", slug),
+  locateExe: (slug, opts) => ipcRenderer.invoke("locate-exe", slug, opts || {}),
   getLibraryElevation: () => ipcRenderer.invoke("get-library-elevation"),
   scanLibraryCandidates: (folder) => ipcRenderer.invoke("scan-library-candidates", folder === true),
   manageLibraryImport: (action, slugs) => ipcRenderer.invoke("manage-library-import", action, slugs),
