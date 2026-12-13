@@ -18,6 +18,13 @@ const RETIRED_EDITION_REDIRECTS: Readonly<Record<string, string>> = {
   "daggerfall/classic-dos": "",
   "triplea/triplea-official": "",
   "trigger-rally/trigger-rally-portable": "",
+  // Browser games with nothing but their own website as an "edition".
+  "gamebuddies-io/browser": "",
+  "pixreveal/browser": "",
+  // The Steam row was the game itself; the "competitive profile" installed the
+  // same Steam app and applied none of the settings it described.
+  "strikers-club/strikers-club-steam": "",
+  "strikers-club/strikers-club-pro": "",
 };
 
 /** The game-relative path a retired edition now lives at, or null if it was never retired. */

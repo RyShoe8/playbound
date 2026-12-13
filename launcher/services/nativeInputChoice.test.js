@@ -21,5 +21,9 @@ test('native wheel, touch and flightstick choices deactivate mapping without wri
     assert.equal(await context.applyControllerConfig('fixture', 'unused', { inputMode }), false);
   }
   assert.equal(deactivated, 3);
-  assert.equal(watchCancelled, 1);
+  // A new launch takes control ownership away from the previous store game's
+  // watcher but must not stop it: that watcher still records the game's exit
+  // telemetry when it closes.
+  assert.equal(context.cancelStoreControlsWatch, null);
+  assert.equal(watchCancelled, 0);
 });
