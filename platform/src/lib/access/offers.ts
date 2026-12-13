@@ -12,6 +12,7 @@
  */
 
 import type { Cents, GameAccess, RetailOffer } from "./types";
+import { retailerHasLivePrice } from "./storeUrls";
 
 export const KNOWN_RETAILERS = [
   "Steam",
@@ -58,10 +59,12 @@ export function offerFromUnknown(raw: unknown): RetailOffer | null {
   } catch {
     return null;
   }
+  const listPriceCents = parseCents(raw.listPriceCents);
   return {
     retailer,
     url,
     priceCents,
+    listPriceCents: listPriceCents != null && listPriceCents > 0 ? listPriceCents : null,
     affiliate: raw.affiliate !== false,
     lastCheckedAt: toIso(raw.lastCheckedAt),
     isActive: raw.isActive !== false,
@@ -181,4 +184,48 @@ export function withDerivedCurrentPrice(access: GameAccess): GameAccess {
   if (!offer) return access;
   if (access.currentPriceCents === offer.priceCents) return access;
   return { ...access, currentPriceCents: offer.priceCents };
+}
+
+/**
+ * Is this offer on sale right now, and against what?
+ *
+ * The store's own list price from the last check wins. A hand-entered
+ * `regularPriceCents` on the game is the fallback only for stores we cannot
+ * price live: for Steam/GOG/Epic/Fanatical the store says whether it is on
+ * sale, and comparing against a game-wide number would invent sales on stores
+ * that simply list it cheaper. Null when the offer is at its usual price.
+ */
+export function offerSale(
+  offer: RetailOffer | null | undefined,
+  access?: GameAccess | null
+): { listPriceCents: Cents; percentOff: number } | null {
+  if (!offer || !(offer.priceCents > 0)) return null;
+  const list =
+    typeof offer.listPriceCents === "number" && offer.listPriceCents > 0
+      ? offer.listPriceCents
+      : !retailerHasLivePrice(offer.retailer) &&
+          typeof access?.regularPriceCents === "number" &&
+          access.regularPriceCents > 0
+        ? access.regularPriceCents
+        : null;
+  if (list == null || list <= offer.priceCents) return null;
+  const percentOff = Math.round(((list - offer.priceCents) / list) * 100);
+  if (percentOff < 1) return null;
+  return { listPriceCents: list, percentOff };
+}
+
+/**
+ * The sale to show on a game card, if any.
+ *
+ * Only when the price the card shows is this game's own cheapest offer. Cards
+ * show the cheapest price across a dependency chain, and a strike-through
+ * next to a base game's price would describe the wrong product.
+ */
+export function cardSale(
+  access: GameAccess | undefined | null,
+  shownPriceCents: Cents | null
+): { listPriceCents: Cents; percentOff: number } | null {
+  const buy = bestPurchase(access);
+  if (!buy || shownPriceCents == null || buy.priceCents !== shownPriceCents) return null;
+  return offerSale(buy, access);
 }

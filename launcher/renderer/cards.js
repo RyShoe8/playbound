@@ -4,6 +4,8 @@ import {
   api,
   escapeHtml,
   isGameDesktopCompatible,
+  saleBadgeHtml,
+  saleSuffixHtml,
   prefetchGameDetail,
   prefetchModDetail,
   setStatus,
@@ -172,6 +174,14 @@ export function createGameCard(game, playingNow) {
   badge.innerHTML = launchBadgeHtml(game);
   art.appendChild(badge);
 
+  const onSale = saleBadgeHtml(game.salePercentOff) !== "";
+  if (onSale) {
+    const saleCorner = document.createElement("span");
+    saleCorner.className = "card-sale-corner";
+    saleCorner.innerHTML = saleBadgeHtml(game.salePercentOff, "sale-badge-lg");
+    art.appendChild(saleCorner);
+  }
+
   card.appendChild(art);
 
   const footer = document.createElement("div");
@@ -182,9 +192,17 @@ export function createGameCard(game, playingNow) {
   const priceEdition = game.editionSlug || "";
   const priceText = priceOrLibraryLabel(price, priceSlug, priceEdition || null);
   void refreshLibraryMembership({ connected: Boolean(state.accountState?.connected) }).catch(() => {});
+  // The price text sits in its own element so the library repaint
+  // (libraryMembership.js) can swap it for "In Library" without losing the
+  // sale markup; CSS hides the sale parts once the game is owned.
+  const owned = priceText !== price;
+  const priceAttrs = `data-price-slug="${escapeHtml(priceSlug)}" data-price-edition="${escapeHtml(priceEdition)}" data-price-label="${escapeHtml(price)}"`;
+  const priceHtml = onSale
+    ? `<p class="card-price card-price-sale"><span class="card-price sale-now${owned ? " card-price-in-library" : ""}" ${priceAttrs}>${escapeHtml(priceText)}</span><span class="sale-extra">${saleSuffixHtml(game.saleListPriceCents, game.salePercentOff)}</span></p>`
+    : `<p class="card-price${owned ? " card-price-in-library" : ""}" ${priceAttrs}>${escapeHtml(priceText)}</p>`;
   footer.innerHTML = `
     <div class="card-meta-copy">
-      <p class="card-price${priceText === price ? "" : " card-price-in-library"}" data-price-slug="${escapeHtml(priceSlug)}" data-price-edition="${escapeHtml(priceEdition)}" data-price-label="${escapeHtml(price)}">${escapeHtml(priceText)}</p>
+      ${priceHtml}
       ${categoryChipsHtml(game, { controller: itemSupportsController(game) })}
       ${editionChipsHtml(game)}
     </div>

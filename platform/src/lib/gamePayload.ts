@@ -440,6 +440,7 @@ const retailOfferSchema = z.object({
   retailer: z.string().trim().max(80),
   url: z.string().trim().max(2000),
   priceCents: z.number().int().min(0).max(1_000_000),
+  listPriceCents: z.union([z.number().int().min(0).max(1_000_000), z.null()]).optional(),
   affiliate: z.boolean().optional().default(true),
   lastCheckedAt: z
     .union([z.string().trim().max(40), z.literal(""), z.null()])

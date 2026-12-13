@@ -12155,3 +12155,80 @@ textarea.input-text {
 .play-badge:not(.earned) > span { filter: grayscale(1); }
 .play-badge.earned { border-color: var(--accent-glow); background: color-mix(in srgb, var(--accent) 6%, var(--bg-card)); }
 .play-badge.earned small, .play-stats button:hover { color: var(--accent); }
+
+/* Store sales: loud on purpose, a muted label is how one went unnoticed. */
+.sale-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--success);
+  color: #06140c;
+  font-size: 0.85em;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 14px -4px var(--success);
+  vertical-align: middle;
+}
+.sale-badge-lg {
+  font-size: 14px;
+  padding: 4px 8px;
+}
+.btn-primary .sale-badge {
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--success);
+  box-shadow: none;
+}
+.sale-was {
+  opacity: 0.7;
+  font-weight: 600;
+}
+.sale-now {
+  color: var(--success);
+}
+.card-price.card-price-sale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-price-sale .sale-was {
+  color: var(--text-muted);
+}
+.card-sale-corner {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 3;
+}
+.card-incompatible-corner ~ .card-sale-corner {
+  top: 36px;
+}
+.detail-commerce.on-sale {
+  border-color: color-mix(in srgb, var(--success) 70%, transparent);
+  box-shadow: 0 0 32px -12px var(--success);
+}
+.detail-commerce-sale-strip {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--success);
+  color: #06140c;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.detail-commerce-source .sale-was {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+/* Owned games show "In Library", never a sale. */
+.card-price-in-library + .sale-extra,
+.catalog-game-card:has(.card-price-in-library) .card-sale-corner {
+  display: none;
+}
+.card-price-sale .card-price {
+  font-size: inherit;
+}

@@ -3,17 +3,23 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { cronAuthorized } from "@/lib/cronAuth";
-import { lookupStorePrice, StorePriceError } from "@/lib/access/storePrices";
+import { lookupSteamPricesBatch, lookupStorePrice, StorePriceError } from "@/lib/access/storePrices";
 import { bestPurchase, offersFromUnknown } from "@/lib/access/offers";
 import { orderByStalest } from "@/lib/access/priceRefreshQueue";
-import { retailerHasLivePrice } from "@/lib/access/storeUrls";
+import { parseSteamAppId, retailerHasLivePrice } from "@/lib/access/storeUrls";
 import StoreProvider from "@/lib/models/StoreProvider";
 import { retailerToStoreSlug } from "@/lib/commerce/stores";
 import { ensureCommerceStores } from "@/lib/commerce/ensureStores";
 
 export const maxDuration = 60;
 
-const STALE_MS = 12 * 60 * 60 * 1000;
+/*
+ * Sales start and end mid-day on store time. A 12h window on a once-a-day run
+ * meant a sale could sit unreported for a day or more, so the run is now every
+ * two hours (vercel.json) and an offer is re-priced once it is 4h old. Steam
+ * offers ignore this entirely: they are batch-priced on every run below.
+ */
+const STALE_MS = 4 * 60 * 60 * 1000;
 
 /**
  * Ceiling on store lookups per run, and the wall clock that really governs it.
@@ -70,7 +76,32 @@ async function run(req: Request) {
     offersFromUnknown((game.access as Record<string, unknown> | undefined)?.offers)
   );
 
-  const summary = { checked: 0, updated: 0, skipped: 0, failed: 0, exhausted: false };
+  const summary = {
+    checked: 0,
+    steamBatched: 0,
+    updated: 0,
+    skipped: 0,
+    failed: 0,
+    exhausted: false,
+  };
+
+  /*
+   * Every Steam offer, priced in a handful of batch requests up front. These
+   * do not count against MAX_LOOKUPS and are not subject to STALE_MS, so a
+   * Steam sale shows on PlayBound within one run of it starting.
+   */
+  const steamOff = refreshOff.has("steam");
+  const steamIds: string[] = [];
+  if (!steamOff) {
+    for (const game of queue) {
+      const offers = offersFromUnknown((game.access as Record<string, unknown> | undefined)?.offers);
+      for (const offer of offers) {
+        const id = parseSteamAppId(offer.url);
+        if (id) steamIds.push(id);
+      }
+    }
+  }
+  const steamPrices = steamIds.length ? await lookupSteamPricesBatch(steamIds) : new Map();
 
   for (const game of queue) {
     const access = game.access as Record<string, unknown> | undefined;
@@ -81,8 +112,32 @@ async function run(req: Request) {
     }
 
     let changed = false;
+    /*
+     * A single-store lookup ran for this game. Its lastCheckedAt has to be
+     * saved even when the price held, or the stale queue would pick it again.
+     * Batched Steam prices need no such write: they are re-read every run.
+     */
+    let lookedUp = false;
     const nextOffers: typeof offers = [];
     for (const offer of offers) {
+      const steamId = steamOff ? null : parseSteamAppId(offer.url);
+      const batched = steamId ? steamPrices.get(steamId) : undefined;
+      if (batched) {
+        summary.steamBatched += 1;
+        nextOffers.push({
+          ...offer,
+          priceCents: batched.priceCents,
+          listPriceCents: batched.listPriceCents,
+          lastCheckedAt: new Date(now).toISOString(),
+        });
+        if (
+          batched.priceCents !== offer.priceCents ||
+          batched.listPriceCents !== (offer.listPriceCents ?? null)
+        ) {
+          changed = true;
+        }
+        continue;
+      }
       const checked = offer.lastCheckedAt ? new Date(offer.lastCheckedAt).getTime() : 0;
       if (Number.isFinite(checked) && now - checked < STALE_MS) {
         nextOffers.push(offer);
@@ -107,6 +162,7 @@ async function run(req: Request) {
         continue;
       }
       summary.checked += 1;
+      lookedUp = true;
       try {
         const live = await lookupStorePrice(offer.url);
         nextOffers.push({
@@ -114,9 +170,15 @@ async function run(req: Request) {
           retailer: live.retailer || offer.retailer,
           url: live.url || offer.url,
           priceCents: live.priceCents,
+          listPriceCents: live.listPriceCents,
           lastCheckedAt: new Date(now).toISOString(),
         });
-        if (live.priceCents !== offer.priceCents) changed = true;
+        if (
+          live.priceCents !== offer.priceCents ||
+          live.listPriceCents !== (offer.listPriceCents ?? null)
+        ) {
+          changed = true;
+        }
       } catch (err) {
         summary.failed += 1;
         nextOffers.push(offer);
@@ -141,9 +203,7 @@ async function run(req: Request) {
     const current = derived?.priceCents ?? (access?.currentPriceCents as number) ?? null;
     if (current !== (access?.currentPriceCents as number | null)) changed = true;
 
-    if (!changed && nextOffers.every((o, i) => o.lastCheckedAt === offers[i]?.lastCheckedAt)) {
-      continue;
-    }
+    if (!changed && !lookedUp) continue;
 
     await CatalogGame.updateOne(
       { _id: game._id },

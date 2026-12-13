@@ -422,6 +422,7 @@ function PurchaseSources({
               retailer: json.retailer || offer.retailer,
               url: offer.url.trim() ? offer.url.trim() : (json.url || offer.url),
               priceCents: json.priceCents!,
+              listPriceCents: json.listPriceCents ?? null,
               lastCheckedAt: json.lastCheckedAt ?? new Date().toISOString(),
               isActive: true,
               /*
@@ -572,7 +573,7 @@ function PurchaseSources({
                     readOnly={!canTypePrice}
                     onChange={
                       canTypePrice
-                        ? (v) => patchOffer(index, { priceCents: inputToCents(v) ?? 0, lastCheckedAt: null })
+                        ? (v) => patchOffer(index, { priceCents: inputToCents(v) ?? 0, listPriceCents: null, lastCheckedAt: null })
                         : undefined
                     }
                   />

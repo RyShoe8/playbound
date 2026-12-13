@@ -11,7 +11,7 @@ import type { GameAccess, RetailOffer } from "@/lib/access/types";
 import type { GameTier } from "@/lib/access/tierMap";
 import { FREE_TIER } from "@/lib/access/tierMap";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
-import { activeOffers, bestPurchase } from "@/lib/access/offers";
+import { activeOffers, bestPurchase, cardSale, offerSale } from "@/lib/access/offers";
 import { withStoreAffiliate, type StoreAffiliateMap } from "@/lib/access/storeUrls";
 import { withOutboundUtm } from "@/lib/utm";
 import type { PhysicalCopy } from "@/lib/commerce/marketplaceSearch";
@@ -21,6 +21,12 @@ export type { StoreAffiliateMap };
 export type LauncherAccessFields = {
   accessTier: GameTier["tier"];
   fromPriceCents: number | null;
+  /**
+   * Present only while the card's price is a store sale: the store's usual
+   * price and the percent off, for the strike-through and "−40%" badge.
+   */
+  saleListPriceCents?: number;
+  salePercentOff?: number;
 };
 
 export type LauncherCommerceOffer = {
@@ -28,6 +34,9 @@ export type LauncherCommerceOffer = {
   url: string;
   priceCents: number;
   affiliate: boolean;
+  /** Store's usual price and percent off, present only while on sale. */
+  listPriceCents?: number;
+  percentOff?: number;
 };
 
 export type LauncherCommerce = {
@@ -45,11 +54,16 @@ export type LauncherCommerce = {
   }>;
 };
 
-export function accessFieldsForLauncher(tier: GameTier | undefined | null): LauncherAccessFields {
+export function accessFieldsForLauncher(
+  tier: GameTier | undefined | null,
+  access?: GameAccess | null
+): LauncherAccessFields {
   const t = tier ?? FREE_TIER;
+  const sale = access ? cardSale(access, t.fromPriceCents) : null;
   return {
     accessTier: t.tier,
     fromPriceCents: t.fromPriceCents,
+    ...(sale ? { saleListPriceCents: sale.listPriceCents, salePercentOff: sale.percentOff } : {}),
   };
 }
 
@@ -76,13 +90,16 @@ function purchaseHref(
 function toOffer(
   offer: RetailOffer,
   slug: string,
-  affiliates: StoreAffiliateMap
+  affiliates: StoreAffiliateMap,
+  access?: GameAccess
 ): LauncherCommerceOffer {
+  const sale = offerSale(offer, access);
   return {
     retailer: offer.retailer,
     url: purchaseHref(offer, slug, affiliates),
     priceCents: offer.priceCents,
     affiliate: Boolean(affiliates[offer.retailer]),
+    ...(sale ? { listPriceCents: sale.listPriceCents, percentOff: sale.percentOff } : {}),
   };
 }
 
@@ -103,8 +120,8 @@ export function toLauncherCommerce(
     fromPriceCents: t.fromPriceCents,
     regularPriceCents: access?.regularPriceCents ?? null,
     qualifyingPriceCents: access?.qualifyingPriceCents ?? t.qualifyingPriceCents,
-    buy: buy ? toOffer(buy, game.slug, affiliates) : null,
-    sources: sources.map((offer) => toOffer(offer, game.slug, affiliates)),
+    buy: buy ? toOffer(buy, game.slug, affiliates, access) : null,
+    sources: sources.map((offer) => toOffer(offer, game.slug, affiliates, access)),
     physicalCopies,
     requires: (t.requires || [])
       .filter((r) => r.slug && r.slug !== game.slug)

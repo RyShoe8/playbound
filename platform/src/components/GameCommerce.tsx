@@ -5,12 +5,13 @@ import { ExternalLink } from "lucide-react";
 import type { Game } from "@/lib/data/types";
 import type { RetailOffer } from "@/lib/access/types";
 import { formatCents, gameRequiresPurchase, isBaseGameRequirement } from "@/lib/access/resolver";
-import { activeOffers, bestPurchase, heroPurchases } from "@/lib/access/offers";
+import { activeOffers, bestPurchase, heroPurchases, offerSale } from "@/lib/access/offers";
 import { withOutboundUtm } from "@/lib/utm";
 import { withStoreAffiliate, type StoreAffiliateMap } from "@/lib/access/storeUrls";
 import { TelemetryAnchor } from "@/components/TelemetryAnchor";
 import { useGameTier } from "@/components/AccessTiersProvider";
 import { cn } from "@/lib/utils";
+import { SaleBadge } from "@/components/SaleBadge";
 import type { PhysicalCopy } from "@/lib/commerce/marketplaceSearch";
 
 export type { StoreAffiliateMap };
@@ -54,6 +55,7 @@ export function GetGameCta({
   const isAffiliate = Boolean(affiliates && affiliates[buy.retailer]);
   const href = purchaseHref(buy, game.slug, affiliates);
   const isBaseGame = asBaseGame || isBaseGameRequirement(game.access);
+  const sale = offerSale(buy, game.access);
   return (
     <TelemetryAnchor
       href={href}
@@ -73,6 +75,7 @@ export function GetGameCta({
         retailer: buy.retailer,
         affiliate: isAffiliate,
         priceCents: buy.priceCents,
+        onSale: Boolean(sale),
         surface: "get_game_cta",
       }}
     >
@@ -80,6 +83,12 @@ export function GetGameCta({
       {isBaseGame
         ? `Buy Base Game (${buy.retailer}) — ${formatCents(buy.priceCents)}`
         : `Get Game — ${formatCents(buy.priceCents)}`}
+      {sale ? (
+        <>
+          <span className="font-semibold line-through opacity-70">{formatCents(sale.listPriceCents)}</span>
+          <SaleBadge percentOff={sale.percentOff} onPlay={!isBaseGame} />
+        </>
+      ) : null}
     </TelemetryAnchor>
   );
 }
@@ -97,6 +106,7 @@ function StoreOfferButton({
 }) {
   const isAffiliate = Boolean(affiliates && affiliates[offer.retailer]);
   const href = purchaseHref(offer, game.slug, affiliates);
+  const sale = offerSale(offer, game.access);
   return (
     <TelemetryAnchor
       href={href}
@@ -116,6 +126,12 @@ function StoreOfferButton({
       }}
     >
       {offer.retailer} — {formatCents(offer.priceCents)}
+      {sale ? (
+        <>
+          <span className="font-semibold text-muted-foreground line-through">{formatCents(sale.listPriceCents)}</span>
+          <SaleBadge percentOff={sale.percentOff} />
+        </>
+      ) : null}
     </TelemetryAnchor>
   );
 }
@@ -170,23 +186,33 @@ export function GameCommerce({
 
   if ((!paid || marketplaceOnly) && !copies.length && !buy && !sources.length && !required.length) return null;
 
-  const usual =
-    game.access?.regularPriceCents &&
-    buy &&
-    game.access.regularPriceCents > buy.priceCents
-      ? game.access.regularPriceCents
-      : null;
+  const sale = offerSale(buy, game.access);
 
   return (
-    <section className="max-w-md rounded-xl border border-border bg-card p-5">
+    <section
+      className={cn(
+        "max-w-md rounded-xl border bg-card p-5",
+        sale ? "border-play/70 shadow-[0_0_32px_-12px_var(--play)]" : "border-border"
+      )}
+    >
+      {sale ? (
+        <p className="-mx-5 -mt-5 mb-4 rounded-t-xl bg-play px-5 py-1.5 text-xs font-extrabold tracking-wide text-play-foreground uppercase">
+          On sale at {buy?.retailer} · {sale.percentOff}% off
+        </p>
+      ) : null}
       <h2 className="text-lg font-bold">{buy ? `Get ${game.title}` : paid && !marketplaceOnly ? `To play ${game.title}` : "Marketplace"}</h2>
       {buy ? (
         <div className="mt-3 flex flex-wrap items-end gap-3">
-          <p className="text-3xl font-extrabold tabular-nums">{formatCents(buy.priceCents)}</p>
-          {usual ? (
-            <p className="pb-1 text-sm text-muted-foreground">
-              Usually {formatCents(usual)}
-            </p>
+          <p className={cn("text-3xl font-extrabold tabular-nums", sale && "text-play")}>
+            {formatCents(buy.priceCents)}
+          </p>
+          {sale ? (
+            <>
+              <p className="pb-1 text-base text-muted-foreground tabular-nums line-through">
+                {formatCents(sale.listPriceCents)}
+              </p>
+              <SaleBadge percentOff={sale.percentOff} className="mb-1.5 text-sm" />
+            </>
           ) : null}
         </div>
       ) : !marketplaceOnly && game.access?.qualifyingPriceCents ? (
@@ -222,6 +248,7 @@ export function GameCommerce({
           {sources.map((source) => {
             const isAffiliate = Boolean(affiliates && affiliates[source.retailer]);
             const href = purchaseHref(source, game.slug, affiliates);
+            const sourceSale = offerSale(source, game.access);
             return (
               <li key={`${source.retailer}-${source.url}`}>
                 <TelemetryAnchor
@@ -246,7 +273,17 @@ export function GameCommerce({
                       </span>
                     ) : null}
                   </span>
-                  <span className="tabular-nums">{formatCents(source.priceCents)}</span>
+                  <span className="flex items-center gap-2 tabular-nums">
+                    {sourceSale ? (
+                      <>
+                        <span className="text-xs text-muted-foreground line-through">
+                          {formatCents(sourceSale.listPriceCents)}
+                        </span>
+                        <SaleBadge percentOff={sourceSale.percentOff} />
+                      </>
+                    ) : null}
+                    <span className={cn(sourceSale && "font-bold text-play")}>{formatCents(source.priceCents)}</span>
+                  </span>
                 </TelemetryAnchor>
               </li>
             );

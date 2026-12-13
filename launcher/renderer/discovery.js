@@ -75,6 +75,24 @@ export function accessPriceLabel(fromPriceCents) {
   return `$${(fromPriceCents / 100).toFixed(2)}`;
 }
 
+/**
+ * "−40%" pill for a store sale. The server only sends `percentOff` /
+ * `salePercentOff` while the store's current price is below its own list
+ * price, so a missing or zero value means no sale.
+ */
+export function saleBadgeHtml(percentOff, extraClass = "") {
+  const pct = Math.round(Number(percentOff));
+  if (!Number.isFinite(pct) || pct < 1) return "";
+  return `<span class="sale-badge${extraClass ? ` ${extraClass}` : ""}">−${pct}%</span>`;
+}
+
+/** Strike-through usual price plus the sale pill, or "" when not on sale. */
+export function saleSuffixHtml(listPriceCents, percentOff) {
+  const badge = saleBadgeHtml(percentOff);
+  if (!badge || typeof listPriceCents !== "number") return "";
+  return ` <s class="sale-was">${formatCents(listPriceCents)}</s> ${badge}`;
+}
+
 export function formatCents(cents) {
   if (typeof cents !== "number") return "—";
   if (cents === 0) return "Free";
