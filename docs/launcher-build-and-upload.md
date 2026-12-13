@@ -115,30 +115,9 @@ npm run upload:launcher
 
 This **forces** `WINDOWS_SIGNING_ENABLED=false`. Produces `admin.yml` + `PlayBound-Launcher-Setup-Admin.exe`. Does **not** touch the public channel. Needs `BLOB_READ_WRITE_TOKEN` (`npx vercel env pull .env.local --environment=production` if missing).
 
-### Promote an unsigned build to the public channel
-
-Emergency only. Overwrites public `latest.yml`. The script **refuses** unless you pass both flags:
-
-```powershell
-cd platform
-npm run upload:launcher -- --promote-prod --i-know-its-unsigned
-```
-
-Existing **signed** installs may **reject** an unsigned update. Prefer fixing signing and doing a normal Admin signed ship instead.
-
 ## Mac and Linux
 
-Not signed through the Windows eSigner path. Promoting to the public aliases is the normal ship:
-
-```powershell
-cd launcher
-npm run dist:mac
-# or: npm run dist:linux
-
-cd ../platform
-npm run upload:launcher -- --mac --promote-prod
-# or: npm run upload:launcher -- --linux --promote-prod
-```
+Build on the matching platform with `npm run dist:mac` or `npm run dist:linux` in `launcher/`. From `platform/`, stage with `npm run upload:launcher -- --mac` or `npm run upload:launcher -- --linux`. The scheduled launcher hotcache job verifies the staged installer and registers its R2 copy. Public downloads and updater feeds use the verified release for that platform.
 
 ## Skip catalog sync
 
@@ -175,7 +154,6 @@ Site + updater prefer R2/VPS via `/api/launcher/download[/PlayBound-Setup-<ver>.
 - [ ] **Public signed:** Admin **Upload signed launcher** + wait verified + **Promote to R2** (no Windows `--prod` CLI)
 - [ ] Update feed URL ends with `.exe`
 - [ ] Unsigned admin upload used default channel (no `--prod`) when asked for admin-only
-- [ ] Unsigned public promote used `--promote-prod --i-know-its-unsigned` and the SmartScreen / auto-update caveat was stated
 
 ## Mirror registration after Blob uploads
 

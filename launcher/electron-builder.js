@@ -162,7 +162,7 @@ module.exports = {
   publish: [
     {
       provider: "generic",
-      url: "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher/",
+      url: "https://playbound.club/api/launcher/updates/",
       channel: signingActive ? "latest" : "admin"
     },
   ],

@@ -167,6 +167,8 @@ export type LibraryEntryMeta = {
 };
 
 export type LibraryOrphan = {
+  coverImage?: string | null;
+  genre?: string;
   title?: string;
   imported?: boolean;
   gameSlug: string;
@@ -591,6 +593,15 @@ function MobileLibraryRow({
   );
 }
 
+function ImportedCover({ entry, title }: { entry: LibraryOrphan; title: string }) {
+  const [failed, setFailed] = useState("");
+  if (entry.coverImage && entry.coverImage !== failed) return (
+    <img src={entry.coverImage} alt="" loading="lazy" className="absolute inset-0 size-full object-cover"
+      onError={() => setFailed(entry.coverImage!)} />
+  );
+  return <span aria-hidden="true">{title.charAt(0)}</span>;
+}
+
 function MobileOrphanRow({
   entry,
   mods,
@@ -606,8 +617,8 @@ function MobileOrphanRow({
   return (
     <article className="rounded-xl border border-border bg-card p-3">
       <div className="flex gap-3">
-        <div className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-secondary text-2xl font-extrabold text-muted-foreground">
-          {title.charAt(0)}
+        <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary text-2xl font-extrabold text-muted-foreground">
+          <ImportedCover entry={entry} title={title} />
         </div>
         <div className="min-w-0 flex-1 space-y-1.5">
           <p className="truncate text-base font-bold">{title}</p>
@@ -967,9 +978,10 @@ export function LibraryGrid({
   );
   const matchingOrphans = orphans.filter(entry => (source === "catalog" ? !entry.imported : entry.gameSlug.startsWith(source)) && (entry.title || entry.gameSlug.replaceAll("-", " ")).toLowerCase().includes(query));
   const ordered = [
-    ...matchingGames.map(game => ({ slug: game.slug, title: game.title })),
-    ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " ") })),
-  ].sort((a,b) => (sort === "installed" ? Number(!!bySlug.get(b.slug)?.installed) - Number(!!bySlug.get(a.slug)?.installed) : 0) ||
+    ...matchingGames.map(game => ({ slug: game.slug, title: game.title, genre: game.genres[0]?.trim() || "" })),
+    ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " "), genre: entry.genre || "" })),
+  ].sort((a,b) => (sort === "genre" ? Number(!a.genre) - Number(!b.genre) || a.genre.localeCompare(b.genre) : 0) ||
+    (sort === "installed" ? Number(!!bySlug.get(b.slug)?.installed) - Number(!!bySlug.get(a.slug)?.installed) : 0) ||
     (sort === "za" ? -1 : 1) * a.title.localeCompare(b.title));
   const pages = Math.max(1, Math.ceil(ordered.length / 60));
   const current = Math.min(page, pages - 1);
@@ -1012,8 +1024,8 @@ export function LibraryGrid({
             key={entry.gameSlug}
             className="flex gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-muted/30"
           >
-            <div className="flex w-28 shrink-0 items-center justify-center rounded-lg bg-secondary text-4xl font-extrabold text-muted-foreground shadow-sm">
-              {title.charAt(0)}
+            <div className="relative flex w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary text-4xl font-extrabold text-muted-foreground shadow-sm">
+              <ImportedCover entry={entry} title={title} />
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
               <p className="truncate text-xl font-bold">{title}</p>
@@ -1050,21 +1062,17 @@ export function LibraryGrid({
   return (
     <LauncherKnownProvider value={launcherKnown}>
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <input type="search" aria-label="Search library" placeholder="Search your library" className="min-w-0 flex-1 rounded-lg border border-border bg-card p-2" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+      <div id="library-results" tabIndex={-1} aria-label="Library results" className="flex flex-wrap items-center gap-2">
+        <input id="library-search" type="search" aria-label="Search library" placeholder="Search your library" className="min-w-0 flex-1 rounded-lg border border-border bg-card p-2" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
         <select aria-label="Library source" className="rounded-lg border border-border bg-card p-2" value={source} onChange={event => { setSource(event.target.value); setPage(0); }}>
           <option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>
           {["Steam","GOG","Epic","Xbox","Flatpak"].map(store => <option key={store} value={`custom-${store.toLowerCase()}-`}>{store}</option>)}
         </select>
         <select aria-label="Sort library" className="rounded-lg border border-border bg-card p-2" value={sort} onChange={event => { setSort(event.target.value); setPage(0); }}>
-          <option value="az">Title A–Z</option><option value="za">Title Z–A</option><option value="installed">Installed first</option>
+          <option value="az">Title A–Z</option><option value="za">Title Z–A</option><option value="genre">Genre A–Z</option><option value="installed">Installed first</option>
         </select>
       </div>
-      {pages > 1 && <nav aria-label="Library pages" className="flex items-center gap-4">
-        <button disabled={!current} onClick={() => setPage(current - 1)}>Previous</button>
-        <span>Page {current + 1} of {pages}</span>
-        <button disabled={current + 1 === pages} onClick={() => setPage(current + 1)}>Next</button>
-      </nav>}
+
       {!ordered.length && (query || source) && <p>No games match your search.</p>}
       {emptyFiltered ? (
         <div className="rounded-xl border border-border bg-card px-4 py-8 text-center">
@@ -1109,6 +1117,13 @@ export function LibraryGrid({
             ))}
           </div>
         </>
+      )}
+      {pages > 1 && (
+        <nav aria-label="Library pages" className="mt-6 flex items-center justify-between gap-2 border-t border-border pt-4">
+          <button className="min-h-11 rounded-lg border border-border bg-secondary px-3 font-semibold disabled:opacity-45" disabled={!current} onClick={() => { setPage(current - 1); document.getElementById("library-results")?.focus(); }}>Previous</button>
+          <span aria-live="polite" className="text-center text-sm tabular-nums">Page {current + 1} of {pages}</span>
+          <button className="min-h-11 rounded-lg border border-border bg-secondary px-3 font-semibold disabled:opacity-45" disabled={current + 1 === pages} onClick={() => { setPage(current + 1); document.getElementById("library-results")?.focus(); }}>Next</button>
+        </nav>
       )}
     </div>
     </LauncherKnownProvider>

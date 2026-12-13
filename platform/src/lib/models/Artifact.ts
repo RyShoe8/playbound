@@ -36,6 +36,7 @@ export interface IArtifact extends Document {
   sha256: string;
   sha512?: string;
   publicLauncherRelease?: boolean;
+  signedLauncherUpload?: boolean;
   licenseStatus: string;
   mirrorEnabled: boolean;
   redistributionAllowed: boolean;
@@ -102,6 +103,7 @@ const ArtifactSchema = new Schema<IArtifact>(
     sha256: { type: String, default: "", index: true },
     sha512: { type: String, default: "" },
     publicLauncherRelease: Boolean,
+    signedLauncherUpload: Boolean,
     licenseStatus: { type: String, default: "redistributable" },
     mirrorEnabled: { type: Boolean, default: true, index: true },
     redistributionAllowed: { type: Boolean, default: true },

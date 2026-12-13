@@ -1207,7 +1207,7 @@ export function DownloadMirrorsManager() {
                         <td className="p-4">
                           <div className="font-semibold text-foreground">{item.filename}</div>
                           <div className="text-xs text-muted-foreground">
-                            {item.gameSlug ? `Game: ${item.gameSlug}` : "Runtime"} • v{item.version}
+                            {item.gameSlug ? `Game: ${item.gameSlug}` : item.artifactType === "launcher" ? "Launcher" : "Runtime"} • v{item.version}
                           </div>
                         </td>
                         <td className="p-4 text-foreground font-mono text-xs">{formatMB(item.sizeBytes)}</td>
@@ -1237,7 +1237,9 @@ export function DownloadMirrorsManager() {
                                 ? "bg-emerald-500/10 text-emerald-400"
                                 : item.publicHealth === "Poor"
                                 ? "bg-amber-500/10 text-amber-400"
-                                : "bg-rose-500/10 text-rose-400"
+                                : item.publicHealth === "Offline"
+                                ? "bg-rose-500/10 text-rose-400"
+                                : "bg-secondary text-muted-foreground"
                             }`}
                           >
                             {item.publicHealth}

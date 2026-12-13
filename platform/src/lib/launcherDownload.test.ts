@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_LINUX_LAUNCHER_DOWNLOAD_URL,
-  DEFAULT_MAC_LAUNCHER_DOWNLOAD_URL,
-  DEFAULT_WINDOWS_LAUNCHER_DOWNLOAD_URL,
   detectLauncherOsFromUa,
   launcherDownloadUrlForOs,
 } from "@/lib/launcherDownload";
@@ -35,29 +32,9 @@ describe("detectLauncherOsFromUa", () => {
 });
 
 describe("launcherDownloadUrlForOs", () => {
-  it("returns AppImage alias for Linux", () => {
-    const url = launcherDownloadUrlForOs("linux");
-    expect(url).toBe(DEFAULT_LINUX_LAUNCHER_DOWNLOAD_URL);
-    expect(url.endsWith("PlayBound-Launcher-Setup.AppImage")).toBe(true);
-  });
-
-  it("returns DMG alias for macOS", () => {
-    const url = launcherDownloadUrlForOs("macos");
-    expect(url).toBe(DEFAULT_MAC_LAUNCHER_DOWNLOAD_URL);
-    expect(url.endsWith("PlayBound-Launcher-Setup.dmg")).toBe(true);
-  });
-
-  it("returns tiered download route for Windows", () => {
-    const url = launcherDownloadUrlForOs("windows");
-    expect(url).toBe("/api/launcher/download");
-
-    const directUrl = launcherDownloadUrlForOs("windows", { direct: true });
-    expect(directUrl).toBe(DEFAULT_WINDOWS_LAUNCHER_DOWNLOAD_URL);
-    expect(directUrl.endsWith("PlayBound-Launcher-Setup.exe")).toBe(true);
-  });
-
-  it("wires UA → OS → installer for Linux handoff", () => {
-    const os = detectLauncherOsFromUa(LINUX_UA);
-    expect(launcherDownloadUrlForOs(os)).toContain("PlayBound-Launcher-Setup.AppImage");
+  it.each(["linux", "macos", "windows"] as const)("uses the first-party download route for %s", os => {
+    const url = new URL(launcherDownloadUrlForOs(os), "https://playbound.club");
+    expect(url.pathname).toBe("/api/launcher/download");
+    expect(url.searchParams.get("os") || "windows").toBe(os);
   });
 });

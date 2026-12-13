@@ -2,13 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import dbConnect from "@/lib/db";
 import { requireAdminSession } from "@/lib/requireAdmin";
-import { put } from "@vercel/blob";
 import { ensureArtifact, ensurePublicSource } from "@/lib/mirrors/ensureArtifact";
 import { archiveArtifactToVps } from "@/lib/mirrors/cacheManager";
 import { deleteArchivedArtifactOnHost } from "@/lib/gameHost/client";
 import {
   WINDOWS_SETUP_FILENAME_RE,
-  buildSignedWindowsLatestYml,
   ensureLauncherRelativePath,
 } from "@/lib/launcherUpdateFeed";
 
@@ -68,6 +66,9 @@ export async function POST(req: Request) {
      * earlier call stored, or the VPS validates the new bytes against a stale
      * expected size and 416s trying to "resume" a file that's already whole.
      */
+    if (artifact.publicLauncherRelease && (artifact.sha512 !== input.sha512 || artifact.sizeBytes !== input.sizeBytes)) {
+      return NextResponse.json({ error: "This version is already public. Bump the version before uploading a different installer." }, { status: 409 });
+    }
     artifact.sizeBytes = input.sizeBytes;
     if (input.sha256) artifact.sha256 = input.sha256;
     artifact.sha512 = input.sha512;
@@ -113,38 +114,8 @@ export async function POST(req: Request) {
     artifact.mirrorEnabled = true;
     artifact.redistributionAllowed = true;
     artifact.licenseStatus = "first_party";
+    artifact.signedLauncherUpload = true;
     await artifact.save();
-
-    /*
-     * Publish latest.yml for electron-updater. The file URL *must* end with
-     * .exe — electron-updater caches by URL basename, and a bare
-     * /api/launcher/download path becomes a file named "download".
-     */
-    try {
-      const yml = buildSignedWindowsLatestYml({
-        version,
-        fileName: input.fileName,
-        sizeBytes: input.sizeBytes,
-        sha512: input.sha512,
-      });
-      await put("launcher/latest.yml", yml, {
-        access: "public",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: "text/yaml; charset=utf-8",
-      });
-    } catch (err) {
-      console.error("[launcher-release] Refusing to continue without latest.yml:", err);
-      return NextResponse.json(
-        {
-          error:
-            err instanceof Error
-              ? err.message
-              : "Could not publish latest.yml (update feed must end with .exe)",
-        },
-        { status: 500 }
-      );
-    }
 
     await ensurePublicSource({
       artifactId,

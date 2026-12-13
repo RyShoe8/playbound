@@ -321,6 +321,7 @@ async function rebalanceR2Cache(): Promise<{
   // 4. Process candidates for promotion if autoPromotion is enabled
   if (settings.autoPromotion) {
     const candidates = await Artifact.find({
+      artifactType: { $ne: "launcher" },
       r2Status: "candidate",
       r2Disabled: false,
       mirrorEnabled: true,
@@ -571,12 +572,14 @@ export async function manualPromoteArtifact(
   const artifact = await Artifact.findOne({ artifactId });
   if (!artifact) return { success: false, message: "Artifact not found" };
 
-  if (artifact.artifactType === "launcher") {
+  if (artifact.artifactType === "launcher" && artifact.artifactId.startsWith("playbound-launcher-windows-")) {
     const {
       ensureLauncherRelativePath,
       parseWindowsSetupFilename,
-      buildSignedWindowsLatestYml,
     } = await import("@/lib/launcherUpdateFeed");
+    if (!artifact.signedLauncherUpload && !artifact.publicLauncherRelease) {
+      return { success: false, message: "Upload this release through Upload signed launcher first." };
+    }
     if (!parseWindowsSetupFilename(artifact.filename || "")) {
       return {
         success: false,
@@ -604,30 +607,7 @@ export async function manualPromoteArtifact(
         message: "Launcher artifact is missing sha512. Re-run Upload signed launcher before Promote to R2.",
       };
     }
-    try {
-      const { put } = await import("@vercel/blob");
-      const yml = buildSignedWindowsLatestYml({
-        version: String(artifact.version),
-        fileName: artifact.filename,
-        sizeBytes: Number(artifact.sizeBytes) || 0,
-        sha512: String(artifact.sha512),
-        releaseDate: artifact.createdAt || new Date(),
-      });
-      await put("launcher/latest.yml", yml, {
-        access: "public",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: "text/yaml; charset=utf-8",
-      });
-    } catch (err) {
-      return {
-        success: false,
-        message:
-          err instanceof Error
-            ? `Could not refresh latest.yml before R2 promote: ${err.message}`
-            : "Could not refresh latest.yml before R2 promote",
-      };
-    }
+
   }
 
   onProgress?.({
@@ -679,6 +659,8 @@ export async function manualPromoteArtifact(
   }
 
   artifact.r2Status = "cached";
+  if (artifact.artifactType === "launcher" && artifact.signedLauncherUpload) artifact.publicLauncherRelease = true;
+  if (artifact.publicLauncherRelease) artifact.r2Protected = true;
   artifact.r2StatusMessage = null;
   artifact.r2LastPromoted = new Date();
   artifact.r2Disabled = false;
@@ -747,7 +729,8 @@ export async function evictSupersededLauncherVersionsFromR2(
   await dbConnect();
   const { launcherPlatformFromArtifactId } = await import("@/lib/mirrors/semver");
   const keep = await Artifact.findOne({ artifactId: keepArtifactId });
-  if (!keep) return 0;
+  if (!keep?.publicLauncherRelease || keep.r2Status !== "cached") return 0;
+  const { compareSemVer } = await import("@/lib/mirrors/semver");
   const platform = launcherPlatformFromArtifactId(keep.artifactId);
 
   const others = await Artifact.find({
@@ -758,7 +741,7 @@ export async function evictSupersededLauncherVersionsFromR2(
 
   let evicted = 0;
   for (const other of others) {
-    if (launcherPlatformFromArtifactId(other.artifactId) !== platform) continue;
+    if (launcherPlatformFromArtifactId(other.artifactId) !== platform || compareSemVer(other.version, keep.version) >= 0) continue;
     try {
       await deleteObjectFromR2(other.relativePath);
       // Also try legacy key without filename (pre-.exe path shape).

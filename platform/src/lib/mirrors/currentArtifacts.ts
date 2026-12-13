@@ -10,6 +10,7 @@ import {
 
 export type MinimalArtifact = {
   artifactId: string;
+  publicLauncherRelease?: boolean;
   gameSlug?: string | null;
   version?: string | null;
   filename?: string | null;
@@ -78,8 +79,15 @@ export async function filterCurrentArtifacts<T extends MinimalArtifact>(
       latestLauncherByPlatform.set(platform, { artifact: art, version: ver });
     }
   }
+  const publicLauncherByPlatform = new Map<string, T>();
+  for (const art of artifacts) {
+    if (!art.publicLauncherRelease || art.r2Status !== "cached") continue;
+    const platform = launcherPlatformFromArtifactId(art.artifactId);
+    const current = publicLauncherByPlatform.get(platform);
+    if (!current || compareSemVer(art.version, current.version) > 0) publicLauncherByPlatform.set(platform, art);
+  }
   const currentLauncherArtifactIds = new Set(
-    Array.from(latestLauncherByPlatform.values()).map((entry) => entry.artifact.artifactId)
+    [...Array.from(latestLauncherByPlatform.values(), entry => entry.artifact.artifactId), ...Array.from(publicLauncherByPlatform.values(), art => art.artifactId)]
   );
 
   const baseGameArtifactsBySlug = new Map<string, T[]>();

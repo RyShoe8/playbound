@@ -159,6 +159,7 @@ async function main() {
     process.exit(1);
   }
 
+  if (!isAdmin) throw new Error("Public desktop releases are published by launcher-hotcache from the verified admin build.");
   if (!decision.explicit) {
     console.log("No channel given — using the admin channel. Pass --prod to publish publicly.");
   }
@@ -180,16 +181,12 @@ async function main() {
 
   let ymlUrl: string | null = null;
   let adminYmlUrl: string | null = null;
-  let prodYmlUrl: string | null = null;
+
 
   if (existsSync(ymlPath)) {
     // Admin channel always gets updated.
     adminYmlUrl = await uploadBlob(`launcher/${cfg.adminYml}`, ymlPath, "text/yaml; charset=utf-8");
-    if (!isAdmin) {
-      // Production/public channel (latest.yml) is ONLY updated for signed releases or explicit public promotes.
-      prodYmlUrl = await uploadBlob(`launcher/${cfg.prodYml}`, ymlPath, "text/yaml; charset=utf-8");
-    }
-    ymlUrl = isAdmin ? adminYmlUrl : prodYmlUrl;
+    ymlUrl = adminYmlUrl;
   } else {
     console.warn(`  warning: ${ymlPath} missing — auto-update checks will fail until present`);
   }
@@ -206,15 +203,8 @@ async function main() {
 
   // Admin alias is always refreshed with the latest build
   const aliasUrl = await uploadBlob(`launcher/${cfg.adminAlias}`, setupPath, "application/octet-stream");
-  let prodAliasUrl: string | null = null;
-  if (!isAdmin) {
-    prodAliasUrl = await uploadBlob(`launcher/${cfg.prodAlias}`, setupPath, "application/octet-stream");
-    console.log(`  published to public and admin feeds/aliases → ${cfg.prodAlias}, ${cfg.adminAlias}, ${cfg.prodYml}, ${cfg.adminYml}`);
-  } else {
-    console.log(`  published to ADMIN channel only → ${cfg.adminAlias}, ${cfg.adminYml} (public latest channel untouched)`);
-  }
-
-  const feedBase = (prodAliasUrl || aliasUrl).replace(/\/[^/]+$/, "/");
+  console.log(`  Published to admin staging → ${cfg.adminAlias}, ${cfg.adminYml}`);
+  const feedBase = aliasUrl.replace(/\/[^/]+$/, "/");
 
   await registerLauncherArtifact({
     platform,
@@ -230,14 +220,12 @@ async function main() {
   console.log("");
   console.log("Uploaded.");
   console.log(`  Versioned: ${setupUrl}`);
-  console.log(`  Site alias: ${prodAliasUrl || aliasUrl}`);
+  console.log(`  Site alias: ${aliasUrl}`);
   if (isAdmin) console.log(`  Admin alias: ${aliasUrl}`);
   if (ymlUrl) console.log(`  Update feed: ${ymlUrl}`);
-  if (prodYmlUrl) console.log(`  Prod update feed: ${prodYmlUrl}`);
   console.log(`  electron-updater url: ${feedBase}`);
   console.log("");
-  console.log("Set on Vercel (Production + Preview) if changed:");
-  console.log(`  ${cfg.envVar}=${prodAliasUrl || aliasUrl}`);
+  console.log("Public launcher downloads use the PlayBound R2 release endpoint.");
 }
 
 /**
@@ -297,7 +285,7 @@ async function registerLauncherArtifact(input: {
       artifact.licenseStatus = "first_party";
       // Blob upload does not mean an authoritative VPS copy exists yet.
       // Unsigned/admin builds intentionally remain outside that archive flow.
-      if (!input.archiveToVps) artifact.vpsStatus = "missing";
+      // Keep any verified archival state when staging is retried.
       await artifact.save();
     }
 

@@ -8,6 +8,28 @@ const fsp = require("node:fs/promises");
 const defaultLocations = require("./saveLocations");
 const steam = require("./steamAccountSaves");
 
+// Compare only captured gameplay files. The snapshot manifest changes every run.
+async function saveFingerprint(directory) {
+  const crypto = require("node:crypto");
+  const digest = crypto.createHash("sha256");
+  async function visit(folder, prefix) {
+    const entries = await fsp.readdir(folder, { withFileTypes: true });
+    entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+    for (const entry of entries) {
+      const name = prefix + entry.name;
+      const file = path.join(folder, entry.name);
+      if (entry.isDirectory()) await visit(file, name + "/");
+      else if (entry.isFile() && name !== ".playbound-snapshot.json") {
+        const hash = crypto.createHash("sha256");
+        for await (const chunk of fs.createReadStream(file)) hash.update(chunk);
+        digest.update(JSON.stringify([name, hash.digest("hex")]));
+      }
+    }
+  }
+  await visit(directory, "");
+  return digest.digest("hex");
+}
+
 function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, saveSettings,
   locations = defaultLocations, captureSteamAccount = steam.captureSteamAccount,
   resolveSteamAccountSave = steam.resolveSteamAccountSave, openPath = async () => {}, luanti = null, assertNativeSaveClosed = null, beforeNativeSaveCheck = null, nativeSaveDependencies = {} }) {
@@ -138,10 +160,15 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
   function requireDirectory(operation) {
     if (!operation.saveDir) throw Object.assign(new Error("No save folder is known for this game"), { code: "SAVE_PATH_UNKNOWN" });
   }
-  async function markSynced(operation) {
+  function accountSyncKey(settings, operation) {
+    const identity = require("node:crypto").createHash("sha256").update(settings.launcherToken || "").digest("hex");
+    return identity + ":" + operation.syncKey;
+  }
+  async function markSynced(operation, snapshotId, fingerprint = null) {
     await operation.ownership.beforeAssert?.();
     operation.ownership.assertCurrent?.();
     const settings = loadSettings();
+    settings.saveCloudBaseline = { ...settings.saveCloudBaseline, [accountSyncKey(settings, operation)]: { snapshotId, fingerprint } };
     settings.saveSyncedAt = { ...settings.saveSyncedAt, [operation.syncKey]: new Date().toISOString() };
     saveSettings(settings);
   }
@@ -186,13 +213,13 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
   async function upload(slug, edition = "official") {
     const op = await prepare(slug, edition); requireDirectory(op);
     const result = await op.cloud.upload(slug, edition, op.saveDir, { ...op.options, maxSnapshotMb: locations.cloudPolicyFor().maxSnapshotMb });
-    if (result.status === "uploaded") await markSynced(op);
+    if (result.status === "uploaded") await markSynced(op, result.snapshotId);
     return result;
   }
   async function download(slug, edition = "official", snapshotId = null) {
     const op = await prepare(slug, edition); requireDirectory(op);
     const result = await op.cloud.download(slug, edition, op.saveDir, snapshotId, op.options);
-    if (result.status === "restored") await markSynced(op);
+    if (result.status === "restored") await markSynced(op, result.snapshotId);
     return result;
   }
   async function openFolder(slug, edition = "official") {
@@ -204,14 +231,15 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
   // Capture BEFORE the game starts. Missing/ambiguous identity must not prevent
   // playing; record the failure and refuse its later automatic backup instead.
   async function captureLaunch(slug, edition = "official", launchContext) {
-    launches.delete(key(slug, edition));
+    const token = loadSettings()?.launcherToken;
+    launches.set(key(slug, edition), { token });
     try {
       const context = launchContext || contextFor(slug, edition);
       // Only account-bound saves need a pinned prelaunch context. Ordinary
       // games retain their existing exit-time install/root resolution.
       if (locations.steamAccountRuleFor(slug, context) || locations.verifiedLaunchRuleFor?.(slug, context) || locations.effectiveRetroArchRuleFor?.(slug, context) || locations.luantiRuleFor?.(slug, context) || locations.nativeSaveRuleFor?.(slug, context)) {
         const signature = recipeSignature(slug, context);
-        launches.set(key(slug, edition), { context: (await prepare(slug, edition, context)).context, signature });
+        launches.set(key(slug, edition), { token, context: (await prepare(slug, edition, context)).context, signature });
       }
     }
     catch (error) { launches.set(key(slug, edition), { error }); }
@@ -229,7 +257,26 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
     if (!launch && (locations.steamAccountRuleFor(slug, context) || locations.verifiedLaunchRuleFor?.(slug, context) || locations.effectiveRetroArchRuleFor?.(slug, context) || locations.luantiRuleFor?.(slug, context) || locations.nativeSaveRuleFor?.(slug, context))) {
       throw new Error("Save launch owner/root was not captured; refusing after-play backup");
     }
-    return snapshot(slug, edition, context, "after-play");
+    const captured = await snapshot(slug, edition, context, "after-play");
+    if (captured.status !== "captured" || !launch?.token || loadSettings().launcherToken !== launch.token) return captured;
+    const op = await prepare(slug, edition, context);
+    const assertCurrent = () => {
+      op.ownership.assertCurrent?.();
+      if (loadSettings().launcherToken !== launch.token) throw new Error("PlayBound account changed during cloud sync");
+    };
+    const guarded = { ...op.options, assertCurrent };
+    const limit = locations.cloudPolicyFor().maxSnapshotMb;
+    if (limit != null && captured.bytes > limit * 1048576) return { ...captured, cloudStatus: "too-large" };
+    const settings = loadSettings();
+    const baseline = settings.saveCloudBaseline?.[accountSyncKey(settings, op)];
+    const fingerprint = await saveFingerprint(captured.dir);
+    if (baseline?.fingerprint === fingerprint) return { ...captured, cloudStatus: "unchanged" };
+    const [latest] = await op.cloud.listRemote(slug, edition, guarded);
+    assertCurrent();
+    if (latest && latest.snapshotId !== baseline?.snapshotId) return { ...captured, cloudStatus: "conflict" };
+    const result = await op.cloud.upload(slug, edition, op.saveDir, { ...guarded, capturedSnapshot: captured, maxSnapshotMb: limit });
+    if (result.status === "uploaded") await markSynced({ ...op, ownership: { ...op.ownership, assertCurrent } }, result.snapshotId, fingerprint);
+    return { ...captured, cloudStatus: result.status };
   }
   return { list, snapshot, restore, syncStatus, upload, download, openFolder, captureLaunch, afterPlay };
 }

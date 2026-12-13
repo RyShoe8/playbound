@@ -76,13 +76,13 @@ export async function GET() {
         if (match) modSlug = match[1] || match[2] || a.artifactId;
       }
       const archiveSourceUrl = archiveSource?.url || await catalogArchiveSourceUrl(a.gameSlug, editionSlug, modSlug);
-      const healthyPublic = artSources.some((s) => s.healthStatus === "healthy");
-      const degradedPublic = artSources.some((s) => s.healthStatus === "degraded");
-
-      let publicHealth = "Good";
-      if (!healthyPublic && degradedPublic) publicHealth = "Poor";
-      else if (!healthyPublic && artSources.length > 0) publicHealth = "Offline";
-      else if (artSources.length === 0) publicHealth = "None";
+      const activeSources = artSources.filter((source) => source.enabled);
+      let publicHealth = "None";
+      if (activeSources.some((source) => source.healthStatus === "healthy")) publicHealth = "Good";
+      else if (activeSources.some((source) => source.healthStatus === "degraded")) publicHealth = "Poor";
+      else if (activeSources.some((source) => !source.healthStatus || source.healthStatus === "unknown")) publicHealth = "Unverified";
+      else if (activeSources.some((source) => source.healthStatus === "failing")) publicHealth = "Poor";
+      else if (activeSources.length) publicHealth = "Offline";
 
       const vpsPctMatch = a.vpsStatusMessage?.match(/\((\d+(?:\.\d+)?)%\)/);
       const vpsTransferPercent = vpsPctMatch ? parseFloat(vpsPctMatch[1]) : a.vpsStatus === "verified" ? 100 : a.vpsStatus === "uploading" ? 0 : null;

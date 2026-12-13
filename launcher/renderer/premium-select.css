@@ -26,7 +26,7 @@
   backdrop-filter: blur(8px);
   outline: none;
   box-sizing: border-box;
-  user-select: none;
+  user-select: text;
 }
 
 .premium-select-btn:hover {
@@ -149,7 +149,7 @@
   font-size: 13px;
   color: var(--text-main, #f1eff6);
   transition: background 0.15s ease, color 0.15s ease;
-  user-select: none;
+  user-select: text;
 }
 
 .premium-select-item:hover {

@@ -1,3 +1,4 @@
+import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
 import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -77,6 +78,7 @@ export default async function LibraryPage() {
   let launcherKnown = false;
   let importedDevices: { games: {slug:string; title:string}[] }[] = [];
   /** Cross-platform-ineligible titles still owned only on other devices. */
+  let installCounts: { games: number; editions: number } | null = null;
   let hiddenElsewhereCount = 0;
 
   const userAgent = (await headers()).get("user-agent") || "";
@@ -102,6 +104,16 @@ export default async function LibraryPage() {
       ImportedDeviceLibrary.find({ userId: session.user.id }).select("games").lean<typeof importedDevices>(),
     ]);
     importedDevices = devices;
+    const installedGames = new Set(devices.flatMap(device => device.games.map(game => game.slug)));
+    const installedEditions = new Set<string>();
+    for (const row of rows) {
+      if (!row.installed) continue;
+      installedGames.add(row.gameSlug);
+      for (const edition of [...(row.installedEditions || []), row.editionSlug]) {
+        if (edition && !isBaseEditionSlug(edition)) installedEditions.add(row.gameSlug + "/" + edition);
+      }
+    }
+    installCounts = { games: installedGames.size, editions: installedEditions.size };
 
     launcherKnown = rows.some((r) => r.source === "launcher");
     for (const r of rows) {
@@ -199,6 +211,12 @@ export default async function LibraryPage() {
 
   const canSeeTesting = canAccessTesting(session?.user);
   const allGames = await listGames({ includeTesting: canSeeTesting });
+  const catalogByTitle = new Map(allGames.map(game => [game.title.trim().toLowerCase(), game]));
+  const importsWithArt = importedOrphans.map(entry => {
+    const match = catalogByTitle.get(entry.title.trim().toLowerCase());
+    return { ...entry, genre: match?.genres[0], coverImage: match?.coverImage ||
+      (/^custom-(steam|gog|epic|xbox|flatpak)-/.test(entry.gameSlug) ? `/api/library/artwork/${encodeURIComponent(entry.gameSlug)}?title=${encodeURIComponent(entry.title)}` : undefined) };
+  });
   const installableGames = allGames
     .filter(isLauncherInstallable)
     .map((g) => ({ slug: g.slug, title: g.title }))
@@ -209,7 +227,7 @@ export default async function LibraryPage() {
    * A→Z by title. Only the Add Game picker was sorted before.
    */
   const libraryGames = [...games].sort((a, b) => a.title.localeCompare(b.title));
-  const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importedOrphans].sort((a, b) =>
+  const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importsWithArt].sort((a, b) =>
     String(a.gameSlug).localeCompare(String(b.gameSlug))
   );
 
@@ -217,7 +235,11 @@ export default async function LibraryPage() {
     <div className="space-y-8 px-4 py-6 sm:px-6 lg:px-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Library</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">Library {installCounts && (
+            <span className="inline-block align-middle text-sm font-medium tracking-normal text-muted-foreground">
+              {installCounts.games} {installCounts.games === 1 ? "game" : "games"} · {installCounts.editions} {installCounts.editions === 1 ? "edition" : "editions"} installed
+            </span>
+          )}</h1>
         </div>
         {viewerPlatform === "desktop" && <a className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-bold" href={launcherKnown || importedDevices.length ? "playbound://import-library" : downloadUrl}>
           {launcherKnown || importedDevices.length ? "Find installed games" : "Get launcher to import games"}

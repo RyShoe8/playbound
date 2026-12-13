@@ -202,9 +202,9 @@ function createCloudSaves({ apiBase, authedFetch, saveData, zipDir, unzip, tempD
    * straight to storage through a presigned URL rather than through our API,
    * which is what makes a 200MB save possible at all.
    */
-  async function upload(gameSlug, editionSlug, saveDir, { maxSnapshotMb = null, only = null, filter = null, owner = null, assertCurrent = null, beforeAssert = null } = {}) {
+  async function upload(gameSlug, editionSlug, saveDir, { capturedSnapshot = null, maxSnapshotMb = null, only = null, filter = null, owner = null, assertCurrent = null, beforeAssert = null } = {}) {
     await checkSaveOwnership(filter, owner, assertCurrent, beforeAssert);
-    const snap = await saveStage("snapshot", () => saveData.snapshot(gameSlug, editionSlug, saveDir, {
+    const snap = capturedSnapshot || await saveStage("snapshot", () => saveData.snapshot(gameSlug, editionSlug, saveDir, {
       reason: "cloud-upload",
       maxSnapshotMb,
       only,

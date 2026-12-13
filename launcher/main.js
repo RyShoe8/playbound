@@ -16310,6 +16310,15 @@ function ensureTray() {
   tray.on("click", () => showMainWindow());
 }
 
+// Native selection and clipboard handling for all local launcher windows.
+app.on("web-contents-created", (_event, contents) => {
+  contents.on("context-menu", (_menuEvent, params) => {
+    if (!contents.getURL().startsWith("file:") || !params.selectionText || !params.editFlags.canCopy) return;
+    const owner = BrowserWindow.fromWebContents(contents);
+    if (owner) Menu.buildFromTemplate([{ role: "copy" }]).popup({ window: owner });
+  });
+});
+
 function createWindow() {
   const { width: workWidth, height: workHeight } = screen.getPrimaryDisplay().workAreaSize;
   const width = Math.min(1200, workWidth);

@@ -16,7 +16,7 @@ function extract(name) {
   const start = source.indexOf(`function ${name}(`);
   return (source.slice(start - 6, start) === "async " ? "async " : "") + source.slice(start, source.indexOf("\n}", start) + 2);
 }
-function fixture(t) {
+function fixture(t, cloudSaves = {}, settings = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-main-save-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const directory = path.join(root, "game/appdata/savedgames");
@@ -39,8 +39,8 @@ function fixture(t) {
   const contextFor = (slug, edition, launchInputs) => runtime.saveContextFor(slug, edition, { entry, launchInputs, platform: "win32" });
   locations.setCatalogResolver((_slug, context) => mergeFixes(entry.fixes, context.editionFixes));
   t.after(() => locations.setCatalogResolver(() => null));
-  const operations = createSaveOperations({ saveData: createSaveData({ snapshotRoot: path.join(root, "history") }), cloudSaves: {}, contextFor,
-    loadSettings: () => ({}), saveSettings() {} });
+  const operations = createSaveOperations({ saveData: createSaveData({ snapshotRoot: path.join(root, "history") }), cloudSaves, contextFor,
+    loadSettings: () => settings, saveSettings(next) { Object.assign(settings, next); } });
   const refresh = createSaveCatalogRefresh({
     ensureCatalogEntry: async () => entry,
     resolveEditionForInstall: async () => { if (offline) throw new Error("synthetic offline"); return remote; },
@@ -125,4 +125,36 @@ test("summary-only legacy install keeps its override without leaking it to anoth
   assert.equal(other.executable, null);
   assert.equal(other.editionFixes, undefined);
   assert.equal(other.installDir, null);
+});
+
+test("after play uploads changed files once and preserves a newer remote or switched account", async t => {
+  let uploaded = 0;
+  let remoteId;
+  const settings = { launcherToken: "fixture" };
+  const f = fixture(t, {
+    listRemote: async () => remoteId ? [{ snapshotId: remoteId }] : [],
+    async upload(slug, edition, dir, options) {
+      options.assertCurrent();
+      remoteId = options.capturedSnapshot.id;
+      assert.ok(fs.existsSync(path.join(options.capturedSnapshot.dir, "slot.sav")));
+      uploaded++;
+      return { status: "uploaded", snapshotId: remoteId };
+    },
+  }, settings);
+  const capture = () => f.operations.captureLaunch("fixture", "enhanced", f.contextFor("fixture", "enhanced", {
+    executable: f.executable, args: [], cwd: path.dirname(path.dirname(f.executable)),
+  }));
+  const exit = () => f.operations.afterPlay("fixture", "enhanced");
+  const file = path.join(f.directory, "slot.sav");
+  fs.writeFileSync(file, "first");
+  await capture(); assert.equal((await exit()).cloudStatus, "uploaded");
+  await capture(); assert.equal((await exit()).cloudStatus, "unchanged");
+  fs.writeFileSync(file, "later");
+  await capture(); assert.equal((await exit()).cloudStatus, "uploaded");
+  remoteId = "another-device";
+  fs.writeFileSync(file, "other");
+  await capture(); assert.equal((await exit()).cloudStatus, "conflict");
+  await capture(); settings.launcherToken = "second-user";
+  assert.equal((await exit()).status, "captured");
+  assert.equal(uploaded, 2);
 });

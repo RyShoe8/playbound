@@ -40,15 +40,18 @@ function ensureLibraryShell() {
   container.innerHTML = `
     <div class="section-header" style="margin-top: 0">
       <div>
-        <h1 class="view-title" style="margin: 0">Library</h1>
+        <h1 class="view-title" style="margin: 0">Library <small id="library-count" class="library-count"></small></h1>
         <p class="view-sub" style="margin: 4px 0 0 0">Games and mods on this ${isMacOS() ? "Mac" : "PC"} — install or add an existing ${executableNoun()}.</p>
       </div>
       <button class="btn-primary btn-sm" type="button" id="btn-library-add">Find installed games</button>
     </div>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
-    <div class="section-header">
-      <input type="search" id="library-filter" aria-label="Search library" placeholder="Search your library">
-      <select id="library-order" aria-label="Sort library"><option value="title">Title A–Z</option><option value="reverse">Title Z–A</option><option value="installed">Installed here first</option><option value="recent">Recently played</option></select>
+    <div class="section-header library-toolbar">
+      <label class="global-search-box library-search-field">
+        <svg class="global-search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        <input class="global-search-input" type="search" id="library-filter" aria-label="Search library" placeholder="Search your library">
+      </label>
+      <select id="library-order" aria-label="Sort library"><option value="title">Title A–Z</option><option value="reverse">Title Z–A</option><option value="genre">Genre A–Z</option><option value="installed">Installed here first</option><option value="recent">Recently played</option></select>
       <select id="library-source" aria-label="Library source"><option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>${["Steam","GOG","Epic","Xbox","Flatpak"].map(store => `<option value="custom-${store.toLowerCase()}-">${store}</option>`).join("")}</select>
     </div>
     <div id="library-list" class="library-grid" style="margin-top: 20px"></div>
@@ -118,12 +121,36 @@ function paintLibraryList(list, snapshot) {
   const catalogList = catalogListFrom(catalog);
   const catalogBySlug = new Map(catalogList.map((g) => [g.slug, g]));
 
+  const catalogByTitle = new Map(catalogList.map(game => [game.title?.trim().toLowerCase(), game]));
+  function withImportedArt(game) {
+    if (!game.slug.startsWith("custom-")) return game;
+    const match = catalogByTitle.get(game.title?.trim().toLowerCase());
+    const storeArt = /^custom-(steam|gog|epic|xbox|flatpak)-/.test(game.slug)
+      ? `https://playbound.club/api/library/artwork/${encodeURIComponent(game.slug)}?title=${encodeURIComponent(game.title || "")}` : null;
+    return { ...game, coverImage: game.coverImage || match?.coverImage || storeArt,
+      genres: game.genres?.length ? game.genres : match?.genres };
+  }
   const installedSlugs = new Set(installed.map((g) => g.slug));
   const cloudEntries = Array.isArray(cloudLib?.entries) ? cloudLib.entries : [];
   const cloudTitles = new Map(cloudEntries.map(entry => [entry.gameSlug, entry.title]));
   const otherDeviceSlugs = cloudEntries
     .filter((e) => !installedSlugs.has(e.gameSlug))
     .map((e) => e.gameSlug);
+
+  const baseEditions = new Set(["__base__", "default", "official", "base"]);
+  const localGames = new Set();
+  const localEditions = new Set();
+  for (const game of installed) {
+    const editions = (game.installedEditions || []).filter(edition => edition.exe || edition.dir);
+    if (game.pending && !game.exe && !editions.length) continue;
+    localGames.add(game.slug);
+    for (const edition of editions) {
+      if (edition.editionSlug && !baseEditions.has(edition.editionSlug)) localEditions.add(game.slug + "/" + edition.editionSlug);
+    }
+    if (game.exe && game.editionSlug && !baseEditions.has(game.editionSlug)) localEditions.add(game.slug + "/" + game.editionSlug);
+  }
+  document.getElementById("library-count").textContent =
+    `${localGames.size} ${localGames.size === 1 ? "game" : "games"} · ${localEditions.size} ${localEditions.size === 1 ? "edition" : "editions"} installed here`;
 
   const hasAnyGames = hasLocalGames || hasMods || otherDeviceSlugs.length > 0;
 
@@ -148,14 +175,14 @@ function paintLibraryList(list, snapshot) {
   // Built as a flat, ordered list and distributed into columns at the end —
   // see layoutLibraryColumns for why the columns are not a CSS grid.
   const rows = [];
-  const addRow = (title, local, build, slug = "", recent = "") => rows.push({ title, local, build, slug, recent });
+  const addRow = (title, local, build, slug = "", recent = "", genres = catalogBySlug.get(slug)?.genres) => rows.push({ title, local, build, slug, recent, genre: genres?.[0]?.trim() || "" });
 
-  for (const game of installed) {
-
+  for (const item of installed) {
+    const game = withImportedArt(item);
     addRow(game.title || game.slug, true, () =>
       buildLibraryGameBlock(game, installedMods.filter(m => m.baseGameSlug === game.slug), modTitles, {
         catalogEntry: catalogBySlug.get(game.slug),
-      }), game.slug, game.lastPlayed || ""
+      }), game.slug, game.lastPlayed || "", game.genres?.length ? game.genres : catalogBySlug.get(game.slug)?.genres
     );
   }
 
@@ -165,7 +192,7 @@ function paintLibraryList(list, snapshot) {
     const title =
       catEntry?.title || cloudTitles.get(slug) ||
       slug.replace(/^custom-/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-    const cloudGame = {
+    const cloudGame = withImportedArt({
       slug,
       title,
       blurb: catEntry?.blurb || "",
@@ -174,8 +201,8 @@ function paintLibraryList(list, snapshot) {
       genres: catEntry?.genres || [],
       approxSize: catEntry?.approxSize || "",
       testing: Boolean(catEntry?.testing || catEntry?.status === "testing"),
-    };
-    addRow(title, false, () => buildLibraryGameBlock(cloudGame, [], modTitles, { ownedElsewhere: true, catalogEntry: catEntry }), slug);
+    });
+    addRow(title, false, () => buildLibraryGameBlock(cloudGame, [], modTitles, { ownedElsewhere: true, catalogEntry: catEntry }), slug, "", cloudGame.genres);
   }
 
   const orphanMods = installedMods.filter(
@@ -204,7 +231,7 @@ function paintLibraryList(list, snapshot) {
       dir: null,
       exe: null,
     };
-    addRow(title, true, () => buildLibraryGameBlock(fakeGame, mods, modTitles, { orphan: true }));
+    addRow(title, true, () => buildLibraryGameBlock(fakeGame, mods, modTitles, { orphan: true }), baseSlug);
   }
 
   const query = document.querySelector("#library-filter").value.trim().toLowerCase();
@@ -212,6 +239,7 @@ function paintLibraryList(list, snapshot) {
   const source = document.querySelector("#library-source").value;
   const matches = rows.filter(row => row.title.toLowerCase().includes(query) &&
     (source === "catalog" ? !row.slug.startsWith("custom-") : row.slug.startsWith(source))).sort((a, b) =>
+    (order === "genre" ? Number(!a.genre) - Number(!b.genre) || a.genre.localeCompare(b.genre) : 0) ||
     (order === "recent" ? b.recent.localeCompare(a.recent) : 0) ||
     (order === "installed" ? Number(b.local) - Number(a.local) : 0) ||
     (order === "reverse" ? -1 : 1) * a.title.localeCompare(b.title));
@@ -228,10 +256,13 @@ function paintLibraryList(list, snapshot) {
       button.className = "btn-secondary";
       button.textContent = label;
       button.disabled = offset < 0 ? !libraryPage : start + pageSize >= matches.length;
-      button.onclick = () => { libraryPage += offset; paintLibraryList(list, snapshot); list.scrollIntoView(); };
+      button.onclick = () => { libraryPage += offset; paintLibraryList(list, snapshot); list.tabIndex = -1; list.focus(); list.scrollIntoView({ block: "start" }); };
       nav.append(button);
     }
-    nav.prepend(document.createTextNode(`${start + 1}–${Math.min(start + pageSize, matches.length)} of ${matches.length} `));
+    const pageStatus = document.createElement("span");
+    pageStatus.setAttribute("aria-live", "polite");
+    pageStatus.textContent = `Page ${libraryPage + 1} of ${Math.ceil(matches.length / pageSize)}`;
+    nav.insertBefore(pageStatus, nav.lastElementChild);
     list.after(nav);
   }
 }
@@ -670,18 +701,15 @@ function buildLibraryThumb(game) {
 
   if (game.coverImage) {
     const img = document.createElement("img");
-    img.src = resizedImageUrl(game.coverImage, 256);
-    // Fall back to the original once if the resized copy is unavailable.
-    img.addEventListener("error", () => {
-      if (img.src !== game.coverImage) img.src = game.coverImage;
-    }, { once: true });
+    const original = game.coverImage;
     img.alt = "";
     img.loading = "lazy";
-    img.addEventListener("load", () => {
-      thumb.textContent = "";
-      thumb.appendChild(img);
-    });
-    img.addEventListener("error", () => img.remove());
+    img.onerror = () => {
+      if (img.getAttribute("src") !== original) img.src = original;
+      else img.remove();
+    };
+    img.src = resizedImageUrl(original, 256);
+    thumb.appendChild(img);
   }
   return thumb;
 }
