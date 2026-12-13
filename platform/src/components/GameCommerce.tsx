@@ -39,18 +39,21 @@ export function GetGameCta({
   size = "md",
   className,
   affiliates,
+  asBaseGame = false,
 }: {
   game: Game;
   offer?: RetailOffer | null;
   size?: "sm" | "md" | "lg";
   className?: string;
   affiliates?: StoreAffiliateMap;
+  /** Shown on an edition page, where `game` is the game the edition needs. */
+  asBaseGame?: boolean;
 }) {
   const buy = offer ?? bestPurchase(game.access);
   if (!buy) return null;
   const isAffiliate = Boolean(affiliates && affiliates[buy.retailer]);
   const href = purchaseHref(buy, game.slug, affiliates);
-  const isBaseGame = isBaseGameRequirement(game.access);
+  const isBaseGame = asBaseGame || isBaseGameRequirement(game.access);
   return (
     <TelemetryAnchor
       href={href}
@@ -270,8 +273,8 @@ export function GameCommerce({
         </p>
       </div>}
       {paid && !marketplaceOnly ? <p className="mt-4 text-xs text-muted-foreground">
-        PlayBound does not sell this game. Once you own it, install the PlayBound
-        edition from the header or the Install tab.
+        Buy this game from a store above. Already own it? Use Add to Library and
+        the PlayBound launcher will find it on your PC.
       </p> : null}
     </section>
   );

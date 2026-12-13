@@ -30,6 +30,7 @@ import { useIncompatibilityLabel } from "@/components/compatibility/useFilteredG
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { useGameTier } from "@/components/AccessTiersProvider";
 import { accessPriceLabel } from "@/lib/access/discoveryMode";
+import { useLibraryPriceLabel } from "@/hooks/useLibraryMembership";
 import { directPurchaseRequired, isBaseGameRequirement } from "@/lib/access/resolver";
 import {
   parseMobileOs,
@@ -296,7 +297,11 @@ export function GameCard({
   const count = playingNow ?? 0;
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const tier = useGameTier(game.parentGameSlug || game.slug);
-  const price = isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents);
+  const price = useLibraryPriceLabel(
+    isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents),
+    game.parentGameSlug || game.slug,
+    game.editionSlug
+  );
   const editionChips = useEditionChips(game.parentGameSlug || game.slug);
   const displayEditions = game.editionSlug ? [] : editionChips;
 
@@ -329,7 +334,14 @@ export function GameCard({
       <div className="flex flex-1 flex-col justify-between gap-2 border-t border-border/70 bg-card/90 px-2.5 py-2">
         <div className="min-w-0 flex-1">
           <h3 className="new-card-title">{game.title}</h3>
-          <p className="text-xs font-extrabold tracking-wide text-muted-foreground md:text-[11px]">{price}</p>
+          <p
+            className={cn(
+              "text-xs font-extrabold tracking-wide md:text-[11px]",
+              price === "IN LIBRARY" ? "text-play" : "text-muted-foreground"
+            )}
+          >
+            {price}
+          </p>
           <CardCategoryTags
             genres={game.genres}
             features={game.features}

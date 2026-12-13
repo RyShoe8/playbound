@@ -12,6 +12,7 @@ import {
 } from "./shared.js";
 import { itemSupportsController } from "./controllerTag.js";
 import { catalogGameSupportsOnlineParty } from "./partyGameEligibility.js";
+import { priceOrLibraryLabel, refreshLibraryMembership } from "./libraryMembership.js";
 
 /** Matches the web card's separate Genre and Features rows. */
 function categoryChipsHtml(item, { max = 3, controller = false } = {}) {
@@ -176,9 +177,14 @@ export function createGameCard(game, playingNow) {
   const footer = document.createElement("div");
   footer.className = "card-meta";
   const price = accessPriceLabel(game.fromPriceCents);
+  // Owned already: "In Library" rather than a price or "Free".
+  const priceSlug = game.parentGameSlug || game.gameSlug || game.slug;
+  const priceEdition = game.editionSlug || "";
+  const priceText = priceOrLibraryLabel(price, priceSlug, priceEdition || null);
+  void refreshLibraryMembership({ connected: Boolean(state.accountState?.connected) }).catch(() => {});
   footer.innerHTML = `
     <div class="card-meta-copy">
-      <p class="card-price">${escapeHtml(price)}</p>
+      <p class="card-price${priceText === price ? "" : " card-price-in-library"}" data-price-slug="${escapeHtml(priceSlug)}" data-price-edition="${escapeHtml(priceEdition)}" data-price-label="${escapeHtml(price)}">${escapeHtml(priceText)}</p>
       ${categoryChipsHtml(game, { controller: itemSupportsController(game) })}
       ${editionChipsHtml(game)}
     </div>

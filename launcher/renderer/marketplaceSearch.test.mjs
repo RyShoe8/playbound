@@ -24,3 +24,14 @@ test("older API responses remain supported and physical listing labels and URLs 
   assert.doesNotMatch(html, /<img| onclick="bad/);
   assert.match(html, /&lt;img/);
 });
+
+test("an owned game shows In Library instead of a price", () => {
+  const detail = { title: "Paid", commerce: { requiresPurchase: true, buy: { url: "https://store.example/x", priceCents: 1999 } } };
+  const owned = buildGameCommerceHtml(detail, { owned: true });
+  assert.match(owned, /In Library/);
+  assert.doesNotMatch(owned, /\$19\.99|Get Game/);
+  const notOwned = buildGameCommerceHtml(detail);
+  assert.match(notOwned, /Get Game/);
+  assert.match(notOwned, /Add to Library/);
+  assert.doesNotMatch(notOwned, /does not sell this game/);
+});
