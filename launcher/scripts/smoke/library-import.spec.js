@@ -24,10 +24,16 @@ test("imports a large external Steam library, searches and undoes without deleti
     page.on("pageerror", error => console.error(error.message));
     await page.locator('[data-view="library"]').first().click();
     await page.locator("#sidebar").getByRole("button", {name:"Owned", exact:true}).click();
+    // Owned keeps the Installed layout; store imports open from the header button.
+    await expect(page.getByRole("button",{name:"Find installed games"})).toBeHidden();
+    await expect(page.locator("#library-owned")).toBeHidden();
+    await page.getByRole("button",{name:"Import store libraries"}).click();
     await expect(page.locator("#library-owned summary")).toHaveText("Import store libraries");
     await expect(page.locator("#library-owned")).toContainText("Sync libraries on this device");
     await page.locator("#sidebar").getByRole("button", {name:"Installed", exact:true}).click();
     await expect(page.locator("#library-owned")).toBeHidden();
+    await expect(page.getByRole("button",{name:"Import store libraries"})).toBeHidden();
+    await expect(page.locator("#library-order")).toHaveCount(0);
     await page.getByRole("button",{name:"Find installed games"}).click();
     await page.getByRole("button",{name:"Add all 125 games"}).click();
     await expect(page.locator("#library-list .library-game-block")).toHaveCount(60);
@@ -43,7 +49,7 @@ test("imports a large external Steam library, searches and undoes without deleti
     await expect(pager).toContainText("Page 2 of 3");
     const search = page.getByRole("searchbox", { name: "Search library", exact: true });
     await expect(search).toHaveClass(/global-search-input/);
-    await page.locator("#library-order").selectOption("genre", { force: true });
+    await expect(page.locator("#library-genre")).toHaveCount(1);
     await search.fill("Fixture 125");
     await expect(page.locator("#library-count")).toHaveText("125 games · 0 editions · 0 mods installed here");
     await expect(page.locator("#library-list .library-game-block")).toHaveCount(1);

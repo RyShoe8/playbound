@@ -12127,8 +12127,8 @@ textarea.input-text {
 #library-pager button:disabled { opacity: .5; }
 
 .nav-group.library-nav-group > .nav-sub { display: flex !important; flex-direction: column; }
-.library-collection-title { display:none; }
-.library-show-owned .library-collection-title { display:block; margin-top:20px; }
+#btn-library-import, #library-owned[hidden] { display:none; }
+.library-show-owned #btn-library-import { display:inline-flex; }
 .library-show-owned :is(#library-add-panel,#btn-library-add) { display:none; }
 
 /* Per-game activity and achievements */

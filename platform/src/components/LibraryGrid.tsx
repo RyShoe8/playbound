@@ -175,7 +175,20 @@ export type LibraryOrphan = {
   installed: boolean;
   saved: boolean;
   ownedElsewhere?: boolean;
+  /** Set for a game from an imported store library (Owned page only). */
+  store?: string;
+  storeActions?: [string, string][];
 };
+
+/** Store name and its client links, sized like the other card buttons. */
+function StoreOwnedActions({ entry }: { entry: LibraryOrphan }) {
+  return <>
+    <span className="inline-flex min-h-8 items-center rounded-full border border-border px-3 text-xs font-bold text-muted-foreground">{entry.store}</span>
+    {(entry.storeActions || []).map(([label, href]) => (
+      <a key={href} href={href} className="inline-flex min-h-8 items-center justify-center rounded-full bg-secondary px-3 text-xs font-bold text-secondary-foreground hover:bg-secondary/70">{label}</a>
+    ))}
+  </>;
+}
 
 function RemoveFromLibraryButton({
   slug,
@@ -630,7 +643,7 @@ function MobileOrphanRow({
         </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
-        {entry.imported ? <LibraryStartPartyButton importedTitle={title} importedSlug={entry.gameSlug} /> : <RemoveFromLibraryButton
+        {entry.store ? <StoreOwnedActions entry={entry} /> : entry.imported ? <LibraryStartPartyButton importedTitle={title} importedSlug={entry.gameSlug} /> : <RemoveFromLibraryButton
           slug={entry.gameSlug}
           label="Remove from Library"
           className="min-h-9 flex-1 justify-center !text-sm"
@@ -969,26 +982,29 @@ export function LibraryGrid({
 
   const [search, setSearch] = useState("");
   const [source, setSource] = useState("");
-  const [sort, setSort] = useState("az");
+  const [genre, setGenre] = useState("");
   const [page, setPage] = useState(0);
   const query = search.trim().toLowerCase();
+  const genreOptions = [...new Set([
+    ...games.flatMap(game => game.genres.map(value => value.trim())),
+    ...orphans.map(entry => entry.genre?.trim() || ""),
+  ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const matchingGames = games.filter(game => (!source || source === "catalog") &&
+    (!genre || game.genres.some(value => value.trim() === genre)) &&
     (mode !== "compatible" || isGameCompatible(game, device.type)) &&
     (game.title.toLowerCase().includes(query) || editionsByGame[game.slug]?.some(edition => edition.name.toLowerCase().includes(query)))
   );
-  const matchingOrphans = orphans.filter(entry => (source === "catalog" ? !entry.imported : entry.gameSlug.startsWith(source)) && (entry.title || entry.gameSlug.replaceAll("-", " ")).toLowerCase().includes(query));
+  const matchingOrphans = orphans.filter(entry => (source === "catalog" ? !entry.imported : entry.gameSlug.startsWith(source)) && (!genre || entry.genre?.trim() === genre) && (entry.title || entry.gameSlug.replaceAll("-", " ")).toLowerCase().includes(query));
   const ordered = [
-    ...matchingGames.map(game => ({ slug: game.slug, title: game.title, genre: game.genres[0]?.trim() || "" })),
-    ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " "), genre: entry.genre || "" })),
-  ].sort((a,b) => (sort === "genre" ? Number(!a.genre) - Number(!b.genre) || a.genre.localeCompare(b.genre) : 0) ||
-    (sort === "installed" ? Number(!!bySlug.get(b.slug)?.installed) - Number(!!bySlug.get(a.slug)?.installed) : 0) ||
-    (sort === "za" ? -1 : 1) * a.title.localeCompare(b.title));
+    ...matchingGames.map(game => ({ slug: game.slug, title: game.title })),
+    ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " ") })),
+  ].sort((a,b) => a.title.localeCompare(b.title));
   const pages = Math.max(1, Math.ceil(ordered.length / 60));
   const current = Math.min(page, pages - 1);
   const rank = new Map(ordered.slice(current * 60, current * 60 + 60).map((entry, index) => [entry.slug, index]));
   const visibleGames = matchingGames.filter(game => rank.has(game.slug)).sort((a,b) => rank.get(a.slug)! - rank.get(b.slug)!);
   const visibleOrphans = matchingOrphans.filter(entry => rank.has(entry.gameSlug)).sort((a,b) => rank.get(a.gameSlug)! - rank.get(b.gameSlug)!);
-  const emptyFiltered = mode === "compatible" && !source && !query && ordered.length === 0;
+  const emptyFiltered = mode === "compatible" && !source && !genre && !query && ordered.length === 0;
 
   const columnCount = useColumnCount();
 
@@ -1037,8 +1053,8 @@ export function LibraryGrid({
                 />
               </div>
               <div className="mt-auto pt-3 flex flex-wrap gap-2">
-                {entry.imported ? <>
-                  {showLauncherActions && <a className="rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(entry.gameSlug)}`}>Open in launcher</a>}
+                {entry.store ? <StoreOwnedActions entry={entry} /> : entry.imported ? <>
+                  {showLauncherActions && <a className="inline-flex min-h-8 items-center justify-center rounded-full bg-primary px-3 text-xs font-bold text-primary-foreground" href={`playbound://play/${encodeURIComponent(entry.gameSlug)}`}>Open in launcher</a>}
                   <LibraryStartPartyButton importedTitle={title} importedSlug={entry.gameSlug} />
                 </> : entry.installed && showLauncherActions ? (
                   <DesktopInstalledActions slug={entry.gameSlug} title={entry.gameSlug} />
@@ -1068,12 +1084,13 @@ export function LibraryGrid({
           <option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>
           {["Steam","GOG","Epic","Xbox","Flatpak"].map(store => <option key={store} value={`custom-${store.toLowerCase()}-`}>{store}</option>)}
         </select>
-        <select aria-label="Sort library" className="rounded-lg border border-border bg-card p-2" value={sort} onChange={event => { setSort(event.target.value); setPage(0); }}>
-          <option value="az">Title A–Z</option><option value="za">Title Z–A</option><option value="genre">Genre A–Z</option><option value="installed">Installed first</option>
+        <select aria-label="Filter by genre" className="rounded-lg border border-border bg-card p-2" value={genre} onChange={event => { setGenre(event.target.value); setPage(0); }}>
+          <option value="">All genres</option>
+          {genreOptions.map(name => <option key={name} value={name}>{name}</option>)}
         </select>
       </div>
 
-      {!ordered.length && (query || source) && <p>No games match your search.</p>}
+      {!ordered.length && (query || source || genre) && <p>No games match your search.</p>}
       {emptyFiltered ? (
         <div className="rounded-xl border border-border bg-card px-4 py-8 text-center">
           <p className="text-sm text-muted-foreground">
