@@ -46,7 +46,7 @@ dialog.showMessageBox = async (...args) => {
   return { response: opts.title === 'Uninstall game' ? 0 : (opts.cancelId ?? 1) };
 };
 let dealsRequests = 0;
-let homeRequests = 0;
+
 const handlers = {
   // Ordinary smoke profiles have finished onboarding. The setup-specific
   // tests below override this; never probe or install real host drivers.
@@ -70,7 +70,17 @@ const handlers = {
   'get-controller-support': () => ({ supported: false }),
   'get-recently-played': () => [],
   'get-catalog': () => [detail()],
-  'get-home-feed': () => process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' && homeRequests++ === 0 ? null : ({released:['smoke-fixture'],popular:['smoke-fixture'],editions:[{gameSlug:'smoke-fixture',edition:{slug:'fixture-edition',name:'Fixture Edition'}}],mods:[{slug:'fixture-mod',title:'Fixture Mod',baseGameSlug:'smoke-fixture'}]}),
+  'get-home-feed': async () => {
+    if (process.env.PLAYBOUND_SMOKE_SIGNED_OUT === '1' && !fs.existsSync(path.join(root, 'home-feed-ready'))) {
+      if (!fs.existsSync(path.join(root, 'hold-home-feed'))) return null;
+      const deadline = Date.now() + 30000;
+      while (!fs.existsSync(path.join(root, 'home-feed-ready'))) {
+        if (Date.now() >= deadline) return null;
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+    }
+    return {released:['smoke-fixture'],popular:['smoke-fixture'],editions:[{gameSlug:'smoke-fixture',edition:{slug:'fixture-edition',name:'Fixture Edition'}}],mods:[{slug:'fixture-mod',title:'Fixture Mod',baseGameSlug:'smoke-fixture'}]};
+  },
   'get-game-detail': () => detail(),
   'get-editions': () => ({ editions: process.env.PLAYBOUND_SMOKE_EDITIONS ? [
     {gameSlug:fixture.slug,editionSlug:'community',editionName:'Community Fixture',editionId:'fixture-edition',platforms:['Windows','macOS','Linux'],genres:['Action'],features:[],tags:[],installMethod:'official_download'},

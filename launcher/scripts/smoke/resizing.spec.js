@@ -20,7 +20,7 @@ for (const signedOut of [false,true]) {
         await page.setViewportSize({width,height:600});
         for (const view of ['home','games','multiplayer','friends','events','deals','library','couch','settings']) {
           if (view === 'settings') await page.locator('.site-account-menu summary').click();
-          await page.locator(`#sidebar [data-view="${view}"]`).click();
+          await page.locator(`#sidebar [data-view="${view}"]:not([data-library-section])`).click();
           if (view === 'settings') await page.locator('.site-account-menu summary').click();
           await expect(page.locator(`#view-${view}`)).toHaveClass(/active/);
           if (view === 'multiplayer') {

@@ -15,7 +15,11 @@ test('signed-out launcher keeps discovery usable and exposes account entry', asy
     const page = await application.firstWindow();
     await expect(page.locator('#site-account-name')).toHaveText('Sign in to PlayBound');
     await expect(page.locator('#home-editions-grid')).toContainText('Could not load this section');
+    // Hold any automatic retry in flight until the player clicks. This keeps
+    // the recovery button on screen even on a slow release-build machine.
+    fs.writeFileSync(path.join(root, 'hold-home-feed'), '1');
     await page.locator('#home-editions-grid').getByRole('button',{name:'Try again'}).click();
+    fs.writeFileSync(path.join(root, 'home-feed-ready'), '1');
     await expect(page.locator('#home-editions-grid')).toContainText('Fixture Edition');
     await expect(page.locator('#home-mods-grid')).toContainText('Fixture Mod');
     await expect(page.locator('#home-availability').getByRole('button',{name:'Sign in to share availability',exact:true})).toBeVisible();
