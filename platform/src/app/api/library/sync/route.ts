@@ -17,6 +17,7 @@ const syncSchema = z.object({
   baseGameSlug: z.string().min(1).max(80).optional(),
   action: z.enum(["install", "uninstall"]),
   version: z.string().max(80).optional(),
+  platform: z.enum(["win32", "darwin", "linux"]).optional(),
   installationId: z.string().uuid().optional(),
   editionSlug: z.string().max(80).nullable().optional(),
 });
@@ -68,6 +69,8 @@ export async function POST(req: Request) {
             properties: {
               modSlug: body.slug,
               baseGameSlug: body.baseGameSlug,
+              source: "launcher",
+              platform: body.platform,
               installMethod: "launcher",
               version: body.version,
               installationId: body.installationId,
@@ -98,7 +101,8 @@ export async function POST(req: Request) {
     }
 
     if (body.action === "install") {
-      if (!(await resolveGameForSync(body.slug))) {
+      const game = await resolveGameForSync(body.slug);
+      if (!game) {
         return NextResponse.json({ error: "Unknown game" }, { status: 404 });
       }
 
@@ -153,7 +157,10 @@ export async function POST(req: Request) {
         properties: {
           gameSlug: body.slug,
           installMethod: "launcher",
-          platform: "desktop",
+          source: "launcher",
+          gameTitle: game.title,
+          editionSlug: body.editionSlug,
+          platform: body.platform,
           version: body.version,
         },
         userId: String(user._id),

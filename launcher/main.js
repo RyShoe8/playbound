@@ -2350,7 +2350,7 @@ async function syncLibrary(slug, action, version, opts = {}) {
         authorization: `Bearer ${token}`,
         "user-agent": "playbound-launcher",
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, platform: process.platform }),
     });
     if (!res.ok) {
       console.warn(`Library sync ${action} failed: HTTP ${res.status}`);

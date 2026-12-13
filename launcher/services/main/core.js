@@ -315,6 +315,7 @@ async function syncLibraryItemsIndividually(token, installs, modInstalls) {
           body: JSON.stringify({
             slug: item.slug,
             action: "install",
+            platform: process.platform,
             version: item.version,
           }),
         },
@@ -345,6 +346,7 @@ async function syncLibraryItemsIndividually(token, installs, modInstalls) {
             slug: item.slug,
             baseGameSlug: item.baseGameSlug,
             action: "install",
+            platform: process.platform,
             version: item.version,
             ...(item.installationId ? { installationId: item.installationId } : {}),
           }),

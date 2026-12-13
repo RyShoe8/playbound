@@ -88,11 +88,26 @@ async function loadAnalytics(filters: {
   return { ...summary, eventNames, recent: recent.map(withUsername) };
 }
 
+function clientFromEvent(doc: TelemetryDoc): string {
+  const props = doc.properties;
+  if (props?.source === "launcher" || props?.installMethod === "launcher" || doc.browser === "Launcher") {
+    return ["PlayBound Launcher", doc.os && doc.os !== "unknown" ? doc.os : "OS unreported", "desktop"].join(" · ");
+  }
+  return [doc.browser, doc.os, doc.device].filter(Boolean).join(" · ") || "—";
+}
+
 function pathFromEvent(doc: {
+  event: string;
   url?: string | null;
   properties?: Record<string, unknown> | null;
 }): string {
   const props = doc.properties || {};
+  if (doc.event === "game_installed" || doc.event === "mod_installed") {
+    const name = [props.modSlug, props.gameTitle, props.gameSlug].find(
+      (value): value is string => typeof value === "string" && value.trim().length > 0
+    );
+    if (name) return typeof props.editionSlug === "string" && props.editionSlug ? `${name} · ${props.editionSlug}` : name;
+  }
   if (typeof props.path === "string") return props.path;
   if (doc.url) {
     try {
@@ -343,7 +358,7 @@ export default async function AdminAnalyticsPage({
                   <tr>
                     <th className="px-4 py-3 font-semibold">When</th>
                     <th className="px-4 py-3 font-semibold">Event</th>
-                    <th className="px-4 py-3 font-semibold">Path</th>
+                    <th className="px-4 py-3 font-semibold">Game / path</th>
                     <th className="px-4 py-3 font-semibold">User</th>
                     <th className="px-4 py-3 font-semibold">Country</th>
                     <th className="px-4 py-3 font-semibold">Client</th>
@@ -386,9 +401,7 @@ export default async function AdminAnalyticsPage({
                         <td className="px-4 py-2.5">{doc.country || "—"}</td>
                         <td className="px-4 py-2.5 text-muted-foreground">
                           <div className="flex items-center gap-1.5">
-                            {[doc.browser, doc.os, doc.device]
-                              .filter(Boolean)
-                              .join(" · ") || "—"}
+                            {clientFromEvent(doc)}
                             {doc.isBot && (
                               <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-amber-500 uppercase tracking-wide">
                                 Bot
