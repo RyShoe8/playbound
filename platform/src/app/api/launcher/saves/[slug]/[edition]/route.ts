@@ -81,7 +81,7 @@ export async function POST(
     return NextResponse.json({ error: "Cloud saves are not configured" }, { status: 503 });
   }
 
-  let body: { snapshotId?: string; bytes?: number };
+  let body: { snapshotId?: string; bytes?: number; expectedSnapshotId?: string | null };
   try {
     body = await req.json();
   } catch {
@@ -125,6 +125,9 @@ export async function POST(
       gameSlug: slug,
       editionSlug: edition,
     });
+    if (Object.hasOwn(body, "expectedSnapshotId") && body.expectedSnapshotId !== (existing[0]?.snapshotId ?? null)) {
+      return NextResponse.json({ error: "Cloud save changed since the launcher checked" }, { status: 409 });
+    }
     const excess = existing.slice(plan.keepPerGame);
     await Promise.all(excess.map((s) => deleteSnapshot(s.key)));
 

@@ -144,7 +144,10 @@ test('Julius prelaunch binding is reused after play and a changed valid root is 
   assert.equal(f.bindingSpy.mock.callCount(), 0);
   await f.ops.captureLaunch('caesar-3', 'julius');
   assert.equal(f.bindingSpy.mock.callCount(), 1);
-  assert.equal((await f.ops.afterPlay('caesar-3', 'julius')).status, 'captured');
+  const first = await f.ops.afterPlay('caesar-3', 'julius');
+  assert.equal(first.cloudStatus, 'uploaded');
+  const saved = [...f.objects.keys()];
+  assert.equal(saved.length, 1);
   assert.equal(f.bindingSpy.mock.callCount(), 1);
   await f.ops.captureLaunch('caesar-3', 'julius');
   assert.equal(f.bindingSpy.mock.callCount(), 2);
@@ -153,7 +156,7 @@ test('Julius prelaunch binding is reused after play and a changed valid root is 
   assert.equal(f.bindingSpy.mock.callCount(), 2);
   await assert.rejects(f.ops.afterPlay('caesar-3', 'julius'), /not captured/);
   assert.equal(f.bindingSpy.mock.callCount(), 2);
-  assert.equal(f.objects.size, 0);
+  assert.deepEqual([...f.objects.keys()], saved);
 });
 
 test('Julius async native check yields and rejects an external game start during download', async t => {

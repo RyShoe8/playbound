@@ -274,7 +274,7 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
     const [latest] = await op.cloud.listRemote(slug, edition, guarded);
     assertCurrent();
     if (latest && latest.snapshotId !== baseline?.snapshotId) return { ...captured, cloudStatus: "conflict" };
-    const result = await op.cloud.upload(slug, edition, op.saveDir, { ...guarded, capturedSnapshot: captured, maxSnapshotMb: limit });
+    const result = await op.cloud.upload(slug, edition, op.saveDir, { ...guarded, capturedSnapshot: captured, expectedSnapshotId: latest?.snapshotId ?? null, maxSnapshotMb: limit });
     if (result.status === "uploaded") await markSynced({ ...op, ownership: { ...op.ownership, assertCurrent } }, result.snapshotId, fingerprint);
     return { ...captured, cloudStatus: result.status };
   }
