@@ -2,7 +2,9 @@ import { api, state, views, escapeHtml } from "../shared.js";
 import { renderGamesView } from "./games.js";
 
 export function editionBrowseEntries(editions = [], catalog = []) {
-  return editions.filter(ed => !ed.virtual && !String(ed.editionId || ed.id || "").startsWith("virtual:")).map(ed => ({
+  // An official row is the game itself (its store release), which already has a game card.
+  return editions.filter(ed => !ed.virtual && !String(ed.editionId || ed.id || "").startsWith("virtual:") &&
+    ed.editionType !== "official" && ed.editionSlug !== "official").map(ed => ({
     ...catalog.find(g => g.slug === ed.gameSlug),
     ...ed,
     slug: ed.gameSlug + "/editions/" + ed.editionSlug,
