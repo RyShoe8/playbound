@@ -140,6 +140,11 @@ export type EditionModLoaderFile = {
   /** Path (under dest) proving extraction finished, so it isn't redone. */
   extractedMarker?: string;
   /**
+   * With extract: unpack only this archive found inside the download (for
+   * example SMAPI's "internal/windows/install.dat") into dest, not the bundle.
+   */
+  innerArchive?: string;
+  /**
    * When set, the launcher re-downloads if the on-disk `.fileName.pbversion`
    * marker does not match. Existence alone is not enough — URL-only bumps
    * would never reach players who already have the file.

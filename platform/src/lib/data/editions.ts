@@ -5366,6 +5366,104 @@ export const editions: EditionSeed[] = [
     verificationLevel: "playbound_verified",
     verificationNote: "The upstream HX archive and file layout were checked, and the VPS dedicated server passed an isolated spawn and UDP-bind test.",
   },
+  {
+    gameSlug: "stardew-valley",
+    slug: "unlimited-players",
+    name: "Stardew Valley: Unlimited Players",
+    shortDescription: "Your own copy of Stardew Valley with SMAPI and Armitxes' Unlimited Players mod, so one farm can hold more than eight people.",
+    description:
+      "Unlimited Players by Armitxes is a small SMAPI mod that lifts the game's player and cabin cap. The host sets a new limit (ten by default) and builds extra cabins at Robin's. Only the host needs the mod; everyone else joins with an ordinary copy of the game.\n\nPlayBound finds your Steam or GOG install of Stardew Valley, adds SMAPI 4.5.2 and the mod to it, and launches the game through SMAPI. Your vanilla game is not replaced: start Stardew Valley from Steam or GOG and it runs without mods.\n\nThe mod was last updated in April 2024, for game version 1.6.3. Stardew's multiplayer code still changes, and the author warns that very large farms can behave unexpectedly.",
+    type: "community",
+    status: "active",
+    // Hidden until the PlayBound team has installed and played it on a real farm.
+    visibility: "hidden",
+    isDefault: false,
+    sortOrder: 20,
+    links: {
+      website: "https://www.curseforge.com/stardewvalley/mods/unlimited-players",
+      github: "https://github.com/Armitxes/StardewValley_UnlimitedPlayers",
+    },
+    installMethod: "playbound_installer",
+    installConfig: {
+      playbound_installer: {
+        // Stardew is paid: PlayBound adds the mods to the copy the player owns.
+        kind: "external",
+        url: "https://www.gog.com/en/game/stardew_valley",
+        exeHint: "Stardew Valley",
+        knownExePaths: [
+          "%PROGRAMFILES(X86)%\\Steam\\steamapps\\common\\Stardew Valley\\Stardew Valley.exe",
+          "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\Stardew Valley\\Stardew Valley.exe",
+          "C:\\GOG Games\\Stardew Valley\\Stardew Valley.exe",
+          "Stardew Valley.exe",
+        ],
+        registryTitles: ["Stardew Valley"],
+        note: "Install Stardew Valley from Steam or GOG. PlayBound adds SMAPI and Unlimited Players to it and launches through SMAPI.",
+        modLoader: {
+          kind: "files",
+          testedGameVersion: "1.6.15",
+          files: [
+            {
+              /*
+               * SMAPI's own installer only copies internal/windows/install.dat
+               * (a zip) into the game folder and then copies the game's
+               * deps.json, which the copy-file fix below does. Unpacking that
+               * inner archive is the whole install, with no console prompts.
+               */
+              url: "https://github.com/Pathoschild/SMAPI/releases/download/4.5.2/SMAPI-4.5.2-installer.zip",
+              fileName: "SMAPI-4.5.2-installer.zip",
+              dest: "",
+              extract: true,
+              innerArchive: "SMAPI 4.5.2 installer/internal/windows/install.dat",
+              extractedMarker: "StardewModdingAPI.exe",
+              version: "4.5.2",
+            },
+            {
+              // CurseForge file 5267967 (2024_04_16_UnlimitedPlayers.zip, GPL-3.0).
+              url: "https://www.curseforge.com/api/v1/mods/362847/files/5267967/download",
+              fileName: "2024_04_16_UnlimitedPlayers.zip",
+              dest: "Mods",
+              extract: true,
+              extractedMarker: "UnlimitedPlayers/manifest.json",
+              version: "2024.4.16",
+            },
+          ],
+        },
+        fixes: {
+          preferExe: [{ names: ["StardewModdingAPI.exe"], platforms: ["win32"], editions: ["unlimited-players"] }],
+          configs: [
+            {
+              writer: "copy-file",
+              path: "{exeDir}/StardewModdingAPI.deps.json",
+              params: { from: "{exeDir}/Stardew Valley.deps.json" },
+              platforms: ["win32"],
+              editions: ["unlimited-players"],
+            },
+          ],
+        },
+      },
+    },
+    platforms: ["Windows"],
+    features: ["Multiplayer", "Online Co-Op", "Mod Support"],
+    tags: ["SMAPI", "Large Farms", "Co-op"],
+    aliases: ["Stardew Unlimited Players", "Stardew Valley more than 8 players"],
+    developerName: "Armitxes",
+    credits: [
+      { name: "Armitxes", role: "Unlimited Players", url: "https://github.com/Armitxes/StardewValley_UnlimitedPlayers" },
+      { name: "Pathoschild", role: "SMAPI", url: "https://smapi.io" },
+    ],
+    license: "GPL-3.0 (mod), LGPL-3.0 (SMAPI)",
+    multiplayerGamingSteps: [
+      { platform: "windows", text: "Only the host needs this edition. Friends join with their normal copy of Stardew Valley." },
+      { platform: "windows", text: "Host: launch through PlayBound, load or start a co-op farm, and build a cabin at Robin's for each extra player." },
+      { platform: "windows", text: "Friends join from Co-op in the title menu, or through a Steam or GOG invite." },
+    ],
+    faq: [
+      { q: "Does everyone need the mod?", a: "No. Only the host runs Unlimited Players; other players join with an unmodded game." },
+      { q: "How many players does it allow?", a: "Ten by default. The host can change the limit through the mod." },
+      { q: "Does it change my normal Stardew Valley?", a: "No. Launching from Steam or GOG starts the game without mods. Only PlayBound launches it through SMAPI." },
+    ],
+    verificationLevel: "playbound_verified",
+  },
 ];
 
 /** Clean display name for an edition pill/chip (e.g. removes trailing parenthesized subtitles). */

@@ -61,6 +61,37 @@ async function seedFile(rule, ctx) {
 }
 
 /**
+ * Keep a copy of one file inside the game's own folder.
+ * params: { from: "{exeDir}/Stardew Valley.deps.json" }
+ *
+ * The copy is refreshed whenever the source differs in size or is newer, so a
+ * game update that rewrites the source is carried over on the next launch.
+ * Both ends must sit inside the install directory; a missing source is a no-op.
+ */
+async function copyFile(rule, ctx) {
+  const target = firstTarget(rule, ctx);
+  const sources = (Array.isArray(rule.params?.from) ? rule.params.from : [rule.params?.from])
+    .filter((p) => typeof p === "string" && p)
+    .flatMap((p) => expandPath(p, pathCtx(ctx)));
+  const source = sources.find((p) => fs.existsSync(p));
+  const root = pathCtx(ctx).installDir;
+  if (!target || !source || !root) return;
+  const inside = (p) => {
+    const rel = path.relative(path.resolve(root), path.resolve(p));
+    return rel && !rel.startsWith("..") && !path.isAbsolute(rel);
+  };
+  if (!inside(target) || !inside(source) || path.resolve(target) === path.resolve(source)) return;
+  const from = fs.statSync(source);
+  if (fs.existsSync(target)) {
+    const to = fs.statSync(target);
+    if (to.size === from.size && to.mtimeMs >= from.mtimeMs) return;
+  }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(source, target);
+  console.log(`[catalog-fix] ${ctx.slug}: copied ${path.basename(source)} to ${path.basename(target)}`);
+}
+
+/**
  * Merge keys into a JSON settings file, creating it when missing.
  * params: { set: {...}, setWhenCreating?: {...}, indent?: "\t" | number,
  *           onlyIfMissing?: boolean, trailingNewline?: boolean }
@@ -228,6 +259,7 @@ async function renegadeXPrepare(_rule, ctx) {
 const WRITERS = new Map([
   ["hardware-defaults", applyHardwareDefaults],
   ["seed-file", seedFile],
+  ["copy-file", copyFile],
   ["json-merge", jsonMerge],
   ["ini-set", iniSet],
   ["openbor-cfg", openborCfg],

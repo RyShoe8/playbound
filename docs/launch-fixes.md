@@ -35,7 +35,8 @@ Rules in `preferExe`, `args`, `env` and `configs` take `platforms`
 Path tokens: `%APPDATA%`, `%LOCALAPPDATA%`, `%DOCUMENTS%`, `%USERPROFILE%`,
 `%ProgramFiles%`, `%ProgramFiles(x86)%`, `{exeDir}`, `{installDir}`, `{steamLibrary}`.
 
-Writers (`configs[].writer`): `seed-file`, `json-merge`, `openbor-cfg`,
+Writers (`configs[].writer`): `seed-file`, `copy-file` (keeps a copy of
+one install-folder file at another, `params.from`), `json-merge`, `openbor-cfg`,
 `openbor-pak-replace`, and four named writers for logic that reads the game's
 own state (`openciv3-display`, `unknown-horizons-display`, `outrun-window-size`,
 `renegade-x-prepare`).
