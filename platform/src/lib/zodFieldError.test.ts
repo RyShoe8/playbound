@@ -101,7 +101,9 @@ describe("the real edition payload", () => {
 describe("edition artwork paths", () => {
   const base = {
     gameSlug: "holocure",
-    slug: "playbound",
+    // Not "playbound": that name is reserved for reviewed multi-mod bundles
+    // (editionPayload's naming rule), which these artwork checks are not about.
+    slug: "multiplayer",
     name: "HoloCure: Multiplayer",
     type: "community",
     status: "active",
