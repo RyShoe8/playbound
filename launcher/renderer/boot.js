@@ -1,3 +1,4 @@
+import { mountGameActivity } from "./gameActivity.js";
 import { discardTrailers } from "./hlsVideo.js";
 import { renderHomeView } from "./home.js";
 import { mountSiteShell } from "./siteShell.js";
@@ -502,10 +503,18 @@ function wireShell() {
   });
 }
 
+function refreshGameActivity(slug) {
+  for (const view of [views.gameDetail, views.editionDetail]) {
+    const game = view?.querySelector("[data-play-stats]")?.dataset.game;
+    if (game && (!slug || game === slug)) void mountGameActivity(view, game);
+  }
+}
+
 function wireMainEvents() {
   window.addEventListener("beforeunload", () => endGameSession());
   window.playbound.onGameExited?.((data) => {
     const slug = data?.slug;
+    if (slug) setTimeout(() => refreshGameActivity(slug), 2000);
     if (!slug || !state._activeGameSession || state._activeGameSession.slug !== slug) {
       setStatus("");
       return;
@@ -527,6 +536,7 @@ function wireMainEvents() {
       typeof data?.connected === "boolean" && data.connected !== state.accountState?.connected;
     const authError = data?.connected === false || Boolean(data?.error);
     if (authFlipped || authError) {
+      refreshGameActivity();
       markViewDirty(views.friends);
       if (state.currentView === "friends") api.renderFriendsView?.();
     }

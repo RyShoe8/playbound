@@ -1,3 +1,4 @@
+import { GameActivity } from "@/components/GameActivity";
 import { Suspense } from "react";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SITE_URL } from "@/lib/site";
@@ -6,7 +7,7 @@ import { GameSubmitCtas } from "@/components/submissions/GameSubmitCtas";
 import Link from "next/link";
 import { notFound, permanentRedirect, unstable_rethrow } from "next/navigation";
 import { getServerSession } from "next-auth/next";
-import { ChevronDown, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Sparkles, Trophy, Wrench } from "lucide-react";
+import { ChevronDown, Film, Gamepad2, Image as ImageIcon, Newspaper, Play, Sparkles, Wrench } from "lucide-react";
 import { authOptions } from "@/lib/auth";
 import dbConnect from "@/lib/db";
 import Review from "@/lib/models/Review";
@@ -459,7 +460,6 @@ export async function GamePageFrame({
           .filter((t) => {
             // Hide tabs that could only ever say "nothing here". Old links to them still work.
             if (t === "mods" && gameMods.length === 0) return false;
-            if (t === "achievements") return false;
             if (t === "news" && !game.githubRepo) return false;
             return true;
           })
@@ -543,7 +543,7 @@ export async function GamePageFrame({
             <GuidesTabAsync gameSlug={game.slug} isSignedIn={signedIn} />
           </Suspense>
         )}
-        {tab === "achievements" && <AchievementsTab />}
+        {tab === "achievements" && <GameActivity slug={game.slug} achievements />}
         {tab === "news" && (
           <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted/40" />}>
             <NewsTabAsync game={game} />
@@ -891,6 +891,7 @@ async function OverviewTab({
         <Suspense fallback={<GameActivityAsideFallback />}>
           <GameActivityAside gameSlug={game.slug} />
         </Suspense>
+        <GameActivity slug={game.slug} />
         <div className="hidden lg:block">
           <GameFriendsWidget gameSlug={game.slug} />
         </div>
@@ -1124,14 +1125,6 @@ async function ReviewsTabAsync({
           hideSummary
         />
       </section>
-    </div>
-  );
-}
-
-function AchievementsTab() {
-  return (
-    <div>
-      <EmptyHint icon={Trophy}>Platform-wide achievements are planned but not tracked yet.</EmptyHint>
     </div>
   );
 }

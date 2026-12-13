@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import dbConnect from "@/lib/db";
 import TelemetryEvent from "@/lib/models/TelemetryEvent";
 import { isBotUserAgent, launcherOsLabel, parseUserAgent } from "./parseUserAgent";
@@ -135,7 +136,16 @@ export async function saveEvent(input: SaveTelemetryEventInput): Promise<void> {
   };
 
   const updateReceipt = input.event === UPDATE_FAILURE_EVENT ? updateFailureReceipt(props.installationUpdateJobId) : null;
-  if (updateReceipt) {
+  const playId = props.gameplaySessionId;
+  if (["edition_launched", "game_started", "game_ended", "game_finished"].includes(input.event)
+      && typeof playId === "string" && /^[a-f0-9-]{36}$/i.test(playId)) {
+    // Retries, including offline delivery, share the same immutable Mongo receipt.
+    // sessionId remains the launcher run identifier used by live presence.
+    const phase = ["edition_launched", "game_started"].includes(input.event) ? "start" : "end";
+    const key = JSON.stringify(["gameplay", input.anonymousId, props.gameSlug, playId, phase]);
+    const _id = createHash("sha256").update(key).digest("hex").slice(0, 24);
+    await TelemetryEvent.updateOne({ _id }, { $setOnInsert: document }, { upsert: true });
+  } else if (updateReceipt) {
     await TelemetryEvent.updateOne({ _id: updateReceipt }, { $setOnInsert: document }, { upsert: true });
   } else if (input.event === "mod_installed" && typeof props.installationId === "string" && props.installationId.length >= 16) {
     const receipt = { event: "mod_installed", "properties.installationId": props.installationId };

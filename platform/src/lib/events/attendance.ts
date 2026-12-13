@@ -42,7 +42,7 @@ export async function syncEventAttendance(eventId: string): Promise<{
   let telemetryPlayers = new Set<string>();
   if (gameSlug) {
     const tele = await TelemetryEvent.find({
-      event: { $in: ["game_started", "game_finished", "game_ended"] },
+      event: { $in: ["edition_launched", "game_started", "game_finished", "game_ended"] },
       userId: { $in: userIds.map(String) },
       createdAt: { $gte: startsAt, $lte: endsAt },
       "properties.gameSlug": gameSlug,

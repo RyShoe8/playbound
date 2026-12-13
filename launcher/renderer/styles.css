@@ -12113,3 +12113,28 @@ textarea.input-text {
 .library-collection-title { display:none; }
 .library-show-owned .library-collection-title { display:block; margin-top:20px; }
 .library-show-owned :is(#library-add-panel,#btn-library-add) { display:none; }
+
+/* Per-game activity and achievements */
+.play-stats, .play-awards { font-size: 14px; font-variant-numeric: tabular-nums; }
+.play-facts { display: grid; gap: 9px; margin-top: 12px; font-size: 13px; }
+.play-facts div { display: flex; gap: 12px; justify-content: space-between; }
+.play-facts dt, .play-stats p, .play-awards p { color: var(--text-muted); }
+.play-facts dd { text-align: right; font-weight: 650; overflow-wrap: anywhere; }
+.play-stats p, .play-awards p { font-size: 12px; line-height: 1.5; margin-top: 8px; }
+.play-stats details, .play-stats button {
+  display: block; width: 100%; text-align: left; background: none; color: inherit;
+  border: none; border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px;
+}
+.play-stats summary, .play-stats button { cursor: pointer; font-weight: 650; }
+.play-stats b { float: right; color: var(--accent); }
+.play-stats small, .play-badge small { display: block; margin-top: 6px; color: var(--text-muted); }
+.play-stats progress, .play-awards progress {
+  display: block; width: 100%; height: 6px; margin-top: 10px; accent-color: var(--accent);
+}
+.play-awards ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr)); gap: 12px; margin: 20px 0; }
+.play-badge { display: flex; gap: 12px; padding: 16px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border); }
+.play-badge > span { font-size: 28px; }
+.play-badge > div { flex: 1; }
+.play-badge:not(.earned) > span { filter: grayscale(1); }
+.play-badge.earned { border-color: var(--accent-glow); background: color-mix(in srgb, var(--accent) 6%, var(--bg-card)); }
+.play-badge.earned small, .play-stats button:hover { color: var(--accent); }

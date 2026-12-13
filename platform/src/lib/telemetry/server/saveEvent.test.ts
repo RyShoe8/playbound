@@ -87,3 +87,16 @@ describe("ip truncation", () => {
     expect(truncateIp(null)).toBeNull();
   });
 });
+
+it("keeps retries idempotent while retaining both phases and separate sessions",async()=>{
+  vi.clearAllMocks();
+  const { saveEvent } = await import("./saveEvent");
+  const play = {anonymousId:"device-1", properties:{gameSlug:"test",gameplaySessionId:crypto.randomUUID()}};
+  await saveEvent({...play,event:"edition_launched"});
+  await saveEvent({...play,event:"game_ended"});
+  await saveEvent({...play,event:"game_ended"});
+  await saveEvent({...play,event:"game_ended",properties:{...play.properties,gameplaySessionId:crypto.randomUUID()}});
+  const keys=updateOne.mock.calls.map(([filter])=>filter._id);
+  expect(keys[1]).toEqual(keys[2]);
+  expect(new Set(keys).size).toBe(3);
+});

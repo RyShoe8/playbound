@@ -1638,6 +1638,12 @@ function resolvePlayableRemoteEdition(slug, requestedEditionSlug = null, state =
  * helpers are injected rather than imported — see telemetry.js.
  */
 const telemetry = createTelemetry({
+  measureInstall: async ({ gameSlug, editionSlug }) => {
+    const game = loadState()[gameSlug];
+    const dir = game?.editions?.[editionSlug]?.dir || game?.dir;
+    if (!dir || !pathUnderRoot(dir, path.join(gamesRoot(), gameSlug))) return null;
+    return require("./services/installedBytes").installedBytes(gamesRoot(), dir);
+  },
   getApiBase,
   loadSettings,
   saveSettings,
@@ -4623,7 +4629,7 @@ function notifyPlayBoundControlsState(active) {
 
 let cancelStoreControlsWatch = null;
 async function applyControllerConfig(slug, installDir, opts = {}) {
-  cancelStoreControlsWatch?.();
+  // Detach control ownership, but keep monitoring the store game until it exits.
   cancelStoreControlsWatch = null;
   const inputMode = opts?.inputMode || (couchHost?.getState?.()?.active ? "phone" : null);
   let enhancedControlsActive = false;
@@ -8452,23 +8458,31 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       await ensureSteamRunning();
       await safeOpenExternal(`steam://rungameid/${steamLaunchId}`, { skipUtm: true });
     }
-    if (gamepadBridge.isPlayBoundControlsActive()) {
-      cancelStoreControlsWatch = require("./services/storeLaunchWatch").watchStoreLaunch({
-        isRunning: () => isAnyImageRunning([normalizeProcessImageName(info.exe)]),
-        onEnd: () => {
+    // Opening a store protocol only confirms a handoff. Wait until its
+    // executable is seen before awarding a launch or opening a play interval.
+    const storeInfo = editionInfoFor(slug, {
+      partyId: join?.partyId || opts?.partyId, version: info.version,
+      editionSlug: info.editionSlug || edSlug,
+    });
+    const stop = require("./services/storeLaunchWatch").watchStoreLaunch({
+      isRunning: () => !!info.exe && isAnyImageRunning([normalizeProcessImageName(info.exe)]),
+      onStart: () => void telemetry.editionLaunched(storeInfo),
+      onEnd: (seen) => {
+        if (seen) void telemetry.editionExited(storeInfo);
+        if (cancelStoreControlsWatch === stop) {
           gamepadBridge.deactivatePlayBoundControls();
           notifyPlayBoundControlsState(false);
           cancelStoreControlsWatch = null;
-        },
-      });
-    }
+        }
+      },
+    });
+    if (gamepadBridge.isPlayBoundControlsActive()) cancelStoreControlsWatch = stop;
     const settings = loadSettings();
     settings.recentlyPlayed ||= {};
     const previous = settings.recentlyPlayed[slug] || {};
     const launchCount = Number(previous.launchCount || 0) + 1;
     settings.recentlyPlayed[slug] = { ...previous, lastPlayed: new Date().toISOString(), launchCount };
     saveSettings(settings);
-    void telemetry.editionLaunched(editionInfoFor(slug, { version: info.version, editionSlug: info.editionSlug || edSlug }));
     return { status: "launched", slug, title: entry?.title || slug,
       controls: resolveControlsForGame(slug, entry, info.editionSlug || edSlug), howToQuit: resolveQuitHint(slug),
       launchCount, connect: null, manualConnect: Boolean(join?.host), editionSlug: info.editionSlug || edSlug };
@@ -9316,6 +9330,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
           // Fall through to success path below via jumping past failure
           void telemetry.editionLaunched(
             editionInfoFor(slug, {
+              partyId: join?.partyId || opts?.partyId,
               version: info.version,
               editionSlug: info.editionSlug || edSlug,
             })
@@ -9441,6 +9456,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
 
   void telemetry.editionLaunched(
     editionInfoFor(slug, {
+      partyId: join?.partyId || opts?.partyId,
       version: info.version,
       editionSlug: info.editionSlug || edSlug,
     })
@@ -9549,7 +9565,7 @@ const saveOperationGuard = require("./services/saveOperationGuard").createSaveOp
 const GAME_EXIT_DEBOUNCE_MS = 3000;
 const GAME_RUNNING_POLL_MS = 10000;
 
-function sendGameExited(slug, editionSlug) {
+function sendGameExited(slug, editionSlug, child) {
   require("./services/openborSession").restore(slug);
   // Stale crop data from this game must not leak into the next one's stream.
   lastCropRect = null;
@@ -9559,7 +9575,7 @@ function sendGameExited(slug, editionSlug) {
   stopCropTracking();
   // Reported from here rather than the renderer so a session still closes when
   // the window is hidden to the tray or the game outlived the launcher UI.
-  void telemetry.editionExited(editionInfoFor(slug, { editionSlug }));
+  void telemetry.editionExited(editionInfoFor(slug, { editionSlug, exitCode: child?.exitCode, signal: child?.signalCode }));
   void snapshotSavesAfterPlay(slug, editionSlug, saveOperations, reportSaveOperation);
   try {
     void deviceControllerStorage.onGameExited(app.getPath("userData"), slug);
@@ -9642,6 +9658,10 @@ function startSystemIdleWatch() {
     broadcastSystemIdle(idle);
   }, SYSTEM_IDLE_CHECK_MS);
   // Waking the machine is the one moment we know the answer without asking.
+  for (const [pause, resume] of [["suspend", "resume"], ["lock-screen", "unlock-screen"]]) {
+    powerMonitor.on(pause, () => telemetry.pausePlay(pause, true));
+    powerMonitor.on(resume, () => telemetry.pausePlay(pause, false));
+  }
   powerMonitor.on("unlock-screen", () => {
     systemIdleState = false;
     broadcastSystemIdle(false);
@@ -9966,7 +9986,7 @@ function onSpawnedProcessGone(slug) {
       }, GAME_RUNNING_POLL_MS);
     } else {
       clearLaunchTracking(slug, { beat: true });
-      sendGameExited(slug, current.editionSlug);
+      sendGameExited(slug, current.editionSlug, current.child);
     }
   }, GAME_EXIT_DEBOUNCE_MS);
 }
@@ -13778,6 +13798,16 @@ function getOrRefreshCatalogLiveStats() {
 function prefetchCatalogLiveStats() {
   void getOrRefreshCatalogLiveStats();
 }
+
+ipcMain.handle("get-game-activity", async (event, slug) => {
+  requireTrustedIpc(event);
+  const query = new URLSearchParams({
+    game: String(slug),
+    zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    offset: String(-new Date().getTimezoneOffset()),
+  });
+  return launcherJson(`/api/game-activity?${query}`, { timeoutMs: 12000 });
+});
 
 ipcMain.handle("get-live-stats", async (_event, opts = {}) => {
   const params = new URLSearchParams();

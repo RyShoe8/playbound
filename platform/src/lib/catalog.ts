@@ -1,3 +1,4 @@
+import { PLAY_END_MATCH } from "./admin/gameplayEvents";
 import { mapSoundtrack } from "@/lib/soundtrack";
 import { cache } from "react";
 import { instanceMemo } from "@/lib/instanceMemo";
@@ -958,7 +959,7 @@ function compareNewestFirst(a: Game, b: Game): number {
 }
 
 /**
- * Published games ranked by all-time playtime (`game_finished.durationMs`).
+ * Published games ranked by all-time playtime (`completed session duration`).
  * Cached briefly so the homepage does not re-aggregate telemetry every request.
  * Falls back to installCount when playtime data is thin.
  */
@@ -1003,8 +1004,9 @@ async function computeMostPopularGames(limit: number, days?: number): Promise<Ga
     const rows = await TelemetryEvent.aggregate<{ _id: string; totalMs: number }>([
       {
         $match: {
-          event: "game_finished",
-          ...(days ? { createdAt: { $gte: new Date(Date.now() - days * 86400000) }, isBot: { $ne: true } } : {}),
+          ...PLAY_END_MATCH,
+          isBot: { $ne: true },
+          ...(days ? { createdAt: { $gte: new Date(Date.now() - days * 86400000) } } : {}),
           "properties.durationMs": { $exists: true, $gt: 0 },
           "properties.gameSlug": { $type: "string", $ne: "" },
         },
@@ -1117,7 +1119,7 @@ export async function searchAll(
 /**
  * Completed play sessions per slug, all time.
  *
- * Counts `game_finished` events rather than summing their durationMs: the
+ * Counts canonical game ends rather than summing their durationMs: the
  * question "plays" answers is how many times a game got played, which a
  * handful of marathon sessions should not be able to dominate — that is what
  * mostPopularGames already ranks by. Cached on the same cadence as the rest of
@@ -1136,7 +1138,8 @@ async function computePlayCountsBySlug(): Promise<Record<string, number>> {
     const rows = await TelemetryEvent.aggregate<{ _id: string; plays: number }>([
       {
         $match: {
-          event: "game_finished",
+          ...PLAY_END_MATCH,
+          isBot: { $ne: true },
           "properties.gameSlug": { $type: "string", $ne: "" },
         },
       },

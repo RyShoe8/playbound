@@ -17,6 +17,8 @@ export function useGameSession() {
     slug: string;
     title: string;
     startedAt: number;
+    gameplaySessionId: string;
+    utcOffsetMinutes: number;
   } | null>(null);
 
   const endSession = useCallback(() => {
@@ -27,6 +29,9 @@ export function useGameSession() {
       gameSlug: s.slug,
       gameTitle: s.title,
       durationMs,
+      gameplaySessionId: s.gameplaySessionId,
+      utcOffsetMinutes: s.utcOffsetMinutes,
+      exitStatus: document.hidden ? "hidden" : "closed",
       platform: "browser",
     });
     sessionRef.current = null;
@@ -43,8 +48,10 @@ export function useGameSession() {
         phase: "browser-play",
       });
       try {
-        sessionRef.current = { slug, title, startedAt: Date.now() };
+        const identity = { gameplaySessionId: crypto.randomUUID(), utcOffsetMinutes: -new Date().getTimezoneOffset() };
+        sessionRef.current = { slug, title, startedAt: Date.now(), ...identity };
         telemetry.track("game_started", {
+          ...identity,
           gameSlug: slug,
           gameTitle: title,
           platform: "browser",

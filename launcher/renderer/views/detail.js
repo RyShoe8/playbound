@@ -1,3 +1,4 @@
+import { mountGameActivity } from "../gameActivity.js";
 import { brandedConfirm } from "../installPrompt.js";
 import { mountModRollback } from "../modRollback.js";
 import { mountGraphicsEnhancement, mountHardwareDefaults, mountLaunchOptions } from "../graphicsEnhancement.js";
@@ -417,6 +418,7 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
       <!-- Activity leads the sidebar: it is the only part that changes while
            you are looking at the page, and it fills in after the paint. -->
       <div id="detail-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats) : ""}</div>
+      <div data-play-stats></div>
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent-light)"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
@@ -1130,23 +1132,7 @@ async function renderGameDetailView(slug, opts = {}) {
           <h2>Achievements</h2>
           <button class="btn-secondary btn-sm" id="achievements-open-site">View on playbound.club</button>
         </div>
-        <!--
-          The website says plainly that these are not tracked yet. Four cards
-          with no state behind them read as a working feature, so the status
-          leads and the list is labelled as what it is.
-        -->
-        <div class="tab-empty">
-          <div class="tab-empty-icon">🏆</div>
-          <h3>Not tracked yet</h3>
-          <p>Platform-wide achievements are planned but not tracked yet.</p>
-        </div>
-        <p class="tab-panel-subhead">Planned milestones</p>
-        <div class="achievements-grid">
-          <div class="achievement-card"><div class="achievement-icon">🎮</div><div><div class="achievement-name">First Launch</div><div class="achievement-desc">Launch the game from PlayBound</div></div></div>
-          <div class="achievement-card"><div class="achievement-icon">⏱️</div><div><div class="achievement-name">Time Well Spent</div><div class="achievement-desc">Log 5+ hours of playtime</div></div></div>
-          <div class="achievement-card"><div class="achievement-icon">⚔️</div><div><div class="achievement-name">Community Hero</div><div class="achievement-desc">Join an online community match</div></div></div>
-          <div class="achievement-card"><div class="achievement-icon">💾</div><div><div class="achievement-name">Safekeeper</div><div class="achievement-desc">Sync or back up your save files</div></div></div>
-        </div>
+        <div data-play-awards>Loading achievements…</div>
       </div>
       <div class="detail-tab-panel ${state.detailActiveTab === "news" ? "active" : ""}" data-panel="news" id="detail-news-sec"><p class="view-sub">Loading releases…</p></div>
       <div class="detail-tab-panel ${state.detailActiveTab === "discussion" ? "active" : ""}" data-panel="discussion" id="detail-discussion-sec"><p class="view-sub">Loading discussion…</p></div>
@@ -1391,6 +1377,7 @@ async function renderGameDetailView(slug, opts = {}) {
       });
     }
   });
+  void mountGameActivity(container, slug);
   document.getElementById("achievements-open-site")?.addEventListener("click", (e) => {
     e.preventDefault();
     window.playbound.openExternal(
@@ -2983,6 +2970,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
           <aside class="detail-overview-sidebar">
             <div id="edition-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats, "Edition Activity") : ""}</div>
+      <div data-play-stats></div>
 
             <div class="detail-sidebar-card">
               <div class="detail-sidebar-title">
@@ -3121,11 +3109,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
 
       <div class="detail-tab-panel ${state.editionDetailActiveTab === "achievements" ? "active" : ""}" data-panel="achievements" id="edition-achievements-sec">
         <div class="tab-panel-header"><h2>Achievements</h2></div>
-        <div class="tab-empty">
-          <div class="tab-empty-icon">🏆</div>
-          <h3>Achievements coming soon</h3>
-          <p>Community and in-game achievement tracking for ${escapeHtml(edition.editionName)} is in active development.</p>
-        </div>
+        <div data-play-awards>Loading achievements…</div>
       </div>
 
       <div class="detail-tab-panel ${state.editionDetailActiveTab === "news" ? "active" : ""}" data-panel="news" id="edition-news-sec">
@@ -3148,6 +3132,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   `;
 
   // ── Tab Switching ────────────────────────────────────────────────────────
+  void mountGameActivity(container, gameSlug);
   mountHeroMedia(container, { ...edition, title: edition.editionName }, classifyMediaUrl, isPlayableVideo);
   document.getElementById("edition-detail-tabs")?.addEventListener("click", (e) => {
     const btn = e.target.closest(".detail-tab");

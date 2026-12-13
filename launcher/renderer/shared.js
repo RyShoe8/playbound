@@ -1118,12 +1118,7 @@ export function postTelemetry(event, properties) {
 export function startGameSession(slug, title, editionSlug = null) {
   endGameSession();
   state._activeGameSession = { slug, title, editionSlug, startedAt: Date.now() };
-  postTelemetry("game_started", {
-    gameSlug: slug,
-    gameTitle: title,
-    editionSlug,
-    installMethod: "launcher",
-  });
+  // Only the main process owns gameplay receipts. Keep local UI cleanup here.
 }
 
 export function endGameSession() {
@@ -1131,13 +1126,6 @@ export function endGameSession() {
     setStatus("");
     return;
   }
-  const durationMs = Math.max(0, Date.now() - state._activeGameSession.startedAt);
-  postTelemetry("game_finished", {
-    gameSlug: state._activeGameSession.slug,
-    gameTitle: state._activeGameSession.title,
-    editionSlug: state._activeGameSession.editionSlug,
-    durationMs,
-  });
   state._activeGameSession = null;
   try {
     void window.playbound?.stopGamepadBridge?.();

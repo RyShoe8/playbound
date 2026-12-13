@@ -119,9 +119,16 @@ export default function PrivacyPage() {
             compatibility ratings. This profile is private to your account and can be deleted anytime.
           </li>
           <li>
+            <strong className="text-foreground">Game activity:</strong> We record launches, session identifiers,
+            local time offsets, elapsed runtime (including idle time), exit status, party participation and save
+            backup outcomes. We use these records for play statistics and game achievements. Signed-in activity
+            is linked to your account. Your detailed history and achievement progress are private. Community
+            statistics include anonymous installations and top player lists can show account names.
+          </li>
+          <li>
             <strong className="text-foreground">Installation Telemetry:</strong> To detect dead download mirrors
-            and packaging bugs, the launcher sends anonymized telemetry on failed or completed installs (e.g.
-            error codes, game slug, app version). No personally identifiable system files or browsing habits
+            and packaging bugs, the launcher sends diagnostics on failed or completed installs (e.g.
+            error codes, game slug, app version, installed file size). No personally identifiable system files or browsing habits
             are ever collected.
           </li>
         </ul>

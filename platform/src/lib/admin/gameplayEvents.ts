@@ -7,6 +7,7 @@ export const PLAY_START_MATCH = {
 };
 
 export const PLAY_END_MATCH = {
+  "properties.incomplete": { $ne: true },
   $or: [
     { event: "game_ended" },
     { event: "game_finished", "properties.platform": { $ne: "launcher" } },

@@ -35,8 +35,6 @@ const RUN_SESSION_ID = crypto.randomUUID();
  * Play sessions in flight, keyed by `${gameSlug}::${editionSlug}`.
  * Holds the start time so an exit can report a real duration.
  */
-const openSessions = new Map();
-
 function sessionKey(gameSlug, editionSlug) {
   return `${gameSlug}::${editionSlug || "official"}`;
 }
@@ -61,7 +59,28 @@ function createTelemetry({
   getAppVersion,
   getAuthHeaders = (extra = {}) => extra,
   queueFile = null,
+  measureInstall = async () => null,
 }) {
+  const openSessions = new Map();
+  // A queued event must never acquire the next player's account.
+  function accountKey() {
+    try {
+      const token = loadSettings()?.launcherToken;
+      return token ? crypto.createHash("sha256").update(token).digest("hex") : null;
+    } catch { return null; }
+  }
+  const paused = new Set();
+  function endProps(open) {
+    const end = Date.now();
+    const pauses = [...open.pauses];
+    if (open.pausedAt != null) pauses.push([open.pausedAt, end]);
+    const elapsedMs = Math.max(0, end - open.startedAt);
+    const durationMs = Math.max(0, elapsedMs - pauses.reduce((n, [a, b]) => n + b - a, 0));
+    // Keep only bounded relative intervals, never input data.
+    const breaks = pauses.length && pauses.length <= 32
+      ? pauses.map(([a,b]) => [a - open.startedAt, b - open.startedAt]) : undefined;
+    return { ...editionProps(open.info), ...open.session, durationMs, elapsedMs, breaks };
+  }
   let flushing = false;
 
   function readQueue() {
@@ -102,15 +121,17 @@ function createTelemetry({
     return status == null || status === 429 || status >= 500;
   }
 
-  async function send(body) {
+  async function send({ account, ...body }) {
     try {
+      const headers = account && account === accountKey() ? getAuthHeaders({}) : {};
       const res = await fetch(`${getApiBase()}/api/telemetry`, {
         method: "POST",
-        headers: getAuthHeaders({
+        headers: {
+          ...headers,
           "Content-Type": "application/json",
           accept: "application/json",
           "user-agent": `playbound-launcher/${getAppVersion()} (${Platform.getOS()}; ${Platform.getArchitecture()})`,
-        }),
+        },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(10_000),
       });
@@ -161,12 +182,13 @@ function createTelemetry({
     }
   }
 
-  async function track(event, properties = {}) {
+  async function track(event, properties = {}, account = accountKey()) {
     try {
       const anonymousId = getAnonymousId();
       if (!event || anonymousId.length < MIN_ID_LENGTH) return { ok: false };
 
       const body = {
+        account,
         event: String(event),
         properties: {
           ...properties,
@@ -264,20 +286,26 @@ function createTelemetry({
     flushQueue,
     launcherInstalled,
 
-    editionInstalled(info) {
+    async editionInstalled(info) {
+      const account = accountKey();
+      const installedBytes = await measureInstall(info).catch(() => null);
       return track("edition_installed", {
         ...editionProps(info),
+        installedBytes: installedBytes ?? undefined,
         installMethod: info.installMethod || "playbound_installer",
         version: info.version || undefined,
-      });
+      }, account);
     },
 
-    editionUpdated(info) {
+    async editionUpdated(info) {
+      const account = accountKey();
+      const installedBytes = await measureInstall(info).catch(() => null);
       return track("edition_updated", {
+        installedBytes: installedBytes ?? undefined,
         ...editionProps(info),
         fromVersion: info.fromVersion || undefined,
         toVersion: info.toVersion || undefined,
-      });
+      }, account);
     },
 
     editionUninstalled(info) {
@@ -291,11 +319,32 @@ function createTelemetry({
      */
     editionLaunched(info) {
       const key = sessionKey(info.gameSlug, info.editionSlug);
-      openSessions.set(key, { startedAt: Date.now(), info });
+      const session = {
+        gameplaySessionId: crypto.randomUUID(),
+        utcOffsetMinutes: -new Date().getTimezoneOffset(),
+      };
+      const startedAt = Date.now();
+      openSessions.set(key, { startedAt, info, session, account: accountKey(),
+        pauses: [], pausedAt: paused.size ? startedAt : null });
       return track("edition_launched", {
+        ...session,
+        partyId: info.partyId || undefined,
         ...editionProps(info),
         installMethod: info.installMethod || "playbound_installer",
       });
+    },
+
+    pausePlay(reason, active) {
+      if (active) paused.add(reason);
+      else paused.delete(reason);
+      const now = Date.now();
+      for (const open of openSessions.values()) {
+        if (paused.size && open.pausedAt == null) open.pausedAt = now;
+        if (!paused.size && open.pausedAt != null) {
+          open.pauses.push([open.pausedAt, now]);
+          open.pausedAt = null;
+        }
+      }
     },
 
     /** User clicked Play — before spawn. */
@@ -385,15 +434,15 @@ function createTelemetry({
      * Does nothing when no session is open, so a spurious exit signal cannot
      * invent a zero-length session.
      */
-    editionExited({ gameSlug, editionSlug }) {
+    editionExited({ gameSlug, editionSlug, exitCode, signal }) {
       const key = sessionKey(gameSlug, editionSlug);
       const open = openSessions.get(key);
       if (!open) return Promise.resolve({ ok: false });
       openSessions.delete(key);
 
-      const durationMs = Math.max(0, Date.now() - open.startedAt);
-      const props = { ...editionProps(open.info), durationMs };
-      return track("game_ended", props);
+      const props = endProps(open);
+      const exitStatus = signal ? "signal" : !Number.isInteger(exitCode) ? "unknown" : exitCode === 0 ? "normal" : "nonzero";
+      return track("game_ended", { ...props, exitStatus, exitCode, signal }, open.account);
     },
 
     /** Close any session still open — used when the launcher itself quits. */
@@ -402,9 +451,8 @@ function createTelemetry({
       openSessions.clear();
       return Promise.all(
         pending.map(([, open]) => {
-          const durationMs = Math.max(0, Date.now() - open.startedAt);
-          const props = { ...editionProps(open.info), durationMs };
-          return track("game_ended", { ...props, incomplete: true });
+          const props = endProps(open);
+          return track("game_ended", { ...props, incomplete: true, exitStatus: "launcher_quit" }, open.account);
         })
       );
     },

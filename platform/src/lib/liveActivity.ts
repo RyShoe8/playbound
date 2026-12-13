@@ -1,3 +1,4 @@
+import { PLAY_END_MATCH } from "./admin/gameplayEvents";
 /**
  * Shared live-activity snapshots for public UI.
  *
@@ -705,7 +706,8 @@ async function computeGameTopPlayers(gameSlug: string, limit = 3): Promise<TopPl
   const topUsers = await TelemetryEvent.aggregate([
     {
       $match: {
-        event: "game_ended",
+        ...PLAY_END_MATCH,
+        isBot: { $ne: true },
         "properties.gameSlug": gameSlug,
         userId: { $ne: null }
       }
@@ -735,7 +737,11 @@ async function computeGameTopPlayers(gameSlug: string, limit = 3): Promise<TopPl
   const aggregates = topUsers as unknown as TopUserAggregate[];
   const User = (await import("@/lib/models/User")).default;
   const userIds = aggregates.map((u) => u._id);
-  const users = (await User.find({ _id: { $in: userIds } }).select("username image").lean()) as unknown as UserSummaryDoc[];
+  const users = (await User.find({
+    _id: { $in: userIds },
+    "preferences.appearOffline": { $ne: true },
+    "preferences.hideActivityFromFriends": { $ne: true },
+  }).select("username image").lean()) as unknown as UserSummaryDoc[];
   
   const userMap = new Map(users.map((u) => [u._id.toString(), u]));
   

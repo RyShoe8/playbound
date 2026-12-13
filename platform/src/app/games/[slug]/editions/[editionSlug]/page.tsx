@@ -1,3 +1,4 @@
+import { GameActivity } from "@/components/GameActivity";
 import { GameSoundtrack } from "@/components/GameSoundtrack";
 import Link from "next/link";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -19,7 +20,6 @@ import {
   ScrollText,
   Server,
   Sparkles,
-  Trophy,
   Wrench,
 } from "lucide-react";
 import { getServerSession } from "next-auth/next";
@@ -527,13 +527,7 @@ export default async function EditionPage({
           />
         )}
 
-        {tab === "achievements" && (
-          <div>
-            <EmptyHint icon={Trophy}>
-              Achievements for this edition are coming soon.
-            </EmptyHint>
-          </div>
-        )}
+        {tab === "achievements" && <GameActivity slug={game.slug} achievements />}
 
         {tab === "news" && <NewsTab edition={edition} />}
 
@@ -863,6 +857,7 @@ function OverviewTab({
             { label: "Live servers", value: liveStats.serverCount },
           ]}
         />}
+        <GameActivity slug={game.slug} />
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <h2 className="text-sm font-extrabold tracking-wider text-muted-foreground uppercase">

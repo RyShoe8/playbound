@@ -4688,6 +4688,7 @@ async function launchPartyGame(party) {
     const launched = await maybeOfferPhoneControllerThenPlay(
       detail,
       async (launchOpts) => {
+        launchOpts = { ...launchOpts, partyId: party.id };
         setStatus("Checking Java / launching…");
         const edition = party.editionSlug || party.installedEditionSlug || null;
         let launchConnect = peerConnect;
