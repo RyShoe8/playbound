@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/launcher-hotcache",
+      "schedule": "*/10 * * * *"
+    },
+    {
       "path": "/api/cron/archive-updates",
       "schedule": "*/15 * * * *"
     },
