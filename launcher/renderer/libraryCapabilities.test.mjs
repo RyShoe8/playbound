@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { createRequire } from "node:module";
+
+const requireCjs = createRequire(new URL("../main.js", import.meta.url));
 
 const source = fs.readFileSync(new URL("./views/library.js", import.meta.url), "utf8");
 function harness() {
@@ -89,7 +92,8 @@ test("installed payload preserves canonical multiplayer and unknown values", () 
     installedEditionsPayload: () => [], playableExePath: (r) => r.exe,
     catalogEntry: (slug) => slug === "online" ? { isMultiplayer: true, multiplayer: false } : null,
     resolveMediaUrl: () => null, libraryCloudSavesSupported: (slug) => slug === "online",
-    require: () => ({ storeControllerSupport: () => null }) };
+    require: (name) => name.endsWith("/uniqueLibraryInstalls") ? requireCjs("./services/uniqueLibraryInstalls.js")
+      : ({ storeControllerSupport: () => null }) };
   vm.createContext(c);
   vm.runInContext(main.slice(main.indexOf("function listInstalledGames("), main.indexOf("function listInstalledMods(")), c);
   const games = c.listInstalledGames();

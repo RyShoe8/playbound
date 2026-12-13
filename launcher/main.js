@@ -204,6 +204,27 @@ function catalogEntry(slug) {
   return catalogIndex.get(key) || catalogIndex.get(INSTALLED_SLUG_ALIASES[key] || "") || null;
 }
 
+/** Lowercased title -> first catalog entry with that title. Dropped with catalogIndex. */
+let catalogTitleIndex = null;
+let catalogTitleIndexFor = null;
+
+/** The first catalog entry whose title matches (case-insensitive), or null. */
+function catalogEntryByTitle(title) {
+  const key = String(title || "").toLowerCase();
+  if (!key) return null;
+  if (!catalogTitleIndex || catalogTitleIndexFor !== catalog) {
+    catalogTitleIndex = new Map();
+    catalogTitleIndexFor = catalog;
+    if (Array.isArray(catalog)) {
+      for (const entry of catalog) {
+        const t = String(entry?.title || "").toLowerCase();
+        if (t && !catalogTitleIndex.has(t)) catalogTitleIndex.set(t, entry);
+      }
+    }
+  }
+  return catalogTitleIndex.get(key) || null;
+}
+
 /**
  * Whether Steam is installed on this machine.
  *
@@ -4242,7 +4263,7 @@ async function listLibraryScanCandidates(includeFolder = false) {
       if (game.slug.startsWith("custom-known-")) {
         const sameTitle = row => String(row?.title || "").toLowerCase() === game.title.toLowerCase();
         if ([...found, ...Object.values(installed)].some(row => sameTitle(row) && (row?.dir && normalizeFsPath(row.dir) === normalizeFsPath(game.dir)))) continue;
-        const entry = catalog.find(sameTitle);
+        const entry = catalogEntryByTitle(game.title);
         if (entry) {
           if (detected.has(entry.slug) || exeOnDisk(installed[entry.slug])) continue;
           found.push({ slug: entry.slug, title: entry.title, dir: game.dir, exe: game.exe, review: true });
