@@ -46,3 +46,6 @@ signing.env
 launcher/test-results/
 launcher/playwright-report/
 __pycache__/
+
+/launcher/resources/scripts/PlayBound.GalaxyLibrary.exe
+/launcher/renderer/library-owned/

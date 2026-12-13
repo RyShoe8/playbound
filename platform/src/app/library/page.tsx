@@ -1,4 +1,5 @@
 import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
+import { OwnedStoreLibraryPanel } from "@/components/OwnedStoreLibraryPanel";
 import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -37,11 +38,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function LibraryPage() {
+export default async function LibraryPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   // Per-request by nature: live data, the signed-in viewer, or both.
   // Reads the database before it reads anything request-scoped, which
   // Cache Components will not allow during a prerender.
   await connection();
+  const ownedView = (await searchParams).view === "owned";
   const session = await getServerSession(authOptions);
 
   if (!session?.user) {
@@ -226,6 +228,7 @@ export default async function LibraryPage() {
    * Library entries arrive newest-first from Mongo; the grid must still read
    * A→Z by title. Only the Add Game picker was sorted before.
    */
+  const localSlugs = new Set(entries.filter(entry => entry.installed).map(entry => entry.gameSlug));
   const libraryGames = [...games].sort((a, b) => a.title.localeCompare(b.title));
   const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importsWithArt].sort((a, b) =>
     String(a.gameSlug).localeCompare(String(b.gameSlug))
@@ -257,6 +260,13 @@ export default async function LibraryPage() {
         )}
       </div>
 
+      <nav aria-label="Library sections" className="flex gap-2 border-b border-border pb-2">
+        {[["Installed", "/library", !ownedView], ["Owned", "/library?view=owned", ownedView]].map(([label, href, selected]) => (
+          <Link key={String(label)} href={String(href)} aria-current={selected ? "page" : undefined} className={selected ? "rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground" : "rounded-lg px-4 py-2 font-semibold hover:bg-secondary"}>{String(label)}</Link>
+        ))}
+      </nav>
+      {ownedView && <OwnedStoreLibraryPanel />}
+      {ownedView && hasAny && <h2 className="text-lg font-bold">Your PlayBound collection</h2>}
       {hiddenElsewhereCount > 0 && (
         <p className="rounded-xl border border-border bg-secondary/40 px-4 py-3 text-sm text-muted-foreground">
           {hiddenElsewhereCount} more game{hiddenElsewhereCount === 1 ? "" : "s"} only on other
@@ -264,7 +274,7 @@ export default async function LibraryPage() {
         </p>
       )}
 
-      {!hasAny ? (
+      {!hasAny && ownedView ? null : !hasAny ? (
         <div className="space-y-4">
           <EmptyHint icon={LibraryBig}>
             {hiddenElsewhereCount > 0
@@ -290,9 +300,9 @@ export default async function LibraryPage() {
         </div>
       ) : (
         <LibraryGrid
-          games={libraryGames}
+          games={ownedView ? libraryGames : libraryGames.filter(g => localSlugs.has(g.slug))}
           entries={entries}
-          orphans={libraryOrphans}
+          orphans={ownedView ? libraryOrphans : libraryOrphans.filter(e => e.installed || imported.has(e.gameSlug))}
           modsByBase={modsByBase}
           editionsByGame={editionsByGame}
           savedEditionsByGame={savedEditionsByGame}

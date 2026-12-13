@@ -45,6 +45,12 @@ function ensureLibraryShell() {
       </div>
       <button class="btn-primary btn-sm" type="button" id="btn-library-add">Find installed games</button>
     </div>
+    <nav aria-label="Library sections" class="library-sections">
+      <button type="button" data-library-section="installed" aria-pressed="true">Installed</button>
+      <button type="button" data-library-section="owned" aria-pressed="false">Owned</button>
+    </nav>
+    <section hidden id="library-owned" class="pb-owned"></section>
+    <h2 class="library-collection-title">Your PlayBound collection</h2>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
     <div class="section-header library-toolbar">
       <label class="global-search-box library-search-field">
@@ -57,6 +63,34 @@ function ensureLibraryShell() {
     <div id="library-list" class="library-grid" style="margin-top: 20px"></div>
   `;
 
+  const owned = container.querySelector("#library-owned");
+  let ownedLoaded = false;
+  for (const tab of container.querySelectorAll("[data-library-section]")) {
+    tab.onclick = async () => {
+      const showOwned = tab.dataset.librarySection === "owned";
+      for (const item of container.querySelectorAll("[data-library-section]")) item.setAttribute("aria-pressed", String(item === tab));
+      container.classList.toggle("library-show-owned", showOwned);
+      owned.hidden = !showOwned;
+      libraryPage = 0;
+      if (librarySnapshot) paintLibraryList(container.querySelector("#library-list"), librarySnapshot);
+      if (showOwned && !ownedLoaded) {
+        ownedLoaded = true;
+        try {
+          let base = new URL("../library-owned/", import.meta.url);
+          let view;
+          try { view = await import(new URL("owned.mjs", base).href); }
+          catch {
+            base = new URL("../../../platform/public/library-owned/", import.meta.url);
+            view = await import(new URL("owned.mjs", base).href);
+          }
+          const css = document.createElement("link");
+          css.rel = "stylesheet"; css.href = new URL("owned.css", base).href; owned.appendChild(css);
+          const panel = document.createElement("div"); owned.appendChild(panel);
+          await view.mountOwned(panel, body => window.playbound.ownedStoreLibrary(body), url => window.playbound.openExternal(url), () => window.playbound.localStoreLibraries());
+        } catch { ownedLoaded = false; owned.textContent = "Could not load Owned. Select Owned to retry."; }
+      }
+    };
+  }
   const order = container.querySelector("#library-order");
   order.value = localStorage.getItem("pb-library-order") || "title";
   enhanceSelect(order);
@@ -237,7 +271,8 @@ function paintLibraryList(list, snapshot) {
   const query = document.querySelector("#library-filter").value.trim().toLowerCase();
   const order = document.querySelector("#library-order").value;
   const source = document.querySelector("#library-source").value;
-  const matches = rows.filter(row => row.title.toLowerCase().includes(query) &&
+  const includeOtherDevices = list.closest(".library-show-owned") !== null;
+  const matches = rows.filter(row => (row.local || includeOtherDevices) && row.title.toLowerCase().includes(query) &&
     (source === "catalog" ? !row.slug.startsWith("custom-") : row.slug.startsWith(source))).sort((a, b) =>
     (order === "genre" ? Number(!a.genre) - Number(!b.genre) || a.genre.localeCompare(b.genre) : 0) ||
     (order === "recent" ? b.recent.localeCompare(a.recent) : 0) ||

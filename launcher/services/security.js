@@ -294,6 +294,7 @@ function createSecurity({ isPackaged, getApiBase }) {
     if (proto === "mailto:") return u.toString();
     // Steam install / run deep links from catalog external recipes.
     if (proto === "steam:") return u.toString();
+    if (/^playnite:\/\/playbound-library\/manage\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(u.href)) return u.href;
     // GOG catalog recipes may open one numeric product page in Galaxy. Keep
     // this narrower than allowing the protocol wholesale: shell.openExternal
     // must not expose arbitrary commands supported by a registered handler.

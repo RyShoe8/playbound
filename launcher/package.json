@@ -1,6 +1,6 @@
 {
   "name": "playbound-launcher",
-  "version": "0.3.264",
+  "version": "0.3.266",
   "description": "PlayBound App â€” discover, install, update, and launch free PC games and servers.",
   "main": "bootstrap.js",
   "scripts": {

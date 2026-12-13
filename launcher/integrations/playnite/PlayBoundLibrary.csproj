@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net462</TargetFramework><AssemblyName>PlayBoundLibrary</AssemblyName></PropertyGroup>
+  <ItemGroup><PackageReference Include="PlayniteSDK" Version="6.20.0" /><Reference Include="PresentationFramework"/><Reference Include="System.Web.Extensions"/></ItemGroup>
+  <Target Name="PackExtension" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <PropertyGroup><Bundle>$(IntermediateOutputPath)extension</Bundle></PropertyGroup>
+    <MakeDir Directories="$(Bundle)" />
+    <Copy SourceFiles="$(TargetPath);extension.yaml" DestinationFolder="$(Bundle)" />
+    <ZipDirectory SourceDirectory="$(Bundle)" DestinationFile="$(MSBuildProjectDirectory)/../../../platform/public/library-owned/PlayBoundLibrary.pext" Overwrite="true" />
+  </Target>
+</Project>

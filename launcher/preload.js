@@ -64,6 +64,8 @@ contextBridge.exposeInMainWorld("playbound", {
   uninstall: (slug, editionSlug) => ipcRenderer.invoke("uninstall", slug, editionSlug || null),
   getInstalled: () => ipcRenderer.invoke("get-installed"),
   getInstalledMods: () => ipcRenderer.invoke("get-installed-mods"),
+  localStoreLibraries: () => ipcRenderer.invoke("local-store-libraries"),
+  ownedStoreLibrary: (body) => ipcRenderer.invoke("owned-store-library", body),
   getCloudLibrary: () => ipcRenderer.invoke("get-cloud-library"),
   setLibrarySaved: (payload) => ipcRenderer.invoke("library-set-saved", payload),
   uninstallMod: (slug) => ipcRenderer.invoke("uninstall-mod", slug),

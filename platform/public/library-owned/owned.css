@@ -1,0 +1,9 @@
+.pb-owned-import,.pb-owned-list li { border:1px solid #52658177; border-radius:10px; padding:12px; }
+.pb-owned-import summary { cursor:pointer;font-weight:700; }
+.pb-owned-import form,.pb-owned-tools,.pb-owned-list li,.pb-owned nav { display:flex;align-items:center;flex-wrap:wrap;gap:10px; }
+.pb-owned-import p,.pb-owned-import form,.pb-owned-tools { margin:12px 0; }
+.pb-owned-import a { text-decoration:underline; }
+.pb-owned input,.pb-owned select,.pb-owned button { font:inherit;color:inherit;background:var(--card,#17212e);border:1px solid #64748b;border-radius:8px;padding:8px 12px; }
+.pb-owned button { cursor:pointer; }.pb-owned button:disabled { opacity:.5; }
+.pb-owned-list { padding:0;list-style:none;display:grid;gap:8px; }
+.pb-owned-list strong { flex:1 1 180px; }.pb-owned-list small { font-weight:600; }.pb-owned nav { justify-content:space-between;margin-block:12px; }

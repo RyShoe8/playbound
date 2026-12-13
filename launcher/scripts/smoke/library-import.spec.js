@@ -23,6 +23,11 @@ test("imports a large external Steam library, searches and undoes without deleti
     const page = await app.firstWindow();
     page.on("pageerror", error => console.error(error.message));
     await page.locator('[data-view="library"]').first().click();
+    await page.getByRole("button", {name:"Owned", exact:true}).click();
+    await expect(page.locator("#library-owned summary")).toHaveText("Import store libraries");
+    await expect(page.locator("#library-owned")).toContainText("Sync libraries on this device");
+    await page.getByRole("button", {name:"Installed", exact:true}).click();
+    await expect(page.locator("#library-owned")).toBeHidden();
     await page.getByRole("button",{name:"Find installed games"}).click();
     await page.getByRole("button",{name:"Add all 125 games"}).click();
     await expect(page.locator("#library-list .library-game-block")).toHaveCount(60);

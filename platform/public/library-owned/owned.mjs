@@ -1,0 +1,127 @@
+export function parseLibraryFile(text, filename) {
+  const value = JSON.parse(text.replace(/^\uFEFF/, ""));
+  if (["playnite", "file", "galaxy"].includes(value?.source) && Array.isArray(value.games)) {
+    return { source: value.source, games: value.games.map(({store,id,title,playniteId}) => ({
+      store, id: String(id ?? ""), title, ...(playniteId ? {playniteId} : {}),
+    })) };
+  }
+  const store = /gog/i.test(filename) ? "GOG" : /nile|amazon/i.test(filename) ? "Amazon" : /legendary|epic/i.test(filename) ? "Epic" : "";
+  const list = value?.library ?? value?.games ?? value;
+  if (!store || !Array.isArray(list)) throw new Error("Choose a PlayBound export or a Heroic GOG, Epic or Amazon library JSON file.");
+  return { source: "heroic-" + store.toLowerCase(), games: list.map(game => ({
+    store, id: String(game.app_name ?? game.id ?? game.product?.id ?? ""), title: game.title ?? game.product?.title,
+  })) };
+}
+
+export function storeActions(game) {
+  const actions = [];
+  if (/^steam$/i.test(game.store) && /^\d+$/.test(game.id)) {
+    actions.push(["Install via Steam", "steam://install/" + game.id], ["Uninstall via Steam", "steam://uninstall/" + game.id]);
+  } else if (/^gog(?:\.com)?$/i.test(game.store) && /^\d+$/.test(game.id)) {
+    actions.push(["Open in Galaxy", "goggalaxy://openGameView/" + game.id]);
+  }
+  if (/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(game.playniteId || "")) {
+    actions.push(["Install or uninstall via Playnite", "playnite://playbound-library/manage/" + game.playniteId]);
+  }
+  return actions;
+}
+
+export async function mountOwned(root, request, openLink, localLibraries) {
+  root.innerHTML = `<div class="pb-owned-import"><details><summary>Import store libraries</summary>
+    <form><label>Public Steam library <input name="steamId" inputmode="numeric" pattern="7656119[0-9]{10}" placeholder="17-digit SteamID" required></label><button>Import Steam games</button></form>
+    <p>For other stores, <a href="https://playbound.club/library-owned/PlayBoundLibrary.pext">download the Playnite exporter</a>. Open it in Playnite, then choose Extensions → PlayBound → Export library for PlayBound.</p>
+    <label>Import exported games <input type="file" accept=".json,application/json"></label>
+    <p>Also accepts Heroic’s GOG, Epic and Amazon library JSON files. Importing replaces the previous list from that source.</p>
+    <div data-sources></div></details></div>
+    <div data-sync></div><p role="status" aria-live="polite"></p><div class="pb-owned-tools"><input type="search" aria-label="Search owned games" placeholder="Search owned games"><select aria-label="Filter by store"></select></div>
+    <ul class="pb-owned-list"></ul><nav aria-label="Owned games pages"></nav>`;
+  const status = root.querySelector('[role=status]');
+  const list = root.querySelector("ul"), nav = root.querySelector("nav");
+  const search = root.querySelector('[type=search]'), stores = root.querySelector("select");
+  let games = [], page = 0;
+  function button(title, action) {
+    const el = document.createElement("button");
+    el.type = "button"; el.textContent = title; el.onclick = action; return el;
+  }
+  function paint() {
+    const query = search.value.trim().toLowerCase();
+    const matches = games.filter(game => (!stores.value || game.store === stores.value) && game.title.toLowerCase().includes(query));
+    const pages = Math.max(1, Math.ceil(matches.length / 60));
+    page = Math.min(page, pages - 1);
+    list.replaceChildren();
+    for (const game of matches.slice(page*60, (page+1)*60)) {
+      const li = document.createElement("li"), name = document.createElement("strong"), badge = document.createElement("small");
+      name.textContent = game.title; badge.textContent = game.store;
+      li.append(name, badge);
+      for (const [title,url] of storeActions(game)) li.append(button(title, async () => {
+        try { await openLink(url); } catch { status.textContent = "Could not open the store client on this device."; }
+      }));
+      list.append(li);
+    }
+    if (!matches.length) list.textContent = games.length ? "No matching games." : "Import a store library to see games you own, including games you haven’t installed.";
+    nav.replaceChildren();
+    if (pages > 1) {
+      const back = button("Previous", () => { page--; paint(); list.scrollIntoView(); });
+      const next = button("Next", () => { page++; paint(); list.scrollIntoView(); });
+      back.disabled = page === 0; next.disabled = page === pages - 1;
+      nav.append(back, "Page " + (page+1) + " of " + pages, next);
+    }
+  }
+  async function refresh() {
+    const result = await request();
+    const sources = root.querySelector("[data-sources]");
+    sources.replaceChildren();
+    for (const lib of result.libraries) sources.append(button("Remove " + lib.source + " import", async () => {
+      if (!window.confirm("Remove this imported list from your PlayBound account? Games on your device will stay installed.")) return;
+      try { await request({remove: lib.source}); await refresh(); status.textContent = "Removed imported list."; }
+      catch (e) { status.textContent = e.message; }
+    }));
+    const unique = new Map();
+    for (const lib of result.libraries) for (const game of lib.games) {
+      const key = JSON.stringify([game.store.toLowerCase(), game.id]);
+      if (!unique.has(key) || game.playniteId) unique.set(key, game);
+    }
+    games = [...unique.values()].sort((a,b) => a.title.localeCompare(b.title) || a.store.localeCompare(b.store));
+    stores.replaceChildren(new Option("All stores",""), ...[...new Set(games.map(g => g.store))].sort().map(s => new Option(s,s)));
+    page = 0; paint();
+  }
+  async function save(body) {
+    status.textContent = "Importing library…";
+    const result = await request(body);
+    await refresh();
+    status.textContent = result.count + " store games imported.";
+  }
+  if (localLibraries) {
+    root.querySelector("[data-sync]").append(button("Sync libraries on this device", async () => {
+      try {
+        const files = await localLibraries();
+        if (!files.length) throw new Error("No store libraries were found. In Playnite, choose Extensions → PlayBound → Share library locally, or import a Heroic library file.");
+        let count = 0;
+        for (const file of files) {
+          const result = await request(parseLibraryFile(file.text, file.name));
+          count += result.count;
+        }
+        await refresh(); status.textContent = count + " entries synced from local store libraries.";
+      } catch (e) { status.textContent = e.message; }
+    }));
+  }
+  search.oninput = stores.onchange = () => { page = 0; paint(); };
+  root.querySelector("form").onsubmit = async event => {
+    event.preventDefault();
+    try { await save({steamId: root.querySelector("[name=steamId]").value.trim()}); }
+    catch (e) { status.textContent = e.message; }
+  };
+  const file = root.querySelector('[type=file]');
+  file.onchange = async () => {
+    try {
+      const chosen = file.files[0];
+      if (!chosen) return;
+      if (chosen.size > 12000000) throw new Error("Choose a library file smaller than 12 MB.");
+      await save(parseLibraryFile(await chosen.text(), chosen.name));
+    } catch (e) { status.textContent = e.message; }
+    finally { file.value = ""; }
+  };
+  const exporter = root.querySelector("a");
+  exporter.onclick = event => { event.preventDefault(); void openLink(exporter.href); };
+  try { await refresh(); } catch (e) { status.textContent = e.message; }
+}

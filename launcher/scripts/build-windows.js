@@ -124,6 +124,8 @@ ConvertTo-Json -InputObject @($certs | Select-Object -Property Thumbprint, Subje
     }
   }
 
+  run("Building Galaxy library reader", path.join(__dirname, "build-galaxy-library.js"), [], env);
+
   // 1. Vendor ViGEmBus redistributable (skipped if already pinned).
   run("Vendoring ViGEmBus setup", path.join(__dirname, "vendor-vigem.js"), [], env);
 

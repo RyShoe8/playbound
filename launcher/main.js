@@ -11516,6 +11516,48 @@ ipcMain.handle("open-mod-rollback-backup", (event, slug) => {
   requireTrustedIpc(event);
   return modRollbackControl.openBackup(slug);
 });
+ipcMain.handle("local-store-libraries", async event => {
+  requireTrustedIpc(event);
+  if (!loadSettings().launcherToken) throw new Error("Sign in to import your own libraries.");
+  const config = app.getPath("appData");
+  const roots = [path.join(config, "heroic", "store_cache")];
+  if (process.platform === "linux") roots.push(path.join(app.getPath("home"), ".var/app/com.heroicgameslauncher.hgl/config/heroic/store_cache"));
+  const files = [path.join(config, "PlayBoundLibrary", "playnite.json")];
+  for (const name of ["gog_library.json", "legendary_library.json", "nile_library.json"]) {
+    const match = roots.map(root => path.join(root, name)).find(file => fs.existsSync(file));
+    if (match) files.push(match);
+  }
+  const libraries = [];
+  if (process.platform === "win32") {
+    const scriptRoot = app.isPackaged ? process.resourcesPath : path.join(__dirname, "resources");
+    const helper = path.join(scriptRoot, "scripts", "PlayBound.GalaxyLibrary.exe");
+    if (fs.existsSync(helper)) {
+      const run = require("node:util").promisify(require("node:child_process").execFile);
+      const { stdout } = await run(helper, [], { windowsHide: true, timeout: 15000, maxBuffer: 12000000 });
+      if (stdout && JSON.parse(stdout).games?.length) libraries.push({ name: "galaxy.json", text: stdout });
+    }
+  }
+  for (const file of files) {
+    const stat = await fs.promises.lstat(file).catch(() => null);
+    if (!stat?.isFile() || stat.size > 12000000) continue;
+    libraries.push({ name: path.basename(file), text: await fs.promises.readFile(file, "utf8") });
+  }
+  return libraries;
+});
+ipcMain.handle("owned-store-library", async (event, body) => {
+  requireTrustedIpc(event);
+  if (!loadSettings().launcherToken) throw new Error("Sign in to PlayBound to import your store library.");
+  const encoded = body == null ? undefined : JSON.stringify(body);
+  if (encoded && Buffer.byteLength(encoded) > 4000000) throw new Error("Library exceeds 4 MB.");
+  const response = await fetch(getApiBase() + "/api/library/owned", {
+    method: encoded ? "POST" : "GET",
+    headers: launcherApiHeaders({ "Content-Type": "application/json" }),
+    body: encoded, signal: AbortSignal.timeout(20000),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Could not load the store library.");
+  return result;
+});
 ipcMain.handle("get-cloud-library", async () => {
   const settings = loadSettings();
   const token = settings.launcherToken;
