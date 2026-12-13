@@ -30,6 +30,8 @@ import { useIncompatibilityLabel } from "@/components/compatibility/useFilteredG
 import { useCompatibilityFilter } from "@/hooks/useCompatibilityFilter";
 import { useGameTier } from "@/components/AccessTiersProvider";
 import { accessPriceLabel } from "@/lib/access/discoveryMode";
+import { cardSale } from "@/lib/access/offers";
+import { SaleBadge } from "@/components/SaleBadge";
 import { directPurchaseRequired, isBaseGameRequirement } from "@/lib/access/resolver";
 import {
   parseMobileOs,
@@ -278,7 +280,7 @@ function IncompatibleCorner({ game }: { game: DiscoverListingGame }) {
   const label = useIncompatibilityLabel(game);
   if (!label) return null;
   return (
-    <span className="absolute top-2 left-2 rounded-md border border-border/80 bg-black/70 px-1.5 py-0.5 text-xs font-bold text-white backdrop-blur-sm md:text-[10px]">
+    <span className="rounded-md border border-border/80 bg-black/70 px-1.5 py-0.5 text-xs font-bold text-white backdrop-blur-sm md:text-[10px]">
       {label}
     </span>
   );
@@ -297,6 +299,7 @@ export function GameCard({
   const isBaseGameReq = isBaseGameRequirement(game.access);
   const tier = useGameTier(game.parentGameSlug || game.slug);
   const price = isBaseGameReq ? "FREE" : accessPriceLabel(tier.fromPriceCents);
+  const sale = isBaseGameReq ? null : cardSale(game.access, tier.fromPriceCents);
   const editionChips = useEditionChips(game.parentGameSlug || game.slug);
   const displayEditions = game.editionSlug ? [] : editionChips;
 
@@ -321,7 +324,15 @@ export function GameCard({
       <Link href={`/games/${game.slug}`} className="flex flex-1 flex-col">
       <div className="new-card-art relative w-full aspect-[3/4] shrink-0 overflow-hidden">
         <GameArt game={game} className="size-full" />
-        <IncompatibleCorner game={game} />
+        {/* Top-left stack: device warning, then the sale pill under it. */}
+        <div className="absolute top-2 left-2 z-20 flex flex-col items-start gap-1">
+          <IncompatibleCorner game={game} />
+          {sale ? (
+            <span className="rounded-md bg-play px-2 py-1 text-sm leading-none font-extrabold text-play-foreground shadow-[0_0_18px_-4px_var(--play)]">
+              −{sale.percentOff}%
+            </span>
+          ) : null}
+        </div>
         <div className="absolute top-2 right-2 z-20">
           <LaunchBadge game={game} />
         </div>
@@ -329,7 +340,17 @@ export function GameCard({
       <div className="flex flex-1 flex-col justify-between gap-2 border-t border-border/70 bg-card/90 px-2.5 py-2">
         <div className="min-w-0 flex-1">
           <h3 className="new-card-title">{game.title}</h3>
-          <p className="text-xs font-extrabold tracking-wide text-muted-foreground md:text-[11px]">{price}</p>
+          {sale ? (
+            <p className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide md:text-[11px]">
+              <span className="text-play">{price}</span>
+              <span className="font-semibold text-muted-foreground line-through">
+                {accessPriceLabel(sale.listPriceCents)}
+              </span>
+              <SaleBadge percentOff={sale.percentOff} />
+            </p>
+          ) : (
+            <p className="text-xs font-extrabold tracking-wide text-muted-foreground md:text-[11px]">{price}</p>
+          )}
           <CardCategoryTags
             genres={game.genres}
             features={game.features}

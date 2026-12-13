@@ -159,6 +159,7 @@ export async function applyStoreHit(opts: {
           retailer: opts.hit.retailer,
           url,
           priceCents,
+          listPriceCents: listPriceCents ?? null,
           affiliate: opts.affiliate !== false,
           lastCheckedAt: new Date().toISOString(),
           isActive: true,

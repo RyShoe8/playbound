@@ -14,6 +14,7 @@ import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { gameAccessTiers, tierFor } from "@/lib/access/tiers";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
 import { accessFieldsForLauncher, toLauncherCommerce } from "@/lib/launcherCommerce";
+import type { GameAccess } from "@/lib/access/types";
 
 export async function GET(
   req: Request,
@@ -67,7 +68,7 @@ export async function GET(
       const t = tierFor(tiers, entry.slug);
       return {
         ...entry,
-        ...accessFieldsForLauncher(t),
+        ...accessFieldsForLauncher(t, full?.access as GameAccess | undefined),
         commerce: toLauncherCommerce(full ?? { slug: entry.slug }, t, affiliates),
       };
     };
@@ -140,7 +141,7 @@ export async function GET(
         status: game.status || "published",
         testing: game.status === "testing" || game.status === "ready",
         masterCopy: Boolean(game.masterCopy),
-        ...accessFieldsForLauncher(gameTier),
+        ...accessFieldsForLauncher(gameTier, game.access as GameAccess | undefined),
         commerce: toLauncherCommerce(game, gameTier, affiliates, await physicalCopies(game, affiliates, "launcher")),
         unlocks: launcherUnlocks,
         mods,

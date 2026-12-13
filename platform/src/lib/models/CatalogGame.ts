@@ -119,6 +119,8 @@ const RetailOfferSchema = new Schema(
     retailer: { type: String, required: true },
     url: { type: String, required: true },
     priceCents: { type: Number, required: true },
+    /** Store's undiscounted price at the last check; above priceCents = on sale. */
+    listPriceCents: { type: Number, default: null },
     affiliate: { type: Boolean, default: true },
     lastCheckedAt: { type: Date, default: null },
     isActive: { type: Boolean, default: true },

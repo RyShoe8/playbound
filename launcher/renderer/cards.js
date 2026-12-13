@@ -4,6 +4,8 @@ import {
   api,
   escapeHtml,
   isGameDesktopCompatible,
+  saleBadgeHtml,
+  saleSuffixHtml,
   prefetchGameDetail,
   prefetchModDetail,
   setStatus,
@@ -171,14 +173,25 @@ export function createGameCard(game, playingNow) {
   badge.innerHTML = launchBadgeHtml(game);
   art.appendChild(badge);
 
+  const onSale = saleBadgeHtml(game.salePercentOff) !== "";
+  if (onSale) {
+    const saleCorner = document.createElement("span");
+    saleCorner.className = "card-sale-corner";
+    saleCorner.innerHTML = saleBadgeHtml(game.salePercentOff, "sale-badge-lg");
+    art.appendChild(saleCorner);
+  }
+
   card.appendChild(art);
 
   const footer = document.createElement("div");
   footer.className = "card-meta";
   const price = accessPriceLabel(game.fromPriceCents);
+  const priceHtml = onSale
+    ? `<p class="card-price card-price-sale"><span class="sale-now">${escapeHtml(price)}</span>${saleSuffixHtml(game.saleListPriceCents, game.salePercentOff)}</p>`
+    : `<p class="card-price">${escapeHtml(price)}</p>`;
   footer.innerHTML = `
     <div class="card-meta-copy">
-      <p class="card-price">${escapeHtml(price)}</p>
+      ${priceHtml}
       ${categoryChipsHtml(game, { controller: itemSupportsController(game) })}
       ${editionChipsHtml(game)}
     </div>

@@ -85,6 +85,63 @@ async function lookupSteam(url: string): Promise<StorePriceLookup> {
   };
 }
 
+/** Steam's batch price lookup accepts many app ids only with this filter. */
+const STEAM_BATCH_SIZE = 50;
+
+export type SteamBatchPrice = { priceCents: Cents; listPriceCents: Cents };
+
+/**
+ * Current Steam prices for many apps in a few requests.
+ *
+ * `appdetails` takes a comma-separated `appids` list when the response is
+ * narrowed to `filters=price_overview`, which makes refreshing every Steam
+ * offer in the catalog cheap enough to do on each price run. That matters
+ * because Steam sales start and end on a schedule a once-a-day, budgeted
+ * lookup routinely missed (Bang Average Football kept its full price on
+ * PlayBound while Steam had it discounted).
+ *
+ * Apps missing from the result (no USD price, a failed chunk, or Steam keying
+ * the entry under a different id) are simply absent: callers fall back to the
+ * one-app `lookupStorePrice`, which handles those cases.
+ *
+ * Exported with an injectable fetch for tests.
+ */
+export async function lookupSteamPricesBatch(
+  appIds: readonly string[],
+  fetcher: typeof fetch = fetch
+): Promise<Map<string, SteamBatchPrice>> {
+  const out = new Map<string, SteamBatchPrice>();
+  const unique = [...new Set(appIds.filter((id) => /^\d+$/.test(id)))];
+  for (let i = 0; i < unique.length; i += STEAM_BATCH_SIZE) {
+    const chunk = unique.slice(i, i + STEAM_BATCH_SIZE);
+    try {
+      const res = await fetcher(
+        `https://store.steampowered.com/api/appdetails?appids=${chunk.join(",")}&filters=price_overview&cc=us&l=english`,
+        { headers: { "user-agent": UA }, next: { revalidate: 0 } } as RequestInit
+      );
+      if (!res.ok) continue;
+      const json = (await res.json()) as Record<
+        string,
+        { success?: boolean; data?: { price_overview?: { final?: number; initial?: number; currency?: string } } | unknown[] }
+      > | null;
+      if (!json || typeof json !== "object") continue;
+      for (const id of chunk) {
+        const entry = json[id];
+        if (!entry?.success || !entry.data || Array.isArray(entry.data)) continue;
+        const overview = entry.data.price_overview;
+        if (overview?.currency && overview.currency !== "USD") continue;
+        const live = centsInt(overview?.final);
+        const list = centsInt(overview?.initial);
+        if (live == null || live <= 0) continue;
+        out.set(id, { priceCents: live, listPriceCents: list && list > 0 ? list : live });
+      }
+    } catch {
+      // One failed chunk leaves its apps to the single-app fallback.
+    }
+  }
+  return out;
+}
+
 /**
  * A GOG slug as words, for GOG's fuzzy title search.
  *

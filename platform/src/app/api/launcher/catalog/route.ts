@@ -15,6 +15,7 @@ import {
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { gameAccessTiers, tierFor } from "@/lib/access/tiers";
 import { accessFieldsForLauncher } from "@/lib/launcherCommerce";
+import type { GameAccess } from "@/lib/access/types";
 import { formatEditionChipNames } from "@/lib/data/editions";
 import { listEditionsForGames } from "@/lib/editions";
 import { TAGS, FEATURES } from "@/lib/gamePayload";
@@ -120,7 +121,7 @@ export async function GET(req: Request) {
                 publishedAt: g.publishedAt || null,
                 releaseYear: g.releaseYear,
                 editions: displayEditions,
-                ...accessFieldsForLauncher(tierFor(tiers, g.slug)),
+                ...accessFieldsForLauncher(tierFor(tiers, g.slug), g.access as GameAccess | undefined),
               }
             : null;
         }
@@ -154,7 +155,7 @@ export async function GET(req: Request) {
                 releaseYear: g.releaseYear,
           editions: displayEditions,
           ...(cover ? { coverImage: cover } : {}),
-          ...accessFieldsForLauncher(tierFor(tiers, g.slug)),
+          ...accessFieldsForLauncher(tierFor(tiers, g.slug), g.access as GameAccess | undefined),
         };
         })
       )

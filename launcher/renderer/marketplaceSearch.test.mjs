@@ -24,3 +24,24 @@ test("older API responses remain supported and physical listing labels and URLs 
   assert.doesNotMatch(html, /<img| onclick="bad/);
   assert.match(html, /&lt;img/);
 });
+
+test("a store sale shows the struck-through usual price and a percent-off badge", () => {
+  const html = buildGameCommerceHtml({ title: "Bang Average Football", commerce: {
+    requiresPurchase: true,
+    buy: { retailer: "Steam", url: "https://store.steampowered.com/app/1", priceCents: 1199, listPriceCents: 1999, percentOff: 40 },
+    sources: [{ retailer: "Steam", url: "https://store.steampowered.com/app/1", priceCents: 1199, listPriceCents: 1999, percentOff: 40 }],
+  } });
+  assert.match(html, /detail-commerce on-sale/);
+  assert.match(html, /On sale at Steam · 40% off/);
+  assert.match(html, /<s[^>]*>\$19\.99<\/s>/);
+  assert.match(html, /−40%/);
+});
+
+test("no sale markup at full price", () => {
+  const html = buildGameCommerceHtml({ title: "Example", commerce: {
+    requiresPurchase: true,
+    buy: { retailer: "Steam", url: "https://store.steampowered.com/app/1", priceCents: 1999 },
+    sources: [],
+  } });
+  assert.doesNotMatch(html, /on-sale|sale-badge|<s[ >]/);
+});

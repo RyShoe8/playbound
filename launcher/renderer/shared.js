@@ -10,6 +10,8 @@ import {
   parseDiscoveryMode,
   parsePriceFilter,
   requiresGamePriceLine,
+  saleBadgeHtml,
+  saleSuffixHtml,
   scopeCatalogLiveStats,
   tierBySlugFromCatalog,
 } from "./discovery.js";
@@ -21,6 +23,8 @@ export {
   parseDiscoveryMode,
   parsePriceFilter,
   requiresGamePriceLine,
+  saleBadgeHtml,
+  saleSuffixHtml,
 };
 
 export const DISCORD_INVITE = "https://discord.gg/yc7WdxATar";

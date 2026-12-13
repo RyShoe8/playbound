@@ -23,6 +23,8 @@ import {
   filterRealEditions,
   formatCents,
   formatStatNumber,
+  saleBadgeHtml,
+  saleSuffixHtml,
   gamePlayHintHtml,
   isGameDesktopCompatible,
   isMacOS,
@@ -590,7 +592,7 @@ function paintMasterCopyUnlocks(detail) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-primary btn-sm";
-        btn.textContent = `Get Game — ${formatCents(buy.priceCents)}`;
+        btn.innerHTML = `Get Game — ${escapeHtml(formatCents(buy.priceCents))}${saleSuffixHtml(buy.listPriceCents, buy.percentOff)}`;
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           window.playbound.openExternal(buy.url, { skipUtm: true, campaign: "game_get" });
@@ -709,16 +711,17 @@ export function buildGameCommerceHtml(detail) {
   const copies = Array.isArray(c?.physicalCopies) ? c.physicalCopies.slice(0, 2) : [];
   if (!c?.requiresPurchase && !copies.length) return "";
   const buy = c.buy;
-  const usual =
-    typeof c.regularPriceCents === "number" &&
-    buy &&
-    c.regularPriceCents > buy.priceCents
-      ? c.regularPriceCents
-      : null;
+  // The server sends listPriceCents/percentOff on an offer only while the
+  // store has it on sale, judged against that store's own list price.
+  const onSale = Boolean(buy && saleBadgeHtml(buy.percentOff));
   const priceHtml = buy
     ? `<div class="detail-commerce-price">
-         <p class="detail-commerce-amount">${escapeHtml(formatCents(buy.priceCents))}</p>
-         ${usual ? `<p class="detail-commerce-usual">Usually ${escapeHtml(formatCents(usual))}</p>` : ""}
+         <p class="detail-commerce-amount${onSale ? " sale-now" : ""}">${escapeHtml(formatCents(buy.priceCents))}</p>
+         ${
+           onSale
+             ? `<p class="detail-commerce-usual"><s>${escapeHtml(formatCents(buy.listPriceCents))}</s></p>${saleBadgeHtml(buy.percentOff, "sale-badge-lg")}`
+             : ""
+         }
        </div>`
     : typeof c.qualifyingPriceCents === "number"
       ? `<p class="detail-commerce-amount">${escapeHtml(formatCents(c.qualifyingPriceCents))}</p>`
@@ -741,7 +744,7 @@ export function buildGameCommerceHtml(detail) {
   const ctaHtml = buy?.url
     ? `<div class="detail-commerce-cta"><button type="button" class="btn-primary" id="detail-commerce-buy">Get Game — ${escapeHtml(
         formatCents(buy.priceCents)
-      )}</button></div>`
+      )}${saleSuffixHtml(buy.listPriceCents, buy.percentOff)}</button></div>`
     : "";
   const sources = Array.isArray(c.sources) ? c.sources : [];
   const sourcesHtml = sources.length
@@ -754,7 +757,9 @@ export function buildGameCommerceHtml(detail) {
               source.affiliate
                 ? `<span class="detail-commerce-partner">Partner</span>`
                 : ""
-            }</span><span>${escapeHtml(formatCents(source.priceCents))}</span></button></li>`
+            }</span><span>${saleSuffixHtml(source.listPriceCents, source.percentOff)} <span class="${
+              saleBadgeHtml(source.percentOff) ? "sale-now" : ""
+            }">${escapeHtml(formatCents(source.priceCents))}</span></span></button></li>`
         )
         .join("")}</ul>`
     : "";
@@ -764,7 +769,8 @@ export function buildGameCommerceHtml(detail) {
     ).join("")}<p class="detail-commerce-note">Includes listed US shipping. Check condition, edition and activation before buying.${!c.requiresPurchase ? " This game is available to play free. A marketplace purchase is optional." : ""}${copies.some(c => c.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}</p>`
     : "";
   return `
-    <section class="detail-section detail-commerce" id="detail-commerce">
+    <section class="detail-section detail-commerce${onSale ? " on-sale" : ""}" id="detail-commerce">
+      ${onSale ? `<p class="detail-commerce-sale-strip">On sale at ${escapeHtml(buy.retailer || "the store")} · ${Math.round(buy.percentOff)}% off</p>` : ""}
       <h2 class="detail-section-title">${buy ? `Get ${escapeHtml(detail.title)}` : c.requiresPurchase ? `To play ${escapeHtml(detail.title)}` : "Marketplace"}</h2>
       ${priceHtml}
       ${requiresHtml}
@@ -1958,7 +1964,7 @@ async function renderGameDetailView(slug, opts = {}) {
     const paidHero = gameRequiresPurchase(detail);
     const getGameBtn =
       buy?.url
-        ? `<button class="btn-primary" id="act-get-game">Get Game — ${escapeHtml(formatCents(buy.priceCents))}</button>`
+        ? `<button class="btn-primary" id="act-get-game">Get Game — ${escapeHtml(formatCents(buy.priceCents))}${saleSuffixHtml(buy.listPriceCents, buy.percentOff)}</button>`
         : "";
     
     const activeInstall = state.installQueue?.active?.slug === slug ? state.installQueue.active : null;

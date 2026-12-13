@@ -40,6 +40,11 @@ export interface RetailOffer {
   retailer: string;
   url: string;
   priceCents: Cents;
+  /**
+   * The store's own undiscounted price at the last check. Above `priceCents`
+   * means the store is running a sale right now; equal or missing means not.
+   */
+  listPriceCents?: Cents | null;
   affiliate: boolean;
   lastCheckedAt: string | null;
   isActive: boolean;
