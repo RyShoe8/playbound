@@ -295,7 +295,7 @@ export function hostModesFor(gameSlug: string, editionSlug?: string | null): Par
   if (gameSlug === "rimworld" && editionSlug !== "rimworld-together") return [];
   // The Deus Ex adapter describes HX. Vanilla and GMDX do not have that
   // network protocol, even though they share the parent catalog slug.
-  if (gameSlug === "deus-ex-goty-edition" && editionSlug !== "playbound-hx-coop") return [];
+  if (gameSlug === "deus-ex-goty-edition" && editionSlug !== "hx-coop" && editionSlug !== "playbound-hx-coop") return [];
   const modes: PartyHostMode[] = [];
   if (canUsePublicServer(gameSlug)) modes.push("public");
   if (canSelfHost(gameSlug)) modes.push("self");

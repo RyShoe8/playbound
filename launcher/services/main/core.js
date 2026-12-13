@@ -174,7 +174,7 @@ const INSTALLED_SLUG_ALIASES = {
  */
 function migrateInstalledSlugAliases(state) {
   if (!state || typeof state !== "object") return state;
-  let changed = false;
+  let changed = require("../editionAliases").migrateEditionAliases(state);
   for (const [from, to] of Object.entries(INSTALLED_SLUG_ALIASES)) {
     if (!Object.prototype.hasOwnProperty.call(state, from)) continue;
     const legacy = state[from];
@@ -800,7 +800,8 @@ async function resolveEditionForInstall(gameSlug, editionSlug) {
   const editions = await fetchLauncherEditions(gameSlug);
   if (!editions.length) return null;
   if (editionSlug) {
-    return editions.find((e) => e.editionSlug === editionSlug) || null;
+    const { currentEditionSlug } = require("../editionAliases");
+    return editions.find(e => currentEditionSlug(gameSlug, e.editionSlug) === currentEditionSlug(gameSlug, editionSlug)) || null;
   }
   return editions.find((e) => e.isDefault) || editions[0] || null;
 }

@@ -51,7 +51,7 @@ export function readyPublishedHostableCatalog(
     readySlugs.has(getPartyHostableGame(edition.gameSlug, edition.slug)?.slug || edition.gameSlug) &&
     (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
     !edition.isDefault && edition.slug !== "official" && edition.slug !== "base" &&
-    (edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && edition.slug === "playbound-hx-coop") || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc")));
+    (edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && ["hx-coop", "playbound-hx-coop"].includes(edition.slug)) || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc")));
   return { games: eligibleGames, editions: eligibleEditions };
 }
 export type ProfileStub = {

@@ -32,7 +32,7 @@ describe("owned-game executable pickup", () => {
   });
 
   it("keeps the Deus Ex mod editions on the base-game detection path", () => {
-    for (const slug of ["gmdx", "playbound-hx-coop"]) {
+    for (const slug of ["gmdx", "hx-coop"]) {
       const edition = editions.find((item) => item.gameSlug === "deus-ex-goty-edition" && item.slug === slug);
       const installer = edition?.installConfig?.playbound_installer;
       expect(installer?.kind, slug).toBe(slug === "gmdx" ? "locate-then-nsis" : "locate-then-zip");

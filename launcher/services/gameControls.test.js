@@ -74,3 +74,13 @@ test("does not apply original Resident Evil controls to its rewritten editions",
     assert.ok(controls.notes);
   }
 });
+
+test("Arma has offline defaults and SimCity uses the selected engine's controls", () => {
+  const { schemes } = resolveControlsForGame("arma-cold-war-assault-remastered");
+  for (const scheme of ["keyboard", "controller"]) {
+    assert.ok(schemes.find(s => s.scheme === scheme).bindings.length);
+  }
+  const dos = resolveControlsForGame("simcity-2000");
+  assert.equal(dos.schemes.find(s => s.scheme === "controller").supported, false);
+  assert.equal(resolveControlsForGame("simcity-2000", { controls: dos }, "opensc2k"), getGameControls("opensc2k"));
+});

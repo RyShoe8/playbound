@@ -5806,6 +5806,7 @@ async function openExternalInstallHandoff(rawUrl, slug) {
 }
 
 async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
+  editionSlug = require("./services/editionAliases").currentEditionSlug(slug, editionSlug);
   if (slug === "mrboom" && editionSlug === "retroarch") {
     return installSharedMrBoom(editionSlug);
   }
@@ -8039,6 +8040,7 @@ async function installModInner(slug, baseDirOverride) {
  * playGameInner tags errors it already reported so this doesn't double them.
  */
 async function playGame(slug, join = null, editionSlug = null, opts = null) {
+  editionSlug = require("./services/editionAliases").currentEditionSlug(slug, editionSlug);
   // Refuse before the failure cleanup: an existing session must not be altered.
   const finishStarting = saveOperationGuard.beginLaunch(slug);
   try {
@@ -8483,7 +8485,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     const launchCount = Number(previous.launchCount || 0) + 1;
     settings.recentlyPlayed[slug] = { ...previous, lastPlayed: new Date().toISOString(), launchCount };
     saveSettings(settings);
-    return { status: "launched", slug, title: entry?.title || slug,
+    return { status: "launched", slug, inputMode: opts?.inputMode, title: entry?.title || slug,
       controls: resolveControlsForGame(slug, entry, info.editionSlug || edSlug), howToQuit: resolveQuitHint(slug),
       launchCount, connect: null, manualConnect: Boolean(join?.host), editionSlug: info.editionSlug || edSlug };
   }
@@ -9124,7 +9126,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     // over the base game's executable or modify its installed app bundle.
     if (opts.modLaunch.executable) launchPath = opts.modLaunch.executable;
   }
-  let spawnOpts = { env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch };
+  let spawnOpts = { inputMode: opts?.inputMode, env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch };
   if (opts?.modLaunch?.executable) spawnOpts.cwd = path.dirname(opts.modLaunch.executable);
 
   const steamRuntime = steamRuntimeForLaunch(
@@ -9326,7 +9328,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       const offered = await offerManagedJavaInstall({ gameTitle: entry?.title || slug });
       if (offered.installed) {
         try {
-          await spawnTrackedExe(slug, launchPath, args, { env: launchEnv, editionSlug: info.editionSlug || edSlug });
+          await spawnTrackedExe(slug, launchPath, args, { inputMode: opts?.inputMode, env: launchEnv, editionSlug: info.editionSlug || edSlug });
           // Fall through to success path below via jumping past failure
           void telemetry.editionLaunched(
             editionInfoFor(slug, {
@@ -9552,6 +9554,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     manualConnect: Boolean(join?.host && join?.port && !connectArgs?.length),
     editionSlug: info.editionSlug || edSlug,
     launchCount: newLaunchCount,
+    inputMode: opts?.inputMode,
     firstPlaySteps,
     multiplayerGamingSteps,
   };
@@ -10089,6 +10092,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
 
   activeLaunches.set(slug, {
     child,
+    inputMode: opts.inputMode,
     editionSlug: opts.editionSlug,
     imageNames,
     pollTimer: null,
@@ -15472,7 +15476,7 @@ function localDedicatedServerFor(slug, editionSlug = null) {
   const installedEdition = editionSlug
     ? game?.editions?.[editionSlug]
     : slug === "deus-ex-goty-edition"
-      ? game?.editions?.["playbound-hx-coop"]
+      ? game?.editions?.["hx-coop"] || game?.editions?.["playbound-hx-coop"]
       : null;
   let gameDir = installedEdition?.dir || game?.dir;
   if (slug === "arma-cold-war-assault-remastered") {
@@ -15783,33 +15787,36 @@ function sanitizeOverlayGuide(raw) {
   }
 }
 
-async function overlayContext() {
+// Local guide lookup must never wait for party sync or hosting requests.
+function localOverlayContext(external = null) {
   const controls = overlayControlsContext();
-  let guide = overlayGuide;
-  if (!guide?.controls && activeLaunches.size > 0) {
-    const runningSlug = [...activeLaunches.keys()][0];
-    if (runningSlug) {
-      const entry = catalogEntry(runningSlug);
-      const title = entry?.title || runningSlug;
-      const gameControls = resolveControlsForGame(runningSlug, entry, activeLaunches.get(runningSlug)?.editionSlug);
-      guide = {
-        slug: runningSlug,
-        title,
-        controls: gameControls,
-        howToQuit: resolveQuitHint(runningSlug, entry),
-        schemeLabels: {
-          controller: "Controller",
-          keyboard: "Keyboard & Mouse",
-          wheel: "Wheel & pedals",
-          flightstick: "Flightstick",
-          touch: "Touch",
-        },
-        groupOrder: ["Movement", "Combat", "Interaction", "Camera", "Vehicle", "Interface", "Other"],
-        ...(guide || {}),
-        controls: guide?.controls || gameControls,
-      };
-    }
-  }
+  const slug = controls?.gameSlug || [...activeLaunches.keys()].at(-1) || external?.slug || overlayGuide?.slug;
+  if (!slug) return { controls, guide: null };
+  const launch = activeLaunches.get(slug) || external;
+  const saved = overlayGuide?.slug === slug && (!launch?.editionSlug || launch.editionSlug === overlayGuide.editionSlug)
+    ? overlayGuide : null;
+  const entry = catalogEntry(slug);
+  const editionSlug = launch?.editionSlug || saved?.editionSlug;
+  const guide = {
+    ...saved,
+    slug, editionSlug,
+    title: saved?.title || entry?.title || slug,
+    inputMode: controls ? "controller" : launch?.inputMode || saved?.inputMode || (lastKnownGamepads.length ? "controller" : "keyboard"),
+    controls: saved?.controls || resolveControlsForGame(slug, entry, editionSlug),
+    howToQuit: saved?.howToQuit || resolveQuitHint(slug, entry),
+  };
+  return { controls, guide };
+}
+
+ipcMain.handle("overlay-local-context", async () => {
+  const local = localOverlayContext();
+  if (local.guide || process.platform !== "win32") return local;
+  const external = await require("./services/runningInstall").runningInstall(loadState());
+  return localOverlayContext(external);
+});
+
+async function overlayContext() {
+  const { controls, guide } = localOverlayContext();
   const sync = await launcherJson("/api/party-sync?discoverable=0").catch(() => ({}));
   const parties = Array.isArray(sync?.myParties) ? sync.myParties : [];
   const live = parties.filter((p) => p && p.status !== "ended");

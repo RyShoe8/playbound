@@ -67,6 +67,9 @@ function resolveControlsForGame(slug, catalogEntry = null, editionSlug = null) {
         : "This Resident Evil edition has its own input settings. Check its controls menu; PlayBound has not verified an edition-specific binding map.",
     };
   }
+  // Standalone engines can have an existing controls record under their
+  // original game slug. Do not substitute the DOS interface for the remake.
+  if (slug === "simcity-2000" && editionSlug === "opensc2k") return getGameControls(editionSlug);
   // 1. Entry controls if available
   if (catalogEntry?.controls && Array.isArray(catalogEntry.controls.schemes) &&
       (catalogEntry.controls.schemes.length > 0 || catalogEntry.controls.notes)) {

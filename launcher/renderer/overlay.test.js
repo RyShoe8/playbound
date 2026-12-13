@@ -37,7 +37,7 @@ async function renderOverlay(context, serverSettings, extraPlaybound = {}) {
   const buttons = new Map();
   const tabs = {
     innerHTML: "",
-    querySelectorAll: () => ["game", "server"].map((tab) => {
+    querySelectorAll: () => ["game", "library"].map((tab) => {
       const button = { dataset: { tab }, addEventListener: (_event, handler) => buttons.set(tab, handler) };
       return button;
     }),
@@ -71,8 +71,7 @@ test("The Game tab opens directly for a solo game and keeps its tuning panel vis
   assert.match(overlay.tabs.innerHTML, /tab active[^>]*data-tab="game"/);
   assert.match(overlay.root.innerHTML, /Look sensitivity/);
   assert.match(overlay.root.innerHTML, /View controls/);
-  overlay.clickTab("server");
-  assert.match(overlay.root.innerHTML, /No party is open/);
+  assert.doesNotMatch(overlay.tabs.innerHTML, /data-tab="server"/);
 });
 
 test("Server controls remain available with a party", async () => {
@@ -80,7 +79,7 @@ test("Server controls remain available with a party", async () => {
     { party: { id: "p1", gameTitle: "Example Game" }, controls: null },
     { supported: false, reason: "Server settings are unavailable" }
   );
-  assert.match(overlay.tabs.innerHTML, /tab active[^>]*data-tab="server"/);
+  assert.match(overlay.tabs.innerHTML, /tab active[^>]*data-tab="friends"/);
   assert.match(overlay.root.innerHTML, /Server settings are unavailable/);
 });
 
@@ -174,6 +173,7 @@ test("Game tab shows active control mapping for selected method when specialized
     party: null,
     controls: null,
     guide: {
+      inputMode: "controller",
       slug: "the-legend-of-zelda-book-of-mudora",
       title: "The Legend of Zelda: Book of Mudora",
       schemeLabels: { controller: "Controller", keyboard: "Keyboard & Mouse" },
@@ -293,6 +293,8 @@ test("Game tab looks up any game's controls and only offers Play for games in th
   await new Promise((resolve) => setImmediate(resolve));
   assert.match(overlay.root.innerHTML, /id="game-pick"/);
   assert.match(overlay.root.innerHTML, /<option value="Boll Deluxe">/);
+  assert.doesNotMatch(overlay.root.innerHTML, /data-play|library-search/);
+  overlay.clickTab("library");
   assert.match(overlay.root.innerHTML, /data-play="openra"/);
   assert.doesNotMatch(overlay.root.innerHTML, /data-play="boll-deluxe"/);
 });
@@ -305,6 +307,7 @@ test("companion library keeps the ninth install and deduplicates synced games", 
     getCloudLibrary: async () => ({ entries: [{ gameSlug: "local-8" }, { gameSlug: "cloud" }] }),
   });
   await new Promise(resolve => setImmediate(resolve));
+  overlay.clickTab("library");
   const html = overlay.root.innerHTML;
   assert.equal(html.match(/data-play="local-8"/g)?.length, 1);
   assert.match(html, /data-game-details="cloud"/);
@@ -324,4 +327,26 @@ test("active mapper controls include shortcut layers and escaped notes ahead of 
   assert.match(overlay.root.innerHTML, /Hold &lt;LB&gt;/);
   assert.match(overlay.root.innerHTML, /Power/);
   assert.doesNotMatch(overlay.root.innerHTML, /Stale guide/);
+});
+
+test("Ctrl+P shows the launch input before party sync, and discards a previous lookup", async () => {
+  const guide = { slug: "example", title: "Example", inputMode: "keyboard", controls: { schemes: [
+    { scheme: "controller", bindings: [{ action: "Pad action", input: "A" }] },
+    { scheme: "keyboard", bindings: [{ action: "Keyboard action", input: "K" }] },
+  ] } };
+  let reopen;
+  const overlay = await renderOverlay({}, null, {
+    onOverlayOpened: fn => { reopen = fn; },
+    getLocalOverlayContext: async () => ({ guide }),
+    getOverlayContext: () => new Promise(() => {}),
+  });
+  assert.match(overlay.root.innerHTML, /Keyboard action/);
+  assert.doesNotMatch(overlay.root.innerHTML, /Pad action|Look up|library-search/);
+  assert.ok(overlay.root.innerHTML.indexOf("Keyboard action") < overlay.root.innerHTML.indexOf("Switch game"));
+  overlay.clickTab("library");
+  guide.inputMode = "controller";
+  reopen();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(overlay.root.innerHTML, /Pad action/);
+  assert.doesNotMatch(overlay.root.innerHTML, /Keyboard action/);
 });

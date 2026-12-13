@@ -244,6 +244,7 @@ contextBridge.exposeInMainWorld("playbound", {
   stopSelfHostServer: (partyId) => ipcRenderer.invoke("stop-self-host-server", partyId),
   toggleOverlay: () => ipcRenderer.invoke("toggle-overlay"),
   hideOverlay: () => ipcRenderer.invoke("hide-overlay"),
+  getLocalOverlayContext: () => ipcRenderer.invoke("overlay-local-context"),
   getOverlayContext: () => ipcRenderer.invoke("overlay-context"),
   setOverlayGuide: (guide) => ipcRenderer.invoke("set-overlay-guide", guide),
   getOverlayShortcut: () => ipcRenderer.invoke("get-overlay-shortcut"),

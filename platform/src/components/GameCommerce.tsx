@@ -11,7 +11,7 @@ import { withStoreAffiliate, type StoreAffiliateMap } from "@/lib/access/storeUr
 import { TelemetryAnchor } from "@/components/TelemetryAnchor";
 import { useGameTier } from "@/components/AccessTiersProvider";
 import { cn } from "@/lib/utils";
-import { ebayGameSearch } from "@/lib/commerce/marketplaceSearch";
+import type { PhysicalCopy } from "@/lib/commerce/marketplaceSearch";
 
 export type { StoreAffiliateMap };
 
@@ -146,15 +146,17 @@ export function GetGameStoreButtons({
 }
 
 /**
- * Verified offers plus an optional marketplace search for every title.
+ * Verified offers plus optional physical copies.
  */
 export function GameCommerce({
   game,
   affiliates,
+  copies = [],
   marketplaceOnly = false,
 }: {
   game: Game;
   affiliates?: StoreAffiliateMap;
+  copies?: PhysicalCopy[];
   marketplaceOnly?: boolean;
 }) {
   const paid = gameRequiresPurchase(game.access);
@@ -163,7 +165,7 @@ export function GameCommerce({
   const tier = useGameTier(game.slug);
   const required = marketplaceOnly ? [] : tier.requires.filter((r) => r.slug && r.slug !== game.slug);
 
-  const marketplace = ebayGameSearch(game, affiliates);
+  if ((!paid || marketplaceOnly) && !copies.length && !buy && !sources.length && !required.length) return null;
 
   const usual =
     game.access?.regularPriceCents &&
@@ -249,23 +251,24 @@ export function GameCommerce({
         </ul>
       ) : null}
 
-      <div className="mt-4 border-t border-border pt-4">
-        <TelemetryAnchor
-          href={marketplace.url}
-          target="_blank"
-          rel={marketplace.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
-          className="inline-flex items-center gap-2 font-semibold hover:text-primary"
+      {copies.length > 0 && <div className="mt-4 border-t border-border pt-4">
+        <h3 className="text-sm font-semibold">Physical copies · eBay</h3>
+        {copies.slice(0, 2).map(copy => <TelemetryAnchor
+          key={copy.id} href={copy.url} target="_blank"
+          rel={copy.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+          className="mt-2 flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm hover:border-primary"
           event="purchase_clicked"
-          properties={{ gameSlug: game.slug, retailer: "eBay", affiliate: marketplace.affiliate, surface: "marketplace_search" }}
+          properties={{ gameSlug: game.slug, retailer: "eBay", affiliate: copy.affiliate, surface: "physical_copy" }}
         >
-          <ExternalLink className="size-4" /> Search eBay
-        </TelemetryAnchor>
+          <span className="line-clamp-2">{copy.title}</span>
+          <strong className="inline-flex items-center gap-1 whitespace-nowrap">{formatCents(copy.priceCents)} <ExternalLink className="size-3" /></strong>
+        </TelemetryAnchor>)}
         <p className="mt-2 text-xs text-muted-foreground">
-          Listings vary. Check the platform, edition, condition, and any required activation key before buying.
-          {!paid ? " This game is available to play free; a marketplace purchase is optional." : ""}
-          {marketplace.affiliate ? " PlayBound may earn a commission from qualifying purchases." : ""}
+          Includes listed US shipping. Check condition, edition and activation before buying.
+          {!paid ? " This game is available to play free. A marketplace purchase is optional." : ""}
+          {copies.some(c => c.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}
         </p>
-      </div>
+      </div>}
       {paid && !marketplaceOnly ? <p className="mt-4 text-xs text-muted-foreground">
         PlayBound does not sell this game. Once you own it, install the PlayBound
         edition from the header or the Install tab.

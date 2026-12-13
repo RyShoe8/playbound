@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   HOSTABLE_GAMES,
   PARTY_DEDICATED_GAMES,
@@ -11,6 +11,19 @@ import {
 } from "./catalog";
 
 describe("game host catalog", () => {
+  it("limits Arma 3 staging rooms to the correct engine and keeps FDF on CWA", () => {
+    try {
+      vi.stubEnv("PLAYBOUND_ARMA3_STAGING", "0");
+      expect(getPartyHostableGame("arma-3", "cold-war-rearmed-iii")).toBeNull();
+      vi.stubEnv("PLAYBOUND_ARMA3_STAGING", "1");
+      expect(getPartyHostableGame("arma-3", "cold-war-rearmed-iii")?.defaultPort).toBe(2402);
+      expect(getPartyHostableGame("arma-3", "fdfmod")).toBeNull();
+      expect(getPartyHostableGame("arma-cold-war-assault-remastered", "fdfmod")?.defaultPort).toBe(1985);
+      expect(getPartyHostableGame("arma-cold-war-assault-remastered", "cold-war-rearmed-iii")).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it("offers Freedoom hosting for Zandronum, not unrelated client editions", () => {
     expect(getPartyHostableGame("freedoom", "zandronum")?.title).toBe("Freedoom + Zandronum");
     expect(getPartyHostableGame("freedoom", null)?.slug).toBe("freedoom");

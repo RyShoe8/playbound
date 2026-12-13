@@ -31,7 +31,7 @@ export function parseA2sInfo(packet) {
  * `host` defaults to loopback; TF2's srcds ignores queries from 127.0.0.1 and
  * only answers on the address it serves, so callers may pass the public IP.
  */
-export async function queryA2sOccupancy(port, { anyApp = false, host = "127.0.0.1" } = {}) {
+export async function queryA2sOccupancy(port, { anyApp = false, appId = 730, host = "127.0.0.1" } = {}) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
   return new Promise((resolve) => {
     const socket = dgram.createSocket("udp4");
@@ -52,7 +52,7 @@ export async function queryA2sOccupancy(port, { anyApp = false, host = "127.0.0.
         });
         return;
       }
-      finish(parseA2sOccupancy(packet, anyApp ? null : 730));
+      finish(parseA2sOccupancy(packet, anyApp ? null : (appId & 0xffff)));
     });
     socket.send(INFO_REQUEST, port, host, (error) => {
       if (error) finish(null);

@@ -31,6 +31,15 @@ export function retiredEditionRedirect(gameSlug: string, editionSlug: string): s
  * the old slug keep working, because lookups resolve it to the current one.
  */
 const RENAMED_EDITION_SLUGS: Readonly<Record<string, string>> = {
+  "deus-ex-goty-edition/playbound-hx-coop": "hx-coop",
+  "deus-ex/playbound-hx-coop": "hx-coop",
+  "dune-legacy/playbound-edition": "recommended-setup",
+  "ground-control-2-operation-exodus/playbound-essentials": "gc2-essentials",
+  "ground-control-anthology/playbound-connect": "online-lan",
+  "heroes-of-might-and-magic-3-complete/playbound-hd-multiplayer": "hd-mod",
+  "holocure/playbound": "multiplayer-mod",
+  "stronghold-crusader-hd/ucp3-playbound": "ucp3",
+  "the-ur-quan-masters/uqm-playbound-edition": "uqm-08",
   // Valve asked the project to drop the name Team Fortress 2 Classic in December 2025.
   "team-fortress-2/tf2-classic": "tf2-classified",
 };

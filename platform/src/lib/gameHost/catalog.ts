@@ -411,6 +411,12 @@ export function getHostableGame(slug: string): HostableGame | null {
 
 /** A few server recipes belong to a multiplayer edition, not its single-player parent. */
 export function getPartyHostableGame(gameSlug: string, editionSlug?: string | null): HostableGame | null {
+  if (gameSlug === "arma-3") {
+    if (editionSlug && !["official", "base", "cold-war-rearmed-iii"].includes(editionSlug)) return null;
+    if (process.env.PLAYBOUND_ARMA3_STAGING === "1") {
+      return { slug: gameSlug, title: "Arma 3", defaultPort: 2402, portEnd: 2425, protocol: "udp" };
+    }
+  }
   if (gameSlug === "quake-ii-enhanced") return editionSlug === "original" ? getHostableGame("quake-ii-original") : null;
   if (gameSlug === "arma-cold-war-assault-remastered" && editionSlug && !["official", "base", "fdfmod", "csla-ii"].includes(editionSlug)) return null;
   // Old parties omitted the default edition. That remains Zandronum, not a
@@ -420,7 +426,7 @@ export function getPartyHostableGame(gameSlug: string, editionSlug?: string | nu
   if (gameSlug === "rimworld") {
     return editionSlug === "rimworld-together" ? getHostableGame("rimworld-together") : null;
   }
-  if (gameSlug === "deus-ex-goty-edition" && editionSlug !== "playbound-hx-coop") return null;
+  if (gameSlug === "deus-ex-goty-edition" && editionSlug !== "hx-coop" && editionSlug !== "playbound-hx-coop") return null;
   // The original Platinum 1.07f client and openMERC each get their own server
   // (Wine-hosted SoF.exe or openMerc-ded); they cannot join each other.
   if (gameSlug === "soldier-of-fortune-platinum-edition" && editionSlug && !["openmerc", "official", "base"].includes(editionSlug)) return null;

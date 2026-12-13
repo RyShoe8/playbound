@@ -100,6 +100,7 @@ const installConfigSchema = z
     itch: z.object({ pageUrl: optionalUrl }).optional(),
     playbound_installer: z
       .object({
+        bundledModSlugs: z.array(z.string().trim().max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).max(100).optional(),
         kind: z.string().trim().max(50).optional(),
         repo: z.string().trim().max(200).nullish(),
         assetPattern: z.string().trim().max(200).nullish(),
@@ -299,6 +300,14 @@ export const editionPayloadSchema = z
     population: z.number().int().min(0).nullish(),
   })
   .superRefine((value, ctx) => {
+    // Only reviewed multi-mod bundles may use the house name. A loader,
+    // single patch or multiplayer adapter alone does not qualify.
+    const bundle = value.installMethod === "playbound_installer" &&
+      new Set(value.installConfig?.playbound_installer?.bundledModSlugs).size >= 2;
+    if (!bundle && (/playbound/i.test(value.name) || /playbound/i.test(value.slug))) {
+      ctx.addIssue({ code: "custom", path: [/playbound/i.test(value.slug) ? "slug" : "name"],
+        message: "Reserve PlayBound for reviewed multi-mod bundles. Use the project's name and slug." });
+    }
     // The selected method must actually be usable, otherwise the edition ships
     // a dead install button that only shows up when a reader clicks it.
     const cfg = value.installConfig ?? {};

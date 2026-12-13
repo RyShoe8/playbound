@@ -56,3 +56,21 @@ describe("edition recipe parity with game recipes", () => {
     expect(untested, `add these to the parity sample: ${untested.join(", ")}`).toEqual([]);
   });
 });
+
+it("reserves PlayBound names and slugs for reviewed bundles", () => {
+  const base = { gameSlug: "example", slug: "community", name: "Community", type: "community",
+    shortDescription: "A patch", description: "One patch", installMethod: "steam", installConfig: { steam: { appId: "123" } } };
+  expect(editionUpdateSchema.safeParse(base).success).toBe(true);
+  expect(editionUpdateSchema.safeParse({ ...base, slug: "playbound-patch" }).success).toBe(false);
+  expect(editionUpdateSchema.safeParse({ ...base, name: "PlayBound Edition" }).success).toBe(false);
+});
+
+it("counts distinct curated mods in a PlayBound installer", () => {
+  const valid = (bundledModSlugs: string[]) => editionUpdateSchema.safeParse({
+    gameSlug: "example", slug: "playbound", name: "PlayBound Edition", type: "community",
+    shortDescription: "A bundle", description: "Two mods", installMethod: "playbound_installer",
+    installConfig: { playbound_installer: { kind: "github-zip", repo: "example/mods", bundledModSlugs } },
+  }).success;
+  expect(valid(["one", "one"])).toBe(false);
+  expect(valid(["one", "two"])).toBe(true);
+});

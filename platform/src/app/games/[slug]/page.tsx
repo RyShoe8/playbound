@@ -1,4 +1,5 @@
 import { GameActivity } from "@/components/GameActivity";
+import { CompletionTimes } from "@/components/CompletionTimes";
 import { Suspense } from "react";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SITE_URL } from "@/lib/site";
@@ -888,6 +889,7 @@ async function OverviewTab({
       </div>
 
       <aside className="min-w-0 space-y-4">
+        <CompletionTimes gameSlug={game.slug} />
         <Suspense fallback={<GameActivityAsideFallback />}>
           <GameActivityAside gameSlug={game.slug} />
         </Suspense>

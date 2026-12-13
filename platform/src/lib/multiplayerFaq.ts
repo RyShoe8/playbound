@@ -31,7 +31,7 @@ export type MultiplayerFaqInput = {
  * having no PlayBound multiplayer at all.
  */
 const FAQ_EDITION_HINT: Record<string, { edition: string; label: string }> = {
-  "deus-ex-goty-edition": { edition: "playbound-hx-coop", label: "the PlayBound HX Co-op edition" },
+  "deus-ex-goty-edition": { edition: "hx-coop", label: "the HX Co-op edition" },
 };
 
 const EXTRA_FEATURES: [RegExp, string][] = [

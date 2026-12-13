@@ -2902,7 +2902,7 @@ module.exports = [
         "hasControllerSupport": true
       },
       {
-        "slug": "playbound-hx-coop",
+        "slug": "hx-coop",
         "name": "Deus Ex: HX Co-op",
         "type": "enhanced",
         "isDefault": false,
@@ -3564,7 +3564,7 @@ module.exports = [
         "hasControllerSupport": true
       },
       {
-        "slug": "playbound-edition",
+        "slug": "recommended-setup",
         "name": "Dune Legacy",
         "type": "enhanced",
         "isDefault": false,
@@ -5292,7 +5292,7 @@ module.exports = [
     "releaseYear": 2004,
     "editions": [
       {
-        "slug": "playbound-essentials",
+        "slug": "gc2-essentials",
         "name": "Ground Control II + GC2 Essentials",
         "type": "community",
         "isDefault": true,
@@ -5418,7 +5418,7 @@ module.exports = [
     "releaseYear": 2000,
     "editions": [
       {
-        "slug": "playbound-connect",
+        "slug": "online-lan",
         "name": "Ground Control Anthology",
         "type": "community",
         "isDefault": true,
@@ -5816,7 +5816,7 @@ module.exports = [
     "releaseYear": 1999,
     "editions": [
       {
-        "slug": "playbound-hd-multiplayer",
+        "slug": "hd-mod",
         "name": "Heroes III HD Mod",
         "type": "community",
         "isDefault": true,
@@ -6043,7 +6043,7 @@ module.exports = [
         "hasControllerSupport": true
       },
       {
-        "slug": "playbound",
+        "slug": "multiplayer-mod",
         "name": "HoloCure Multiplayer Mod",
         "type": "community",
         "isDefault": false,
@@ -13482,7 +13482,7 @@ module.exports = [
         "hasControllerSupport": true
       },
       {
-        "slug": "ucp3-playbound",
+        "slug": "ucp3",
         "name": "Stronghold Crusader + UCP3",
         "type": "community",
         "isDefault": false,
@@ -15514,7 +15514,7 @@ module.exports = [
     "releaseYear": 2002,
     "editions": [
       {
-        "slug": "uqm-playbound-edition",
+        "slug": "uqm-08",
         "name": "The Ur-Quan Masters 0.8",
         "type": "remaster",
         "isDefault": true,

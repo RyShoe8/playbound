@@ -1282,7 +1282,9 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     const readyTimeoutMs = startupReadyTimeout(recipe, identityProfile);
     const portReady = gameSlug === "aneurism-iv"
       ? await waitForAniv(room, child)
-      : await waitForServerPort(port, recipe.protocol, child, readyTimeoutMs);
+      : recipe.waitReady
+        ? await recipe.waitReady(room, child, readyTimeoutMs, queryRoomOccupancy)
+        : await waitForServerPort(port, recipe.protocol, child, readyTimeoutMs);
     if (gameSlug === "aneurism-iv" && rooms.get(roomId) !== room) return {error:managedJobs.get(communityServerId)?.error || "ANEURISM startup was canceled"};
     if (shuttingDown) {
       if (!(communityServerId && gameSlug === "aneurism-iv")) stopRoom(room);
