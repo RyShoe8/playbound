@@ -79,9 +79,13 @@ async function discoverRegisteredGames(rows) {
     if (!path.isAbsolute(dir) || !path.isAbsolute(icon) || !row.DisplayName) continue;
     const normalized = dir.split(path.sep).join("/").toLowerCase();
     const store = [["/ubisoft game launcher/games/", "Ubisoft"], ["/ea games/", "EA"], ["/origin games/", "EA"],
+      ["/riot games/", "Riot"], ["/rockstar games/", "Rockstar"],
+      ["/amazon games/library/", "Amazon"], ["/legacy games/", "Legacy Games"], ["/humble games collection/", "Humble"],
+      ["/game jolt games/", "Game Jolt"], ["/gog games/", "GOG"], ["/epic games/", "Epic"],
       ["/xboxgames/", "Xbox"], ["/itch/apps/", "itch.io"]].find(([segment]) => normalized.includes(segment))?.[1]
       || (await fs.stat(path.join(dir,".build.info")).catch(() => null) ? "Battle.net" : null);
-    if (!store || /unins|setup|launcherhelper|crashhandler/i.test(path.basename(icon))) continue;
+    if (!store || /unins|setup|launcherhelper|crashhandler|updater|bootstrapper|redist|service/i.test(path.basename(icon)) ||
+      /^(?:Riot Client|Rockstar Games Launcher|Epic Games Launcher|GOG GALAXY|Ubisoft Connect|EA app|Amazon Games|Battle\.net)$/i.test(row.DisplayName)) continue;
     try {
       const exe = await localExe(dir,path.relative(dir,icon));
       if (!exe) continue;

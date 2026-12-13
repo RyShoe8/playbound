@@ -12109,9 +12109,7 @@ textarea.input-text {
 #library-pager button:last-child { justify-self: end; }
 #library-pager button:disabled { opacity: .5; }
 
-.library-sections { display:flex;gap:.5rem;margin:1rem 0;border-bottom:1px solid var(--border);padding-bottom:.5rem; }
-.library-sections button { padding:8px 16px;border-radius:8px;background:transparent;color:inherit;font-weight:700;cursor:pointer; }
-.library-sections button[aria-pressed=true] { background:#38bdf8;color:#08141e; }
+.nav-group.library-nav-group > .nav-sub { display: flex !important; flex-direction: column; }
 .library-collection-title { display:none; }
 .library-show-owned .library-collection-title { display:block; margin-top:20px; }
 .library-show-owned :is(#library-add-panel,#btn-library-add) { display:none; }

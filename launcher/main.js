@@ -783,7 +783,7 @@ function syncAllInstalledGames(opts = {}) {
   if (!opts.force && Date.now() - lastLibrarySyncAt < LIBRARY_SYNC_MIN_INTERVAL_MS) {
     return Promise.resolve(lastLibrarySyncResult);
   }
-  inFlightLibrarySync = runLibrarySync()
+  inFlightLibrarySync = runLibrarySync(externalLibraryMods)
     .then((result) => {
       lastLibrarySyncAt = Date.now();
       lastLibrarySyncResult = result;
@@ -4225,11 +4225,27 @@ async function listLibraryScanCandidates(includeFolder = false) {
       discoverGogGames(gogRoots),
       discoverXboxGames(drives),
       discoverRegisteredGames(await registry),
+      require("./services/knownWindowsGames").discoverKnownWindowsGames(
+        [...scanRoots.gameRoots, ...drives, ...[...steamRoots].map(root => path.join(root, "steamapps", "common"))],
+        dump.map(row => row.InstallLocation)),
     ]);
     const usedPaths = new Set([...Object.values(installed), ...found].filter(g => g?.exe).map(g => normalizeFsPath(g.exe)));
     for (const game of stores.flat()) {
       const key = normalizeFsPath(game.exe);
-      if (installed[game.slug] || usedPaths.has(key)) continue;
+      if (installed[game.slug] || detected.has(game.slug) || usedPaths.has(key)) continue;
+      if (game.slug.startsWith("custom-known-")) {
+        const sameTitle = row => String(row?.title || "").toLowerCase() === game.title.toLowerCase();
+        if ([...found, ...Object.values(installed)].some(row => sameTitle(row) && (row?.dir && normalizeFsPath(row.dir) === normalizeFsPath(game.dir)))) continue;
+        const entry = catalog.find(sameTitle);
+        if (entry) {
+          if (detected.has(entry.slug) || exeOnDisk(installed[entry.slug])) continue;
+          found.push({ slug: entry.slug, title: entry.title, dir: game.dir, exe: game.exe, review: true });
+          detected.add(entry.slug);
+          usedPaths.add(key);
+          continue;
+        }
+      }
+      detected.add(game.slug);
       usedPaths.add(key);
       found.push(game);
     }
@@ -4267,8 +4283,9 @@ async function listLibraryScanCandidates(includeFolder = false) {
   }
   const ignored = new Set(loadSettings().ignoredLibraryCandidates || []);
   if (scanId !== latestLibraryScan) return { games: [], truncated:false };
-  reviewedLibraryCandidates = new Map(found.map(game => [game.slug, game]));
-  return { rootCount:roots.size, games: found.filter(game => !ignored.has(game.slug)).map(({ slug, title, review, provider, exe }) => ({ slug, title, review, provider, reviewPath:review ? exe : undefined })), truncated };
+  const unique = require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(found, Object.values(installed).filter(record => record && exeOnDisk(record)));
+  reviewedLibraryCandidates = new Map(unique.map(game => [game.slug, game]));
+  return { rootCount:roots.size, games: unique.filter(game => !ignored.has(game.slug)).map(({ slug, title, review, provider, exe }) => ({ slug, title, review, provider, reviewPath:review ? exe : undefined })), truncated };
 }
 
 function importRecordDigest(record) {
@@ -4320,21 +4337,39 @@ function addScannedLibraryGames(slugs) {
  * checks GOG folders/registry because its default folder differs from the
  * catalog title and the player explicitly needs automatic GOG pickup.
  */
+let popularWindowsScan;
+function periodicWindowsInstallScan() {
+  if (process.platform !== "win32") return Promise.resolve([]);
+  if (!popularWindowsScan || Date.now() - popularWindowsScan.started > 15 * 60000) {
+    const result = require("./services/discoverStoreGames").windowsStoreRoots().then(drives => {
+      const roots = require("./services/installationRoots").standardInstallationRoots({ drives });
+      const steam = [...roots.steamRoots, ...(_steamLibraryDirs || [])];
+      return require("./services/knownWindowsGames").discoverKnownWindowsGames([
+        ...drives, ...roots.gameRoots, ...steam.map(dir => path.join(dir, "steamapps", "common")),
+      ]);
+    }).catch(() => []);
+    popularWindowsScan = { started: Date.now(), result };
+  }
+  return popularWindowsScan.result;
+}
 async function scanKnownInstalls() {
   const state = loadState();
   let found = 0;
   let checked = 0;
+  const byTitle = new Map((await periodicWindowsInstallScan()).map(row => [row.title.toLowerCase(), row]));
   for (const entry of catalog) {
-    if (!entry?.slug || !entry.knownExePaths?.length) continue;
+    const detected = byTitle.get(entry?.title?.toLowerCase());
+    if (!entry?.slug || (!entry.knownExePaths?.length && !detected)) continue;
     const existing = state[entry.slug];
     if (exeOnDisk(existing)) continue;
     const known = findKnownPathOnly(entry) || findExeInSlugGamesDir(entry) ||
-      (catalogFixes.storeFolderNames(fixesForEntry(entry)).length ? findKnownExecutable(entry) : null);
+      (catalogFixes.storeFolderNames(fixesForEntry(entry)).length ? findKnownExecutable(entry) : null) || detected?.exe;
     if (known) {
       markInstalled(entry.slug, {
         version: existing?.version || "detected",
         exe: known,
-        dir: resolveInstallDir(entry, known),
+        dir: known === detected?.exe ? detected.dir : resolveInstallDir(entry, known),
+        importedExisting: true,
       });
       found += 1;
     }
@@ -4748,7 +4783,7 @@ async function applyControllerConfig(slug, installDir, opts = {}) {
 
 function markInstalled(
   slug,
-  { version, exe, dir, editionSlug, editionName, editionType, connectArgs, launchArgs, features, tags, hasControllerSupport }
+  { version, exe, dir, importedExisting, editionSlug, editionName, editionType, connectArgs, launchArgs, features, tags, hasControllerSupport }
 ) {
   stopExeScan(slug);
   completeInstallerPoll(slug, {
@@ -4764,6 +4799,7 @@ function markInstalled(
   const ed = editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG;
   const prev = game.editions[ed] || {};
   game.editions[ed] = {
+    ...(importedExisting || (prev.importedExisting && prev.exe === exe) ? { importedExisting: true } : {}),
     version,
     exe,
     dir,
@@ -10357,7 +10393,7 @@ async function openGameFolder(slug) {
 async function openModFolder(slug) {
   const state = loadState();
   const mods = state.__mods__ && typeof state.__mods__ === "object" ? state.__mods__ : {};
-  const info = mods[slug];
+  const info = mods[slug] || (String(slug).startsWith("external-") && (await externalLibraryMods()).find(mod => mod.slug === slug));
   if (!info?.dir || !fs.existsSync(info.dir)) {
     throw new Error("Mod folder is missing");
   }
@@ -11133,7 +11169,27 @@ function listInstalledGames() {
     });
   }
   games.sort((a, b) => String(a.title).localeCompare(String(b.title)));
-  return games;
+  return require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(games);
+}
+
+let externalModCache;
+function externalLibraryMods() {
+  if (!externalModCache || Date.now() - externalModCache.time > 60000) {
+    const state = loadState();
+    const games = Object.entries(state).filter(([slug, game]) => slug !== "__mods__" && game?.dir).map(([slug, game]) => {
+      const entry = catalogEntry(slug);
+      return { slug, title: game.title || entry?.title, dir: game.dir,
+        steamId: game.steamImportId || (game.store === "steam" && game.storeId) || entry?.steamAppId || steamAppIdForEntry(entry) };
+    });
+    externalModCache = { time: Date.now(), result: require("./services/discoverInstalledMods")
+      .discoverInstalledMods(games, steamLibraryRoots(), listInstalledMods()).then(detected => {
+        const existing = new Set([...detected, ...listInstalledMods()].filter(mod => mod.dir).map(mod => normalizeFsPath(mod.dir)));
+        const manual = (loadSettings().linkedModFolders || []).filter(mod => state[mod.baseGameSlug] &&
+          fs.existsSync(mod.dir) && !existing.has(normalizeFsPath(mod.dir)));
+        return [...detected, ...manual];
+      }) };
+  }
+  return externalModCache.result;
 }
 
 function listInstalledMods() {
@@ -11496,7 +11552,29 @@ ipcMain.handle("uninstall", (event, slug, editionSlug) => {
   return confirmAndUninstallGame(slug, editionSlug || null);
 });
 ipcMain.handle("get-installed", () => listInstalledGames());
-ipcMain.handle("get-installed-mods", () => listInstalledMods());
+ipcMain.handle("link-installed-mod", async (_event, baseGameSlug) => {
+  const game = loadState()[baseGameSlug];
+  if (!game?.dir || baseGameSlug === "__mods__") throw new Error("Select an installed game.");
+  const picked = await dialog.showOpenDialog(win, { title: "Select the installed mod folder", defaultPath: game.dir, properties: ["openDirectory"] });
+  if (picked.canceled || !picked.filePaths.length) return false;
+  const dir = await fsp.realpath(picked.filePaths[0]);
+  if (sameFsPath(dir, game.dir) || dir === path.parse(dir).root) throw new Error("Select the individual mod folder.");
+  const settings = loadSettings();
+  const title = path.basename(dir).slice(0, 256);
+  const slug = "external-local-" + require("node:crypto").createHash("sha256").update(baseGameSlug + "/" + normalizeFsPath(dir)).digest("hex").slice(0, 32);
+  const mods = settings.linkedModFolders || [];
+  if (!mods.some(mod => mod.slug === slug)) saveSettings({ ...settings, linkedModFolders: [...mods, { dir, baseGameSlug, title, slug, external: true, manual: true }] });
+  externalModCache = null;
+  scheduleQuietLibrarySyncRetry();
+  return true;
+});
+ipcMain.handle("unlink-installed-mod", (_event, slug) => {
+  const settings = loadSettings();
+  saveSettings({ ...settings, linkedModFolders: (settings.linkedModFolders || []).filter(mod => mod.slug !== slug) });
+  externalModCache = null;
+  scheduleQuietLibrarySyncRetry();
+});
+ipcMain.handle("get-installed-mods", async () => [...listInstalledMods(), ...await externalLibraryMods()]);
 const modRollbackControl = require("./services/modRollbackControl").createModRollbackControl({
   loadState, rollbackRoot: modRollbackRoot,
   isBusy: (slug, baseGameSlug) => Boolean(backgroundInstallActive || activeInstallTask || installQueue.length ||

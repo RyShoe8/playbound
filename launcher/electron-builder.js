@@ -190,7 +190,7 @@ module.exports = {
   },
 
   nsis: {
-    oneClick: true,
+    oneClick: false,
     perMachine: false,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
@@ -205,8 +205,9 @@ module.exports = {
      */
     installerIcon: "assets/icon.ico",
     uninstallerIcon: "assets/icon.ico",
-    // The one-click installer's progress window shows this above its bar.
-    installerHeaderIcon: "assets/icon.ico",
+    installerHeader: "nsis/header.bmp",
+    installerSidebar: "nsis/sidebar.bmp",
+    uninstallerSidebar: "nsis/sidebar.bmp",
     /** Shortcut refresh and bundled controller/network prerequisite setup. */
     include: "nsis/installer.nsh",
   },

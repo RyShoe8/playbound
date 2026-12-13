@@ -114,6 +114,11 @@ export function LibraryModsDisclosure({ mods }: { mods: LibraryModItem[] }) {
         <ul className="mt-1 space-y-1 border-l border-border pl-2">
           {mods.map((m) => (
             <li key={m.slug} className="flex min-w-0 flex-col gap-1">
+              {m.slug.startsWith("external-") ? <>
+                <span className="text-xs font-semibold">{m.title}</span>
+                {/^external-workshop-\d+$/.test(m.slug) ? <a href={`https://steamcommunity.com/sharedfiles/filedetails/?id=${m.slug.slice(18)}`} className="text-xs text-primary">Manage in Workshop</a> :
+                  <a href={launcherOpenModFolderUrl(m.slug)} className="text-xs text-primary">Open folder in launcher</a>}
+              </> : <>
               <Link
                 href={`/mods/${m.slug}`}
                 className="min-w-0 truncate text-[11px] font-semibold text-muted-foreground hover:text-foreground"
@@ -121,6 +126,7 @@ export function LibraryModsDisclosure({ mods }: { mods: LibraryModItem[] }) {
                 {m.title}
               </Link>
               <ModRowActions slug={m.slug} title={m.title} />
+              </>}
             </li>
           ))}
         </ul>

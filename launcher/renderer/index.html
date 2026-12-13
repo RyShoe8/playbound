@@ -84,10 +84,16 @@
               <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V4a2 2 0 012-2h8l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
               Game Deals
             </button>
+            <div class="nav-group library-nav-group">
             <button class="nav-btn" data-view="library">
               <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
               Library
             </button>
+              <div class="nav-sub">
+                <button class="nav-btn sub-nav-btn" type="button" data-view="library" data-library-section="installed" title="Installed" hidden><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Installed</button>
+                <button class="nav-btn sub-nav-btn" type="button" data-view="library" data-library-section="owned" title="Owned" hidden><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16m5-16v16m5-15 5 15"/></svg>Owned</button>
+              </div>
+            </div>
             <button class="nav-btn" data-view="couch">
               <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="10" rx="2"/><path d="M6 18v2M18 18v2M2 12h20"/></svg>
               Controllers

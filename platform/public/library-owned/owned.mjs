@@ -18,7 +18,8 @@ export function coverSources(game) {
   const origin = location.protocol === "file:" ? "https://playbound.club" : location.origin;
   const base = origin + "/api/library/artwork/";
   const store = /^gog(?:\.com| galaxy)?$/i.test(game.store) ? "gog" : /^steam$/i.test(game.store) ? "steam" : "";
-  const exact = store && /^[1-9]\d{0,15}$/.test(game.id) ? base + "custom-" + store + "-" + game.id : "";
+  const microsoft = /^(?:xbox(?: game pass)?|microsoft(?: store)?|windows store)$/i.test(game.store) && /^[a-z0-9]{12}$/i.test(game.id);
+  const exact = microsoft ? base + "custom-xbox-" + game.id.toUpperCase() : store && /^[1-9]\d{0,15}$/.test(game.id) ? base + "custom-" + store + "-" + game.id : "";
   return [...new Set([game.coverUrl, exact, base + "custom-title-lookup?title=" + encodeURIComponent(game.title)].filter(Boolean))];
 }
 
@@ -107,7 +108,7 @@ export async function mountOwned(root, request, openLink, localLibraries) {
       unique.set(key, { ...game, playniteId: game.playniteId || previous?.playniteId, coverUrl: game.coverUrl || previous?.coverUrl });
     }
     games = [...unique.values()].sort((a,b) => a.title.localeCompare(b.title) || a.store.localeCompare(b.store));
-    stores.replaceChildren(new Option("All stores",""), ...[...new Set(games.map(g => g.store))].sort().map(s => new Option(s,s)));
+    stores.replaceChildren(new window.Option("All stores",""), ...[...new Set(games.map(g => g.store))].sort().map(s => new window.Option(s,s)));
     page = 0; paint();
   }
   async function save(body) {

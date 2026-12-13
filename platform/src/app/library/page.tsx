@@ -78,9 +78,9 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const savedEditionsByGame: Record<string, string[]> = {};
   /** Launcher-synced rows prove this account runs the launcher. */
   let launcherKnown = false;
-  let importedDevices: { games: {slug:string; title:string}[] }[] = [];
+  let importedDevices: { games: {slug:string; title:string}[]; mods?: {slug:string; title:string; baseGameSlug:string}[] }[] = [];
   /** Cross-platform-ineligible titles still owned only on other devices. */
-  let installCounts: { games: number; editions: number } | null = null;
+  let installCounts: { games: number; editions: number; mods: number } | null = null;
   let hiddenElsewhereCount = 0;
 
   const userAgent = (await headers()).get("user-agent") || "";
@@ -103,7 +103,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
       })
         .sort({ updatedAt: -1 })
         .lean(),
-      ImportedDeviceLibrary.find({ userId: session.user.id }).select("games").lean<typeof importedDevices>(),
+      ImportedDeviceLibrary.find({ userId: session.user.id }).select("games mods").lean<typeof importedDevices>(),
     ]);
     importedDevices = devices;
     const installedGames = new Set(devices.flatMap(device => device.games.map(game => game.slug)));
@@ -115,7 +115,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         if (edition && !isBaseEditionSlug(edition)) installedEditions.add(row.gameSlug + "/" + edition);
       }
     }
-    installCounts = { games: installedGames.size, editions: installedEditions.size };
+    installCounts = { games: installedGames.size, editions: installedEditions.size, mods: new Set([...modRows.map(mod => mod.modSlug), ...devices.flatMap(device => (device.mods || []).map(mod => mod.slug))]).size };
 
     launcherKnown = rows.some((r) => r.source === "launcher");
     for (const r of rows) {
@@ -211,6 +211,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     modsByBase[entry.baseGameSlug] = list;
   }
 
+  for (const mod of new Map(importedDevices.flatMap(device => (device.mods || []).map(mod => [mod.slug, mod] as const))).values()) {
+    (modsByBase[mod.baseGameSlug] ||= []).push({ slug: mod.slug, title: mod.title });
+  }
+
   const canSeeTesting = canAccessTesting(session?.user);
   const allGames = await listGames({ includeTesting: canSeeTesting });
   const catalogByTitle = new Map(allGames.map(game => [game.title.trim().toLowerCase(), game]));
@@ -240,7 +244,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Library {installCounts && (
             <span className="inline-block align-middle text-sm font-medium tracking-normal text-muted-foreground">
-              {installCounts.games} {installCounts.games === 1 ? "game" : "games"} · {installCounts.editions} {installCounts.editions === 1 ? "edition" : "editions"} installed
+              {installCounts.games} {installCounts.games === 1 ? "game" : "games"} · {installCounts.editions} {installCounts.editions === 1 ? "edition" : "editions"} · {installCounts.mods} {installCounts.mods === 1 ? "mod" : "mods"} installed
             </span>
           )}</h1>
         </div>
@@ -260,11 +264,6 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         )}
       </div>
 
-      <nav aria-label="Library sections" className="flex gap-2 border-b border-border pb-2">
-        {[["Installed", "/library", !ownedView], ["Owned", "/library?view=owned", ownedView]].map(([label, href, selected]) => (
-          <Link key={String(label)} href={String(href)} aria-current={selected ? "page" : undefined} className={selected ? "rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground" : "rounded-lg px-4 py-2 font-semibold hover:bg-secondary"}>{String(label)}</Link>
-        ))}
-      </nav>
       {ownedView && <OwnedStoreLibraryPanel />}
       {ownedView && hasAny && <h2 className="text-lg font-bold">Your PlayBound collection</h2>}
       {hiddenElsewhereCount > 0 && (

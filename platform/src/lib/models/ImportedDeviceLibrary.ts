@@ -6,6 +6,7 @@ const deviceLibrary = new Schema({
   platform: String,
   deviceId: { type: String, required: true },
   games: { type: [importedGame], required: true },
+  mods: [new Schema({ slug: String, title: String, baseGameSlug: String }, { _id: false })],
   digest: { type: String, required: true },
 });
 deviceLibrary.index({ userId: 1, deviceId: 1 }, { unique: true });

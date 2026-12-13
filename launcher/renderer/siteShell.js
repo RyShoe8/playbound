@@ -7,7 +7,7 @@ export function mountSiteShell() {
   const mods = document.getElementById('nav-mods');
   mods.classList.remove('sub-nav-btn'); gamesGroup.after(mods);
   const library = nav.querySelector('[data-view="library"]');
-  library.after(nav.querySelector('[data-view="deals"]'));
+  library.closest(".nav-group").after(nav.querySelector('[data-view="deals"]'));
   const feedback = document.getElementById('sidebar-feedback');
   feedback.lastChild.textContent = 'Feedback'; nav.append(feedback);
   const workspace = document.createElement('div'); workspace.className = 'site-workspace';

@@ -69,7 +69,6 @@ const KEEP_ALIVE = new Set([
   "servers",
   "friends",
   "settings",
-  "library",
   "couch",
 ]);
 
@@ -148,6 +147,14 @@ function applyNavChrome(viewName) {
               ? "multiplayer"
               : viewName;
   navBtns.forEach((btn) => {
+    if (btn.dataset.librarySection) {
+      const active = viewName === "library" && btn.dataset.librarySection === (state.currentViewParams?.section || "installed");
+      btn.hidden = viewName !== "library";
+      btn.classList.toggle("active", active);
+      if (active) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+      return;
+    }
     const isGamesParent = btn.dataset.view === "games" && !btn.classList.contains("sub-nav-btn");
     const isEventsParent = btn.dataset.view === "events";
     const isGearParent = btn.dataset.view === "gear";
@@ -178,6 +185,7 @@ function routeKeyFor(viewName, params = {}) {
   if (viewName === "editionDetail") return `editionDetail:${params.gameSlug}:${params.editionSlug}`;
   if (viewName === "eventDetail") return `eventDetail:${params.eventId}`;
   if (viewName === "multiplayer") return `multiplayer:${params.tab || "overview"}`;
+  if (viewName === "library") return "library:" + (params?.section || "installed");
   if (viewName === "editions") return "editions";
   return viewName;
 }
@@ -354,7 +362,7 @@ function wireShell() {
     btn.addEventListener("click", () => {
       if (!btn.dataset.view) return;
 
-      void navigateTo(btn.dataset.view);
+      void navigateTo(btn.dataset.view, btn.dataset.librarySection ? { section: btn.dataset.librarySection } : {});
     });
   });
 

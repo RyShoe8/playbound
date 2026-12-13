@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { canViewAdmin } from "@/lib/adminAccess";
 import { Gamepad2, House, LibraryBig, Puzzle, Shield, Swords } from "lucide-react";
@@ -20,6 +20,7 @@ export function MobileNav() {
   const { data: session } = useSession();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const gamesOpen = pathname === "/discover" || pathname === "/editions" || pathname.startsWith("/games/");
+  const owned = useSearchParams().get("view") === "owned";
   const isAdmin = canViewAdmin(session?.user?.role);
 
   /*
@@ -71,6 +72,8 @@ export function MobileNav() {
           <span className="max-w-full truncate">{label}</span>
         </Link>
         {href === "/discover" && gamesOpen && <Link href="/editions" aria-current={pathname === "/editions" ? "page" : undefined} className="block pb-2 text-center text-xs font-semibold text-primary">Editions</Link>}
+        {href === "/library" && pathname === href && [["/library", "Installed"], ["/library?view=owned", "Owned"]].map(([url, name]) =>
+          <Link key={url} href={url} aria-current={owned === (name === "Owned") ? "page" : undefined} className="block pb-2 text-center text-xs font-semibold text-muted-foreground aria-[current=page]:text-primary">{name}</Link>)}
         </div>
       ))}
     </nav>

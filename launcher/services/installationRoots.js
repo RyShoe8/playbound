@@ -11,7 +11,7 @@ function standardInstallationRoots({ drives = [], env = process.env } = {}) {
     "Ubisoft Games", "Ubisoft Game Launcher\\games", "Ubisoft\\Ubisoft Game Launcher\\games",
     "Battle.net", "Blizzard Entertainment", "XboxGames", "Amazon Games\\Library", "GOG Galaxy\\Games",
     "Riot Games", "Rockstar Games", "Microsoft Games", "Electronic Arts", "Activision", "Bethesda Softworks",
-    "LucasArts", "THQ", "Sierra", "Atari", "2K Games", "id Software"];
+    "Amazon Games", "Legacy Games", "Humble Games Collection", "Game Jolt Games", "itch Games", "SquareEnix", "Grinding Gear Games", "ArenaNet", "LucasArts", "THQ", "Sierra", "Atari", "2K Games", "id Software"];
   const gameRoots = [
     ...require("./eaInventory").eaLibraryRoots(env),
     ...drives.flatMap((drive) => [p.join(drive, "Games"), ...storeFolders.flatMap((folder) => [p.join(drive, folder), p.join(drive, "Games", folder)])]),

@@ -33,3 +33,16 @@ it("keeps each device separate and only accepts game metadata from an authentica
   expect((await ImportedDeviceLibrary.findOne({deviceId:second}).lean())?.games).toMatchObject([game]);
   expect((await ImportedDeviceLibrary.findOne({deviceId:device}).lean())?.games).toEqual([]);
 });
+it("syncs discovered mods per device, preserves them on older clients, and clears a removed mod", async () => {
+  const deviceId = "72811092-ea75-4791-b10f-ab33a515a216";
+  const mod = { slug:"external-workshop-456", title:"My Workshop mod", baseGameSlug:"rimworld" };
+  const post = (mods?: unknown[]) => POST(new Request("http://localhost/api/library/imports", {
+    method:"POST", headers:{ authorization:"Bearer fixture" }, body:JSON.stringify({ deviceId, platform:"win32", games:[], mods }),
+  }));
+  expect((await post([{ ...mod, dir:"private folder" }])).status).toBe(400);
+  expect((await post([mod])).status).toBe(200);
+  await post();
+  expect((await ImportedDeviceLibrary.findOne({deviceId}).lean())?.mods).toMatchObject([mod]);
+  await post([]);
+  expect((await ImportedDeviceLibrary.findOne({deviceId}).lean())?.mods).toEqual([]);
+});

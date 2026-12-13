@@ -18,10 +18,10 @@ function scannerContext(context) {
     ensureGameInstallRecord: record => record || { editions: {} },
     syncGameInstallSummary: record => Object.assign(record, Object.values(record.editions)[0]),
     DEFAULT_EDITION_SLUG: "default",
-    require: name => name === 'node:crypto' ? require(name) : ({ ...inventory,
+    require: name => name.endsWith('/uniqueLibraryInstalls') ? require('./uniqueLibraryInstalls') : name === 'node:crypto' ? require(name) : ({ ...inventory,
       windowsStoreRoots: empty, registeredSteamRoot: async () => null,
       discoverSteamGames: empty, discoverEpicGames: empty, discoverGogGames: empty,
-      discoverXboxGames: empty, discoverRegisteredGames: empty,
+      discoverKnownWindowsGames: empty, discoverXboxGames: empty, discoverRegisteredGames: empty,
     }),
   });
 }
@@ -114,7 +114,7 @@ test("Add Game checks Steam manifests, imports selected non-catalog records, and
     normalizeFsPath: (s) => s.toLowerCase(), setImmediate, win: null,
     catalogEntry: (slug) => slug === entry.slug ? entry : null,
     rememberLocatedRoot: () => {}, markInstalledFromExe: (slug, _entry, exe) => { stored[slug] = { exe }; },
-    require: () => ({ standardInstallationRoots: () => ({}), readStoreInventory: () => [{ slug: "custom-steam-99", title: "Another", store: "steam", storeId: "99", dir: "D:\\Other", exe: "D:\\Other\\game.exe" }] }),
+    require: () => ({ standardInstallationRoots: () => ({gameRoots: []}), readStoreInventory: () => [{ slug: "custom-steam-99", title: "Another", store: "steam", storeId: "99", dir: "D:\\Other", exe: "D:\\Other\\game.exe" }] }),
   };
   scannerContext(context);
   vm.createContext(context);
@@ -160,7 +160,7 @@ test("Epic's manifest executable and launch route survive a catalog folder match
     listUninstallRegistryDump: async () => [], listFixedDriveRoots: () => [], steamLibraryDirs: () => [],
     findExecutable: () => null, normalizeFsPath: (value) => value.toLowerCase(), catalogEntry: () => entry,
     markInstalledFromExe: (slug, _entry, detected) => { stored[slug] = { exe: detected, editions: { default: { exe: detected } } }; },
-    require: () => ({ standardInstallationRoots: () => ({}), readStoreInventory: () => [
+    require: () => ({ standardInstallationRoots: () => ({gameRoots: []}), readStoreInventory: () => [
       { slug: "custom-epic-artifact", title: "Catalog Game", store: "epic", storeId: "Artifact", dir, exe },
     ] }),
   };

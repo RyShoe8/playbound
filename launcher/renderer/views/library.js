@@ -33,6 +33,30 @@ let libraryPage = 0;
 let scanGeneration = 0;
 const pageSize = 60;
 
+let ownedLoaded = false;
+async function showLibrarySection(container, showOwned) {
+  const owned = container.querySelector("#library-owned");
+  if (owned.hidden === showOwned) libraryPage = 0;
+  container.classList.toggle("library-show-owned", showOwned);
+  owned.hidden = !showOwned;
+  if (showOwned && !ownedLoaded) {
+    ownedLoaded = true;
+    try {
+      let base = new URL("../library-owned/", import.meta.url);
+      let view;
+      try { view = await import(new URL("owned.mjs", base).href); }
+      catch {
+        base = new URL("../../../platform/public/library-owned/", import.meta.url);
+        view = await import(new URL("owned.mjs", base).href);
+      }
+      const css = document.createElement("link");
+      css.rel = "stylesheet"; css.href = new URL("owned.css", base).href; owned.appendChild(css);
+      const panel = document.createElement("div"); owned.appendChild(panel);
+      await view.mountOwned(panel, body => window.playbound.ownedStoreLibrary(body), url => window.playbound.openExternal(url), () => window.playbound.localStoreLibraries());
+    } catch { ownedLoaded = false; owned.textContent = "Could not load Owned. Select Owned to retry."; }
+  }
+}
+
 function ensureLibraryShell() {
   const container = views.library;
   if (container.querySelector("#library-list")) return false;
@@ -45,10 +69,6 @@ function ensureLibraryShell() {
       </div>
       <button class="btn-primary btn-sm" type="button" id="btn-library-add">Find installed games</button>
     </div>
-    <nav aria-label="Library sections" class="library-sections">
-      <button type="button" data-library-section="installed" aria-pressed="true">Installed</button>
-      <button type="button" data-library-section="owned" aria-pressed="false">Owned</button>
-    </nav>
     <section hidden id="library-owned" class="pb-owned"></section>
     <h2 class="library-collection-title">Your PlayBound collection</h2>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
@@ -63,34 +83,6 @@ function ensureLibraryShell() {
     <div id="library-list" class="library-grid" style="margin-top: 20px"></div>
   `;
 
-  const owned = container.querySelector("#library-owned");
-  let ownedLoaded = false;
-  for (const tab of container.querySelectorAll("[data-library-section]")) {
-    tab.onclick = async () => {
-      const showOwned = tab.dataset.librarySection === "owned";
-      for (const item of container.querySelectorAll("[data-library-section]")) item.setAttribute("aria-pressed", String(item === tab));
-      container.classList.toggle("library-show-owned", showOwned);
-      owned.hidden = !showOwned;
-      libraryPage = 0;
-      if (librarySnapshot) paintLibraryList(container.querySelector("#library-list"), librarySnapshot);
-      if (showOwned && !ownedLoaded) {
-        ownedLoaded = true;
-        try {
-          let base = new URL("../library-owned/", import.meta.url);
-          let view;
-          try { view = await import(new URL("owned.mjs", base).href); }
-          catch {
-            base = new URL("../../../platform/public/library-owned/", import.meta.url);
-            view = await import(new URL("owned.mjs", base).href);
-          }
-          const css = document.createElement("link");
-          css.rel = "stylesheet"; css.href = new URL("owned.css", base).href; owned.appendChild(css);
-          const panel = document.createElement("div"); owned.appendChild(panel);
-          await view.mountOwned(panel, body => window.playbound.ownedStoreLibrary(body), url => window.playbound.openExternal(url), () => window.playbound.localStoreLibraries());
-        } catch { ownedLoaded = false; owned.textContent = "Could not load Owned. Select Owned to retry."; }
-      }
-    };
-  }
   const order = container.querySelector("#library-order");
   order.value = localStorage.getItem("pb-library-order") || "title";
   enhanceSelect(order);
@@ -184,7 +176,7 @@ function paintLibraryList(list, snapshot) {
     if (game.exe && game.editionSlug && !baseEditions.has(game.editionSlug)) localEditions.add(game.slug + "/" + game.editionSlug);
   }
   document.getElementById("library-count").textContent =
-    `${localGames.size} ${localGames.size === 1 ? "game" : "games"} · ${localEditions.size} ${localEditions.size === 1 ? "edition" : "editions"} installed here`;
+    `${localGames.size} ${localGames.size === 1 ? "game" : "games"} · ${localEditions.size} ${localEditions.size === 1 ? "edition" : "editions"} · ${installedMods.length} ${installedMods.length === 1 ? "mod" : "mods"} installed here`;
 
   const hasAnyGames = hasLocalGames || hasMods || otherDeviceSlugs.length > 0;
 
@@ -236,7 +228,7 @@ function paintLibraryList(list, snapshot) {
       approxSize: catEntry?.approxSize || "",
       testing: Boolean(catEntry?.testing || catEntry?.status === "testing"),
     });
-    addRow(title, false, () => buildLibraryGameBlock(cloudGame, [], modTitles, { ownedElsewhere: true, catalogEntry: catEntry }), slug, "", cloudGame.genres);
+    addRow(title, false, () => buildLibraryGameBlock(cloudGame, installedMods.filter(m => m.baseGameSlug === slug), modTitles, { ownedElsewhere: true, catalogEntry: catEntry }), slug, "", cloudGame.genres);
   }
 
   const orphanMods = installedMods.filter(
@@ -393,6 +385,7 @@ async function renderLibraryList() {
 async function renderLibraryView(options = {}) {
   const container = views.library;
   ensureLibraryShell();
+  void showLibrarySection(container, state.currentViewParams?.section === "owned");
   const list = document.getElementById("library-list");
   const local = await loadLibraryLocalData();
   const hasLocal = local.installed.length > 0 || local.installedMods.length > 0;
@@ -1362,12 +1355,27 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
     }
   }
 
-  if (gameMods.length) {
+  if (gameMods.length || game.dir) {
     // Nested inside the card, under a divider, so mods read as belonging to
     // the game above them rather than as a separate floating panel.
     const extra = document.createElement("div");
     extra.className = "library-card-extra";
-    extra.appendChild(buildModsDisclosure(gameMods, modTitles));
+    if (gameMods.length) extra.appendChild(buildModsDisclosure(gameMods, modTitles));
+    if (game.dir) {
+      const link = document.createElement("button");
+      link.className = "btn-secondary btn-sm";
+      link.type = "button";
+      link.textContent = "Link installed mod folder";
+      link.onclick = async () => {
+        try {
+          if (await window.playbound.linkInstalledMod(game.slug)) {
+            cacheInvalidate("installedMods");
+            await api.renderLibraryView();
+          }
+        } catch (err) { setStatus(err.message, true); }
+      };
+      extra.appendChild(link);
+    }
     block.appendChild(extra);
   }
   return block;
@@ -2082,6 +2090,40 @@ function buildModsDisclosure(gameMods, modTitles) {
       <button type="button" class="library-mod-title linkish" title="${escapeHtml(title)}">${escapeHtml(title)}</button>
       <div class="library-action-group library-mod-actions"></div>
     `;
+    if (mod.external) {
+      const label = document.createElement("span");
+      label.textContent = title;
+      row.querySelector(".library-mod-title").replaceWith(label);
+      const actions = row.querySelector(".library-mod-actions");
+      const folder = document.createElement("button");
+      folder.type = "button";
+      folder.className = "btn-secondary btn-sm";
+      folder.textContent = "Open mod folder";
+      folder.onclick = () => window.playbound.openFolder(mod.dir).catch(err => setStatus(err.message, true));
+      actions.appendChild(folder);
+      if (mod.manual) {
+        const unlink = document.createElement("button");
+        unlink.type = "button";
+        unlink.className = "btn-secondary btn-sm";
+        unlink.textContent = "Unlink folder";
+        unlink.onclick = async () => {
+          await window.playbound.unlinkInstalledMod(mod.slug);
+          cacheInvalidate("installedMods");
+          await api.renderLibraryView();
+        };
+        actions.appendChild(unlink);
+      }
+      if (mod.workshopId) {
+        const workshop = document.createElement("button");
+        workshop.type = "button";
+        workshop.className = "btn-primary btn-sm";
+        workshop.textContent = "Manage in Workshop";
+        workshop.onclick = () => window.playbound.openExternal("https://steamcommunity.com/sharedfiles/filedetails/?id=" + mod.workshopId).catch(err => setStatus(err.message, true));
+        actions.appendChild(workshop);
+      }
+      panel.appendChild(row);
+      continue;
+    }
     row.querySelector(".library-mod-title")?.addEventListener("click", (e) => {
       e.stopPropagation();
       api.openModDetail(mod.slug, "library");

@@ -4,10 +4,20 @@
 ; Match the launcher's dark surface and sky-blue accent during the native
 ; copy/install step, before the branded first-run experience can open.
 ; These definitions must precede electron-builder's MUI page declarations.
-!define MUI_BGCOLOR "0C0A12"
-!define MUI_TEXTCOLOR "F1EFF6"
-!define MUI_INSTFILESPAGE_COLORS "38BDF8 0C0A12"
+!define MUI_BGCOLOR "0B141D"
+!define MUI_TEXTCOLOR "F4F8FB"
+!define MUI_INSTFILESPAGE_COLORS "38BDF8 0B141D"
 !define MUI_INSTFILESPAGE_PROGRESSBAR "colored"
+
+!define MUI_FONT "Segoe UI"
+!define MUI_WELCOMEPAGE_TITLE "Welcome to PlayBound"
+!define MUI_WELCOMEPAGE_TEXT "Install PlayBound to bring your games, friends, and parties together on this PC."
+!define MUI_FINISHPAGE_TITLE "PlayBound is ready"
+!define MUI_FINISHPAGE_TEXT "Open your library to find installed games or start a party with friends."
+!macro customWelcomePage
+  !insertmacro skipPageIfUpdated
+  !insertmacro MUI_PAGE_WELCOME
+!macroend
 
 !macro customInstall
   ; Refresh existing shortcuts even when electron-builder keeps them on update.

@@ -2,6 +2,27 @@ import { NextResponse } from "next/server";
 
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const xbox = /^custom-xbox-([a-z0-9]{12})$/i.exec(slug);
+  if (xbox) {
+    const id = xbox[1].toUpperCase();
+    try {
+      const response = await fetch(`https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${id}&market=US&languages=en-US`, {
+        next: { revalidate: 86400 }, signal: AbortSignal.timeout(4000),
+      });
+      if (response.ok) {
+        const { Products } = await response.json();
+        const images = Products?.find((p: { ProductId: string }) => p.ProductId === id)?.LocalizedProperties?.[0]?.Images;
+        for (const purpose of ["BoxArt", "Poster", "Tile", "SuperHeroArt"]) {
+          const uri = images?.find((i: { ImagePurpose: string }) => i.ImagePurpose === purpose)?.Uri;
+          if (!uri) continue;
+          const url = new URL(uri.startsWith("//") ? "https:" + uri : uri);
+          if (url.protocol === "https:" && url.hostname === "store-images.s-microsoft.com" && !url.username && !url.password && !url.port)
+            return NextResponse.redirect(url, { headers: { "Cache-Control": "public, max-age=86400" } });
+        }
+      }
+    } catch { /* The client tries the exact-title fallback. */ }
+    return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=300" } });
+  }
   const match = /^custom-(steam|gog)-([1-9]\d{0,15})$/.exec(slug);
   if (!match) {
     // Some stores expose an installation identity but no portable artwork URL.
@@ -9,11 +30,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     const title = new URL(req.url).searchParams.get("title")?.trim();
     if (!/^custom-[a-z0-9_-]{1,153}$/i.test(slug) || !title || title.length > 256)
       return new Response(null, { status: 404 });
+    const normalize = (s: string) => s.replace(/[™®]/g, "").normalize("NFKC").trim().toLowerCase();
     const lookup = new URL("https://store.steampowered.com/api/storesearch/");
     lookup.search = new URLSearchParams({ term: title, l: "english", cc: "US" }).toString();
     try {
       const res = await fetch(lookup, { next: { revalidate: 86400 }, signal: AbortSignal.timeout(4000) });
-      const normalize = (s: string) => s.replace(/[™®]/g, "").normalize("NFKC").trim().toLowerCase();
+
       if (res.ok) {
         const items = (await res.json()).items as {id: number; name: string; type?: string}[] | undefined;
         const matches = items?.filter(i => typeof i.name === "string" && Number.isSafeInteger(i.id) &&
@@ -23,6 +45,21 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
           {headers: {"Cache-Control":"public, max-age=86400"}});
       }
     } catch { /* Keep the title tile when an exact artwork match is unavailable. */ }
+    try {
+      const query = new URLSearchParams({ query: title, limit: "10", locale: "en-US", countryCode: "US", currencyCode: "USD" });
+      const response = await fetch("https://catalog.gog.com/v1/catalog?" + query, {
+        next: { revalidate: 86400 }, signal: AbortSignal.timeout(4000),
+      });
+      if (response.ok) {
+        const { products } = await response.json();
+        const games = products?.filter((p: { title?: string }) => typeof p.title === "string" && normalize(p.title) === normalize(title));
+        if (games?.length === 1) {
+          const url = new URL(games[0].coverHorizontal || games[0].coverVertical);
+          if (url.protocol === "https:" && /^images(?:-[1-4])?\.gog-statics\.com$/.test(url.hostname) && !url.username && !url.password && !url.port)
+            return NextResponse.redirect(url, { headers: { "Cache-Control": "public, max-age=86400" } });
+        }
+      }
+    } catch { /* No usable store art. */ }
     return new Response(null, { status: 404, headers: { "Cache-Control": "public, max-age=3600" } });
   }
   const [, store, id] = match;

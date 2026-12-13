@@ -299,3 +299,5 @@
 .party-req-body .pb-component { background: rgba(11, 20, 29, 0.55); }
 .party-req-body .pb-component-icon { width: 34px; height: 34px; }
 .party-req-body .pb-component-icon .pb-prompt-svg { width: 20px; height: 20px; }
+
+.pb-prompt-wordmark { display: block; width: 138px; height: auto; margin-bottom: 20px; }

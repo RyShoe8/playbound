@@ -13,7 +13,8 @@ function publicCover(value: unknown) {
   try {
     const u = new URL(value);
     if (u.protocol !== "https:" || u.username || u.password || u.port || u.search || u.hash) return undefined;
-    if (!/^(?:images\.gog\.com|images(?:-[1-4])?\.gog-statics\.com|(?:cdn\d*|store)\.epicgames\.com|cdn\d*\.unrealengine\.com|(?:shared|cdn)\.(?:cloudflare|akamai)\.steamstatic\.com|images-na\.ssl-images-amazon\.com|m\.media-amazon\.com|store-images\.s-microsoft\.com|assets\.xboxservices\.com|img\.itch\.zone)$/i.test(u.hostname)) return undefined;
+    const storeHosts = ["cmsassets.rgpub.io", "media.contentapi.ea.com", "media-rockstargames-com.akamaized.net", "staticctf.akamaized.net", "blz-contentstack-images.akamaized.net", "hb.imgix.net", "m.gjcdn.net"];
+    if (!storeHosts.includes(u.hostname) && !/^(?:images\.gog\.com|images(?:-[1-4])?\.gog-statics\.com|(?:cdn\d*|store)\.epicgames\.com|cdn\d*\.unrealengine\.com|(?:shared|cdn)\.(?:cloudflare|akamai)\.steamstatic\.com|images-na\.ssl-images-amazon\.com|m\.media-amazon\.com|store-images\.s-microsoft\.com|assets\.xboxservices\.com|img\.itch\.zone)$/i.test(u.hostname)) return undefined;
     return u.href;
   } catch { return undefined; }
 }

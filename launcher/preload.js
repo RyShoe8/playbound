@@ -63,6 +63,8 @@ contextBridge.exposeInMainWorld("playbound", {
   postTelemetry: (payload) => ipcRenderer.invoke("post-telemetry", payload),
   uninstall: (slug, editionSlug) => ipcRenderer.invoke("uninstall", slug, editionSlug || null),
   getInstalled: () => ipcRenderer.invoke("get-installed"),
+  linkInstalledMod: slug => ipcRenderer.invoke("link-installed-mod", slug),
+  unlinkInstalledMod: slug => ipcRenderer.invoke("unlink-installed-mod", slug),
   getInstalledMods: () => ipcRenderer.invoke("get-installed-mods"),
   localStoreLibraries: () => ipcRenderer.invoke("local-store-libraries"),
   ownedStoreLibrary: (body) => ipcRenderer.invoke("owned-store-library", body),

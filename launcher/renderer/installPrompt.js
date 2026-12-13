@@ -90,10 +90,11 @@ function render(spec) {
     root.innerHTML = `
       <div class="pb-prompt-sheet">
         <div class="pb-prompt-glow" aria-hidden="true"></div>
+        <img class="pb-prompt-wordmark" src="../assets/logo-on-dark.svg" alt="PlayBound">
         <header class="pb-prompt-head">
           <div class="pb-prompt-badge">${promptIcon(icon)}</div>
           <div>
-            <div class="pb-prompt-eyebrow"><img src="../assets/icon-small.svg" alt="" width="14" height="14">${esc(spec.eyebrow || "PlayBound")}</div>
+            <div class="pb-prompt-eyebrow">${esc(spec.eyebrow || "PlayBound")}</div>
             <h2 id="pb-prompt-title" class="pb-prompt-title">${esc(spec.title)}</h2>
           </div>
         </header>

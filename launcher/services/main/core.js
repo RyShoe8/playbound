@@ -378,7 +378,7 @@ async function postLibraryBatch(token, installs, modInstalls, prune) {
   );
 }
 
-async function runLibrarySync() {
+async function runLibrarySync(readExternalMods = async () => []) {
   const settings = loadSettings();
   const token = settings.launcherToken;
   if (!token) return { synced: 0, skipped: [], error: null };
@@ -387,9 +387,13 @@ async function runLibrarySync() {
   const installs = [];
   const importedGames = [];
   const matchable = new Set(settings.matchableImports || []);
+  const records = Object.entries(state).filter(([slug, raw]) => slug !== "__mods__" && raw && typeof raw === "object")
+    .map(([slug, raw]) => ({ ...raw, slug }));
+  const visible = new Set(require("../uniqueLibraryInstalls").uniqueLibraryInstalls(records.filter(record => exeOnDisk(record))).map(record => record.slug));
   for (const [slug, raw] of Object.entries(state)) {
     if (slug === "__mods__") continue;
     if (!raw || typeof raw !== "object") continue;
+    if (raw.custom && exeOnDisk(raw) && !visible.has(slug)) continue;
     const game = ensureGameInstallRecord(raw);
     if (game.custom && /^custom-[a-z0-9_-]{1,153}$/i.test(slug)) {
       importedGames.push({ slug, matchable: matchable.has(slug) && Boolean(game.steamImportId ? fs.existsSync(game.dir) && exeOnDisk(game) : exeOnDisk(game)), title: String(game.title || slug).slice(0, 256) });
@@ -440,12 +444,13 @@ async function runLibrarySync() {
 
   try {
     const deviceId = getRemoteDeviceId();
-    const importFingerprint = crypto.createHash("sha256").update(JSON.stringify([getApiBase(), token, deviceId, process.platform, importedGames])).digest("hex");
+    const mods = (await readExternalMods()).map(({ slug, title, baseGameSlug }) => ({ slug, title, baseGameSlug }));
+    const importFingerprint = crypto.createHash("sha256").update(JSON.stringify([getApiBase(), token, deviceId, process.platform, importedGames, mods])).digest("hex");
     let snapshotReady = loadSettings().lastImportFingerprint === importFingerprint;
     if (!snapshotReady) {
       const response = await apiFetch(getApiBase() + "/api/library/imports", {
         method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
-        body: JSON.stringify({ deviceId, platform: process.platform, games: importedGames }),
+        body: JSON.stringify({ deviceId, platform: process.platform, games: importedGames, mods }),
       }, LIBRARY_BATCH_TIMEOUT_MS).catch(() => null);
       snapshotReady = Boolean(response?.ok);
       if (snapshotReady) saveSettings({ ...loadSettings(), lastImportFingerprint: importFingerprint });
