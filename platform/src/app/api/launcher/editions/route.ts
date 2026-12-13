@@ -1,3 +1,4 @@
+import { completionTimes } from "@/lib/completionTimes";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getGame, listGames } from "@/lib/catalog";
@@ -74,6 +75,7 @@ export async function GET(req: Request) {
           editionId: edition.id,
           editionSlug: edition.slug,
           editionName: edition.name,
+          completionTimes: completionTimes(game.slug, edition.virtual ? undefined : edition.slug),
           editionType: edition.type,
           isDefault: edition.isDefault,
           virtual: edition.virtual,

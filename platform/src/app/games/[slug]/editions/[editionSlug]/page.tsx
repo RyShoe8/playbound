@@ -1,3 +1,4 @@
+import { CompletionTimes } from "@/components/CompletionTimes";
 import { GameSoundtrack } from "@/components/GameSoundtrack";
 import Link from "next/link";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -856,6 +857,7 @@ function OverviewTab({
       </div>
 
       <aside className="min-w-0 space-y-6">
+        <CompletionTimes gameSlug={game.slug} editionSlug={edition.slug} />
         {liveStats && <ActivityStatsCard
           playingNow={liveStats.playingNow}
           rows={[

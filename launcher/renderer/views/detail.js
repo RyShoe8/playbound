@@ -394,6 +394,19 @@ function classifyMediaUrl(src) {
   return { kind: "direct", src: url };
 }
 
+export function buildCompletionTimesHtml(times) {
+  if (!Array.isArray(times?.rows) || !times.rows.length) return "";
+  return `<section class="detail-sidebar-card">
+    <div class="detail-sidebar-title"><span>How long to beat</span></div>
+    ${times.scope ? `<p class="detail-commerce-note">${escapeHtml(times.scope)}</p>` : ""}
+    ${times.rows.map(row => `<div class="detail-sidebar-row" title="${escapeHtml(String(row.reports))} player reports">
+      <span class="detail-sidebar-label">${escapeHtml(row.label)}</span>
+      <strong class="detail-sidebar-val">${escapeHtml(row.duration)}</strong>
+    </div>`).join("")}
+    <p class="detail-commerce-note">Player estimates from HowLongToBeat</p>
+  </section>`;
+}
+
 function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
   const dev = detail.developer || detail.developerName || "Independent";
   const pub = detail.publisher || "—";
@@ -416,6 +429,7 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
     <aside class="detail-overview-sidebar">
       <!-- Activity leads the sidebar: it is the only part that changes while
            you are looking at the page, and it fills in after the paint. -->
+      ${buildCompletionTimesHtml(detail.completionTimes)}
       <div id="detail-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats) : ""}</div>
       <div class="detail-sidebar-card">
         <div class="detail-sidebar-title">
@@ -2982,6 +2996,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           </div>
 
           <aside class="detail-overview-sidebar">
+            ${buildCompletionTimesHtml(edition.completionTimes)}
             <div id="edition-activity-slot">${liveStats ? buildActivityPanelHtml(liveStats, "Edition Activity") : ""}</div>
 
             <div class="detail-sidebar-card">

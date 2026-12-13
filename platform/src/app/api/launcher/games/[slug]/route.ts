@@ -1,3 +1,4 @@
+import { completionTimes } from "@/lib/completionTimes";
 import { physicalCopies } from "@/lib/commerce/physicalCopies";
 import { modSourceNotice } from "@/lib/modSourceReview";
 import { NextResponse } from "next/server";
@@ -81,6 +82,7 @@ export async function GET(
       {
         slug: game.slug,
         title: game.title,
+        completionTimes: completionTimes(game.slug),
         blurb: game.tagline,
         description: game.description,
         longDescription: game.longDescription || null,
