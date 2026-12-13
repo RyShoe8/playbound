@@ -1,5 +1,7 @@
 import { isBaseEditionSlug } from "@/lib/playTogether/editionMatch";
-import { OwnedStoreLibraryPanel } from "@/components/OwnedStoreLibraryPanel";
+import { OwnedStoreImportButton } from "@/components/OwnedStoreLibraryPanel";
+import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
+import { ownedStoreActions, ownedStoreCover, ownedStoreSlug, uniqueOwnedStoreGames, type OwnedStoreGame } from "@/lib/ownedStoreGames";
 import ImportedDeviceLibrary from "@/lib/models/ImportedDeviceLibrary";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -82,6 +84,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   /** Cross-platform-ineligible titles still owned only on other devices. */
   let installCounts: { games: number; editions: number; mods: number } | null = null;
   let hiddenElsewhereCount = 0;
+  let ownedStoreGames: OwnedStoreGame[] = [];
 
   const userAgent = (await headers()).get("user-agent") || "";
   const viewerPlatform = platformFromUserAgent(userAgent);
@@ -90,7 +93,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
 
   try {
     await dbConnect();
-    const [rows, modRows, devices] = await Promise.all([
+    const [rows, modRows, devices, storeLibraries] = await Promise.all([
       LibraryEntry.find({
         userId: session.user.id,
         $or: [{ installed: true }, { saved: true }],
@@ -104,8 +107,10 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         .sort({ updatedAt: -1 })
         .lean(),
       ImportedDeviceLibrary.find({ userId: session.user.id }).select("games mods").lean<typeof importedDevices>(),
+      ownedView ? OwnedStoreLibrary.find({ userId: session.user.id }).select("games -_id").lean<{ games: OwnedStoreGame[] }[]>() : [],
     ]);
     importedDevices = devices;
+    ownedStoreGames = uniqueOwnedStoreGames(storeLibraries);
     const installedGames = new Set(devices.flatMap(device => device.games.map(game => game.slug)));
     const installedEditions = new Set<string>();
     for (const row of rows) {
@@ -198,7 +203,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const importedOrphans = [...imported.values()].filter(game => !knownSlugs.has(game.slug)).map(game => ({
     gameSlug: game.slug, title: game.title, installed: false, saved: true, ownedElsewhere: true, imported: true,
   }));
-  const hasAny = entries.length > 0 || importedOrphans.length > 0;
+  const hasAny = entries.length > 0 || importedOrphans.length > 0 || ownedStoreGames.length > 0;
 
   const allMods = await listMods({ includeAliases: true });
   const modBySlug = new Map(allMods.map((m) => [m.slug, m]));
@@ -223,6 +228,21 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     return { ...entry, genre: match?.genres[0], coverImage: match?.coverImage ||
       (/^custom-/.test(entry.gameSlug) ? `/api/library/artwork/${encodeURIComponent(entry.gameSlug)}?title=${encodeURIComponent(entry.title)}` : undefined) };
   });
+  /*
+   * Store-owned games join the same grid on Owned. A title already in the
+   * library (catalog game or launcher import) keeps its richer card instead.
+   */
+  const shownTitles = new Set([...games.map(game => game.title), ...importsWithArt.map(entry => entry.title)].map(title => title.trim().toLowerCase()));
+  const storeOrphans = ownedStoreGames.filter(game => {
+    const key = game.title.trim().toLowerCase();
+    if (shownTitles.has(key)) return false;
+    shownTitles.add(key);
+    return true;
+  }).map(game => ({
+    gameSlug: ownedStoreSlug(game), title: game.title, installed: false, saved: true, imported: true,
+    genre: catalogByTitle.get(game.title.trim().toLowerCase())?.genres[0],
+    coverImage: ownedStoreCover(game), store: game.store, storeActions: ownedStoreActions(game),
+  }));
   const installableGames = allGames
     .filter(isLauncherInstallable)
     .map((g) => ({ slug: g.slug, title: g.title }))
@@ -234,7 +254,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
    */
   const localSlugs = new Set(entries.filter(entry => entry.installed).map(entry => entry.gameSlug));
   const libraryGames = [...games].sort((a, b) => a.title.localeCompare(b.title));
-  const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importsWithArt].sort((a, b) =>
+  const libraryOrphans = [...orphanEntries.filter(entry => !imported.has(entry.gameSlug)), ...importsWithArt, ...(ownedView ? storeOrphans : [])].sort((a, b) =>
     String(a.gameSlug).localeCompare(String(b.gameSlug))
   );
 
@@ -248,6 +268,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
             </span>
           )}</h1>
         </div>
+        {ownedView && <OwnedStoreImportButton />}
         {viewerPlatform === "desktop" && <a className="inline-flex items-center rounded-full border border-border px-4 py-2 text-sm font-bold" href={launcherKnown || importedDevices.length ? "playbound://import-library" : downloadUrl}>
           {launcherKnown || importedDevices.length ? "Find installed games" : "Get launcher to import games"}
         </a>}
@@ -264,8 +285,6 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         )}
       </div>
 
-      {ownedView && <OwnedStoreLibraryPanel />}
-      {ownedView && hasAny && <h2 className="text-lg font-bold">Your PlayBound collection</h2>}
       {hiddenElsewhereCount > 0 && (
         <p className="rounded-xl border border-border bg-secondary/40 px-4 py-3 text-sm text-muted-foreground">
           {hiddenElsewhereCount} more game{hiddenElsewhereCount === 1 ? "" : "s"} only on other
@@ -273,11 +292,13 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
         </p>
       )}
 
-      {!hasAny && ownedView ? null : !hasAny ? (
+      {!hasAny ? (
         <div className="space-y-4">
           <EmptyHint icon={LibraryBig}>
             {hiddenElsewhereCount > 0
               ? `Nothing playable on ${LIBRARY_PLATFORM_LABELS[viewerPlatform]} yet — your ${hiddenElsewhereCount} game${hiddenElsewhereCount === 1 ? "" : "s"} stay on another device.`
+              : ownedView
+              ? "No owned games yet. Import a store library, or open a game page and add one you already own."
               : "Your library is empty. Install with the PlayBound app, or open a game page and add one you already own."}
           </EmptyHint>
           <div className="flex flex-wrap justify-center gap-2">

@@ -14,6 +14,28 @@ export function parseLibraryFile(text, filename) {
   })) };
 }
 
+/** Same slug the web Library uses (src/lib/ownedStoreGames.ts), so Sources filters match. */
+export function storeSlug(game) {
+  const store = String(game.store || "");
+  const key = /^steam$/i.test(store) ? "steam" : /^gog(?:\.com| galaxy)?$/i.test(store) ? "gog"
+    : /^epic(?: games(?: store)?)?$/i.test(store) ? "epic"
+    : /^(?:xbox(?: game pass)?|microsoft(?: store)?|windows store)$/i.test(store) ? "xbox"
+    : store.toLowerCase().replace(/[^a-z0-9]+/g, "") || "store";
+  return "custom-" + key + "-" + String(game.id).replace(/[^A-Za-z0-9_.-]+/g, "_");
+}
+
+/** Every imported store game once, A–Z, from the /api/library/owned response. */
+export function uniqueStoreGames(libraries) {
+  const unique = new Map();
+  for (const lib of libraries || []) for (const game of lib.games || []) {
+    if (!game?.store || !game.id || !game.title) continue;
+    const key = JSON.stringify([game.store.toLowerCase(), game.id]);
+    const previous = unique.get(key);
+    unique.set(key, { ...game, playniteId: game.playniteId || previous?.playniteId, coverUrl: game.coverUrl || previous?.coverUrl });
+  }
+  return [...unique.values()].sort((a,b) => a.title.localeCompare(b.title) || a.store.localeCompare(b.store));
+}
+
 export function coverSources(game) {
   const origin = location.protocol === "file:" ? "https://playbound.club" : location.origin;
   const base = origin + "/api/library/artwork/";
@@ -36,15 +58,19 @@ export function storeActions(game) {
   return actions;
 }
 
-export async function mountOwned(root, request, openLink, localLibraries) {
-  root.innerHTML = `<div class="pb-owned-import"><details><summary>Import store libraries</summary>
+/**
+ * importOnly: just the import, sync and remove controls. The Library grid
+ * shows the owned games themselves, so the list here is left out.
+ */
+export async function mountOwned(root, request, openLink, localLibraries, { importOnly = false, onChange } = {}) {
+  root.innerHTML = `<div class="pb-owned-import"><details${importOnly ? " open" : ""}><summary>Import store libraries</summary>
     <form><label>Public Steam library <input name="steamId" inputmode="numeric" pattern="7656119[0-9]{10}" placeholder="17-digit SteamID" required></label><button>Import Steam games</button></form>
     <p>For other stores, <a href="https://playbound.club/library-owned/PlayBoundLibrary.pext">download the Playnite exporter</a>. Open it in Playnite, then choose Extensions → PlayBound → Export library for PlayBound.</p>
     <label>Import exported games <input type="file" accept=".json,application/json"></label>
     <p>Also accepts Heroic’s GOG, Epic and Amazon library JSON files. Importing replaces the previous list from that source.</p>
     <div data-sources></div></details></div>
-    <div data-sync></div><p role="status" aria-live="polite"></p><div class="pb-owned-tools"><input type="search" aria-label="Search owned games" placeholder="Search owned games"><select aria-label="Filter by store"></select></div>
-    <ul class="pb-owned-list"></ul><nav aria-label="Owned games pages"></nav>`;
+    <div data-sync></div><p role="status" aria-live="polite"></p>${importOnly ? "" : `<div class="pb-owned-tools"><input type="search" aria-label="Search owned games" placeholder="Search owned games"><select aria-label="Filter by store"></select></div>
+    <ul class="pb-owned-list"></ul><nav aria-label="Owned games pages"></nav>`}`;
   const status = root.querySelector('[role=status]');
   const list = root.querySelector("ul"), nav = root.querySelector("nav");
   const search = root.querySelector('[type=search]'), stores = root.querySelector("select");
@@ -54,6 +80,7 @@ export async function mountOwned(root, request, openLink, localLibraries) {
     el.type = "button"; el.textContent = title; el.onclick = action; return el;
   }
   function paint() {
+    if (importOnly) return;
     const query = search.value.trim().toLowerCase();
     const matches = games.filter(game => (!stores.value || game.store === stores.value) && game.title.toLowerCase().includes(query));
     const pages = Math.max(1, Math.ceil(matches.length / 60));
@@ -92,7 +119,7 @@ export async function mountOwned(root, request, openLink, localLibraries) {
       nav.append(back, "Page " + (page+1) + " of " + pages, next);
     }
   }
-  async function refresh() {
+  async function refresh(changed = true) {
     const result = await request();
     const sources = root.querySelector("[data-sources]");
     sources.replaceChildren();
@@ -101,13 +128,9 @@ export async function mountOwned(root, request, openLink, localLibraries) {
       try { await request({remove: lib.source}); await refresh(); status.textContent = "Removed imported list."; }
       catch (e) { status.textContent = e.message; }
     }));
-    const unique = new Map();
-    for (const lib of result.libraries) for (const game of lib.games) {
-      const key = JSON.stringify([game.store.toLowerCase(), game.id]);
-      const previous = unique.get(key);
-      unique.set(key, { ...game, playniteId: game.playniteId || previous?.playniteId, coverUrl: game.coverUrl || previous?.coverUrl });
-    }
-    games = [...unique.values()].sort((a,b) => a.title.localeCompare(b.title) || a.store.localeCompare(b.store));
+    games = uniqueStoreGames(result.libraries);
+    if (changed) onChange?.(games);
+    if (importOnly) { status.textContent ||= games.length ? games.length + " store games imported." : ""; return; }
     stores.replaceChildren(new window.Option("All stores",""), ...[...new Set(games.map(g => g.store))].sort().map(s => new window.Option(s,s)));
     page = 0; paint();
   }
@@ -131,7 +154,7 @@ export async function mountOwned(root, request, openLink, localLibraries) {
       } catch (e) { status.textContent = e.message; }
     }));
   }
-  search.oninput = stores.onchange = () => { page = 0; paint(); };
+  if (!importOnly) search.oninput = stores.onchange = () => { page = 0; paint(); };
   root.querySelector("form").onsubmit = async event => {
     event.preventDefault();
     try { await save({steamId: root.querySelector("[name=steamId]").value.trim()}); }
@@ -149,5 +172,5 @@ export async function mountOwned(root, request, openLink, localLibraries) {
   };
   const exporter = root.querySelector("a");
   exporter.onclick = event => { event.preventDefault(); void openLink(exporter.href); };
-  try { await refresh(); } catch (e) { status.textContent = e.message; }
+  try { await refresh(false); } catch (e) { status.textContent = e.message; }
 }
