@@ -1,20 +1,4 @@
 {
-  "id": "cwr3-workshop-install-20261213",
-  "operations": [
-    {
-      "kind": "edition",
-      "key": "arma-3/cold-war-rearmed-iii",
-      "expected": {
-        "installMethod": "manual",
-        "installConfig.external_installer": null
-      },
-      "set": {
-        "installMethod": "external_installer",
-        "installConfig.external_installer": {
-          "url": "steam://url/CommunityFilePage/2316343124",
-          "instructions": "Opens Cold War Rearmed III on the Steam Workshop. Click Subscribe, then Subscribe to all so Steam adds CBA_A3 and the four CUP packs too. Subscribe to a CWR III mission or campaign as well. When the downloads finish, open the Arma 3 Launcher, enable the mods under Mods and press Play."
-        }
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
