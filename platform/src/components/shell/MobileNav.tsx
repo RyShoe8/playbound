@@ -4,15 +4,16 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { canViewAdmin } from "@/lib/adminAccess";
-import { Gamepad2, House, LibraryBig, Puzzle, Shield, Swords } from "lucide-react";
+import { NavIcon } from "@/components/shell/NavIcon";
+import type { NavIconName } from "@/components/shell/navIcons";
 import { cn } from "@/lib/utils";
 
-const items = [
-  { href: "/", label: "Home", icon: House },
-  { href: "/discover", label: "Games", icon: Gamepad2 },
-  { href: "/mods", label: "Mods", icon: Puzzle },
-  { href: "/multiplayer", label: "Multiplayer", icon: Swords },
-  { href: "/library", label: "Library", icon: LibraryBig },
+const items: { href: string; label: string; icon: NavIconName }[] = [
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/discover", label: "Games", icon: "games" },
+  { href: "/mods", label: "Mods", icon: "mods" },
+  { href: "/multiplayer", label: "Multiplayer", icon: "multiplayer" },
+  { href: "/library", label: "Library", icon: "library" },
 ];
 
 export function MobileNav() {
@@ -28,7 +29,7 @@ export function MobileNav() {
    * column count and the items it has to fit can never disagree.
    */
   const navItems = isAdmin
-    ? [...items, { href: "/admin", label: "Admin", icon: Shield }]
+    ? [...items, { href: "/admin", label: "Admin", icon: "admin" as const }]
     : items;
 
   return (
@@ -57,7 +58,7 @@ export function MobileNav() {
         isAdmin ? "grid-cols-6" : "grid-cols-5"
       )}
     >
-      {navItems.map(({ href, label, icon: Icon }) => (
+      {navItems.map(({ href, label, icon }) => (
         <div key={href} className="min-w-0">
         <Link
           key={href}
@@ -67,7 +68,7 @@ export function MobileNav() {
             isActive(href) ? "text-primary" : "text-muted-foreground"
           )}
         >
-          <Icon className="size-5 shrink-0" />
+          <NavIcon name={icon} size={20} className="size-5 shrink-0" />
           {/* Ellipsis rather than overflow if a label still outgrows its column. */}
           <span className="max-w-full truncate">{label}</span>
         </Link>
