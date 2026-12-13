@@ -8,7 +8,7 @@ import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
 describe("Deus Ex HX co-op", () => {
   it("installs the official archive as a mod and into an isolated edition", () => {
     const mod = mods.find((m) => m.slug === "deus-ex-hx");
-    const edition = editions.find((e) => e.gameSlug === "deus-ex-goty-edition" && e.slug === "playbound-hx-coop");
+    const edition = editions.find((e) => e.gameSlug === "deus-ex-goty-edition" && e.slug === "hx-coop");
     expect(mod?.downloadKind).toBe("direct-zip");
     expect(mod?.installRelativePath).toBe(".");
     expect(mod?.directUrl).toMatch(/HX-0\.9\.89\.4\.zip$/);
@@ -20,8 +20,8 @@ describe("Deus Ex HX co-op", () => {
   });
 
   it("offers a local dedicated server, listen hosting, and direct-IP join", () => {
-    expect(hostModesFor("deus-ex-goty-edition", "playbound-hx-coop")).toContain("self");
-    expect(hostModesFor("deus-ex-goty-edition", "playbound-hx-coop")).toContain("dedicated");
+    expect(hostModesFor("deus-ex-goty-edition", "hx-coop")).toContain("self");
+    expect(hostModesFor("deus-ex-goty-edition", "hx-coop")).toContain("dedicated");
     const adapter = getMultiplayerAdapter("deus-ex-goty-edition");
     expect(adapter.adapterType).toBe("direct-ip");
     expect(adapter.host?.binaryHint).toBe("HCC.exe");
@@ -32,7 +32,7 @@ describe("Deus Ex HX co-op", () => {
   });
 
   it("offers local and dedicated HX hosting", () => {
-    expect(hostModesFor("deus-ex-goty-edition", "playbound-hx-coop")).toEqual(["self", "dedicated"]);
+    expect(hostModesFor("deus-ex-goty-edition", "hx-coop")).toEqual(["self", "dedicated"]);
     expect(hostModesFor("deus-ex-goty-edition", "gmdx")).toEqual([]);
   });
 });

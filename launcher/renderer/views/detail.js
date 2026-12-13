@@ -402,7 +402,7 @@ function buildOverviewSidebarHtml(detail, slug, liveStats = null) {
   const platforms = Array.isArray(detail.platforms)
     ? detail.platforms.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(", ")
     : "Windows";
-  const mp = (detail.isMultiplayer ?? detail.multiplayer) ? "Yes (Multiplayer)" : "Singleplayer";
+  const mp = (detail.isMultiplayer ?? detail.multiplayer) ? "Yes" : "Singleplayer";
   const controller = detail.controllerSupport || "Supported";
   const cloudSaves = detail.cloudSaves ? "Supported" : "Local Backup";
   /*
@@ -690,8 +690,8 @@ function gameRequiresPurchase(detail) {
 
 export function buildGameCommerceHtml(detail) {
   const c = detail?.commerce;
-  const searches = Array.isArray(c?.marketplaceSearches) ? c.marketplaceSearches : [];
-  if (!c?.requiresPurchase && !searches.length) return "";
+  const copies = Array.isArray(c?.physicalCopies) ? c.physicalCopies.slice(0, 2) : [];
+  if (!c?.requiresPurchase && !copies.length) return "";
   const buy = c.buy;
   const usual =
     typeof c.regularPriceCents === "number" &&
@@ -742,10 +742,10 @@ export function buildGameCommerceHtml(detail) {
         )
         .join("")}</ul>`
     : "";
-  const searchesHtml = searches.length
-    ? `<ul class="detail-commerce-sources">${searches.map((search) =>
-      `<li><button type="button" class="detail-commerce-source" data-commerce-url="${escapeHtml(search.url)}">${escapeHtml(search.label)}</button></li>`
-    ).join("")}</ul><p class="detail-commerce-note">Listings vary. Check the platform, edition, condition, and any required activation key before buying.${!c.requiresPurchase ? " This game is available to play free; a marketplace purchase is optional." : ""}${searches.some((s) => s.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}</p>`
+  const copiesHtml = copies.length
+    ? `<h3>Physical copies · eBay</h3>${copies.map(copy =>
+      `<button type="button" class="detail-commerce-source physical-copy" data-commerce-url="${escapeHtml(copy.url)}"><span>${escapeHtml(copy.title)}</span><strong>${escapeHtml(formatCents(copy.priceCents))}</strong></button>`
+    ).join("")}<p class="detail-commerce-note">Includes listed US shipping. Check condition, edition and activation before buying.${!c.requiresPurchase ? " This game is available to play free. A marketplace purchase is optional." : ""}${copies.some(c => c.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}</p>`
     : "";
   return `
     <section class="detail-section detail-commerce" id="detail-commerce">
@@ -754,7 +754,7 @@ export function buildGameCommerceHtml(detail) {
       ${requiresHtml}
       ${ctaHtml}
       ${sourcesHtml}
-      ${searchesHtml}
+      ${copiesHtml}
       ${c.requiresPurchase ? '<p class="detail-commerce-note">PlayBound does not sell this game. Once you own it, install the PlayBound edition from the header or the Install tab.</p>' : ""}
     </section>
   `;

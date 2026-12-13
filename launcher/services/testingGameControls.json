@@ -70,10 +70,87 @@
   },
   "arma-cold-war-assault-remastered": {
     "schemes": [{
-      "scheme":"controller", "supported":true, "bindings":[],
-      "notes":"The remaster has native controller support with rebinding and deadzone settings. Use its controller prompts and preserve your chosen bindings. This is the Remastered input system, not an emulation profile for the classic game; exact device-specific button assignments have not been physically verified.",
-      "sourceUrl":"https://store.steampowered.com/app/65790/",
-      "sourceLabel":"Official remaster listing"
+      "scheme": "keyboard",
+      "supported": true,
+      "bindings": [
+        {"action": "Forward", "input": "W"},
+        {"action": "Back", "input": "S"},
+        {"action": "Turn left", "input": "A"},
+        {"action": "Turn right", "input": "D"},
+        {"action": "Move left", "input": "X"},
+        {"action": "Move right", "input": "C"},
+        {"action": "Fast forward", "input": "E"},
+        {"action": "Slow forward", "input": "Q"},
+        {"action": "Look around", "input": "Left Alt"},
+        {"action": "Toggle free look", "input": "Numpad *"},
+        {"action": "Change view", "input": "Numpad Enter"},
+        {"action": "Center view", "input": "Numpad 5"},
+        {"action": "Map", "input": "M"},
+        {"action": "Compass", "input": "G"},
+        {"action": "Watch", "input": "T"},
+        {"action": "Zoom map in", "input": "Numpad +"},
+        {"action": "Zoom map out", "input": "Numpad -"},
+        {"action": "Chat", "input": "/"},
+        {"action": "Previous channel", "input": ","},
+        {"action": "Next channel", "input": "."}
+      ],
+      "notes": "Engine defaults. Your saved layout takes priority.",
+      "sourceUrl": "https://github.com/BohemiaInteractive/cwr/blob/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Input/InputSubsystem.cpp#L1201"
+    }, {
+      "scheme": "controller",
+      "supported": true,
+      "bindings": [
+        {"action": "Move", "input": "Left Stick"},
+        {"action": "Look", "input": "Right Stick"},
+        {"action": "Free look", "input": "LB + Right Stick"},
+        {"action": "Confirm in menus", "input": "A / Cross"},
+        {"action": "Back in menus", "input": "B / Circle"},
+        {"action": "Map", "input": "View / Back"}
+      ],
+      "notes": "Default remaster layout. Check the in-game prompts for your device.",
+      "sourceUrl": "https://github.com/BohemiaInteractive/cwr/blob/ffc61838b7e756bec56aafafbf390396e639ac8f/engine/Poseidon/Input/InputProcessingSdl.cpp#L414"
+    }]
+  },
+  "arma-3": {
+    "schemes": [{
+      "scheme": "keyboard",
+      "supported": true,
+      "bindings": [
+        {"action": "Forward", "input": "W"},
+        {"action": "Back", "input": "S"},
+        {"action": "Move left", "input": "A"},
+        {"action": "Move right", "input": "D"},
+        {"action": "Map", "input": "M"},
+        {"action": "Compass", "input": "K"},
+        {"action": "Watch", "input": "O"},
+        {"action": "Menu", "input": "Esc"},
+        {"action": "Free look", "input": "Left Alt"},
+        {"action": "Change view", "input": "Numpad Enter"}
+      ],
+      "notes": "Default layout. Check Options → Controls for your preset.",
+      "sourceUrl": "https://arma3.com/assets/pdf/arma3_manual.pdf"
+    }, {
+      "scheme": "controller",
+      "supported": true,
+      "bindings": [],
+      "notes": "Enable your device in Options → Controls → Game controller. Keep your keyboard nearby for unmapped actions.",
+      "sourceUrl": "https://arma3.com/assets/pdf/arma3_manual.pdf"
+    }]
+  },
+  "simcity-2000": {
+    "schemes": [{
+      "scheme": "keyboard",
+      "supported": true,
+      "bindings": [
+        {"action": "Select a tool or place it on the map", "input": "Left click"}
+      ],
+      "notes": "Play with a mouse and keyboard.",
+      "sourceUrl": "https://www.gog.com/en/game/simcity_2000_special_edition"
+    }, {
+      "scheme": "controller",
+      "supported": false,
+      "bindings": [],
+      "notes": "The DOS game has no native controller layout."
     }]
   },
   "opensc2k": {

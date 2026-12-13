@@ -742,7 +742,7 @@ function activeControlsHtml() {
   const info = state.controls;
   const g = state.guide;
   const bindings = guideControlsHtml(g, { hideHeader: true });
-  if (!info) return bindings ? `<p class="guide-section">Controls</p>${bindings}` : "";
+  if (!info || (state.guideScheme && state.guideScheme !== "controller")) return bindings ? `<p class="guide-section">Controls</p>${bindings}` : "";
   const s = info.settings;
   const renderBindings = rows => (rows || []).map(binding => `<p><strong>${escapeHtml(String(binding.input || "").replace(/_/g, " "))}</strong> — ${escapeHtml(binding.action)}${binding.output ? ` (${escapeHtml(binding.output)})` : ""}</p>`).join("");
   return `
@@ -750,6 +750,7 @@ function activeControlsHtml() {
     <p class="note"><strong>${escapeHtml(info.profileName)}</strong>${
       info.gameTitle ? ` — ${escapeHtml(info.gameTitle)}` : ""
     }</p>
+    ${g?.controls?.schemes?.some(s => s.scheme !== "controller") ? `<div class="scheme-tabs"><button class="tab active" data-scheme="controller">Controller</button>${g.controls.schemes.filter(s => s.scheme !== "controller").map(s => `<button class="tab" data-scheme="${escapeHtml(s.scheme)}">${escapeHtml(PICK_SCHEME_LABELS[s.scheme] || s.scheme)}</button>`).join("")}</div>` : ""}
     ${sliderRow({ id: "cs-sensitivity", label: "Look sensitivity", value: s.sensitivity, min: 0.1, max: 5, step: 0.05 })}
     <label class="row toggle" for="cs-invert-y"><span>Invert Y</span>
       <input type="checkbox" id="cs-invert-y" ${s.invertY ? "checked" : ""} />
@@ -817,17 +818,19 @@ function guideControlsHtml(g, { hideHeader = false } = {}) {
   const schemes = Array.isArray(g?.controls?.schemes)
     ? g.controls.schemes.filter((s) => s && (s.bindings?.length || s.notes || s.supported === false))
     : [];
-  if (!state.guideScheme && schemes.some((s) => s.scheme === "controller")) {
-    state.guideScheme = "controller";
+  if (state.controls && g === state.guide && !schemes.some(s => s.scheme === "controller")) {
+    schemes.push({ scheme: "controller", bindings: [] });
   }
-  const current = schemes.find((s) => s.scheme === state.guideScheme) || schemes[0] || null;
+  const mode = state.guideScheme || g?.inputMode || "keyboard";
+  const current = schemes.find(s => s.scheme === (mode === "phone" ? "controller" : mode))
+    || schemes.find(s => s.supported !== false) || schemes[0];
   if (!current) {
     return g?.controls?.notes
       ? `${hideHeader ? "" : '<p class="guide-section">Controls</p>'}<p class="note">${escapeHtml(g.controls.notes)}</p>`
       : "";
   }
 
-  const labels = g?.schemeLabels || {};
+  const labels = g?.schemeLabels || PICK_SCHEME_LABELS;
   const order = Array.isArray(g?.groupOrder) ? g.groupOrder : [];
   const groups = new Map();
   for (const b of current.bindings || []) {
@@ -894,7 +897,7 @@ async function loadPicker() {
       [game.slug, { ...game, playable: !game.pending || Boolean(game.exe || game.installedEditions?.some(e => e.exe)) }]));
     const sorted = () => [...bySlug.values()].sort((a, b) => String(a.title).localeCompare(String(b.title)));
     picker.library = sorted();
-    if (state.activeTab === "game" && !document.activeElement?.dataset?.picker) render();
+    if (["game", "library"].includes(state.activeTab) && !document.activeElement?.dataset?.picker) render();
     const cloud = await window.playbound.getCloudLibrary?.();
     const titles = new Map(picker.catalog.map(game => [game.slug, game.title]));
     for (const { gameSlug } of cloud?.entries || []) {
@@ -905,7 +908,7 @@ async function loadPicker() {
   } catch { return; }
   // Never repaint under someone typing: this runs just after the overlay opens.
   if (document.activeElement?.dataset?.picker) return;
-  if (state.activeTab === "game" || state.activeTab === "server") render();
+  if (["game", "library", "server"].includes(state.activeTab)) render();
 }
 
 function pickerHtml(kind, label, value) {
@@ -925,6 +928,7 @@ function wirePicker(kind, choose) {
     const game = games.find(entry => entry.title === input.value);
     if (game) void choose(game);
     else {
+      if (kind === "game") resetGamePicker();
       picker[kind] = null;
       picker[kind + "Query"] = "";
       render();
@@ -964,11 +968,23 @@ function wirePlayButtons() {
   });
 }
 
+let selection = 0;
+function resetGamePicker() {
+  selection++;
+  picker.game = null;
+  picker.gameQuery = "";
+  state.guideScheme = null;
+}
+
 async function chooseGame(game) {
+  resetGamePicker();
+  if (game.slug === state.guide?.slug) return render();
+  const request = selection;
   picker.gameQuery = game.title;
   state.guideScheme = null;
   let controls = null;
   try { controls = await window.playbound.getGameControls?.(game.slug); } catch { /* shown as none */ }
+  if (request !== selection) return;
   picker.game = { slug: game.slug, title: game.title, controls, schemeLabels: PICK_SCHEME_LABELS, groupOrder: [] };
   render();
 }
@@ -976,11 +992,8 @@ async function chooseGame(game) {
 function pickedGameHtml() {
   const g = picker.game;
   if (!g) return "";
-  const installed = picker.library.some((item) => item.slug === g.slug && item.playable);
-  return `<div class="binding"><strong>${escapeHtml(g.title)}</strong>${
-    installed ? `<button class="tab" data-play="${escapeHtml(g.slug)}">Play</button>` : `<span class="help">Not installed here</span>`
-  }</div>${guideControlsHtml(g, { hideHeader: true }) || `<p class="note">No controls listed for this game.</p>`}
-  <button class="tab" id="pick-clear">Clear</button>`;
+  return `<p class="guide-section">${escapeHtml(g.title)}</p>${guideControlsHtml(g, { hideHeader: true }) || `<p class="note">No controls listed for this game.</p>`}
+  <button class="tab" id="pick-clear">${state.guide ? "Back to current game" : "Clear"}</button>`;
 }
 
 function wireGamePicker() {
@@ -992,9 +1005,7 @@ function wireGamePicker() {
   });
   wirePlayButtons();
   document.getElementById("pick-clear")?.addEventListener("click", () => {
-    picker.game = null;
-    picker.gameQuery = "";
-    state.guideScheme = null;
+    resetGamePicker();
     render();
   });
   root.querySelectorAll("[data-scheme]").forEach((btn) => {
@@ -1037,18 +1048,23 @@ function renderServerLookup() {
   });
 }
 
+function renderLibraryTab() {
+  root.innerHTML = `${picker.error ? `<p class="note warn">${escapeHtml(picker.error)}</p>` : ""}
+    <p class="guide-section">Your library</p><input id="library-search" data-picker="library" aria-label="Search your library" placeholder="Search your library…" value="${escapeHtml(picker.libraryQuery || "")}"><div id="pick-library">${libraryHtml()}</div>`;
+  wireGamePicker();
+}
+
 function renderGameTab() {
   const g = state.guide;
-  const top = `${picker.error ? `<p class="note warn">${escapeHtml(picker.error)}</p>` : ""}${pickerHtml("game", "Look up a game's controls", picker.gameQuery)}`;
-  const library = `<p class="guide-section">Your library</p><input id="library-search" data-picker="library" aria-label="Search your library" placeholder="Search your library…" value="${escapeHtml(picker.libraryQuery || "")}"><div id="pick-library">${libraryHtml()}</div>`;
+  const top = pickerHtml("game", g ? "Switch game" : "Look up a game's controls", picker.gameQuery || g?.title);
   if (picker.game) {
-    root.innerHTML = `${top}${pickedGameHtml()}${library}<p class="hint">Esc to close</p>`;
+    root.innerHTML = `${top}${pickedGameHtml()}<p class="hint">Esc to close</p>`;
     wireGamePicker();
     return;
   }
   if (!g) {
     root.innerHTML = `${top}${state.controls ? activeControlsHtml() : `<p class="note">Launch a game from PlayBound to see its controls and tips here.</p>`}
-      ${library}<p class="hint">Esc to close</p>`;
+      <p class="hint">Esc to close</p>`;
     wireGamePicker();
     wireActiveControls();
     return;
@@ -1065,6 +1081,8 @@ function renderGameTab() {
   const connectSteps = Array.isArray(g.multiplayerGamingSteps) ? g.multiplayerGamingSteps : [];
 
   root.innerHTML = `
+    <p class="guide-section">${escapeHtml(g.title)}</p>
+    ${activeControlsHtml()}
     ${top}
     ${
       g.slowSeconds
@@ -1073,7 +1091,6 @@ function renderGameTab() {
           )} seconds to load and may show "Not Responding" meanwhile. That is normal.</p>`
         : ""
     }
-    ${activeControlsHtml()}
     <p class="guide-section">Leaving the game</p>
     <p class="note">${escapeHtml(
       g.howToQuit || "Press Escape to leave the game or exit to the menu (Alt+F4 also works)."
@@ -1086,7 +1103,6 @@ function renderGameTab() {
     }
     ${connectSteps.length ? `<p class="guide-section">Connecting in game</p>${stepsHtml(connectSteps)}` : ""}
     ${firstPlay.length ? `<p class="guide-section">Quick tips</p>${stepsHtml(firstPlay)}` : ""}
-    ${library}
     <p class="hint">Esc to close</p>
   `;
 
@@ -1117,7 +1133,13 @@ async function refreshFriends() {
   friendsHost = document.createElement("div");
   render();
   const { mountPlayTogether } = await import("./playTogether.js");
-  friendsPanel = mountPlayTogether(friendsHost, { isShowing: () => overlayShowing });
+  friendsPanel = mountPlayTogether(friendsHost, {
+    isShowing: () => overlayShowing,
+    onManageServer: {
+      available: () => Boolean(state.partyId),
+      open: () => { state.activeTab = "server"; render(); },
+    },
+  });
 }
 
 function renderFriendsTab() {
@@ -1127,9 +1149,9 @@ function renderFriendsTab() {
 
 function renderTabs() {
   tabsEl.innerHTML = `
-    <button class="tab ${state.activeTab === "friends" ? "active" : ""}" data-tab="friends">Friends</button>
-    <button class="tab ${state.activeTab === "game" ? "active" : ""}" data-tab="game">Game</button>
-    <button class="tab ${state.activeTab === "server" ? "active" : ""}" data-tab="server">Server</button>
+    <button class="tab ${["friends", "server"].includes(state.activeTab) ? "active" : ""}" data-tab="friends">Play</button>
+    <button class="tab ${state.activeTab === "game" ? "active" : ""}" data-tab="game">Games</button>
+    <button class="tab ${state.activeTab === "library" ? "active" : ""}" data-tab="library">Library</button>
   `;
   tabsEl.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1144,6 +1166,7 @@ function renderTabs() {
 function render() {
   renderTabs();
   if (state.activeTab === "game") renderGameTab();
+  else if (state.activeTab === "library") renderLibraryTab();
   else if (state.activeTab === "friends") renderFriendsTab();
   else if (picker.server) renderServerLookup();
   else {
@@ -1217,7 +1240,9 @@ async function setTes3mpHour() {
   render();
 }
 
+let loadId = 0;
 async function load() {
+  const request = ++loadId;
   /*
    * A window whose preload failed to load would otherwise sit on "Loading…"
    * forever, over a game, with no way to tell that from a slow request.
@@ -1228,7 +1253,16 @@ async function load() {
     return;
   }
   void loadPicker();
+  const local = await window.playbound.getLocalOverlayContext?.().catch(() => null);
+  if (request !== loadId) return;
+  if (local) {
+    state.controls = local.controls;
+    state.guide = local.guide;
+    subject.textContent = local.guide?.title || "";
+    if (state.activeTab === "game") render();
+  }
   const context = await window.playbound.getOverlayContext();
+  if (request !== loadId) return;
   const party = context?.party || null;
   if (state.partyId !== (party?.id || null)) {
     state.localDiagnostics = null;
@@ -1241,10 +1275,11 @@ async function load() {
     state.rvglImage = null;
     state.rvglError = null;
   }
-  state.controls = context?.controls || null;
-  state.guide = context?.guide || null;
+  state.controls = context?.controls || local?.controls || null;
+  state.guide = context?.guide || local?.guide || null;
   subject.textContent =
-    party?.gameTitle || party?.gameSlug || state.controls?.gameTitle || state.guide?.title || "";
+    state.guide?.title || state.controls?.gameTitle || party?.gameTitle || party?.gameSlug || "";
+  if (state.activeTab === "friends") friendsPanel?.refresh();
 
   // Pick a sensible default tab once, the first time context is known —
   // never on a later reload, so switching tabs mid-session sticks. The Game
@@ -1269,6 +1304,7 @@ async function load() {
   }
 
   const data = await window.playbound.getServerSettings(state.partyId);
+  if (request !== loadId) return;
   state.data = data || { error: "Could not reach PlayBound" };
   state.hostedPlayers = (isHostedTarget() || isControllableParty()) && data?.capabilities?.players && data?.status?.status === "running" && window.playbound.getHostedServerPlayers
     ? await window.playbound.getHostedServerPlayers(state.partyId)
@@ -1343,7 +1379,9 @@ document.addEventListener("keydown", (event) => {
 window.playbound?.onOverlayHidden?.(() => { overlayShowing = false; });
 if (window.playbound?.onOverlayOpened) window.playbound.onOverlayOpened(tab => {
   overlayShowing = true;
-  if (tab === "friends") { state.activeTab = tab; state.tabInitialized = true; }
+  resetGamePicker();
+  state.activeTab = tab === "friends" ? "friends" : "game";
+  state.tabInitialized = true;
   if (state.activeTab === "friends") void refreshFriends();
   void load();
 });

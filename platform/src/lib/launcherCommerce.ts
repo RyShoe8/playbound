@@ -14,7 +14,7 @@ import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { activeOffers, bestPurchase } from "@/lib/access/offers";
 import { withStoreAffiliate, type StoreAffiliateMap } from "@/lib/access/storeUrls";
 import { withOutboundUtm } from "@/lib/utm";
-import { ebayGameSearch, type MarketplaceSearch } from "@/lib/commerce/marketplaceSearch";
+import type { PhysicalCopy } from "@/lib/commerce/marketplaceSearch";
 
 export type { StoreAffiliateMap };
 
@@ -37,7 +37,7 @@ export type LauncherCommerce = {
   qualifyingPriceCents: number | null;
   buy: LauncherCommerceOffer | null;
   sources: LauncherCommerceOffer[];
-  marketplaceSearches: MarketplaceSearch[];
+  physicalCopies: PhysicalCopy[];
   requires: Array<{
     label: string;
     slug: string | null;
@@ -89,7 +89,8 @@ function toOffer(
 export function toLauncherCommerce(
   game: Pick<Game, "slug" | "access"> & Partial<Pick<Game, "title">>,
   tier: GameTier | undefined | null,
-  affiliates: StoreAffiliateMap = {}
+  affiliates: StoreAffiliateMap = {},
+  physicalCopies: PhysicalCopy[] = []
 ): LauncherCommerce {
   const t = tier ?? FREE_TIER;
   const access = game.access as GameAccess | undefined;
@@ -104,7 +105,7 @@ export function toLauncherCommerce(
     qualifyingPriceCents: access?.qualifyingPriceCents ?? t.qualifyingPriceCents,
     buy: buy ? toOffer(buy, game.slug, affiliates) : null,
     sources: sources.map((offer) => toOffer(offer, game.slug, affiliates)),
-    marketplaceSearches: [ebayGameSearch(game, affiliates, "launcher")],
+    physicalCopies,
     requires: (t.requires || [])
       .filter((r) => r.slug && r.slug !== game.slug)
       .map((r) => ({

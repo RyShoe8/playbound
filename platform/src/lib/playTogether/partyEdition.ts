@@ -15,7 +15,7 @@ const REQUIRED_PARTY_EDITIONS: Readonly<Record<string, string>> = {
   rimworld: "rimworld-together",
   // Daggerfall Online is the networked client; the other Daggerfall editions are singleplayer.
   daggerfall: "daggerfall-online",
-  "deus-ex-goty-edition": "playbound-hx-coop",
+  "deus-ex-goty-edition": "hx-coop",
   // OpenMW is the SP remaster default; parties need TES3MP.
   morrowind: "tes3mp",
   "resident-evil": "shattered",
@@ -39,6 +39,7 @@ export function preferredPartyEditionSlug(
   if (requiredSlug && editions.some((edition) => edition.slug === requiredSlug)) {
     return requiredSlug;
   }
+  if (requiredSlug === "hx-coop" && editions.some(e => e.slug === "playbound-hx-coop")) return "playbound-hx-coop";
   if (editions.length <= 1) return null;
 
   const partyEditions = editions.filter(editionSupportsPartyPlay);

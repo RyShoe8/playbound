@@ -1,7 +1,7 @@
 /** Read-only, redacted inspection of the saved eBay Commerce configuration. */
 import mongoose from "mongoose";
 import { ebayCampaignId } from "../src/lib/access/storeUrls";
-import { ebayGameSearch } from "../src/lib/commerce/marketplaceSearch";
+import { physicalCopyLink } from "../src/lib/commerce/marketplaceSearch";
 
 async function main() {
   await mongoose.connect(process.env.MONGODB_URI!, { autoIndex: false, autoCreate: false });
@@ -20,7 +20,7 @@ async function main() {
         : /(^|\.)ebay\./i.test(url.hostname) ? "ebay-link" : "other-url";
     } catch { /* plain ID */ }
     const enabled = row?.affiliateDefault !== false;
-    const search = ebayGameSearch({ slug: "diagnostic", title: "Diagnostic" }, enabled
+    const search = physicalCopyLink("diagnostic", { id: "123456789012", title: "Diagnostic", priceCents: 100, shippingCents: 0 }, enabled
       ? { eBay: { id, param: param || "campid", template } } : {});
     console.log(JSON.stringify({
       recordExists: Boolean(row), enabled, idPresent: Boolean(id), idFormat: format,

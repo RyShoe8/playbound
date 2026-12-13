@@ -148,7 +148,7 @@ export function toEdition(doc: LeanEdition): Edition {
     // If a legacy database record contains a dead/broken upstream URL (e.g. sahaquiel.us),
     // override with the latest curated seed edition config so launcher installs don't fail.
     const gameSlugStr = str(doc.gameSlug);
-    const editionSlugStr = str(doc.slug);
+    const editionSlugStr = currentEditionSlug(gameSlugStr, str(doc.slug));
     const seedMatch = seedEditions.find(
       (s) => s.gameSlug === gameSlugStr && s.slug === editionSlugStr
     );
@@ -173,7 +173,7 @@ export function toEdition(doc: LeanEdition): Edition {
         (gameSlugStr === "daggerfall" && editionSlugStr === "classic-dos") ||
         (gameSlugStr === "privateer-gemini-gold" && editionSlugStr === "gemini-gold-1-03") ||
         (gameSlugStr === "holocure" &&
-          (editionSlugStr === "playbound" || editionSlugStr === "official")) ||
+          (editionSlugStr === "multiplayer-mod" || editionSlugStr === "official")) ||
         (gameSlugStr === "castlevania-revamped" &&
           (editionSlugStr === "official" || JSON.stringify(installConfig).includes("archive/refs/heads/main.zip"))))
     ) {
@@ -280,7 +280,8 @@ export function toEdition(doc: LeanEdition): Edition {
       gameId: doc.gameId ? String(doc.gameId) : undefined,
       gameSlug: gameSlugStr,
       slug: editionSlugStr,
-      name: useCuratedFreedoomMetadata ? seedMatch!.name : str(doc.name),
+      name: useCuratedFreedoomMetadata ? seedMatch!.name
+        : editionSlugStr === doc.slug ? str(doc.name) : str(doc.name).replace(/ — PlayBound Edition$/i, ""),
       shortDescription: useCuratedFreedoomMetadata
         ? seedMatch!.shortDescription
         : str(doc.shortDescription),
@@ -595,8 +596,9 @@ export function mergeStoredAndSeedEditions(
   stored: Edition[],
   occupiedSeedSlugs: ReadonlySet<string>
 ): Edition[] {
+  const occupied = new Set(Array.from(occupiedSeedSlugs, slug => currentEditionSlug(gameSlug, slug)));
   const seeds = seedEditions
-    .filter((seed) => seed.gameSlug === gameSlug && !occupiedSeedSlugs.has(seed.slug))
+    .filter((seed) => seed.gameSlug === gameSlug && !occupied.has(seed.slug))
     .map(seedToEdition);
   return filterRetiredEditions(gameSlug, [...stored, ...seeds]);
 }
@@ -645,14 +647,14 @@ async function readStoredEditionSnapshot(): Promise<Record<string, StoredEdition
     const lean = doc as LeanEdition;
     const slug = str(lean.gameSlug);
     const bucket = (out[slug] ||= { editions: [], occupiedSeedSlugs: [] });
-    bucket.occupiedSeedSlugs.push(str(lean.slug));
+    bucket.occupiedSeedSlugs.push(currentEditionSlug(slug, str(lean.slug)));
     if (lean.suppressesSeed !== true) bucket.editions.push(toEdition(lean));
   }
   return out;
 }
 
 function loadStoredEditionSnapshot(): Promise<Record<string, StoredEditionState>> {
-  return instanceMemo("stored-editions-snapshot", 20_000, () => unstable_cache(readStoredEditionSnapshot, ["stored-editions-snapshot"], {
+  return instanceMemo("stored-editions-snapshot", 20_000, () => unstable_cache(readStoredEditionSnapshot, ["stored-editions-snapshot-v2"], {
     revalidate: 120,
     tags: ["editions"],
   })());

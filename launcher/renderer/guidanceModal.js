@@ -513,6 +513,7 @@ export async function maybeShowLaunchGuidance(res, context = {}) {
       multiplayerGamingSteps,
       address,
       slowSeconds,
+      inputMode: res?.inputMode || context.inputMode,
       schemeLabels: CONTROL_SCHEME_LABELS,
       groupOrder: CONTROL_GROUP_ORDER,
     });

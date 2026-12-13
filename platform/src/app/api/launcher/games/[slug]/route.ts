@@ -1,3 +1,4 @@
+import { physicalCopies } from "@/lib/commerce/physicalCopies";
 import { modSourceNotice } from "@/lib/modSourceReview";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
@@ -138,7 +139,7 @@ export async function GET(
         testing: game.status === "testing" || game.status === "ready",
         masterCopy: Boolean(game.masterCopy),
         ...accessFieldsForLauncher(gameTier),
-        commerce: toLauncherCommerce(game, gameTier, affiliates),
+        commerce: toLauncherCommerce(game, gameTier, affiliates, await physicalCopies(game, affiliates, "launcher")),
         unlocks: launcherUnlocks,
         mods,
       },

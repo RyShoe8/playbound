@@ -1944,6 +1944,14 @@ body {
   cursor: pointer;
   text-align: left;
 }
+.detail-commerce-source.physical-copy {
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
+.physical-copy strong { white-space: nowrap; }
 .detail-commerce-source:hover {
   color: var(--accent-light);
 }

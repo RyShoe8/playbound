@@ -1,21 +1,58 @@
 import { ebayCampaignId, withStoreAffiliate, type StoreAffiliateMap } from "@/lib/access/storeUrls";
 import { withOutboundUtm, type OutboundUtmMedium } from "@/lib/utm";
 
-export type MarketplaceSearch = {
-  retailer: string;
-  label: string;
-  url: string;
-  affiliate: boolean;
-};
+type Listing = { id: string; title: string; priceCents: number; shippingCents: number };
+export type PhysicalCopy = Listing & { url: string; affiliate: boolean };
 
-/** Search is not inventory: never use this link as a priced offer or eligibility input. */
-export function ebayGameSearch(
-  game: { slug: string; title?: string },
-  affiliates: StoreAffiliateMap = {},
+function plain(html: string) {
+  return html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+    .replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+}
+
+const words = (s: string) => s.replace(/[™®]/g, "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+
+function matchesGame(title: string, target: string) {
+  const parts = words(title);
+  for (let i = 0; i < parts.length; i++) {
+    let found = "";
+    for (let j = i; j < parts.length && found.length < target.length; j++) {
+      found += parts[j];
+      if (found === target && !/^(?:[0-9]{1,3}|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(parts[j + 1] || "")) return true;
+    }
+  }
+  return false;
+}
+
+/** Buy It Now PC listings with an explicit US delivery cost. Never used for access tiers. */
+export function parsePhysicalCopies(html: string, game: string): Listing[] {
+  const target = words(game).join("");
+  if (!target) return [];
+  const items = new Map<string, Listing>();
+  for (const chunk of html.split(/<li\b[^>]*\bclass=["']?s-card\b/i).slice(1)) {
+    const card = chunk.split("</li>", 1)[0];
+    const id = card.match(/\bdata-listingid=["']?(\d{9,15})\b/i)?.[1]
+      || card.match(/ebay\.com\/itm\/(?:[^/"?]+\/)?(\d{9,15})\b/i)?.[1];
+    const title = plain(card.match(/s-card__title[^>]*>([\s\S]*?)<\/div>/i)?.[1] || "");
+    if (!id || !matchesGame(title, target)) continue;
+    if (!/\b(pc|windows|dos|cd[- ]?rom)\b/i.test(title)) continue;
+    if (/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|expansion pack|strategy guide|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title)) continue;
+    const text = plain(card.slice(card.indexOf("s-card__price")));
+    const price = text.match(/>\s*\$([\d,]+(?:\.\d{2})?)\b/);
+    const delivery = text.match(/(?:free|\+\s*\$([\d,]+(?:\.\d{2})?))\s+(?:shipping|delivery)\b/i);
+    if (!price || !delivery || /\b(?:bids?|sold out|ended)\b|\bto\s*\$/i.test(text)) continue;
+    const shippingCents = Math.round(Number((delivery[1] || "0").replace(/,/g, "")) * 100);
+    const amount = Math.round(Number(price[1].replace(/,/g, "")) * 100);
+    if (!(amount > 0) || !Number.isFinite(amount + shippingCents)) continue;
+    items.set(id, { id, title, priceCents: amount + shippingCents, shippingCents });
+  }
+  return [...items.values()].sort((a,b) => a.priceCents - b.priceCents).slice(0, 2);
+}
+
+export function physicalCopyLink(
+  slug: string, item: Listing, affiliates: StoreAffiliateMap = {},
   medium: OutboundUtmMedium = "website"
-): MarketplaceSearch {
-  const url = new URL("https://www.ebay.com/sch/i.html");
-  url.searchParams.set("_nkw", `${game.title?.trim() || game.slug.replace(/-/g, " ")} PC game`);
+): PhysicalCopy {
+  const url = new URL("https://www.ebay.com/itm/" + item.id);
   const stamp = affiliates.eBay;
   const affiliate = Boolean(stamp?.template?.trim() || ebayCampaignId(stamp?.id));
   if (affiliate) {
@@ -24,14 +61,13 @@ export function ebayGameSearch(
     url.searchParams.set("mkcid", "1");
     url.searchParams.set("mkrid", "711-53200-19255-0");
     url.searchParams.set("toolid", "10001");
-    url.searchParams.set("customid", `playbound-${medium}-${game.slug}`.slice(0, 256));
+    url.searchParams.set("customid", `playbound-${medium}-${slug}`.slice(0, 256));
   }
   return {
-    retailer: "eBay",
-    label: "Search eBay",
+    ...item,
     affiliate,
     url: withStoreAffiliate(withOutboundUtm(url.toString(), {
-      campaign: "game_get", content: game.slug, medium,
-    }), { ...stamp, param: stamp?.param || "campid", affiliate, gameSlug: game.slug }),
+      campaign: "game_get", content: slug, medium,
+    }), { ...stamp, param: stamp?.param || "campid", affiliate, gameSlug: slug }),
   };
 }

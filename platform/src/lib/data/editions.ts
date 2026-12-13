@@ -532,8 +532,8 @@ export const editions: EditionSeed[] = [
   },
   {
     gameSlug: "heroes-of-might-and-magic-3-complete",
-    slug: "playbound-hd-multiplayer",
-    name: "Heroes III HD+ — PlayBound Edition",
+    slug: "hd-mod",
+    name: "Heroes III HD+",
     shortDescription: "The complete original game at modern resolutions, with HD+'s living online lobby and PlayBound party support.",
     description:
       "The PlayBound way to play Heroes III Complete with friends. HD Mod leaves the original campaigns and balance intact while adding modern resolutions, interface improvements, bug fixes, and the HD+ online lobby. PlayBound parties can use that public community lobby or switch to PlayBound Connect for a private shared network without port forwarding.",
@@ -576,8 +576,8 @@ export const editions: EditionSeed[] = [
   },
   {
     gameSlug: "ground-control-anthology",
-    slug: "playbound-connect",
-    name: "Ground Control — PlayBound Connect Edition",
+    slug: "online-lan",
+    name: "Ground Control Anthology (online LAN play)",
     shortDescription: "The complete GOG Anthology with its surviving eight-player LAN mode carried across the internet.",
     description:
       "WON.net is gone, but Ground Control's LAN game still works. This edition keeps the DRM-free GOG build untouched and uses PlayBound Connect to put the whole party on one private network. The leader creates a LAN game, everyone else joins from the game's LAN list, and nobody opens a router port.",
@@ -618,8 +618,8 @@ export const editions: EditionSeed[] = [
   },
   {
     gameSlug: "ground-control-2-operation-exodus",
-    slug: "playbound-essentials",
-    name: "Ground Control 2: PlayBound Essentials",
+    slug: "gc2-essentials",
+    name: "Ground Control II + GC2 Essentials",
     shortDescription: "Modern widescreen and launch fixes, OpenSpy multiplayer, and a private PlayBound Connect fallback.",
     description:
       "PlayBound copies your legal GOG installation, then layers GC2 Essentials over the copy. The current community pack fixes wireless-device launch failures, improves zoom, repairs 16:9 presentation, and replaces the dead GameSpy backend with OpenSpy. Public community games work again, while PlayBound Connect keeps LAN hosting available for private parties.",
@@ -659,7 +659,7 @@ export const editions: EditionSeed[] = [
     verificationNote: "Pinned to GC2 Essentials 2026.01.02 and verified against the published archive checksum and contents.",
   },
   {
-    gameSlug: "stronghold-crusader-hd", slug: "ucp3-playbound", name: "Unofficial Crusader Patch 3 — PlayBound Edition", version: "1.0.15",
+    gameSlug: "stronghold-crusader-hd", slug: "ucp3", name: "Unofficial Crusader Patch 3", version: "1.0.15",
     shortDescription: "The living Crusader balance patch, mod framework, and AI workshop in one clean edition.",
     description: "UCP3 is where classic Crusader keeps evolving. It fixes long-standing problems, opens the game to modular balance sets, and makes custom AI and maps dramatically easier to share. PlayBound installs the official manager directly and keeps the patched copy separate from the GOG master.",
     type: "community", status: "active", visibility: "public", sortOrder: 10,
@@ -979,7 +979,7 @@ export const editions: EditionSeed[] = [
     },
   },
   {
-    gameSlug: "star-wars-knights-of-the-old-republic", slug: "k1-community-patch", name: "KOTOR Community Patch — PlayBound Edition", version: "1.10",
+    gameSlug: "star-wars-knights-of-the-old-republic", slug: "k1-community-patch", name: "KOTOR Community Patch", version: "1.10",
     shortDescription: "The original adventure with hundreds of quest, script, dialogue, and visual fixes.", description: "K1 Community Patch is the quiet definitive edition: it fixes broken triggers, inaccessible content, continuity mistakes, and visual oddities without rewriting the game.", type: "community", status: "active", visibility: "public", sortOrder: 10, links: { website: "https://deadlystream.com/files/file/1258-kotor-1-community-patch/", github: "https://github.com/KOTORCommunityPatches/K1_Community_Patch" }, installMethod: "external_installer", installConfig: { external_installer: { url: "https://deadlystream.com/files/file/1258-kotor-1-community-patch/" } }, features: ["Singleplayer", "Mod Support", "Community Content", "Story Campaign"], tags: ["Classic", "Mods", "Sci-Fi"], aliases: ["K1CP"], verificationLevel: "community_verified",
   },
   {
@@ -987,7 +987,7 @@ export const editions: EditionSeed[] = [
     shortDescription: "A full companion-driven campaign woven through KOTOR's galaxy.", description: "Brotherhood of Shadow is another RPG tucked inside the first one: new companions, planets, voiced scenes, and a long narrative crossing the main campaign.", type: "community", status: "active", visibility: "public", sortOrder: 20, links: { website: "https://deadlystream.com/files/file/761-brotherhood-of-shadow-solomons-revenge/" }, installMethod: "external_installer", installConfig: { external_installer: { url: "https://deadlystream.com/files/file/761-brotherhood-of-shadow-solomons-revenge/" } }, features: ["Singleplayer", "Mod Support", "Community Content", "Story Campaign"], tags: ["Classic", "Mods", "Sci-Fi"], aliases: ["BOSSR"], verificationLevel: "community_verified",
   },
   {
-    gameSlug: "star-wars-knights-of-the-old-republic-ii-the-sith-lords", slug: "tslrcm", name: "The Sith Lords Restored Content — PlayBound Edition", version: "1.8.6",
+    gameSlug: "star-wars-knights-of-the-old-republic-ii-the-sith-lords", slug: "tslrcm", name: "The Sith Lords Restored Content", version: "1.8.6",
     shortDescription: "The missing connective tissue, character scenes, and ending work restored to KOTOR II.", description: "TSLRCM is the closest thing KOTOR II has to a director's cut, restoring quests, companion material, combat sequences, and the connective scenes that help the final act breathe.", type: "community", status: "active", visibility: "public", sortOrder: 10, links: { website: "https://deadlystream.com/files/file/578-tsl-restored-content-mod/" }, installMethod: "external_installer", installConfig: { external_installer: { url: "https://deadlystream.com/files/file/578-tsl-restored-content-mod/" } }, features: ["Singleplayer", "Mod Support", "Community Content", "Story Campaign"], tags: ["Classic", "Mods", "Sci-Fi"], aliases: ["TSLRCM"], verificationLevel: "community_verified",
   },
   {
@@ -2075,8 +2075,8 @@ export const editions: EditionSeed[] = [
   },
   {
     gameSlug: "dune-legacy",
-    slug: "playbound-edition",
-    name: "Dune Legacy — PlayBound Edition",
+    slug: "recommended-setup",
+    name: "Dune Legacy (recommended setup)",
     shortDescription: "Same official Windows package as Modern Engine (bundled Dune II PAKs).",
     description:
       "PlayBound's labeled edition of Dune Legacy. Installs the official SourceForge Windows package that includes Dune II PAK assets — identical recipe to Modern Engine. Do not use the henricj GitHub engine-only zip.",
@@ -2298,7 +2298,7 @@ export const editions: EditionSeed[] = [
   },
   {
     gameSlug: "holocure",
-    slug: "playbound",
+    slug: "multiplayer-mod",
     name: "HoloCure: Multiplayer (Experimental)",
     shortDescription:
       "Online co-op for HoloCure over a shared PlayBound Connect network. No Steam, no port forwarding, no Hamachi to set up yourself. Experimental — expect occasional crashes; stagger level-up weapon picks when possible.",
@@ -2659,8 +2659,8 @@ export const editions: EditionSeed[] = [
   },
   {
     gameSlug: "the-ur-quan-masters",
-    slug: "uqm-playbound-edition",
-    name: "The Ur-Quan Masters — PlayBound Edition",
+    slug: "uqm-08",
+    name: "The Ur-Quan Masters",
     shortDescription:
       "The complete Star Control II remaster with 3DO voice acting, 3DO music, official remix packs, and modern controls.",
     description:
@@ -3970,7 +3970,7 @@ export const editions: EditionSeed[] = [
   {
     gameSlug: "ysoccer",
     slug: "ysoccer-portable",
-    name: "YSoccer (PlayBound Online)",
+    name: "YSoccer Online",
     shortDescription: "PlayBound online build with direct dedicated-server join and controller detection.",
     description:
       "The PlayBound-maintained online build of YSoccer, compiled from current upstream GPL source with direct-connect launcher arguments. Join a party server automatically — no manual IP entry — and use Assign Players to pick your slot before kickoff.",
@@ -5426,8 +5426,8 @@ export const editions: EditionSeed[] = [
   },
   {
     gameSlug: "deus-ex-goty-edition",
-    slug: "playbound-hx-coop",
-    name: "Deus Ex: HX Co-op — PlayBound Edition",
+    slug: "hx-coop",
+    name: "Deus Ex: HX Co-op",
     version: "0.9.89.4",
     shortDescription: "Deus Ex's original campaign, now a shared operation through HX and PlayBound Connect.",
     description:

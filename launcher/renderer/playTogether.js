@@ -44,7 +44,7 @@ function friendRowHtml(friend) {
   </div>`;
 }
 
-export function mountPlayTogether(host, { isShowing = () => !document.hidden } = {}) {
+export function mountPlayTogether(host, { onManageServer, isShowing = () => !document.hidden } = {}) {
   const s = {
     snapshot: null, games: [], partyId: "", now: Date.now(), when: 0, selected: "", message: "", notice: "", busy: false,
     failed: false, editing: false, prefs: defaultPlayPreferences, query: "", planningAt: 0, plans: {}, sent: [],
@@ -242,6 +242,8 @@ export function mountPlayTogether(host, { isShowing = () => !document.hidden } =
       <div class="pt-actions">
         ${s.when ? `<button type="button" class="pt-button" data-action="plan" ${busy}>${s.plans[s.when] ? "View party plan" : "Plan a party"}</button>`
           : `<button type="button" class="pt-button" data-action="party">${s.partyId ? "Open your party" : "Start a Party"}</button>`}
+        ${!s.when ? '<button type="button" class="pt-button" data-action="launch-server">Launch Server</button>' : ""}
+        ${!s.when && onManageServer?.available() ? '<button type="button" class="pt-button" data-action="manage-server">Server controls</button>' : ""}
         <button type="button" class="pt-button primary" data-action="free" ${busy}>${s.when ? `Free at ${clock(s.when)}` : "Free to Play Now"}</button>
       </div>
       ${s.planningAt ? planHtml() : ""}
@@ -278,6 +280,8 @@ export function mountPlayTogether(host, { isShowing = () => !document.hidden } =
     "create-plan": () => run(async () => { await plan(s.planningAt); return ""; }),
     "open-plan": () => leaveFor("eventDetail", { eventId: s.plans[s.planningAt] }),
     party: () => leaveFor("friends"),
+    "launch-server": () => leaveFor("myServers"),
+    "manage-server": () => onManageServer?.open(),
     free: shareFree,
     "clear-window": clearWindow,
     "edit-prefs": () => { s.notice = ""; s.prefs = { ...defaultPlayPreferences, ...s.snapshot.preferences }; s.query = ""; s.editing = !s.editing; paint(); },

@@ -739,7 +739,7 @@ const QUAKE3_GAMES = new Set([
 ]);
 // Unturned's first UDP port is its server-list query port (the next port is
 // gameplay). It responds to Steam server queries despite not being a Source game.
-const A2S_GAMES = new Set(["counter-strike-2", "counter-strike-source", "team-fortress-2", "unturned", "goldeneye-source", "open-fortress", "core-keeper"]);
+const A2S_GAMES = new Set(["arma-3", "counter-strike-2", "counter-strike-source", "team-fortress-2", "unturned", "goldeneye-source", "open-fortress", "core-keeper"]);
 // TCP games with no usable query protocol: counted by established connections.
 const TCP_CLIENT_GAMES = new Set(["freeciv", "battle-for-wesnoth", "triplea", "hedgewars", "warzone-2100", "ysoccer", "terraria"]);
 
@@ -758,8 +758,9 @@ export async function queryRoomOccupancy(room) {
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
   if (slug === "red-eclipse") return queryRedEclipse(room.port);
+  if (slug === "arma-3") return queryA2sOccupancy(room.port + 1, { appId: 107410 });
   if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);
-  if (slug === "deus-ex-goty-edition") return !room.editionSlug || room.editionSlug === "playbound-hx-coop" ? queryHxOccupancy(room.port) : null;
+  if (slug === "deus-ex-goty-edition") return !room.editionSlug || ["hx-coop", "playbound-hx-coop"].includes(room.editionSlug) ? queryHxOccupancy(room.port) : null;
   if (slug === "soldier-of-fortune-platinum-edition") return room.editionSlug === "openmerc" ? queryOpenMerc(room.port) : null;
   if (slug === "aneurism-iv") return queryAnivOccupancy(room);
   if (slug === "rimworld-together") {

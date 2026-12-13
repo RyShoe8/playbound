@@ -1,3 +1,4 @@
+import { physicalCopies } from "@/lib/commerce/physicalCopies";
 import Link from "next/link";
 import { toHomeCardGame } from "@/lib/discoverListing";
 import { getServerSession } from "next-auth/next";
@@ -350,7 +351,7 @@ export async function GameFeaturingAside({ gameSlug }: { gameSlug: string }) {
   );
 }
 
-/** Owned games retain the optional marketplace search without a purchase prompt. */
+/** Owned games retain physical offers without a purchase prompt. */
 export async function GameCommerceSection({
   game,
   affiliates,
@@ -358,6 +359,6 @@ export async function GameCommerceSection({
   game: Game;
   affiliates?: StoreAffiliateMap;
 }) {
-  const { initiallyInLibrary } = await resolveInitiallyInLibrary(game.slug);
-  return <GameCommerce game={game} affiliates={affiliates} marketplaceOnly={initiallyInLibrary} />;
+  const [{ initiallyInLibrary }, copies] = await Promise.all([resolveInitiallyInLibrary(game.slug), physicalCopies(game, affiliates)]);
+  return <GameCommerce copies={copies} game={game} affiliates={affiliates} marketplaceOnly={initiallyInLibrary} />;
 }

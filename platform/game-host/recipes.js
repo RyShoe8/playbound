@@ -10,6 +10,7 @@
  */
 
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
+import { createArma3Recipe } from "./arma3.js";
 import { createCwrRecipe } from "./armaCwr.js";
 import fs from "node:fs";
 import path from "node:path";
@@ -190,6 +191,7 @@ function etStartupSettings(settings) {
 
 /** Games with spawn-time defaults of their own. */
 const RECIPE_DEFAULT_SETTINGS = {
+  "arma-3": {},
   "warzone-2100": WARZONE_DEFAULT_SETTINGS,
   teeworlds: TEEWORLDS_DEFAULT_SETTINGS,
 };
@@ -208,6 +210,7 @@ function typesOf(values) {
  * is why its list is one key long despite the game declaring five settings.
  */
 const RECIPE_SETTING_TYPES = {
+  "arma-3": { maxPlayers: "number", password: "string" },
   "arma-cold-war-assault-remastered": { maxPlayers: "number", mission: "string", difficulty: "string", password: "string", voiceOverNet: "boolean", votePercent: "number", voteMissionPlayers: "number" },
   "battlefield-1942-anthology": { map: "string", gameMode: "string", botSkill: "number" },
   "counter-strike-2": { maxPlayers: "number" },
@@ -2067,6 +2070,11 @@ recipes["openmohaa"] = recipes["medal-of-honor-allied-assault"];
 recipes["cs2"] = recipes["counter-strike-2"];
 recipes["counterstrike2"] = recipes["counter-strike-2"];
 recipes["csgo"] = recipes["counter-strike-2"];
+
+// Staging only until licensed server assets, real joins and isolation pass.
+if (process.env.PLAYBOUND_ARMA3_STAGING === "1") {
+  recipes["arma-3"] = createArma3Recipe({ gamesRoot: GAMES_ROOT, homeRoot: HOST_HOME, playerLimit: managedPlayerLimit });
+}
 
 export function resolveRecipe(slug, ctx) {
   const recipe = recipes[slug];

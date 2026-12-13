@@ -168,6 +168,8 @@ export interface EditionInstallConfig {
    * to supply directly.
    */
   playbound_installer?: {
+    /** Curated mods shipped together, excluding prerequisites and loaders. */
+    bundledModSlugs?: string[];
     kind?: string;
     repo?: string | null;
     assetPattern?: string | null;
