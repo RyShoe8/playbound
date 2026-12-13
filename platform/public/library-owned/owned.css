@@ -7,3 +7,5 @@
 .pb-owned button { cursor:pointer; }.pb-owned button:disabled { opacity:.5; }
 .pb-owned-list { padding:0;list-style:none;display:grid;gap:8px; }
 .pb-owned-list strong { flex:1 1 180px; }.pb-owned-list small { font-weight:600; }.pb-owned nav { justify-content:space-between;margin-block:12px; }
+.pb-owned-cover { position:relative;display:grid;place-items:center;flex:0 0 auto;width:clamp(64px,12vw,112px);aspect-ratio:16/9;overflow:hidden;border-radius:6px;background:#203345;color:#ccecff;font-weight:700; }
+.pb-owned-cover img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover; }

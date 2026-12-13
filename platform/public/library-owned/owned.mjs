@@ -1,8 +1,8 @@
 export function parseLibraryFile(text, filename) {
   const value = JSON.parse(text.replace(/^\uFEFF/, ""));
   if (["playnite", "file", "galaxy"].includes(value?.source) && Array.isArray(value.games)) {
-    return { source: value.source, games: value.games.map(({store,id,title,playniteId}) => ({
-      store, id: String(id ?? ""), title, ...(playniteId ? {playniteId} : {}),
+    return { source: value.source, games: value.games.map(({store,id,title,playniteId,coverUrl}) => ({
+      store, id: String(id ?? ""), title, ...(coverUrl ? {coverUrl} : {}), ...(playniteId ? {playniteId} : {}),
     })) };
   }
   const store = /gog/i.test(filename) ? "GOG" : /nile|amazon/i.test(filename) ? "Amazon" : /legendary|epic/i.test(filename) ? "Epic" : "";
@@ -10,7 +10,16 @@ export function parseLibraryFile(text, filename) {
   if (!store || !Array.isArray(list)) throw new Error("Choose a PlayBound export or a Heroic GOG, Epic or Amazon library JSON file.");
   return { source: "heroic-" + store.toLowerCase(), games: list.map(game => ({
     store, id: String(game.app_name ?? game.id ?? game.product?.id ?? ""), title: game.title ?? game.product?.title,
+    coverUrl: game.art_cover || game.art_square || game.product?.productDetail?.iconUrl || undefined,
   })) };
+}
+
+export function coverSources(game) {
+  const origin = location.protocol === "file:" ? "https://playbound.club" : location.origin;
+  const base = origin + "/api/library/artwork/";
+  const store = /^gog(?:\.com| galaxy)?$/i.test(game.store) ? "gog" : /^steam$/i.test(game.store) ? "steam" : "";
+  const exact = store && /^[1-9]\d{0,15}$/.test(game.id) ? base + "custom-" + store + "-" + game.id : "";
+  return [...new Set([game.coverUrl, exact, base + "custom-title-lookup?title=" + encodeURIComponent(game.title)].filter(Boolean))];
 }
 
 export function storeActions(game) {
@@ -52,7 +61,22 @@ export async function mountOwned(root, request, openLink, localLibraries) {
     for (const game of matches.slice(page*60, (page+1)*60)) {
       const li = document.createElement("li"), name = document.createElement("strong"), badge = document.createElement("small");
       name.textContent = game.title; badge.textContent = game.store;
-      li.append(name, badge);
+      const tile = document.createElement("span");
+      tile.className = "pb-owned-cover";
+      tile.setAttribute("aria-hidden", "true");
+      tile.textContent = Array.from(game.title)[0] || "";
+      const img = document.createElement("img");
+      img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer";
+      const urls = coverSources(game);
+      const nextImage = () => {
+        const url = urls.shift();
+        if (url) img.src = url;
+        else img.remove();
+      };
+      img.onerror = nextImage;
+      tile.append(img);
+      nextImage();
+      li.append(tile, name, badge);
       for (const [title,url] of storeActions(game)) li.append(button(title, async () => {
         try { await openLink(url); } catch { status.textContent = "Could not open the store client on this device."; }
       }));
@@ -79,7 +103,8 @@ export async function mountOwned(root, request, openLink, localLibraries) {
     const unique = new Map();
     for (const lib of result.libraries) for (const game of lib.games) {
       const key = JSON.stringify([game.store.toLowerCase(), game.id]);
-      if (!unique.has(key) || game.playniteId) unique.set(key, game);
+      const previous = unique.get(key);
+      unique.set(key, { ...game, playniteId: game.playniteId || previous?.playniteId, coverUrl: game.coverUrl || previous?.coverUrl });
     }
     games = [...unique.values()].sort((a,b) => a.title.localeCompare(b.title) || a.store.localeCompare(b.store));
     stores.replaceChildren(new Option("All stores",""), ...[...new Set(games.map(g => g.store))].sort().map(s => new Option(s,s)));

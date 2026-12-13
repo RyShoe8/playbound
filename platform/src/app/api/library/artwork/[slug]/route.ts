@@ -7,7 +7,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     // Some stores expose an installation identity but no portable artwork URL.
     // Only accept a unique, exact storefront title match.
     const title = new URL(req.url).searchParams.get("title")?.trim();
-    if (!/^custom-(epic|xbox|flatpak)-[a-z0-9_-]{1,145}$/i.test(slug) || !title || title.length > 256)
+    if (!/^custom-[a-z0-9_-]{1,153}$/i.test(slug) || !title || title.length > 256)
       return new Response(null, { status: 404 });
     const lookup = new URL("https://store.steampowered.com/api/storesearch/");
     lookup.search = new URLSearchParams({ term: title, l: "english", cc: "US" }).toString();
@@ -36,7 +36,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     });
     if (response.ok) {
       const { images } = await response.json();
-      for (const src of [images?.boxArtImage, images?.background, images?.logo]) {
+      for (const src of [images?.boxArtImage, images?.icon, images?.background, images?.logo]) {
         if (typeof src !== "string") continue;
         const url = new URL(src, "https://images.gog-statics.com");
         if (url.protocol === "https:" && ["images.gog-statics.com", "images-1.gog-statics.com", "images-2.gog-statics.com", "images-3.gog-statics.com", "images-4.gog-statics.com"].includes(url.hostname))

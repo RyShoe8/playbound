@@ -159,7 +159,7 @@ function paintLibraryList(list, snapshot) {
   function withImportedArt(game) {
     if (!game.slug.startsWith("custom-")) return game;
     const match = catalogByTitle.get(game.title?.trim().toLowerCase());
-    const storeArt = /^custom-(steam|gog|epic|xbox|flatpak)-/.test(game.slug)
+    const storeArt = /^custom-/.test(game.slug)
       ? `https://playbound.club/api/library/artwork/${encodeURIComponent(game.slug)}?title=${encodeURIComponent(game.title || "")}` : null;
     return { ...game, coverImage: game.coverImage || match?.coverImage || storeArt,
       genres: game.genres?.length ? game.genres : match?.genres };

@@ -217,7 +217,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const importsWithArt = importedOrphans.map(entry => {
     const match = catalogByTitle.get(entry.title.trim().toLowerCase());
     return { ...entry, genre: match?.genres[0], coverImage: match?.coverImage ||
-      (/^custom-(steam|gog|epic|xbox|flatpak)-/.test(entry.gameSlug) ? `/api/library/artwork/${encodeURIComponent(entry.gameSlug)}?title=${encodeURIComponent(entry.title)}` : undefined) };
+      (/^custom-/.test(entry.gameSlug) ? `/api/library/artwork/${encodeURIComponent(entry.gameSlug)}?title=${encodeURIComponent(entry.title)}` : undefined) };
   });
   const installableGames = allGames
     .filter(isLauncherInstallable)

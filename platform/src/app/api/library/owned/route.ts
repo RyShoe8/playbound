@@ -7,10 +7,21 @@ import dbConnect from "@/lib/db";
 import OwnedStoreLibrary from "@/lib/models/OwnedStoreLibrary";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 
+// Keep only stable public store artwork. Local paths, signed links and user-provided hosts are discarded.
+function publicCover(value: unknown) {
+  if (typeof value !== "string" || value.length > 2048) return undefined;
+  try {
+    const u = new URL(value);
+    if (u.protocol !== "https:" || u.username || u.password || u.port || u.search || u.hash) return undefined;
+    if (!/^(?:images\.gog\.com|images(?:-[1-4])?\.gog-statics\.com|(?:cdn\d*|store)\.epicgames\.com|cdn\d*\.unrealengine\.com|(?:shared|cdn)\.(?:cloudflare|akamai)\.steamstatic\.com|images-na\.ssl-images-amazon\.com|m\.media-amazon\.com|store-images\.s-microsoft\.com|assets\.xboxservices\.com|img\.itch\.zone)$/i.test(u.hostname)) return undefined;
+    return u.href;
+  } catch { return undefined; }
+}
 const game = z.object({
   store: z.string().trim().min(1).max(80),
   id: z.string().trim().min(1).max(180),
   title: z.string().trim().min(1).max(256),
+  coverUrl: z.preprocess(publicCover, z.string().optional()),
   playniteId: z.string().uuid().optional(),
 }).strict();
 const file = z.object({

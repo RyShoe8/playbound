@@ -24,15 +24,18 @@ const request = (account:string, body?:unknown) => new Request("http://localhost
   body:body ? JSON.stringify(body) : undefined,
 });
 it("stores multiple providers privately, replaces one import, and removes only that source",async () => {
-  const row = {title:"Fixture",store:"EA",id:"123"};
+  const row = {title:"Fixture",store:"EA",id:"123",coverUrl:"https://images.gog.com/example.jpg"};
   const body = {source:"playnite",games:[row,row,{...row,store:"Xbox"}]};
   expect((await POST(request("none",body))).status).toBe(401);
   expect(await (await POST(request("first",body))).json()).toEqual({count:2});
   await POST(request("second",body));
-  await POST(request("first",{source:"file",games:[row]}));
+  await POST(request("first",{source:"file",games:[{...row,coverUrl:"https://untrusted.invalid/cover.png"}]}));
   await POST(request("first",{source:"playnite",games:[row]}));
   const get = async (account:string) => (await (await GET(request(account))).json()).libraries;
-  expect((await get("first")).length).toBe(2);
+  const libraries = await get("first");
+  expect(libraries).toHaveLength(2);
+  expect(libraries.find((r:{source:string})=>r.source==="file").games[0]).not.toHaveProperty("coverUrl");
+  expect(libraries.find((r:{source:string})=>r.source==="playnite").games[0].coverUrl).toBe(row.coverUrl);
   expect((await get("first")).find((r:{source:string})=>r.source==="playnite").games).toHaveLength(1);
   expect((await POST(request("first",{remove:"playnite"}))).status).toBe(200);
   expect((await get("first")).map((r:{source:string})=>r.source)).toEqual(["file"]);

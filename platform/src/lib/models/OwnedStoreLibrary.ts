@@ -1,7 +1,7 @@
 import { Schema, model, models } from "mongoose";
 
 const game = new Schema({
-  store: String, id: String, title: String, playniteId: String,
+  store: String, id: String, title: String, playniteId: String, coverUrl: String,
 }, { _id: false });
 const library = new Schema({
   userId: { type: Schema.Types.ObjectId, required: true },

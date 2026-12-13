@@ -25,7 +25,9 @@ internal static class GalaxyLibrary {
               SELECT r.userId,r.releaseKey FROM LibraryReleases r JOIN LicensedReleases l ON l.libraryId=r.id WHERE l.isOwned=1
             ) SELECT owned.releaseKey, (SELECT p.value FROM GamePieces p JOIN GamePieceTypes t ON t.id=p.gamePieceTypeId
               WHERE p.releaseKey=owned.releaseKey AND t.type IN ('originalTitle','title') AND (p.userId IS NULL OR p.userId=owned.userId)
-              ORDER BY CASE t.type WHEN 'originalTitle' THEN 0 ELSE 1 END LIMIT 1)
+              ORDER BY CASE t.type WHEN 'originalTitle' THEN 0 ELSE 1 END LIMIT 1),
+              (SELECT p.value FROM GamePieces p JOIN GamePieceTypes t ON t.id=p.gamePieceTypeId
+               WHERE p.releaseKey=owned.releaseKey AND t.type='originalImages' AND (p.userId IS NULL OR p.userId=owned.userId) LIMIT 1)
               FROM owned WHERE (SELECT COUNT(DISTINCT userId) FROM owned)=1 LIMIT 10001";
             if (sqlite3_prepare_v2(db,Utf8(sql),-1,out statement,IntPtr.Zero)!=0) return 1;
             var games=new List<object>(); var json=new JavaScriptSerializer {MaxJsonLength=Int32.MaxValue};
@@ -37,7 +39,14 @@ internal static class GalaxyLibrary {
                 var fields=json.Deserialize<Dictionary<string,object>>(value); object title;
                 if (fields==null || !fields.TryGetValue("title",out title) || !(title is string)) continue;
                 var store=key.Substring(0,i);
-                games.Add(new {store=store=="gog"?"GOG":store=="steam"?"Steam":store, id=key.Substring(i+1), title=(string)title});
+                var imageJson=Marshal.PtrToStringUni(sqlite3_column_text16(statement,2));
+                string coverUrl=null;
+                if (imageJson!=null) {
+                    var images=json.Deserialize<Dictionary<string,object>>(imageJson);
+                    object cover;
+                    if (images!=null && images.TryGetValue("verticalCover",out cover)) coverUrl=cover as string;
+                }
+                games.Add(new {store=store=="gog"?"GOG":store=="steam"?"Steam":store, id=key.Substring(i+1), title=(string)title, coverUrl});
             }
             if (status!=101 || games.Count>10000) return 1;
             Console.OutputEncoding=new UTF8Encoding(false);

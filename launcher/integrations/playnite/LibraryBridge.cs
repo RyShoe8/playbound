@@ -55,7 +55,7 @@ namespace PlayBound {
         private void WriteLibrary(string file) {
             var games = PlayniteApi.Database.Games
                 .Where(g => g.PluginId != Guid.Empty && !String.IsNullOrWhiteSpace(g.Source?.Name) && !String.IsNullOrWhiteSpace(g.GameId))
-                .Select(g => new { store = g.Source.Name, id = g.GameId, title = g.Name, playniteId = g.Id.ToString("D") }).ToArray();
+                .Select(g => new { store = g.Source.Name, id = g.GameId, title = g.Name, playniteId = g.Id.ToString("D"), coverUrl = g.CoverImage != null && g.CoverImage.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? g.CoverImage : null }).ToArray();
             var json = new JavaScriptSerializer { MaxJsonLength = Int32.MaxValue }.Serialize(new { source = "playnite", games });
             var temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try {
