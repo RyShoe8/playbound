@@ -9,13 +9,16 @@ const categories = [
   ["extras", "Main + side quests"],
   ["complete", "Completionist"],
 ] as const;
-type RecordData = { id: number; title: string; original?: boolean } &
+type RecordData = { id: number; title: string; original?: boolean; mainLabel?: string } &
   Partial<Record<typeof categories[number][0], number[]>>;
 const records = new Map<string, RecordData>(Object.entries(estimates));
 
 // Only carry the original campaign across reviewed engine and presentation
 // changes. A conversion, expansion or multiplayer fork needs its own record.
 const originalCampaigns = new Set([
+  "caesar-3/julius", "chris-sawyers-locomotion/openloco", "syndicate-wars/syndwarsfx",
+  "wing-commander-35th-anniversary-edition/wing-commander-rtx",
+  "wing-commander-35th-anniversary-edition/wing-commander-reloaded",
   "daggerfall/daggerfall-unity", "diablo-hellfire/devilutionx",
   "dungeon-keeper-gold/classic-dos", "dungeon-keeper-gold/keeperfx",
   "morrowind/classic-goty", "morrowind/openmw",
@@ -32,10 +35,14 @@ export function completionTimes(gameSlug: string, editionSlug?: string) {
   if (!record) return null;
   const rows = categories.flatMap(([field, label]) => {
     const [hours, reports] = record[field] ?? [];
-    if (!(hours > 0) || !Number.isFinite(hours) || !Number.isInteger(reports) || reports < 3) return [];
+    if (!(hours > 0) || !Number.isFinite(hours) || !Number.isInteger(reports) || reports < 1) return [];
     const duration = hours < 1 ? Math.max(1, Math.round(hours * 60)) + " min"
       : (Math.round(hours * 2) / 2) + " h";
-    return [{ label, duration, reports }];
+    // Keep small samples visible as individual player reports, even on touch screens.
+    const sample = reports < 3 ? (reports === 1 ? "1 report" : "2 reports") : undefined;
+    const displayLabel = field === "story" ? record.mainLabel ?? label
+      : field === "extras" && record.mainLabel ? "Main + extras" : label;
+    return [{ label: displayLabel, duration, reports, sample }];
   });
   return rows.length ? {
     rows,

@@ -12,8 +12,11 @@ export function CompletionTimes({ gameSlug, editionSlug }: { gameSlug: string; e
       {times.scope && <p className="mt-2 text-xs text-muted-foreground">{times.scope}</p>}
       <dl className="mt-3 divide-y divide-border/50 text-sm">
         {times.rows.map(row => (
-          <div key={row.label} className="flex items-baseline justify-between gap-2 py-2" title={row.reports + " player reports"}>
-            <dt>{row.label}</dt>
+          <div key={row.label} className="flex items-baseline justify-between gap-2 py-2" title={row.sample ?? row.reports + " player reports"}>
+            <dt>
+              {row.label}
+              {row.sample && <span className="block text-xs text-muted-foreground">{row.sample}</span>}
+            </dt>
             <dd className="font-bold whitespace-nowrap tabular-nums">{row.duration}</dd>
           </div>
         ))}

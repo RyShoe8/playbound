@@ -399,8 +399,8 @@ export function buildCompletionTimesHtml(times) {
   return `<section class="detail-sidebar-card">
     <div class="detail-sidebar-title"><span>How long to beat</span></div>
     ${times.scope ? `<p class="detail-commerce-note">${escapeHtml(times.scope)}</p>` : ""}
-    ${times.rows.map(row => `<div class="detail-sidebar-row" title="${escapeHtml(String(row.reports))} player reports">
-      <span class="detail-sidebar-label">${escapeHtml(row.label)}</span>
+    ${times.rows.map(row => `<div class="detail-sidebar-row" title="${escapeHtml(row.sample || String(row.reports) + " player reports")}">
+      <span class="detail-sidebar-label">${escapeHtml(row.label)}${row.sample ? `<br><small>${escapeHtml(row.sample)}</small>` : ""}</span>
       <strong class="detail-sidebar-val">${escapeHtml(row.duration)}</strong>
     </div>`).join("")}
     <p class="detail-commerce-note">Player estimates from HowLongToBeat</p>

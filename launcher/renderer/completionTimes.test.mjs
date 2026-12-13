@@ -15,3 +15,11 @@ test("renders the supplied edition scope and just the measured categories", () =
   assert.match(html, /38 player reports/);
   assert.doesNotMatch(html, /Completionist|side quests/);
 });
+
+test("shows low report counts without relying on a hover tooltip", () => {
+  const html = buildCompletionTimesHtml({ rows: [
+    { label: "Completionist", duration: "54 h", reports: 1, sample: "1 report" },
+  ] });
+  assert.match(html, /<small>1 report<\/small>/);
+  assert.doesNotMatch(html, /Main story|side quests/);
+});

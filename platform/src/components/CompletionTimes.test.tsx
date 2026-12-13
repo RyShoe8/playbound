@@ -12,7 +12,7 @@ it("shows independent, rounded campaign estimates and their attribution", () => 
   expect(completionTimes("ye-guild-clerk")?.rows[0].duration).toBe("37 min");
 });
 
-it("hides categories with sparse reports and omits empty cards", () => {
+it("hides unreviewed categories and omits empty cards", () => {
   expect(completionTimes("barotrauma")?.rows.map(row => row.label)).toEqual(["Main story", "Main + side quests"]);
   expect(renderToStaticMarkup(<CompletionTimes gameSlug="simcity-2000" />)).toBe("");
   expect(completionTimes("simcity-2000", "opensc2k")).toBeNull();
@@ -34,6 +34,27 @@ it("keeps reviewed records attributable and playable durations positive", () => 
     const [game, edition] = key.split("/");
     const card = completionTimes(game, edition);
     expect(card?.sourceUrl).toMatch(/^https:\/\/howlongtobeat\.com\/game\/\d+$/);
-    expect(card?.rows.every(row => row.reports >= 3 && parseFloat(row.duration) > 0)).toBe(true);
+    expect(card?.rows.every(row => row.reports > 0 && parseFloat(row.duration) > 0 && (row.reports >= 3 || Boolean(row.sample)))).toBe(true);
   }
+});
+
+it("covers Ready and Testing games without substituting remakes or unrelated mods", () => {
+  expect(completionTimes("resident-evil")?.sourceUrl).toMatch(/7716$/);
+  expect(completionTimes("resident-evil", "shattered")).toBeNull();
+  expect(completionTimes("resident-evil-containment")).toBeNull();
+  expect(completionTimes("metal-slug")?.rows.map(r => r.label)).toEqual(["Main game", "Main + extras", "Completionist"]);
+  expect(completionTimes("metal-slug")?.rows[0].duration).toBe("53 min");
+  expect(completionTimes("star-wars-empire-at-war-gold-pack", "thrawns-revenge")).toBeNull();
+  expect(completionTimes("disciples-2-gold", "gallean")).toBeNull();
+});
+
+it("shows limited samples on screen, including records with no story data", () => {
+  const partial = renderToStaticMarkup(<CompletionTimes gameSlug="loria" />);
+  expect(partial).toContain("Completionist");
+  expect(partial).toContain(">1 report<");
+  expect(partial).not.toContain("Main story");
+  const shared = renderToStaticMarkup(<CompletionTimes gameSlug="caesar-3" editionSlug="julius" />);
+  expect(shared).toContain("Original campaign · Caesar III");
+  expect(shared).toContain(">2 reports<");
+  expect(shared).toContain("35 h");
 });
