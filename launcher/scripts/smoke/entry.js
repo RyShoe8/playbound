@@ -143,6 +143,11 @@ if (process.env.PLAYBOUND_SMOKE_IMPORT) {
   const steam = require('../../services/discoverSteamGames');
   const discover = steam.discoverSteamGames;
   steam.discoverSteamGames = () => discover([root]);
+  const inventory = require('../../services/storeInventory');
+  const readInventory = inventory.readStoreInventory;
+  inventory.readStoreInventory = options => readInventory({
+    ...options, steamRoots: [root], epicManifestRoots: [], gameRoots: [], uninstallRows: [],
+  });
   const stores = require('../../services/discoverStoreGames');
   for (const name of Object.keys(stores)) stores[name] = async () => [];
   const native = require('../../services/discoverNativeGames');
