@@ -1,45 +1,4 @@
 {
-  "id": "hide-base-game-editions-20261213",
-  "operations": [
-    {
-      "kind": "edition",
-      "key": "gamebuddies-io/browser",
-      "expected": {
-        "visibility": "public"
-      },
-      "set": {
-        "visibility": "hidden"
-      }
-    },
-    {
-      "kind": "edition",
-      "key": "pixreveal/browser",
-      "expected": {
-        "visibility": "public"
-      },
-      "set": {
-        "visibility": "hidden"
-      }
-    },
-    {
-      "kind": "edition",
-      "key": "strikers-club/strikers-club-steam",
-      "expected": {
-        "visibility": "public"
-      },
-      "set": {
-        "visibility": "hidden"
-      }
-    },
-    {
-      "kind": "edition",
-      "key": "strikers-club/strikers-club-pro",
-      "expected": {
-        "visibility": "public"
-      },
-      "set": {
-        "visibility": "hidden"
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
