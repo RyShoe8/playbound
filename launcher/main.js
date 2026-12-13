@@ -11276,7 +11276,9 @@ function listInstalledGames() {
     });
   }
   games.sort((a, b) => String(a.title).localeCompare(String(b.title)));
-  return require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(games);
+  return require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(games, [], (alias, owner) => {
+    (owner.libraryAliases ||= []).push(alias.slug);
+  });
 }
 
 let externalModCache;

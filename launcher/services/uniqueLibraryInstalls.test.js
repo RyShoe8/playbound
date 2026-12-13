@@ -18,3 +18,23 @@ test("keeps catalog editions, shared runtimes and argument-specific games separa
   const modes = ["A","B"].map(mode => ({slug:"custom-" + mode, exe:"/game/client", launchArgs:[mode]}));
   assert.deepEqual(uniqueLibraryInstalls(modes), modes);
 });
+
+test("GOG launcher aliases match a catalog edition by product and install directory", t => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "pb-gog-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, "goggame-1435828767.info"), JSON.stringify({
+    gameId: "1435828767", playTasks: [{ path: "Morrowind.exe" }, { path: "Morrowind Launcher.exe" }],
+  }));
+  const official = { dir, exe: path.join(dir, "Morrowind.exe") };
+  const game = { slug: "morrowind", installedEditions: [official] };
+  const alias = { slug: "custom-gog-1435828767", dir, exe: path.join(dir, "Morrowind Launcher.exe") };
+  const other = { ...alias, slug: "custom-gog-999", exe: path.join(dir, "another.exe") };
+  const pairs = [];
+  assert.deepEqual(uniqueLibraryInstalls([alias, other, game], [], (a,b) => pairs.push([a.slug,b.slug])), [other, game]);
+  assert.deepEqual(pairs, [[alias.slug, game.slug]]);
+  assert.deepEqual(uniqueLibraryInstalls([alias], [{ editions: { official } }]), []);
+  const sibling = { slug: "different-game", installedEditions: [official] };
+  assert.equal(uniqueLibraryInstalls([alias, sibling, game]).length, 3);
+});

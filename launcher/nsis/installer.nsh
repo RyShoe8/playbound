@@ -9,6 +9,12 @@
 !define MUI_INSTFILESPAGE_COLORS "38BDF8 0B141D"
 !define MUI_INSTFILESPAGE_PROGRESSBAR "colored"
 
+; MUI explicitly disables visual styles for finish-page checkboxes in this
+; mode, allowing the requested foreground to work on light Windows themes.
+!define MUI_FORCECLASSICCONTROLS
+!ifndef BUILD_UNINSTALLER
+!define MUI_CUSTOMFUNCTION_GUIINIT pbStyleWindow
+!endif
 !define MUI_FONT "Segoe UI"
 !define MUI_WELCOMEPAGE_TITLE "Welcome to PlayBound"
 !define MUI_WELCOMEPAGE_TEXT "Install PlayBound to bring your games, friends, and parties together on this PC."
@@ -18,6 +24,74 @@
   !insertmacro skipPageIfUpdated
   !insertmacro MUI_PAGE_WELCOME
 !macroend
+
+!ifndef BUILD_UNINSTALLER
+; The mode page runs after initMultiUser has read both registry scopes.
+; Preserve explicit installer/updater flags and electron-builder's elevation
+; path. A fresh installation still offers the two supported scopes.
+!macro customInstallMode
+  ${IfNot} ${isForAllUsers}
+  ${AndIfNot} ${isForCurrentUser}
+    ${If} $hasPerMachineInstallation == "1"
+    ${AndIf} $hasPerUserInstallation != "1"
+      StrCpy $isForceMachineInstall "1"
+    ${ElseIf} $hasPerUserInstallation == "1"
+    ${AndIf} $hasPerMachineInstallation != "1"
+      StrCpy $isForceCurrentInstall "1"
+    ${ElseIf} $hasPerUserInstallation == "1"
+    ${AndIf} ${isUpdated}
+      ${If} $INSTDIR == $perMachineInstallationFolder
+        StrCpy $isForceMachineInstall "1"
+      ${Else}
+        StrCpy $isForceCurrentInstall "1"
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW pbStyleModePage
+!macroend
+
+!macro customPageAfterChangeDir
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW pbStyleProgressPage
+!macroend
+
+!macro customHeader
+Function pbStyleWindow
+  SetCtlColors $HWNDPARENT "F4F8FB" "0B141D"
+  SetCtlColors $mui.Branding.Background "F4F8FB" "0B141D"
+  SetCtlColors $mui.Branding.Text "A9B8C6" "0B141D"
+  ; Use the system caption where dark captions are unavailable.
+  System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 20, *i 1, i 4)'
+  Push $0
+  GetDlgItem $0 $HWNDPARENT 1
+  System::Call 'uxtheme::SetWindowTheme(p r0, w "DarkMode_Explorer", p 0)'
+  GetDlgItem $0 $HWNDPARENT 2
+  System::Call 'uxtheme::SetWindowTheme(p r0, w "DarkMode_Explorer", p 0)'
+  GetDlgItem $0 $HWNDPARENT 3
+  System::Call 'uxtheme::SetWindowTheme(p r0, w "DarkMode_Explorer", p 0)'
+  Pop $0
+FunctionEnd
+
+Function pbStyleModePage
+  SetCtlColors $MultiUser.InstallModePage "F4F8FB" "0B141D"
+  SetCtlColors $MultiUser.InstallModePage.Text "F4F8FB" "0B141D"
+  SetCtlColors $RadioButtonLabel1 "A9B8C6" "0B141D"
+  System::Call 'uxtheme::SetWindowTheme(p $MultiUser.InstallModePage.AllUsers, w " ", w " ")'
+  System::Call 'uxtheme::SetWindowTheme(p $MultiUser.InstallModePage.CurrentUser, w " ", w " ")'
+  SetCtlColors $MultiUser.InstallModePage.AllUsers "F4F8FB" "0B141D"
+  SetCtlColors $MultiUser.InstallModePage.CurrentUser "F4F8FB" "0B141D"
+FunctionEnd
+
+Function pbStyleProgressPage
+  SetCtlColors $mui.InstFilesPage "F4F8FB" "0B141D"
+  SetCtlColors $mui.InstFilesPage.Text "F4F8FB" "0B141D"
+  System::Call 'uxtheme::SetWindowTheme(p $mui.InstFilesPage.ProgressBar, w " ", w " ")'
+  ; PBM_SETBARCOLOR and PBM_SETBKCOLOR use Windows BGR color order.
+  SendMessage $mui.InstFilesPage.ProgressBar 0x409 0 0xF8BD38
+  SendMessage $mui.InstFilesPage.ProgressBar 0x2001 0 0x38281B
+  System::Call 'uxtheme::SetWindowTheme(p $mui.InstFilesPage.ShowLogButton, w "DarkMode_Explorer", p 0)'
+FunctionEnd
+!macroend
+!endif
 
 !macro customInstall
   ; Refresh existing shortcuts even when electron-builder keeps them on update.

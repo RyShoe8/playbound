@@ -69,11 +69,11 @@ export async function mountOwned(root, request, openLink, localLibraries, { impo
     <label>Import exported games <input type="file" accept=".json,application/json"></label>
     <p>Also accepts Heroic’s GOG, Epic and Amazon library JSON files. Importing replaces the previous list from that source.</p>
     <div data-sources></div></details></div>
-    <div data-sync></div><p role="status" aria-live="polite"></p>${importOnly ? "" : `<div class="pb-owned-tools"><input type="search" aria-label="Search owned games" placeholder="Search owned games"><select aria-label="Filter by store"></select></div>
+    <div data-sync></div><p role="status" aria-live="polite"></p>${importOnly ? "" : `<div class="pb-owned-tools"><select aria-label="Filter by store"></select></div>
     <ul class="pb-owned-list"></ul><nav aria-label="Owned games pages"></nav>`}`;
   const status = root.querySelector('[role=status]');
   const list = root.querySelector("ul"), nav = root.querySelector("nav");
-  const search = root.querySelector('[type=search]'), stores = root.querySelector("select");
+  const stores = root.querySelector("select");
   let games = [], page = 0;
   function button(title, action) {
     const el = document.createElement("button");
@@ -81,8 +81,7 @@ export async function mountOwned(root, request, openLink, localLibraries, { impo
   }
   function paint() {
     if (importOnly) return;
-    const query = search.value.trim().toLowerCase();
-    const matches = games.filter(game => (!stores.value || game.store === stores.value) && game.title.toLowerCase().includes(query));
+    const matches = games.filter(game => (!stores.value || game.store === stores.value));
     const pages = Math.max(1, Math.ceil(matches.length / 60));
     page = Math.min(page, pages - 1);
     list.replaceChildren();
@@ -154,7 +153,7 @@ export async function mountOwned(root, request, openLink, localLibraries, { impo
       } catch (e) { status.textContent = e.message; }
     }));
   }
-  if (!importOnly) search.oninput = stores.onchange = () => { page = 0; paint(); };
+  if (!importOnly) stores.onchange = () => { page = 0; paint(); };
   root.querySelector("form").onsubmit = async event => {
     event.preventDefault();
     try { await save({steamId: root.querySelector("[name=steamId]").value.trim()}); }

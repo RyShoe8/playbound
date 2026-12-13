@@ -95,6 +95,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "js-yaml": "4.3.0",
     "mongodb-memory-server": "^11.2.0",
     "node-unrar-js": "^2.0.2",
     "shadcn": "^4.12.0",

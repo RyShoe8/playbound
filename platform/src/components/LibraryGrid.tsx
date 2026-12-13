@@ -980,21 +980,18 @@ export function LibraryGrid({
   const showLauncherActions = shouldOfferLauncher(device.type);
   const bySlug = new Map(entries.map((e) => [e.gameSlug, e]));
 
-  const [search, setSearch] = useState("");
   const [source, setSource] = useState("");
   const [genre, setGenre] = useState("");
   const [page, setPage] = useState(0);
-  const query = search.trim().toLowerCase();
   const genreOptions = [...new Set([
     ...games.flatMap(game => game.genres.map(value => value.trim())),
     ...orphans.map(entry => entry.genre?.trim() || ""),
   ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const matchingGames = games.filter(game => (!source || source === "catalog") &&
     (!genre || game.genres.some(value => value.trim() === genre)) &&
-    (mode !== "compatible" || isGameCompatible(game, device.type)) &&
-    (game.title.toLowerCase().includes(query) || editionsByGame[game.slug]?.some(edition => edition.name.toLowerCase().includes(query)))
+    (mode !== "compatible" || isGameCompatible(game, device.type))
   );
-  const matchingOrphans = orphans.filter(entry => (source === "catalog" ? !entry.imported : entry.gameSlug.startsWith(source)) && (!genre || entry.genre?.trim() === genre) && (entry.title || entry.gameSlug.replaceAll("-", " ")).toLowerCase().includes(query));
+  const matchingOrphans = orphans.filter(entry => (source === "catalog" ? !entry.imported : entry.gameSlug.startsWith(source)) && (!genre || entry.genre?.trim() === genre));
   const ordered = [
     ...matchingGames.map(game => ({ slug: game.slug, title: game.title })),
     ...matchingOrphans.map(entry => ({ slug: entry.gameSlug, title: entry.title || entry.gameSlug.replaceAll("-", " ") })),
@@ -1004,7 +1001,7 @@ export function LibraryGrid({
   const rank = new Map(ordered.slice(current * 60, current * 60 + 60).map((entry, index) => [entry.slug, index]));
   const visibleGames = matchingGames.filter(game => rank.has(game.slug)).sort((a,b) => rank.get(a.slug)! - rank.get(b.slug)!);
   const visibleOrphans = matchingOrphans.filter(entry => rank.has(entry.gameSlug)).sort((a,b) => rank.get(a.gameSlug)! - rank.get(b.gameSlug)!);
-  const emptyFiltered = mode === "compatible" && !source && !genre && !query && ordered.length === 0;
+  const emptyFiltered = mode === "compatible" && !source && !genre && ordered.length === 0;
 
   const columnCount = useColumnCount();
 
@@ -1079,7 +1076,6 @@ export function LibraryGrid({
     <LauncherKnownProvider value={launcherKnown}>
     <div className="space-y-4">
       <div id="library-results" tabIndex={-1} aria-label="Library results" className="flex flex-wrap items-center gap-2">
-        <input id="library-search" type="search" aria-label="Search library" placeholder="Search your library" className="min-w-0 flex-1 rounded-lg border border-border bg-card p-2" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
         <select aria-label="Library source" className="rounded-lg border border-border bg-card p-2" value={source} onChange={event => { setSource(event.target.value); setPage(0); }}>
           <option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>
           {["Steam","GOG","Epic","Xbox","Flatpak"].map(store => <option key={store} value={`custom-${store.toLowerCase()}-`}>{store}</option>)}
@@ -1090,7 +1086,7 @@ export function LibraryGrid({
         </select>
       </div>
 
-      {!ordered.length && (query || source || genre) && <p>No games match your search.</p>}
+      {!ordered.length && (source || genre) && <p>No games match these filters.</p>}
       {emptyFiltered ? (
         <div className="rounded-xl border border-border bg-card px-4 py-8 text-center">
           <p className="text-sm text-muted-foreground">

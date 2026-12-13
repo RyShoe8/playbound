@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-test("imports a large external Steam library, searches and undoes without deleting files", async () => {
+test("imports a large external Steam library, pages and undoes without deleting files", async () => {
   test.setTimeout(120000);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-import-"));
   let app;
@@ -47,12 +47,10 @@ test("imports a large external Steam library, searches and undoes without deleti
     await expect(pager.getByRole("button", { name: "Next" })).toBeDisabled();
     await pager.getByRole("button", { name: "Previous" }).click();
     await expect(pager).toContainText("Page 2 of 3");
-    const search = page.getByRole("searchbox", { name: "Search library", exact: true });
-    await expect(search).toHaveClass(/global-search-input/);
-    await expect(page.locator("#library-genre")).toHaveCount(1);
-    await search.fill("Fixture 125");
-    await expect(page.locator("#library-count")).toHaveText("125 games · 0 editions · 0 mods installed here");
-    await expect(page.locator("#library-list .library-game-block")).toHaveCount(1);
+    await expect(page.locator("#library-filter, #library-owned input[type=search]")).toHaveCount(0);
+    await expect(page.locator("#global-search-input")).toHaveAccessibleName("Search all of PlayBound");
+    await expect(page.locator("#library-genre option").first()).toHaveText("All genres");
+    await pager.getByRole("button", { name: "Next" }).click();
     await expect(page.locator("#library-list")).toContainText("Fixture 125");
     await page.getByRole("button",{name:"Find installed games"}).click();
     await expect(page.locator(".library-scan-pick")).toHaveCount(0);

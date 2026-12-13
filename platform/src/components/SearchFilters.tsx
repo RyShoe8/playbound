@@ -262,7 +262,7 @@ export function SearchFilters({
 
   const resultLabel =
     resultCount == null
-      ? "Search games, developers, and collections — or use the filters below."
+      ? "Find games, editions, developers, and collections across PlayBound."
       : `${resultCount} result${resultCount === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`;
 
   return (
@@ -275,7 +275,8 @@ export function SearchFilters({
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search games, developers, collections…"
+            aria-label="Search all of PlayBound"
+            placeholder="Search all of PlayBound"
             autoComplete="off"
             spellCheck={false}
             className="h-10 w-full rounded-xl border border-input bg-secondary/80 pr-9 pl-10 text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground transition-colors focus:border-ring focus:bg-secondary focus:ring-2 focus:ring-ring/40"

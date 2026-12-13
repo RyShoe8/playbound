@@ -97,10 +97,6 @@ function ensureLibraryShell() {
     <section hidden id="library-owned" class="pb-owned library-add-panel"></section>
     <div id="library-add-panel" class="library-add-panel hidden"></div>
     <div class="section-header library-toolbar">
-      <label class="global-search-box library-search-field">
-        <svg class="global-search-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-        <input class="global-search-input" type="search" id="library-filter" aria-label="Search library" placeholder="Search your library">
-      </label>
       <select id="library-source" aria-label="Library source"><option value="">All sources</option><option value="catalog">PlayBound catalog</option><option value="custom-">All imports</option>${["Steam","GOG","Epic","Xbox","Flatpak"].map(store => `<option value="custom-${store.toLowerCase()}-">${store}</option>`).join("")}</select>
       <select id="library-genre" aria-label="Filter by genre"><option value="">All genres</option></select>
     </div>
@@ -118,7 +114,6 @@ function ensureLibraryShell() {
     libraryPage = 0;
     if (librarySnapshot) paintLibraryList(container.querySelector("#library-list"), librarySnapshot);
   }
-  container.querySelector("#library-filter").addEventListener("input", filterChanged);
   document.getElementById("btn-library-add")?.addEventListener("click", () => {
     void toggleLibraryAddPanel();
   });
@@ -211,7 +206,7 @@ function paintLibraryList(list, snapshot) {
     return { ...game, coverImage: game.coverImage || match?.coverImage || storeArt,
       genres: game.genres?.length ? game.genres : match?.genres };
   }
-  const installedSlugs = new Set(installed.map((g) => g.slug));
+  const installedSlugs = new Set(installed.flatMap(game => [game.slug, ...(game.libraryAliases || [])]));
   const cloudEntries = Array.isArray(cloudLib?.entries) ? cloudLib.entries : [];
   const cloudTitles = new Map(cloudEntries.map(entry => [entry.gameSlug, entry.title]));
   const otherDeviceSlugs = cloudEntries
@@ -262,7 +257,7 @@ function paintLibraryList(list, snapshot) {
   for (const item of installed) {
     const game = withImportedArt(item);
     addRow(game.title || game.slug, true, () =>
-      buildLibraryGameBlock(game, installedMods.filter(m => m.baseGameSlug === game.slug), modTitles, {
+      buildLibraryGameBlock(game, installedMods.filter(m => m.baseGameSlug === game.slug || game.libraryAliases?.includes(m.baseGameSlug)), modTitles, {
         catalogEntry: catalogBySlug.get(game.slug),
       }), game.slug, game.lastPlayed || "", game.genres?.length ? game.genres : catalogBySlug.get(game.slug)?.genres
     );
@@ -320,19 +315,18 @@ function paintLibraryList(list, snapshot) {
   const shownTitles = new Set(rows.map(row => row.title.trim().toLowerCase()));
   for (const game of ownedStore) {
     const key = game.title.trim().toLowerCase();
-    if (shownTitles.has(key)) continue;
+    if (installedSlugs.has(game.slug) || shownTitles.has(key)) continue;
     shownTitles.add(key);
     const match = catalogByTitle.get(key);
     const storeGame = { slug: game.slug, title: game.title, coverImage: game.covers?.[0] || match?.coverImage || null, genres: match?.genres || [], art: ["#1e1b4b", "#6366f1"] };
     addRow(game.title, false, () => buildLibraryGameBlock(storeGame, [], modTitles, { store: game }), game.slug, "", storeGame.genres);
   }
 
-  const query = document.querySelector("#library-filter").value.trim().toLowerCase();
   const source = document.querySelector("#library-source").value;
   const sectionRows = rows.filter(row => row.local || showingOwned);
   const genreSelect = document.querySelector("#library-genre");
   const genre = syncGenreOptions(genreSelect, sectionRows);
-  const matches = filterLibraryRows(sectionRows, { query, source, genre });
+  const matches = filterLibraryRows(sectionRows, { source, genre });
   libraryPage = Math.max(0, Math.min(libraryPage, Math.ceil(matches.length / pageSize) - 1));
   const start = libraryPage * pageSize;
   layoutLibraryColumns(list, matches.slice(start, start + pageSize).map(row => row.build()));
@@ -870,6 +864,10 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
   const copy = document.createElement("div");
   copy.className = "library-card-copy";
 
+  const installedEditions = game.installedEditions || [];
+  const soleEdition = installedEditions.length === 1 ? installedEditions[0] : null;
+  const editionLabel = soleEdition && !["__base__", "base", "default", "official"].includes(soleEdition.editionSlug)
+    ? soleEdition.editionName : "";
   const subtitle = opts.store
     ? [game.genres?.[0], opts.store.store].filter(Boolean).join(" · ")
     : opts.orphan
@@ -880,7 +878,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
         ? game.scanning
           ? "Scanning for install…"
           : `Install not found yet — ${selectExecutableLabel().toLowerCase()}`
-        : [game.genres?.[0], game.approxSize].filter(Boolean).join(" · ");
+        : [editionLabel, game.genres?.[0], game.approxSize].filter(Boolean).join(" · ");
 
   const isTesting = Boolean(game.testing || game.status === "testing");
   const testingBadge = isTesting

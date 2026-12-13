@@ -180,7 +180,7 @@ function ensureSearchShell() {
   container.innerHTML = `
     <div class="search-filters-card">
       <div class="search-page-top">
-        <p class="search-summary-sub" id="search-result-label">Search games, developers, and collections — or use the filters below.</p>
+        <p class="search-summary-sub" id="search-result-label">Find games, editions, developers, and collections across PlayBound.</p>
         <div class="search-page-actions">
           <button type="button" id="search-toggle-all" class="btn-secondary btn-xs">Expand all</button>
           <button type="button" id="search-clear-all" class="search-clear-btn-text hidden">Clear all</button>
@@ -445,7 +445,7 @@ export function paintSearchResults(catalog = state.catalogCache) {
   const resultLabel = document.getElementById("search-result-label");
   if (resultLabel) {
     if (!q && activeCount === 0) {
-      resultLabel.textContent = `Browsing all ${list.length} games. Click any tag or type above to filter.`;
+      resultLabel.textContent = `Browse ${list.length} games or search PlayBound for games, editions, developers, and collections.`;
     } else {
       resultLabel.textContent = `${total} result${total === 1 ? "" : "s"}${q ? ` for “${q}”` : ""}`;
     }

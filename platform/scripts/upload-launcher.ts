@@ -20,7 +20,8 @@ import { readFileSync, existsSync, readdirSync } from "fs";
 import { createHash } from "crypto";
 import { basename, dirname, resolve } from "path";
 import { loadEnvConfig } from "@next/env";
-import { put } from "@vercel/blob";
+import { BlobNotFoundError, head, put } from "@vercel/blob";
+import { validateWindowsUpdate, verifyServedInstaller } from "./windowsUpdateIntegrity.mjs";
 import { resolveReleaseChannel } from "../src/lib/launcherReleaseChannel";
 
 loadEnvConfig(process.cwd());
@@ -60,13 +61,13 @@ const PLATFORM = {
   },
 } as const;
 
-async function uploadBlob(pathname: string, filePath: string, contentType: string) {
-  const bytes = readFileSync(filePath);
+async function uploadBlob(pathname: string, file: string | Buffer, contentType: string, allowOverwrite = true) {
+  const bytes = typeof file === "string" ? readFileSync(file) : file;
   console.log(`  ${pathname} (${(bytes.length / 1024 / 1024).toFixed(2)} MB)`);
   const blob = await put(pathname, bytes, {
     access: "public",
     addRandomSuffix: false,
-    allowOverwrite: true,
+    allowOverwrite,
     contentType,
     multipart: bytes.length > 4 * 1024 * 1024,
     token: process.env.BLOB_READ_WRITE_TOKEN,
@@ -173,22 +174,22 @@ async function main() {
 
   console.log(`Uploading ${platform} updater package from ${dir}…`);
 
-  const setupUrl = await uploadBlob(
-    `launcher/${setupName}`,
-    setupPath,
-    "application/octet-stream"
-  );
-
-  let ymlUrl: string | null = null;
-  let adminYmlUrl: string | null = null;
-
-
-  if (existsSync(ymlPath)) {
-    // Admin channel always gets updated.
-    adminYmlUrl = await uploadBlob(`launcher/${cfg.adminYml}`, ymlPath, "text/yaml; charset=utf-8");
-    ymlUrl = adminYmlUrl;
+  const manifest = readFileSync(ymlPath);
+  const installer = readFileSync(setupPath);
+  const objectPath = `launcher/${setupName}`;
+  let setupUrl: string;
+  if (platform === "windows") {
+    const expected = validateWindowsUpdate(manifest, setupName, installer);
+    // Versioned Windows installers may already be cached on client devices.
+    // Reuse identical bytes for a retry. A rebuild needs a new version.
+    const existing = await head(objectPath).catch(error => {
+      if (error instanceof BlobNotFoundError) return null;
+      throw error;
+    });
+    setupUrl = existing?.url ?? await uploadBlob(objectPath, installer, "application/octet-stream", false);
+    await verifyServedInstaller(setupUrl, expected);
   } else {
-    console.warn(`  warning: ${ymlPath} missing — auto-update checks will fail until present`);
+    setupUrl = await uploadBlob(objectPath, installer, "application/octet-stream");
   }
 
   if (existsSync(blockmapPath)) {
@@ -202,7 +203,8 @@ async function main() {
   }
 
   // Admin alias is always refreshed with the latest build
-  const aliasUrl = await uploadBlob(`launcher/${cfg.adminAlias}`, setupPath, "application/octet-stream");
+  const aliasUrl = await uploadBlob(`launcher/${cfg.adminAlias}`, installer, "application/octet-stream");
+  const ymlUrl = await uploadBlob(`launcher/${ymlName}`, manifest, "text/yaml; charset=utf-8");
   console.log(`  Published to admin staging → ${cfg.adminAlias}, ${cfg.adminYml}`);
   const feedBase = aliasUrl.replace(/\/[^/]+$/, "/");
 
