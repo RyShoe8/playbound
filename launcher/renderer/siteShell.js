@@ -1,4 +1,5 @@
 import { api, state, refreshAccountStatus } from './shared.js';
+import { navIconSvg } from './navIcons.js';
 
 export function mountSiteShell() {
   const sidebar = document.getElementById('sidebar');
@@ -11,7 +12,7 @@ export function mountSiteShell() {
   const feedback = document.getElementById('sidebar-feedback');
   feedback.lastChild.textContent = 'Feedback'; nav.append(feedback);
   const workspace = document.createElement('div'); workspace.className = 'site-workspace';
-  workspace.innerHTML = '<p class="site-workspace-label">Your workspace</p><button class="nav-btn" id="site-my-servers"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg><span>My servers</span></button><button class="nav-btn" id="site-developer"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg><span>Developer tools</span></button>';
+  workspace.innerHTML = '<p class="site-workspace-label">Your workspace</p><button class="nav-btn" id="site-my-servers">' + navIconSvg('servers') + '<span>My servers</span></button><button class="nav-btn" id="site-developer">' + navIconSvg('developer') + '<span>Developer tools</span></button>';
   sidebar.querySelector('.sidebar-scroll').append(workspace);
   workspace.querySelector('#site-my-servers').dataset.view = 'myServers';
   workspace.querySelector('#site-developer').dataset.view = 'developer';
