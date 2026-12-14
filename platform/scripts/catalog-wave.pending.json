@@ -3,26 +3,6 @@
   "operations": [
     {
       "kind": "game",
-      "key": "holocure",
-      "expected": {
-        "integrations.originalMultiplayer": null
-      },
-      "set": {
-        "integrations.originalMultiplayer": "lan"
-      }
-    },
-    {
-      "kind": "game",
-      "key": "star-wars-fate-of-the-galaxy",
-      "expected": {
-        "integrations.originalMultiplayer": null
-      },
-      "set": {
-        "integrations.originalMultiplayer": "lan"
-      }
-    },
-    {
-      "kind": "game",
       "key": "mrboom",
       "expected": {
         "integrations.originalMultiplayer": null
