@@ -3445,7 +3445,8 @@ function wirePartyView(slot, party) {
     try {
       const installed = await window.playbound.getInstalled();
       if (!installed.some(game => game.slug === party.importedSlug && game.exe)) throw new Error("Import your copy from Library first.");
-      await window.playbound.play(party.importedSlug);
+      await maybeOfferPhoneControllerThenPlay(installed.find(game => game.slug === party.importedSlug),
+        (launchOpts) => window.playbound.play(party.importedSlug, null, null, launchOpts), party.importedSlug);
     } catch (error) { setStatus(error.message || "Could not launch your installed copy.", true); }
   });
   const gameInput = slot.querySelector("#party-game-input");

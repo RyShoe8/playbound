@@ -990,8 +990,11 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
       if (opts.ownedElsewhere) return toggleLibraryAddPanel(true);
       play.disabled = true;
       try {
-        const result = await window.playbound.play(game.slug);
-        startGameSession(game.slug, game.title, result?.editionSlug || game.editionSlug);
+        // Imported store copies ask how to play too (their store's controller data counts).
+        await maybeOfferPhoneControllerThenPlay(game, async (launchOpts) => {
+          const result = await window.playbound.play(game.slug, null, null, launchOpts);
+          startGameSession(game.slug, game.title, result?.editionSlug || game.editionSlug);
+        }, game.slug);
       } catch (error) { setStatus(error.message || "Could not launch the game.", true); }
       finally { play.disabled = false; }
     };
@@ -1195,14 +1198,15 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
         slug: game.slug,
         gameSlug: game.slug,
         editionSlug: ed.slug,
-        editionHasControllerSupport: curEd?.hasControllerSupport ?? catEd?.hasControllerSupport,
+        // Live catalog before the install-day snapshot (see main.js library list).
+        editionHasControllerSupport: catEd?.hasControllerSupport ?? curEd?.hasControllerSupport,
         editionName: curEd?.editionName || catEd?.name || game.editionName || null,
         features: pickList(curEd?.features, catEd?.features, catalogEntry?.features, game.features),
         tags: pickList(curEd?.tags, catEd?.tags, catalogEntry?.tags, game.tags),
         gameFeatures: pickList(catalogEntry?.features, game.features),
         gameTags: pickList(catalogEntry?.tags, game.tags),
         controllerSupport: curEd?.controllerSupport || catEd?.controllerSupport || catalogEntry?.controllerSupport || game.controllerSupport,
-        hasControllerSupport: curEd?.hasControllerSupport ?? catEd?.hasControllerSupport ?? catalogEntry?.hasControllerSupport ?? game.hasControllerSupport,
+        hasControllerSupport: catEd?.hasControllerSupport ?? curEd?.hasControllerSupport ?? catalogEntry?.hasControllerSupport ?? game.hasControllerSupport,
       };
       try {
         const launched = await maybeOfferPhoneControllerThenPlay(
@@ -2165,17 +2169,24 @@ function buildPlayOnlineButton(game, ed, opts = {}) {
       }
       const s = best.server;
       setStatus(`Joining ${s.name || `${s.host}:${s.port}`} — ${s.players}/${s.maxPlayers} players`);
-      const res = await window.playbound.play(
-        slug,
-        { host: s.host, port: s.port, name: s.name, mod: s.mod || undefined },
-        ed?.slug || undefined
+      await maybeOfferPhoneControllerThenPlay(
+        { ...game, slug, gameSlug: slug, editionSlug: ed?.slug || null },
+        async (launchOpts) => {
+          const res = await window.playbound.play(
+            slug,
+            { host: s.host, port: s.port, name: s.name, mod: s.mod || undefined },
+            ed?.slug || undefined,
+            launchOpts
+          );
+          startGameSession(slug, game?.title || slug, res?.editionSlug || ed?.slug);
+          maybeShowLaunchGuidance(res, {
+            title: game?.title || slug,
+            slug,
+            address: `${s.host}:${s.port}`,
+          });
+        },
+        slug
       );
-      startGameSession(slug, game?.title || slug, res?.editionSlug || ed?.slug);
-      maybeShowLaunchGuidance(res, {
-        title: game?.title || slug,
-        slug,
-        address: `${s.host}:${s.port}`,
-      });
     } catch (err) {
       setStatus(err?.message || String(err), true);
     } finally {

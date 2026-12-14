@@ -9,6 +9,10 @@ const CONTROLLER_PATTERNS = [/\bcontroller\b/i, /\bgamepad\b/i, /\bflightstick\b
 export function itemSupportsController(item) {
   if (!item) return false;
   if (typeof item.hasControllerSupport === "boolean") return item.hasControllerSupport;
+  // A documented controls scheme answers before loose feature words, as on the web.
+  const documented = (Array.isArray(item.controls?.schemes) ? item.controls.schemes : [])
+    .filter((s) => ["controller", "flightstick", "wheel"].includes(s?.scheme) && typeof s.supported === "boolean");
+  if (documented.length) return documented.some((s) => s.supported);
   const haystack = [...(item.features || []), ...(item.tags || [])].join(" | ");
   return CONTROLLER_PATTERNS.some((pattern) => pattern.test(haystack));
 }
