@@ -87,7 +87,7 @@ test("the worker-thread runner does the same work off the event loop and hides h
 test("the agent route only accepts games the backup module supports", async () => {
   const { WORLD_BACKUP_GAMES, isWorldBackupGame } = await import("./dedicatedDataBackups.js");
   assert.deepEqual([...WORLD_BACKUP_GAMES].sort(), [
-    "ark-survival-evolved", "minecraft-bedrock", "minecraft-java", "7-days-to-die", "project-zomboid", "satisfactory", "valheim",
+    "ark-survival-evolved", "minecraft-bedrock", "minecraft-java", "7-days-to-die", "project-zomboid", "rust", "satisfactory", "valheim",
     "0-ad", "assaultcube", "barotrauma", "battle-for-wesnoth", "bzflag", "core-keeper", "dont-starve-together", "earth-2140-trilogy", "factorio", "flightgear", "freeciv", "freedoom", "hedgewars", "hurry-curry", "hypersomnia", "luanti", "medal-of-honor-allied-assault", "mindustry", "morrowind", "necesse", "openarena", "openhv", "openra", "openttd", "rimworld-together", "space-station-14", "supertuxkart", "teeworlds", "terraria", "trackmania", "triplea", "unturned", "unvanquished", "veloren", "vintage-story", "wolfenstein-enemy-territory", "xonotic", "ysoccer",
   ].sort());
   assert.equal(isWorldBackupGame("constructor"), false);
