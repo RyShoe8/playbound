@@ -1,5 +1,19 @@
 # Dedicated hosting parity execution plan
 
+## December 14, 2026 private hosting verification
+
+Minecraft Java and Bedrock each ran two simultaneous rooms with separate OS users, ports and private world directories. Each room answered its native status or console query, stopped, restored its own world through PlayBound and reopened it. The Minecraft EULA approvals cover private staging. Customer provisioning and agent adoption still need acceptance through the normal hosting panel.
+
+Two Valheim rooms registered with Steam, saved their current-format world databases, restored independently and registered again. The private servers did not answer the Steam occupancy query on either assigned port. Keep occupancy unknown when the engine does not answer.
+
+Two Project Zomboid rooms reached Steam multiplayer readiness with separate OS users, ports, admin passwords and Workshop caches. Each downloaded Workshop item 1223310887 with mod execution disabled, restored 29 world files and reopened. Customer-supplied mod execution still needs its own compatibility and isolation checks.
+
+Rust generated a native save and reopened a restored 20-file world. The managed backup handler restored the generated map byte for byte. The agent requires a stopped server for whole-world backups. File browsing is disabled because the same directory contains player tokens and administrator settings.
+
+Satisfactory claimed a private server through its HTTPS API, authenticated as administrator and loaded an existing factory. At a 4,200 MiB cap it saved, shut down, restored a hash-verified checkpoint and repeated the cycle. The kernel killed the server during map travel at 2,800 MiB. These measurements describe one empty staging factory.
+
+ARK: Survival Ascended exhausted an 8,100 MiB cap in the earlier Island recovery test. The customer resource policy currently allows up to 8,192 MiB. Tenant provisioning, recovery after an agent restart and suitable capacity remain outstanding for the new rental profiles. DayZ and FiveM remain deferred.
+
 ## Coverage contract
 
 **Player counts: complete for all hosted games and editions.** The owner has
