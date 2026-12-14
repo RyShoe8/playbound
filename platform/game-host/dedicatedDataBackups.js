@@ -43,6 +43,12 @@ const WORLD_SOURCES = {
   // the install on every start, so they are not part of a restore point.
   morrowind: (folder) => ["morrowind-servers", folder, "server", "data"],
   // Paid-plan games (dedicatedRecipes.js). Each folder is the one that recipe writes the world to.
+  "ark-survival-evolved": (folder) => ["ark-evolved-servers", folder, "ShooterGame", "Saved", "SavedArks"],
+  "minecraft-java": (folder) => ["minecraft-java-servers", folder, "world"],
+  "7-days-to-die": (folder) => ["seven-days-servers", folder, "data", "Saves", "Navezgane", "PlayBound"],
+  "project-zomboid": (folder) => ["zomboid-servers", folder, "Saves", "Multiplayer", "PlayBound"],
+  satisfactory: (folder) => ["satisfactory-servers", folder, ".config", "Epic", "FactoryGame", "Saved", "SaveGames", "server"],
+  valheim: (folder) => ["valheim-servers", folder, "worlds_local"],
   terraria: (folder) => ["terraria-servers", folder, "Worlds"],
   factorio: (folder) => ["factorio-servers", folder, "saves"],
   "core-keeper": (folder) => ["core-keeper-servers", folder, "data"],

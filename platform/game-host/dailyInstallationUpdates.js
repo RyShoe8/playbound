@@ -115,6 +115,14 @@ export async function latestInstallationBuild(key, { request = fetch, run = runC
     if (release.draft !== false || (release.prerelease !== false && key !== "crystallized-nexus") || !tag.test(release.tag_name || "")) throw new Error("Official release is not a stable supported build or the declared game-package channel");
     return key === "morrowind" ? release.tag_name.slice(7) : ["mindustry", "openmohaa", "unvanquished"].includes(key) ? release.tag_name.slice(1) : release.tag_name;
   }
+  if (key === "minecraft-java") {
+    const manifest = JSON.parse(await boundedText("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json", request, 2 * 1024 ** 2));
+    const latest = manifest.latest?.release;
+    if (!/^\d+(?:\.\d+){1,2}$/.test(latest || "") || !manifest.versions?.some(v => v.type === "release" && v.id === latest)) {
+      throw new Error("Invalid Mojang release manifest");
+    }
+    return latest;
+  }
   if (REVIEWED_JAVA[key]) {
     const profile = REVIEWED_JAVA[key];
     const release = await readRelease(profile.repository, { request, signal: AbortSignal.timeout(30_000), label: target.name });

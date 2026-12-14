@@ -1,0 +1,39 @@
+import fs from "node:fs";
+import path from "node:path";
+import { randomBytes } from "node:crypto";
+
+export function prepareZomboidStaging(dir, install, port, slots, name) {
+  const configDir = path.join(dir, "Server");
+  fs.mkdirSync(configDir, { recursive: true, mode: 0o700 });
+  const config = path.join(configDir, "PlayBound.ini");
+  let lines = [];
+  try { lines = fs.readFileSync(config, "utf8").split(/\r?\n/); }
+  catch (error) { if (error.code !== "ENOENT") throw error; }
+  const managed = {
+    PublicName: name, MaxPlayers: slots, DefaultPort: port, UDPPort: port + 1,
+    Public: false, UPnP: false, RCONPort: 0,
+  };
+  lines = lines.filter(line => !Object.hasOwn(managed, line.split("=", 1)[0]));
+  while (lines.length && lines.at(-1) === "") lines.pop();
+  for (const [key, value] of Object.entries(managed)) lines.push(key + "=" + value);
+  const temp = config + "." + randomBytes(8).toString("hex");
+  fs.writeFileSync(temp, lines.join("\n") + "\n", { mode: 0o600, flag: "wx" });
+  fs.renameSync(temp, config);
+
+  // Keep the publisher's Linux classpath and native library settings. Bound
+  // the staging heap without editing the shared depot or enabling Steam.
+  const vm = JSON.parse(fs.readFileSync(path.join(install, "ProjectZomboid64.json"), "utf8"));
+  const args = vm.vmArgs.filter(arg => !/^-Xm[sx]|^-Dzomboid\.steam=/.test(arg));
+  return [...args, "-Xmx2g", "-Dzomboid.steam=0", "-cp", vm.classpath.join(":"),
+    vm.mainClass.replaceAll("/", "."), "-cachedir=" + dir, "-servername", "PlayBound",
+    "-nosteam", "-port", String(port), "-udpport", String(port + 1)];
+}
+
+export function firstZomboidConsoleInput(dir) {
+  if (fs.existsSync(path.join(dir, "db", "PlayBound.db"))) return "";
+  const file = path.join(dir, "admin-password");
+  try { fs.writeFileSync(file, randomBytes(24).toString("hex"), { flag: "wx", mode: 0o600 }); }
+  catch (error) { if (error.code !== "EEXIST") throw error; }
+  const password = fs.readFileSync(file, "utf8").trim();
+  return password + "\n" + password + "\n";
+}

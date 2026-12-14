@@ -41,3 +41,15 @@ test("a truncated, changed, oversized or redirected master never becomes launcha
   await assert.rejects(restoreMasterFile(file,record,"test",fetcher(bytes,"https://example.org")));
   assert.deepEqual(fs.readdirSync(folder),[]);
 });
+
+test("a restore writes streamed chunks in order before publishing the file", async t => {
+  const { file, bytes, record, fetcher } = fixture(t);
+  const chunks = new ReadableStream({
+    start(controller) {
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+      controller.close();
+    },
+  });
+  await restoreMasterFile(file, record, "test", fetcher(chunks));
+  assert.deepEqual(fs.readFileSync(file), bytes);
+});

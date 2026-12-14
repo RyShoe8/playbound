@@ -5,6 +5,14 @@ import os
 import sys
 
 targets = {
+    "palworld": ["palworld"],
+    "valheim": ["valheim"],
+    "rust": ["rust"],
+    "ark-survival-evolved": ["ark-survival-evolved"],
+    "project-zomboid": ["project-zomboid"],
+    "dayz": ["dayz"],
+    "7-days-to-die": ["7-days-to-die"],
+    "satisfactory": ["satisfactory"],
     "tiberian-dawn-hd": ["tiberian-dawn-hd"],
     "crystallized-nexus": ["crystallized-nexus"],
     "romanovs-vengeance": ["romanovs-vengeance"],
@@ -30,6 +38,7 @@ targets = {
     "freedoom": ["freedoom"],
     "bombsquad": ["bombsquad"],
     "veloren": ["veloren"],
+    "minecraft-java": ["minecraft-java"],
     "ysoccer": ["ysoccer"],
     "triplea": ["triplea"],
     "warzone-2100": ["warzone-2100"],
@@ -129,7 +138,7 @@ try:
                 part.startswith((".mount_", "appimage_extracted_")) for part in value.split("/")
             ):
                 matched = True
-        if sys.argv[1] in ("mindustry", "ysoccer", "triplea") and java_process and not matched:
+        if sys.argv[1] in ("mindustry", "ysoccer", "triplea", "minecraft-java") and java_process and not matched:
             # A JVM can load this JAR from any cwd and then close its descriptor.
             # Without inspecting argv we cannot exclude it. Wait conservatively
             # for unclassified JVMs; never stop another game's Java process.

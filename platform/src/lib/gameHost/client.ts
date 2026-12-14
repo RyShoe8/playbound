@@ -226,7 +226,7 @@ export type GameHostHealth = {
   publicIp?: string | null;
   rooms?: number;
   games?: Record<string, boolean>;
-  gameStatus?: Record<string, { installed: boolean; ready: boolean }>;
+  gameStatus?: Record<string, { installed: boolean; ready: boolean; storage?: "rogly" }>;
   gameVersions?: Record<string, string | null>;
   gameVersionsCachedAt?: number | null;
   lastSpawnTest?: Record<string, LastSpawnTestEntry>;

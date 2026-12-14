@@ -1,3 +1,14 @@
+type AgentRecipeStatus = { installed: boolean; ready: boolean; storage?: string };
+
+export function overviewRecipeStatus(declared: boolean, agent?: AgentRecipeStatus, legacyInstalled = false) {
+  // The agent builds gameStatus by iterating its enabled recipes, including staging recipes.
+  const hasRecipe = declared || Boolean(agent);
+  const installed = hasRecipe && (agent?.installed ?? legacyInstalled);
+  const ready = hasRecipe && (agent?.ready ?? installed);
+  const archived = agent?.storage === "rogly" && ready && !installed;
+  return { hasRecipe, installed, ready, archived };
+}
+
 /** Admin testing inventory: tagged catalog games, code recipes, and agent status. */
 export function dedicatedOverviewSlugs(
   communitySlugs: readonly string[],

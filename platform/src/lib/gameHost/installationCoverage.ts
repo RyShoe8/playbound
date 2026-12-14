@@ -21,23 +21,43 @@ const EDITIONS: InstallationCoverageRow[] = [
   { id: "team-fortress-2:open-fortress", name: "Team Fortress 2 · Open Fortress", category: "edition", installationKey: "open-fortress", reason: "Uses its separate reviewed Source SDK/Open Fortress package." },
 ];
 
-const normalize = (slug: string) => Object.hasOwn(HOSTABLE_SLUG_ALIASES, slug) ? HOSTABLE_SLUG_ALIASES[slug] : slug === "deus-ex" ? "deus-ex-goty-edition" : slug === "open-fortress" ? "team-fortress-2" : slug;
+// Catalog entries that need a distinct hosting runtime. Keep these visible
+// to operators even on nodes which have no corresponding update handler.
+const awaitingRuntime: InstallationCoverageRow[] = [
+  { id: "minecraft:java", name: "Minecraft · Java Edition", category: "review",
+    reason: "Java 26.4 passed private staging startup, status and world restore with Java 25. Daily discovery monitors Mojang stable releases. Customer hosting requires tenant isolation. New JARs need compatibility review before promotion." },
+  { id: "minecraft:bedrock", name: "Minecraft · Bedrock Edition", category: "review",
+    reason: "Needs the official Bedrock Linux package, an isolated server.properties and world directory, and a verified Bedrock client connection." },
+  { id: "grand-theft-auto-v-legacy:fivem", name: "Grand Theft Auto V Legacy · FiveM", category: "review",
+    reason: "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals." },
+  { id: "ark-survival-ascended", name: "ARK: Survival Ascended", category: "review",
+    reason: "The official Ascended Windows server started The Island in private Wine staging and initialized Steam and EOS. Verify client join, world recovery, customer isolation and commercial hosting authorization before rentals." },
+  { id: "enshrouded", name: "Enshrouded", category: "review",
+    reason: "The official Windows server depot installed and validated in private staging. The private Wine runtime reached its running state and answered a Steam query with the configured four slots. World restore, customer isolation and a matching client join still need verification." },
+];
+
+const runtimeEditions: Record<string, string> = { "minecraft-java": "minecraft:java", "minecraft-bedrock": "minecraft:bedrock" };
+const normalize = (slug: string) => Object.hasOwn(runtimeEditions, slug) ? runtimeEditions[slug] : Object.hasOwn(HOSTABLE_SLUG_ALIASES, slug) ? HOSTABLE_SLUG_ALIASES[slug] : slug === "deus-ex" ? "deus-ex-goty-edition" : slug === "open-fortress" ? "team-fortress-2" : slug;
 const title = (slug: string) => slug === "aneurism-iv" ? "ANEURISM IV" : slug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 /** Read-only operational inventory. It never changes catalog content or eligibility. */
 export function buildInstallationCoverage(snapshot: InstallationUpdateSnapshot): InstallationCoverageRow[] {
   const games = { ...HOSTABLE_GAMES, ...DEDICATED_ONLY_GAMES };
-  const slugs = new Set([...Object.keys(games), ...(snapshot.gameSlugs || []), ...snapshot.targets.map((target) => target.key)].map(normalize));
+  const slugs = new Set([...Object.keys(games), ...INSTALLATION_UPDATE_KEYS, ...(snapshot.gameSlugs || []), ...snapshot.targets.map((target) => target.key)].map(normalize));
   const keys = new Set<string>(INSTALLATION_UPDATE_KEYS);
   const editionKeys = new Set(EDITIONS.map(edition => edition.installationKey));
-  return [...slugs].filter((slug) => !editionKeys.has(slug)).map((slug): InstallationCoverageRow => {
+  return [...slugs].filter((slug) => !editionKeys.has(slug) && !awaitingRuntime.some((row) => row.id === slug)).map((slug): InstallationCoverageRow => {
     const key = slug === "deus-ex-goty-edition" ? "deus-ex" : slug === "medal-of-honor-allied-assault" ? "openmohaa" : slug;
     const target = snapshot.targets.find((entry) => entry.key === key);
     const name = (Object.hasOwn(games, slug) ? games[slug].title : undefined) || target?.name || title(slug);
     if (keys.has(key) && target) return { id: slug, name, category: "supported", installationKey: key, reason: target.blockedReason || (target.installed ? "Coordinated update and rollback handler available." : "Handler available; installation missing, modified or incomplete. Verify the installation before queueing an update.") };
     if (keys.has(key)) return { id: slug, name, category: "review", reason: "The current agent does not expose this update handler. Check agent deployment before queueing an update." };
     return { id: slug, name, ...(Object.hasOwn(GAPS, slug) ? GAPS[slug] : { category: "review", reason: "No reviewed update handler is declared for this recipe. Review its distribution, runtime dependencies, saves and rollback before enabling updates." }) };
-  }).concat(EDITIONS.map((edition): InstallationCoverageRow => {
+  }).concat(awaitingRuntime.map(row => {
+    if (row.id !== "minecraft:java") return row;
+    const target = snapshot.targets.find(entry => entry.key === "minecraft-java");
+    return target ? { ...row, installationKey: target.key, category: "supported" as const } : row;
+  }), EDITIONS.map((edition): InstallationCoverageRow => {
     const target = snapshot.targets.find(row => row.key === edition.installationKey);
     return target ? { ...edition, category: "supported", reason: target.blockedReason || (target.installed ? "Separate matching engine/mod update and rollback handler available." : "Handler available; verify this edition's missing or modified package before updating.") }
       : { ...edition, category: "review", installationKey: undefined, reason: "The current agent does not expose this edition's separate handler. Deploy and verify its matching distribution first." };

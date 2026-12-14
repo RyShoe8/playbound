@@ -236,8 +236,11 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/masterHedgew
   "$AGENT_SRC/openFortressUpdates.js" "$AGENT_SRC/openFortressPackage.py" "$AGENT_SRC/openFortressRuntime.js" "$AGENT_SRC/trackmaniaRuntime.js" "$AGENT_SRC/combinedArmsUpdates.js" "$AGENT_SRC/spaceStation14Runtime.js" \
   "$AGENT_SRC/pairedRuntimeUpdates.js" "$AGENT_SRC/pairedRuntimeArchive.py" "$AGENT_SRC/pairedRuntimeProfiles.json" "$AGENT_SRC/pairedRuntimeEnroll.js" \
   "$AGENT_SRC/reviewedComponentUpdates.js" "$AGENT_SRC/reviewedComponentProfiles.json" "$AGENT_SRC/reviewedComponentArchive.py" \
+  "$AGENT_SRC/aneurismUpdateCompatibility.js" "$AGENT_SRC/projectZomboidStaging.js" "$AGENT_SRC/minecraftJavaQuery.js" "$AGENT_SRC/arkEvolvedStaging.js" "$AGENT_SRC/valheimReadiness.js" "$AGENT_SRC/satisfactoryReadiness.js" \
   "$AGENT_SRC/dedicatedRecipes.js" "$AGENT_SRC/arma3.js" "$AGENT_SRC/armaCwr.js" "$AGENT_SRC/armaCwrQuery.js" "$AGENT_SRC/barotraumaRuntime.js" "$AGENT_SRC/rimworldControl.js" "$AGENT_SRC/rimworldDifficulty.json" "$AGENT_SRC/anivControl.js" \
   "$AGENT_SRC/package.json" "$AGENT_DIR/"
+install -d "$AGENT_DIR/tools"
+install -m 0644 "$AGENT_SRC/tools/seven-days-config.py" "$AGENT_DIR/tools/seven-days-config.py"
 mkdir -p "$AGENT_DIR/assets" "$AGENT_DIR/rimworld"
 bash "$AGENT_SRC/installModdbResolver.sh"
 cp -f "$AGENT_SRC/rimworld/PlayBoundBridge.cs" "$AGENT_DIR/rimworld/"

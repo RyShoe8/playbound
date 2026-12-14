@@ -33,23 +33,23 @@ export async function readRelease(repository, { request = fetch, signal, label }
   return releases[0];
 }
 
-function trustedURL(value, label) {
+function trustedURL(value, label, hosts) {
   const url = new URL(value);
-  if (url.protocol !== "https:" || !HOSTS.has(url.hostname) || url.username || url.password || url.port) throw new Error(`${label} release redirect is not trusted`);
+  if (url.protocol !== "https:" || !hosts.has(url.hostname) || url.username || url.password || url.port) throw new Error(`${label} release redirect is not trusted`);
   return url.href;
 }
 
 // Callers choose a fixed official repository/asset and validate release metadata.
 // This helper never accepts HTTP input or forwards credentials to artifact hosts.
-export async function downloadAsset(asset, destination, { request = fetch, signal, diskCheck = () => {}, label, limit = 256 * 1024 ** 2 }) {
+export async function downloadAsset(asset, destination, { request = fetch, signal, diskCheck = () => {}, label, hosts = HOSTS, limit = 256 * 1024 ** 2 }) {
   if (!/^sha256:[a-f0-9]{64}$/.test(asset.digest || "") || !Number.isSafeInteger(asset.size) || asset.size < 1 || asset.size > limit) throw new Error(`${label} asset has no trusted digest or size`);
   let url = asset.browser_download_url, response;
   for (let redirects = 0; redirects <= 4; redirects++) {
-    response = await request(trustedURL(url, label), { redirect: "manual", signal, headers: { "User-Agent": "PlayBound-game-host" } });
+    response = await request(trustedURL(url, label, hosts), { redirect: "manual", signal, headers: { "User-Agent": "PlayBound-game-host" } });
     if (![301, 302, 303, 307, 308].includes(response.status)) break;
     const next = response.headers.get("location"); await response.body?.cancel();
     if (!next || redirects === 4) throw new Error(`${label} release redirect limit exceeded`);
-    url = trustedURL(new URL(next, url).href, label);
+    url = trustedURL(new URL(next, url).href, label, hosts);
   }
   if (!response.ok || !response.body) throw new Error(`${label} server download failed`);
   const hash = createHash("sha256"); let size = 0;

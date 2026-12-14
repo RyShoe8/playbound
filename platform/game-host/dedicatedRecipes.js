@@ -24,6 +24,17 @@
  * docs/dedicated-game-servers.md for VPS smoke-test results and remaining
  * client-join checks.
  */
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { prepareZomboidStaging, firstZomboidConsoleInput } from "./projectZomboidStaging.js";
+import { setTimeout as sleep } from "node:timers/promises";
+import { queryMinecraftJava } from "./minecraftJavaQuery.js";
+import { readCapturedLogFile } from "./managedLogs.js";
+import { isLinuxPortBound } from "./portReadiness.js";
+import { arkBinary, prepareArkRoom } from "./arkEvolvedStaging.js";
+import { waitForValheim } from "./valheimReadiness.js";
+import { waitForSatisfactory } from "./satisfactoryReadiness.js";
+import { networkInterfaces } from "node:os";
 import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import { ANIV_HELPER, anivDirectory } from "./anivControl.js";
@@ -114,6 +125,19 @@ export function createDedicatedRecipes(deps) {
 
   /** The console is read by these servers; a closed stdin can end them, so the pipe is kept open. */
   const keepStdinOpen = () => "";
+
+  function requirePrivateOrOutboundStaging(game) {
+    const approved = fs.statSync("/run/netns/playbound-staging-outbound", { throwIfNoEntry: false });
+    const current = fs.statSync("/proc/self/ns/net");
+    if (!approved || approved.dev !== current.dev || approved.ino !== current.ino) requirePrivateStaging(game);
+  }
+
+  function requirePrivateStaging(game) {
+    const addresses = Object.values(networkInterfaces()).flat();
+    if (!addresses.length || addresses.some(address => !address?.internal)) {
+      throw new Error("Start " + game + " staging in a loopback-only network namespace");
+    }
+  }
 
   return {
     "red-eclipse": {
@@ -613,6 +637,231 @@ export function createDedicatedRecipes(deps) {
       ],
     },
 
+    ...(process.env.PLAYBOUND_MINECRAFT_JAVA_STAGING === "1" ? {
+      "minecraft-java": {
+        portStart: 32930, portEnd: 32949, protocol: "tcp",
+        binaries: [path.join(GAMES_ROOT, "..", "jre", "temurin-25", "bin", "java")],
+        resolveBinary: candidates => fs.statSync(path.join(GAMES_ROOT, "minecraft-java", "server.jar"), { throwIfNoEntry: false })?.isFile()
+          ? firstExisting(candidates) : null,
+        cwd: (_port, ctx) => serverDir("minecraft-java-servers", ctx),
+        stdin: keepStdinOpen, shutdownCommand: "stop\n", shutdownGraceMs: 30000,
+        startupReadyTimeoutMs: 180000, readinessRequirement: "answer a Minecraft server status request",
+        args: (port, ctx) => {
+          requirePrivateStaging("Minecraft Java");
+          const master = path.join(GAMES_ROOT, "minecraft-java");
+          const dir = serverDir("minecraft-java-servers", ctx);
+          const acceptance = path.join(master, "eula.txt");
+          if (!fs.existsSync(acceptance) || !/^eula=true$/m.test(fs.readFileSync(acceptance, "utf8"))) {
+            throw new Error("Minecraft Java staging requires operator acceptance of the Minecraft EULA.");
+          }
+          fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+          fs.copyFileSync(acceptance, path.join(dir, "eula.txt"));
+          fs.writeFileSync(path.join(dir, "server.properties"), [
+            "server-ip=127.0.0.1", "server-port=" + port, "max-players=" + managedPlayerLimit(ctx),
+            "online-mode=true", "enable-status=true", "enable-query=false", "enable-rcon=false",
+            "level-name=world", "view-distance=4", "simulation-distance=3", "",
+          ].join("\n"), { mode: 0o600 });
+          return ["-Xms256M", "-Xmx1500M", "-jar", path.join(master, "server.jar"), "nogui"];
+        },
+        waitReady: async (room, child, timeoutMs) => {
+          const deadline = Date.now() + timeoutMs;
+          while (Date.now() < deadline && child.exitCode === null && !child.signalCode) {
+            if (await queryMinecraftJava(room.port)) return true;
+            await sleep(500);
+          }
+          return false;
+        },
+      },
+    } : {}),
+    ...(process.env.PLAYBOUND_ARK_EVOLVED_STAGING === "1" ? {
+      "ark-survival-evolved": {
+        portStart: 32970, portEnd: 32990, portStride: 3, portSpan: 3, protocol: "udp",
+        binaries: gameBin("ark-survival-evolved", [arkBinary]),
+        resolveBinary: (candidates, ctx) => firstExisting(ctx?.partyId
+          ? [path.join(serverDir("ark-evolved-servers", ctx), arkBinary), ...candidates] : candidates),
+        cwd: (_port, ctx) => path.join(serverDir("ark-evolved-servers", ctx), "ShooterGame/Binaries/Linux"),
+        prepareSpawn: async (_port, ctx) => {
+          requirePrivateOrOutboundStaging("ARK: Survival Evolved");
+          await prepareArkRoom(path.join(GAMES_ROOT, "ark-survival-evolved"), serverDir("ark-evolved-servers", ctx));
+        },
+        spawnEnv: (_port, ctx) => ({ HOME: serverDir("ark-evolved-servers", ctx) }),
+        args: (port, ctx) => [
+          "TheIsland?listen?SessionName=PlayBound Staging?Port=" + port + "?QueryPort=" + (port + 2) +
+            "?MaxPlayers=" + managedPlayerLimit(ctx) + "?RCONEnabled=False",
+          "-server", "-log", "-NoBattlEye",
+        ],
+        shutdownSignal: "SIGINT", shutdownSignalGraceMs: 45000, startupReadyTimeoutMs: 240000,
+        readinessRequirement: "answer an ARK server query",
+        waitReady: async (room, child, timeoutMs, query) => {
+          const deadline = Date.now() + timeoutMs;
+          while (Date.now() < deadline && child.exitCode === null && !child.signalCode) {
+            if (await query(room)) return true;
+            await sleep(750);
+          }
+          return false;
+        },
+      },
+    } : {}),
+    ...(process.env.PLAYBOUND_RUST_STAGING === "1" ? {
+      rust: {
+        portStart: 32950, portEnd: 32969, portStride: 3, portSpan: 3, protocol: "both",
+        binaries: gameBin("rust", ["RustDedicated"]),
+        resolveBinary: (candidates, ctx) => firstExisting(ctx?.partyId
+          ? [path.join(serverDir("rust-servers", ctx), "RustDedicated"), ...candidates] : candidates),
+        cwd: (_port, ctx) => serverDir("rust-servers", ctx),
+        spawnEnv: (_port, ctx) => ({ HOME: serverDir("rust-servers", ctx), LD_LIBRARY_PATH: path.join(GAMES_ROOT, "rust") }),
+        shutdownSignal: "SIGINT", shutdownSignalGraceMs: 45000, startupReadyTimeoutMs: 240000,
+        readinessRequirement: "finish starting and answer a Rust server query",
+        prepareSpawn: async (_port, ctx) => {
+          requirePrivateOrOutboundStaging("Rust");
+          const master = path.join(GAMES_ROOT, "rust");
+          const dir = serverDir("rust-servers", ctx);
+          fs.copyFileSync(path.join(master, "RustDedicated"), path.join(dir, "RustDedicated"));
+          for (const asset of ["Bundles", "RustDedicated_Data", "UnityPlayer.so", "libsteam_api.so", "steamclient.so", "steam_appid.txt"]) {
+            const dest = path.join(dir, asset), source = path.join(master, asset);
+            if (!fs.lstatSync(dest, { throwIfNoEntry: false })) fs.symlinkSync(source, dest);
+            else if (fs.readlinkSync(dest) !== source) throw new Error("Invalid Rust room asset");
+          }
+          const config = path.join(dir, "cfg");
+          if (!fs.existsSync(config)) fs.cpSync(path.join(master, "cfg"), config, { recursive: true });
+          const log = path.join(dir, "server.log");
+          if (fs.existsSync(log)) fs.renameSync(log, log + ".previous");
+        },
+        args: (port, ctx) => ["-batchmode", "-nographics", "+server.ip", "127.0.0.1", "+server.port", String(port),
+          "+server.queryport", String(port + 1), "+rcon.ip", "127.0.0.1", "+rcon.port", String(port + 2),
+          "+app.port", "1-", "+server.identity", "playbound", "+server.hostname", serverName(ctx, "PlayBound"),
+          "+server.maxplayers", String(managedPlayerLimit(ctx)), "+server.worldsize", "1000", "+server.seed", "101",
+          "-logfile", path.join(serverDir("rust-servers", ctx), "server.log")],
+        waitReady: async (room, child, timeoutMs, query) => {
+          const deadline = Date.now() + timeoutMs;
+          const log = child.spawnargs[child.spawnargs.indexOf("-logfile") + 1];
+          let started = false;
+          while (Date.now() < deadline && child.exitCode === null && !child.signalCode) {
+            if (!started) started = (await readCapturedLogFile(log, [], false)).lines.some(line => line.includes("Server startup complete"));
+            if (started && await query(room)) return true;
+            await sleep(750);
+          }
+          return false;
+        },
+      },
+    } : {}),
+    ...(process.env.PLAYBOUND_SEVEN_DAYS_STAGING === "1" ? {
+      "7-days-to-die": {
+        portStart: 32900, portEnd: 32919, portStride: 4, portSpan: 4, protocol: "both",
+        binaries: gameBin("7-days-to-die", ["7DaysToDieServer.x86_64"]),
+        cwd: () => path.join(GAMES_ROOT, "7-days-to-die"),
+        startupReadyTimeoutMs: 180_000, shutdownSignalGraceMs: 45_000,
+        spawnEnv: (_port, ctx) => ({
+          HOME: serverDir("seven-days-servers", ctx),
+          LD_LIBRARY_PATH: path.join(GAMES_ROOT, "7-days-to-die"),
+        }),
+        readinessRequirement: "load the world and register with Steam",
+        waitReady: async (room, child, timeoutMs) => {
+          const filename = child.spawnargs[child.spawnargs.indexOf("-logfile") + 1];
+          const deadline = Date.now() + timeoutMs;
+          while (Date.now() < deadline && child.exitCode === null && !child.signalCode) {
+            const { lines } = await readCapturedLogFile(filename, [], false);
+            if (lines.some(line => line.includes("Could not initialize GameServer"))) return false;
+            if (lines.some(line => line.endsWith("INF StartGame done")) &&
+                lines.some(line => line.includes("GameServer.LogOn successful")) &&
+                isLinuxPortBound(room.port, "both")) return true;
+            await sleep(500);
+          }
+          return false;
+        },
+        args: (port, ctx) => {
+          requirePrivateOrOutboundStaging("7 Days to Die");
+          const dir = serverDir("seven-days-servers", ctx);
+          const install = path.join(GAMES_ROOT, "7-days-to-die");
+          const log = path.join(dir, "server.log");
+          if (fs.existsSync(log)) fs.renameSync(log, log + ".previous");
+          execFileSync("/usr/bin/python3", [
+            fileURLToPath(new URL("./tools/seven-days-config.py", import.meta.url)), install, dir,
+            String(port), String(managedPlayerLimit(ctx)), serverName(ctx, "PlayBound"),
+          ], { timeout: 5000 });
+          return ["-batchmode", "-nographics", "-dedicated", "-configfile=" + path.join(dir, "serverconfig.xml"),
+            "-logfile", path.join(dir, "server.log")];
+        },
+      },
+    } : {}),
+    ...(process.env.PLAYBOUND_ZOMBOID_STAGING === "1" ? {
+      "project-zomboid": {
+        portStart: 32801, portEnd: 32820, portStride: 2, portSpan: 2, protocol: "udp",
+        binaries: gameBin("project-zomboid", ["jre64/bin/java"]),
+        cwd: () => path.join(GAMES_ROOT, "project-zomboid"),
+        startupReadyTimeoutMs: 180_000,
+        shutdownCommand: "quit\n", shutdownGraceMs: 30_000,
+        stdin: (_port, ctx) => firstZomboidConsoleInput(serverDir("zomboid-servers", ctx)),
+        spawnEnv: (_port, ctx) => ({
+          HOME: serverDir("zomboid-servers", ctx),
+          LD_LIBRARY_PATH: [path.join(GAMES_ROOT, "project-zomboid/linux64"), path.join(GAMES_ROOT, "project-zomboid")].join(":"),
+        }),
+        args: (port, ctx) => {
+          requirePrivateStaging("Project Zomboid");
+          return prepareZomboidStaging(serverDir("zomboid-servers", ctx), path.join(GAMES_ROOT, "project-zomboid"),
+            port, managedPlayerLimit(ctx), serverName(ctx, "PlayBound"));
+        },
+      },
+    } : {}),
+    ...(process.env.PLAYBOUND_SATISFACTORY_STAGING === "1" ? {
+      satisfactory: {
+        portStart: 32777, portEnd: 32796, portStride: 2, portSpan: 2,
+        protocol: "both",
+        binaries: gameBin("satisfactory", ["FactoryServer.sh"]),
+        cwd: () => path.join(GAMES_ROOT, "satisfactory"),
+        waitReady: waitForSatisfactory,
+        readinessRequirement: "report healthy through the dedicated server API",
+        startupReadyTimeoutMs: 180_000,
+        shutdownSignalGraceMs: 30_000,
+        spawnEnv: (_port, ctx) => {
+          const home = serverDir("satisfactory-servers", ctx);
+          return { HOME: home, XDG_CONFIG_HOME: path.join(home, ".config") };
+        },
+        args: (port, ctx) => {
+          // A fresh server allows the first client to claim administrator access.
+          // Staging is safe only inside a loopback-only network namespace.
+          requirePrivateStaging("Satisfactory");
+          return ["-unattended", "-Port=" + port, "-ReliablePort=" + (port + 1),
+            "-ini:Game:[/Script/Engine.GameSession]:MaxPlayers=" + managedPlayerLimit(ctx)];
+        },
+      },
+    } : {}),
+    ...(process.env.PLAYBOUND_VALHEIM_STAGING === "1" ? {
+      valheim: {
+        portStart: 32456, portEnd: 32485, portStride: 3, portSpan: 3,
+        protocol: "udp",
+        shutdownSignal: "SIGINT",
+        shutdownSignalGraceMs: 30_000,
+        binaries: gameBin("valheim", ["valheim_server.x86_64"]),
+        cwd: () => path.join(GAMES_ROOT, "valheim"),
+        waitReady: waitForValheim,
+        readinessRequirement: "register with Steam and open its game port",
+        startupReadyTimeoutMs: 180_000,
+        spawnEnv: (port, ctx) => ({
+          ...isolatedHomeEnv("valheim-servers")(port, ctx),
+          SteamAppId: "892970",
+          LD_LIBRARY_PATH: path.join(GAMES_ROOT, "valheim", "linux64"),
+        }),
+        args: (port, ctx) => {
+          const dir = serverDir("valheim-servers", ctx);
+          const passwordFile = path.join(dir, "join-password");
+          try {
+            fs.writeFileSync(passwordFile, randomBytes(16).toString("hex"), { flag: "wx", mode: 0o600 });
+          } catch (error) {
+            if (error.code !== "EEXIST") throw error;
+          }
+          const password = fs.readFileSync(passwordFile, "utf8").trim();
+          if (password.length < 5) throw new Error("Valheim requires a join password of at least five characters");
+          const log = path.join(dir, "server.log");
+          // Keep one diagnostic log but never accept a previous boot's Steam registration.
+          try { fs.renameSync(log, path.join(dir, "server.previous.log")); }
+          catch (error) { if (error.code !== "ENOENT") throw error; }
+          return ["-nographics", "-batchmode", "-name", serverName(ctx, "PlayBound Valheim"),
+            "-public", "0", "-port", String(port), "-world", "Dedicated", "-savedir", dir,
+            "-password", password, "-logFile", log];
+        },
+      },
+    } : {}),
     factorio: {
       portStart: 34197,
       portEnd: 34217,

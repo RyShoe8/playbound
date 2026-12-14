@@ -97,6 +97,7 @@ type OverviewData = {
     slug: string;
     title: string;
     hasRecipe: boolean;
+    archived: boolean;
     installed: boolean;
     ready: boolean;
     clientVersion: string;
@@ -731,7 +732,7 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{game.title}</p>
                       <p className="text-xs text-muted-foreground">
-                        {!game.hasRecipe ? "Recipe needed" : game.ready ? "Ready" : game.installed ? "Binary only" : "Files missing"}
+                        {!game.hasRecipe ? "Recipe needed" : game.archived ? "Available from Rogly" : game.ready ? "Ready for a start test" : game.installed ? "Binary only" : "Files missing"}
                       </p>
                       {spawnEntry?.ok && Number.isFinite(spawnEntry.resources?.rssBytes) && (spawnEntry.resources?.rssBytes ?? 0) > 0 &&
                         Number.isFinite(spawnEntry.resources?.cpuCores) && (
@@ -757,13 +758,13 @@ export function ConnectManager({ view = "game-servers" }: { view?: "game-servers
                       type="button"
                       onClick={() => void runTestSpawn(game.slug)}
                       title={game.slug === "aneurism-iv" ? "Test through its persistent community server; this game uses a private Steam token" : undefined}
-                      disabled={testBusy || testAllBusy || !game.hasRecipe || !game.installed || isTesting || game.slug === "aneurism-iv"}
+                      disabled={testBusy || testAllBusy || !game.hasRecipe || (!game.installed && !game.archived) || isTesting || game.slug === "aneurism-iv"}
                       className="shrink-0 rounded-md border border-border px-2 py-1 text-xs font-medium hover:bg-secondary disabled:opacity-50"
                     >
                       {isTesting ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        "Test"
+                        game.archived ? "Restore & test" : "Test"
                       )}
                     </button>
                   </div>
