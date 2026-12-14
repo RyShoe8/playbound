@@ -731,11 +731,19 @@ export function buildGameCommerceHtml(detail, { owned = false } = {}) {
   const c = detail?.commerce;
   const copies = Array.isArray(c?.physicalCopies) ? c.physicalCopies.slice(0, 2) : [];
   if (!c?.requiresPurchase && !copies.length) return "";
+  const copiesHtml = copies.length
+    ? `<h3>Physical copies · eBay</h3>${copies.map(copy =>
+      `<button type="button" class="detail-commerce-source physical-copy" data-commerce-url="${escapeHtml(copy.url)}"><span>${escapeHtml(copy.title)}</span><strong>${escapeHtml(formatCents(copy.priceCents))}</strong></button>`
+    ).join("")}<p class="detail-commerce-note">Includes listed US shipping. Check condition, edition and activation before buying.${!c.requiresPurchase ? " This game is available to play free. A marketplace purchase is optional." : ""}${copies.some(c => c.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}</p>`
+    : "";
   if (owned) {
+    // Like the website's marketplace-only box: no store price for a game you
+    // already have, but the eBay physical copies stay (collectors, gifts).
     return `
     <section class="detail-section detail-commerce" id="detail-commerce">
       <h2 class="detail-section-title">${escapeHtml(detail.title || "This game")}</h2>
       <p class="detail-commerce-amount detail-commerce-owned">In Library</p>
+      ${copiesHtml}
     </section>
   `;
   }
@@ -791,11 +799,6 @@ export function buildGameCommerceHtml(detail, { owned = false } = {}) {
             }">${escapeHtml(formatCents(source.priceCents))}</span></span></button></li>`
         )
         .join("")}</ul>`
-    : "";
-  const copiesHtml = copies.length
-    ? `<h3>Physical copies · eBay</h3>${copies.map(copy =>
-      `<button type="button" class="detail-commerce-source physical-copy" data-commerce-url="${escapeHtml(copy.url)}"><span>${escapeHtml(copy.title)}</span><strong>${escapeHtml(formatCents(copy.priceCents))}</strong></button>`
-    ).join("")}<p class="detail-commerce-note">Includes listed US shipping. Check condition, edition and activation before buying.${!c.requiresPurchase ? " This game is available to play free. A marketplace purchase is optional." : ""}${copies.some(c => c.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}</p>`
     : "";
   return `
     <section class="detail-section detail-commerce${onSale ? " on-sale" : ""}" id="detail-commerce">

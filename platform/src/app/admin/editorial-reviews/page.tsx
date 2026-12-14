@@ -71,7 +71,7 @@ export default async function AdminEditorialReviewsPage({ searchParams }: { sear
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           Published reviews from outside outlets, aggregated into each game&apos;s Editorial Rating. Scores are kept as the
           outlet published them and normalised to 100; the rating appears once a game or edition has {MIN_EDITORIAL_REVIEWS}{" "}
-          scored reviews. Every entry links to the full piece.
+          scored {MIN_EDITORIAL_REVIEWS === 1 ? "review" : "reviews"}. Every entry links to the full piece.
         </p>
       </div>
       <EditorialReviewsAdmin
