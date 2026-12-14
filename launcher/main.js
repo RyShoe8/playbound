@@ -11321,16 +11321,6 @@ function libraryCloudSavesSupported(slug, editionSlug) {
   }
 }
 
-const importUninstallCache = new Map();
-function importUninstallAvailable(record) {
-  const key = `${record.slug}|${record.dir || ""}`;
-  const hit = importUninstallCache.get(key);
-  if (hit && Date.now() - hit.time < 5 * 60_000) return hit.value;
-  const value = require("./services/importUninstall").canUninstallImport(record);
-  importUninstallCache.set(key, { time: Date.now(), value });
-  return value;
-}
-
 function listInstalledGames() {
   const recent = loadSettings().recentlyPlayed || {};
   const state = loadState();
@@ -11392,6 +11382,16 @@ function listInstalledGames() {
   return require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(games, [], (alias, owner) => {
     (owner.libraryAliases ||= []).push(alias.slug);
   });
+}
+
+const importUninstallCache = new Map();
+function importUninstallAvailable(record) {
+  const key = `${record.slug}|${record.dir || ""}`;
+  const hit = importUninstallCache.get(key);
+  if (hit && Date.now() - hit.time < 5 * 60_000) return hit.value;
+  const value = require("./services/importUninstall").canUninstallImport(record);
+  importUninstallCache.set(key, { time: Date.now(), value });
+  return value;
 }
 
 let externalModCache;
