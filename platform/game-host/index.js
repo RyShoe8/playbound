@@ -51,6 +51,7 @@ import { createManagedConsoleInput, hasManagedConsole, consoleIdentity, writeMan
 import { processMetrics } from "./processMetrics.js";
 import { createPortReservations, isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
 import { queryRoomOccupancy } from "./playerQueries.js";
+import { sendFactorioCommand } from "./factorioConsole.js";
 import { spawnRimworld, sendRimworldCommand, queryRimworldBrowser } from "./rimworldControl.js";
 import { spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } from "./anivControl.js";
 import { isWorldBackupGame } from "./dedicatedDataBackups.js";
@@ -1965,7 +1966,8 @@ const server = http.createServer(async (req, res) => {
         json(res, 404, { error: "No such room" });
         return;
       }
-      if (room.gameSlug !== "rimworld-together" && (!room.rcon || !room.rconPassword)) {
+      const factorioConsole = room.gameSlug === "factorio" && room.identityProfile === "factorio-unix-v1";
+      if (!factorioConsole && room.gameSlug !== "rimworld-together" && (!room.rcon || !room.rconPassword)) {
         json(res, 409, { error: `${room.gameSlug} rooms do not take live commands` });
         return;
       }
@@ -1978,7 +1980,7 @@ const server = http.createServer(async (req, res) => {
       try {
         room.lastActivityAt = Date.now();
         if (room.gameSlug === "rimworld-together" && !isSameProcess(room.pid, room.processIdentity)) throw new Error("RimWorld runtime is no longer running");
-        const response = room.gameSlug === "rimworld-together" ? await sendRimworldCommand(room, command, { logFile: room.communityServerId ? path.join(MANAGED_LOG_DIR, `${room.communityServerId}.log`) : null }) : await sendRoomRcon(room, command);
+        const response = factorioConsole ? await sendFactorioCommand(room, command, MANAGED_LOG_DIR) : room.gameSlug === "rimworld-together" ? await sendRimworldCommand(room, command, { logFile: room.communityServerId ? path.join(MANAGED_LOG_DIR, `${room.communityServerId}.log`) : null }) : await sendRoomRcon(room, command);
         if (isRconAuthFailure(response)) {
           // A wrong password answers with an ordinary print, so a caller
           // checking only for a thrown error would record this as success.

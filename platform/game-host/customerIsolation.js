@@ -37,7 +37,8 @@ function unlinkedAncestors(filename) {
 function freshIdentityCandidate(id, home, game = "re-volt-rvgl") {
   if (!/^[a-f0-9]{24}$/.test(id || "") || home !== "/var/lib/playbound-host") return false;
   const exists = (filename) => { try { fs.lstatSync(filename); return true; } catch (error) { if (error.code === "ENOENT") return false; throw error; } };
-  return !exists(path.join(home, game === CWR_SLUG ? "arma-cwr-servers" : "rvgl-servers", `pb-${id}`)) &&
+  const directory = { [CWR_SLUG]: "arma-cwr-servers", "re-volt-rvgl": "rvgl-servers", factorio: "factorio-servers", "counter-strike-2": "counter-strike-2-servers" }[game];
+  return Boolean(directory) && !exists(path.join(home, directory, `pb-${id}`)) &&
     !exists(path.join("/var/lib/playbound-customer-runtime", id));
 }
 
@@ -45,7 +46,7 @@ export function validateCustomerPreparation({ gameSlug, customerOwned, community
   if (customerOwned && (supportsCustomerIdentity(gameSlug) && !CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) && identityProfile) {
     if (identityProfile !== `${gameSlug}-unix-v1` ||
         (identityMigrationMetadata(id,home)?.identityProfile !== identityProfile &&
-         !(["re-volt-rvgl", CWR_SLUG].includes(gameSlug) && freshIdentityCandidate(id, home, gameSlug)))) throw new Error("Customer identity migration is not ready");
+         !freshIdentityCandidate(id, home, gameSlug))) throw new Error("Customer identity migration is not ready");
     return;
   }
   if (!customerOwned || !CUSTOMER_ISOLATION_GAMES.includes(gameSlug)) return;
@@ -372,7 +373,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   }
   if(["team-fortress-2","counter-strike-2","counter-strike-source"].includes(gameSlug)) {
     const expected=gameSlug==="team-fortress-2"?"/opt/playbound-host/games/team-fortress-2/srcds_linux64":gameSlug==="counter-strike-source"?"/opt/playbound-host/games/counter-strike-source/srcds_linux":"/opt/playbound-host/games/counter-strike-2/game/bin/linuxsteamrt64/cs2";
-    if(binary!==expected||identityProfile!==`${gameSlug}-unix-v1`||identityMigrationMetadata(id,home)?.identityProfile!==identityProfile)throw new Error("Unexpected native Source identity contract");
+    if(binary!==expected||identityProfile!==`${gameSlug}-unix-v1`||(identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug)))throw new Error("Unexpected native Source identity contract");
     const configuration=sourceIdentityConfiguration(gameSlug,args,startupPort);
     return {profile:`${gameSlug}-bwrap-v1`,resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};
   }
@@ -467,7 +468,7 @@ function nativeIsolationLaunch({ gameSlug, communityServerId: id, binary, args, 
   if(gameSlug==="factorio") {
     const directory=path.join(home,"factorio-servers",`pb-${id}`);
     const expected=["--config",path.join(directory,"config.ini"),"--start-server",path.join(directory,"saves","save.zip"),"--server-settings",path.join(directory,"server-settings.json"),"--port",String(startupPort),"--bind","0.0.0.0"];
-    if(binary!=="/opt/playbound-host/games/factorio/bin/x64/factorio" || identityProfile!=="factorio-unix-v1" || identityMigrationMetadata(id,home)?.identityProfile!==identityProfile || args.join("\0")!==expected.join("\0"))throw new Error("Unexpected Factorio identity contract");
+    if(binary!=="/opt/playbound-host/games/factorio/bin/x64/factorio" || identityProfile!=="factorio-unix-v1" || (identityMigrationMetadata(id,home)?.identityProfile!==identityProfile && !freshIdentityCandidate(id,home,gameSlug)) || args.join("\0")!==expected.join("\0"))throw new Error("Unexpected Factorio identity contract");
     const configuration={name:serverName||"PlayBound Dedicated",maxPlayers:settings?.maxPlayers??16,port:startupPort};
     if(typeof configuration.name!=="string"||!configuration.name.length||configuration.name.length>64||/[\x00-\x1f\x7f]/.test(configuration.name)||!Number.isInteger(configuration.maxPlayers)||configuration.maxPlayers<2||configuration.maxPlayers>64||!Number.isInteger(startupPort)||startupPort<34197||startupPort>34217)throw new Error("Invalid Factorio typed setting");
     return {profile:"factorio-bwrap-v1",resourceLimits,identityProfile,identityRuntime:{gameSlug,port:startupPort,config:JSON.stringify(configuration)},binary:"/usr/bin/prlimit",args:[],cwd:"/",env:{PATH:"/usr/bin:/usr/games",LANG:"C.UTF-8"}};

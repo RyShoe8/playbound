@@ -225,6 +225,19 @@ describe("customer Server Control", () => {
     expect((await CommunityServer.findById(serverId).lean())?.settings).toMatchObject({ timelimit: 15 });
   });
 
+  it("offers the two isolated Factorio controls only to an authorized operator", async () => {
+    await CommunityServer.updateOne({ _id: serverId }, { $set: { gameSlug: "factorio", profileKey: "factorio:base" } });
+    rooms.set(serverId, { communityServerId: serverId, roomId: "factorio-fixture", host: "127.0.0.1", port: 34197 });
+    const panel = await getControl(ids.owner, serverId);
+    expect(panel).toMatchObject({ capabilities: { console: true }, commands: [
+      { id: "players", command: "/players online" }, { id: "save", command: "/server-save" },
+    ] });
+    expect(await runConsole(ids.mod, serverId, "", "save")).toMatchObject({ status: 403 });
+    expect(await runConsole(ids.owner, serverId, "/c game.print(1)")).toMatchObject({ status: 400 });
+    for (const id of ["players", "save"]) expect(await runConsole(ids.owner, serverId, "", id)).toMatchObject({ status: 200 });
+    expect(sent).toEqual(["/players online", "/server-save"]);
+  });
+
   it("lists players and refuses guarded console commands", async () => {
     await startServer(ids.owner, serverId);
     const players = await listPlayers(ids.owner, serverId);

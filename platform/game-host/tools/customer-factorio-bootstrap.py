@@ -129,6 +129,23 @@ def write_configuration(value):
             if os.path.exists(filename):os.unlink(filename)
 
 
+def attach_console(path):
+    try:
+        os.mkfifo(path, 0o600)
+    except FileExistsError:
+        pass
+    descriptor = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISFIFO(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 or info.st_mode & 0o077:
+            raise ValueError('Unsafe Factorio console pipe')
+        os.set_blocking(descriptor, True)
+        os.dup2(descriptor, 0)
+    finally:
+        if descriptor != 0:
+            os.close(descriptor)
+
+
 def main():
     # A mistaken operator invocation must never create a host-side world.
     if not 40000 <= os.getuid() <= 40255:
@@ -147,6 +164,7 @@ def main():
     if cancelled:raise ValueError('Factorio runtime cancelled')
     signal.signal(signal.SIGTERM, signal.SIG_DFL)
     signal.signal(signal.SIGINT, signal.SIG_DFL)
+    attach_console(DATA / 'playbound-console.fifo')
     os.execv(ENGINE, server_args(value))
 
 

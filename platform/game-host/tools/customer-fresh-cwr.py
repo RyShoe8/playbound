@@ -21,10 +21,19 @@ def fresh_candidate(server_id, root=None, legacy=None):
     return not (root / server_id).exists() and not (root / server_id).is_symlink() and not (legacy / ('pb-' + server_id)).exists() and not (legacy / ('pb-' + server_id)).is_symlink()
 
 
-def initialize(server_id, runtime, identities):
-    if not fresh_candidate(server_id):
+def legacy_parent(game):
+    if game == 'arma-cold-war-assault-remastered':
+        return LEGACY
+    if game in ('factorio', 'counter-strike-2'):
+        return Path('/var/lib/playbound-host') / (game + '-servers')
+    raise ValueError('Unsupported fresh customer profile')
+
+
+def initialize(server_id, runtime, identities, game='arma-cold-war-assault-remastered'):
+    legacy = legacy_parent(game)
+    if not fresh_candidate(server_id, legacy=legacy):
         raise ValueError('ARMA data already exists; fresh enrollment refused')
-    parent = LEGACY.lstat()
+    parent = legacy.lstat()
     service_uid = pwd.getpwnam('playbound').pw_uid
     if not stat.S_ISDIR(parent.st_mode) or parent.st_uid != service_uid or parent.st_mode & 0o077:
         raise ValueError('Unsafe ARMA legacy parent')
@@ -35,7 +44,7 @@ def initialize(server_id, runtime, identities):
     if not 40000 <= uid <= 40255:
         raise ValueError('Invalid private ARMA UID')
     server_root = ROOT / server_id
-    source = LEGACY / ('pb-' + server_id)
+    source = legacy / ('pb-' + server_id)
     # Exclusive creation makes interrupted provisioning fail closed. The
     # operator can inspect a partial tree; no retry may overwrite game data.
     server_root.mkdir(mode=0o711)
@@ -48,7 +57,7 @@ def initialize(server_id, runtime, identities):
     source_info = source.lstat()
     data_info = data.lstat()
     value = {
-        'version': 1, 'serverId': server_id, 'gameSlug': 'arma-cold-war-assault-remastered',
+        'version': 1, 'serverId': server_id, 'gameSlug': game,
         'origin': 'fresh', 'phase': 'active', 'uid': uid,
         'activationInode': [data_info.st_dev, data_info.st_ino],
         'sealedSourceInode': [source_info.st_dev, source_info.st_ino],

@@ -119,6 +119,7 @@ export function consoleCommandProblem(raw: string, channel?: ControlChannel): st
   if (/[;\r\n]/.test(command) || /[\u0000-\u001f\u007f]/.test(command)) return "Send one command at a time.";
   const [first = "", second = ""] = command.split(/\s+/);
   const verb = first.toLowerCase().replace(/^[\/]/, "");
+  if (channel === "console-factorio") return ["/players online", "/server-save"].includes(command) ? null : "Choose Online players or Save factory.";
   if (channel === "console-rimworld") {
     const allowed = new Set(["help", "list", "deeplist", "getversion", "modlist", "banlist", "kick", "pbkick", "ban", "pardon", "banip", "pardonip", "op", "deop", "chat", "broadcast", "backup", "backupuser", "forcesave", "event", "eventall", "eventlist", "dositerewards", "whitelist"]);
     return allowed.has(verb) ? null : `"${verb}" isn't available from the PlayBound console. Use Settings for configuration changes.`;

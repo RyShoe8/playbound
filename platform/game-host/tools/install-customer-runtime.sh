@@ -73,6 +73,8 @@ printf '%s\n' \
   'playbound ALL=(root) NOPASSWD: /usr/local/libexec/playbound-customer-rvgl-lobby input *' >> "$rule"
 printf '%s\n' \
   'playbound ALL=(root) NOPASSWD: /usr/local/libexec/playbound-customer-rimworld-console status *' \
+  'playbound ALL=(root) NOPASSWD: /usr/local/libexec/playbound-customer-rimworld-console factorio-players *' \
+  'playbound ALL=(root) NOPASSWD: /usr/local/libexec/playbound-customer-rimworld-console factorio-save *' \
   'playbound ALL=(root) NOPASSWD: /usr/local/libexec/playbound-customer-rimworld-console command *' >> "$rule"
 printf '%s\n' \
   'playbound ALL=(root) NOPASSWD: /usr/local/libexec/playbound-customer-world-backups list *' \

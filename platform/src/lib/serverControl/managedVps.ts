@@ -51,11 +51,12 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
   const settingsSlug = serverSettingSlug(ref.gameSlug, ref.editionSlug);
   const profile = getServerSettingProfile(settingsSlug);
   const live = Boolean(profile?.controlChannel);
+  const privateFactorio = ref.customerOwned === true && ref.recipeSlug === "factorio";
   const capabilities: ServerControlCapabilities = {
     settings: Boolean(profile),
     restart: true,
     players: live,
-    console: live,
+    console: live || privateFactorio,
     liveApply: live && profile?.controlChannel !== "console-rimworld",
   };
 
@@ -107,7 +108,7 @@ export function createManagedVpsAdapter(ref: ManagedRef): ServerControlAdapter {
   }
 
   async function roomId(operation: string): Promise<string> {
-    if (!live) throw new ServerControlUnsupported("vps-agent", operation);
+    if (!live && !(privateFactorio && operation === "run console commands")) throw new ServerControlUnsupported("vps-agent", operation);
     const found = await findRoom();
     if (!found.ok) throw new Error(found.error);
     if (!found.room?.roomId) throw new Error("The server isn't running.");

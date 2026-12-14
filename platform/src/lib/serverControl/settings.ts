@@ -96,7 +96,7 @@ export type ServerSettingDefinition =
  * concerned: it decides command syntax and how replies are read. The agent
  * holds the transport (and the password) for each.
  */
-export type ControlChannel = "rcon-quake2" | "rcon-quake3" | "rcon-darkplaces" | "rcon-source" | "console-rimworld";
+export type ControlChannel = "rcon-quake2" | "rcon-quake3" | "rcon-darkplaces" | "rcon-source" | "console-rimworld" | "console-factorio";
 
 export type ServerSettingValue = string | number | boolean;
 export type ServerSettingValues = Record<string, ServerSettingValue>;

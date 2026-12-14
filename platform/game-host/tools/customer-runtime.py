@@ -825,10 +825,10 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
     config = config_bytes(text, port)
     resources.verify_caller(pid, pwd.getpwnam('playbound').pw_uid)
     scope = verify_scope(resources, server_id, pid, identity, cpu, memory)
-    if GAME == 'arma-cold-war-assault-remastered':
+    if GAME in ('arma-cold-war-assault-remastered', 'factorio', 'counter-strike-2'):
         fresh = trusted_module('pb_fresh_cwr', 'playbound-customer-fresh-cwr')
-        if fresh.fresh_candidate(server_id):
-            fresh.initialize(server_id, sys.modules[__name__], identities)
+        if fresh.fresh_candidate(server_id, legacy=fresh.legacy_parent(GAME)):
+            fresh.initialize(server_id, sys.modules[__name__], identities, GAME)
     if GAME == 're-volt-rvgl':
         fresh = trusted_module('pb_fresh_rvgl', 'playbound-customer-fresh-rvgl')
         if fresh.fresh_candidate(server_id):

@@ -175,6 +175,10 @@ const byProfile: Record<string, { channel: ControlChannel; choices: ServerComman
 
 export function serverCommandChoices(channel?: ControlChannel, profileSlug?: string): ServerCommandChoice[] {
   if (!channel) return [];
+  if (channel === "console-factorio") return [
+    { id: "players", label: "Online players", description: "Ask the running factory how many players are connected.", command: "/players online" },
+    { id: "save", label: "Save factory", description: "Write the current factory to its world save.", command: "/server-save" },
+  ];
   const profile = profileSlug && byProfile[profileSlug]?.channel === channel ? byProfile[profileSlug] : null;
   return [...common(channel), ...(byChannel[channel] || []), ...(profile?.choices || [])]
     .filter(choice => !profile?.exclude?.includes(choice.id) && !consoleCommandProblem(choice.command, channel))
