@@ -66,3 +66,12 @@ describe("curated online services and local co-op", () => {
     },
   );
 });
+
+it.each(["7-days-to-die", "ark-survival-evolved", "ark-survival-ascended", "enshrouded", "palworld", "project-zomboid", "rust", "satisfactory", "valheim"])("explains how to join a native %s party", slug => {
+  expect(getOfficialPartySteps(slug, null)).toHaveLength(2);
+  expect(getOfficialPartySteps(slug, "dedicated")).toEqual([]);
+});
+it("uses the Minecraft edition selected by the party", () => {
+  expect(getOfficialPartySteps("minecraft", null, "java").join(" ")).toContain("Direct Connection");
+  expect(getOfficialPartySteps("minecraft", null, "bedrock").join(" ")).toContain("Bedrock port");
+});
