@@ -1,5 +1,6 @@
 import { createFreeOfferCard, createGameCard } from "../cards.js";
 import { maybeShowLaunchGuidance } from "../guidanceModal.js";
+import { maybeOfferPhoneControllerThenPlay } from "../phoneController.js";
 import {
   api,
   buildActivityPanelHtml,
@@ -578,13 +579,15 @@ function paintServersTable() {
       }
       setStatus(`Joining ${host}:${port}…`);
       try {
-        const res = await window.playbound.play(slug, { host, port, mod });
-        startGameSession(slug, slug, res?.editionSlug || null);
-        maybeShowLaunchGuidance(res, {
-          title: slug,
-          slug,
-          address: `${host}:${port}`,
-        });
+        await maybeOfferPhoneControllerThenPlay({ slug, gameSlug: slug }, async (launchOpts) => {
+          const res = await window.playbound.play(slug, { host, port, mod }, null, launchOpts);
+          startGameSession(slug, slug, res?.editionSlug || null);
+          maybeShowLaunchGuidance(res, {
+            title: slug,
+            slug,
+            address: `${host}:${port}`,
+          });
+        }, slug);
       } catch (err) {
         setStatus(err.message || String(err), true);
       }

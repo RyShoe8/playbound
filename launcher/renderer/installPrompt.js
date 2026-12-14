@@ -22,6 +22,12 @@ const ICONS = {
   download: '<path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M4.5 19.5h15"/>',
   link: '<path d="M14 4h6v6m0-6-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M6 13.5h.01M18 13.5h.01M8.5 14.5h7"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  plane: '<path d="M10.5 13.5 3 11l1.5-1.5 7.5 1L16.5 6a2.1 2.1 0 0 1 3 3L15 13.5l1 7.5-1.5 1.5-2.5-7.5-3 3V20l-1.5 1.5-1-3.5-3.5-1L4 15.5h2.5l3-3"/>',
+  wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2"/><path d="M3.5 10.5h6.3M14.2 10.5h6.3M12 14.2V21"/>',
+  touch: '<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.8a6 6 0 0 1-4.6-2.2L4.4 16a1.5 1.5 0 0 1 2.3-2L9 16"/>',
+  party: '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0M14 20a4.5 4.5 0 0 1 7.5-3.4"/>',
 };
 
 export function promptIcon(name, cls = "pb-prompt-svg") {
@@ -145,6 +151,105 @@ function render(spec) {
     });
     root.querySelector(`[data-pb-response="${spec.defaultId}"]`)?.focus();
   });
+}
+
+/**
+ * The choice sheet: same brand frame as a prompt, with option cards instead of
+ * a row of buttons. Use it for any "which way?" question (how to play, what to
+ * install) so every chooser in the launcher looks and behaves the same.
+ *
+ * spec: { eyebrow, icon, tone, title, body, choices: [{ id, title, sub, tag,
+ * tagBrand, icon, featured }], defaultChoice, footnote, cancelLabel, overlayId }
+ * Resolves to the chosen id, or "cancel" (Cancel, Escape or a backdrop click).
+ */
+function renderChoice(spec) {
+  return new Promise((resolve) => {
+    const previousFocus = document.activeElement;
+    const root = document.createElement("div");
+    root.className = `pb-prompt-overlay pb-choice-overlay tone-${esc(spec.tone || "info")}`;
+    if (spec.overlayId) root.id = spec.overlayId;
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-labelledby", "pb-choice-title");
+    const choices = (spec.choices || []).filter((c) => c && c.id);
+    root.innerHTML = `
+      <div class="pb-prompt-sheet pb-choice-sheet">
+        <div class="pb-prompt-glow" aria-hidden="true"></div>
+        <img class="pb-prompt-wordmark" src="../assets/logo-on-dark.svg" alt="PlayBound">
+        <header class="pb-prompt-head">
+          <div class="pb-prompt-badge">${promptIcon(spec.icon || "controller")}</div>
+          <div>
+            <div class="pb-prompt-eyebrow">${esc(spec.eyebrow || "PlayBound")}</div>
+            <h2 id="pb-choice-title" class="pb-prompt-title">${esc(spec.title)}</h2>
+          </div>
+        </header>
+        ${spec.body ? `<div class="pb-prompt-body">${paragraphs(spec.body)}</div>` : ""}
+        <div class="pb-choice-list" role="group" aria-labelledby="pb-choice-title">
+          ${choices.map((c) => `
+            <button type="button" class="pb-choice${c.featured ? " is-featured" : ""}" data-choice="${esc(c.id)}">
+              <span class="pb-choice-icon">${promptIcon(c.icon || "controller")}</span>
+              <span class="pb-choice-text">
+                <span class="pb-choice-head">
+                  <span class="pb-choice-title">${esc(c.title)}</span>
+                  ${c.tag ? `<span class="pb-choice-tag${c.tagBrand ? " is-brand" : ""}">${esc(c.tag)}</span>` : ""}
+                </span>
+                ${c.sub ? `<span class="pb-choice-sub">${esc(c.sub)}</span>` : ""}
+              </span>
+              <svg class="pb-choice-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>`).join("")}
+        </div>
+        ${spec.footnote ? `<p class="pb-choice-footnote">${esc(spec.footnote)}</p>` : ""}
+        <footer class="pb-prompt-actions">
+          <button type="button" class="pb-btn pb-btn-ghost" data-choice="cancel">${esc(spec.cancelLabel || "Cancel")}</button>
+        </footer>
+      </div>`;
+    document.body.appendChild(root);
+    (globalThis.requestAnimationFrame || setTimeout)(() => root.classList.add("open"));
+
+    const finish = (choice) => {
+      document.removeEventListener("keydown", onKey, true);
+      root.classList.remove("open");
+      root.classList.add("closing");
+      setTimeout(() => root.remove(), 160);
+      if (previousFocus?.isConnected) previousFocus.focus?.();
+      resolve(choice);
+    };
+    const onKey = (event) => {
+      const cards = [...root.querySelectorAll(".pb-choice")];
+      const at = cards.indexOf(document.activeElement);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        finish("cancel");
+      } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && cards.length) {
+        // Arrow keys (and a pad's d-pad through the launcher's nav) move between options.
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        cards[(at + step + cards.length) % cards.length].focus();
+      } else if (event.key === "Tab") {
+        const focusable = [...root.querySelectorAll("button")];
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    root.addEventListener("click", (event) => {
+      if (event.target === root) { finish("cancel"); return; }
+      const btn = event.target.closest?.("[data-choice]");
+      if (btn) finish(btn.dataset.choice);
+    });
+    const preferred = choices.find((c) => c.id === spec.defaultChoice) ? spec.defaultChoice : choices[0]?.id;
+    [...root.querySelectorAll(".pb-choice")].find((b) => b.dataset.choice === preferred)?.focus();
+  });
+}
+
+/** Show a choice sheet; resolves to the chosen id or "cancel". Queued with prompts. */
+export function showBrandedChoice(spec) {
+  const next = queue.then(() => renderChoice(spec));
+  queue = next.then(() => undefined, () => undefined);
+  return next;
 }
 
 /** Show a prompt; resolves to { response, checkboxChecked }. */

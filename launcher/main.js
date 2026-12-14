@@ -1606,9 +1606,12 @@ function installedEditionsPayload(slug, state = loadState()) {
         features: pickList(e.features, catEd?.features, catEntry?.features),
         tags: pickList(e.tags, catEd?.tags, catEntry?.tags),
         controllerSupport: e.controllerSupport || catEd?.controllerSupport || catEntry?.controllerSupport || null,
+        // The live catalog answers first: the install record keeps whatever
+        // the catalog said on install day, so a game whose controller support
+        // was documented later kept launching without the input chooser.
         hasControllerSupport:
-          e.hasControllerSupport ??
           catEd?.hasControllerSupport ??
+          e.hasControllerSupport ??
           catEntry?.hasControllerSupport ??
           null,
       };
