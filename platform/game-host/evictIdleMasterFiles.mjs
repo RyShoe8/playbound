@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { INSTALLATION_TARGETS } from "./installationTargets.js";
 const games="/opt/playbound-host/games";
 const now=Date.now();
 const hour=3600_000;
@@ -25,7 +26,7 @@ if(fs.existsSync(receipts))for(const name of fs.readdirSync(receipts).filter(n=>
   const folder=name.slice(0,-5);
   const backup=folder.match(/^\.pb-rollback-([a-z0-9-]+)-([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})$/);
   const key=backup?.[1]||folder;
-  if(!/^[a-z0-9-]+$/.test(key))continue;
+  if(!Object.hasOwn(INSTALLATION_TARGETS,key))continue;
   const dir=path.join(games,folder);
   if(!fs.existsSync(dir)||fs.existsSync(path.join(dir,".pb-rogly-depot.json")))continue;
   const record=JSON.parse(fs.readFileSync(path.join(receipts,name)));

@@ -149,13 +149,13 @@ for(;;){
       // Older receipts predate depotIdentity. Reuse only when every large file
       // matches its verified upstream hash, or when the small-file pack ranges
       // were taken from the unchanged original build inventory.
-      if (!previous.depotIdentity && inv.depotIdentity &&
+      if (!previous.depotIdentity &&
           JSON.stringify(previous.builds)===JSON.stringify(inv.builds)) {
         const large=inv.files.filter(([,size])=>size>=8*1024*1024);
         const known=new Map(previous.files.map(row=>[row.path,row]));
         const matches=process.argv[2]!=="--small" && large.length===previous.files.length &&
           large.every(([rel,size,sha])=>known.get(rel)?.steamSha1===sha && known.get(rel)?.bytes===size);
-        if(matches){writeRecord(previousFile,{...previous,depotIdentity:inv.depotIdentity});seen.add(name);continue;}
+        if(matches){if(inv.depotIdentity)writeRecord(previousFile,{...previous,depotIdentity:inv.depotIdentity});seen.add(name);continue;}
       }
     }
     if (process.argv[2] === "--small") {
@@ -196,7 +196,13 @@ for(;;){
     console.log("Verified large depot files",inv.directory,outputs.length,outputs.reduce((n,f)=>n+f.bytes,0));
     seen.add(name);
   }
-  if(fs.existsSync(path.join(inventories,"complete")))break;
+  if(fs.existsSync(path.join(inventories,"complete"))) {
+    // The producer may publish more records while this pass uploads a large game.
+    const pending=fs.readdirSync(inventories).some(name=>name.endsWith(".json") &&
+      !seen.has(name) && (process.argv[2]!=="--prefetch" || !name.startsWith(".")));
+    if(!pending)break;
+    continue;
+  }
   await delay(10000);
 }
 
