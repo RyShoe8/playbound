@@ -668,6 +668,48 @@ async function toggleLibraryAddPanel(forceOpen = false, folder = false) {
  *
  * @param {{label: string, onClick: function, danger?: boolean}[]} items
  */
+/**
+ * Visible one-click Uninstall for an installed game or edition. The main
+ * process shows the branded confirmation, then removes PlayBound's files or
+ * hands off to Steam or the game's own uninstaller.
+ */
+function buildUninstallButton(game, ed = null, { compact = false } = {}) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `btn-danger ${compact ? "btn-xs" : "btn-sm"} btn-lib-uninstall`;
+  btn.textContent = "Uninstall";
+  const label = ed && compact ? `${game.title} — ${ed.name}` : game.title;
+  btn.title = `Uninstall ${label}`;
+  btn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    btn.disabled = true;
+    try {
+      const res = await window.playbound.uninstall(game.slug, ed?.slug || null);
+      if (res?.status === "cancelled") return;
+      if (res?.status === "handed-off") {
+        setStatus(res.handler === "steam"
+          ? `Finish uninstalling ${label} in Steam. PlayBound removes it from your library when Steam is done.`
+          : `Finish uninstalling ${label} in its uninstaller. PlayBound removes it from your library when it's done.`);
+        return;
+      }
+      if (res?.status === "incomplete") {
+        setStatus(res.warning || `Could not finish uninstalling ${label}.`, true);
+      } else if (res?.warning) {
+        setStatus(`Removed ${label} from your library. ${res.warning}`, true);
+      } else {
+        setStatus(`Uninstalled ${label}`);
+      }
+      cacheInvalidate("installed");
+      api.renderLibraryView();
+    } catch (err) {
+      setStatus(err?.message || String(err), true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  return btn;
+}
+
 function buildOverflowMenu(items) {
   const wrap = document.createElement("div");
   wrap.className = "action-menu";
@@ -935,6 +977,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
     actions.append(play);
     const party = buildStartPartyButton(game,opts);
     if (party) actions.append(party);
+    if (!opts.ownedElsewhere && game.canUninstall) actions.append(buildUninstallButton(game));
     if (!opts.ownedElsewhere) {
       const remove = document.createElement("button");
       remove.type = "button";
@@ -1272,27 +1315,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
               onClick: () => toggleOpenCiv3DisplayPanel(block, game),
             });
           }
-          rowMenuItems.push({
-            label: "Remove this edition",
-            danger: true,
-            onClick: async () => {
-              const label = `${game.title} — ${ed.name}`;
-              try {
-                const res = await window.playbound.uninstall(game.slug, ed.slug);
-                if (res?.status === "cancelled") return;
-                if (res?.status === "incomplete") {
-                  setStatus(res.warning || `Could not finish uninstalling ${label}.`, true);
-                  api.renderLibraryView();
-                  return;
-                }
-                if (res?.warning) setStatus(`Removed ${label} from your library. ${res.warning}`, true);
-                else setStatus(`Uninstalled ${label}`);
-                api.renderLibraryView();
-              } catch (err) {
-                setStatus(err.message || String(err), true);
-              }
-            },
-          });
+          rowActions.appendChild(buildUninstallButton(game, ed, { compact: true }));
           rowActions.appendChild(buildOverflowMenu(rowMenuItems));
         } else {
           const installBtn = document.createElement("button");
@@ -1390,26 +1413,7 @@ function buildLibraryGameBlock(game, gameMods, modTitles, opts = {}) {
         }
         const adminItem = buildRunAsAdminMenuItem(game);
         if (adminItem) menuItems.push(adminItem);
-        menuItems.push({
-          label: "Uninstall",
-          danger: true,
-          onClick: async () => {
-            try {
-              const res = await window.playbound.uninstall(game.slug, ed.slug);
-              if (res?.status === "cancelled") return;
-              if (res?.status === "incomplete") {
-                setStatus(res.warning || `Could not finish uninstalling ${game.title}.`, true);
-                api.renderLibraryView();
-                return;
-              }
-              if (res?.warning) setStatus(`Removed ${game.title}. ${res.warning}`, true);
-              else setStatus(`Uninstalled ${game.title}`);
-              api.renderLibraryView();
-            } catch (err) {
-              setStatus(err.message || String(err), true);
-            }
-          },
-        });
+        group.appendChild(buildUninstallButton(game, ed));
         group.appendChild(buildOverflowMenu(menuItems));
       } else {
         const install = document.createElement("button");

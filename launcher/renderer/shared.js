@@ -878,6 +878,16 @@ export function setStatus(text, isError = false) {
   }
   statusMsg.textContent = text || "";
   statusMsg.style.color = isError ? "var(--danger)" : "var(--text-muted)";
+  // Every message, errors above all, can be cleared by hand: some describe a
+  // state nothing else will replace, and would otherwise sit there forever.
+  const clearBtn = document.getElementById("statusbar-clear");
+  if (clearBtn) {
+    clearBtn.classList.toggle("hidden", !text);
+    clearBtn.onclick = (e) => {
+      e.stopPropagation();
+      setStatus("");
+    };
+  }
   if (isError && text) {
     statusMsg.title = "Click to copy error to clipboard";
     statusMsg.style.cursor = "pointer";
