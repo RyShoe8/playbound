@@ -1090,6 +1090,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       return { error: "Customer runtime isolation could not be prepared. The server was not launched." };
     }
     let inputIdentity;
+    let startupLogCursor;
     const spawnGame = () => {
       const launchMode=runtimeLaunchMode({isolated,communityServerId,gameSlug});
       if (launchMode === "aniv") return spawnAniv(port, ctx, {cwd,env:spawnEnv});
@@ -1101,6 +1102,10 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       const fd = fs.openSync(path.join(MANAGED_LOG_DIR, `${communityServerId}.log`), "a", 0o600);
       let input;
       try {
+        if (recipe.startupProbe) {
+          const { dev, ino, size } = fs.fstatSync(fd);
+          startupLogCursor = { file: path.join(MANAGED_LOG_DIR, communityServerId + '.log'), dev, ino, size };
+        }
         if (!isolated && process.platform === "linux" && hasManagedConsole(gameSlug)) {
           input = createManagedConsoleInput();
           inputIdentity = consoleIdentity(input);
@@ -1161,7 +1166,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     };
 
     const startupLog = [];
-    let startupProbe = recipe.startupProbe?.();
+    let startupProbe = recipe.startupProbe?.(startupLogCursor);
     const startupDeadline = Date.now() + startupReadyTimeout(recipe, identityProfile);
     const pushLog = (buf) => {
       for (const line of String(buf).split(/\r?\n/)) {

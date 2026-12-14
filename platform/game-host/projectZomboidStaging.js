@@ -39,7 +39,7 @@ export function firstZomboidConsoleInput(dir) {
 }
 
 // Keep startup evidence local to this child, including split pipe writes.
-export function zomboidStartupProbe() {
+export function zomboidStartupProbe(cursor) {
   const tails = new Map();
   let started = false;
   let failure = "";
@@ -52,8 +52,30 @@ export function zomboidStartupProbe() {
       tails.set(stream, text.slice(-256));
     },
     async verify(child, deadline) {
-      while (!failure && !started && child.exitCode === null && !child.signalCode && Date.now() < deadline) {
-        await new Promise(resolve => setTimeout(resolve, 200));
+      let log;
+      try {
+        if (cursor) log = await fs.promises.open(cursor.file, "r");
+        let offset = cursor?.size ?? 0;
+        const buffer = log && Buffer.alloc(32768);
+        while (!failure && child.exitCode === null && !child.signalCode && Date.now() < deadline) {
+          if (log) {
+            const info = await log.stat();
+            if (info.dev !== cursor.dev || info.ino !== cursor.ino || info.size < offset) return "Project Zomboid startup log changed";
+            if (info.size > offset) {
+              const { bytesRead } = await log.read(buffer, 0, buffer.length, offset);
+              if (!bytesRead) return "Project Zomboid startup log was interrupted";
+              this.observe("log", buffer.subarray(0, bytesRead));
+              offset += bytesRead;
+              continue;
+            }
+          }
+          if (started) break;
+          await new Promise(resolve => setTimeout(resolve, 200));
+        }
+      } catch {
+        return "Project Zomboid startup log is unavailable";
+      } finally {
+        if (log) await log.close();
       }
       return failure || (started ? "" : "Project Zomboid did not finish loading its world");
     },
