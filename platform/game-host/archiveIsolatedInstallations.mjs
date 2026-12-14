@@ -49,6 +49,35 @@ async function validate(dir, profile) {
   }
   if (files.size) throw Error("Missing pinned assets");
 }
+// Read large immutable objects in bounded batches. Hash bytes in file order
+// and check the exact Content-Range before accepting any data.
+async function verifiedRemoteHash(objectUrl, size) {
+  const url = origin(objectUrl), hash = sha();
+  const block = 16 * 1024 * 1024, parallel = 4;
+  for (let start = 0; start < size; start += block * parallel) {
+    const requests = [];
+    for (let offset = start; offset < Math.min(size, start + block * parallel); offset += block) {
+      const end = Math.min(size, offset + block) - 1;
+      requests.push(retry(async () => {
+        const response = await fetch(url, {
+          headers: { Range: `bytes=${offset}-${end}` },
+          redirect: "error", signal: AbortSignal.timeout(300000),
+        });
+        if (response.status !== 206 || response.headers.get("content-range") !== `bytes ${offset}-${end}/${size}` ||
+            Number(response.headers.get("content-length")) !== end - offset + 1) {
+          await response.body?.cancel();
+          throw Error("Unexpected private archive byte range");
+        }
+        const bytes = Buffer.from(await response.arrayBuffer());
+        if (bytes.length !== end - offset + 1) throw Error("Truncated private archive range");
+        return bytes;
+      }));
+    }
+    for (const bytes of await Promise.all(requests)) hash.update(bytes);
+  }
+  return hash.digest("hex");
+}
+
 async function snapshot(dir, name, key, profile) {
   await validate(dir, profile);
   let info = await retry(()=>control(key,"get"));
@@ -89,6 +118,10 @@ async function snapshot(dir, name, key, profile) {
     await retry(async()=>{
       info=await control(key,"get");
       if(!info.exists || info.sizeBytes!==size) throw Error("Remote package size mismatch");
+      if (size >= 512 * 1024 * 1024) {
+        if (await verifiedRemoteHash(info.url,size) !== hash) throw Error("Restored package checksum mismatch");
+        return;
+      }
       const r=await fetch(origin(info.url),{signal:AbortSignal.timeout(3600000)});
       if(!r.ok) throw Error("Restoring package HTTP "+r.status);
       const remote=sha(); let bytes=0;
