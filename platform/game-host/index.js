@@ -1161,6 +1161,8 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     };
 
     const startupLog = [];
+    let startupProbe = recipe.startupProbe?.();
+    const startupDeadline = Date.now() + startupReadyTimeout(recipe, identityProfile);
     const pushLog = (buf) => {
       for (const line of String(buf).split(/\r?\n/)) {
         const trimmed = line.trim();
@@ -1170,12 +1172,14 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     };
 
     child.stdout?.on("data", (buf) => {
+      startupProbe?.observe("stdout", buf);
       room.lastActivityAt = Date.now();
       pushLog(buf);
       const line = String(buf).trim();
       if (line) console.log(`[${gameSlug}:${port}] ${line.slice(0, 200)}`);
     });
     child.stderr?.on("data", (buf) => {
+      startupProbe?.observe("stderr", buf);
       room.lastActivityAt = Date.now();
       pushLog(buf);
       const line = String(buf).trim();
@@ -1287,18 +1291,20 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       if (!(communityServerId && gameSlug === "aneurism-iv")) stopRoom(room);
       return { error: "Agent is shutting down" };
     }
-    if (!portReady) {
+    const probeError = portReady && startupProbe ? await startupProbe.verify(child, startupDeadline) : null;
+    startupProbe = null;
+    if (!portReady || probeError) {
       const stopWaitMs = stopRoom(room);
       const tail = startupLog.slice(-3).map(line => redactLogLine(line)).join(" | ");
       const detail = tail ? `: ${tail}` : "";
       const exitDetail = child.exitCode !== null ? ` (code ${child.exitCode})` : "";
       const required = recipe.readinessRequirement || `bind port ${port}`;
-      lastError = `${gameSlug} dedicated server did not ${required} within ${readyTimeoutMs}ms${exitDetail}${detail}`;
+      lastError = probeError || `${gameSlug} dedicated server did not ${required} within ${readyTimeoutMs}ms${exitDetail}${detail}`;
       if (room.stopPromise && !(await room.stopPromise)) return { error: lastError + " (stop unconfirmed)" };
       if (!(await waitForStoppedRoom(room.pid, room.processIdentity, stopWaitMs + 750))) {
         return { error: lastError + " (stop unconfirmed)" };
       }
-      if (recipe.readinessRequirement) return { error: lastError };
+      if (probeError || recipe.readinessRequirement) return { error: lastError };
       console.warn(`[${gameSlug}:${port}] ${lastError} â€” trying another port`);
       if (gameSlug === "aneurism-iv") return {error:lastError};
       continue;

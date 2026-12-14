@@ -38,6 +38,28 @@ export function firstZomboidConsoleInput(dir) {
   return password + "\n" + password + "\n";
 }
 
+// Keep startup evidence local to this child, including split pipe writes.
+export function zomboidStartupProbe() {
+  const tails = new Map();
+  let started = false;
+  let failure = "";
+  return {
+    observe(stream, chunk) {
+      const text = (tails.get(stream) || "") + String(chunk);
+      const missing = /required mod "([^"\r\n]{1,128})" not found/i.exec(text);
+      if (missing) failure = "Project Zomboid could not load required mod " + missing[1];
+      if (/\*{3,} SERVER STARTED \*{3,}/i.test(text)) started = true;
+      tails.set(stream, text.slice(-256));
+    },
+    async verify(child, deadline) {
+      while (!failure && !started && child.exitCode === null && !child.signalCode && Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      return failure || (started ? "" : "Project Zomboid did not finish loading its world");
+    },
+  };
+}
+
 export function parseZomboidPlayers(output) {
   // Some builds print a plain console line, others prepend the native log header.
   const match = /^(?:LOG\s*:\s*General\s+(?:f:\d+\s+)?(?:st:\S+|,\s*\S+)\s*>\s*)?Players connected \((\d{1,3})\):[ \t]*\r?$/m.exec(output);

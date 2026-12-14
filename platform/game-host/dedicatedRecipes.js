@@ -27,7 +27,7 @@ import { palBinary, preparePalworld, savePalworld, waitForPalworld } from "./pal
  */
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { prepareZomboidStaging, firstZomboidConsoleInput } from "./projectZomboidStaging.js";
+import { prepareZomboidStaging, firstZomboidConsoleInput, zomboidStartupProbe } from "./projectZomboidStaging.js";
 import { setTimeout as sleep } from "node:timers/promises";
 import { prepareBedrock, bedrockConsoleCount } from "./bedrockRuntime.js";
 import { queryMinecraftJava } from "./minecraftJavaQuery.js";
@@ -848,6 +848,7 @@ export function createDedicatedRecipes(deps) {
         portStart: 32801, portEnd: 32820, portStride: 2, portSpan: 2, protocol: "udp",
         binaries: gameBin("project-zomboid", ["jre64/bin/java"]),
         cwd: () => path.join(GAMES_ROOT, "project-zomboid"),
+        startupProbe: zomboidStartupProbe,
         startupReadyTimeoutMs: 180_000,
         shutdownCommand: "quit\n", shutdownGraceMs: 30_000,
         stdin: (_port, ctx) => firstZomboidConsoleInput(serverDir("zomboid-servers", ctx)),
