@@ -421,6 +421,11 @@ export function AdminGamesTable({
                         const directCtrl = supportsController(g);
                         const editionCtrl = Boolean(editionControllerSupport?.[g.slug]);
                         const ctrl = directCtrl || editionCtrl;
+                        // "No" only when someone answered it. A game nobody has
+                        // checked reads Unknown, so gaps stop looking resolved.
+                        const answered = typeof g.hasControllerSupport === "boolean" ||
+                          (g.controls?.schemes ?? []).some((s) => s?.scheme === "controller" && typeof s.supported === "boolean");
+                        const label = ctrl ? "Yes" : answered ? "No" : "Unknown";
                         return (
                           <span
                             title={
@@ -428,15 +433,19 @@ export function AdminGamesTable({
                                 ? editionCtrl && !directCtrl
                                   ? "Controller Support enabled via edition (e.g. OpenMW)"
                                   : "Controller / Flightstick Support enabled"
-                                : "No controller support found in game or editions"
+                                : answered
+                                  ? "Marked as not supporting controllers"
+                                  : "Nobody has recorded controller support for this game yet"
                             }
                             className={`inline-block rounded px-2 py-0.5 text-[11px] font-bold ${
                               ctrl
                                 ? "bg-emerald-500/15 text-emerald-500"
-                                : "bg-red-500/15 text-red-500"
+                                : answered
+                                  ? "bg-red-500/15 text-red-500"
+                                  : "bg-amber-500/15 text-amber-500"
                             }`}
                           >
-                            {ctrl ? "Yes" : "No"}
+                            {label}
                           </span>
                         );
                       })()}

@@ -21,7 +21,7 @@ for (const status of ['testing', 'ready', 'published']) test(`${status} document
       return maybeOfferPhoneControllerThenPlay({ gameSlug: 'smoke-fixture', title: 'Smoke Fixture Game', editionSlug: 'official' },
         opts => window.playbound.play('smoke-fixture', null, 'official', opts), 'smoke-fixture');
     });
-    const chooser = page.locator('#phone-controller-overlay');
+    const chooser = page.locator('#input-choice-overlay');
     await expect(chooser.getByRole('heading', { name: 'How do you want to play?' })).toBeVisible();
     await expect(chooser.locator('[data-choice="controller"]')).toBeVisible();
     await chooser.locator('[data-choice="controller"]').click();

@@ -22,6 +22,22 @@ describe("supportsController", () => {
   });
 });
 
+describe("documented controls schemes", () => {
+  const controls = (scheme: string, supported: boolean) => ({ schemes: [{ scheme: "keyboard", supported: true }, { scheme, supported }] });
+
+  it("counts a documented controller scheme when the flag and features are silent", () => {
+    // Castlevania: Simon's Destiny shape: no flag, no controller feature, a controls page with a pad layout.
+    expect(supportsController({ hasControllerSupport: null, features: ["Singleplayer"], controls: controls("controller", true) })).toBe(true);
+    expect(supportsController({ controls: controls("wheel", true) })).toBe(true);
+    expect(supportsFlightstick({ controls: controls("flightstick", true) })).toBe(true);
+  });
+
+  it("a documented unsupported scheme overrides a loose feature tag, the explicit flag still wins", () => {
+    expect(supportsController({ tags: ["Joystick"], controls: controls("controller", false) })).toBe(false);
+    expect(supportsController({ hasControllerSupport: false, controls: controls("controller", true) })).toBe(false);
+  });
+});
+
 describe("supportsFlightstick", () => {
   it("detects flightstick and hotas support", () => {
     expect(supportsFlightstick({ features: ["Flightstick Support"] })).toBe(true);

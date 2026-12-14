@@ -17,3 +17,9 @@ test("games without controller data get no tag", () => {
   assert.equal(itemSupportsController({ features: ["Multiplayer"], tags: ["Racing"] }), false);
   assert.equal(itemSupportsController(null), false);
 });
+
+test("a documented controls scheme counts like the web", () => {
+  const controls = { schemes: [{ scheme: "keyboard", supported: true }, { scheme: "controller", supported: true }] };
+  assert.equal(itemSupportsController({ features: ["Singleplayer"], controls }), true);
+  assert.equal(itemSupportsController({ tags: ["Joystick"], controls: { schemes: [{ scheme: "controller", supported: false }] } }), false);
+});

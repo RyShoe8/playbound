@@ -2359,17 +2359,19 @@ async function renderGameDetailView(slug, opts = {}) {
           b.addEventListener("click", async () => {
             const host = b.dataset.host;
             const port = Number(b.dataset.port);
-            const res = await window.playbound.play(slug, {
-              host,
-              port,
-              mod: b.dataset.mod || undefined,
-            });
-            startGameSession(slug, detail.title || slug, res?.editionSlug || null);
-            maybeShowLaunchGuidance(res, {
-              title: detail.title || slug,
-              slug,
-              address: host && port ? `${host}:${port}` : host || null,
-            });
+            await maybeOfferPhoneControllerThenPlay(detail, async (launchOpts) => {
+              const res = await window.playbound.play(slug, {
+                host,
+                port,
+                mod: b.dataset.mod || undefined,
+              }, null, launchOpts);
+              startGameSession(slug, detail.title || slug, res?.editionSlug || null);
+              maybeShowLaunchGuidance(res, {
+                title: detail.title || slug,
+                slug,
+                address: host && port ? `${host}:${port}` : host || null,
+              });
+            }, slug);
           });
         });
       }
