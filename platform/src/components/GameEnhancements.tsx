@@ -1,14 +1,16 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { Cloud, Cpu, Gamepad2, Laptop, MonitorCheck, Network, Puzzle, Sparkles, Wrench, Joystick } from "lucide-react";
+import { Cloud, Cpu, Gamepad2, Globe, Laptop, MonitorCheck, Puzzle, Server, Sparkles, Users, Wrench, Joystick } from "lucide-react";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { deriveGameEnhancements, deriveEditionEnhancements, type EnhancementKey, type GameEnhancement } from "@/lib/launcherEnhancements";
 import { activatableControlProfileCoverage } from "@/lib/controlProfiles/service";
 
 export const ENHANCEMENT_ICONS: Record<EnhancementKey, LucideIcon> = {
+  party: Users,
+  dedicated_servers: Server,
+  multiplayer_connect: Globe,
   cloud_saves: Cloud,
-  multiplayer_connect: Network,
   launch_fixes: Wrench,
   graphics_wrapper: MonitorCheck,
   controller_profile: Joystick,
@@ -24,8 +26,10 @@ export const ENHANCEMENT_ICONS: Record<EnhancementKey, LucideIcon> = {
 
 /** Short chip labels for the hero, where the full titles are too long. */
 const CHIP_LABELS: Record<EnhancementKey, string> = {
+  party: "Party",
+  dedicated_servers: "Dedicated servers",
+  multiplayer_connect: "Online multiplayer",
   cloud_saves: "Cloud saves",
-  multiplayer_connect: "1-click multiplayer",
   launch_fixes: "Launch fixes",
   graphics_wrapper: "Graphics wrapper",
   controller_profile: "Controller profile",

@@ -6,6 +6,7 @@ import { catalogIntegrationsSchema, type CatalogIntegrations } from "@/lib/integ
 const EXAMPLE = `{
   "multiplayer": { "adapterType": "virtual-lan", "virtualLan": { "requiresBroadcast": true } },
   "couch": { "mode": "online" },
+  "originalMultiplayer": "lan",
   "dedicatedServer": { "port": 27015, "portEnd": 27030, "protocol": "udp" },
   "playerCounter": { "provider": "steam-concurrent", "appId": 211600 }
 }`;

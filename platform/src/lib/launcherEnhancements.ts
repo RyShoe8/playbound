@@ -13,7 +13,9 @@
  *     moving into).
  *   - Verified PlayBound Controls profiles (`ControlProfile`), passed in by
  *     the caller because they live in their own collection.
- *   - Connect adapters (`MULTIPLAYER_ADAPTERS`).
+ *   - Connect adapters (`MULTIPLAYER_ADAPTERS`), party eligibility, the
+ *     party's dedicated-server recipes, and the catalog's
+ *     `integrations.originalMultiplayer` (what the game shipped with).
  *   - launcherFeatureIndex.json: a generated snapshot of the per-game lists
  *     still kept in launcher code (save locations, controller config writers,
  *     the launch fix registry). launcherEnhancements.test.ts fails when it
@@ -25,13 +27,17 @@
 import featureIndex from "@/lib/data/launcherFeatureIndex.json";
 import type { Edition } from "@/lib/editionTypes";
 import type { LauncherInstall } from "@/lib/launcherInstall";
-import { getMultiplayerAdapter, type MultiplayerAdapterType } from "@/lib/multiplayer/adapters";
-import { supportsOnlineMultiplayer } from "@/lib/multiplayer/support";
+import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
+import { supportsLauncherParty, supportsOnlineMultiplayer } from "@/lib/multiplayer/support";
+import { canUseCouch, canUseDedicated } from "@/lib/multiplayer/hostModes";
+import { catalogIntegrations } from "@/lib/integrations/overlay";
 import type { Game } from "@/lib/data/types";
 
 export const ENHANCEMENT_KEYS = [
-  "cloud_saves",
+  "party",
+  "dedicated_servers",
   "multiplayer_connect",
+  "cloud_saves",
   "launch_fixes",
   "graphics_wrapper",
   "controller_profile",
@@ -69,9 +75,17 @@ export const ENHANCEMENT_COPY: Record<EnhancementKey, { title: string; pitch: st
     title: "Cloud saves",
     pitch: "Your saves are backed up after every session, and a free account lets you upload them and restore them on another PC.",
   },
+  party: {
+    title: "Party",
+    pitch: "Start a party, launch one of our free game servers, and automatically join a voice channel with your friends.",
+  },
+  dedicated_servers: {
+    title: "Dedicated servers",
+    pitch: "Launch a free PlayBound game server for your party in one click. It runs in the cloud, so nobody hosts from home or forwards ports.",
+  },
   multiplayer_connect: {
-    title: "Online multiplayer, added by PlayBound",
-    pitch: "We added online multiplayer through PlayBound Connect. It hosts the room or puts your party on one private network, so there is no port forwarding and no typing IP addresses.",
+    title: "Online multiplayer",
+    pitch: "Games that shipped with only LAN or local co-op play online with friends, with no port forwarding and no typing IP addresses.",
   },
   launch_fixes: {
     title: "Launch fixes",
@@ -261,12 +275,33 @@ function push(
   });
 }
 
-const MULTIPLAYER_DETAIL: Partial<Record<MultiplayerAdapterType, string>> = {
-  "managed-server": "Online multiplayer added through PlayBound Connect. Start a party and Connect hosts a server for your group, then launches everyone straight into it.",
-  "virtual-lan": "Online multiplayer added through PlayBound Connect. It puts your party on one private network, so the game's LAN mode works over the internet with no port forwarding.",
-  "direct-ip": "Online multiplayer added through PlayBound Connect. Host a game and friends join in one click, because Connect handles the address and the private network and nobody types an IP.",
-  "playbound-native": "Online play through PlayBound's own multiplayer layer: share a room code and everyone is in.",
-};
+type OriginalMultiplayer = "online" | "lan" | "local";
+
+/**
+ * How the game gets online, for a game that shipped with only LAN or local
+ * play. Null when PlayBound has no way to put it online.
+ */
+function onlineMultiplayerDetail(slug: string, title: string, original: Exclude<OriginalMultiplayer, "online">): string | null {
+  const type = getMultiplayerAdapter(slug).adapterType;
+  const shipped = original === "lan" ? `${title} shipped with LAN play only.` : `${title} was made for players on one couch.`;
+  if (type === "virtual-lan") return `${shipped} Your party shares one private network, so its LAN mode works over the internet with no port forwarding.`;
+  if (type === "managed-server") return `${shipped} Your party gets a server online and everyone is launched straight into it.`;
+  if (type === "direct-ip") return `${shipped} Host a game and friends join from their own PCs in one click, with no IP addresses to type.`;
+  if (type === "playbound-native") return `${shipped} Share a room code and everyone is in.`;
+  if (canUseCouch(slug)) return `${shipped} The host's game streams to friends, who play over the internet with their own controllers.`;
+  return null;
+}
+
+/** What a game shipped with, from its catalog entry. Unset reads as "online": no claim. */
+export function originalMultiplayer(slug: string): OriginalMultiplayer | null {
+  return catalogIntegrations(slug)?.originalMultiplayer ?? null;
+}
+
+function partyDetail(hostable: boolean): string {
+  return hostable
+    ? "Start a party, launch one of our free game servers, and automatically join a voice channel with your friends."
+    : "Start a party, launch the game together, and automatically join a voice channel with your friends.";
+}
 
 export function deriveGameEnhancements(input: {
   game: EnhancementGameInput;
@@ -279,6 +314,31 @@ export function deriveGameEnhancements(input: {
   const gameRecipe = (game.launcherInstall as Recipe | undefined) ?? null;
   const installable = Boolean(gameRecipe?.enabled) || editions.some((e) => e.installMethod === "playbound_installer");
   const out: GameEnhancement[] = [];
+
+  // Playing together leads the section: party, servers, then online play we add.
+  const liveEditions = editions.filter((e) => e.status !== "archived" && e.status !== "deprecated");
+  const partyOff = catalogIntegrations(game.slug)?.party?.enabled === false;
+  const partyGame = { ...game, editions: liveEditions as never } as Parameters<typeof supportsLauncherParty>[0];
+  const hosting = collect(
+    game,
+    editions,
+    () => canUseDedicated(game.slug, input.editionSlug ?? null),
+    (e) => canUseDedicated(game.slug, e.slug)
+  );
+  if (!partyOff && supportsLauncherParty(partyGame)) {
+    push(out, "party", { base: true, editions: [] }, partyDetail(Boolean(hosting)));
+  }
+  push(
+    out,
+    "dedicated_servers",
+    hosting,
+    `Launch a free PlayBound server for ${game.title} from your party in one click. It runs in the cloud, so nobody hosts from home or forwards ports.`
+  );
+  const original = originalMultiplayer(game.slug);
+  const mpDetail = original && original !== "online" ? onlineMultiplayerDetail(game.slug, game.title, original) : null;
+  if (mpDetail && (supportsOnlineMultiplayer(game) || canUseCouch(game.slug))) {
+    push(out, "multiplayer_connect", { base: true, editions: [] }, mpDetail);
+  }
 
   const baseOptions = gameOptions(gameRecipe, input.editionSlug ?? "official", game.platforms);
   const editionOptions = editions.filter(e => e.status !== "archived" && e.status !== "deprecated").map(e => ({
@@ -320,7 +380,6 @@ export function deriveGameEnhancements(input: {
     savePlatforms.length ? { platforms: savePlatforms } : {}
   );
 
-  const adapter = getMultiplayerAdapter(game.slug);
   for (const [key, field] of [["graphics_options", "graphics"], ["compatibility_preset", "compatibility"]] as const) {
     const applies = collect(game, editions,
       () => recipeFeaturePlatforms(gameRecipe, field).length > 0,
@@ -339,10 +398,6 @@ export function deriveGameEnhancements(input: {
     });
   });
   push(out, "hardware_defaults", tuningApplies, ENHANCEMENT_COPY.hardware_defaults.pitch, { platforms: [...new Set(tuningPlatforms)] });
-  const mpDetail = MULTIPLAYER_DETAIL[adapter.adapterType];
-  if (mpDetail && supportsOnlineMultiplayer(game)) {
-    push(out, "multiplayer_connect", { base: true, editions: [] }, mpDetail);
-  }
 
   push(
     out,

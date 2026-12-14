@@ -13,6 +13,12 @@ describe("catalog wave offline schema validation", () => {
     } }, "game"))).resolves.toBeUndefined();
     await expect(validateWaveValues(wave({ "integrations.playerCounter": null }, "game"))).resolves.toBeUndefined();
   });
+  it("accepts what a game shipped with, and only the known values", async () => {
+    await expect(validateWaveValues(wave({ "integrations.originalMultiplayer": "lan" }, "game"))).resolves.toBeUndefined();
+    await expect(validateWaveValues(wave({ "integrations.originalMultiplayer": "local" }, "game"))).resolves.toBeUndefined();
+    await expect(validateWaveValues(wave({ "integrations.originalMultiplayer": "internet" }, "game"))).rejects.toThrow();
+    await expect(validateWaveValues(wave({ "integrations.originalMultiplayer": "lan" }, "edition", "game/edition"))).rejects.toThrow("Unknown schema field");
+  });
   it("rejects invalid counter providers, IDs, and unrelated Mixed children", async () => {
     for (const counter of [{ provider: "invented", appId: 630 }, { provider: "steam-concurrent", appId: -1 }]) {
       await expect(validateWaveValues(wave({ "integrations.playerCounter": counter }, "game"))).rejects.toThrow();

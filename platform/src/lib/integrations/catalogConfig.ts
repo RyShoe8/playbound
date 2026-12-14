@@ -79,6 +79,8 @@ export const playerCounterConfigSchema = z.discriminatedUnion("provider", [
   z.object({ provider: z.literal("steam-concurrent"), appId: z.number().int().positive(), label: z.string().max(120).optional() }).strict(),
 ]);
 
+export const originalMultiplayerSchema = z.enum(["online", "lan", "local"]);
+
 export const integrationStatusEntrySchema = z
   .object({
     status: z.preprocess(normalizeIntegrationStatus, z.enum(INTEGRATION_STATUSES)),
@@ -101,6 +103,13 @@ export const catalogIntegrationsSchema = z
     /** Why PlayBound cannot host this game yet. */
     dedicatedServerPending: z.string().trim().min(1).max(500).optional(),
     playerCounter: playerCounterConfigSchema.optional(),
+    /**
+     * The multiplayer the game shipped with, before PlayBound. "lan" or
+     * "local" means PlayBound is what puts it online, so the game page shows
+     * the Online multiplayer feature. Unset or "online" shows nothing: a game
+     * like Battlefield 1942 always had internet play.
+     */
+    originalMultiplayer: originalMultiplayerSchema.optional(),
     /** Written by the add-game pipeline: what it did and checked, per system. */
     status: z.partialRecord(z.enum(INTEGRATION_SYSTEMS), integrationStatusEntrySchema).optional(),
   })
