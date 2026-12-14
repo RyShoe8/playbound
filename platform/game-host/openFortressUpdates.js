@@ -1,3 +1,4 @@
+import { restorePrivateMedia } from "./provisionPrivateMaster.js";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
@@ -87,6 +88,10 @@ export async function openFortressArchive(gamesRoot, { request = httpsGetStream,
     if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1 || info.size !== release.archiveBytes || shaFile(file) !== release.archiveSha256) throw new Error("Open Fortress cached archive differs from review");
     return file;
   } catch (error) { if (error.code !== "ENOENT") throw error; }
+  if (await restorePrivateMedia("open-fortress",file)) {
+    if (shaFile(file)!==release.archiveSha256) throw Error("Private Open Fortress archive differs from the approved release");
+    return file;
+  }
   const temporary = path.join(root, ".download-" + randomUUID());
   let response;
   try {

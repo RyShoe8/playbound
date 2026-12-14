@@ -1,3 +1,4 @@
+import { provisionPrivateMaster, provisionableMaster } from "./provisionPrivateMaster.js";
 /**
  * Download + extract dedicated game binaries on the VPS when a recipe is
  * hostable but the binary is missing. Used by:
@@ -8,6 +9,7 @@
  * requires install.sh over SSH — this only fills missing game trees.
  */
 
+import { restoreMaster, coldMaster, coldLayout } from "./coldMasterCache.js";
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
 import {
@@ -117,7 +119,7 @@ const ENSURE_SPECS = {
 };
 
 export function canEnsure(slug) {
-  return Boolean(ENSURE_SPECS[slug]);
+  return Boolean(ENSURE_SPECS[slug] || coldMaster(GAMES_ROOT, slug) || coldLayout(GAMES_ROOT, slug) || provisionableMaster(slug));
 }
 
 export function listEnsureableSlugs() {
@@ -268,6 +270,7 @@ async function findBinary(dir, names) {
  * @returns {Promise<{ ok: boolean, skipped?: boolean, binary?: string|null, error?: string }>}
  */
 export async function ensureGame(slug) {
+  if (await provisionPrivateMaster(GAMES_ROOT,slug) || await restoreMaster(GAMES_ROOT,slug)) return { ok:true, binary:resolveRecipe(slug)?.binary };
   const existing = inFlight.get(slug);
   if (existing) return existing;
 
@@ -401,7 +404,7 @@ export async function ensureMissingGames() {
   const results = {};
   for (const slug of listEnsureableSlugs()) {
     const entry = status[slug];
-    if (entry?.ready) {
+    if (entry?.ready || coldMaster(GAMES_ROOT,slug) || coldLayout(GAMES_ROOT,slug) || provisionableMaster(slug)) {
       results[slug] = { ok: true, skipped: true };
       continue;
     }

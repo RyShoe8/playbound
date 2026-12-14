@@ -1,3 +1,4 @@
+import { provisionableMaster } from "./provisionPrivateMaster.js";
 /**
  * How to spawn a dedicated process for each hostable game.
  * Keep slugs in sync with platform/src/lib/gameHost/catalog.ts.
@@ -9,6 +10,7 @@
  *   stdin — optional string written after spawn (Mindustry)
  */
 
+import { coldMaster, coldLayout } from "./coldMasterCache.js";
 import { createDedicatedRecipes } from "./dedicatedRecipes.js";
 import { createArma3Recipe } from "./arma3.js";
 import { createCwrRecipe } from "./armaCwr.js";
@@ -2180,7 +2182,8 @@ export function listGameHostStatus() {
       ready = ["openmerc/gamex86.so", "openmerc/player.so", "openmerc/zz_openmerc.pak", "base/pak0.pak"]
         .every((file) => fs.statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile());
     }
-    out[slug] = { installed: hasBinary, ready };
+    const archived = Boolean(coldLayout(GAMES_ROOT,slug)) || !hasBinary && Boolean(coldMaster(GAMES_ROOT,slug) || (!fs.existsSync(path.join(GAMES_ROOT,slug)) && provisionableMaster(slug)));
+    out[slug] = { installed: hasBinary, ready: ready || archived, ...(archived ? { storage: "rogly" } : {}) };
   }
   return out;
 }

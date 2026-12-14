@@ -305,6 +305,7 @@ export function createDailyInstallationUpdates({ stateDir, coordinator, latest =
                   row.status = "review_required"; row.jobId = old.jobId;
                   row.message = "This build was already attempted or cancelled. Use Queue update to retry deliberately.";
                 } else {
+                  if (target.cold) await coordinator.restore(target.key);
                   const queued = coordinator.queue(target.key, "update", "daily-updater");
                   row.jobId = queued.id; row.lastAttemptBuild = row.availableBuild; row.status = "queued";
                   row.message = "Update queued; activation waits for all affected servers to stop.";

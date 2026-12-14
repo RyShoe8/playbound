@@ -3,6 +3,8 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { INSTALLATION_TARGETS, verifyInstallation, prepareInstallationLinks, restoreInstallationLinks } from "./installationTargets.js";
+import { restoreSteamAssets } from "./steamMasterCache.js";
+import { restoreMaster, restoreMasterFile } from "./coldMasterCache.js";
 import { createInstallationStore, scanInstallation } from "./installationJobs.js";
 import { baselineBarotraumaHomes } from "./barotraumaRuntime.js";
 import { stageMindustryRelease } from "./mindustryUpdates.js";
@@ -135,6 +137,8 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
   };
   try {
     if (["open-fortress","goldeneye-source"].includes(job.key)) phase("validating", "Verifying the current SDK/mod pair in the background; the installed files remain untouched");
+    await restoreMaster(gamesRoot,job.key);
+    if (previous) await restoreSteamAssets(previous,restoreMasterFile);
     const original = fullyVerify(current, job.key);
     if (job.key === "unvanquished") validateUnvanquishedOverrides(hostHome);
     if (original.branch && !/^[a-zA-Z0-9_-]{1,64}$/.test(original.branch)) throw new Error("SteamCMD installed branch requires operator review");

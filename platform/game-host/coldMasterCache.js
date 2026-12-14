@@ -1,0 +1,109 @@
+import fs from "node:fs";
+import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { createHash, randomUUID } from "node:crypto";
+import { installationKey } from "./installationTargets.js";
+
+// These targets run as the agent and can restore their executable/JAR without
+// changing ownership requirements. Additional files and worlds stay in place.
+const components = Object.freeze({
+  mindustry: "server-release.jar", openhv: "OpenHV.Server", hypersomnia: "Hypersomnia-Headless.AppImage",
+  "hurry-curry": "hurrycurry-server", ysoccer: "ysoccer-server.jar", triplea: "bin/game-headless.jar",
+  xonotic: "xonotic-linux64-dedicated", flightgear: "fgms",
+  "red-eclipse": "redeclipse_server_linux", "re-volt-rvgl": "rvgl.64",
+  "battlefield-1942-anthology": "bf1942_lnxded.static", morrowind: "tes3mp-server.x86_64", freedoom: "zandronum-server",
+});
+const directory="/etc/playbound-server-masters";
+import { restoreSteamAssets } from "./steamMasterCache.js";
+const inFlight=new Map();
+const worker=promisify(execFile);
+export function coldLayout(root,slug) {
+  if (root!=="/opt/playbound-host/games" || !/^[a-z0-9-]+$/.test(slug))return null;
+  try {
+    const record=JSON.parse(fs.readFileSync(path.join(root,slug,".pb-rogly-layout.json"),"utf8"));
+    return typeof record.build==="string" ? record : null;
+  } catch {return null;}
+}
+export async function releaseLayout(root,slug,build) {
+  if(root!=="/opt/playbound-host/games"||!fs.existsSync("/etc/playbound-master-layouts/"+slug+".json"))return 0;
+  const result=await worker("/usr/local/sbin/pb-rogly-layout-cache",["release",slug,build],{timeout:3600000});
+  return Number(result.stdout.trim()||0);
+}
+const coldState="/var/lib/playbound-master-receipts/cold-components";
+export function rememberEviction(record) {
+  fs.mkdirSync(coldState,{recursive:true,mode:0o700});
+  const marker=path.join(coldState,record.slug);
+  const temp=marker+"."+randomUUID();
+  fs.writeFileSync(temp,record.sha256,{mode:0o600,flag:"wx"});
+  fs.renameSync(temp,marker);
+}
+export function masterReceipt(slug) {
+  const game=installationKey(slug);
+  if (!game || !Object.hasOwn(components,game)) return null;
+  const file=path.join(directory,game+".json");
+  try {
+    const info=fs.lstatSync(file);
+    if(!info.isFile() || info.uid!==0 || info.mode & 0o022 || info.size>2048) return null;
+    const r=JSON.parse(fs.readFileSync(file,"utf8"));
+    const relative=components[game];
+    if(r.slug!==game || r.relative!==relative || r.verified!==true || !/^[a-f0-9]{64}$/.test(r.sha256) ||
+      !Number.isSafeInteger(r.bytes) || r.bytes<1 || r.bytes>256*1024*1024 || typeof r.build!=="string" ||
+      r.key!=="artifacts/server-masters/v1/"+game+"/"+r.sha256+"/"+relative) return null;
+    return r;
+  } catch {return null;}
+}
+export function coldMaster(root,slug) {
+  const r=masterReceipt(slug);
+  if(!r)return null;
+  const dir=path.join(root,r.slug);
+  try{
+    if(fs.realpathSync(path.dirname(path.join(dir,r.relative)))!==path.dirname(path.join(dir,r.relative))) return null;
+    if(fs.lstatSync(path.join(dir,r.relative),{throwIfNoEntry:false}))return null;
+    return r;
+  }catch{return null;}
+}
+export async function restoreMaster(root,slug) {
+  const key=installationKey(slug);
+  if(!key || !/^[a-z0-9-]+$/.test(key))return false;
+  const layout=coldLayout(root,key);
+  if(layout)await worker("/usr/local/sbin/pb-rogly-layout-cache",["restore",key],{timeout:4*3600000});
+  const restoredDepot=await restoreSteamAssets(path.join(root,key),restoreMasterFile);
+  const r=coldMaster(root,slug);
+  if(!r)return restoredDepot||Boolean(layout);
+  const file=path.join(root,r.slug,r.relative);
+  if(inFlight.has(file))return inFlight.get(file);
+  const promise=restoreMasterFile(file,r,process.env.GAME_HOST_SECRET);
+  inFlight.set(file,promise);
+  try{
+    const restored=await promise;
+    fs.rmSync(path.join(coldState,r.slug),{force:true});
+    return restored;
+  }finally{inFlight.delete(file)}
+}
+export async function restoreMasterFile(file,r,secret,request=fetch) {
+  const resp=await request("https://playbound.club/api/internal/archive-transfer",{
+    method:"POST",headers:{authorization:"Bearer "+secret,"content-type":"application/json"},
+    body:JSON.stringify({action:"get",key:r.key}),signal:AbortSignal.timeout(60000)
+  });
+  if(!resp.ok)throw Error("Private server master signing failed: "+resp.status);
+  const info=await resp.json();
+  if(!info.exists||info.sizeBytes!==r.bytes||new URL(info.url).origin!=="https://s3.rogly.net")throw Error("Private master unavailable");
+  const result=await request(info.url,{redirect:"error",signal:AbortSignal.timeout(300000)});
+  if(result.status!==200||!result.body)throw Error("Private master download failed");
+  const tmp=path.join(path.dirname(file),".pb-restore-"+randomUUID());
+  const fd=fs.openSync(tmp,"wx",0o600);
+  let bytes=0;const hash=createHash("sha256");
+  try{
+    for await(const chunk of result.body){
+      bytes+=chunk.length;if(bytes>r.bytes)throw Error("Oversize server master");
+      hash.update(chunk);
+      for(let pos=0;pos<chunk.length;)pos+=fs.writeSync(fd,chunk,pos,chunk.length-pos);
+    }
+    if(bytes!==r.bytes||hash.digest("hex")!==r.sha256)throw Error("Server master checksum mismatch");
+    fs.fchmodSync(fd,file.endsWith(".jar")?0o644:0o755);fs.fsyncSync(fd);
+    // No replacement of a file supplied by an update or another host start.
+    fs.linkSync(tmp,file);
+  }finally{fs.closeSync(fd);fs.unlinkSync(tmp)}
+  return true;
+}

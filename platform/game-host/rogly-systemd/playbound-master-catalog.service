@@ -1,0 +1,11 @@
+[Unit]
+Description=Publish verified private server master catalog
+After=network-online.target
+[Service]
+Type=oneshot
+User=playbound
+EnvironmentFile=/etc/playbound-game-host.env
+ExecStartPre=+/usr/local/sbin/pb-export-rogly-master-catalog
+ExecStart=/usr/bin/node /opt/playbound-host/agent/archiveServerMasters.mjs --catalog
+ExecStartPost=+/usr/local/sbin/pb-register-current-rogly-catalog
+Nice=15

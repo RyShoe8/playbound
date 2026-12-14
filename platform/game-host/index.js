@@ -1,3 +1,4 @@
+import { provisionPrivateMaster } from "./provisionPrivateMaster.js";
 import { runtimeLaunchMode } from "./runtimeLaunchMode.js";
 import { supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 /**
@@ -35,6 +36,8 @@ import {
   acceptedSettingsFor,
   recipes,
 } from "./recipes.js";
+import { installationDependencies } from "./installationTargets.js";
+import { restoreMaster } from "./coldMasterCache.js";
 import { canEnsure, ensureGame, ensureMissingGames, listEnsureableSlugs } from "./ensureGame.js";
 import { ET_SLUG, verifyEtLegacyReady } from "./etLegacyInstall.js";
 import { collectMetrics } from "./metrics.js";
@@ -972,6 +975,8 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
   // Recipes use partyId as a filesystem namespace; managed IDs serve that
   // internal purpose without creating a Party or entering byParty.
   const roomCtx = { identityProfile, editionSlug, mod, partyId: partyId || communityServerId, managed: Boolean(communityServerId), customerOwned: Boolean(customerOwned && communityServerId), testSpawn, name, settings, leaderUsername, saveKey };
+  for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT, dependency);
+  await provisionPrivateMaster(GAMES_ROOT,gameSlug);
   let resolved = resolveRecipe(gameSlug, roomCtx);
   if (!resolved) return { error: `Game ${gameSlug} is not hostable` };
 
@@ -1360,6 +1365,8 @@ async function runTestSpawn(gameSlug) {
     stopRoom(rooms.get(existingId));
   }
 
+  for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT,dependency);
+  await provisionPrivateMaster(GAMES_ROOT,gameSlug);
   const resolved = resolveRecipe(gameSlug);
   if (!resolved) {
     const error = `Game ${gameSlug} is not hostable`;
@@ -1492,7 +1499,15 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       try {
         if (body.action === "cancel") installationUpdates.cancel(body.id);
-        else installationUpdates.queue(body.key, body.action, body.actor);
+        else if (["evict-depot-assets","evict-layout-assets"].includes(body.action)) {
+          json(res,200,{bytesReleased:await installationUpdates.evictDepot(body.key,body.rollbackId,body.action === "evict-layout-assets")});
+          return;
+        }
+        else if (body.action === "evict-cached-master") await installationUpdates.evict(body.key);
+        else {
+          if (["update","rollback"].includes(body.action)) await restoreMaster(GAMES_ROOT,body.key);
+          installationUpdates.queue(body.key, body.action, body.actor);
+        }
         json(res, 202, { ...installationUpdates.snapshot(), daily: dailyInstallationUpdates.snapshot() });
       } catch (error) {
         json(res, 409, { error: error instanceof Error ? error.message : "Could not queue installation update" });

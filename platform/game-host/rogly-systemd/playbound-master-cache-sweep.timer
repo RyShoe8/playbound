@@ -1,0 +1,7 @@
+[Unit]
+Description=Reclaim idle server master cache
+[Timer]
+OnBootSec=30min
+OnUnitInactiveSec=1h
+[Install]
+WantedBy=timers.target
