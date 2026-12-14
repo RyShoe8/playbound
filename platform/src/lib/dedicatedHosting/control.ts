@@ -19,7 +19,7 @@ import { getServerSettingProfile, type ServerSettingValues } from "@/lib/serverC
 import { ServerControlUnsupported } from "@/lib/serverControl/adapter";
 import { authorizeServer, recordActivity, ROLE_PERMISSIONS, type Fail } from "./access";
 import { customerServerView } from "./view";
-import { hasWorldBackups } from "./worldBackups";
+import { hasWorldFileBrowser } from "./worldBackups";
 import { customerRuntimeAllocation } from "./runtimeAllocation";
 
 
@@ -54,7 +54,7 @@ async function adapterFor(server: {
     onChanged: async (values) => {
       await CommunityServer.updateOne({ _id: server._id }, { $set: { settings: stripLocked(server, values) } });
     },
-  }), files: hasWorldBackups(recipeSlug) };
+  }), files: hasWorldFileBrowser(recipeSlug) };
 }
 
 /** Everything the Server Control page renders, for the caller's role. */

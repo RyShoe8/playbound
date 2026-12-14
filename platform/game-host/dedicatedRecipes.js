@@ -679,7 +679,11 @@ export function createDedicatedRecipes(deps) {
             throw new Error("Minecraft Java staging requires operator acceptance of the Minecraft EULA.");
           }
           fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-          fs.copyFileSync(acceptance, path.join(dir, "eula.txt"));
+          const roomAcceptance = path.join(dir, ".eula-" + randomBytes(8).toString("hex"));
+          try {
+            fs.writeFileSync(roomAcceptance, "eula=true\n", { mode: 0o600, flag: "wx" });
+            fs.renameSync(roomAcceptance, path.join(dir, "eula.txt"));
+          } finally { fs.rmSync(roomAcceptance, { force: true }); }
           fs.writeFileSync(path.join(dir, "server.properties"), [
             "server-ip=127.0.0.1", "server-port=" + port, "max-players=" + managedPlayerLimit(ctx),
             "online-mode=true", "enable-status=true", "enable-query=false", "enable-rcon=false",
@@ -821,9 +825,11 @@ export function createDedicatedRecipes(deps) {
           LD_LIBRARY_PATH: [path.join(GAMES_ROOT, "project-zomboid/linux64"), path.join(GAMES_ROOT, "project-zomboid")].join(":"),
         }),
         args: (port, ctx) => {
-          requirePrivateStaging("Project Zomboid");
+          const steam = process.env.PLAYBOUND_ZOMBOID_STEAM_STAGING === "1";
+          if (steam) requirePrivateOrOutboundStaging("Project Zomboid");
+          else requirePrivateStaging("Project Zomboid");
           return prepareZomboidStaging(serverDir("zomboid-servers", ctx), path.join(GAMES_ROOT, "project-zomboid"),
-            port, managedPlayerLimit(ctx), serverName(ctx, "PlayBound"));
+            port, managedPlayerLimit(ctx), serverName(ctx, "PlayBound"), steam);
         },
       },
     } : {}),

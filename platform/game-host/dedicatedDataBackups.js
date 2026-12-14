@@ -49,6 +49,7 @@ const WORLD_SOURCES = {
   "7-days-to-die": (folder) => ["seven-days-servers", folder, "data", "Saves", "Navezgane", "PlayBound"],
   "project-zomboid": (folder) => ["zomboid-servers", folder, "Saves", "Multiplayer", "PlayBound"],
   satisfactory: (folder) => ["satisfactory-servers", folder, ".config", "Epic", "FactoryGame", "Saved", "SaveGames", "server"],
+  rust: (folder) => ["rust-servers", folder, "server", "playbound"],
   valheim: (folder) => ["valheim-servers", folder, "worlds_local"],
   terraria: (folder) => ["terraria-servers", folder, "Worlds"],
   factorio: (folder) => ["factorio-servers", folder, "saves"],

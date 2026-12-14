@@ -12,11 +12,11 @@ const IDENTITY_PROFILES = Object.freeze(Object.fromEntries(
 // These installations exist, but cannot use the native x86_64 tenant boundary.
 // Explain the specific missing boundary instead of suggesting a generic retry.
 const PENDING_BOUNDARIES = Object.freeze({
-  "minecraft-java": "Private staging verified Java 25 startup, native server status, world restore, and JAR update and rollback on release 26.4. Customer hosting needs a tenant runtime and per-room recovery. EULA acceptance was for private staging only.",
+  "minecraft-java": "Private staging verified Java 25 startup, native server status, world restore, and JAR update and rollback on release 26.4. Two staging rooms passed independent UID, port and world recovery checks. The production customer provisioning and adoption path still needs acceptance. EULA acceptance was for private staging only.",
   "7-days-to-die": "Private staging verified Navezgane startup, Steam registration, and world backup and restore. Customer hosting needs a tenant runtime with outbound authentication, separate port allocations, and managed recovery.",
-  "project-zomboid": "Private staging verified startup and save recovery with Steam disabled. Steam multiplayer, Workshop and recovery under a customer identity still require acceptance.",
+  "project-zomboid": "Private staging verified world recovery offline and Steam-enabled startup, saving and clean shutdown. The server downloaded a Workshop item to a room-private cache and reached its ready state with Steam enabled. Executing customer mods, joining and recovery under a customer identity still require acceptance.",
   satisfactory: "Private staging verified the HTTPS server API and save recovery. Customer hosting requires isolated credentials, an isolated world directory and managed recovery.",
-  rust: "Private staging verified Steam registration, startup and a native player-count query. Customer isolation, world backup and recovery still require acceptance.",
+  rust: "Private staging verified Steam registration, startup and a native player-count query. A native world save and 20 restored files were verified by hash, and the server reopened the restored world. Customer isolation still requires acceptance.",
   valheim: "Private staging verified Steam registration and world backup and restore. The private room did not answer Steam queries after startup. Customer hosting still requires a reliable player count and tenant isolation.",
   dayz: "Steam denied anonymous installation of tool 223350 on the staging node. A licensed server installation and verified private runtime are required.",
   "ark-survival-evolved": "Steam validated Linux server tool 376030. The Island passed the private admin startup and native player-query check with a 6400 MiB staging cap. It exceeded a 3900 MiB cap. The managed backup handler restored a copy of the generated TheIsland.ark byte for byte. Customer isolation and a client join still need verification.",

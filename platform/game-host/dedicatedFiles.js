@@ -261,11 +261,13 @@ function manageRead(root, relative) {
 
 /** Runs synchronously while the agent holds this server's start lock. */
 export function manageDedicatedFiles(id, game, input, home = process.env.HOME || "/var/lib/playbound-host") {
+  if (game === "rust") throw new Error("Rust supports whole-world backups only");
   return manageFiles(rootFor(id, game, home), input);
 }
 
 /** Invoked only by the fixed UID worker; no HTTP request chooses this root. */
 export function manageIsolatedDedicatedFiles(id, game, input) {
+  if (game === "rust") throw new Error("Rust supports whole-world backups only");
   if (!/^[a-f0-9]{24}$/.test(id || "") || !supportsCustomerIdentity(game)) throw new Error("Invalid isolated world identity");
   const base = "/var/lib/playbound-customer-runtime";
   if (fs.realpathSync(base) !== base) throw new Error("Invalid isolated world root");

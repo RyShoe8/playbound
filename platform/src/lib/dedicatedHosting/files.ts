@@ -2,7 +2,7 @@ import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
 import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import { filesOnHost } from "@/lib/gameHost/client";
 import { authorizeServer, recordActivity, type Fail } from "./access";
-import { hasWorldBackups, isStoppedForRestore } from "./worldBackups";
+import { hasWorldFileBrowser, isStoppedForRestore } from "./worldBackups";
 
 export async function manageFiles(userId: string, serverId: string, input: unknown) {
   if (!input || typeof input !== "object") return { error: "Invalid file request", status: 400 } satisfies Fail;
@@ -14,7 +14,7 @@ export async function manageFiles(userId: string, serverId: string, input: unkno
   if (write && body.action !== "upload-cancel" && !isStoppedForRestore(auth.server)) return { error: "Stop the server before changing its files.", status: 409 } satisfies Fail;
   const profile = await CommunityServerProfile.findOne({ key: auth.server.profileKey }).select({ recipeSlug: 1 }).lean();
   const recipe = profileRecipeSlug({ gameSlug: auth.server.gameSlug, editionSlug: auth.server.editionSlug, recipeSlug: profile?.recipeSlug });
-  if (!hasWorldBackups(recipe)) return { error: "This game has no isolated saved-data folder.", status: 400 } satisfies Fail;
+  if (!hasWorldFileBrowser(recipe)) return { error: "This game has no isolated saved-data folder.", status: 400 } satisfies Fail;
   const path = typeof body.path === "string" ? body.path : "";
   if (path.length > 500 || (body.contentBase64 != null && (typeof body.contentBase64 !== "string" || body.contentBase64.length > 4 * 1024 ** 2))) return { error: "File request is too large. Send large saves in chunks.", status: 400 } satisfies Fail;
   const result = await filesOnHost(serverId, { action: body.action, gameSlug: recipe, path, expectedEtag: body.expectedEtag, contentBase64: body.contentBase64, revision: body.revision, uploadId: body.uploadId, offset: body.offset, bytes: body.bytes, version: body.version, actor: userId });

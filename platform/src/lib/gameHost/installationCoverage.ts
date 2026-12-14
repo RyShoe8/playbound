@@ -25,9 +25,9 @@ const EDITIONS: InstallationCoverageRow[] = [
 // to operators even on nodes which have no corresponding update handler.
 const awaitingRuntime: InstallationCoverageRow[] = [
   { id: "minecraft:java", name: "Minecraft · Java Edition", category: "review",
-    reason: "Java 26.4 passed private staging startup, status and world restore with Java 25. Daily discovery monitors Mojang stable releases. Customer hosting requires tenant isolation. New JARs need compatibility review before promotion." },
+    reason: "Java 26.4 passed private staging startup, status and world restore with Java 25. Daily discovery monitors Mojang stable releases. Two simultaneous staging rooms used distinct UIDs and ports and independently restored and reopened their own worlds. Customer enrollment and managed lifecycle acceptance remain pending. New JARs need compatibility review before promotion." },
   { id: "minecraft:bedrock", name: "Minecraft · Bedrock Edition", category: "review",
-    reason: "Official Bedrock Linux 1.26.70.3 passed private signaling, console player count, clean shutdown, world backup, restore and restart. Approved for private staging. Customer runtime isolation and a matching client join remain unverified." },
+    reason: "Official Bedrock Linux 1.26.70.3 passed private signaling, console player count, clean shutdown, world backup, restore and restart. Approved for private staging. Two simultaneous staging rooms used distinct UIDs and ports and independently restored and reopened their worlds. Customer enrollment and a matching client join remain unverified." },
   { id: "grand-theft-auto-v-legacy:fivem", name: "Grand Theft Auto V Legacy · FiveM", category: "review",
     reason: "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals." },
   { id: "ark-survival-ascended", name: "ARK: Survival Ascended", category: "review",

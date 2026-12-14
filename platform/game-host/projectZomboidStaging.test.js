@@ -22,6 +22,9 @@ test("Zomboid reapplies managed settings without changing other options or the s
   assert.match(config, /^UDPPort=32802$/m);
   assert.ok(!args.includes("-Xmx8g") && !args.includes("-Dzomboid.steam=1"));
   assert.ok(args.includes("-cachedir=" + dir));
+  const steamArgs = prepareZomboidStaging(dir, home, 32801, 6, "Test", true);
+  assert.ok(steamArgs.includes("-Dzomboid.steam=1"));
+  assert.ok(!steamArgs.includes("-nosteam") && !steamArgs.includes("-Dzomboid.steam=0"));
   run();
   assert.equal(fs.readFileSync(ini, "utf8"), config);
   assert.equal(fs.readFileSync(path.join(home, "ProjectZomboid64.json"), "utf8"), vm);

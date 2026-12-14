@@ -1684,7 +1684,7 @@ const server = http.createServer(async (req, res) => {
         const profile = managedJobs.get(serverId)?.identityProfile;
         const active = byManaged.get(serverId);
         const running = Boolean((active && rooms.has(active)) || managedJobs.get(serverId)?.status === "pending");
-        if (running && (fn === "restoreWorldBackup" || (profile && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
+        if (running && (fn === "restoreWorldBackup" || ((profile || gameSlug === "rust") && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
         return profile ? runIsolatedWorldBackup(fn,args) : runWorldBackup(fn,args);
       });
       try {

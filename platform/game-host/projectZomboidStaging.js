@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 
-export function prepareZomboidStaging(dir, install, port, slots, name) {
+export function prepareZomboidStaging(dir, install, port, slots, name, steam = false) {
   const configDir = path.join(dir, "Server");
   fs.mkdirSync(configDir, { recursive: true, mode: 0o700 });
   const config = path.join(configDir, "PlayBound.ini");
@@ -21,12 +21,12 @@ export function prepareZomboidStaging(dir, install, port, slots, name) {
   fs.renameSync(temp, config);
 
   // Keep the publisher's Linux classpath and native library settings. Bound
-  // the staging heap without editing the shared depot or enabling Steam.
+  // the staging heap without editing the shared depot.
   const vm = JSON.parse(fs.readFileSync(path.join(install, "ProjectZomboid64.json"), "utf8"));
   const args = vm.vmArgs.filter(arg => !/^-Xm[sx]|^-Dzomboid\.steam=/.test(arg));
-  return [...args, "-Xmx2g", "-Dzomboid.steam=0", "-cp", vm.classpath.join(":"),
+  return [...args, "-Xmx2g", steam ? "-Dzomboid.steam=1" : "-Dzomboid.steam=0", "-cp", vm.classpath.join(":"),
     vm.mainClass.replaceAll("/", "."), "-cachedir=" + dir, "-servername", "PlayBound",
-    "-nosteam", "-port", String(port), "-udpport", String(port + 1)];
+    ...(steam ? [] : ["-nosteam"]), "-port", String(port), "-udpport", String(port + 1)];
 }
 
 export function firstZomboidConsoleInput(dir) {

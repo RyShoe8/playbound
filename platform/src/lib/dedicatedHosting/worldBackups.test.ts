@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { WORLD_BACKUP_GAMES, hasWorldBackups, isStoppedForRestore } from "./worldBackups";
+import { WORLD_BACKUP_GAMES, hasWorldBackups, hasWorldFileBrowser, isStoppedForRestore } from "./worldBackups";
 
 describe("world-data backups", () => {
   it("lists exactly the games the host agent can back up", () => {
@@ -12,6 +12,9 @@ describe("world-data backups", () => {
   });
 
   it("offers backups only for games with world data", () => {
+    expect(hasWorldBackups("rust")).toBe(true);
+    expect(hasWorldFileBrowser("rust")).toBe(false);
+    expect(hasWorldFileBrowser("valheim")).toBe(true);
     expect(hasWorldBackups("freeciv")).toBe(true);
     expect(hasWorldBackups("morrowind")).toBe(true);
     expect(hasWorldBackups("hurry-curry")).toBe(true);

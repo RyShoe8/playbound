@@ -14,7 +14,7 @@ import { authorizeServer, recordActivity, type Fail } from "./access";
 import { retentionFor } from "./backups";
 
 export const WORLD_BACKUP_GAMES = [
-  "ark-survival-evolved", "minecraft-bedrock", "minecraft-java", "7-days-to-die", "project-zomboid", "satisfactory", "valheim",
+  "ark-survival-evolved", "minecraft-bedrock", "minecraft-java", "7-days-to-die", "project-zomboid", "satisfactory", "rust", "valheim",
   "teeworlds", "bzflag", "hedgewars", "openarena", "battle-for-wesnoth",
   "mindustry", "openttd", "luanti", "freeciv", "morrowind",
   "terraria", "factorio", "core-keeper", "vintage-story", "rimworld-together",
@@ -32,6 +32,11 @@ export function hasWorldBackups(recipeSlug: string): boolean {
 async function recipeFor(server: { profileKey: string; gameSlug: string; editionSlug?: string | null }): Promise<string> {
   const profile = await CommunityServerProfile.findOne({ key: server.profileKey }).select({ recipeSlug: 1 }).lean();
   return profileRecipeSlug({ gameSlug: server.gameSlug, editionSlug: server.editionSlug, recipeSlug: profile?.recipeSlug });
+}
+
+// Rust keeps private player tokens and admin configuration alongside its world.
+export function hasWorldFileBrowser(recipeSlug: string): boolean {
+  return recipeSlug !== "rust" && hasWorldBackups(recipeSlug);
 }
 
 /** A server that is running, starting, or wanted running must not have its world swapped underneath it. */
@@ -56,6 +61,7 @@ export async function createWorldDataBackup(userId: string, serverId: string) {
   if ("error" in auth) return auth;
   const recipe = await recipeFor(auth.server);
   if (!hasWorldBackups(recipe)) return { error: "This game has no world data to back up.", status: 400 } satisfies Fail;
+  if (recipe === "rust" && !isStoppedForRestore(auth.server)) return { error: "Stop Rust before backing up its world and player databases.", status: 409 } satisfies Fail;
   const result = await worldBackupOnHost(serverId, { action: "create", gameSlug: recipe, retention: Math.max(1, await retentionFor(auth.server)) });
   if (!result.ok) return { error: result.error, status: 409 } satisfies Fail;
   await recordActivity(serverId, { id: userId }, "world_backup_created");
