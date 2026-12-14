@@ -15,7 +15,7 @@ fresh = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fresh)
 
 
-class FreshRvgl(unittest.TestCase):
+class FreshCustomerRoom(unittest.TestCase):
     def test_only_untouched_identity_may_be_initialized(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / 'private'
@@ -39,6 +39,13 @@ class FreshRvgl(unittest.TestCase):
                 self.assertFalse(fresh.fresh_candidate(server_id))
                 with self.assertRaises(ValueError): fresh.initialize(server_id, runtime, identities)
                 self.assertEqual(identities.ensure_identity.call_count, 1)
+
+    def test_factorio_and_cs2_use_distinct_legacy_roots(self):
+        for game in ('factorio', 'counter-strike-2'):
+            with self.subTest(game=game):
+                self.assertEqual(fresh.legacy_parent(game), Path('/var/lib/playbound-host') / (game + '-servers'))
+        with self.assertRaises(ValueError):
+            fresh.legacy_parent('unregistered-game')
 
     def test_legacy_or_symlink_data_refuses_fresh_enrollment(self):
         with tempfile.TemporaryDirectory() as temporary:
