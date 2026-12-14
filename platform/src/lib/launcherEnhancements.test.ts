@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { setCatalogIntegrations } from "@/lib/integrations/overlay";
 import path from "node:path";
 import { collectLauncherFeatureIndex, launchFixModuleNames } from "../../scripts/launcherFeatureIndex.collect";
 import {
   countEnhancements,
+  ENHANCEMENT_COPY,
   deriveGameEnhancements,
   deriveEditionEnhancements,
   summarizeCatalogEnhancements,
@@ -252,5 +254,55 @@ describe("deriveGameEnhancements", () => {
     expect(counts.cloud_saves).toBe(2);
     expect(counts.mac_install).toBe(1);
     expect(counts.launch_fixes).toBe(0);
+  });
+});
+
+describe("playing together", () => {
+  afterEach(() => setCatalogIntegrations([]));
+
+  it("never claims online multiplayer for a game that already had it", () => {
+    const bf = { slug: "battlefield-1942-anthology", title: "Battlefield 1942", features: ["Multiplayer", "Dedicated Servers"] };
+    expect(keys(deriveGameEnhancements({ game: bf }))).not.toContain("multiplayer_connect");
+    setCatalogIntegrations([["battlefield-1942-anthology", { originalMultiplayer: "online" }]]);
+    expect(keys(deriveGameEnhancements({ game: bf }))).not.toContain("multiplayer_connect");
+  });
+
+  it("shows online multiplayer when the catalog says the game shipped LAN-only or local", () => {
+    setCatalogIntegrations([["holocure", { originalMultiplayer: "lan" }], ["x-men-arcade-remake", { originalMultiplayer: "local" }]]);
+    const lan = deriveGameEnhancements({ game: { slug: "holocure", title: "HoloCure", features: ["Multiplayer"] } });
+    const online = lan.find((e) => e.key === "multiplayer_connect");
+    expect(online?.title).toBe("Online multiplayer");
+    expect(online?.detail).toContain("LAN play only");
+    const couch = deriveGameEnhancements({ game: { slug: "x-men-arcade-remake", title: "X-Men", features: ["Co-op"] } });
+    expect(couch.find((e) => e.key === "multiplayer_connect")?.detail).toContain("streams");
+  });
+
+  it("does not say the feature was added by PlayBound", () => {
+    for (const copy of Object.values(ENHANCEMENT_COPY)) expect(copy.title).not.toMatch(/added by/i);
+  });
+
+  it("highlights the party and free dedicated servers for hosted games", () => {
+    const list = deriveGameEnhancements({
+      game: { slug: "openttd", title: "OpenTTD", features: ["Multiplayer"], launcherInstall: { enabled: true, kind: "direct-zip" } as never },
+    });
+    expect(keys(list).slice(0, 2)).toEqual(["party", "dedicated_servers"]);
+    expect(list[0].detail).toContain("free game servers");
+    expect(list[0].detail).toContain("voice channel");
+  });
+
+  it("offers a party without promising a server when none is hosted", () => {
+    const list = deriveGameEnhancements({
+      game: { slug: "some-game", title: "Some Game", features: ["Multiplayer"], launcherInstall: { enabled: true, kind: "direct-zip" } as never },
+    });
+    expect(keys(list)).toEqual(["party"]);
+    expect(list[0].detail).not.toContain("server");
+  });
+
+  it("respects a catalog party opt-out", () => {
+    setCatalogIntegrations([["some-game", { party: { enabled: false } }]]);
+    const list = deriveGameEnhancements({
+      game: { slug: "some-game", title: "Some Game", features: ["Multiplayer"], launcherInstall: { enabled: true, kind: "direct-zip" } as never },
+    });
+    expect(keys(list)).not.toContain("party");
   });
 });

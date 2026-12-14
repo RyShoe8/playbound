@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { launchFixesSchema } from "../src/lib/launchFixes";
-import { playerCounterConfigSchema } from "../src/lib/integrations/catalogConfig";
+import { originalMultiplayerSchema, playerCounterConfigSchema } from "../src/lib/integrations/catalogConfig";
 
 type Kind = "game" | "edition" | "mod";
 type Fields = Record<string, unknown>;
@@ -140,11 +140,14 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
       const fields = Object.keys(op.set);
       for (const field of fields) {
         const playerCounter = op.kind === "game" && field === "integrations.playerCounter";
-        if (field.startsWith("integrations.") && !playerCounter) throw new Error(`Unknown schema field ${field}`);
-        if (!Model.schema.path(field) && !playerCounter) throw new Error(`Unknown schema field ${field}`);
-        // Allow this exact Mixed child so a count correction preserves all
+        const originalMultiplayer = op.kind === "game" && field === "integrations.originalMultiplayer";
+        const integrationChild = playerCounter || originalMultiplayer;
+        if (field.startsWith("integrations.") && !integrationChild) throw new Error(`Unknown schema field ${field}`);
+        if (!Model.schema.path(field) && !integrationChild) throw new Error(`Unknown schema field ${field}`);
+        // Allow these exact Mixed children so a correction preserves all
         // unrelated multiplayer, save, and party integrations.
         if (playerCounter && op.set[field] !== null) playerCounterConfigSchema.parse(op.set[field]);
+        if (originalMultiplayer && op.set[field] !== null) originalMultiplayerSchema.parse(op.set[field]);
         // Mongoose Mixed paths cannot validate the launcher's operation schema.
         // Check supplied fixes explicitly without hydrating or replacing any
         // untouched catalog fields. Unknown save capabilities must fail here.

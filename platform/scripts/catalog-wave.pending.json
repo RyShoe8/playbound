@@ -1,4 +1,145 @@
 {
-  "id": null,
-  "operations": []
+  "id": "original-multiplayer-20261214",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "holocure",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "lan"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-fate-of-the-galaxy",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "lan"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mrboom",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "baseball-stars-2",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "super-sidekicks",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soccer-brawl",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "2045-drone-aces",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "double-dragon-trilogy",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "hurrican",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openseek",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "streets-of-rage-remake",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tmnt-rescue-palooza",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "x-men-arcade-remake",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "visual-pinball-x",
+      "expected": {
+        "integrations.originalMultiplayer": null
+      },
+      "set": {
+        "integrations.originalMultiplayer": "local"
+      }
+    }
+  ]
 }
