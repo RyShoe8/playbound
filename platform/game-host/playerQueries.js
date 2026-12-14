@@ -6,6 +6,7 @@ import { palworldOccupancy } from "./palworldStaging.js";
  * "unknown" and must never be read as an empty server: rotation only retires
  * servers confirmed empty.
  */
+import { isSameProcess } from "./managedRegistry.js";
 import { queryNativeConsole } from "./nativeConsoleQuery.js";
 import { querySatisfactoryOccupancy } from "./satisfactoryReadiness.js";
 import { parseZomboidPlayers } from "./projectZomboidStaging.js";
@@ -753,7 +754,7 @@ const TCP_CLIENT_GAMES = new Set(["freeciv", "battle-for-wesnoth", "triplea", "h
 
 /** Games this module can answer for, so the platform knows to ask. */
 export const LOCAL_QUERY_GAMES = new Set([
-  "minecraft-java", "minecraft-bedrock", "minecraft", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse",
+  "minecraft-java", "minecraft-bedrock", "minecraft", "7-days-to-die", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse",
   "deus-ex-goty-edition",
   "soldier-of-fortune-platinum-edition",
   ...QUAKE3_GAMES, ...A2S_GAMES, "mindustry", "assaultcube", "space-station-14", "morrowind",
@@ -781,9 +782,32 @@ async function queryMinecraftBedrock(port) {
   return response ? bedrockPong(response, stamp) : null;
 }
 
+export async function sevenDaysOccupancy(room, home = process.env.HOME || "/var/lib/playbound-host") {
+  const id = room.communityServerId || room.partyId;
+  if (!id || !/^[a-zA-Z0-9_-]+$/.test(id) || !Number.isInteger(room.pid)) return null;
+  const area = room.customerOwned ? "seven-days-servers" : "seven-days-servers-rooms";
+  const dir = path.join(home, area, "pb-" + id.slice(-24));
+  let handle;
+  try {
+    if (await fs.promises.realpath(dir) !== dir) return null;
+    handle = await fs.promises.open(path.join(dir, "occupancy"),
+      fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    const st = await handle.stat();
+    const age = Date.now() - st.mtimeMs;
+    if (!st.isFile() || st.nlink !== 1 || st.size > 32 || age < -1000 || age > 15000) return null;
+    const buffer = Buffer.alloc(33);
+    const { bytesRead } = await handle.read(buffer);
+    const match = /^(\d+) (\d{1,4})$/.exec(buffer.toString("ascii", 0, bytesRead));
+    if (!match || Number(match[1]) !== room.pid || !isSameProcess(room.pid, room.processIdentity)) return null;
+    return { players: Number(match[2]), maxPlayers: null, bots: 0 };
+  } catch { return null; }
+  finally { await handle?.close(); }
+}
+
 export async function queryRoomOccupancy(room) {
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
+  if (slug === "7-days-to-die") return sevenDaysOccupancy(room);
   if (slug === "palworld") return palworldOccupancy(room);
   if (slug === "satisfactory") return querySatisfactoryOccupancy(room);
   if (slug === "project-zomboid") return queryNativeConsole(room, "players\n", parseZomboidPlayers);

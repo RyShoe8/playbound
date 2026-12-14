@@ -240,6 +240,7 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/masterHedgew
   "$AGENT_SRC/dedicatedRecipes.js" "$AGENT_SRC/arma3.js" "$AGENT_SRC/armaCwr.js" "$AGENT_SRC/armaCwrQuery.js" "$AGENT_SRC/barotraumaRuntime.js" "$AGENT_SRC/rimworldControl.js" "$AGENT_SRC/rimworldDifficulty.json" "$AGENT_SRC/anivControl.js" \
   "$AGENT_SRC/package.json" "$AGENT_DIR/"
 install -d "$AGENT_DIR/tools"
+install -m 0644 "$AGENT_SRC/tools/seven-days-observer.py" "$AGENT_SRC/tools/PlayBoundOccupancy.cs" "$AGENT_DIR/tools/"
 install -m 0644 "$AGENT_SRC/tools/seven-days-config.py" "$AGENT_DIR/tools/seven-days-config.py"
 mkdir -p "$AGENT_DIR/assets" "$AGENT_DIR/rimworld"
 bash "$AGENT_SRC/installModdbResolver.sh"

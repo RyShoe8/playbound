@@ -799,6 +799,17 @@ export function createDedicatedRecipes(deps) {
         binaries: gameBin("7-days-to-die", ["7DaysToDieServer.x86_64"]),
         cwd: () => path.join(GAMES_ROOT, "7-days-to-die"),
         startupReadyTimeoutMs: 180_000, shutdownSignalGraceMs: 45_000,
+        prepareSpawn: async (_port, ctx) => {
+          requirePrivateOrOutboundStaging("7 Days to Die");
+          try {
+            await execFile("/usr/bin/python3", [
+              fileURLToPath(new URL("./tools/seven-days-observer.py", import.meta.url)),
+              path.join(GAMES_ROOT, "7-days-to-die"), serverDir("seven-days-servers", ctx),
+            ], { timeout: 30000 });
+          } catch {
+            console.warn("[7-days-to-die] Player counter unavailable. Check the host .NET SDK and game assembly compatibility.");
+          }
+        },
         spawnEnv: (_port, ctx) => ({
           HOME: serverDir("seven-days-servers", ctx),
           LD_LIBRARY_PATH: path.join(GAMES_ROOT, "7-days-to-die"),
