@@ -31,9 +31,9 @@ const awaitingRuntime: InstallationCoverageRow[] = [
   { id: "grand-theft-auto-v-legacy:fivem", name: "Grand Theft Auto V Legacy · FiveM", category: "review",
     reason: "Requires FXServer, a private Cfx.re server registration key, and confirmation of commercial hosting rights before offering rentals." },
   { id: "ark-survival-ascended", name: "ARK: Survival Ascended", category: "review",
-    reason: "The official Ascended Windows server started The Island in private Wine staging and initialized Steam and EOS. Verify client join, world recovery, customer isolation and commercial hosting authorization before rentals." },
+    reason: "The official Ascended Windows server started The Island in private Wine staging and initialized Steam and EOS. World recovery testing exhausted the 8100 MiB staging limit. Verify recovery with more memory, client join, customer isolation and commercial hosting authorization before rentals." },
   { id: "enshrouded", name: "Enshrouded", category: "review",
-    reason: "The official Windows server depot installed and validated in private staging. The private Wine runtime reached its running state and answered a Steam query with the configured four slots. World restore, customer isolation and a matching client join still need verification." },
+    reason: "The official Windows server depot installed and validated in private staging. The private Wine runtime reached its running state and answered a Steam query with the configured four slots. The Windows console shutdown saved world0.ksd and exited cleanly twice. The restored world matched its backup and answered a new query. Customer isolation and a matching client join still need verification." },
 ];
 
 const runtimeEditions: Record<string, string> = { "minecraft-java": "minecraft:java", "minecraft-bedrock": "minecraft:bedrock" };
