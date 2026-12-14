@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminViewSession } from "@/lib/requireAdmin";
 import { DEDICATED_ONLY_GAMES, HOSTABLE_GAMES, HOSTABLE_SLUG_ALIASES } from "@/lib/gameHost/catalog";
-import { dedicatedOverviewSlugs } from "@/lib/gameHost/adminOverviewGames";
+import { dedicatedOverviewSlugs, overviewRecipeStatus } from "@/lib/gameHost/adminOverviewGames";
 import {
   fetchGameHostHealth,
   fetchGameHostMetrics,
@@ -114,18 +114,14 @@ export async function GET() {
     const game = HOSTABLE_GAMES[slug] ?? DEDICATED_ONLY_GAMES[slug];
     const agentAlias = Object.keys(HOSTABLE_SLUG_ALIASES).find((alias) => HOSTABLE_SLUG_ALIASES[alias] === slug && gameStatus[alias]);
     const status = gameStatus[slug] ?? (agentAlias ? gameStatus[agentAlias] : undefined);
-    const hasRecipe = Boolean(game) || (slug === "aneurism-iv" && Boolean(status?.ready));
-    const installed = hasRecipe && (status?.installed ?? health?.games?.[slug] ?? false);
-    const ready = hasRecipe && (status?.ready ?? installed);
+    const availability = overviewRecipeStatus(Boolean(game), status, health?.games?.[slug]);
     const versions = versionBySlug[slug];
     const clientVersion = versions?.clientVersion ?? clientVersionForHostableGame(slug);
     const serverVersion = versions?.serverVersion ?? health?.gameVersions?.[slug] ?? expectedServerVersionForHostableGame(slug);
     return {
       slug,
       title: DEDICATED_ONLY_GAMES[slug]?.title ?? titleBySlug.get(slug) ?? game?.title ?? slug.replace(/-/g, " "),
-      hasRecipe,
-      installed,
-      ready,
+      ...availability,
       defaultPort: game?.defaultPort ?? null,
       protocol: game?.protocol ?? null,
       clientVersion,

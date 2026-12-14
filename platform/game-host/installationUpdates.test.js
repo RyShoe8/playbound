@@ -338,6 +338,14 @@ for (const [game, target] of Object.entries(INSTALLATION_TARGETS)) {
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const gamesRoot = path.join(root, "games"), stateDir = path.join(root, "state");
     function installed(directory, build) {
+      if (game === "aneurism-iv") {
+        const assets = path.join(directory, "aniv_server_Data/StreamingAssets");
+        fs.mkdirSync(assets, { recursive: true });
+        fs.writeFileSync(path.join(assets, "aneurism-build-manifest.json"), JSON.stringify({
+          gameId: game, buildRole: "community-dedicated", schemaVersion: 2, databaseSchemaVersion: 1,
+          networkProtocolVersion: 4, directoryContractVersion: 1, releaseChannel: "public",
+        }));
+      }
       fs.mkdirSync(path.join(directory, "steamapps"), { recursive: true });
       fs.writeFileSync(path.join(directory, "steamapps", `appmanifest_${target.appId}.acf`), `"appid" "${target.appId}" "StateFlags" "4" "buildid" "${build}"`);
       for (const file of [...target.binaries, ...(target.files || [])]) {

@@ -94,3 +94,13 @@ it("keeps separate edition updates pending instead of inheriting base-depot supp
   expect(rows.find((row) => row.id === "freeciv")).toMatchObject({ category: "supported", installationKey: "freeciv" });
   expect(rows.find((row) => row.id === "flightgear")).toMatchObject({ category: "supported", installationKey: "flightgear" });
 });
+
+it("shows pending server editions without exposing install or rollback actions", () => {
+  const rows = buildInstallationCoverage({ targets: [], jobs: [] });
+  for (const id of ["minecraft:java", "minecraft:bedrock", "grand-theft-auto-v-legacy:fivem", "enshrouded", "ark-survival-ascended"]) {
+    const matches = rows.filter((row) => row.id === id);
+    expect(matches).toHaveLength(1);
+    expect(matches[0].category).toBe("review");
+    expect(matches[0].installationKey).toBeUndefined();
+  }
+});

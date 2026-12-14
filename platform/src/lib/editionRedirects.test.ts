@@ -52,6 +52,10 @@ describe("base game rows", () => {
     expect(isBaseGameEditionRow({ slug: "official", type: "community" })).toBe(true);
     expect(isBaseGameEditionRow({ slug: "steam-build", type: "official" })).toBe(true);
     expect(isBaseGameEditionRow({ slug: "ddnet", type: "community" })).toBe(false);
+    for (const slug of ["java", "bedrock"]) {
+      expect(isBaseGameEditionRow({ gameSlug: "minecraft", slug, type: "official" })).toBe(false);
+    }
+    expect(isBaseGameEditionRow({ gameSlug: "minecraft", slug: "official", type: "official" })).toBe(true);
   });
   it("sends retired duplicates to their game page", () => {
     expect(retiredEditionRedirect("trigger-rally", "trigger-rally-portable")).toBe("/games/trigger-rally");

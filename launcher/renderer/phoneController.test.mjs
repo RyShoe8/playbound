@@ -7,10 +7,13 @@ for (const status of ["testing", "ready", "published"]) {
       const oldWindow = globalThis.window, oldDocument = globalThis.document;
       let choose, fetched = 0, bridgeStarts = 0;
       const calls = [];
-      const root = { classList: { add() {}, remove() {} }, setAttribute() {}, addEventListener() {}, innerHTML: "",
-        querySelectorAll: () => [{ getAttribute: () => method, addEventListener: (_event, cb) => { choose = cb; } }] };
+      // The input chooser is the shared branded choice sheet: one click handler on its root.
+      const root = { classList: { add() {}, remove() {} }, setAttribute() {}, innerHTML: "", remove() {},
+        addEventListener: (_event, cb) => { choose = () => cb({ target: { closest: () => ({ dataset: { choice: method } }) } }); },
+        querySelectorAll: () => [] };
       try {
-        globalThis.document = { getElementById: () => null, createElement: () => root, body: { appendChild() {} } };
+        globalThis.document = { getElementById: () => null, createElement: () => root, body: { appendChild() {} },
+          addEventListener() {}, removeEventListener() {} };
         globalThis.window = { playbound: {
           getGameDetail: async slug => { fetched++; assert.equal(slug, "fixture"); return { status, controls: { schemes: [{ scheme: method, supported: true }] } }; },
           couchState: async () => ({ active: false }), getPlayBoundControlsAvailability: async () => ({ available: false }),
@@ -56,15 +59,14 @@ test("a non-native OutRun profile offers PlayBound Controls instead of forcing k
   let chooseController;
   let bridgeStarts = 0;
   const playCalls = [];
-  const controllerButton = {
-    getAttribute: () => "controller",
-    addEventListener: (_event, callback) => { chooseController = callback; },
-  };
   const root = {
     classList: { add() {}, remove() {} },
     setAttribute() {},
-    addEventListener() {},
-    querySelectorAll: () => [controllerButton],
+    remove() {},
+    addEventListener: (_event, callback) => {
+      chooseController = () => callback({ target: { closest: () => ({ dataset: { choice: "controller" } }) } });
+    },
+    querySelectorAll: () => [],
     innerHTML: "",
   };
   try {
@@ -72,6 +74,8 @@ test("a non-native OutRun profile offers PlayBound Controls instead of forcing k
       getElementById: () => null,
       createElement: () => root,
       body: { appendChild() {} },
+      addEventListener() {},
+      removeEventListener() {},
     };
     globalThis.window = {
       playbound: {

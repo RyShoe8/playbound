@@ -4,6 +4,7 @@
  */
 
 import { escapeHtml, setStatus } from "./shared.js";
+import { showBrandedChoice } from "./installPrompt.js";
 import {
   ensureCouchBackground,
   startCouchSessionQuiet,
@@ -199,97 +200,43 @@ export function promptPlayControllerChoice(opts = {}) {
   const preview = opts.playBoundControlsPreview === true;
   const starter = opts.playBoundControlsStarter === true;
   const supplementsNativePad = opts.supplementsNativePad === true;
-  const flightstick = opts.flightstick === true;
   const controller = opts.controller !== false;
-  return new Promise((resolve) => {
-    const root = ensureOverlayRoot();
-    root.classList.remove("hidden");
-    root.innerHTML = `
-      <div class="phone-controller-sheet">
-        <div class="phone-controller-header">
-          <div class="phone-controller-badge">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
-            Input Setup
-          </div>
-          <h2 id="phone-controller-title">How do you want to play?</h2>
-          <p class="phone-controller-lead">
-            <strong>${escapeHtml(title)}</strong> ${preview ? "has a PlayBound Controls preview layout that is still being tested. Choose your control setup:" : enhancedOnly ? "has a PlayBound Controls profile. Choose your control setup:" : "supports multiple input methods. Choose your control setup:"}
-          </p>
-        </div>
-
-        <div class="phone-controller-choices">
-          <button type="button" class="phone-controller-choice-card" data-choice="keyboard">
-            <div class="phone-controller-choice-icon-wrap icon-keyboard">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6" y2="8.01"/><line x1="10" y1="8" x2="10" y2="8.01"/><line x1="14" y1="8" x2="14" y2="8.01"/><line x1="18" y1="8" x2="18" y2="8.01"/><line x1="6" y1="12" x2="6" y2="12.01"/><line x1="18" y1="12" x2="18" y2="12.01"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
-            </div>
-            <div class="phone-controller-choice-text">
-              <div class="phone-controller-choice-header">
-                <span class="phone-controller-choice-title">Mouse and Keyboard</span>
-                <span class="phone-controller-choice-tag">PC Controls</span>
-              </div>
-              <span class="phone-controller-choice-sub">Play using standard keyboard and mouse controls</span>
-            </div>
-          </button>
-
-          ${controller ? `<button type="button" class="phone-controller-choice-card" data-choice="controller">
-            <div class="phone-controller-choice-icon-wrap icon-controller">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
-            </div>
-            <div class="phone-controller-choice-text">
-              <div class="phone-controller-choice-header">
-                <span class="phone-controller-choice-title">${starter ? "Controller Starter Layout" : preview ? "PlayBound Controls Preview" : enhancedOnly ? "PlayBound Controls" : "Controller (Gamepad)"}</span>
-                <span class="phone-controller-choice-tag">${preview ? "Testing" : enhancedOnly ? "Enhanced" : "Direct"}</span>
-              </div>
-              <span class="phone-controller-choice-sub">${supplementsNativePad ? "Triggers control the flippers; the game's native pad controls the plunger and nudge. This layout is still being tested." : starter ? "Suggested keyboard/mouse mapping. Check the bindings in Controls before playing; this layout has not been verified for this game." : preview ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls. This layout is still being tested." : enhancedOnly ? "Use a connected controller: PlayBound maps it to this game's keyboard and mouse controls." : "Use a connected Xbox, PlayStation, Switch Pro, or USB controller with this game's own controller controls."}</span>
-            </div>
-          </button>` : ""}
-
-          ${flightstick ? `<button type="button" class="phone-controller-choice-card" data-choice="flightstick">
-            <div class="phone-controller-choice-icon-wrap icon-controller">✈</div>
-            <div class="phone-controller-choice-text">
-              <div class="phone-controller-choice-header"><span class="phone-controller-choice-title">Flight Stick / HOTAS</span><span class="phone-controller-choice-tag">Native</span></div>
-              <span class="phone-controller-choice-sub">Use a flight stick, separate throttle, and other flight controls. PlayBound will detect them without a gamepad bridge.</span>
-            </div>
-          </button>` : ""}
-
-          ${["wheel", "touch"].filter((method) => opts[method] === true).map((method) => `<button type="button" class="phone-controller-choice-card" data-choice="${method}"><span class="phone-controller-choice-text"><span class="phone-controller-choice-title">${method === "wheel" ? "Wheel & Pedals" : "Touchscreen"}</span><span class="phone-controller-choice-sub">${method === "wheel" ? "Use your wheel and pedals with the game's own input settings." : "Use this device's touchscreen with the game's own touch controls."}</span></span></button>`).join("")}
-
-          ${enhancedOnly || !controller ? "" : `<button type="button" class="phone-controller-choice-card is-featured" data-choice="phone">
-            <div class="phone-controller-choice-icon-wrap icon-phone">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-            </div>
-            <div class="phone-controller-choice-text">
-              <div class="phone-controller-choice-header">
-                <span class="phone-controller-choice-title">Use Your Phone</span>
-                <span class="phone-controller-choice-tag is-brand">Touch Pad or Wireless Hub</span>
-              </div>
-              <span class="phone-controller-choice-sub">Scan a QR code — no app needed. Use your phone as a touchscreen gamepad itself, or as a hub to connect a wireless/Bluetooth controller to your PC.</span>
-            </div>
-          </button>`}
-        </div>
-
-        ${!enhancedOnly && controller ? `<button type="button" class="phone-controller-choice-card" data-choice="mixed"><span class="phone-controller-choice-text"><span class="phone-controller-choice-title">USB controllers + phone controller</span><span class="phone-controller-choice-sub">Local multiplayer: press a button on each USB controller first, then pair the extra controller through your phone before launching.</span></span></button>` : ""}
-        <div class="phone-controller-footer">
-          <button type="button" class="btn-ghost phone-controller-cancel-btn" data-choice="cancel">Cancel</button>
-        </div>
-      </div>
-    `;
-
-    const finish = (choice) => {
-      hideOverlay();
-      resolve(choice);
-    };
-
-    root.querySelectorAll("[data-choice]").forEach((btn) => {
-      btn.addEventListener("click", () => finish(btn.getAttribute("data-choice")));
-    });
-    root.addEventListener(
-      "click",
-      (e) => {
-        if (e.target === root) finish("cancel");
-      },
-      { once: true }
-    );
+  const choices = [
+    { id: "keyboard", icon: "keyboard", title: "Mouse and keyboard", tag: "PC controls",
+      sub: "Play with the game's standard keyboard and mouse controls." },
+  ];
+  if (controller) choices.push({
+    id: "controller", icon: "controller",
+    title: starter ? "Controller starter layout" : preview ? "PlayBound Controls preview" : enhancedOnly ? "PlayBound Controls" : "Controller",
+    tag: preview ? "Testing" : enhancedOnly ? "Enhanced" : "Gamepad", tagBrand: enhancedOnly,
+    sub: supplementsNativePad ? "Triggers control the flippers; the game's own pad support handles the plunger and nudge. This layout is still being tested."
+      : starter ? "A suggested mapping onto the game's keyboard and mouse controls. Check the bindings in Controls before playing; it has not been verified for this game."
+      : preview ? "PlayBound maps your controller to this game's keyboard and mouse controls. This layout is still being tested."
+      : enhancedOnly ? "PlayBound maps your controller to this game's keyboard and mouse controls."
+      : "Use an Xbox, PlayStation, Switch Pro or USB controller with the game's own controller support.",
+  });
+  if (opts.flightstick === true) choices.push({ id: "flightstick", icon: "plane", title: "Flight stick / HOTAS", tag: "Native",
+    sub: "Use a flight stick, throttle and other flight controls. PlayBound detects them without a gamepad bridge." });
+  if (opts.wheel === true) choices.push({ id: "wheel", icon: "wheel", title: "Wheel and pedals",
+    sub: "Use your wheel and pedals with the game's own input settings." });
+  if (opts.touch === true) choices.push({ id: "touch", icon: "touch", title: "Touchscreen",
+    sub: "Use this device's touchscreen with the game's own touch controls." });
+  if (controller && !enhancedOnly) {
+    choices.push({ id: "phone", icon: "phone", title: "Use your phone", tag: "No app needed", tagBrand: true, featured: true,
+      sub: "Scan a QR code to use your phone as a touch gamepad, or as a hub that connects a wireless controller to this PC." });
+    choices.push({ id: "mixed", icon: "party", title: "USB controllers plus a phone",
+      sub: "Local multiplayer: press a button on each USB controller, then pair one more player through a phone." });
+  }
+  const intro = preview ? "has a PlayBound Controls layout that is still being tested."
+    : enhancedOnly ? "has a PlayBound Controls profile."
+    : "can be played more than one way.";
+  return showBrandedChoice({
+    overlayId: "input-choice-overlay",
+    eyebrow: "Input setup",
+    icon: "controller",
+    title: "How do you want to play?",
+    body: `${title} ${intro} Pick your controls for this session.`,
+    choices,
   });
 }
 

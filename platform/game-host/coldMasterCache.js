@@ -3,6 +3,7 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash, randomUUID } from "node:crypto";
+import { restoreSteamAssets } from "./steamMasterCache.js";
 import { installationKey } from "./installationTargets.js";
 
 // These targets run as the agent and can restore their executable/JAR without
@@ -15,8 +16,7 @@ const components = Object.freeze({
   "battlefield-1942-anthology": "bf1942_lnxded.static", morrowind: "tes3mp-server.x86_64", freedoom: "zandronum-server",
 });
 const directory="/etc/playbound-server-masters";
-import { restoreSteamAssets } from "./steamMasterCache.js";
-const inFlight=new Map();
+const inFlight = new Map();
 const worker=promisify(execFile);
 export function coldLayout(root,slug) {
   if (root!=="/opt/playbound-host/games" || !/^[a-z0-9-]+$/.test(slug))return null;
@@ -66,20 +66,27 @@ export function coldMaster(root,slug) {
 export async function restoreMaster(root,slug) {
   const key=installationKey(slug);
   if(!key || !/^[a-z0-9-]+$/.test(key))return false;
+  const directory = path.resolve(root, key);
+  if (inFlight.has(directory)) return inFlight.get(directory);
+  const task = restoreInstallation(root, key);
+  inFlight.set(directory, task);
+  try {
+    return await task;
+  } finally {
+    inFlight.delete(directory);
+  }
+}
+
+async function restoreInstallation(root, key) {
   const layout=coldLayout(root,key);
   if(layout)await worker("/usr/local/sbin/pb-rogly-layout-cache",["restore",key],{timeout:4*3600000});
   const restoredDepot=await restoreSteamAssets(path.join(root,key),restoreMasterFile);
-  const r=coldMaster(root,slug);
-  if(!r)return restoredDepot||Boolean(layout);
-  const file=path.join(root,r.slug,r.relative);
-  if(inFlight.has(file))return inFlight.get(file);
-  const promise=restoreMasterFile(file,r,process.env.GAME_HOST_SECRET);
-  inFlight.set(file,promise);
-  try{
-    const restored=await promise;
-    fs.rmSync(path.join(coldState,r.slug),{force:true});
-    return restored;
-  }finally{inFlight.delete(file)}
+  const record = coldMaster(root, key);
+  if (!record) return restoredDepot || Boolean(layout);
+  const file = path.join(root, record.slug, record.relative);
+  const restored = await restoreMasterFile(file, record, process.env.GAME_HOST_SECRET);
+  await fs.promises.rm(path.join(coldState, record.slug), { force: true });
+  return restored;
 }
 export async function restoreMasterFile(file,r,secret,request=fetch) {
   const resp=await request("https://playbound.club/api/internal/archive-transfer",{
@@ -92,18 +99,25 @@ export async function restoreMasterFile(file,r,secret,request=fetch) {
   const result=await request(info.url,{redirect:"error",signal:AbortSignal.timeout(300000)});
   if(result.status!==200||!result.body)throw Error("Private master download failed");
   const tmp=path.join(path.dirname(file),".pb-restore-"+randomUUID());
-  const fd=fs.openSync(tmp,"wx",0o600);
+  const handle = await fs.promises.open(tmp, "wx", 0o600);
   let bytes=0;const hash=createHash("sha256");
   try{
     for await(const chunk of result.body){
       bytes+=chunk.length;if(bytes>r.bytes)throw Error("Oversize server master");
       hash.update(chunk);
-      for(let pos=0;pos<chunk.length;)pos+=fs.writeSync(fd,chunk,pos,chunk.length-pos);
+      await handle.writeFile(chunk);
     }
     if(bytes!==r.bytes||hash.digest("hex")!==r.sha256)throw Error("Server master checksum mismatch");
-    fs.fchmodSync(fd,file.endsWith(".jar")?0o644:0o755);fs.fsyncSync(fd);
+    await handle.chmod(file.endsWith(".jar") ? 0o644 : 0o755);
+    await handle.sync();
     // No replacement of a file supplied by an update or another host start.
-    fs.linkSync(tmp,file);
-  }finally{fs.closeSync(fd);fs.unlinkSync(tmp)}
+    await fs.promises.link(tmp, file);
+  } finally {
+    try {
+      await handle.close();
+    } finally {
+      await fs.promises.unlink(tmp);
+    }
+  }
   return true;
 }

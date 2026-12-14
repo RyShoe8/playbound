@@ -109,9 +109,19 @@ export async function retainCapturedLog(filename) {
   });
 }
 
-export function managedLogFiles(directory, home, id) {
+const GAME_CONSOLES = new Map([
+  ["rust", ["rust-servers", "server.log"]],
+  ["minecraft-java", ["minecraft-java-servers", "logs/latest.log"]],
+  ["7-days-to-die", ["seven-days-servers", "server.log"]],
+  ["project-zomboid", ["zomboid-servers", "server-console.txt"]],
+  ["valheim", ["valheim-servers", "server.log"]],
+]);
+
+export function managedLogFiles(directory, home, id, room) {
   if (!/^[a-f0-9]{24}$/i.test(id)) throw new Error("Invalid server");
-  return [path.join(directory, `${id}.log`), ...["rimworld-together-servers", "rimworld-together-servers-rooms"].map((root) => path.join(home, root, `pb-${id}`, "playbound-console.log"))];
+  const source = GAME_CONSOLES.get(room?.gameSlug);
+  const native = source ? [path.join(home, source[0] + (room.customerOwned ? "" : "-rooms"), `pb-${id}`, source[1])] : [];
+  return [...native, path.join(directory, `${id}.log`), ...["rimworld-together-servers", "rimworld-together-servers-rooms"].map((root) => path.join(home, root, `pb-${id}`, "playbound-console.log"))];
 }
 
 /** Low-frequency housekeeping for fixed managed log roots, including stopped IDs. */

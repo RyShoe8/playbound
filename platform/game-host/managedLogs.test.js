@@ -88,6 +88,20 @@ test("fixed RimWorld roots support stopped server logs and never scan arbitrary 
   assert.throws(() => managedLogFiles(directory, home, "../other"));
 }));
 
+test("running managed games prefer their own console with the agent log as fallback", () => {
+  for (const [gameSlug, root, filename] of [
+    ["7-days-to-die", "seven-days-servers", "server.log"],
+    ["valheim", "valheim-servers", "server.log"],
+    ["project-zomboid", "zomboid-servers", "server-console.txt"],
+  ]) {
+    for (const customerOwned of [true, false]) {
+      const paths = managedLogFiles("logs", "home", id, { gameSlug, customerOwned });
+      assert.equal(paths[0], path.join("home", root + (customerOwned ? "" : "-rooms"), "pb-" + id, filename));
+      assert.equal(paths[1], path.join("logs", id + ".log"));
+    }
+  }
+});
+
 test("retention refuses links and a linked ancestor directory", { skip: process.platform === "win32" }, async () => fixture(async (root, filename) => {
   const privateFile = path.join(root, "private");
   await fs.writeFile(privateFile, "private\n");

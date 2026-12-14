@@ -5,10 +5,14 @@
  * "unknown" and must never be read as an empty server: rotation only retires
  * servers confirmed empty.
  */
+import { bedrockConsoleCount } from "./bedrockRuntime.js";
 import dgram from "node:dgram";
+import { randomBytes } from "node:crypto";
 import net from "node:net";
 import fs from "node:fs";
 import path from "node:path";
+import { queryMinecraftJava } from "./minecraftJavaQuery.js";
+import { networkInterfaces } from "node:os";
 import { queryA2sOccupancy } from "./a2sQuery.js";
 import { rimworldOccupancy } from "./rimworldControl.js";
 import { queryAnivOccupancy } from "./anivControl.js";
@@ -745,7 +749,7 @@ const TCP_CLIENT_GAMES = new Set(["freeciv", "battle-for-wesnoth", "triplea", "h
 
 /** Games this module can answer for, so the platform knows to ask. */
 export const LOCAL_QUERY_GAMES = new Set([
-  "red-eclipse",
+  "minecraft-java", "minecraft-bedrock", "minecraft", "valheim", "rust", "ark-survival-evolved", "red-eclipse",
   "deus-ex-goty-edition",
   "soldier-of-fortune-platinum-edition",
   ...QUAKE3_GAMES, ...A2S_GAMES, "mindustry", "assaultcube", "space-station-14", "morrowind",
@@ -754,9 +758,42 @@ export const LOCAL_QUERY_GAMES = new Set([
   "rimworld-together",
 ]);
 
+const BEDROCK_MAGIC = Buffer.from("00ffff00fefefefefdfdfdfd12345678", "hex");
+
+export function bedrockPong(packet, stamp) {
+  if (packet.length < 35 || packet[0] !== 0x1c || !packet.subarray(1, 9).equals(stamp) ||
+      !packet.subarray(17, 33).equals(BEDROCK_MAGIC) || packet.readUInt16BE(33) !== packet.length - 35) return null;
+  const fields = packet.toString("utf8", 35).split(";");
+  if (fields[0] !== "MCPE" || !/^\d{1,9}$/.test(fields[4]) || !/^\d{1,9}$/.test(fields[5])) return null;
+  const players = Number(fields[4]), maxPlayers = Number(fields[5]);
+  return maxPlayers > 0 && players <= maxPlayers ? { players, maxPlayers, bots: 0 } : null;
+}
+
+async function queryMinecraftBedrock(port) {
+  const stamp = Buffer.alloc(8);
+  stamp.writeBigInt64BE(BigInt(Date.now()));
+  const request = Buffer.concat([Buffer.from([1]), stamp, BEDROCK_MAGIC, randomBytes(8)]);
+  const response = await udpRequest(port, request, { localReplyOnly: true, accept: packet => bedrockPong(packet, stamp) !== null });
+  return response ? bedrockPong(response, stamp) : null;
+}
+
 export async function queryRoomOccupancy(room) {
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
+  if (slug === "minecraft-java" || (slug === "minecraft" && room.editionSlug === "java")) return queryMinecraftJava(room.port);
+  if (slug === "minecraft-bedrock" || (slug === "minecraft" && room.editionSlug === "bedrock")) return await bedrockConsoleCount(room) ?? queryMinecraftBedrock(room.port);
+  if (slug === "rust" || slug === "ark-survival-evolved") {
+    const rust = slug === "rust";
+    const options = rust ? { appId: 252490, zeroAppFolder: "rust" } : { appId: 346110, zeroAppFolder: "ark_survival_evolved" };
+    const queryPort = room.port + (rust ? 1 : 2);
+    const addresses = Object.values(networkInterfaces()).flat().filter(ip => ip?.family === "IPv4" && !ip.internal);
+    for (const host of [...addresses.map(ip => ip.address), "127.0.0.1"]) {
+      const result = await queryA2sOccupancy(queryPort, { ...options, host });
+      if (result) return result;
+    }
+    return null;
+  }
+  if (slug === "valheim") return queryA2sOccupancy(room.port + 1, { appId: 892970 });
   if (slug === "red-eclipse") return queryRedEclipse(room.port);
   if (slug === "arma-3") return queryA2sOccupancy(room.port + 1, { appId: 107410 });
   if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);

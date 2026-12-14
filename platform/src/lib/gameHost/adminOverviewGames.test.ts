@@ -1,5 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { dedicatedOverviewSlugs } from "./adminOverviewGames";
+import { dedicatedOverviewSlugs, overviewRecipeStatus } from "./adminOverviewGames";
+
+describe("admin recipe availability", () => {
+  it("recognizes agent-only staging, including a recipe missing its executable", () => {
+    expect(overviewRecipeStatus(false, { installed: false, ready: false })).toEqual({
+      hasRecipe: true, installed: false, ready: false, archived: false,
+    });
+    expect(overviewRecipeStatus(false, { installed: true, ready: true }).ready).toBe(true);
+    expect(overviewRecipeStatus(false, undefined, true).hasRecipe).toBe(false);
+  });
+  it("offers restore only for an available offline master", () => {
+    expect(overviewRecipeStatus(true, { installed: false, ready: true, storage: "rogly" }).archived).toBe(true);
+    expect(overviewRecipeStatus(true, { installed: false, ready: false, storage: "rogly" }).archived).toBe(false);
+    expect(overviewRecipeStatus(true, { installed: true, ready: true, storage: "rogly" }).archived).toBe(false);
+  });
+});
 
 describe("dedicatedOverviewSlugs", () => {
   it("marks Battlefield Anthology for the database-backed VPS testing inventory", () => {

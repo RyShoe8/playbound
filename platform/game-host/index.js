@@ -2,7 +2,7 @@ import { provisionPrivateMaster } from "./provisionPrivateMaster.js";
 import { runtimeLaunchMode } from "./runtimeLaunchMode.js";
 import { supportsCustomerIdentity } from "./customerIdentityProfiles.js";
 /**
- * PlayBound game-host agent — run on the public VPS.
+ * PlayBound game-host agent â€” run on the public VPS.
  *
  * Env (see /etc/playbound-game-host.env):
  *   GAME_HOST_SECRET     shared with Vercel
@@ -89,9 +89,9 @@ if (!SECRET) {
 
 /** @type {Map<string, Room>} */
 const rooms = new Map();
-/** partyId → roomId */
+/** partyId â†’ roomId */
 const byParty = new Map();
-/** communityServerId → roomId; independent of Party. */
+/** communityServerId â†’ roomId; independent of Party. */
 const byManaged = new Map();
 const managedJobs = createManagedJobs();
 let shuttingDown = false;
@@ -116,9 +116,9 @@ const installationFailureReporter = createInstallationFailureReporter({
   stateDir: process.env.GAME_HOST_STATE_DIR || "/var/lib/playbound-host/state",
   secret: SECRET, site: process.env.PLAYBOUND_SITE_URL || "https://playbound.club",
 });
-/** relative archive path → in-flight/completed transfer state for this agent lifetime. */
+/** relative archive path â†’ in-flight/completed transfer state for this agent lifetime. */
 const archiveJobs = new Map();
-/** Relative archive path → S3 upload progress for the admin archive action. */
+/** Relative archive path â†’ S3 upload progress for the admin archive action. */
 const s3ArchiveJobs = createS3ArchiveJobs();
 
 /** Update an in-flight archive job's byte progress (polled by GET /mirror/archive). */
@@ -333,8 +333,8 @@ async function resolveItchDownloadUrl(pageUrl) {
 /**
  * Streams a GET over node:https, following redirects manually.
  *
- * fetch()'s res.body is a WHATWG ReadableStream, and Readable.fromWeb() —
- * the standard way to pipe it into a Node write stream — has a serious
+ * fetch()'s res.body is a WHATWG ReadableStream, and Readable.fromWeb() â€”
+ * the standard way to pipe it into a Node write stream â€” has a serious
  * performance bug on Node 20: converting a large fetch body this way pegs a
  * CPU core in pure userspace (confirmed with strace -c: ~0 syscall time
  * while the process sits at 100%+ CPU) and collapses effective throughput to
@@ -748,30 +748,27 @@ function stopRoom(room) {
   // A recovered room has no ChildProcess handle. Never signal a reused PID.
   if (pid && room.processIdentity && isSameProcess(pid, room.processIdentity)) {
     if (unixIdentity) try { process.kill(pid, "SIGTERM"); } catch { /* Root stop still confirms the whole scope. */ }
-    const members = processGroupMembers(pid);
+    const members = processGroupMembers(pid, { includeDescendants: room.gameSlug === "bombsquad" && !unixIdentity });
     try {
       if (graceful) room.child.stdin.write(shutdownRecipe.shutdownCommand);
     } catch {
       // Fall back to the normal signal path if the console pipe has closed.
       graceful = false;
     }
-    if (!graceful && !unixIdentity) try {
-      // Only signal a group when this room owns it. Legacy party processes
-      // inherited the agent's group and must be stopped by PID alone.
-      if (members.some((member) => member.pid === pid)) process.kill(-pid, "SIGTERM");
-      else process.kill(pid, "SIGTERM");
-    } catch {
-      try {
-        room.child?.kill("SIGTERM");
-      } catch {
-        /* already dead */
+    if (!graceful && !unixIdentity) {
+      const signal = shutdownRecipe?.shutdownSignal || "SIGTERM";
+      // Only signal a group when this room owns it.
+      const ownsGroup = members.some((member) => member.pid === pid);
+      for (const member of members) {
+        if (!member.inGroup && isSameProcess(member.pid, member.identity)) {
+          try { process.kill(member.pid, signal); } catch { /* already exited */ }
+        }
       }
-    }
-    if (!graceful && !unixIdentity) try {
-      // Also send direct SIGTERM to child
-      room.child?.kill("SIGTERM");
-    } catch {
-      /* already dead */
+      try {
+        process.kill(ownsGroup ? -pid : pid, signal);
+      } catch {
+        try { room.child?.kill(signal); } catch { /* already exited */ }
+      }
     }
 
     // Bound a console save/quit, or force a non-console process down quickly.
@@ -1037,7 +1034,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     name: serverName,
     editionSlug: editionSlug || "",
     // Explicit override for games where edition alone can't say which mod to
-    // run — OpenRA's "official" edition is one client covering ra/cnc/d2k.
+    // run â€” OpenRA's "official" edition is one client covering ra/cnc/d2k.
     mod: mod || "",
     settings: settings && typeof settings === "object" ? settings : {},
     /*
@@ -1058,8 +1055,8 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
 
   // A port can be occupied by something outside our own bookkeeping (a stale
   // process from a prior crash, a distro service squatting on the game's
-  // default port, …) that prepareSpawn's best-effort cleanup can't always
-  // clear — e.g. a root-owned systemd unit this agent's unprivileged user
+  // default port, â€¦) that prepareSpawn's best-effort cleanup can't always
+  // clear â€” e.g. a root-owned systemd unit this agent's unprivileged user
   // can't signal. Rather than surface that as a hard failure on the very
   // first port, retry across a few ports in the recipe's range.
   const maxAttempts = Math.min(5, recipe.portEnd - recipe.portStart + 1);
@@ -1161,7 +1158,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       /*
        * What this room was actually started with, so PlayBound can show the
        * running values rather than what our database believes it asked for.
-       * Only the keys the recipe accepted — see settingsForRecipe.
+       * Only the keys the recipe accepted â€” see settingsForRecipe.
        */
       settings: acceptedSettingsFor(gameSlug, ctx.settings),
       rcon: recipe.rcon || null,
@@ -1190,13 +1187,13 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       if (line) console.warn(`[${gameSlug}:${port}] ${line.slice(0, 200)}`);
     });
     /*
-     * Several dedicated servers end their process when a match ends — OpenRA's
+     * Several dedicated servers end their process when a match ends â€” OpenRA's
      * own launch script wraps it in `while true` for exactly that reason. This
      * agent started it once, so the end of a game was indistinguishable from
      * the server dying: everyone booted mid-session, room gone, party wound
      * back to forming with nothing to rejoin.
      *
-     * A finished match comes back. A binary that cannot run does not — see
+     * A finished match comes back. A binary that cannot run does not â€” see
      * shouldRestartRoom, which draws that line on how long the process lived.
      */
     const attachExitHandler = (proc) => {
@@ -1219,7 +1216,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
           uptimeMs: Date.now() - (room.processStartedAt || room.createdAt || Date.now()),
         });
         if (!decision.restart) {
-          console.log(`[${gameSlug}:${port}] not restarting — ${decision.reason}`);
+          console.log(`[${gameSlug}:${port}] not restarting â€” ${decision.reason}`);
           stopRoom(room);
           if (communityServerId) {
             const tail = startupLog.slice(-3).join(" | ");
@@ -1234,7 +1231,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
 
         room.restarts = (room.restarts || 0) + 1;
         console.log(
-          `[${gameSlug}:${port}] restarting (${room.restarts}/${MAX_RESTARTS}) — ${decision.reason}`
+          `[${gameSlug}:${port}] restarting (${room.restarts}/${MAX_RESTARTS}) â€” ${decision.reason}`
         );
         try {
           const next = spawnGame();
@@ -1296,12 +1293,18 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       return { error: "Agent is shutting down" };
     }
     if (!portReady) {
-      stopRoom(room);
-      const tail = startupLog.slice(-3).join(" | ");
+      const stopWaitMs = stopRoom(room);
+      const tail = startupLog.slice(-3).map(line => redactLogLine(line)).join(" | ");
       const detail = tail ? `: ${tail}` : "";
       const exitDetail = child.exitCode !== null ? ` (code ${child.exitCode})` : "";
-      lastError = `${gameSlug} dedicated server did not bind port ${port} within ${readyTimeoutMs}ms${exitDetail}${detail}`;
-      console.warn(`[${gameSlug}:${port}] ${lastError} — trying another port`);
+      const required = recipe.readinessRequirement || `bind port ${port}`;
+      lastError = `${gameSlug} dedicated server did not ${required} within ${readyTimeoutMs}ms${exitDetail}${detail}`;
+      if (room.stopPromise && !(await room.stopPromise)) return { error: lastError + " (stop unconfirmed)" };
+      if (!(await waitForStoppedRoom(room.pid, room.processIdentity, stopWaitMs + 750))) {
+        return { error: lastError + " (stop unconfirmed)" };
+      }
+      if (recipe.readinessRequirement) return { error: lastError };
+      console.warn(`[${gameSlug}:${port}] ${lastError} â€” trying another port`);
       if (gameSlug === "aneurism-iv") return {error:lastError};
       continue;
     }
@@ -1422,7 +1425,7 @@ async function runTestSpawnAll() {
       results[slug] = {
         ok: false,
         skipped: true,
-        error: "Binary not installed — skipped",
+        error: "Binary not installed â€” skipped",
       };
       continue;
     }
@@ -1451,7 +1454,7 @@ function publicRoom(room) {
     processStartedAt: room.processStartedAt,
     settings: room.settings || {},
     pid: room.pid || null,
-    // Whether this room can take live commands — not the password that does it.
+    // Whether this room can take live commands â€” not the password that does it.
     rcon: room.rcon || null,
   };
 }
@@ -1474,7 +1477,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Public mirror downloads — not agent API routes like /metrics or /rooms.
+  // Public mirror downloads â€” not agent API routes like /metrics or /rooms.
   const normalizedPath = url.pathname.replace(/\/+$/, "") || "/";
   if (
     (req.method === "GET" || req.method === "HEAD") &&
@@ -1550,9 +1553,10 @@ const server = http.createServer(async (req, res) => {
           ...logSecretValues(process.env), ...logSecretValues(room?.settings), room?.rconPassword,
         ];
         let result = { available: false, lines: [], truncated: false };
-        for (const filename of managedLogFiles(MANAGED_LOG_DIR, process.env.HOME || "/var/lib/playbound-host", id)) {
-          result = await readCapturedLogFile(filename, secrets);
-          if (result.available) break;
+        for (const filename of managedLogFiles(MANAGED_LOG_DIR, process.env.HOME || "/var/lib/playbound-host", id, room)) {
+          const candidate = await readCapturedLogFile(filename, secrets);
+          if (candidate.available) result = candidate;
+          if (result.lines.length) break;
         }
         if (!result.available) {
           result = await queryAnivLogs(id);
@@ -1680,7 +1684,7 @@ const server = http.createServer(async (req, res) => {
         const profile = managedJobs.get(serverId)?.identityProfile;
         const active = byManaged.get(serverId);
         const running = Boolean((active && rooms.has(active)) || managedJobs.get(serverId)?.status === "pending");
-        if (running && (fn === "restoreWorldBackup" || (profile && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
+        if (running && (fn === "restoreWorldBackup" || ((profile || gameSlug === "rust") && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
         return profile ? runIsolatedWorldBackup(fn,args) : runWorldBackup(fn,args);
       });
       try {
@@ -1765,7 +1769,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // Admin spawn test — verifies dedicated binary starts and passes grace window.
+    // Admin spawn test â€” verifies dedicated binary starts and passes grace window.
     if (req.method === "POST" && url.pathname === "/test-spawn") {
       const body = await readBody(req);
       if (body.all) {
@@ -1862,7 +1866,7 @@ const server = http.createServer(async (req, res) => {
     /*
      * Run one command on a room's game server.
      *
-     * The caller names a room, not a host, a port or a password — those are
+     * The caller names a room, not a host, a port or a password â€” those are
      * ours. Commands themselves are composed by the platform from declared
      * settings (see src/lib/serverControl/rcon.ts); this endpoint is the
      * transport and deliberately does not try to be a second validator of
@@ -2024,7 +2028,7 @@ const server = http.createServer(async (req, res) => {
         json(res, status, {
           error:
             claimed.reason === "ambiguous"
-              ? "Several accounts are on this server — pick which one is yours."
+              ? "Several accounts are on this server â€” pick which one is yours."
               : claimed.reason === "no-accounts"
                 ? "Log into TES3MP first, then claim admin."
                 : claimed.reason === "unknown-account"

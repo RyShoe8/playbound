@@ -23,7 +23,7 @@ export function verifyReviewedJava(root, key, { profile = REVIEWED_JAVA[key], co
   const options = { timeout: 30_000, maxBuffer: 16_384, stdio: ["ignore", "pipe", "pipe"] };
   const required = JSON.parse(command("/usr/bin/python3", [helper, "inspect", filename, profile.mainClass], options)).java;
   const installed = Number(command(profile.java, ["--version"], options).toString().match(/^(?:openjdk|java) (\d+)/m)?.[1]);
-  if (!Number.isInteger(required) || required < 8 || !installed || installed < required) throw new Error("Java server requires a compatible installed Java runtime");
+  if (!Number.isInteger(required) || required < 8 || !installed || installed < Math.max(required, profile.minimumJava || 8)) throw new Error("Java server requires a compatible installed Java runtime");
   const result = { buildId: version.buildId };
   if (cacheKey) { if (cache.size >= 64) cache.delete(cache.keys().next().value); cache.set(cacheKey, result); }
   return result;
@@ -35,8 +35,8 @@ export async function stageReviewedJava(stage, key, { request = fetch, run, disk
   const version = profile.versions.find(row => row.buildId === profile.latest);
   const archive = path.join(stage, ".java-download"), jar = path.join(stage, ".java-fresh.jar");
   try {
-    await downloadAsset({ browser_download_url: version.url, size: version.archiveBytes, digest: `sha256:${version.archiveSha256}` }, archive, { request, signal: AbortSignal.timeout(10 * 60_000), diskCheck, label: "Reviewed Java server", limit: 128 * 1024 ** 2 });
-    if (key === "ysoccer") fs.renameSync(archive, jar);
+    await downloadAsset({ browser_download_url: version.url, size: version.archiveBytes, digest: `sha256:${version.archiveSha256}` }, archive, { request, signal: AbortSignal.timeout(10 * 60_000), diskCheck, hosts: key === "minecraft-java" ? new Set(["piston-data.mojang.com"]) : undefined, label: "Reviewed Java server", limit: 128 * 1024 ** 2 });
+    if (key === "ysoccer" || key === "minecraft-java") fs.renameSync(archive, jar);
     else await run("/usr/bin/python3", [helper, "extract", key, archive, jar], { timeout: 90_000, maxOutput: 4096 });
     const data = fs.readFileSync(jar);
     if (data.length !== version.bytes || createHash("sha256").update(data).digest("hex") !== version.sha256) throw new Error("Java server extracted checksum mismatch");
