@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { parsePhysicalCopies, physicalCopyLink } from "./marketplaceSearch";
 import type { StoreAffiliateMap } from "@/lib/access/storeUrls";
+import { ebayBrowseConfigured, searchEbayBrowse } from "./ebayBrowse";
 
 // Live game pages (StarCraft, for one) came back with no copies at all. eBay
 // tends to serve a bot check to fetches that do not look like a browser, so
@@ -17,6 +18,16 @@ const EBAY_HEADERS = {
 // lookup, so a struggling eBay must not slow every view. They are logged so a
 // blocked or changed eBay page shows up in the runtime logs.
 const inventory = unstable_cache(async (title: string) => {
+  if (ebayBrowseConfigured()) {
+    try {
+      return await searchEbayBrowse(title);
+    } catch (err) {
+      console.warn(`[physical-copies] eBay Browse API for "${title}" failed:`, err instanceof Error ? err.message : err);
+      return [];
+    }
+  }
+  // Without EBAY_CLIENT_ID / EBAY_CLIENT_SECRET, fall back to the search page
+  // (eBay currently answers Vercel with 403, so expect the warning below).
   const url = new URL("https://www.ebay.com/sch/i.html");
   url.search = new URLSearchParams({
     _nkw: title + " PC game", _sacat: "139973", LH_BIN: "1", _sop: "15",
@@ -37,7 +48,7 @@ const inventory = unstable_cache(async (title: string) => {
     console.warn(`[physical-copies] eBay search for "${title}" failed:`, err instanceof Error ? err.message : err);
     return [];
   }
-}, ["ebay-physical-v2"], { revalidate: 900 });
+}, ["ebay-physical-v3"], { revalidate: 900 });
 
 export async function physicalCopies(game: { title: string; slug: string }, affiliates: StoreAffiliateMap = {}, medium: "launcher" | "website" = "website") {
   const items = await inventory(game.title);
