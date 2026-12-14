@@ -29,6 +29,23 @@ Every key is optional.
 | `modsDir` | Where the game's mods go | `"%APPDATA%/OpenTTD"` |
 | `uninstallSettleMs` | Wait after the vendor uninstaller before cleaning up | `4000` |
 
+`exeHint` holds file names separated by `|`, never a regular expression:
+write `solarus-run.exe`, not `solarus-run\.exe` or `^solarus-run\.exe$`. The
+launcher reads a pattern as the name it means, but older launchers cannot.
+
+### How the Add to Library scan finds a game
+
+In order: `knownExePaths` and `extraExePaths`; the Steam manifest for the
+game's Steam app id; a folder named for the game in a store or game root;
+`/Applications` on macOS; PlayBound's games folder; the Windows uninstall
+registry; product folders and Start menu shortcuts named for the game; and
+last the stores' own install records (Steam and Epic manifests, GOG registry
+keys and `goggame-*.info`, EA). Folder and store matches compare the title
+without case, punctuation or a leading "The", plus the game's `registryTitles`
+and `storeFolderNames`. When a store calls the game something else, add that
+name there rather than launcher code. An exe name (`exeHint`, `knownExePaths`
+or `extraExePaths`) makes every step more reliable.
+
 Rules in `preferExe`, `args`, `env` and `configs` take `platforms`
 (`win32`, `darwin`, `linux`) and `editions` filters.
 

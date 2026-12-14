@@ -12,6 +12,8 @@ async function findInstalledExecutable({ entry, roots = [], shortcutRoots = [], 
   const names = new Set(wanted.map((name) => path.basename(name).toLowerCase()).filter((name) => /\.exe$/i.test(name) && !isUninstallerExe(name)));
   if (!names.size) return null;
   const titles = [entry?.title, entry?.slug, ...(entry?.registryTitles || [])].map(normalize).filter((name) => name.length >= 4);
+  // "The Legend of X" is as often installed as "Legend of X".
+  titles.push(...titles.filter((t) => t.startsWith("the") && t.length > 7).map((t) => t.slice(3)));
   const matchesFolder = (name) => {
     const value = normalize(name);
     return titles.some((title) => value === title || (value.startsWith(title) && /^(v?\d|win|x64|x86|release)/.test(value.slice(title.length))));

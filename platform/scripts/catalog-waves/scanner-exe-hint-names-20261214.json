@@ -1,0 +1,35 @@
+{
+  "id": "scanner-exe-hint-names-20261214",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "8bit-killer",
+      "expected": {
+        "launcherInstall.exeHint": "^8bit_killer\\.exe$"
+      },
+      "set": {
+        "launcherInstall.exeHint": "8bit_killer.exe"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-xd2-mercuris-chess",
+      "expected": {
+        "launcherInstall.exeHint": "zelda-xd2-mercuris-chess\\.exe"
+      },
+      "set": {
+        "launcherInstall.exeHint": "zelda-xd2-mercuris-chess.exe"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-book-of-mudora",
+      "expected": {
+        "launcherInstall.exeHint": "solarus-run\\.exe"
+      },
+      "set": {
+        "launcherInstall.exeHint": "solarus-run.exe"
+      }
+    }
+  ]
+}

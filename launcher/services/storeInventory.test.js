@@ -138,6 +138,7 @@ test("standard folder discovery accepts short exact titles and nested Xbox Conte
   const context = { fs, path, process: { platform: "win32" },
     catalogFixes: { storeFolderNames: () => [] }, fixesForEntry: () => ({}),
     expectedExeBasenames: () => ["prey.exe"], isUninstallerExe: () => false,
+    catalogTitleKeys: require("./catalogStoreMatch").catalogTitleKeys,
     shouldSkipScanDir: () => false, rememberLocatedRoot: () => {}, isAllowedExecutablePath: () => true };
   vm.createContext(context);
   vm.runInContext(source.slice(start, source.indexOf("function findKnownExecutable(", start)), context);
@@ -228,4 +229,68 @@ test("standard locations cover all supplied drives and relocated Windows program
   assert.ok(roots.epicManifestRoots.includes("F:\\Data\\Epic\\EpicGamesLauncher\\Data\\Manifests"));
   assert.ok(!roots.gameRoots.some((root) => /WindowsApps/i.test(root)));
   assert.equal(roots.gameRoots.length, new Set(roots.gameRoots.map((root) => root.toLowerCase())).size);
+});
+
+test("a search for one game asks accept before walking any other install", (t) => {
+  const { root, write } = fixture(t);
+  write("10/steamapps/appmanifest_10.acf", '"AppState" { "appid" "10" "name" "Wanted Game" "installdir" "Wanted" "StateFlags" "4" }');
+  write("10/steamapps/common/Wanted/game.exe");
+  write("10/steamapps/appmanifest_11.acf", '"AppState" { "appid" "11" "name" "Other Game" "installdir" "Other" "StateFlags" "4" }');
+  write("10/steamapps/common/Other/game.exe");
+  const walked = [];
+  const records = readStoreInventory({
+    steamRoots: [path.join(root, "10")],
+    findExecutable: (dir) => { walked.push(path.basename(dir)); return path.join(dir, "game.exe"); },
+    accept: (record) => record.title === "Wanted Game",
+  });
+  assert.deepEqual(records.map((r) => r.title), ["Wanted Game"]);
+  assert.deepEqual(walked, ["Wanted"]);
+});
+
+test("a store folder named for a game whose recipe names no executable still finds the game", (t) => {
+  const { root, write } = fixture(t);
+  const exe = write("GOG Games/Thief Gold/THIEF.EXE");
+  write("GOG Games/Thief Gold/unins000.exe");
+  write("GOG Games/Thief Gold/DromEd.exe");
+  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+  const start = source.indexOf("function findExeInStoreTitleDirs(");
+  const { chooseExeFromListing } = require("./exeCandidates");
+  const context = { fs, path, process: { platform: "win32" },
+    catalogFixes: { storeFolderNames: () => [] }, fixesForEntry: () => ({}),
+    expectedExeBasenames: (entry) => [`${entry.slug}.exe`], isUninstallerExe: () => false,
+    catalogTitleKeys: require("./catalogStoreMatch").catalogTitleKeys, chooseExeFromListing,
+    exeHintFor: () => undefined, knownExecutablePathsFor: () => [],
+    shouldSkipScanDir: () => false, rememberLocatedRoot: () => {}, isAllowedExecutablePath: () => true };
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, source.indexOf("function findKnownExecutable(", start)), context);
+  assert.equal(context.findExeInStoreTitleDirs({ slug: "thief-gold", title: "Thief Gold" }, [path.join(root, "GOG Games")]), exe);
+  // A folder for another game is never searched.
+  assert.equal(context.findExeInStoreTitleDirs({ slug: "thief-2", title: "Thief 2" }, [path.join(root, "GOG Games")]), null);
+});
+
+test("a GOG install of a catalog game is offered as that game, not a custom program", async () => {
+  const source = fs.readFileSync(path.join(__dirname, "../main.js"), "utf8");
+  const start = source.indexOf("let reviewedLibraryCandidates");
+  const entry = { slug: "thief-gold", title: "Thief Gold" };
+  const dir = path.resolve("gog-thief");
+  const exe = path.join(dir, "THIEF.EXE");
+  const stored = {};
+  const context = { path, process: { platform: "win32" }, catalog: [entry], setImmediate, win: null,
+    _steamLibraryDirs: [], _steamLibraryRoots: [], loadState: () => stored, saveState: next => Object.assign(stored, next),
+    exeOnDisk: (record) => record?.exe, findKnownPathOnly: () => null, findExeInSlugGamesDir: () => null,
+    findSteamInstallExe: () => null, findExeInStoreTitleDirs: () => null, matchUninstallDump: () => null,
+    listUninstallRegistryDump: async () => [], listFixedDriveRoots: () => [], steamLibraryDirs: () => [],
+    findExecutable: () => null, normalizeFsPath: (value) => value.toLowerCase(), catalogEntry: () => entry,
+    storeRecordMatchesEntry: require("./catalogStoreMatch").storeRecordMatchesEntry,
+    storeMatchContext: () => ({}), exeHintFor: () => undefined,
+    markInstalledFromExe: (slug, _entry, detected) => { stored[slug] = { exe: detected, editions: { default: { exe: detected } } }; },
+    require: () => ({ standardInstallationRoots: () => ({ gameRoots: [] }), readStoreInventory: () => [
+      { slug: "custom-gog-1207658", title: "Thief™ Gold", store: "gog", storeId: "1207658", dir, exe },
+    ] }),
+  };
+  scannerContext(context);
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, source.indexOf("/**", start)), context);
+  const found = await context.listLibraryScanCandidates();
+  assert.equal(found.games.map((g) => g.slug).join(","), "thief-gold");
 });
