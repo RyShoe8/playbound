@@ -28,9 +28,12 @@ describe("normalizedScore", () => {
 });
 
 describe("aggregateEditorial", () => {
-  it("withholds a score until enough scored reviews exist", () => {
+  it("withholds a score only while no scored review exists", () => {
+    const none = aggregateEditorial([{ score: null, scoreMax: null }]);
+    expect(none.score).toBeNull();
+    expect(none.totalCount).toBe(1);
     const agg = aggregateEditorial([{ score: 9, scoreMax: 10 }, { score: 80, scoreMax: 100 }, { score: null, scoreMax: null }]);
-    expect(agg.score).toBeNull();
+    expect(agg.score).toBe(85);
     expect(agg.scoredCount).toBe(2);
     expect(agg.totalCount).toBe(3);
   });
@@ -56,9 +59,10 @@ describe("verdict bands", () => {
 });
 
 describe("aggregateCommunity", () => {
-  it("shows stars out of ten once enough players have rated", () => {
+  it("shows stars out of ten as soon as a player has rated", () => {
     expect(aggregateCommunity(13, 3)).toMatchObject({ score: 8.7, count: 3 });
-    expect(aggregateCommunity(10, 2).score).toBeNull();
+    expect(aggregateCommunity(9, 2)).toMatchObject({ score: 9, count: 2 });
+    expect(aggregateCommunity(4, 1)).toMatchObject({ score: 8, count: 1 });
     expect(aggregateCommunity(0, 0)).toMatchObject({ score: null, count: 0 });
   });
 });

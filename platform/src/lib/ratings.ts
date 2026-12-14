@@ -8,9 +8,13 @@
  * a reader expects from a user score.
  */
 
-/** Scored reviews needed before an aggregate is shown rather than "not enough reviews". */
-export const MIN_EDITORIAL_REVIEWS = 3;
-export const MIN_COMMUNITY_RATINGS = 3;
+/**
+ * Scored reviews needed before an aggregate is shown rather than "no reviews
+ * yet". One is enough: a game with reviews shows their average, and the count
+ * beside it says how many it rests on.
+ */
+export const MIN_EDITORIAL_REVIEWS = 1;
+export const MIN_COMMUNITY_RATINGS = 1;
 
 export interface ScoredLike {
   score?: number | null;

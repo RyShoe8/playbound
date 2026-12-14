@@ -41,10 +41,10 @@ test("the panel lists every review with an escaped snippet and a link out", () =
 
 test("an unrated game explains what is missing", () => {
   const html = ratingsPanelHtml(
-    { editorial: { score: null, scoredCount: 1, totalCount: 1, verdict: null }, community: { score: null, count: 0, verdict: null }, reviews: [] },
+    { editorial: { score: null, scoredCount: 0, totalCount: 1, verdict: null }, community: { score: null, count: 0, verdict: null }, reviews: [] },
     { subject: "the OpenMW edition" }
   );
-  assert.match(html, /Not enough reviews yet/);
-  assert.match(html, /scored outlet reviews of the OpenMW edition are in \(1 so far\)/);
+  assert.match(html, /No reviews yet/);
+  assert.match(html, /outlet review of the OpenMW edition with a score is in/);
   assert.doesNotMatch(html, /Editorial Reviews/);
 });

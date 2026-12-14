@@ -56,3 +56,18 @@ test("an owned game shows In Library instead of a price", () => {
   assert.match(notOwned, /Add to Library/);
   assert.doesNotMatch(notOwned, /does not sell this game/);
 });
+
+test("an owned game keeps its eBay physical copies, like the website", () => {
+  const copies = [{ priceCents: 1499, title: "StarCraft PC CD-ROM", url: "https://www.ebay.com/itm/123456789", affiliate: false }];
+  const paid = buildGameCommerceHtml(
+    { title: "Paid", commerce: { requiresPurchase: true, buy: { url: "https://store.example/x", priceCents: 1999 }, physicalCopies: copies } },
+    { owned: true }
+  );
+  assert.match(paid, /In Library/);
+  assert.match(paid, /Physical copies · eBay/);
+  assert.match(paid, /StarCraft PC CD-ROM/);
+  assert.doesNotMatch(paid, /\$19\.99|Get Game/);
+  const free = buildGameCommerceHtml({ title: "Free", commerce: { requiresPurchase: false, physicalCopies: copies } }, { owned: true });
+  assert.match(free, /StarCraft PC CD-ROM/);
+  assert.equal(buildGameCommerceHtml({ title: "Free", commerce: { requiresPurchase: false } }, { owned: true }), "");
+});
