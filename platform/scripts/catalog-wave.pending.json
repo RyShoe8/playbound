@@ -1,5 +1,5 @@
 {
-  "id": "simons-destiny-controller-20261214",
+  "id": "controller-support-gaps-20261214",
   "operations": [
     {
       "kind": "game",
@@ -9,6 +9,186 @@
       },
       "set": {
         "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "caravan-sandwitch",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "league-of-legends",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "beyond-all-reason",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "zero-k",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "opents",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "chris-sawyers-locomotion",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "simcity-2000",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "reticulating-splines",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "syndicate-wars",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-empire-at-war-gold-pack",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "project-celeste",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "eve-online",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cityrt",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "property-rush",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "poolsim",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "gamebuddies-io",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "deponia",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bigboard",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
       }
     }
   ]
