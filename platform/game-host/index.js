@@ -1355,12 +1355,33 @@ function testPartyId(gameSlug) {
   return `pb-admin-test-${gameSlug}`;
 }
 
-async function runTestSpawn(gameSlug) {
+const activeSpawnTests = new Map();
+
+function runTestSpawn(gameSlug) {
+  const existing = activeSpawnTests.get(gameSlug);
+  if (existing) return existing;
+  const task = testGameLifecycle(gameSlug).finally(() => activeSpawnTests.delete(gameSlug));
+  activeSpawnTests.set(gameSlug, task);
+  return task;
+}
+
+async function stopTestRoom(room) {
+  const waitMs = stopRoom(room);
+  if (room.stopPromise && !(await room.stopPromise)) return false;
+  return waitForStoppedRoom(room.pid, room.processIdentity, waitMs + 750);
+}
+
+async function testGameLifecycle(gameSlug) {
   const started = Date.now();
   const partyId = testPartyId(gameSlug);
   const existingId = byParty.get(partyId);
   if (existingId && rooms.has(existingId)) {
-    stopRoom(rooms.get(existingId));
+    if (!(await stopTestRoom(rooms.get(existingId)))) {
+      const error = "The previous test server did not confirm shutdown";
+      const result = { ok: false, error, durationMs: Date.now() - started };
+      recordSpawnTest(gameSlug, result);
+      return result;
+    }
   }
 
   for (const dependency of installationDependencies(gameSlug)) await restoreMaster(GAMES_ROOT,dependency);
@@ -1404,8 +1425,11 @@ async function runTestSpawn(gameSlug) {
     scope: "process-group",
     processCount: second.processCount,
   } : first;
-  const stopWaitMs = stopRoom(result.room);
-  await waitForStoppedRoom(result.room.pid, result.room.processIdentity, stopWaitMs + 750);
+  if (!(await stopTestRoom(result.room))) {
+    const failure = { ok: false, error: "Test server started but shutdown could not be confirmed", durationMs, port, resources };
+    recordSpawnTest(gameSlug, failure);
+    return failure;
+  }
 
   recordSpawnTest(gameSlug, { ok: true, durationMs, port, resources });
   return { ok: true, durationMs, port, resources };
@@ -1777,7 +1801,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       if (body.all) {
         const results = await runTestSpawnAll();
-        json(res, 200, { ok: true, results, lastSpawnTest: getLastSpawnTests() });
+        json(res, 200, { ok: Object.values(results).every(result => result.ok || result.skipped), results, lastSpawnTest: getLastSpawnTests() });
         return;
       }
       const gameSlug = String(body.gameSlug || "").trim();
