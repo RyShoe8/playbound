@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import os from "node:os";
 import path from "node:path";
-import { createManagedRegistry, createManagedJobs, isSameProcess, processIdentity, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
+import { createManagedConsoleInput, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, isSameProcess, processIdentity, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 
 test("stop and failure evidence survives restart without saving room credentials", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "playbound-jobs-"));
@@ -76,4 +78,22 @@ test("only a dead recovered managed room needs liveness reaping", () => {
   assert.equal(recoveredManagedRoomExited(recovered, () => true), false);
   assert.equal(recoveredManagedRoomExited({ ...recovered, child: {} }, () => false), false);
   assert.equal(recoveredManagedRoomExited({ ...recovered, communityServerId: null }, () => false), false);
+});
+
+test("reattached Minecraft consoles only write to the original process and pipe", { skip: process.platform !== "linux", timeout: 5000 }, async t => {
+  const input = createManagedConsoleInput();
+  let child;
+  let identity;
+  try {
+    identity = consoleIdentity(input);
+    child = spawn("/bin/cat", [], { stdio: [input, "pipe", "ignore"] });
+  } finally { fs.closeSync(input); }
+  t.after(() => child.kill());
+  const room = { pid: child.pid, processIdentity: processIdentity(child.pid), consoleIdentity: identity, gameSlug: "minecraft-bedrock" };
+  assert.equal(writeManagedConsole({ ...room, processIdentity: "stale" }, "stop\n"), false);
+  assert.equal(writeManagedConsole({ ...room, consoleIdentity: "wrong pipe" }, "stop\n"), false);
+  assert.equal(writeManagedConsole(room, "unrecognized\n"), false);
+  const reply = once(child.stdout, "data");
+  assert.equal(writeManagedConsole(room, "list\n"), true);
+  assert.equal((await reply)[0].toString(), "list\n");
 });

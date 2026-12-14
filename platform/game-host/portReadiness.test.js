@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isLinuxPortBound, procNetHasPort, startupReadyTimeout } from "./portReadiness.js";
+import { createPortReservations, isLinuxPortBound, procNetHasPort, startupReadyTimeout } from "./portReadiness.js";
 
 const header = "  sl  local_address rem_address   st tx_queue rx_queue\n";
 
@@ -29,4 +29,34 @@ test("tenant world-creation deadlines do not change ordinary party startup",()=>
   assert.equal(startupReadyTimeout(recipe,"terraria-unix-v1"),600_000);
   assert.equal(startupReadyTimeout({startupReadyTimeoutMs:30_000},"teeworlds-unix-v1"),30_000);
   assert.equal(startupReadyTimeout({},"terraria-unix-v1"),10_000);
+});
+
+test("overlapping game and query ports stay reserved during concurrent startup and recovery", async () => {
+  let unblock;
+  const pending = new Promise(resolve => { unblock = resolve; });
+  const pool = createPortReservations(async () => { await pending; return true; });
+  const pair = {portStart: 20000, portEnd: 20003, portStride: 2, portSpan: 2, protocol: "both"};
+  const one = {portStart: 20001, portEnd: 20003, protocol: "udp"};
+  const first = pool.allocate(pair, "first");
+  const second = pool.allocate(one, "second");
+  unblock();
+  assert.deepEqual(await Promise.all([first, second]), [20000, 20002]);
+  pool.release("first", 20000);
+  pool.recover(pair, "first", 20000);
+  assert.equal(await pool.allocate(one, "third"), 20003);
+  pool.release("first", 20000);
+  assert.equal(await pool.allocate(one, "fourth"), 20001);
+});
+
+test("port probe failures release the entire bundle and TCP and UDP can share a number", async () => {
+  let fail = true;
+  const pool = createPortReservations(async () => {
+    if (fail) throw new Error("probe unavailable");
+    return true;
+  });
+  const recipe = {portStart: 20000, portEnd: 20000, protocol: "udp"};
+  await assert.rejects(pool.allocate(recipe, "one"), /probe unavailable/);
+  fail = false;
+  assert.equal(await pool.allocate(recipe, "two"), 20000);
+  assert.equal(await pool.allocate({...recipe, protocol: "tcp"}, "three"), 20000);
 });

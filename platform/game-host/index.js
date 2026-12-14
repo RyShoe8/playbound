@@ -47,9 +47,9 @@ import { createStartCoordinator } from "./startLock.js";
 import { httpsGetStream } from "./downloadStream.js";
 import { createS3ArchiveJobs } from "./s3ArchiveJobs.js";
 import { resolveModdbPackage } from "./moddbResolve.js";
-import { createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
+import { createManagedConsoleInput, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 import { processMetrics } from "./processMetrics.js";
-import { isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
+import { createPortReservations, isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
 import { queryRoomOccupancy } from "./playerQueries.js";
 import { spawnRimworld, sendRimworldCommand, queryRimworldBrowser } from "./rimworldControl.js";
 import { spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } from "./anivControl.js";
@@ -98,7 +98,7 @@ let shuttingDown = false;
 const managedRegistry = createManagedRegistry();
 const partyRegistry = createPartyRegistry();
 /** `${slug}:${port}` */
-const usedPorts = new Set();
+const portReservations = createPortReservations(isOsPortFree);
 const startCoordinator = createStartCoordinator({
   occupiedCount: () => rooms.size,
 });
@@ -710,33 +710,6 @@ async function waitForServerPort(port, protocol, child, timeoutMs) {
   return false;
 }
 
-async function allocPort(recipe, slug) {
-  const stride = Math.max(1, Number(recipe.portStride) || 1);
-  const span = Math.max(1, Number(recipe.portSpan) || (stride > 1 ? 2 : 1));
-  for (let port = recipe.portStart; port <= recipe.portEnd; port += stride) {
-    const key = `${slug}:${port}`;
-    if (usedPorts.has(key)) continue;
-    if (port + span - 1 > recipe.portEnd) continue;
-    // Some games bind query/uplink ports after the gameplay port. Reserve and
-    // probe the whole bundle before giving this base port to a room.
-    let free = true;
-    for (let offset = 0; offset < span; offset += 1) {
-      if (!(await isOsPortFree(port + offset, recipe.protocol))) {
-        free = false;
-        break;
-      }
-    }
-    if (!free) continue;
-    usedPorts.add(key);
-    return port;
-  }
-  return null;
-}
-
-function freePort(slug, port) {
-  usedPorts.delete(`${slug}:${port}`);
-}
-
 function stopRoom(room) {
   if (!room) return 0;
   const pid = room.child?.pid || room.pid;
@@ -751,6 +724,7 @@ function stopRoom(room) {
     const members = processGroupMembers(pid, { includeDescendants: room.gameSlug === "bombsquad" && !unixIdentity });
     try {
       if (graceful) room.child.stdin.write(shutdownRecipe.shutdownCommand);
+      else if (shutdownRecipe?.shutdownCommand) graceful = writeManagedConsole(room, shutdownRecipe.shutdownCommand);
     } catch {
       // Fall back to the normal signal path if the console pipe has closed.
       graceful = false;
@@ -780,7 +754,7 @@ function stopRoom(room) {
       }
     }, shutdownWaitMs).unref();
   }
-  freePort(room.gameSlug, room.port);
+  portReservations.release(room.gameSlug, room.port);
   rooms.delete(room.roomId);
   if (room.communityServerId) {
     if (byManaged.get(room.communityServerId) === room.roomId) byManaged.delete(room.communityServerId);
@@ -840,7 +814,7 @@ function persistManagedRooms() {
     roomId: r.roomId, communityServerId: r.communityServerId, gameSlug: r.gameSlug,
     editionSlug: r.editionSlug || null, name: r.name, host: r.host, port: r.port,
     pid: r.pid, identity: r.processIdentity, createdAt: r.createdAt,
-    processStartedAt: r.processStartedAt, settings: r.settings,
+    processStartedAt: r.processStartedAt, settings: r.settings, consoleIdentity: r.consoleIdentity,
     customerOwned: Boolean(r.customerOwned),
     isolationProfile: r.isolationProfile || null,
     resourceScope: r.resourceScope || null,
@@ -885,7 +859,7 @@ async function recoverManagedRooms() {
         gameSlug: room.gameSlug, at: Date.now(),
       });
     }
-    usedPorts.add(`${room.gameSlug}:${room.port}`);
+    portReservations.recover(recipes[room.gameSlug], room.gameSlug, room.port);
   }
   persistManagedRooms();
 }
@@ -1063,13 +1037,13 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
   let lastError = `No free ports for ${gameSlug}`;
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     if (gameSlug === "aneurism-iv" && communityServerId && managedJobs.get(communityServerId)?.status === "stopped") return {error:"ANEURISM startup was canceled"};
-    const port = await allocPort(recipe, gameSlug);
+    const port = await portReservations.allocate(recipe, gameSlug);
     if (!port) return { error: lastError };
 
     try {
       validateCustomerPreparation({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, home: process.env.HOME || "/var/lib/playbound-host", identityProfile });
     } catch {
-      freePort(gameSlug, port);
+      portReservations.release(gameSlug, port);
       return { error: "Customer runtime data paths could not be validated. The server was not prepared or launched." };
     }
 
@@ -1077,7 +1051,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       try {
         await recipe.prepareSpawn(port, ctx);
       } catch (err) {
-        freePort(gameSlug, port);
+        portReservations.release(gameSlug, port);
         const message = err instanceof Error ? err.message : String(err);
         lastError = `Could not prepare ${gameSlug} server directory: ${message}`;
         continue;
@@ -1086,29 +1060,36 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
 
     // A few engines require their config beside the executable. Preparation
     // creates a private runtime copy; resolve it only after that copy exists.
-    if (recipe.resolveBinary) binary = resolveRecipe(gameSlug, ctx)?.binary || binary;
-
-    const args = recipe.args(port, ctx, binary);
     const hostHome = process.env.HOME || "/var/lib/playbound-host";
-    const spawnEnv = gameEnvironment(process.env, {
-      HOME: hostHome,
-      ...(typeof recipe.spawnEnv === "function" ? recipe.spawnEnv(port, ctx) : {}),
-    });
-    const cwd = ["mindustry-unix-v1","hurry-curry-unix-v1","assaultcube-unix-v1","xonotic-unix-v1","wolfenstein-enemy-territory-unix-v1","medal-of-honor-allied-assault-unix-v1","freedoom-unix-v1","freeciv-unix-v1","warzone-2100-unix-v1","hypersomnia-unix-v1","terraria-unix-v1","factorio-unix-v1","unvanquished-unix-v1","openra-unix-v1","openhv-unix-v1","earth-2140-trilogy-unix-v1","rimworld-together-unix-v1","space-station-14-unix-v1","triplea-unix-v1","necesse-unix-v1","veloren-unix-v1","barotrauma-unix-v1","dont-starve-together-unix-v1","morrowind-unix-v1","team-fortress-2-unix-v1","counter-strike-2-unix-v1","trackmania-unix-v1","unturned-unix-v1","bombsquad-unix-v1","counter-strike-source-unix-v1","open-fortress-unix-v1","goldeneye-source-unix-v1","deus-ex-goty-edition-unix-v1","battlefield-1942-anthology-unix-v1","core-keeper-unix-v1","re-volt-rvgl-unix-v1","arma-cold-war-assault-remastered-unix-v1"].includes(identityProfile) ? "/" :
-      typeof recipe.cwd === "function"
-        ? recipe.cwd(port, ctx)
-        : recipe.cwd || path.dirname(binary);
+    let args, spawnEnv, cwd;
+    try {
+      if (recipe.resolveBinary) binary = resolveRecipe(gameSlug, ctx)?.binary || binary;
+
+      args = recipe.args(port, ctx, binary);
+      spawnEnv = gameEnvironment(process.env, {
+        HOME: hostHome,
+        ...(typeof recipe.spawnEnv === "function" ? recipe.spawnEnv(port, ctx) : {}),
+      });
+      cwd = ["mindustry-unix-v1","hurry-curry-unix-v1","assaultcube-unix-v1","xonotic-unix-v1","wolfenstein-enemy-territory-unix-v1","medal-of-honor-allied-assault-unix-v1","freedoom-unix-v1","freeciv-unix-v1","warzone-2100-unix-v1","hypersomnia-unix-v1","terraria-unix-v1","factorio-unix-v1","unvanquished-unix-v1","openra-unix-v1","openhv-unix-v1","earth-2140-trilogy-unix-v1","rimworld-together-unix-v1","space-station-14-unix-v1","triplea-unix-v1","necesse-unix-v1","veloren-unix-v1","barotrauma-unix-v1","dont-starve-together-unix-v1","morrowind-unix-v1","team-fortress-2-unix-v1","counter-strike-2-unix-v1","trackmania-unix-v1","unturned-unix-v1","bombsquad-unix-v1","counter-strike-source-unix-v1","open-fortress-unix-v1","goldeneye-source-unix-v1","deus-ex-goty-edition-unix-v1","battlefield-1942-anthology-unix-v1","core-keeper-unix-v1","re-volt-rvgl-unix-v1","arma-cold-war-assault-remastered-unix-v1"].includes(identityProfile) ? "/" :
+        typeof recipe.cwd === "function"
+          ? recipe.cwd(port, ctx)
+          : recipe.cwd || path.dirname(binary);
+    } catch (error) {
+      portReservations.release(gameSlug, port);
+      throw error;
+    }
     if (shuttingDown || (gameSlug === "aneurism-iv" && managedJobs.get(communityServerId)?.canceled)) {
-      freePort(gameSlug, port);
+      portReservations.release(gameSlug, port);
       return { error: "Agent is shutting down or startup was canceled" };
     }
     let isolated;
     try {
       isolated = customerIsolationLaunch({ gameSlug, customerOwned: ctx.customerOwned, communityServerId, binary, args, home: hostHome, resourceLimits, identityProfile, settings: ctx.settings, startupPort:port, serverName:ctx.name, rconPassword:ctx.rconPassword, editionSlug:ctx.editionSlug, mod:ctx.mod });
     } catch {
-      freePort(gameSlug, port);
+      portReservations.release(gameSlug, port);
       return { error: "Customer runtime isolation could not be prepared. The server was not launched." };
     }
+    let inputIdentity;
     const spawnGame = () => {
       const launchMode=runtimeLaunchMode({isolated,communityServerId,gameSlug});
       if (launchMode === "aniv") return spawnAniv(port, ctx, {cwd,env:spawnEnv});
@@ -1118,15 +1099,26 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       if (!communityServerId) return spawn(binary, args, { cwd, env: spawnEnv, stdio: ["pipe", "pipe", "pipe"], detached: true });
       fs.mkdirSync(MANAGED_LOG_DIR, { recursive: true, mode: 0o700 });
       const fd = fs.openSync(path.join(MANAGED_LOG_DIR, `${communityServerId}.log`), "a", 0o600);
+      let input;
       try {
+        if (!isolated && process.platform === "linux" && ["minecraft-java", "minecraft-bedrock"].includes(gameSlug)) {
+          input = createManagedConsoleInput();
+          inputIdentity = consoleIdentity(input);
+        }
         const stdinMode = recipe.stdin ? "pipe" : "ignore";
         return isolated ? spawnCustomerRuntime(isolated, communityServerId, gameSlug, fd)
-          : spawn(binary, args, { cwd, env: spawnEnv, stdio: [stdinMode, fd, fd], detached: true });
+          : spawn(binary, args, { cwd, env: spawnEnv, stdio: [input ?? stdinMode, fd, fd], detached: true });
       } finally {
+        if (input !== undefined) fs.closeSync(input);
         fs.closeSync(fd);
       }
     };
-    const child = spawnGame();
+    let child;
+    try { child = spawnGame(); }
+    catch (error) {
+      portReservations.release(gameSlug, port);
+      throw error;
+    }
 
     const roomId = `room_${crypto.randomBytes(8).toString("hex")}`;
     const room = {
@@ -1147,6 +1139,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       port,
       pid: child.pid || null,
       processIdentity: processIdentity(child.pid),
+      consoleIdentity: inputIdentity,
       child,
       cwd,
       createdAt: Date.now(),

@@ -1,5 +1,7 @@
 /** Persistent managed-runtime manifest. No party room is stored here. */
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+import os from "node:os";
 import path from "node:path";
 
 const DEFAULT_STATE_DIR = "/var/lib/playbound-host/state";
@@ -21,6 +23,36 @@ export function processIdentity(pid) {
 
 export function isSameProcess(pid, identity) {
   return Boolean(identity && processIdentity(pid) === identity);
+}
+
+// The game holds a blocking FIFO as stdin. Unlink it before spawning so
+// only the running process retains it when the agent exits.
+export function createManagedConsoleInput() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pb-console-"));
+  const file = path.join(dir, "stdin");
+  try {
+    execFileSync("/usr/bin/mkfifo", ["-m", "600", file]);
+    return fs.openSync(file, fs.constants.O_RDWR | fs.constants.O_NOFOLLOW);
+  } finally {
+    fs.rmSync(file, { force: true });
+    fs.rmdirSync(dir);
+  }
+}
+
+export function consoleIdentity(fd) {
+  const stat = fs.fstatSync(fd, { bigint: true });
+  return stat.isFIFO() ? stat.dev + ":" + stat.ino : null;
+}
+
+export function writeManagedConsole(room, command) {
+  if (!room.consoleIdentity || !["minecraft-java", "minecraft-bedrock"].includes(room.gameSlug) ||
+      !["list\n", "stop\n"].includes(command) || !isSameProcess(room.pid, room.processIdentity)) return false;
+  let fd;
+  try {
+    fd = fs.openSync(`/proc/${room.pid}/fd/0`, fs.constants.O_WRONLY | fs.constants.O_NONBLOCK);
+    return consoleIdentity(fd) === room.consoleIdentity && fs.writeSync(fd, command) === Buffer.byteLength(command);
+  } catch { return false; }
+  finally { if (fd !== undefined) fs.closeSync(fd); }
 }
 
 export function missingManagedRuntimeReason(savedIdentity, currentIdentity) {

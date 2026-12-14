@@ -1,3 +1,4 @@
+import { writeManagedConsole } from "./managedRegistry.js";
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -32,13 +33,14 @@ export function parseBedrockList(text) {
 
 export async function bedrockConsoleCount(room) {
   const child = room.child;
-  if (!child?.stdin?.writable || child.exitCode !== null || child.signalCode) return null;
+  if (child && (child.exitCode !== null || child.signalCode)) return null;
+  if (!child?.stdin?.writable && !room.consoleIdentity) return null;
   let output = "";
   let file;
   let offset = 0;
   const capture = chunk => { output = (output + chunk.toString()).slice(-8192); };
   try {
-    if (child.stdout) child.stdout.on("data", capture);
+    if (child?.stdout) child.stdout.on("data", capture);
     else {
       if (!/^[a-f0-9]{24}$/i.test(room.communityServerId || "")) return null;
       const logs = process.env.GAME_HOST_MANAGED_LOG_DIR || "/var/lib/playbound-host/managed-logs";
@@ -47,7 +49,8 @@ export async function bedrockConsoleCount(room) {
       if (!stat.isFile() || stat.nlink !== 1) return null;
       offset = stat.size;
     }
-    child.stdin.write("list\n");
+    if (child?.stdin?.writable) child.stdin.write("list\n");
+    else if (!writeManagedConsole(room, "list\n")) return null;
     for (let i = 0; i < 15; i++) {
       await sleep(100);
       if (file) {
@@ -61,7 +64,7 @@ export async function bedrockConsoleCount(room) {
     }
   } catch { /* A room may stop during a poll. */ }
   finally {
-    child.stdout?.off("data", capture);
+    child?.stdout?.off("data", capture);
     if (file) await file.close();
   }
   return null;

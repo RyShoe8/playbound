@@ -33,3 +33,50 @@ export function startupReadyTimeout(recipe, identityProfile) {
   const value=Number(identityProfile ? recipe.identityStartupReadyTimeoutMs ?? recipe.startupReadyTimeoutMs : recipe.startupReadyTimeoutMs);
   return Number.isFinite(value) && value>0 ? value : 10_000;
 }
+
+export function createPortReservations(isFree) {
+  const leases = new Map();
+
+  function range(recipe, port) {
+    const stride = Math.max(1, Number(recipe.portStride) || 1);
+    return {
+      first: port,
+      last: port + Math.max(1, Number(recipe.portSpan) || (stride > 1 ? 2 : 1)) - 1,
+      protocol: recipe.protocol || "both",
+    };
+  }
+
+  return {
+    async allocate(recipe, slug) {
+      const stride = Math.max(1, Number(recipe.portStride) || 1);
+      for (let port = recipe.portStart; port <= recipe.portEnd; port += stride) {
+        const key = slug + ":" + port;
+        const candidate = range(recipe, port);
+        if (candidate.last > recipe.portEnd) break;
+        const overlaps = [...leases.values()].some(other =>
+          candidate.first <= other.last && other.first <= candidate.last &&
+          (candidate.protocol === other.protocol || candidate.protocol === "both" || other.protocol === "both"));
+        if (leases.has(key) || overlaps) continue;
+
+        // A second startup can enter as soon as the first OS probe yields.
+        leases.set(key, candidate);
+        let verified = false;
+        try {
+          let probe = port;
+          while (probe <= candidate.last && await isFree(probe, candidate.protocol)) probe++;
+          verified = probe > candidate.last;
+          if (verified) return port;
+        } finally {
+          if (!verified) leases.delete(key);
+        }
+      }
+      return null;
+    },
+    recover(recipe, slug, port) {
+      leases.set(slug + ":" + port, range(recipe || {}, port));
+    },
+    release(slug, port) {
+      leases.delete(slug + ":" + port);
+    },
+  };
+}
