@@ -28,6 +28,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { prepareZomboidStaging, firstZomboidConsoleInput } from "./projectZomboidStaging.js";
 import { setTimeout as sleep } from "node:timers/promises";
+import { prepareBedrock, bedrockConsoleCount } from "./bedrockRuntime.js";
 import { queryMinecraftJava } from "./minecraftJavaQuery.js";
 import { readCapturedLogFile } from "./managedLogs.js";
 import { isLinuxPortBound } from "./portReadiness.js";
@@ -637,6 +638,29 @@ export function createDedicatedRecipes(deps) {
       ],
     },
 
+    ...(process.env.PLAYBOUND_MINECRAFT_BEDROCK_STAGING === "1" ? {
+      "minecraft-bedrock": {
+        portStart: 39132, portEnd: 39149, protocol: "both",
+        binaries: gameBin("minecraft-bedrock", ["bedrock_server"]),
+        cwd: (_port, ctx) => serverDir("minecraft-bedrock-servers", ctx),
+        spawnEnv: (_port, ctx) => ({ HOME: serverDir("minecraft-bedrock-servers", ctx), LD_LIBRARY_PATH: path.join(GAMES_ROOT, "minecraft-bedrock") }),
+        stdin: keepStdinOpen, shutdownCommand: "stop\n", shutdownGraceMs: 30000,
+        startupReadyTimeoutMs: 120000, readinessRequirement: "accept Bedrock signaling and answer its player-list command",
+        args: (port, ctx) => {
+          requirePrivateOrOutboundStaging("Minecraft Bedrock");
+          prepareBedrock(path.join(GAMES_ROOT, "minecraft-bedrock"), serverDir("minecraft-bedrock-servers", ctx), port, serverName(ctx, "PlayBound Bedrock"), managedPlayerLimit(ctx));
+          return [];
+        },
+        waitReady: async (room, child, timeoutMs) => {
+          const deadline = Date.now() + timeoutMs;
+          while (Date.now() < deadline && child.exitCode === null && !child.signalCode) {
+            if (isLinuxPortBound(room.port, "tcp") && await bedrockConsoleCount(room)) return true;
+            await sleep(500);
+          }
+          return false;
+        },
+      },
+    } : {}),
     ...(process.env.PLAYBOUND_MINECRAFT_JAVA_STAGING === "1" ? {
       "minecraft-java": {
         portStart: 32930, portEnd: 32949, protocol: "tcp",

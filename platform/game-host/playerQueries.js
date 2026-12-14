@@ -5,6 +5,7 @@
  * "unknown" and must never be read as an empty server: rotation only retires
  * servers confirmed empty.
  */
+import { bedrockConsoleCount } from "./bedrockRuntime.js";
 import dgram from "node:dgram";
 import { randomBytes } from "node:crypto";
 import net from "node:net";
@@ -780,7 +781,7 @@ export async function queryRoomOccupancy(room) {
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
   if (slug === "minecraft-java" || (slug === "minecraft" && room.editionSlug === "java")) return queryMinecraftJava(room.port);
-  if (slug === "minecraft-bedrock" || (slug === "minecraft" && room.editionSlug === "bedrock")) return queryMinecraftBedrock(room.port);
+  if (slug === "minecraft-bedrock" || (slug === "minecraft" && room.editionSlug === "bedrock")) return await bedrockConsoleCount(room) ?? queryMinecraftBedrock(room.port);
   if (slug === "rust" || slug === "ark-survival-evolved") {
     const rust = slug === "rust";
     const options = rust ? { appId: 252490, zeroAppFolder: "rust" } : { appId: 346110, zeroAppFolder: "ark_survival_evolved" };

@@ -44,6 +44,7 @@ const WORLD_SOURCES = {
   morrowind: (folder) => ["morrowind-servers", folder, "server", "data"],
   // Paid-plan games (dedicatedRecipes.js). Each folder is the one that recipe writes the world to.
   "ark-survival-evolved": (folder) => ["ark-evolved-servers", folder, "ShooterGame", "Saved", "SavedArks"],
+  "minecraft-bedrock": (folder) => ["minecraft-bedrock-servers", folder, "worlds", "PlayBound"],
   "minecraft-java": (folder) => ["minecraft-java-servers", folder, "world"],
   "7-days-to-die": (folder) => ["seven-days-servers", folder, "data", "Saves", "Navezgane", "PlayBound"],
   "project-zomboid": (folder) => ["zomboid-servers", folder, "Saves", "Multiplayer", "PlayBound"],

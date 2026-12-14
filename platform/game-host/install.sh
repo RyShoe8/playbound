@@ -55,18 +55,18 @@ apt-get install -y --no-install-recommends \
 # so that service ran unmanaged for weeks; keep it off.
 systemctl disable --now openarena-server 2>/dev/null || true
 
-# Optional on some mirrors — do not fail the whole install if missing.
+# Optional on some mirrors â€” do not fail the whole install if missing.
 # (wesnoth-server is not one of these: noble has no such package at all, and
 # the server it does have is the wrong series. See the Wesnoth block below.)
 apt-get install -y --no-install-recommends wesnoth flightgear || true
 
-# ── Battle for Wesnoth: the server has to be the same series as the client ──
+# â”€â”€ Battle for Wesnoth: the server has to be the same series as the client â”€â”€
 #
 # Noble packages Wesnoth 1.16 and calls the server wesnoth-1.16-server; there
 # is no "wesnoth-server" at all, which is why that install has failed with
 # "Unable to locate package" since this box was built. Installing the 1.16
 # server would not have helped either: PlayBound's client recipe installs
-# 1.18.7, and Wesnoth multiplayer does not cross a series boundary — the room
+# 1.18.7, and Wesnoth multiplayer does not cross a series boundary â€” the room
 # would come up and nobody could join it, which is the Warzone version skew
 # in a different hat.
 #
@@ -81,33 +81,33 @@ else
     if apt-get install -y --no-install-recommends wesnoth-1.18-server; then
       echo "  wesnothd-1.18 installed from the Wesnoth PPA"
     else
-      echo "  WARN: wesnoth-1.18-server not in the PPA — falling back to 1.16, which 1.18 clients cannot join" >&2
+      echo "  WARN: wesnoth-1.18-server not in the PPA â€” falling back to 1.16, which 1.18 clients cannot join" >&2
       apt-get install -y --no-install-recommends wesnoth-1.16-server || true
     fi
   else
-    echo "  WARN: could not add ppa:pkg-games/wesnoth-devel — Wesnoth rooms will have no server" >&2
+    echo "  WARN: could not add ppa:pkg-games/wesnoth-devel â€” Wesnoth rooms will have no server" >&2
   fi
 fi
 
-# ── SteamCMD & Source Dedicated Server (TF2 / CS2) runtime ───────────────
+# â”€â”€ SteamCMD & Source Dedicated Server (TF2 / CS2) runtime â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 #
 # SRCDS is a 32-bit binary, so the libraries it needs are the i386 ones. Two
 # things were wrong here. The i386 architecture was never enabled, so any
 # ":i386" package could not be resolved at all. And libtinfo5/libncurses5
-# were asked for as amd64, which is not the arch that needs them — and which
+# were asked for as amd64, which is not the arch that needs them â€” and which
 # noble does not carry either way, having moved to ncurses 6.
 echo "==> Battle for Wesnoth server config (accept the whole 1.18 series)"
 WESNOTH_DIR="$GAMES_DIR/battle-for-wesnoth"
 mkdir -p "$WESNOTH_DIR"
 #
 # wesnothd's versions_accepted defaults to its own exact version, so a 1.18.5
-# server refuses a 1.18.7 client over a point release — the room starts and
+# server refuses a 1.18.7 client over a point release â€” the room starts and
 # nobody can join, which is precisely how Warzone was failing. Widening it to
 # the series is what lets any 1.18.x client in, and it costs nothing when the
 # versions happen to agree.
 #
 cat > "$WESNOTH_DIR/wesnothd.cfg" <<'WESNOTHCFG'
-# Managed by PlayBound install.sh — edits here are overwritten.
+# Managed by PlayBound install.sh â€” edits here are overwritten.
 #
 # Our clients install whatever 1.18.x the catalog points at, and the packaged
 # server is whatever the distro or PPA last shipped. Those drift apart by
@@ -153,7 +153,7 @@ for spec in "libtinfo5 amd64" "libtinfo5 i386" "libncurses5 amd64" "libncurses5 
     fi
   done < <(printf '%s' "$NCURSES_INDEX" | grep -oE "${nc_pkg}_[0-9][^\"]*_${nc_arch}[.]deb" | sort -u)
   if [[ -z "$nc_file" ]]; then
-    echo "  WARN: no $nc_pkg ($nc_arch) in the Ubuntu pool — SRCDS may not start" >&2
+    echo "  WARN: no $nc_pkg ($nc_arch) in the Ubuntu pool â€” SRCDS may not start" >&2
     continue
   fi
   if curl -fL --retry 3 -o "/tmp/$nc_file" "${NCURSES_POOL}${nc_file}"; then
@@ -163,7 +163,7 @@ done
 if (( ${#NCURSES5_DEBS[@]} > 0 )); then
   # One apt call, so an i386 package finds the i386 dependency it needs.
   apt-get install -y "${NCURSES5_DEBS[@]}" \
-    || echo "  WARN: ncurses 5 compatibility libraries would not install — TF2/CS2 hosting may fail" >&2
+    || echo "  WARN: ncurses 5 compatibility libraries would not install â€” TF2/CS2 hosting may fail" >&2
   rm -f "${NCURSES5_DEBS[@]}"
 fi
 
@@ -173,8 +173,8 @@ apt-get install -y --no-install-recommends \
   || echo "WARN: some ET runtime packages unavailable"
 
 # TES3MP server: everything it links is base system or bundled in its own lib/
-# (Boost 1.67), except LuaJIT — the server's whole plugin layer is Lua.
-apt-get install -y --no-install-recommends libluajit-5.1-2   || echo "WARN: libluajit-5.1-2 unavailable — TES3MP hosting will fail" >&2
+# (Boost 1.67), except LuaJIT â€” the server's whole plugin layer is Lua.
+apt-get install -y --no-install-recommends libluajit-5.1-2   || echo "WARN: libluajit-5.1-2 unavailable â€” TES3MP hosting will fail" >&2
 
 # Luanti was still Minetest on Ubuntu 24.04.
 if apt-cache show luanti-server >/dev/null 2>&1; then
@@ -209,7 +209,7 @@ chmod 755 "$MIRROR_ARCHIVE_DIR"
 echo "==> copy agent"
 # Every module index.js imports has to be listed here. This is an explicit list
 # rather than a glob, so a newly added file stays invisible until someone adds
-# it — and the agent then dies at startup importing a module that was never
+# it â€” and the agent then dies at startup importing a module that was never
 # copied. platform/src/lib/gameHost/chain.test.ts checks the two agree.
 cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/masterHedgewars.js" "$AGENT_SRC/recipes.js" "$AGENT_SRC/ensureGame.js" \
   "$AGENT_SRC/deusExHx.js" \
@@ -236,7 +236,7 @@ cp -f "$AGENT_SRC/index.js" "$AGENT_SRC/agentRoutes.js" "$AGENT_SRC/masterHedgew
   "$AGENT_SRC/openFortressUpdates.js" "$AGENT_SRC/openFortressPackage.py" "$AGENT_SRC/openFortressRuntime.js" "$AGENT_SRC/trackmaniaRuntime.js" "$AGENT_SRC/combinedArmsUpdates.js" "$AGENT_SRC/spaceStation14Runtime.js" \
   "$AGENT_SRC/pairedRuntimeUpdates.js" "$AGENT_SRC/pairedRuntimeArchive.py" "$AGENT_SRC/pairedRuntimeProfiles.json" "$AGENT_SRC/pairedRuntimeEnroll.js" \
   "$AGENT_SRC/reviewedComponentUpdates.js" "$AGENT_SRC/reviewedComponentProfiles.json" "$AGENT_SRC/reviewedComponentArchive.py" \
-  "$AGENT_SRC/aneurismUpdateCompatibility.js" "$AGENT_SRC/projectZomboidStaging.js" "$AGENT_SRC/minecraftJavaQuery.js" "$AGENT_SRC/arkEvolvedStaging.js" "$AGENT_SRC/valheimReadiness.js" "$AGENT_SRC/satisfactoryReadiness.js" \
+  "$AGENT_SRC/aneurismUpdateCompatibility.js" "$AGENT_SRC/projectZomboidStaging.js" "$AGENT_SRC/minecraftJavaQuery.js" "$AGENT_SRC/bedrockRuntime.js" "$AGENT_SRC/arkEvolvedStaging.js" "$AGENT_SRC/valheimReadiness.js" "$AGENT_SRC/satisfactoryReadiness.js" \
   "$AGENT_SRC/dedicatedRecipes.js" "$AGENT_SRC/arma3.js" "$AGENT_SRC/armaCwr.js" "$AGENT_SRC/armaCwrQuery.js" "$AGENT_SRC/barotraumaRuntime.js" "$AGENT_SRC/rimworldControl.js" "$AGENT_SRC/rimworldDifficulty.json" "$AGENT_SRC/anivControl.js" \
   "$AGENT_SRC/package.json" "$AGENT_DIR/"
 install -d "$AGENT_DIR/tools"
@@ -385,7 +385,7 @@ if [[ ! -x "$FREECIV_DIR/run-server" ]]; then
   fi
   echo "  installed Freeciv ${FREECIV_VERSION} server under $FREECIV_DIR"
 fi
-# Always refresh wrapper — meson installs libfreeciv.so under lib/, not on the default loader path.
+# Always refresh wrapper â€” meson installs libfreeciv.so under lib/, not on the default loader path.
 if [[ -x "$FREECIV_DIR/bin/freeciv-server" ]]; then
   cat > "$FREECIV_DIR/run-server" <<'EOF'
 #!/usr/bin/env bash
@@ -411,7 +411,7 @@ elif curl -fL --retry 2 -o "$YSOCCER_DIR/ysoccer-server.jar" "$YSOCCER_JAR_URL";
   echo "  downloaded ysoccer-server.jar"
 else
   rm -f "$YSOCCER_DIR/ysoccer-server.jar"
-  echo "  release asset missing — building dedicated server from upstream source"
+  echo "  release asset missing â€” building dedicated server from upstream source"
   apt-get install -y --no-install-recommends openjdk-21-jdk-headless 2>/dev/null \
     || apt-get install -y --no-install-recommends openjdk-17-jdk-headless
   YBUILD="/tmp/ysoccer-build-$$"
@@ -446,7 +446,7 @@ echo "==> Xonotic dedicated (large download; skip with SKIP_XONOTIC=1)"
 XON_DIR="$GAMES_DIR/xonotic"
 mkdir -p "$XON_DIR"
 if [[ "${SKIP_XONOTIC:-0}" == "1" ]]; then
-  echo "  SKIP_XONOTIC=1 — leaving xonotic untouched"
+  echo "  SKIP_XONOTIC=1 â€” leaving xonotic untouched"
 elif [[ "$WITH_HEAVY" -eq 1 || ! -x "$XON_DIR/xonotic-linux64-dedicated" ]]; then
   if [[ ! -x "$XON_DIR/xonotic-linux64-dedicated" ]]; then
     curl -fL --retry 3 --max-filesize 1238439495 -o /tmp/xonotic.zip "https://download.evil-ant-colony.org/xonotic/xonotic-0.8.6.zip"
@@ -462,7 +462,7 @@ if [[ "$WITH_HEAVY" -eq 1 ]]; then
   echo "==> --with-heavy: Xonotic handled above (Unvanquished still manual)"
 fi
 
-# ── TES3MP dedicated (Morrowind multiplayer) ─────────────────────────────
+# â”€â”€ TES3MP dedicated (Morrowind multiplayer) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 #
 # The server-only tarball from the same 0.8.1 release the launcher installs to
 # players, and pinned to the exact asset rather than "latest" for two reasons.
@@ -470,11 +470,11 @@ fi
 # the same build hashes as the client archive (68954091c5-6da3fdea59), so
 # pinning is what guarantees they agree. And 0.8.1 has been the newest release
 # since May 2022, with the only later tag being a VR respin that ships no
-# server — "latest" would eventually resolve to something wrong on its own.
+# server â€” "latest" would eventually resolve to something wrong on its own.
 #
 # 11 MB, no game assets: the server syncs state and never loads Morrowind's
 # data files. The layout under TES3MP-server/ is what recipes.js already
-# expects — tes3mp-server.x86_64 beside a server/ tree of Lua, and a stock
+# expects â€” tes3mp-server.x86_64 beside a server/ tree of Lua, and a stock
 # tes3mp-server-default.cfg whose keys the per-room config mirrors.
 echo "==> TES3MP dedicated (Morrowind multiplayer)"
 TES3MP_DIR="$GAMES_DIR/morrowind"
@@ -493,7 +493,7 @@ fi
 if [[ -f "$TES3MP_DIR/tes3mp-server.x86_64" ]]; then
   echo "  TES3MP server ready at $TES3MP_DIR/tes3mp-server.x86_64"
 else
-  echo "  WARN: TES3MP server missing — Morrowind parties cannot be hosted" >&2
+  echo "  WARN: TES3MP server missing â€” Morrowind parties cannot be hosted" >&2
 fi
 
 echo "==> Python 3.14 (private, for BombSquad)"
@@ -502,7 +502,7 @@ if [[ ! -x "$PY314_DIR/bin/python3" ]]; then
   mkdir -p "$PY314_DIR"
   curl -fsSL --retry 3 "https://github.com/astral-sh/python-build-standalone/releases/download/20260924/cpython-3.14.7%2B20260924-x86_64-unknown-linux-gnu-install_only.tar.gz" \
     | tar -xz --strip-components=1 -C "$PY314_DIR" \
-    || echo "WARN: Python 3.14 download failed — BombSquad cannot start" >&2
+    || echo "WARN: Python 3.14 download failed â€” BombSquad cannot start" >&2
 fi
 
 echo "==> Hypersomnia dedicated (headless AppImage)"
@@ -626,7 +626,7 @@ if [[ ! -x "$ET_DIR/etlded" && ! -x "$ET_DIR/etlded.x86_64" ]]; then
   fi
   chmod +x "$ET_DIR"/etlded* "$ET_DIR"/etl* 2>/dev/null || true
 fi
-# Official 2.60b etmain assets — required pak0.pk3; overlay when missing, not when etmain merely non-empty.
+# Official 2.60b etmain assets â€” required pak0.pk3; overlay when missing, not when etmain merely non-empty.
 ET_OVERLAY_URL="${ET_LEGACY_OVERLAY_URL:-https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/launcher-packages/games/wolfenstein-enemy-territory/ET-260b-Base-Data.zip}"
 if [[ ! -f "$ET_DIR/etmain/pak0.pk3" ]]; then
   curl -fL --retry 3 -o /tmp/et-base.zip "$ET_OVERLAY_URL"
@@ -694,7 +694,7 @@ fi
 # The server has to be the same build as the client, or nobody can join.
 #
 # Warzone refuses a client whose netcode version differs from the host's, and
-# says so as "Your game version does not match the host" — with no version
+# says so as "Your game version does not match the host" â€” with no version
 # printed on either side, so it reads as a broken server rather than a version
 # skew. Ubuntu ships 4.3.x; the launcher installs whatever the latest GitHub
 # release is (4.7 at the time of writing), so the apt package could never host
@@ -703,10 +703,10 @@ fi
 # So the upstream .deb from that same release is installed over it, which keeps
 # the two tracking each other: the launcher's recipe and this both resolve
 # Warzone2100/warzone2100 releases/latest.
-echo "==> Warzone 2100 (upstream build — apt's is too old to host for our clients)"
+echo "==> Warzone 2100 (upstream build â€” apt's is too old to host for our clients)"
 WZ_DEB_URL="$(curl -fsSL https://api.github.com/repos/Warzone2100/warzone2100/releases/latest   | grep -oE 'https://[^"]+warzone2100_ubuntu24\.04_amd64\.deb' | head -n1 || true)"
 if [[ -z "$WZ_DEB_URL" ]]; then
-  echo "  WARN: could not resolve the current Warzone release — keeping whatever is installed" >&2
+  echo "  WARN: could not resolve the current Warzone release â€” keeping whatever is installed" >&2
 else
   WZ_UPSTREAM_VER="$(basename "$(dirname "$WZ_DEB_URL")")"
   WZ_HAVE_VER="$(dpkg-query -W -f='${Version}' warzone2100 2>/dev/null || true)"
@@ -723,7 +723,7 @@ else
     #   trying to overwrite '/usr/share/doc/warzone2100/ScriptingManual.htm',
     #   which is also in package warzone2100-data
     #
-    # Removing that package first is what lets the install proceed — apt
+    # Removing that package first is what lets the install proceed â€” apt
     # already reports it as no longer required once the upstream build is the
     # one being installed. It takes warzone2100 with it, which is the point.
     if dpkg-query -W -f='${Status}' warzone2100-data 2>/dev/null | grep -q "install ok installed"; then
@@ -737,14 +737,14 @@ else
     else
       # Leaving the box with no Warzone at all would be worse than leaving it
       # with one that cannot host: put the distro build back.
-      echo "  WARN: upstream Warzone package would not install — restoring the distro build; hosting will fail on version mismatch" >&2
+      echo "  WARN: upstream Warzone package would not install â€” restoring the distro build; hosting will fail on version mismatch" >&2
       apt-get install -y --no-install-recommends warzone2100 || true
     fi
     rm -f /tmp/warzone2100-upstream.deb
   fi
 fi
 
-echo "==> Warzone 2100 (run-server wrapper — skip apt bwrap, no /dev/dri on VPS)"
+echo "==> Warzone 2100 (run-server wrapper â€” skip apt bwrap, no /dev/dri on VPS)"
 WZ_DIR="$GAMES_DIR/warzone-2100"
 mkdir -p "$WZ_DIR"
 WZ_REAL=""
@@ -757,7 +757,7 @@ for cand in /usr/games/warzone2100.real \
   fi
 done
 if [[ -z "$WZ_REAL" ]]; then
-  # Only Ubuntu's package has a .real — it wraps the game in a bwrap launcher
+  # Only Ubuntu's package has a .real â€” it wraps the game in a bwrap launcher
   # script and puts the actual binary beside it under that name. The upstream
   # package installs a plain executable with no wrapper, so there is nothing to
   # step around and the binary itself is the right target. A wrapper script is
@@ -777,7 +777,7 @@ EOF
   chmod +x "$WZ_DIR/run-server"
   echo "  Warzone run-server -> $WZ_REAL"
 else
-  echo "  WARN: no runnable warzone2100 binary found — dedicated hosting will fail on this box"
+  echo "  WARN: no runnable warzone2100 binary found â€” dedicated hosting will fail on this box"
 fi
 
 echo "==> Warzone 2100 autohost config"
@@ -871,9 +871,9 @@ EOF
   chmod +x "$TRIPLEA_DIR/run-server"
   echo "  TripleA headless ready under $TRIPLEA_DIR"
 elif [[ -z "$HEADLESS_JAR" ]]; then
-  echo "  WARN: TripleA headless jar not found — party hosting unavailable until installed"
+  echo "  WARN: TripleA headless jar not found â€” party hosting unavailable until installed"
 elif [[ ! -x "$TRIPLEA_JAVA_DIR/bin/java" ]]; then
-  echo "  WARN: Temurin 25 JRE missing — TripleA headless cannot start"
+  echo "  WARN: Temurin 25 JRE missing â€” TripleA headless cannot start"
 fi
 
 chown -R playbound:playbound "$GAMES_DIR" "$INSTALL_ROOT/jre"
@@ -1041,7 +1041,7 @@ MemoryHigh=400M
 CPUQuota=100%
 EOF
 
-# Package enable flag — sed is not enough when the line is commented differently.
+# Package enable flag â€” sed is not enough when the line is commented differently.
 if [[ -f /etc/default/coturn ]]; then
   if grep -q '^TURNSERVER_ENABLED=' /etc/default/coturn; then
     sed -i 's/^TURNSERVER_ENABLED=.*/TURNSERVER_ENABLED=1/' /etc/default/coturn
@@ -1059,7 +1059,7 @@ cp -f "$AGENT_SRC/playbound-community-hosting.timer" /etc/systemd/system/playbou
 systemctl daemon-reload
 systemctl enable --now playbound-community-hosting.timer
 
-# Free :3478 — a leftover turnserver from a prior config probe (or a failed
+# Free :3478 â€” a leftover turnserver from a prior config probe (or a failed
 # unit) will make systemd start fail with errno=98 (EADDRINUSE).
 systemctl stop coturn 2>/dev/null || true
 pkill -x turnserver 2>/dev/null || true
@@ -1076,7 +1076,7 @@ fi
 if timeout 2s turnserver -c /etc/turnserver.conf --log-file=stdout -n >/tmp/coturn-check.log 2>&1; then
   echo "  coturn config OK"
 else
-  # timeout exits 124 on success-path (still running when killed) — that is fine.
+  # timeout exits 124 on success-path (still running when killed) â€” that is fine.
   code=$?
   if [[ "$code" -eq 124 ]]; then
     echo "  coturn config OK"
@@ -1092,7 +1092,7 @@ if ! systemctl enable coturn; then
   echo "  WARN: could not enable coturn"
 fi
 if ! systemctl restart coturn; then
-  echo "  WARN: coturn failed to start — party WebRTC TURN may be degraded."
+  echo "  WARN: coturn failed to start â€” party WebRTC TURN may be degraded."
   journalctl -u coturn -n 40 --no-pager || true
   ss -ulnp | grep ':3478' || true
 else
