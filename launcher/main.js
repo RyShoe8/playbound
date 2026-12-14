@@ -10508,10 +10508,108 @@ async function openModFolder(slug) {
   return { status: "opened", dir: info.dir };
 }
 
+/** Start a program through the Windows shell so its own UAC prompt can appear. */
+function startWithShell(file, args = []) {
+  const quote = (value) => `'${String(value).replace(/'/g, "''")}'`;
+  const argList = args.length ? ` -ArgumentList @(${args.map(quote).join(",")})` : "";
+  const script = `Start-Process -FilePath ${quote(file)}${argList}`;
+  return new Promise((resolve, reject) => {
+    execFile(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")],
+      { windowsHide: true, timeout: 60_000 },
+      (err) => (err ? reject(err) : resolve())
+    );
+  });
+}
+
+const importUninstallWatches = new Map();
+
+/** Drop the library entry once the store or uninstaller has removed the files. */
+function watchImportRemoval(slug, record) {
+  clearInterval(importUninstallWatches.get(slug));
+  const target = record.exe || record.dir;
+  if (!target) return;
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const gone = !fs.existsSync(target);
+    if (!gone && Date.now() - started < 30 * 60_000) return;
+    clearInterval(timer);
+    importUninstallWatches.delete(slug);
+    if (!gone) return;
+    const state = loadState();
+    if (!state[slug]?.custom) return;
+    delete state[slug];
+    saveState(state);
+    scheduleQuietLibrarySyncRetry();
+    notifyUninstalled(slug);
+  }, 3000);
+  importUninstallWatches.set(slug, timer);
+}
+
+/**
+ * Uninstall a game PlayBound imported from another store or folder.
+ * The store or the game's own uninstaller removes the files; PlayBound only
+ * starts it and then forgets the game once the files are gone.
+ */
+async function confirmAndUninstallImport(slug) {
+  const record = { ...loadState()[slug], slug };
+  const title = record.title || slug;
+  const { planImportUninstall } = require("./services/importUninstall");
+  const plan = planImportUninstall(record, await listUninstallRegistryDump());
+  if (!plan) {
+    const { response } = await askBranded({
+      type: "warning",
+      tone: "danger",
+      eyebrow: "Uninstall",
+      icon: "trash",
+      buttons: ["Remove from Library", "Cancel"],
+      buttonStyles: ["danger", "ghost"],
+      defaultId: 1,
+      cancelId: 1,
+      title: "Uninstall game",
+      message: `PlayBound can't find an uninstaller for ${title}.`,
+      detail: "Uninstall it from the store app that installed it, or from Windows Settings > Apps. You can remove it from your PlayBound library now; its files stay on this PC.",
+    });
+    if (response !== 0) return { status: "cancelled" };
+    const state = loadState();
+    delete state[slug];
+    saveState(state);
+    scheduleQuietLibrarySyncRetry();
+    notifyUninstalled(slug);
+    return { status: "uninstalled", dir: null };
+  }
+  const { response } = await askBranded({
+    type: "warning",
+    tone: "danger",
+    eyebrow: "Uninstall",
+    icon: "trash",
+    buttons: ["Uninstall", "Cancel"],
+    buttonStyles: ["danger", "ghost"],
+    defaultId: 1,
+    cancelId: 1,
+    title: "Uninstall game",
+    message: `Uninstall ${title}?`,
+    detail: plan.kind === "steam"
+      ? "Steam will open its uninstall confirmation. PlayBound removes the game from your library once Steam has deleted it."
+      : "The game's own uninstaller will open. PlayBound removes the game from your library once its files are gone.",
+  });
+  if (response !== 0) return { status: "cancelled" };
+  if (plan.kind === "steam") {
+    await ensureSteamRunning();
+    await safeOpenExternal(plan.url, { skipUtm: true });
+  } else {
+    await startWithShell(plan.file, plan.args);
+  }
+  watchImportRemoval(slug, record);
+  return { status: "handed-off", handler: plan.kind };
+}
+
 async function confirmAndUninstallGame(slug, editionSlug = null) {
   const state = loadState();
   const info = state[slug];
   if (!info) throw new Error("Game is not installed");
+  if (info.custom && process.platform === "win32") return confirmAndUninstallImport(slug);
   const entry = catalogEntry(slug);
   const title = entry?.title || slug;
   const target = editionSlug ? info.editions?.[editionSlug] || info : info;
@@ -11273,12 +11371,27 @@ function listInstalledGames() {
       editionName: game.editionName || null,
       installedEditions: editions,
       custom: isCustom,
+      // Imported games can only be uninstalled by the store or the game's own
+      // uninstaller; offer the button where one of those exists.
+      canUninstall: isCustom
+        ? process.platform === "win32" && importUninstallAvailable({ ...raw, slug })
+        : true,
     });
   }
   games.sort((a, b) => String(a.title).localeCompare(String(b.title)));
   return require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(games, [], (alias, owner) => {
     (owner.libraryAliases ||= []).push(alias.slug);
   });
+}
+
+const importUninstallCache = new Map();
+function importUninstallAvailable(record) {
+  const key = `${record.slug}|${record.dir || ""}`;
+  const hit = importUninstallCache.get(key);
+  if (hit && Date.now() - hit.time < 5 * 60_000) return hit.value;
+  const value = require("./services/importUninstall").canUninstallImport(record);
+  importUninstallCache.set(key, { time: Date.now(), value });
+  return value;
 }
 
 let externalModCache;

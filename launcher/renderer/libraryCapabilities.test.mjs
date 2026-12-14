@@ -93,6 +93,7 @@ test("installed payload preserves canonical multiplayer and unknown values", () 
     catalogEntry: (slug) => slug === "online" ? { isMultiplayer: true, multiplayer: false } : null,
     resolveMediaUrl: () => null, libraryCloudSavesSupported: (slug) => slug === "online",
     require: (name) => name.endsWith("/uniqueLibraryInstalls") ? requireCjs("./services/uniqueLibraryInstalls.js")
+      : name.endsWith("/importUninstall") ? requireCjs("./services/importUninstall.js")
       : ({ storeControllerSupport: () => null }) };
   vm.createContext(c);
   vm.runInContext(main.slice(main.indexOf("function listInstalledGames("), main.indexOf("function listInstalledMods(")), c);
