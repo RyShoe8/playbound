@@ -748,30 +748,27 @@ function stopRoom(room) {
   // A recovered room has no ChildProcess handle. Never signal a reused PID.
   if (pid && room.processIdentity && isSameProcess(pid, room.processIdentity)) {
     if (unixIdentity) try { process.kill(pid, "SIGTERM"); } catch { /* Root stop still confirms the whole scope. */ }
-    const members = processGroupMembers(pid);
+    const members = processGroupMembers(pid, { includeDescendants: room.gameSlug === "bombsquad" && !unixIdentity });
     try {
       if (graceful) room.child.stdin.write(shutdownRecipe.shutdownCommand);
     } catch {
       // Fall back to the normal signal path if the console pipe has closed.
       graceful = false;
     }
-    if (!graceful && !unixIdentity) try {
-      // Only signal a group when this room owns it. Legacy party processes
-      // inherited the agent's group and must be stopped by PID alone.
-      if (members.some((member) => member.pid === pid)) process.kill(-pid, "SIGTERM");
-      else process.kill(pid, "SIGTERM");
-    } catch {
-      try {
-        room.child?.kill("SIGTERM");
-      } catch {
-        /* already dead */
+    if (!graceful && !unixIdentity) {
+      const signal = shutdownRecipe?.shutdownSignal || "SIGTERM";
+      // Only signal a group when this room owns it.
+      const ownsGroup = members.some((member) => member.pid === pid);
+      for (const member of members) {
+        if (!member.inGroup && isSameProcess(member.pid, member.identity)) {
+          try { process.kill(member.pid, signal); } catch { /* already exited */ }
+        }
       }
-    }
-    if (!graceful && !unixIdentity) try {
-      // Also send direct SIGTERM to child
-      room.child?.kill("SIGTERM");
-    } catch {
-      /* already dead */
+      try {
+        process.kill(ownsGroup ? -pid : pid, signal);
+      } catch {
+        try { room.child?.kill(signal); } catch { /* already exited */ }
+      }
     }
 
     // Bound a console save/quit, or force a non-console process down quickly.

@@ -38,7 +38,8 @@ export function recoveredManagedRoomExited(room, sameProcess = isSameProcess) {
   return Boolean(room.communityServerId && !room.child && !sameProcess(room.pid, room.processIdentity));
 }
 
-export function processGroupMembers(leaderPid) {
+export function processGroupMembers(leaderPid, { includeDescendants = false } = {}) {
+  const children = new Map();
   const members = [];
   try {
     for (const name of fs.readdirSync('/proc')) {
@@ -47,12 +48,32 @@ export function processGroupMembers(leaderPid) {
       try {
         const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
         const fields = stat.slice(stat.lastIndexOf(')') + 2).trim().split(/\s+/);
-        if (Number(fields[2]) !== leaderPid) continue;
+        const ownsGroup = Number(fields[2]) === leaderPid;
+        if (!ownsGroup && !includeDescendants) continue;
         const identity = processIdentity(pid);
-        if (identity) members.push({ pid, identity });
+        if (!identity || identity.split(":")[1] !== fields[19]) continue;
+        const member = { pid, identity, inGroup: ownsGroup };
+        if (ownsGroup) members.push(member);
+        if (includeDescendants) {
+          const parent = Number(fields[1]);
+          if (!children.has(parent)) children.set(parent, []);
+          children.get(parent).push(member);
+        }
       } catch { /* process exited */ }
     }
   } catch { /* non-Linux test environment */ }
+  if (includeDescendants) {
+    const pending = [leaderPid];
+    const seen = new Set(pending);
+    while (pending.length) {
+      for (const child of children.get(pending.pop()) || []) {
+        if (seen.has(child.pid)) continue;
+        seen.add(child.pid);
+        pending.push(child.pid);
+        if (!child.inGroup) members.push(child);
+      }
+    }
+  }
   return members;
 }
 

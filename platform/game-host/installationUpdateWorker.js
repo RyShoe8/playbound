@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { validateAneurismUpdate } from "./aneurismUpdateCompatibility.js";
 import { INSTALLATION_TARGETS, verifyInstallation, prepareInstallationLinks, restoreInstallationLinks } from "./installationTargets.js";
 import { restoreSteamAssets } from "./steamMasterCache.js";
 import { restoreMaster, restoreMasterFile } from "./coldMasterCache.js";
@@ -327,6 +328,9 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
     if (job.action === "update" && target.appId && (original.branch || "public") !== (verified.branch || "public")) {
       throw new Error("SteamCMD changed the installed branch; activation was refused");
     }
+    if (job.key === "aneurism-iv" && job.action === "update") {
+      validateAneurismUpdate(activePath, prepared);
+    }
     if (job.key === "openra") validateOpenRABaseline(prepared);
     if (await scan(job.key, gamesRoot)) throw new Error("An affected process appeared; activation was refused");
     if (fs.existsSync(backup)) throw new Error("Rollback destination already exists");
@@ -366,7 +370,7 @@ export async function runInstallationUpdate({ id, stateDir, gamesRoot }, { run =
     const uncertain = activated || (job.status === "activating" && !fs.existsSync(activePath));
     phase(uncertain ? "interrupted" : "failed", uncertain
       ? "Activation needs operator inspection. New starts remain blocked; the rollback copy is retained."
-      : error instanceof Error && /^(HX|Open Fortress|Paired runtime|Reviewed component|Not enough|An affected|SS14|Unvanquished|OpenMoHAA|ET Legacy|FlightGear|RimWorld|Xonotic|Native package|Legacy|SteamCMD|Mindustry|OpenRA|OpenHV|OpenE2140|Hypersomnia|AssaultCube|Factorio|Terraria|Update command|Update stopped|Cannot verify|Barotrauma|Unexpected Barotrauma|Invalid Barotrauma)/.test(error.message)
+      : error instanceof Error && /^(ANEURISM|HX|Open Fortress|Paired runtime|Reviewed component|Not enough|An affected|SS14|Unvanquished|OpenMoHAA|ET Legacy|FlightGear|RimWorld|Xonotic|Native package|Legacy|SteamCMD|Mindustry|OpenRA|OpenHV|OpenE2140|Hypersomnia|AssaultCube|Factorio|Terraria|Update command|Update stopped|Cannot verify|Barotrauma|Unexpected Barotrauma|Invalid Barotrauma)/.test(error.message)
         ? error.message : "Update failed before activation; the previous installation was preserved");
     // Retain partial staging files for diagnosis. Never recurse into customer save links.
   }

@@ -68,6 +68,8 @@ export function editionPagePath(gameSlug: string, edition: { slug: string; virtu
  * The base game is synthesized, never stored. A row for it has to be curated
  * twice and adds a choice that is not one, so new ones are refused.
  */
-export function isBaseGameEditionRow(edition: { slug?: string | null; type?: string | null }): boolean {
+export function isBaseGameEditionRow(edition: { gameSlug?: string | null; slug?: string | null; type?: string | null }): boolean {
+  // Mojang ships two distinct clients with incompatible vanilla server protocols.
+  if (edition.gameSlug === "minecraft" && (edition.slug === "java" || edition.slug === "bedrock")) return false;
   return edition.slug === "official" || edition.type === "official";
 }
