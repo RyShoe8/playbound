@@ -1,3 +1,4 @@
+import { parseSatisfactoryOccupancy } from "./satisfactoryReadiness.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -32,4 +33,11 @@ test("Satisfactory uses a private network and backs up only the selected room's 
   restoreWorldBackup(room.partyId, "satisfactory", backup.id, 3, home);
   assert.equal(fs.readFileSync(checkpoint, "utf8"), "factory");
   assert.equal(fs.readFileSync(settings, "utf8"), "second settings");
+});
+
+test("Satisfactory occupancy distinguishes an empty server from missing or inconsistent data", () => {
+  assert.deepEqual(parseSatisfactoryOccupancy({numConnectedPlayers: 0, playerLimit: 4}), {players: 0, maxPlayers: 4, bots: 0});
+  assert.equal(parseSatisfactoryOccupancy({numConnectedPlayers: 3, playerLimit: 4}).players, 3);
+  assert.equal(parseSatisfactoryOccupancy({numConnectedPlayers: 5, playerLimit: 4}), null);
+  assert.equal(parseSatisfactoryOccupancy({playerLimit: 4}), null);
 });

@@ -1,3 +1,4 @@
+import { palBinary, preparePalworld, savePalworld, waitForPalworld } from "./palworldStaging.js";
 /**
  * Server recipes for games offered on the paid Dedicated plan.
  *
@@ -728,6 +729,25 @@ export function createDedicatedRecipes(deps) {
           }
           return false;
         },
+      },
+    } : {}),
+    ...(process.env.PLAYBOUND_PALWORLD_STAGING === "1" ? {
+      palworld: {
+        portStart: 33010, portEnd: 33029, portStride: 3, portSpan: 3, protocol: "both",
+        binaries: gameBin("palworld", [palBinary]),
+        resolveBinary: (candidates, ctx) => firstExisting(ctx?.partyId
+          ? [path.join(serverDir("palworld-servers", ctx), palBinary), ...candidates] : candidates),
+        cwd: (_port, ctx) => serverDir("palworld-servers", ctx),
+        spawnEnv: (_port, ctx) => ({ HOME: serverDir("palworld-servers", ctx) }),
+        prepareSpawn: async (port, ctx) => {
+          requirePrivateStaging("Palworld");
+          await preparePalworld(path.join(GAMES_ROOT, "palworld"), serverDir("palworld-servers", ctx), port,
+            managedPlayerLimit(ctx), serverName(ctx, "PlayBound"));
+        },
+        args: port => ["Pal", "-useperfthreads", "-port=" + port, "-queryport=" + (port + 2)],
+        saveBeforeManagedStop: savePalworld, waitReady: waitForPalworld, startupReadyTimeoutMs: 180000,
+        shutdownSignal: "SIGINT", shutdownSignalGraceMs: 45000,
+        readinessRequirement: "answer its authenticated player-list request",
       },
     } : {}),
     ...(process.env.PLAYBOUND_RUST_STAGING === "1" ? {

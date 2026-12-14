@@ -48,6 +48,7 @@ const WORLD_SOURCES = {
   "minecraft-java": (folder) => ["minecraft-java-servers", folder, "world"],
   "7-days-to-die": (folder) => ["seven-days-servers", folder, "data", "Saves", "Navezgane", "PlayBound"],
   "project-zomboid": (folder) => ["zomboid-servers", folder, "Saves", "Multiplayer", "PlayBound"],
+  palworld: (folder) => ["palworld-servers", folder, "Pal", "Saved", "SaveGames"],
   satisfactory: (folder) => ["satisfactory-servers", folder, ".config", "Epic", "FactoryGame", "Saved", "SaveGames", "server"],
   rust: (folder) => ["rust-servers", folder, "server", "playbound"],
   valheim: (folder) => ["valheim-servers", folder, "worlds_local"],

@@ -1,3 +1,4 @@
+import { palworldOccupancy } from "./palworldStaging.js";
 /**
  * Player counts for managed rooms, asked of each server on its local port.
  *
@@ -6,6 +7,7 @@
  * servers confirmed empty.
  */
 import { queryNativeConsole } from "./nativeConsoleQuery.js";
+import { querySatisfactoryOccupancy } from "./satisfactoryReadiness.js";
 import { parseZomboidPlayers } from "./projectZomboidStaging.js";
 import { bedrockConsoleCount } from "./bedrockRuntime.js";
 import dgram from "node:dgram";
@@ -751,7 +753,7 @@ const TCP_CLIENT_GAMES = new Set(["freeciv", "battle-for-wesnoth", "triplea", "h
 
 /** Games this module can answer for, so the platform knows to ask. */
 export const LOCAL_QUERY_GAMES = new Set([
-  "minecraft-java", "minecraft-bedrock", "minecraft", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse",
+  "minecraft-java", "minecraft-bedrock", "minecraft", "palworld", "satisfactory", "project-zomboid", "valheim", "rust", "ark-survival-evolved", "red-eclipse",
   "deus-ex-goty-edition",
   "soldier-of-fortune-platinum-edition",
   ...QUAKE3_GAMES, ...A2S_GAMES, "mindustry", "assaultcube", "space-station-14", "morrowind",
@@ -782,6 +784,8 @@ async function queryMinecraftBedrock(port) {
 export async function queryRoomOccupancy(room) {
   if (!room || !Number.isInteger(room.port)) return null;
   const slug = room.gameSlug;
+  if (slug === "palworld") return palworldOccupancy(room);
+  if (slug === "satisfactory") return querySatisfactoryOccupancy(room);
   if (slug === "project-zomboid") return queryNativeConsole(room, "players\n", parseZomboidPlayers);
   if (slug === "minecraft-java" || (slug === "minecraft" && room.editionSlug === "java")) return queryMinecraftJava(room.port);
   if (slug === "minecraft-bedrock" || (slug === "minecraft" && room.editionSlug === "bedrock")) return await bedrockConsoleCount(room) ?? queryMinecraftBedrock(room.port);

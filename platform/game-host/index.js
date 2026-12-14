@@ -1679,7 +1679,7 @@ const server = http.createServer(async (req, res) => {
         const profile = managedJobs.get(serverId)?.identityProfile;
         const active = byManaged.get(serverId);
         const running = Boolean((active && rooms.has(active)) || managedJobs.get(serverId)?.status === "pending");
-        if (running && (fn === "restoreWorldBackup" || ((profile || gameSlug === "rust") && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
+        if (running && (fn === "restoreWorldBackup" || ((profile || gameSlug === "rust" || gameSlug === "palworld") && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
         return profile ? runIsolatedWorldBackup(fn,args) : runWorldBackup(fn,args);
       });
       try {
@@ -1716,6 +1716,14 @@ const server = http.createServer(async (req, res) => {
       if (room) {
         const pid = room.pid;
         const identity = room.processIdentity;
+        const save = recipes[room.gameSlug]?.saveBeforeManagedStop;
+        if (save && isSameProcess(pid, identity)) {
+          try { await save(room); }
+          catch {
+            json(res, 503, { error: "World save unconfirmed. The server is still running. Retry the stop." });
+            return;
+          }
+        }
         const stopWaitMs = stopRoom(room);
         if (room.stopPromise && !(await room.stopPromise)) {
           json(res, 500, { error: "Customer runtime scope did not confirm shutdown" });
