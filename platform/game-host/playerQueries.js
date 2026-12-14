@@ -6,6 +6,7 @@ import { palworldOccupancy } from "./palworldStaging.js";
  * "unknown" and must never be read as an empty server: rotation only retires
  * servers confirmed empty.
  */
+import { queryValheimLog } from "./valheimReadiness.js";
 import { isSameProcess } from "./managedRegistry.js";
 import { queryNativeConsole } from "./nativeConsoleQuery.js";
 import { querySatisfactoryOccupancy } from "./satisfactoryReadiness.js";
@@ -824,7 +825,7 @@ export async function queryRoomOccupancy(room) {
     }
     return null;
   }
-  if (slug === "valheim") return queryA2sOccupancy(room.port + 1, { appId: 892970 });
+  if (slug === "valheim") return await queryValheimLog(room) ?? queryA2sOccupancy(room.port + 1, { appId: 892970 });
   if (slug === "red-eclipse") return queryRedEclipse(room.port);
   if (slug === "arma-3") return queryA2sOccupancy(room.port + 1, { appId: 107410 });
   if (slug === "arma-cold-war-assault-remastered") return queryArmaCwr(room.port);
