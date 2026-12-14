@@ -1,3 +1,4 @@
+import { supportsController } from "@/lib/controller/support";
 /**
  * Compute a game's integration report from what exists today.
  *
@@ -133,11 +134,20 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       ? e("live", "Save location known; launcher backs saves up", "fixes.saves / launcher saveLocations")
       : e("todo", "No save location recorded", "fixes.saves");
 
-  // Controls
-  const controller = (game.features ?? []).includes("Controller Support") || game.hasControllerSupport;
-  systems.controls = hasControls(game.controls)
-    ? e("live", `Bindings documented${controller ? ", controller supported" : ""}${enhancementKeys.has("controller_autoconfig") ? ", controller auto-config" : ""}`, "controls")
-    : e("todo", controller ? "Controller supported, no bindings documented" : "No bindings documented", "controls");
+  // Controls. Documented bindings alone are not a controller answer: most
+  // control batches recorded only the keyboard scheme, which used to show
+  // green here while the launcher had no idea whether a pad works.
+  const controller = supportsController(game);
+  const controllerAnswered = typeof game.hasControllerSupport === "boolean" ||
+    (game.controls?.schemes ?? []).some((s) => s?.scheme === "controller" && typeof s.supported === "boolean");
+  const autoConfig = enhancementKeys.has("controller_autoconfig") ? ", controller auto-config" : "";
+  systems.controls = !hasControls(game.controls)
+    ? e("todo", controller ? "Controller supported, no bindings documented" : "No bindings documented", "controls")
+    : controller
+      ? e("live", `Bindings documented, controller supported${autoConfig}`, "controls")
+      : controllerAnswered
+        ? e("live", "Bindings documented, no controller support", "controls / hasControllerSupport")
+        : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
 
   // Multiplayer type
   if (!multiplayer && !adapter.registered) {
