@@ -16,6 +16,7 @@ import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
 import CatalogGame from "@/lib/models/CatalogGame";
 import Edition from "@/lib/models/Edition";
+import { customerIdentityProfile } from "@/lib/gameHost/customerIdentity";
 import { listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } from "@/lib/gameHost/client";
 import { allocateSlots, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
 import { authorizeServer, recordActivity } from "./access";
@@ -289,8 +290,7 @@ export async function launchRoom(server: {
     name: server.name,
     settings,
     customerOwned: true,
-    ...(recipeSlug === "arma-cold-war-assault-remastered" ? { identityProfile: "arma-cold-war-assault-remastered-unix-v1" as const } : {}),
-    ...(recipeSlug === "re-volt-rvgl" ? { identityProfile: "re-volt-rvgl-unix-v1" as const } : {}),
+    identityProfile: customerIdentityProfile(recipeSlug),
     ...(resourceLimits ? { resourceLimits } : {}),
   });
 }

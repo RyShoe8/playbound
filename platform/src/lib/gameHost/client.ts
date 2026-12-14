@@ -3,6 +3,9 @@
  * Soft-fails when GAME_HOST_URL / GAME_HOST_SECRET are unset.
  */
 
+import type { customerIdentityProfile } from "./customerIdentity";
+type CustomerIdentityProfile = NonNullable<ReturnType<typeof customerIdentityProfile>> | "teeworlds-unix-v1";
+
 const TIMEOUT_MS = 12_000;
 /** Room create may auto-download a dedicated binary (e.g. etlded) on first use. */
 const CREATE_ROOM_TIMEOUT_MS = 5 * 60 * 1000;
@@ -74,7 +77,7 @@ export type GameHostRoom = {
   resources?: { available: boolean; rssBytes?: number; cpuCores?: number | null; sampleIntervalMs?: number; scope?: string; collectedAt?: string };
   resourceScope?: string | null;
   resourceLimits?: CustomerResourceLimits | null;
-  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1" | null;
+  identityProfile?: CustomerIdentityProfile | null;
   networkProfile?: "public-game-v1" | null;
   host: string;
   port: number;
@@ -169,7 +172,7 @@ export async function requestManagedHostRoom(opts: {
   customerOwned?: boolean;
   resourceLimits?: CustomerResourceLimits;
   /** Internal staged handoff; normal customer creation does not opt in. */
-  identityProfile?: "teeworlds-unix-v1" | "re-volt-rvgl-unix-v1" | "arma-cold-war-assault-remastered-unix-v1";
+  identityProfile?: CustomerIdentityProfile;
 }): Promise<ManagedHostStatus | { status: "failed"; error: string }> {
   try {
     const res = await hostFetch("/managed", { method: "POST", body: JSON.stringify(opts) });

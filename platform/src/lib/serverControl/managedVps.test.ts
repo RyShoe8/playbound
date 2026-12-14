@@ -56,3 +56,17 @@ it("keeps ARMA customer identity, edition and mod on management starts", async (
     }));
   }
 });
+
+it.each(["re-volt-rvgl", "factorio", "counter-strike-2"])("preserves the customer identity when restarting %s", async recipeSlug => {
+  list.mockResolvedValue({ ok: true, rooms: [], jobs: {} });
+  vi.mocked(requestManagedHostRoom).mockResolvedValue({ status: "pending" });
+  const { stopManagedHostRoom } = await import("@/lib/gameHost/client");
+  vi.mocked(stopManagedHostRoom).mockResolvedValue({ ok: true });
+  const room = createManagedVpsAdapter({ id: "customer", gameSlug: recipeSlug, recipeSlug,
+    editionSlug: null, mod: null, name: "Customer", customerOwned: true, settings: {},
+    resourceLimits: async () => ({ cpuMillis: 1500, memoryMiB: 3072 }) });
+  await room.restart();
+  expect(requestManagedHostRoom).toHaveBeenCalledWith(expect.objectContaining({
+    identityProfile: recipeSlug + "-unix-v1", resourceLimits: { cpuMillis: 1500, memoryMiB: 3072 },
+  }));
+});

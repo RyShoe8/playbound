@@ -11,7 +11,7 @@ beforeEach(() => {
   mocks.tier.mockResolvedValue({ resourceClass: { slotsPerUnit: 4, cpuPerUnit: 0.5, memoryMbPerUnit: 1024, storageGbPerUnit: 5 } });
 });
 it("rounds slot blocks using the inventory envelope for every scoped engine", async () => {
-  for (const game of ["teeworlds", "bzflag", "hedgewars", "openttd", "luanti", "arma-cold-war-assault-remastered"]) {
+  for (const game of ["teeworlds", "bzflag", "hedgewars", "openttd", "luanti", "factorio", "counter-strike-2", "re-volt-rvgl", "arma-cold-war-assault-remastered"]) {
     expect(await customerRuntimeAllocation(server, game)).toEqual({ cpuMillis: 1500, memoryMiB: 3072 });
   }
 });
@@ -27,4 +27,9 @@ it("fails closed for missing subscriptions, invalid sizing or unsupported alloca
   }
   mocks.tier.mockResolvedValue({ resourceClass: { slotsPerUnit: 0 } });
   await expect(customerRuntimeAllocation(server, "openttd")).rejects.toThrow(/allocation/);
+});
+
+it("requires enough allocated memory for Factorio world creation", async () => {
+  await expect(customerRuntimeAllocation({ ...server, allocatedSlots: 4 }, "factorio")).rejects.toThrow(/2048 MiB/);
+  expect(await customerRuntimeAllocation({ ...server, allocatedSlots: 8 }, "factorio")).toMatchObject({ memoryMiB: 2048 });
 });

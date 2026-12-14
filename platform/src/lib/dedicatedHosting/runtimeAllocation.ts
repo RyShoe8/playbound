@@ -3,7 +3,7 @@ import { getTier } from "./tier";
 import { unitEnvelope } from "./resourceEnvelope";
 import type { CustomerResourceLimits } from "@/lib/gameHost/client";
 
-const SCOPED_RECIPES = new Set(["teeworlds", "bzflag", "hedgewars", "openttd", "luanti", "re-volt-rvgl", "arma-cold-war-assault-remastered"]);
+const SCOPED_RECIPES = new Set(["teeworlds", "bzflag", "hedgewars", "openttd", "luanti", "factorio", "counter-strike-2", "re-volt-rvgl", "arma-cold-war-assault-remastered"]);
 
 /** Use the same plan envelope inventory reserves, never customer-editable settings. */
 export async function customerRuntimeAllocation(server: { dedicatedSubscriptionId?: unknown; allocatedSlots: number }, recipe: string): Promise<CustomerResourceLimits | undefined> {
@@ -16,5 +16,6 @@ export async function customerRuntimeAllocation(server: { dedicatedSubscriptionI
   const cpuMillis = Math.ceil(envelope.cpuCores * 1000);
   const memoryMiB = Math.ceil(envelope.ramBytes / 1024 ** 2);
   if (!Number.isInteger(cpuMillis) || cpuMillis < 250 || cpuMillis > 6000 || !Number.isInteger(memoryMiB) || memoryMiB < 256 || memoryMiB > 8192) throw new Error("Server allocation exceeds supported limits: 0.25–6 CPU cores and 256–8192 MiB RAM");
+  if (recipe === "factorio" && memoryMiB < 2048) throw new Error("Factorio requires at least 2048 MiB to create its world");
   return { cpuMillis, memoryMiB };
 }

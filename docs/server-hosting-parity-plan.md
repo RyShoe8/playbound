@@ -6,7 +6,7 @@ Minecraft Java and Bedrock each ran two simultaneous rooms with separate OS user
 
 Two Valheim rooms registered with Steam, saved their current-format world databases, restored independently and registered again. The private servers did not answer the Steam occupancy query on either assigned port. Keep occupancy unknown when the engine does not answer.
 
-Two Project Zomboid rooms reached Steam multiplayer readiness with separate OS users, ports, admin passwords and Workshop caches. Each downloaded Workshop item 1223310887 with mod execution disabled, restored 29 world files and reopened. Customer-supplied mod execution still needs its own compatibility and isolation checks.
+Two Project Zomboid rooms reached Steam multiplayer readiness with separate OS users, ports, admin passwords and Workshop caches. Each downloaded Workshop item 1223310887 with mod execution disabled, restored 29 world files and reopened. In a separate private 42.22.2 room, Skill Recovery Journal (2503622437) loaded with dependencies 3077900375 and 2896041179. The engine logged the mod's Lua initialization and answered player queries across agent replacement. With a missing dependency the server had opened its port without loading the mod. Customer provisioning and customer-managed Workshop installation remain unverified.
 
 Rust generated a native save and reopened a restored 20-file world. The managed backup handler restored the generated map byte for byte. The agent requires a stopped server for whole-world backups. File browsing is disabled because the same directory contains player tokens and administrator settings.
 
