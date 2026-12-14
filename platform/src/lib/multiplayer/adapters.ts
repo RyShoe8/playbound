@@ -3217,11 +3217,32 @@ export function getHostedInGameSteps(gameSlug: string): string[] {
 }
 
 /** Native services still need join guidance, without pretending a server was provisioned. */
+const nativeServerPartySteps: Record<string, string[]> = {
+  "7-days-to-die": ["Launch the same game version and install the server's required mods.", "Open Join a Game. Use Connect to IP with the host and port shared in your party."],
+  "ark-survival-evolved": ["Launch ARK: Survival Evolved and select the map used by the server.", "In Join ARK, find the host's session under Unofficial. Share its exact session name with the party."],
+  "ark-survival-ascended": ["Launch ARK: Survival Ascended on the same build as the host.", "Open Join Game, choose Unofficial and search for the session name. Allow time for the server's required mods to download."],
+  "enshrouded": ["Have the host share the server name and access password privately with the party.", "Open Play, then Join, and search for that server. Use the password for your assigned role."],
+  "palworld": ["Share the dedicated server address and game port with the party.", "Open Join Multiplayer Game and enter the address and port. For a player-hosted co-op world, use the host's invitation code instead."],
+  "project-zomboid": ["Use the same Project Zomboid branch as the server. Open Join and add the server to Favorites using its address and port.", "Use your own character account credentials and the server password if required. Accept the server's Workshop downloads before entering the world."],
+  "rust": ["Copy the host and port shared by your party.", "On PC, open the F1 console and enter client.connect followed by that address and port."],
+  "satisfactory": ["Open Server Manager, select Add Server, and enter the host's address and port.", "Select that server and choose Join Game. Use the player password if the factory is private."],
+  "valheim": ["Open Start Game, select your character, and choose Join Game.", "Add the server by its address and port, or enter the join code from a crossplay host. Use the world password when prompted."],
+};
+
+function minecraftPartySteps(edition?: string | null): string[] {
+  if (edition === "bedrock" || edition === "minecraft-bedrock") return ["Launch Minecraft for Windows (Bedrock Edition) on PC.", "Open Play, then Servers. Add the host's address and Bedrock port as separate fields, save, and join."];
+  if (edition === "java" || edition === "minecraft-java") return ["Launch Java Edition using the server's Minecraft version and mod loader.", "Choose Multiplayer, then Direct Connection. Enter the server address, including the port supplied by the host."];
+  return ["Agree on Java Edition or Bedrock Edition with your party. Use a server that supports that edition.", "On Java, enter the address in Multiplayer. On Bedrock for Windows, add the address and port under Play → Servers."];
+}
+
 export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode | null, editionSlug?: string | null): string[] {
   if (hostMode !== null) return [];
   if (gameSlug === "resident-evil" && editionSlug !== "shattered") return [];
   const adapter = getMultiplayerAdapter(gameSlug);
-  return adapter.adapterType === "official" ? adapter.client?.inGameSteps ?? [] : [];
+  if (adapter.adapterType !== "official") return [];
+  if (gameSlug === "minecraft") return minecraftPartySteps(editionSlug);
+  if (adapter.client?.inGameSteps?.length) return adapter.client.inGameSteps;
+  return nativeServerPartySteps[gameSlug] ?? [];
 }
 
 export function isVirtualLanGame(gameSlug: string): boolean {
