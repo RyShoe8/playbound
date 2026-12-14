@@ -47,7 +47,7 @@ import { createStartCoordinator } from "./startLock.js";
 import { httpsGetStream } from "./downloadStream.js";
 import { createS3ArchiveJobs } from "./s3ArchiveJobs.js";
 import { resolveModdbPackage } from "./moddbResolve.js";
-import { createManagedConsoleInput, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
+import { createManagedConsoleInput, hasManagedConsole, consoleIdentity, writeManagedConsole, createManagedRegistry, createManagedJobs, createPartyRegistry, isSameProcess, processIdentity, processGroupMembers, rehydrateManagedRoom, recoveredManagedRoomExited, missingManagedRuntimeReason } from "./managedRegistry.js";
 import { processMetrics } from "./processMetrics.js";
 import { createPortReservations, isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
 import { queryRoomOccupancy } from "./playerQueries.js";
@@ -1101,9 +1101,11 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       const fd = fs.openSync(path.join(MANAGED_LOG_DIR, `${communityServerId}.log`), "a", 0o600);
       let input;
       try {
-        if (!isolated && process.platform === "linux" && ["minecraft-java", "minecraft-bedrock"].includes(gameSlug)) {
+        if (!isolated && process.platform === "linux" && hasManagedConsole(gameSlug)) {
           input = createManagedConsoleInput();
           inputIdentity = consoleIdentity(input);
+          const initialInput = recipe.stdin(port, ctx);
+          if (initialInput) fs.writeSync(input, initialInput);
         }
         const stdinMode = recipe.stdin ? "pipe" : "ignore";
         return isolated ? spawnCustomerRuntime(isolated, communityServerId, gameSlug, fd)

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { firstZomboidConsoleInput, prepareZomboidStaging } from "./projectZomboidStaging.js";
+import { parseZomboidPlayers, firstZomboidConsoleInput, prepareZomboidStaging } from "./projectZomboidStaging.js";
 
 test("Zomboid reapplies managed settings without changing other options or the shared depot", t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-pz-"));
@@ -34,4 +34,11 @@ test("Zomboid reapplies managed settings without changing other options or the s
   fs.mkdirSync(path.join(dir, "db"));
   fs.writeFileSync(path.join(dir, "db", "PlayBound.db"), "existing account");
   assert.equal(firstZomboidConsoleInput(dir), "");
+});
+
+test("Zomboid occupancy requires a fresh native player-list response", () => {
+  assert.deepEqual(parseZomboidPlayers("Players connected (0): "), { players: 0, maxPlayers: null, bots: 0 });
+  assert.equal(parseZomboidPlayers("LOG  : General      f:0 st:4,882,093,997> Players connected (2): \n-A\n-B").players, 2);
+  assert.equal(parseZomboidPlayers("Chat: Players connected (0):"), null);
+  assert.equal(parseZomboidPlayers("SERVER STARTED"), null);
 });

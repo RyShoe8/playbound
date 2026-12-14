@@ -44,9 +44,18 @@ export function consoleIdentity(fd) {
   return stat.isFIFO() ? stat.dev + ":" + stat.ino : null;
 }
 
+const managedConsoleCommands = new Map([
+  ["minecraft-java", ["stop\n"]],
+  ["minecraft-bedrock", ["list\n", "stop\n"]],
+  ["project-zomboid", ["players\n", "quit\n"]],
+]);
+
+export function hasManagedConsole(gameSlug) {
+  return managedConsoleCommands.has(gameSlug);
+}
+
 export function writeManagedConsole(room, command) {
-  if (!room.consoleIdentity || !["minecraft-java", "minecraft-bedrock"].includes(room.gameSlug) ||
-      !["list\n", "stop\n"].includes(command) || !isSameProcess(room.pid, room.processIdentity)) return false;
+  if (!room.consoleIdentity || !managedConsoleCommands.get(room.gameSlug)?.includes(command) || !isSameProcess(room.pid, room.processIdentity)) return false;
   let fd;
   try {
     fd = fs.openSync(`/proc/${room.pid}/fd/0`, fs.constants.O_WRONLY | fs.constants.O_NONBLOCK);

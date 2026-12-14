@@ -37,3 +37,9 @@ export function firstZomboidConsoleInput(dir) {
   const password = fs.readFileSync(file, "utf8").trim();
   return password + "\n" + password + "\n";
 }
+
+export function parseZomboidPlayers(output) {
+  // Some builds print a plain console line, others prepend the native log header.
+  const match = /^(?:LOG\s*:\s*General\s+(?:f:\d+\s+)?(?:st:\S+|,\s*\S+)\s*>\s*)?Players connected \((\d{1,3})\):[ \t]*\r?$/m.exec(output);
+  return match ? { players: Number(match[1]), maxPlayers: null, bots: 0 } : null;
+}
