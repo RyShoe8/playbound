@@ -25,6 +25,7 @@ import {
   isLibraryPlatform,
   LIBRARY_PLATFORM_LABELS,
   platformFromUserAgent,
+  visiblePlatformsFor,
 } from "@/lib/libraryPlatform";
 import { buildLibraryUnionEntries } from "@/lib/libraryUnion";
 import { shouldOfferLauncherFromUa } from "@/lib/mobilePlay";
@@ -33,6 +34,8 @@ import {
   launcherDownloadUrlForOs,
 } from "@/lib/launcherDownload";
 import { canAccessTesting } from "@/lib/requestIncludesTesting";
+
+import { installedGameOwner } from "../../../public/library-owned/gameIdentity.mjs";
 
 export const metadata: Metadata = {
   title: "Library",
@@ -83,6 +86,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   let importedDevices: { games: {slug:string; title:string}[]; mods?: {slug:string; title:string; baseGameSlug:string}[] }[] = [];
   /** Cross-platform-ineligible titles still owned only on other devices. */
   let installCounts: { games: number; editions: number; mods: number } | null = null;
+  let resolveImport = (slug: string, _title?: string) => slug;
   let hiddenElsewhereCount = 0;
   let ownedStoreGames: OwnedStoreGame[] = [];
 
@@ -134,8 +138,15 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
     const catalogGames = await gamesFor(candidateSlugs, { includeUnpublished: true });
     const gamesBySlug = new Map(catalogGames.map((g) => [g.slug, g]));
 
+    const importedTitles = new Map(devices.flatMap(device => device.games.map(game => [game.slug, game.title] as const)));
+    const allInstalledOwners = installedGameOwner(catalogGames.filter(game => installedGames.has(game.slug)));
+    if (installCounts) installCounts.games = new Set([...installedGames].map(slug => allInstalledOwners(slug, importedTitles.get(slug)))).size;
+    const visiblePlatforms = visiblePlatformsFor(viewerPlatform);
+    const localCatalog = new Set(rows.filter(row => row.installed && visiblePlatforms.includes(isLibraryPlatform(row.platform) ? row.platform : "desktop")).map(row => row.gameSlug));
+    const owner = installedGameOwner(catalogGames.filter(game => localCatalog.has(game.slug)));
+    resolveImport = (slug, title) => owner(slug, title || importedTitles.get(slug));
     const union = buildLibraryUnionEntries(
-      rows.map((r) => ({
+      rows.filter(r => resolveImport(String(r.gameSlug)) === r.gameSlug).map((r) => ({
         gameSlug: String(r.gameSlug),
         platform: r.platform as string | undefined,
         installed: Boolean(r.installed),
@@ -200,7 +211,7 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const orphanEntries = entries.filter((e) => !knownSlugs.has(e.gameSlug));
 
   const imported = new Map(importedDevices.flatMap(device => device.games.map(game => [game.slug, game] as const)));
-  const importedOrphans = [...imported.values()].filter(game => !knownSlugs.has(game.slug)).map(game => ({
+  const importedOrphans = [...imported.values()].filter(game => !knownSlugs.has(game.slug) && resolveImport(game.slug, game.title) === game.slug).map(game => ({
     gameSlug: game.slug, title: game.title, installed: false, saved: true, ownedElsewhere: true, imported: true,
   }));
   const hasAny = entries.length > 0 || importedOrphans.length > 0 || ownedStoreGames.length > 0;
@@ -211,13 +222,15 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   for (const entry of modEntries) {
     const mod = modBySlug.get(entry.modSlug);
     const title = mod?.title || entry.modSlug;
-    const list = modsByBase[entry.baseGameSlug] || [];
+    const base = resolveImport(entry.baseGameSlug);
+    const list = modsByBase[base] || [];
     list.push({ slug: entry.modSlug, title });
-    modsByBase[entry.baseGameSlug] = list;
+    modsByBase[base] = list;
   }
 
   for (const mod of new Map(importedDevices.flatMap(device => (device.mods || []).map(mod => [mod.slug, mod] as const))).values()) {
-    (modsByBase[mod.baseGameSlug] ||= []).push({ slug: mod.slug, title: mod.title });
+    const mods = (modsByBase[resolveImport(mod.baseGameSlug)] ||= []);
+    if (!mods.some(row => row.slug === mod.slug)) mods.push({ slug: mod.slug, title: mod.title });
   }
 
   const canSeeTesting = canAccessTesting(session?.user);
@@ -235,7 +248,8 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
   const shownTitles = new Set([...games.map(game => game.title), ...importsWithArt.map(entry => entry.title)].map(title => title.trim().toLowerCase()));
   const storeOrphans = ownedStoreGames.filter(game => {
     const key = game.title.trim().toLowerCase();
-    if (shownTitles.has(key)) return false;
+    const slug = ownedStoreSlug(game);
+    if (resolveImport(slug, game.title) !== slug || shownTitles.has(key)) return false;
     shownTitles.add(key);
     return true;
   }).map(game => ({

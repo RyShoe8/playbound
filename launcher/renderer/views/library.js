@@ -39,7 +39,10 @@ async function loadOwnedModule() {
   if (ownedModule) return ownedModule;
   let base = new URL("../library-owned/", import.meta.url);
   let view;
-  try { view = await import(new URL("owned.mjs", base).href); }
+  try {
+    view = await import(new URL("owned.mjs", base).href);
+    if (!view.installedGameOwner) throw new Error("Outdated library assets");
+  }
   catch {
     base = new URL("../../../platform/public/library-owned/", import.meta.url);
     view = await import(new URL("owned.mjs", base).href);
@@ -173,9 +176,26 @@ async function loadLibraryLocalData() {
     ),
   ]);
 
+  const local = installed || [];
+  const entries = new Map(catalogListFrom(catalog).map(game => [game.slug, game]));
+  const { view } = await loadOwnedModule();
+  const owner = view.installedGameOwner(local
+    .filter(game => !game.custom && !game.slug.startsWith("custom-") &&
+      (game.exe || game.installedEditions?.some(edition => edition.exe)))
+    .map(game => ({ ...entries.get(game.slug), slug: game.slug, title: game.title })));
+  const aliases = new Map();
+  const visible = local.filter(game => {
+    const slug = owner(game.slug, game.title);
+    if (slug === game.slug) return true;
+    if (!aliases.has(slug)) aliases.set(slug, []);
+    aliases.get(slug).push(game.slug, ...(game.libraryAliases || []));
+    return false;
+  });
   return {
-    catalog,
-    installed: installed || [],
+    catalog, owner,
+    installed: visible.map(game => aliases.has(game.slug)
+      ? { ...game, libraryAliases: [...(game.libraryAliases || []), ...aliases.get(game.slug)] }
+      : game),
     installedMods: installedMods || [],
   };
 }
@@ -209,9 +229,10 @@ function paintLibraryList(list, snapshot) {
   const installedSlugs = new Set(installed.flatMap(game => [game.slug, ...(game.libraryAliases || [])]));
   const cloudEntries = Array.isArray(cloudLib?.entries) ? cloudLib.entries : [];
   const cloudTitles = new Map(cloudEntries.map(entry => [entry.gameSlug, entry.title]));
-  const otherDeviceSlugs = cloudEntries
-    .filter((e) => !installedSlugs.has(e.gameSlug))
-    .map((e) => e.gameSlug);
+  const modOwner = mod => snapshot.owner(mod.baseGameSlug, cloudTitles.get(mod.baseGameSlug));
+  const otherDeviceSlugs = [...new Set(cloudEntries
+    .map(e => snapshot.owner(e.gameSlug, e.title))
+    .filter(slug => !installedSlugs.has(slug)))];
 
   const baseEditions = new Set(["__base__", "default", "official", "base"]);
   const localGames = new Set();
@@ -257,7 +278,7 @@ function paintLibraryList(list, snapshot) {
   for (const item of installed) {
     const game = withImportedArt(item);
     addRow(game.title || game.slug, true, () =>
-      buildLibraryGameBlock(game, installedMods.filter(m => m.baseGameSlug === game.slug || game.libraryAliases?.includes(m.baseGameSlug)), modTitles, {
+      buildLibraryGameBlock(game, installedMods.filter(m => modOwner(m) === game.slug || game.libraryAliases?.includes(m.baseGameSlug)), modTitles, {
         catalogEntry: catalogBySlug.get(game.slug),
       }), game.slug, game.lastPlayed || "", game.genres?.length ? game.genres : catalogBySlug.get(game.slug)?.genres
     );
@@ -285,7 +306,7 @@ function paintLibraryList(list, snapshot) {
   const orphanMods = installedMods.filter(
     (m) =>
       m.baseGameSlug &&
-      !installedSlugs.has(m.baseGameSlug) &&
+      !installedSlugs.has(modOwner(m)) &&
       !otherDeviceSlugs.includes(m.baseGameSlug)
   );
   const orphansByBase = new Map();
@@ -315,7 +336,7 @@ function paintLibraryList(list, snapshot) {
   const shownTitles = new Set(rows.map(row => row.title.trim().toLowerCase()));
   for (const game of ownedStore) {
     const key = game.title.trim().toLowerCase();
-    if (installedSlugs.has(game.slug) || shownTitles.has(key)) continue;
+    if (installedSlugs.has(snapshot.owner(game.slug, game.title)) || shownTitles.has(key)) continue;
     shownTitles.add(key);
     const match = catalogByTitle.get(key);
     const storeGame = { slug: game.slug, title: game.title, coverImage: game.covers?.[0] || match?.coverImage || null, genres: match?.genres || [], art: ["#1e1b4b", "#6366f1"] };
