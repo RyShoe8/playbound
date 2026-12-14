@@ -1,29 +1,4 @@
 {
-  "id": "solarus-dx-one-click-install-20261214",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "the-legend-of-zelda-mystery-of-solarus-dx",
-      "expected": {
-        "launcherInstall.kind": "external",
-        "launcherInstall.url": "https://www.solarus-games.org/games/the-legend-of-zelda-mystery-of-solarus-dx/",
-        "launcherInstall.exeHint": null,
-        "launcherInstall.overlayUrl": null,
-        "launcherInstall.overlayFileName": null,
-        "launcherInstall.overlayDest": null,
-        "launcherInstall.versionLabel": null,
-        "launcherInstall.note": null
-      },
-      "set": {
-        "launcherInstall.kind": "direct-zip",
-        "launcherInstall.url": "https://gitlab.com/api/v4/projects/solarus-games%2Fsolarus/packages/generic/solarus/2.1.4/solarus-launcher-v2.1.4-windows-x64.zip",
-        "launcherInstall.exeHint": "solarus-run.exe",
-        "launcherInstall.overlayUrl": "https://gitlab.com/solarus-games/games/zsdx/-/releases/v1.12.3/downloads/zsdx-v1.12.3.solarus",
-        "launcherInstall.overlayFileName": "zsdx-v1.12.3.solarus.zip",
-        "launcherInstall.overlayDest": "data",
-        "launcherInstall.versionLabel": "1.12.3 / Solarus 2.1.4",
-        "launcherInstall.note": "Installs the official Solarus 2.1.4 Windows runtime plus the complete Mystery of Solarus DX 1.12.3 quest in data/. The launcher runs solarus-run.exe with the quest path, so it plays in one click. Windows only for now; macOS and Linux are untested."
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
