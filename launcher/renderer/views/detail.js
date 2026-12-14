@@ -729,7 +729,11 @@ function gameRequiresPurchase(detail) {
  */
 export function buildGameCommerceHtml(detail, { owned = false } = {}) {
   const c = detail?.commerce;
-  const copies = Array.isArray(c?.physicalCopies) ? c.physicalCopies.slice(0, 2) : [];
+  // Mac players see Mac (and hybrid) releases; Windows and Linux see PC ones.
+  // Older servers send only physicalCopies.
+  const mac = window.playbound?.platform?.getOS?.() === "macos";
+  const list = mac && Array.isArray(c?.physicalCopiesMac) ? c.physicalCopiesMac : c?.physicalCopies;
+  const copies = Array.isArray(list) ? list.slice(0, 2) : [];
   if (!c?.requiresPurchase && !copies.length) return "";
   const copiesHtml = copies.length
     ? `<h3>Physical copies · eBay</h3>${copies.map(copy =>

@@ -1,7 +1,7 @@
 import { ebayCampaignId, withStoreAffiliate, type StoreAffiliateMap } from "@/lib/access/storeUrls";
 import { withOutboundUtm, type OutboundUtmMedium } from "@/lib/utm";
 
-type Listing = { id: string; title: string; priceCents: number; shippingCents: number };
+export type Listing = { id: string; title: string; priceCents: number; shippingCents: number };
 export type PhysicalCopy = Listing & { url: string; affiliate: boolean };
 
 function plain(html: string) {
@@ -23,6 +23,30 @@ function matchesGame(title: string, target: string) {
   return false;
 }
 
+/** Which physical release to look for: PC (Windows and Linux players) or Mac. */
+export type CopyPlatform = "pc" | "mac";
+
+const PLATFORM_WORDS: Record<CopyPlatform, RegExp> = {
+  pc: /\b(pc|windows|dos|cd[- ]?rom)\b/i,
+  mac: /\b(mac|macintosh|macos|os ?x)\b/i,
+};
+
+/**
+ * A listing title that names this game, says it is for the platform, and is
+ * not a key, a box or manual on its own, a console copy or a bundle. `target`
+ * is the game title squashed by words().join(""). A "PC/Mac" hybrid disc
+ * matches both.
+ */
+export function isPhysicalCopy(title: string, target: string, platform: CopyPlatform = "pc") {
+  if (!target || !matchesGame(title, target)) return false;
+  if (!PLATFORM_WORDS[platform].test(title)) return false;
+  return !/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|expansion pack|strategy guide|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title);
+}
+
+export const isPhysicalPcCopy = (title: string, target: string) => isPhysicalCopy(title, target, "pc");
+
+export const gameTarget = (game: string) => words(game).join("");
+
 /** Buy It Now PC listings with an explicit US delivery cost. Never used for access tiers. */
 export function parsePhysicalCopies(html: string, game: string): Listing[] {
   const target = words(game).join("");
@@ -33,9 +57,7 @@ export function parsePhysicalCopies(html: string, game: string): Listing[] {
     const id = card.match(/\bdata-listingid=["']?(\d{9,15})\b/i)?.[1]
       || card.match(/ebay\.com\/itm\/(?:[^/"?]+\/)?(\d{9,15})\b/i)?.[1];
     const title = plain(card.match(/s-card__title[^>]*>([\s\S]*?)<\/div>/i)?.[1] || "");
-    if (!id || !matchesGame(title, target)) continue;
-    if (!/\b(pc|windows|dos|cd[- ]?rom)\b/i.test(title)) continue;
-    if (/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|expansion pack|strategy guide|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title)) continue;
+    if (!id || !isPhysicalPcCopy(title, target)) continue;
     const text = plain(card.slice(card.indexOf("s-card__price")));
     const price = text.match(/>\s*\$([\d,]+(?:\.\d{2})?)\b/);
     const delivery = text.match(/(?:free|\+\s*\$([\d,]+(?:\.\d{2})?))\s+(?:shipping|delivery)\b/i);

@@ -20,7 +20,7 @@ vi.mock("@/lib/mods", () => ({ listMods: async () => [] }));
 vi.mock("@/lib/masterCopy", () => ({ toLauncherUnlocks: () => ({ games: [], standaloneGames: [] }) }));
 vi.mock("@/lib/access/tiers", () => ({ gameAccessTiers: async () => ({}), tierFor: () => null }));
 vi.mock("@/lib/commerce/affiliates", () => ({ getStoreAffiliateMap: async () => ({}) }));
-vi.mock("@/lib/commerce/physicalCopies", () => ({ physicalCopies: async () => [] }));
+vi.mock("@/lib/commerce/physicalCopies", () => ({ physicalCopies: async () => [], physicalCopiesByPlatform: async () => ({ pc: [], mac: [] }) }));
 vi.mock("@/lib/launcherCommerce", () => ({ accessFieldsForLauncher: () => ({}), toLauncherCommerce: () => null }));
 
 it("sends separate completion records for the game and edition through launcher endpoints", async () => {
