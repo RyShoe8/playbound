@@ -46,7 +46,10 @@ export type LauncherCommerce = {
   qualifyingPriceCents: number | null;
   buy: LauncherCommerceOffer | null;
   sources: LauncherCommerceOffer[];
+  /** PC releases on eBay; what Windows and Linux launchers show. */
   physicalCopies: PhysicalCopy[];
+  /** Mac releases (and PC/Mac hybrids); what the macOS launcher shows. */
+  physicalCopiesMac: PhysicalCopy[];
   requires: Array<{
     label: string;
     slug: string | null;
@@ -107,7 +110,8 @@ export function toLauncherCommerce(
   game: Pick<Game, "slug" | "access"> & Partial<Pick<Game, "title">>,
   tier: GameTier | undefined | null,
   affiliates: StoreAffiliateMap = {},
-  physicalCopies: PhysicalCopy[] = []
+  physicalCopies: PhysicalCopy[] = [],
+  physicalCopiesMac: PhysicalCopy[] = []
 ): LauncherCommerce {
   const t = tier ?? FREE_TIER;
   const access = game.access as GameAccess | undefined;
@@ -123,6 +127,7 @@ export function toLauncherCommerce(
     buy: buy ? toOffer(buy, game.slug, affiliates, access) : null,
     sources: sources.map((offer) => toOffer(offer, game.slug, affiliates, access)),
     physicalCopies,
+    physicalCopiesMac,
     requires: (t.requires || [])
       .filter((r) => r.slug && r.slug !== game.slug)
       .map((r) => ({

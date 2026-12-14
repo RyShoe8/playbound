@@ -7,6 +7,8 @@ import { fork, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { INSTALLATION_TARGETS, installationDependencies, verifyInstallation } from "./installationTargets.js";
+import { coldMaster, coldLayout, releaseLayout, masterReceipt, rememberEviction, restoreMaster } from "./coldMasterCache.js";
+import { releaseSteamAssets } from "./steamMasterCache.js";
 import { hostingReadiness } from "./hostingReadiness.js";
 import { isSameProcess, processIdentity } from "./managedRegistry.js";
 
@@ -52,6 +54,7 @@ export async function scanInstallation(key, gamesRoot = "/opt/playbound-host/gam
 export function createInstallationCoordinator({ stateDir, gamesRoot, rooms, gameSlugs = () => [], scan = scanInstallation, launch, sameProcess = isSameProcess }) {
   const store = createInstallationStore(stateDir);
   const pending = new Map();
+  const cooling = new Set();
   let ticking = false;
   let metadataChecking = false;
   async function withMetadataCheck(check) {
@@ -61,7 +64,7 @@ export function createInstallationCoordinator({ stateDir, gamesRoot, rooms, game
   }
   const active = (key) => store.all().find((job) => job.key === key && !TERMINAL.has(job.status));
   function blockedReason(slug) {
-    return installationDependencies(slug).some((key) => active(key)) ? "Shared installation maintenance is queued or running; new starts are paused" : null;
+    return installationDependencies(slug).some((key) => active(key) || cooling.has(key)) ? "Shared installation maintenance is queued or running; new starts are paused" : null;
   }
   function beginStart(slug) {
     const reason = blockedReason(slug);
@@ -75,7 +78,49 @@ export function createInstallationCoordinator({ stateDir, gamesRoot, rooms, game
       for (const key of keys) pending.set(key, Math.max(0, (pending.get(key) || 0) - 1));
     };
   }
+  async function evict(key) {
+    const receipt = masterReceipt(key);
+    if (!receipt || receipt.slug !== key) throw Error("No verified server master for this installation");
+    if (coldMaster(gamesRoot,key)) return;
+    if (active(key) || cooling.has(key) || pending.get(key) || metadataChecking ||
+        [...rooms()].some(room => installationDependencies(room.gameSlug).includes(key))) {
+      throw Error("Installation is in use");
+    }
+    cooling.add(key);
+    try {
+      if (await scan(key,gamesRoot)) throw Error("A process is using this installation");
+      const dir=path.join(gamesRoot,key), file=path.join(dir,receipt.relative);
+      const verified=verifyInstallation(dir,key);
+      if(verified.buildId!==receipt.build || fs.realpathSync(file)!==file) throw Error("Master needs refreshing");
+      const before=fs.statSync(file);
+      if(!before.isFile() || before.nlink!==1 || before.size!==receipt.bytes)throw Error("Installation differs from archived build");
+      const hash=crypto.createHash("sha256");
+      for await(const chunk of fs.createReadStream(file))hash.update(chunk);
+      const after=fs.lstatSync(file);
+      if(after.ino!==before.ino || after.ctimeMs!==before.ctimeMs || hash.digest("hex")!==receipt.sha256)
+        throw Error("Installed file differs from verified master");
+      rememberEviction(receipt);
+      fs.unlinkSync(file);
+    } finally { cooling.delete(key); }
+  }
+  async function evictDepot(key, rollbackId, layout=false) {
+    if (!Object.hasOwn(INSTALLATION_TARGETS,key) || (rollbackId && !UUID.test(rollbackId))) throw Error("Invalid installation identity");
+    if (active(key) || cooling.has(key) || pending.get(key) || metadataChecking ||
+        [...rooms()].some(room => installationDependencies(room.gameSlug).includes(key))) throw Error("Installation in use");
+    cooling.add(key);
+    try {
+      if (await scan(key,gamesRoot)) throw Error("A process is using this installation");
+      const folder=rollbackId ? ".pb-rollback-"+key+"-"+rollbackId : key;
+      if (layout) {
+        if (rollbackId || coldLayout(gamesRoot,key))return 0;
+        const build=coldMaster(gamesRoot,key)?.build ?? verifyInstallation(path.join(gamesRoot,key),key).buildId;
+        return await releaseLayout(gamesRoot,key,build);
+      }
+      return await releaseSteamAssets(gamesRoot,folder);
+    } finally { cooling.delete(key); }
+  }
   function queue(key, action, actor) {
+    if(cooling.has(key))throw Error("Installation cache maintenance in progress");
     if (!INSTALLATION_TARGETS[key] || !["update", "rollback"].includes(action)) throw new Error("Unsupported installation action");
     if (INSTALLATION_TARGETS[key].blockedReason) throw new Error(INSTALLATION_TARGETS[key].blockedReason);
     const existing = active(key);
@@ -150,16 +195,17 @@ export function createInstallationCoordinator({ stateDir, gamesRoot, rooms, game
       gameSlugs: [...new Set(gameSlugs())].filter((slug) => typeof slug === "string" && /^[a-z0-9][a-z0-9-]{0,127}$/.test(slug)).sort(),
       targets: Object.entries(INSTALLATION_TARGETS).map(([key, target]) => {
         let installed, blocked = target.blockedReason;
-        try { installed = verifyInstallation(path.join(gamesRoot, key), key, { metadataOnly: true }); } catch {
+        const archived = coldMaster(gamesRoot,key) || coldLayout(gamesRoot,key);
+        try { installed = archived ? {buildId:archived.build} : verifyInstallation(path.join(gamesRoot, key), key, { metadataOnly: true }); } catch {
           if (key === "factorio") blocked = "Factorio requires an official-package integrity baseline and a compatible headless runtime before updates. Custom files require operator review.";
           if (["paired-runtime", "coordinated-open-fortress"].includes(target.strategy)) blocked = "This installation needs its reviewed package and a current full-verification record before maintenance. Existing servers remain online.";
         }
         const rollback = jobs.find((job) => job.key === key && job.status === "completed" && job.action === "update" && !job.rollbackConsumed && fs.existsSync(path.join(gamesRoot, `.pb-rollback-${key}-${job.id}`)));
-        return { hostingReadiness:hostingReadiness(key), updateLimitation: Object.hasOwn(MANUAL_UPDATES,key) ? MANUAL_UPDATES[key] : undefined, key, name: target.name, installed: Boolean(installed), buildId: installed?.buildId, branch: installed?.branch, rollbackAvailable: Boolean(rollback), blockedReason: blocked };
+        return { hostingReadiness:hostingReadiness(key), updateLimitation: Object.hasOwn(MANUAL_UPDATES,key) ? MANUAL_UPDATES[key] : undefined, key, name: target.name, installed: Boolean(installed || archived), cold: Boolean(archived), buildId: installed?.buildId ?? archived?.build, branch: installed?.branch, rollbackAvailable: Boolean(rollback), blockedReason: blocked };
       }),
       jobs: [...jobs.filter((job) => !TERMINAL.has(job.status)), ...jobs.filter((job) => TERMINAL.has(job.status)).slice(0, 30)]
         .map(({ pid: _pid, identity: _identity, ...job }) => job),
     };
   }
-  return { blockedReason, beginStart, queue, cancel, tick, snapshot, withMetadataCheck };
+  return { evictDepot, evict, restore: key => restoreMaster(gamesRoot,key), blockedReason, beginStart, queue, cancel, tick, snapshot, withMetadataCheck };
 }

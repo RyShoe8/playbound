@@ -1,0 +1,14 @@
+[Unit]
+Description=Publish updated dedicated server executables to private Rogly storage
+After=network-online.target
+[Service]
+Type=oneshot
+User=playbound
+Nice=15
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+StateDirectory=playbound-master-receipts
+EnvironmentFile=/etc/playbound-game-host.env
+ExecStart=/usr/bin/node /opt/playbound-host/agent/archiveServerMasters.mjs
+ExecStartPost=+/usr/local/sbin/pb-refresh-rogly-components

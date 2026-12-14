@@ -1,3 +1,4 @@
+export { installedGameOwner } from "./gameIdentity.mjs";
 export function parseLibraryFile(text, filename) {
   const value = JSON.parse(text.replace(/^\uFEFF/, ""));
   if (["playnite", "file", "galaxy"].includes(value?.source) && Array.isArray(value.games)) {

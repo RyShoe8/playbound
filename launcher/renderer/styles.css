@@ -4353,6 +4353,12 @@ textarea.input-text {
   white-space: nowrap;
 }
 
+.statusbar-clear {
+  flex-shrink: 0;
+  font-size: 12px;
+  padding: 2px 6px;
+}
+
 #statusbar-msg.statusbar-msg--action {
   color: var(--accent-light);
   cursor: pointer;

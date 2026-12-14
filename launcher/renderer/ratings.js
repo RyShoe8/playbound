@@ -49,8 +49,8 @@ export function ratingChipsHtml(ratings) {
   const c = ratings?.community;
   if (!e || !c || (e.totalCount === 0 && c.count === 0)) return "";
   return `<button type="button" class="rating-chips" data-ratings-jump>
-      <span class="rating-chip">${tile(e.score, toneFor(e.score), "rating-tile-sm")}<span><b>Editorial</b><small>${e.scoredCount} reviews</small></span></span>
-      <span class="rating-chip">${tile(c.score == null ? null : c.score.toFixed(1), toneFor(c.score == null ? null : c.score * 10), "rating-tile-sm rating-tile-round")}<span><b>Community</b><small>${c.count} ratings</small></span></span>
+      <span class="rating-chip">${tile(e.score, toneFor(e.score), "rating-tile-sm")}<span><b>Editorial</b><small>${e.scoredCount} ${e.scoredCount === 1 ? "review" : "reviews"}</small></span></span>
+      <span class="rating-chip">${tile(c.score == null ? null : c.score.toFixed(1), toneFor(c.score == null ? null : c.score * 10), "rating-tile-sm rating-tile-round")}<span><b>Community</b><small>${c.count} ${c.count === 1 ? "rating" : "ratings"}</small></span></span>
     </button>`;
 }
 
@@ -59,7 +59,7 @@ export function ratingChipsHtml(ratings) {
  * snippet with a link to the full review. `subject` reads "this game" or
  * "the X edition".
  */
-export function ratingsPanelHtml(ratings, { subject = "this game", minEditorial = 3, minCommunity = 3 } = {}) {
+export function ratingsPanelHtml(ratings, { subject = "this game" } = {}) {
   const e = ratings?.editorial || { score: null, scoredCount: 0, totalCount: 0, verdict: null };
   const c = ratings?.community || { score: null, count: 0, verdict: null };
   const reviews = Array.isArray(ratings?.reviews) ? ratings.reviews : [];
@@ -69,11 +69,11 @@ export function ratingsPanelHtml(ratings, { subject = "this game", minEditorial 
         ${tile(e.score, toneFor(e.score), "rating-tile-lg")}
         <div>
           <div class="ratings-summary-kicker">Editorial Rating</div>
-          <div class="ratings-summary-verdict">${esc(e.verdict?.label || "Not enough reviews yet")}</div>
+          <div class="ratings-summary-verdict">${esc(e.verdict?.label || "No reviews yet")}</div>
           <div class="ratings-summary-detail">${
             e.score == null
-              ? `Shown once ${minEditorial} scored outlet reviews of ${esc(subject)} are in (${e.scoredCount} so far).`
-              : `Average of ${e.scoredCount} published outlet reviews, out of 100.`
+              ? `Shown as soon as an outlet review of ${esc(subject)} with a score is in.`
+              : `Average of ${e.scoredCount} published outlet ${e.scoredCount === 1 ? "review" : "reviews"}, out of 100.`
           }</div>
         </div>
       </div>
@@ -81,11 +81,11 @@ export function ratingsPanelHtml(ratings, { subject = "this game", minEditorial 
         ${tile(c.score == null ? null : c.score.toFixed(1), toneFor(c.score == null ? null : c.score * 10), "rating-tile-lg rating-tile-round")}
         <div>
           <div class="ratings-summary-kicker">Community Rating</div>
-          <div class="ratings-summary-verdict">${esc(c.verdict?.label || "Not enough ratings yet")}</div>
+          <div class="ratings-summary-verdict">${esc(c.verdict?.label || "No ratings yet")}</div>
           <div class="ratings-summary-detail">${
             c.score == null
-              ? `Shown once ${minCommunity} PlayBound players have rated ${esc(subject)} (${c.count} so far).`
-              : `From ${c.count} PlayBound player ratings, out of 10.`
+              ? `Shown as soon as a PlayBound player rates ${esc(subject)}.`
+              : `From ${c.count} PlayBound player ${c.count === 1 ? "rating" : "ratings"}, out of 10.`
           }</div>
         </div>
       </div>

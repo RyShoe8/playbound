@@ -10,7 +10,11 @@ function inside(root, file) {
 }
 
 /** Enumerate installed records, not owned accounts or arbitrary disk executables. */
-function readStoreInventory({ steamRoots = [], epicManifestRoots = [], gameRoots = [], uninstallRows = [], findExecutable }) {
+/**
+ * `accept(record)`, when given, is asked before any executable lookup, so a
+ * search for one game does not walk every other installed game's folder.
+ */
+function readStoreInventory({ steamRoots = [], epicManifestRoots = [], gameRoots = [], uninstallRows = [], findExecutable, accept }) {
   const records = [];
   const seen = new Set();
   const isFile = (file) => { try { return fs.statSync(file).isFile(); } catch { return false; } };
@@ -20,6 +24,7 @@ function readStoreInventory({ steamRoots = [], epicManifestRoots = [], gameRoots
     if (/dedicated server|redistributable|steamworks shared|proton|steam linux runtime/i.test(record.title)) return;
     const key = record.dir.toLowerCase();
     if (seen.has(key)) return;
+    if (typeof accept === "function" && !accept(record)) return;
     const exe = preferred && inside(record.dir, preferred) && isFile(preferred) && !/unins|setup|crash|report/i.test(path.basename(preferred))
       ? preferred : exact ? null : findExecutable(record.dir);
     if (!exe || !inside(record.dir, exe) || !isFile(exe)) return;

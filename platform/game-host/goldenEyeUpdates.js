@@ -1,3 +1,4 @@
+import { restorePrivateMedia } from "./provisionPrivateMaster.js";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -18,6 +19,7 @@ export function verifyGoldenEyeArchive(gamesRoot) {
 }
 export async function stageGoldenEye(stage,{run,diskCheck=()=>{},verify=verifyPairedInstallation,resolveArchive=verifyGoldenEyeArchive}={}) {
   if(!/^\.pb-update-goldeneye-source-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(path.basename(stage))||fs.realpathSync(stage)!==path.resolve(stage))throw new Error("GoldenEye requires isolated package staging");
+  if (resolveArchive===verifyGoldenEyeArchive) await restorePrivateMedia("goldeneye-source",goldenEyeArchivePath(path.dirname(stage)));
   const archive=resolveArchive(path.dirname(stage));diskCheck(12*1024**3);
   const sdk=path.join(stage,"source-sdk"),home=path.join(stage,"steam-home");
   for(const name of ["source-sdk","steam-home","runtime"]) {

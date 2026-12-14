@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ExternalLink, Newspaper, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatOutletScore, normalizedScore, toneForScore, MIN_COMMUNITY_RATINGS, MIN_EDITORIAL_REVIEWS, type RatingTone } from "@/lib/ratings";
+import { formatOutletScore, normalizedScore, toneForScore, type RatingTone } from "@/lib/ratings";
 import type { Ratings } from "@/lib/ratingsData";
 
 const TONE_BG: Record<RatingTone, string> = {
@@ -56,7 +56,7 @@ export function RatingBadges({ ratings, href }: { ratings: Ratings; href: string
         <span className="text-xs leading-tight">
           <span className="block font-semibold">Editorial Rating</span>
           <span className="block text-white/70">
-            {editorial.score == null ? `${editorial.scoredCount} of ${MIN_EDITORIAL_REVIEWS} reviews` : `${editorial.scoredCount} reviews`}
+            {editorial.score == null ? "No reviews yet" : `${editorial.scoredCount} ${editorial.scoredCount === 1 ? "review" : "reviews"}`}
           </span>
         </span>
       </span>
@@ -109,11 +109,11 @@ export function RatingsSummary({ ratings, subject }: { ratings: Ratings; subject
         icon={Newspaper}
         title="Editorial Rating"
         tile={<ScoreTile size="lg" value={editorial.score == null ? null : String(editorial.score)} tone={editorial.verdict?.tone ?? null} />}
-        verdict={editorial.verdict?.label ?? "Not enough reviews yet"}
+        verdict={editorial.verdict?.label ?? "No reviews yet"}
         detail={
           editorial.score == null
-            ? `Shown once ${MIN_EDITORIAL_REVIEWS} scored outlet reviews of ${subject} are in (${editorial.scoredCount} so far).`
-            : `Average of ${editorial.scoredCount} published outlet reviews, out of 100.`
+            ? `Shown as soon as an outlet review of ${subject} with a score is in.`
+            : `Average of ${editorial.scoredCount} published outlet ${editorial.scoredCount === 1 ? "review" : "reviews"}, out of 100.`
         }
       />
       <SummaryCard
@@ -127,11 +127,11 @@ export function RatingsSummary({ ratings, subject }: { ratings: Ratings; subject
             tone={community.verdict?.tone ?? null}
           />
         }
-        verdict={community.verdict?.label ?? "Not enough ratings yet"}
+        verdict={community.verdict?.label ?? "No ratings yet"}
         detail={
           community.score == null
-            ? `Shown once ${MIN_COMMUNITY_RATINGS} PlayBound players have rated ${subject} (${community.count} so far).`
-            : `From ${community.count} PlayBound player ratings, out of 10.`
+            ? `Shown as soon as a PlayBound player rates ${subject}.`
+            : `From ${community.count} PlayBound player ${community.count === 1 ? "rating" : "ratings"}, out of 10.`
         }
       />
     </div>

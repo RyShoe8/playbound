@@ -1,5 +1,5 @@
 import { completionTimes } from "@/lib/completionTimes";
-import { physicalCopies } from "@/lib/commerce/physicalCopies";
+import { physicalCopiesByPlatform } from "@/lib/commerce/physicalCopies";
 import { modSourceNotice } from "@/lib/modSourceReview";
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
@@ -36,6 +36,8 @@ export async function GET(
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     const gameTier = tierFor(tiers, slug);
+    // Started now, awaited at the end, so the eBay lookup overlaps the rest.
+    const copiesPromise = physicalCopiesByPlatform(game, affiliates, "launcher");
     const together = game.slug === "rimworld" && (await listEditionsForGame(game)).some(e => e.slug === "rimworld-together" && e.visibility === "public");
 
     const baseCover = absoluteMediaUrl(game.coverImage, origin);
@@ -79,6 +81,7 @@ export async function GET(
       standaloneGames: unlocks.standaloneGames.map(enrichGame),
     };
 
+    const copies = await copiesPromise;
     return NextResponse.json(
       {
         slug: game.slug,
@@ -142,7 +145,7 @@ export async function GET(
         testing: game.status === "testing" || game.status === "ready",
         masterCopy: Boolean(game.masterCopy),
         ...accessFieldsForLauncher(gameTier, game.access as GameAccess | undefined),
-        commerce: toLauncherCommerce(game, gameTier, affiliates, await physicalCopies(game, affiliates, "launcher")),
+        commerce: toLauncherCommerce(game, gameTier, affiliates, copies.pc, copies.mac),
         unlocks: launcherUnlocks,
         mods,
       },

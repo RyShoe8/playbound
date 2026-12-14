@@ -118,4 +118,33 @@ function chooseExeFromListing({ files = [], wanted = [], title = "", slug = "" }
   return null;
 }
 
-module.exports = { chooseExeFromListing, isUninstallerExe, isInstallerExe, NEVER_THE_GAME };
+/**
+ * An exe hint written as a regular expression, read as the names it means.
+ *
+ * Catalog hints are file names ("SorR.exe", "a.exe|b.exe"), and every reader
+ * treats them that way: findExecutable escapes them, and the drive scan drops
+ * any hint with a backslash in it as a path. A few rows were saved as patterns
+ * instead ("solarus-run\.exe", "^8bit_killer\.exe$"), so the scan had no
+ * names to look for and the picker matched nothing. Anchors and escapes are
+ * removed here so both spellings mean the same file.
+ *
+ * Only a part that is an escaped name is changed: a real path such as
+ * "bin\Game.exe" has no escaped dot and keeps its separator.
+ * @param {unknown} hint
+ * @returns {string|undefined}
+ */
+function normalizeExeHint(hint) {
+  if (typeof hint !== "string") return hint == null ? undefined : hint;
+  const parts = hint.split("|").map((part) => {
+    let p = part.trim();
+    const anchored = /^\^|\$$/.test(p);
+    const escaped = /\\[.\-_ ()\[\]+]/.test(p);
+    if (!anchored && !escaped) return p;
+    p = p.replace(/^\^/, "").replace(/\$$/, "");
+    if (escaped) p = p.replace(/\\([.\-_ ()\[\]+])/g, "$1");
+    return p.trim();
+  }).filter(Boolean);
+  return parts.length ? parts.join("|") : undefined;
+}
+
+module.exports = { chooseExeFromListing, isUninstallerExe, isInstallerExe, normalizeExeHint, NEVER_THE_GAME };

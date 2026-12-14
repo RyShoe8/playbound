@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import { restoreMasterFile } from "./coldMasterCache.js";
+
+function fixture(t) {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(),"pb-master-test-"));
+  t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
+  const file = path.join(folder,"server.jar"), bytes = Buffer.from("test server");
+  const record = {key:"artifacts/server-masters/v1/test",bytes:bytes.length,sha256:createHash("sha256").update(bytes).digest("hex")};
+  function fetcher(body=bytes,origin="https://s3.rogly.net") {
+    return async (url,opts) => {
+      if(opts.method==="POST") {
+        assert.equal(opts.headers.authorization,"Bearer test");
+        return Response.json({exists:true,sizeBytes:record.bytes,url:origin+"/object"});
+      }
+      assert.equal(opts.redirect,"error");
+      return new Response(body);
+    };
+  }
+  return {folder,file,bytes,record,fetcher};
+}
+test("a cold install restores the verified bytes and preserves a competing install",async t=>{
+  const {folder,file,bytes,record,fetcher}=fixture(t);
+  await restoreMasterFile(file,record,"test",fetcher());
+  assert.deepEqual(fs.readFileSync(file),bytes);
+  fs.writeFileSync(file,"newer build");
+  await assert.rejects(restoreMasterFile(file,record,"test",fetcher()),{code:"EEXIST"});
+  assert.equal(fs.readFileSync(file,"utf8"),"newer build");
+  assert.deepEqual(fs.readdirSync(folder),["server.jar"]);
+});
+test("a truncated, changed, oversized or redirected master never becomes launchable",async t=>{
+  const {folder,file,bytes,record,fetcher}=fixture(t);
+  for(const body of [bytes.subarray(1),Buffer.alloc(bytes.length),Buffer.alloc(bytes.length+1)]) {
+    await assert.rejects(restoreMasterFile(file,record,"test",fetcher(body)));
+    assert.deepEqual(fs.readdirSync(folder),[]);
+  }
+  await assert.rejects(restoreMasterFile(file,record,"test",fetcher(bytes,"https://example.org")));
+  assert.deepEqual(fs.readdirSync(folder),[]);
+});

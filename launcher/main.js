@@ -44,7 +44,10 @@ const { createLocalServers } = require("./services/localServer");
 const { createTransferMeter } = require("./services/transferMeter");
 const { writeDownloadBody } = require("./services/downloadBody");
 const { toQueueSnapshot } = require("./services/installQueueView");
-const { chooseExeFromListing, isUninstallerExe, isInstallerExe } = require("./services/exeCandidates");
+const { chooseExeFromListing, isUninstallerExe, isInstallerExe, normalizeExeHint } = require("./services/exeCandidates");
+const { catalogTitleKeys, storeRecordMatchesEntry } = require("./services/catalogStoreMatch");
+/** The catalog's exe hint as file names, even where it was saved as a pattern. */
+const entryExeHint = (entry) => normalizeExeHint(entry?.exeHint);
 const {
   isDarkModSlug,
   isTdmInstallerBasename,
@@ -3152,11 +3155,12 @@ async function unpackLoneInnerArchive(archivePath, destDir) {
  */
 function exeHintFor(entry) {
   // A per-platform or corrected hint from the catalog's fixes wins.
-  const fixedHint = catalogFixes.exeHint(fixesForEntry(entry), process.platform);
+  const fixedHint = normalizeExeHint(catalogFixes.exeHint(fixesForEntry(entry), process.platform));
   if (fixedHint) return fixedHint;
   // Arma: Cold War Assault Remastered installs through its own code path (armaCwrInstall).
   if (entry?.slug === "arma-cold-war-assault-remastered") return process.platform === "win32" ? "PoseidonGame.exe" : "PoseidonGame";
-  if (entry?.exeHint && !isUninstallerExe(entry.exeHint)) return entry.exeHint;
+  const hint = entryExeHint(entry);
+  if (hint && !isUninstallerExe(hint)) return hint;
   const bases = knownExecutablePathsFor(entry)
     .map((raw) => {
       try {
@@ -3296,8 +3300,8 @@ if (-not $hit) { return }
       }
       if (root && fs.existsSync(root)) {
           const candidates = [];
-          if (entry.exeHint) {
-            const hint = entry.exeHint;
+          if (entryExeHint(entry)) {
+            const hint = entryExeHint(entry);
             candidates.push(path.join(root, hint));
             if (!/\.exe$/i.test(hint)) {
               candidates.push(
@@ -3345,7 +3349,7 @@ if (-not $hit) { return }
           if (!exe) {
             const want = new Set(
               [
-                entry.exeHint && path.basename(entry.exeHint),
+                entryExeHint(entry) && path.basename(entryExeHint(entry)),
                 ...(entry.knownExePaths || []).map((p) => path.basename(expandWinPath(p))),
               ]
                 .filter(Boolean)
@@ -3408,7 +3412,7 @@ if (-not $hit) { return }
             const picked = chooseExeFromListing({
               files: listing,
               wanted: [
-                entry.exeHint,
+                entryExeHint(entry),
                 ...knownExecutablePathsFor(entry).map((p) => expandWinPath(p)),
               ].filter(Boolean),
               title: entry.title,
@@ -3511,7 +3515,8 @@ function macAppCandidateNames(entry) {
   // "Aleph One" also ships as "AlephOne.app".
   if (entry?.title) add(String(entry.title).replace(/\s+/g, ""));
   // A hint with alternation ("ysoccer|ysoccer19") is a pattern, not a name.
-  if (entry?.exeHint && !/[|\\/]/.test(entry.exeHint)) add(entry.exeHint);
+  const hint = entryExeHint(entry);
+  if (hint && !/[|\\/]/.test(hint)) add(hint);
   for (const raw of entry?.knownExePaths || []) {
     const base = path.basename(String(raw));
     if (/\.app$/i.test(base)) names.add(base);
@@ -3641,8 +3646,17 @@ function findExeInStoreTitleDirs(entry, scanRoots, folderCache = new Map()) {
   const normalize = (value) => String(value || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   const titles = [entry.title, ...(entry.registryTitles || [])].map(normalize).filter(Boolean);
   titles.push(...catalogFixes.storeFolderNames(fixesForEntry(entry)).map(normalize));
+  // "The Legend of X" installs as "Legend of X" as often as not.
+  titles.push(...catalogTitleKeys(entry));
   const bases = expectedExeBasenames(entry);
-  if (!titles.length || !bases.length) return null;
+  if (!titles.length) return null;
+  /*
+   * A recipe that names no executable still has a folder named for the game
+   * in a store root. The only name expectedExeBasenames can offer then is the
+   * slug's own .exe, which no store ships; the timid picker decides instead,
+   * the same one the uninstall-registry match uses (services/exeCandidates).
+   */
+  const named = bases.filter((b) => b !== `${String(entry.slug || "").toLowerCase()}.exe`);
   const roots = scanRoots || require("./services/installationRoots").standardInstallationRoots({ drives: listFixedDriveRoots() }).gameRoots;
   for (const root of roots) {
     if (!folderCache.has(root)) {
@@ -3652,6 +3666,14 @@ function findExeInStoreTitleDirs(entry, scanRoots, folderCache = new Map()) {
     for (const folder of folders) {
       if (!folder.isDirectory() || !titles.includes(normalize(folder.name))) continue;
       const gameDir = path.join(root, folder.name);
+      if (!named.length) {
+        const picked = pickExeInFolder(gameDir, entry);
+        if (picked) {
+          rememberLocatedRoot(picked);
+          if (isAllowedExecutablePath(picked)) return picked;
+        }
+        continue;
+      }
       const queue = [{ dir: gameDir, depth: 0 }];
       while (queue.length) {
         const next = queue.shift();
@@ -3672,6 +3694,30 @@ function findExeInStoreTitleDirs(entry, scanRoots, folderCache = new Map()) {
     }
   }
   return null;
+}
+
+/** The game's .exe in a folder known to be its install, or null to let the player pick. */
+function pickExeInFolder(dir, entry) {
+  const listing = [];
+  const collect = (d, rel, depth) => {
+    if (depth > 2 || listing.length > 400) return;
+    let items;
+    try { items = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const item of items) {
+      const relPath = rel ? `${rel}/${item.name}` : item.name;
+      if (item.isDirectory()) {
+        if (!shouldSkipScanDir(item.name)) collect(path.join(d, item.name), relPath, depth + 1);
+      } else if (/\.exe$/i.test(item.name)) listing.push(relPath);
+    }
+  };
+  collect(dir, "", 0);
+  const picked = chooseExeFromListing({
+    files: listing,
+    wanted: [exeHintFor(entry), ...knownExecutablePathsFor(entry)].filter(Boolean).flatMap((h) => String(h).split("|")),
+    title: entry?.title,
+    slug: entry?.slug,
+  });
+  return picked ? path.join(dir, picked.split("/").join(path.sep)) : null;
 }
 
 function findKnownExecutable(entry) {
@@ -3944,7 +3990,25 @@ function abortInstallerPoll(slug) {
 }
 
 async function discoverPostInstallerExecutable(entry, isCancelled = () => false) {
-  if (process.platform !== "win32" || entry?.kind === "external") return null;
+  if (process.platform !== "win32" || !entry) return null;
+  const found = await discoverInProductFolders(entry, isCancelled);
+  if (found || isCancelled()) return found;
+  // Steam, Epic, GOG and EA keep their own install records; most store games
+  // in the catalog name no executable, so this is where they are found.
+  return findInStoreInventory(entry);
+}
+
+/**
+ * Product folders named for the game under the usual install roots, plus
+ * Start menu and desktop shortcuts.
+ *
+ * An "external" entry (a store or website hand-off) is searched too: the
+ * player downloaded it themselves and it lands in Downloads, Program Files or
+ * C:\Games like anything else. Only PlayBound's own games folder is left out
+ * for it, because a match there is a different edition of the same game (see
+ * findKnownExecutable).
+ */
+async function discoverInProductFolders(entry, isCancelled) {
   const settings = loadSettings();
   const drives = await new Promise((resolve) => {
     execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
@@ -3957,7 +4021,7 @@ async function discoverPostInstallerExecutable(entry, isCancelled = () => false)
   if (isCancelled()) return null;
   const locations = windowsDiscoveryRoots({
     drives, home: app.getPath("home"),
-    gamesDir: settings.gamesDir || DEFAULT_GAMES_DIR,
+    gamesDir: entry?.kind === "external" ? undefined : settings.gamesDir || DEFAULT_GAMES_DIR,
   });
   const exe = await findInstalledExecutable({
     entry, ...locations, wanted: expectedExeBasenames(entry), isCancelled,
@@ -4209,6 +4273,25 @@ async function listLibraryScanCandidates(includeFolder = false) {
       if (catalogMatch && ["steam", "epic", "ea"].includes(item.store)) {
         Object.assign(catalogMatch, { exe: item.store === "steam" ? catalogMatch.exe : item.exe, store: item.store, storeId: item.storeId, storeNamespace: item.storeNamespace, storeItemId: item.storeItemId, dir: item.dir });
         knownPaths.add(normalizeFsPath(item.exe));
+      }
+      /*
+       * A store install of a catalog game the name checks above missed: the
+       * recipe names no executable (most store titles), so it would otherwise
+       * be listed as an unknown custom program instead of the game.
+       */
+      if (!catalogMatch) {
+        const entry = remaining.find((candidate) =>
+          !found.some((row) => row.slug === candidate.slug) &&
+          !exeOnDisk(installed[candidate.slug]) &&
+          storeRecordMatchesEntry(candidate, item, storeMatchContext(candidate)));
+        if (entry) {
+          const exe = (item.store === "steam" ? findExecutable(item.dir, exeHintFor(entry)) : null) || item.exe;
+          found.push({ slug: entry.slug, title: entry.title || entry.slug, exe, dir: item.dir,
+            store: item.store, storeId: item.storeId, storeNamespace: item.storeNamespace, storeItemId: item.storeItemId });
+          knownPaths.add(normalizeFsPath(item.exe));
+          knownPaths.add(normalizeFsPath(exe));
+          continue;
+        }
       }
       if (knownPaths.has(normalizeFsPath(item.exe)) || exeOnDisk(installed[item.slug])) continue;
       found.push({ ...item, custom: true });
@@ -4966,7 +5049,16 @@ function expectedExeBasenames(entry) {
       bases.add(base);
     }
   }
-  const hintRaw = entry?.slug === "the-dark-mod" ? "TheDarkModx64|TheDarkMod|DarkMod" : entry?.exeHint;
+  /*
+   * The fixes' exeHint names the binary too, and is where new per-game data
+   * goes, so the scan looks for it as well as the recipe's own hint. Before,
+   * a game whose name lived only in the fixes was picked right at install
+   * but never found by a scan.
+   */
+  const hintRaw = entry?.slug === "the-dark-mod"
+    ? "TheDarkModx64|TheDarkMod|DarkMod"
+    : [entryExeHint(entry), normalizeExeHint(catalogFixes.exeHint(fixesForEntry(entry), process.platform))]
+      .filter((h) => typeof h === "string" && h).join("|");
   if (hintRaw) {
     const hints = String(hintRaw)
       .split("|")
@@ -7558,6 +7650,49 @@ async function installLocateThenZip(slug, entry, editionExtra) {
     dir: gameDir,
     editionSlug: editionExtra.editionSlug,
   };
+}
+
+/** What a store record needs to be matched to this catalog entry. */
+function storeMatchContext(entry) {
+  return {
+    steamAppId: steamAppIdFor(entry) || steamAppIdForEntry(entry) || null,
+    storeFolderNames: catalogFixes.storeFolderNames(fixesForEntry(entry)),
+  };
+}
+
+/**
+ * The game as Steam, Epic, GOG or EA recorded installing it.
+ *
+ * The last step of the Add to Library scan, for the games whose recipe names
+ * no executable: most store titles we list (GOG classics, free-to-play
+ * clients). Their stores already wrote down the folder, and Epic and GOG the
+ * exact file, so nothing needs guessing. See services/catalogStoreMatch.js
+ * for how strict the title match is.
+ */
+async function findInStoreInventory(entry, { uninstallRows } = {}) {
+  if (process.platform !== "win32" || !entry) return null;
+  try {
+    const rows = uninstallRows || await listUninstallRegistryDump();
+    const drives = await require("./services/discoverStoreGames").windowsStoreRoots();
+    const roots = require("./services/installationRoots").standardInstallationRoots({ drives });
+    const ctx = storeMatchContext(entry);
+    const records = require("./services/storeInventory").readStoreInventory({
+      steamRoots: steamLibraryDirs(),
+      epicManifestRoots: roots.epicManifestRoots,
+      gameRoots: roots.gameRoots,
+      uninstallRows: rows,
+      findExecutable: (dir) => findExecutable(dir, exeHintFor(entry)),
+      accept: (record) => storeRecordMatchesEntry(entry, record, ctx),
+    });
+    for (const record of records) {
+      if (!record?.exe || isUninstallerExe(record.exe)) continue;
+      rememberLocatedRoot(record.exe);
+      if (isAllowedExecutablePath(record.exe)) return record.exe;
+    }
+  } catch (err) {
+    console.warn(`[store-inventory] ${entry.slug}:`, err?.message || err);
+  }
+  return null;
 }
 
 /**
@@ -10169,7 +10304,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
         normalizeProcessImageName(exePath),
         ...(isJar ? ["javaw.exe", "java.exe"] : []),
         ...(wrapDos ? ["dosbox-staging.exe", "dosbox.exe"] : []),
-        ...hintProcessNames(entry?.exeHint),
+        ...hintProcessNames(entryExeHint(entry)),
         ...extraWatch,
         ...successImages,
       ].filter(Boolean)
@@ -10511,10 +10646,108 @@ async function openModFolder(slug) {
   return { status: "opened", dir: info.dir };
 }
 
+/** Start a program through the Windows shell so its own UAC prompt can appear. */
+function startWithShell(file, args = []) {
+  const quote = (value) => `'${String(value).replace(/'/g, "''")}'`;
+  const argList = args.length ? ` -ArgumentList @(${args.map(quote).join(",")})` : "";
+  const script = `Start-Process -FilePath ${quote(file)}${argList}`;
+  return new Promise((resolve, reject) => {
+    execFile(
+      "powershell.exe",
+      ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")],
+      { windowsHide: true, timeout: 60_000 },
+      (err) => (err ? reject(err) : resolve())
+    );
+  });
+}
+
+const importUninstallWatches = new Map();
+
+/** Drop the library entry once the store or uninstaller has removed the files. */
+function watchImportRemoval(slug, record) {
+  clearInterval(importUninstallWatches.get(slug));
+  const target = record.exe || record.dir;
+  if (!target) return;
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const gone = !fs.existsSync(target);
+    if (!gone && Date.now() - started < 30 * 60_000) return;
+    clearInterval(timer);
+    importUninstallWatches.delete(slug);
+    if (!gone) return;
+    const state = loadState();
+    if (!state[slug]?.custom) return;
+    delete state[slug];
+    saveState(state);
+    scheduleQuietLibrarySyncRetry();
+    notifyUninstalled(slug);
+  }, 3000);
+  importUninstallWatches.set(slug, timer);
+}
+
+/**
+ * Uninstall a game PlayBound imported from another store or folder.
+ * The store or the game's own uninstaller removes the files; PlayBound only
+ * starts it and then forgets the game once the files are gone.
+ */
+async function confirmAndUninstallImport(slug) {
+  const record = { ...loadState()[slug], slug };
+  const title = record.title || slug;
+  const { planImportUninstall } = require("./services/importUninstall");
+  const plan = planImportUninstall(record, await listUninstallRegistryDump());
+  if (!plan) {
+    const { response } = await askBranded({
+      type: "warning",
+      tone: "danger",
+      eyebrow: "Uninstall",
+      icon: "trash",
+      buttons: ["Remove from Library", "Cancel"],
+      buttonStyles: ["danger", "ghost"],
+      defaultId: 1,
+      cancelId: 1,
+      title: "Uninstall game",
+      message: `PlayBound can't find an uninstaller for ${title}.`,
+      detail: "Uninstall it from the store app that installed it, or from Windows Settings > Apps. You can remove it from your PlayBound library now; its files stay on this PC.",
+    });
+    if (response !== 0) return { status: "cancelled" };
+    const state = loadState();
+    delete state[slug];
+    saveState(state);
+    scheduleQuietLibrarySyncRetry();
+    notifyUninstalled(slug);
+    return { status: "uninstalled", dir: null };
+  }
+  const { response } = await askBranded({
+    type: "warning",
+    tone: "danger",
+    eyebrow: "Uninstall",
+    icon: "trash",
+    buttons: ["Uninstall", "Cancel"],
+    buttonStyles: ["danger", "ghost"],
+    defaultId: 1,
+    cancelId: 1,
+    title: "Uninstall game",
+    message: `Uninstall ${title}?`,
+    detail: plan.kind === "steam"
+      ? "Steam will open its uninstall confirmation. PlayBound removes the game from your library once Steam has deleted it."
+      : "The game's own uninstaller will open. PlayBound removes the game from your library once its files are gone.",
+  });
+  if (response !== 0) return { status: "cancelled" };
+  if (plan.kind === "steam") {
+    await ensureSteamRunning();
+    await safeOpenExternal(plan.url, { skipUtm: true });
+  } else {
+    await startWithShell(plan.file, plan.args);
+  }
+  watchImportRemoval(slug, record);
+  return { status: "handed-off", handler: plan.kind };
+}
+
 async function confirmAndUninstallGame(slug, editionSlug = null) {
   const state = loadState();
   const info = state[slug];
   if (!info) throw new Error("Game is not installed");
+  if (info.custom && process.platform === "win32") return confirmAndUninstallImport(slug);
   const entry = catalogEntry(slug);
   const title = entry?.title || slug;
   const target = editionSlug ? info.editions?.[editionSlug] || info : info;
@@ -10646,7 +10879,7 @@ async function uninstallModFromDeepLink(slug) {
 
 function collectUninstallImageNames(slug, infos) {
   const entry = catalogEntry(slug);
-  const names = [...hintProcessNames(entry?.exeHint)];
+  const names = [...hintProcessNames(entryExeHint(entry))];
   for (const info of infos) {
     if (info?.exe) names.push(normalizeProcessImageName(info.exe));
   }
@@ -11276,12 +11509,27 @@ function listInstalledGames() {
       editionName: game.editionName || null,
       installedEditions: editions,
       custom: isCustom,
+      // Imported games can only be uninstalled by the store or the game's own
+      // uninstaller; offer the button where one of those exists.
+      canUninstall: isCustom
+        ? process.platform === "win32" && importUninstallAvailable({ ...raw, slug })
+        : true,
     });
   }
   games.sort((a, b) => String(a.title).localeCompare(String(b.title)));
   return require("./services/uniqueLibraryInstalls").uniqueLibraryInstalls(games, [], (alias, owner) => {
     (owner.libraryAliases ||= []).push(alias.slug);
   });
+}
+
+const importUninstallCache = new Map();
+function importUninstallAvailable(record) {
+  const key = `${record.slug}|${record.dir || ""}`;
+  const hit = importUninstallCache.get(key);
+  if (hit && Date.now() - hit.time < 5 * 60_000) return hit.value;
+  const value = require("./services/importUninstall").canUninstallImport(record);
+  importUninstallCache.set(key, { time: Date.now(), value });
+  return value;
 }
 
 let externalModCache;

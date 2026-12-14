@@ -222,7 +222,35 @@ export async function goBack() {
   });
 }
 
+/** Put the shared scroll container back at the top of the page. */
+function scrollContentToTop() {
+  const content = document.getElementById("content");
+  if (content) content.scrollTop = 0;
+}
+
+/**
+ * Every view paints into the one scrolling #content element, so without a
+ * reset a newly opened page kept the scroll offset of the page you left and
+ * game pages often opened halfway down. A new page starts at the top; Back
+ * restores the saved position instead (see goBack), and a re-render of the
+ * same page (an install finishing, a forced refresh) leaves it alone.
+ */
 export async function navigateTo(viewName, params = {}) {
+  const freshPage =
+    viewName !== "servers" &&
+    !params.__back &&
+    routeKeyFor(state.currentView, state.currentViewParams) !== routeKeyFor(viewName, params);
+  if (freshPage) scrollContentToTop();
+  const result = await navigateToView(viewName, params);
+  // The page may have painted over a loading skeleton; pin it to the top again
+  // in case anything moved the container while it loaded.
+  if (freshPage && routeKeyFor(state.currentView, state.currentViewParams) === routeKeyFor(viewName, params)) {
+    scrollContentToTop();
+  }
+  return result;
+}
+
+async function navigateToView(viewName, params = {}) {
   if (viewName === "servers") {
     return navigateTo("multiplayer", { tab: "servers", ...params });
   }

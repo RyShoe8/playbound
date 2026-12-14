@@ -1,0 +1,8 @@
+[Unit]
+Description=Release idle verified PlayBound server masters
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pb-rogly-master-cache sweep
+Nice=15
+IOSchedulingClass=idle
+NoNewPrivileges=yes

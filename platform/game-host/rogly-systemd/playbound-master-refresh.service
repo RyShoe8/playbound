@@ -1,0 +1,12 @@
+[Unit]
+Description=Archive changed Steam depots, distribution packages and new immutable runtimes
+After=network-online.target
+[Service]
+Type=oneshot
+User=playbound
+EnvironmentFile=/etc/playbound-game-host.env
+ExecStart=/opt/playbound-host/agent/rogly-maintenance/refresh-rogly-masters.sh
+Nice=15
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+TimeoutStartSec=infinity

@@ -1,0 +1,8 @@
+[Unit]
+Description=Update verified server masters each day
+[Timer]
+OnCalendar=*-*-* 04:30:00 UTC
+RandomizedDelaySec=10m
+Persistent=true
+[Install]
+WantedBy=timers.target

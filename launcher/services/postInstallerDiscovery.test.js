@@ -117,3 +117,9 @@ test("the waiting installer is completed automatically when scoped discovery fin
   assert.equal(h.registered[0][2], "C:/Games/SRB2Kart/srb2kart.exe");
   assert.equal(h.context.installerPollSlug, null);
 });
+test("a game titled 'The …' is found in a folder without the article", async (t) => {
+  const { root, file } = await fixture(t);
+  const exe = await file("Legend of Zelda Mystery of Solarus DX/solarus-run.exe");
+  const zelda = { title: "The Legend of Zelda: Mystery of Solarus DX", slug: "the-legend-of-zelda-mystery-of-solarus-dx" };
+  assert.equal(await findInstalledExecutable({ entry: zelda, roots: [root], wanted: ["solarus-run.exe"] }), exe);
+});
