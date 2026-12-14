@@ -1,4 +1,4 @@
-import { physicalCopies } from "@/lib/commerce/physicalCopies";
+import { physicalCopiesByPlatform } from "@/lib/commerce/physicalCopies";
 import Link from "next/link";
 import { toHomeCardGame } from "@/lib/discoverListing";
 import { getServerSession } from "next-auth/next";
@@ -359,6 +359,6 @@ export async function GameCommerceSection({
   game: Game;
   affiliates?: StoreAffiliateMap;
 }) {
-  const [{ initiallyInLibrary }, copies] = await Promise.all([resolveInitiallyInLibrary(game.slug), physicalCopies(game, affiliates)]);
-  return <GameCommerce copies={copies} game={game} affiliates={affiliates} marketplaceOnly={initiallyInLibrary} />;
+  const [{ initiallyInLibrary }, copies] = await Promise.all([resolveInitiallyInLibrary(game.slug), physicalCopiesByPlatform(game, affiliates)]);
+  return <GameCommerce copies={copies.pc} macCopies={copies.mac} game={game} affiliates={affiliates} marketplaceOnly={initiallyInLibrary} />;
 }

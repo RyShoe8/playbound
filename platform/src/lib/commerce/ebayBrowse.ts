@@ -1,4 +1,4 @@
-import { gameTarget, isPhysicalPcCopy, type Listing } from "./marketplaceSearch";
+import { gameTarget, isPhysicalCopy, type CopyPlatform, type Listing } from "./marketplaceSearch";
 
 /**
  * eBay's official Browse API, used for the "Physical copies · eBay" box.
@@ -63,13 +63,13 @@ const cents = (m: Money | undefined) => {
 };
 
 /** The two cheapest matching Buy It Now copies, price including the listed US shipping. */
-export function listingsFromBrowse(items: ItemSummary[], game: string): Listing[] {
+export function listingsFromBrowse(items: ItemSummary[], game: string, platform: CopyPlatform = "pc"): Listing[] {
   const target = gameTarget(game);
   const found = new Map<string, Listing>();
   for (const item of items) {
     const id = item.legacyItemId || item.itemId?.match(/^v1\|(\d{9,15})\|/)?.[1];
     const title = (item.title || "").trim();
-    if (!id || !/^\d{9,15}$/.test(id) || !isPhysicalPcCopy(title, target)) continue;
+    if (!id || !/^\d{9,15}$/.test(id) || !isPhysicalCopy(title, target, platform)) continue;
     const price = cents(item.price);
     // Require an explicit fixed shipping cost so the shown total is real.
     const ship = item.shippingOptions?.find((o) => o.shippingCostType !== "CALCULATED" && cents(o.shippingCost) != null);
@@ -80,11 +80,11 @@ export function listingsFromBrowse(items: ItemSummary[], game: string): Listing[
   return [...found.values()].sort((a, b) => a.priceCents - b.priceCents).slice(0, 2);
 }
 
-export async function searchEbayBrowse(game: string, fetchImpl: typeof fetch = fetch): Promise<Listing[]> {
+export async function searchEbayBrowse(game: string, platform: CopyPlatform = "pc", fetchImpl: typeof fetch = fetch): Promise<Listing[]> {
   const token = await appToken(fetchImpl);
   const url = new URL(`${API}/buy/browse/v1/item_summary/search`);
   url.search = new URLSearchParams({
-    q: `${game} PC`,
+    q: `${game} ${platform === "mac" ? "Mac" : "PC"}`,
     category_ids: PC_GAMES_CATEGORY,
     filter: "buyingOptions:{FIXED_PRICE},deliveryCountry:US",
     sort: "price",
@@ -102,5 +102,8 @@ export async function searchEbayBrowse(game: string, fetchImpl: typeof fetch = f
   if (response.status === 401) cachedToken = null;
   if (!response.ok) throw new Error(`eBay Browse search returned HTTP ${response.status}`);
   const body = (await response.json()) as { itemSummaries?: ItemSummary[] };
-  return listingsFromBrowse(body.itemSummaries ?? [], game);
+  const items = body.itemSummaries ?? [];
+  const kept = listingsFromBrowse(items, game, platform);
+  console.info(`[physical-copies] eBay Browse "${game}" (${platform}): ${items.length} results, ${kept.length} shown`);
+  return kept;
 }

@@ -25,6 +25,18 @@ describe("listingsFromBrowse", () => {
   });
 });
 
+describe("listingsFromBrowse on a Mac", () => {
+  it("keeps Mac and hybrid releases and drops PC-only ones", () => {
+    const items = [
+      { legacyItemId: "111111111", title: "Myst Mac CD-ROM Broderbund", price: usd("8.00"), shippingOptions: ship("4.00") },
+      { legacyItemId: "222222222", title: "Myst PC/Mac Hybrid CD", price: usd("6.00"), shippingOptions: ship("4.00") },
+      { legacyItemId: "333333333", title: "Myst PC CD-ROM Windows 95", price: usd("2.00"), shippingOptions: ship("4.00") },
+    ];
+    expect(listingsFromBrowse(items, "Myst", "mac").map((l) => l.id)).toEqual(["222222222", "111111111"]);
+    expect(listingsFromBrowse(items, "Myst", "pc").map((l) => l.id)).toEqual(["333333333", "222222222"]);
+  });
+});
+
 describe("searchEbayBrowse", () => {
   afterEach(() => {
     resetEbayTokenForTests();
@@ -47,8 +59,8 @@ describe("searchEbayBrowse", () => {
       );
     }) as typeof fetch;
 
-    expect(await searchEbayBrowse("Thief Gold", fetchImpl)).toHaveLength(1);
-    await searchEbayBrowse("Thief Gold", fetchImpl);
+    expect(await searchEbayBrowse("Thief Gold", "pc", fetchImpl)).toHaveLength(1);
+    await searchEbayBrowse("Thief Gold", "pc", fetchImpl);
 
     expect(calls.filter((c) => c.url.includes("oauth2/token"))).toHaveLength(1);
     const token = calls[0];
@@ -64,6 +76,6 @@ describe("searchEbayBrowse", () => {
     vi.stubEnv("EBAY_CLIENT_ID", "app-id");
     vi.stubEnv("EBAY_CLIENT_SECRET", "cert-id");
     const fetchImpl = (async () => new Response("no", { status: 401 })) as unknown as typeof fetch;
-    await expect(searchEbayBrowse("Thief Gold", fetchImpl)).rejects.toThrow(/HTTP 401/);
+    await expect(searchEbayBrowse("Thief Gold", "pc", fetchImpl)).rejects.toThrow(/HTTP 401/);
   });
 });

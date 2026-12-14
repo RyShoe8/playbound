@@ -13,6 +13,7 @@ import { useGameTier } from "@/components/AccessTiersProvider";
 import { cn } from "@/lib/utils";
 import { SaleBadge } from "@/components/SaleBadge";
 import type { PhysicalCopy } from "@/lib/commerce/marketplaceSearch";
+import { useDevice } from "@/hooks/useDevice";
 
 export type { StoreAffiliateMap };
 
@@ -170,14 +171,20 @@ export function GetGameStoreButtons({
 export function GameCommerce({
   game,
   affiliates,
-  copies = [],
+  copies: pcCopies = [],
+  macCopies = [],
   marketplaceOnly = false,
 }: {
   game: Game;
   affiliates?: StoreAffiliateMap;
+  /** PC releases, shown to Windows and Linux visitors. */
   copies?: PhysicalCopy[];
+  /** Mac releases, shown to macOS visitors. */
+  macCopies?: PhysicalCopy[];
   marketplaceOnly?: boolean;
 }) {
+  // Same device detection as the site's platform filter.
+  const copies = useDevice().type === "macos" ? macCopies : pcCopies;
   const paid = gameRequiresPurchase(game.access);
   const buy = marketplaceOnly ? null : bestPurchase(game.access);
   const sources = marketplaceOnly ? [] : activeOffers(game.access).slice().sort((a, b) => a.priceCents - b.priceCents);

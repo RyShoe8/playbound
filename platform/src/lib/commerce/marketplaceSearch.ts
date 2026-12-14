@@ -23,16 +23,27 @@ function matchesGame(title: string, target: string) {
   return false;
 }
 
+/** Which physical release to look for: PC (Windows and Linux players) or Mac. */
+export type CopyPlatform = "pc" | "mac";
+
+const PLATFORM_WORDS: Record<CopyPlatform, RegExp> = {
+  pc: /\b(pc|windows|dos|cd[- ]?rom)\b/i,
+  mac: /\b(mac|macintosh|macos|os ?x)\b/i,
+};
+
 /**
- * A listing title that names this game, says it is for PC, and is not a key,
- * a box or manual on its own, a console copy or a bundle. `target` is the
- * game title squashed by words().join("").
+ * A listing title that names this game, says it is for the platform, and is
+ * not a key, a box or manual on its own, a console copy or a bundle. `target`
+ * is the game title squashed by words().join(""). A "PC/Mac" hybrid disc
+ * matches both.
  */
-export function isPhysicalPcCopy(title: string, target: string) {
+export function isPhysicalCopy(title: string, target: string, platform: CopyPlatform = "pc") {
   if (!target || !matchesGame(title, target)) return false;
-  if (!/\b(pc|windows|dos|cd[- ]?rom)\b/i.test(title)) return false;
+  if (!PLATFORM_WORDS[platform].test(title)) return false;
   return !/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|expansion pack|strategy guide|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title);
 }
+
+export const isPhysicalPcCopy = (title: string, target: string) => isPhysicalCopy(title, target, "pc");
 
 export const gameTarget = (game: string) => words(game).join("");
 

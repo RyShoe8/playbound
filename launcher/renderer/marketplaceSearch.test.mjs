@@ -71,3 +71,20 @@ test("an owned game keeps its eBay physical copies, like the website", () => {
   assert.match(free, /StarCraft PC CD-ROM/);
   assert.equal(buildGameCommerceHtml({ title: "Free", commerce: { requiresPurchase: false } }, { owned: true }), "");
 });
+
+test("a Mac launcher shows the Mac listings, others the PC ones", () => {
+  const detail = { title: "Myst", commerce: {
+    requiresPurchase: false,
+    physicalCopies: [{ priceCents: 600, title: "Myst PC CD-ROM", url: "https://www.ebay.com/itm/111111111" }],
+    physicalCopiesMac: [{ priceCents: 800, title: "Myst Mac CD-ROM", url: "https://www.ebay.com/itm/222222222" }],
+  } };
+  assert.match(buildGameCommerceHtml(detail), /Myst PC CD-ROM/);
+  globalThis.window.playbound.platform = { getOS: () => "macos" };
+  try {
+    const mac = buildGameCommerceHtml(detail);
+    assert.match(mac, /Myst Mac CD-ROM/);
+    assert.doesNotMatch(mac, /Myst PC CD-ROM/);
+  } finally {
+    delete globalThis.window.playbound.platform;
+  }
+});
