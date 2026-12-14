@@ -16,7 +16,7 @@ const path = require("path");
 const net = require("net");
 const os = require("os");
 const Platform = require("../../platform");
-const { isUninstallerExe, isInstallerExe } = require("../exeCandidates");
+const { isUninstallerExe, isInstallerExe, normalizeExeHint } = require("../exeCandidates");
 const { createSaveData } = require("../SaveData");
 const { createCloudSaves } = require("../CloudSaves");
 const { createSettings } = require("../settings");
@@ -2046,6 +2046,8 @@ function repairUnixExtractedBinaries(destDir) {
 
 function findExecutable(dir, exeHint) {
   if (!dir || !fs.existsSync(dir)) return null;
+  // A hint saved as a pattern ("solarus-run\\.exe") means the same file as its name.
+  exeHint = normalizeExeHint(exeHint);
   let candidates = [];
   /*
    * `wininst` is setuptools' bundled installer stub. A game that ships its own

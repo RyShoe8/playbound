@@ -45,7 +45,7 @@ function loadPicker(platform = "win32") {
     return src.slice(start, i + 1);
   };
 
-  const { isUninstallerExe, isInstallerExe } = require("./exeCandidates.js");
+  const { isUninstallerExe, isInstallerExe, normalizeExeHint } = require("./exeCandidates.js");
   const { isUnknownHorizonsSlug } = require("./unknownHorizonsLaunch.js");
   const { isRetroImage } = require("./ManagedRetroArch.js");
   const factory = new Function(
@@ -60,6 +60,8 @@ function loadPicker(platform = "win32") {
     "isRetroImage",
     "catalogFixes",
     "fixesForEntry",
+    "normalizeExeHint",
+    "entryExeHint",
     `${grab("knownExecutablePathsFor")}
      ${grab("findExecutable")}
      ${grab("exeHintFor")}
@@ -81,7 +83,9 @@ function loadPicker(platform = "win32") {
     isRetroImage,
     require("./launchFixes/catalogFixes"),
     // The catalog's fixes, as migrated out of main.js.
-    (entry) => require("./launchFixes/catalogFixes.migrated.json")[entry?.slug] || null
+    (entry) => require("./launchFixes/catalogFixes.migrated.json")[entry?.slug] || null,
+    normalizeExeHint,
+    (entry) => normalizeExeHint(entry?.exeHint)
   );
 }
 
@@ -339,4 +343,14 @@ test("an exact Linux client hint beats a larger dedicated server substring", () 
   const dir = makeInstall({ "etl": 100, "etlded": 5000 });
   try { assert.equal(loadPicker("linux").findExecutable(dir, "etl.exe"), path.join(dir, "etl")); }
   finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a hint saved as a pattern still picks its file (Solarus quests)", () => {
+  const dir = makeInstall({ "solarus-run.exe": 10, "big-tool.exe": 1000 });
+  try {
+    assert.equal(path.basename(findExecutable(dir, "solarus-run\\.exe")), "solarus-run.exe");
+    assert.equal(exeHintFor({ exeHint: "^8bit_killer\\.exe$" }), "8bit_killer.exe");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
