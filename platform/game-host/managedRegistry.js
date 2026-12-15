@@ -45,6 +45,7 @@ export function consoleIdentity(fd) {
 }
 
 const managedConsoleCommands = new Map([
+  ["enshrouded", ["stop\n"]],
   ["minecraft-java", ["stop\n"]],
   ["minecraft-bedrock", ["list\n", "stop\n"]],
   ["project-zomboid", ["players\n", "quit\n"]],

@@ -1595,7 +1595,41 @@ const TES3MP: ServerSettingProfile = {
   ],
 };
 
+// Settings are capabilities only. Rental eligibility still requires a
+// provisionable profile and a host advertising the corresponding recipe.
+function managedSlots(slug: string, max: number, backend: "startup" | "config-file"): ServerSettingProfile {
+  return { slug, settings: [{
+    key: "maxPlayers", label: "Player slots", feature: "slots", type: "number",
+    default: Math.min(16, max), min: 2, max, apply: "restart", backend,
+  }] };
+}
+
 export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfile>> = {
+  "minecraft-java": managedSlots("minecraft-java", 64, "config-file"),
+  "minecraft-bedrock": managedSlots("minecraft-bedrock", 64, "config-file"),
+  "7-days-to-die": managedSlots("7-days-to-die", 64, "config-file"),
+  "ark-survival-evolved": managedSlots("ark-survival-evolved", 64, "startup"),
+  palworld: managedSlots("palworld", 32, "config-file"),
+  rust: managedSlots("rust", 64, "startup"),
+  satisfactory: managedSlots("satisfactory", 16, "startup"),
+  enshrouded: managedSlots("enshrouded", 16, "config-file"),
+  valheim: {
+    slug: "valheim",
+    settings: [
+      { key: "saveMinutes", label: "Minutes between world saves", type: "number", default: 30, min: 5, max: 60, apply: "restart", backend: "startup" },
+      { key: "automaticBackups", label: "Automatic backups to keep", type: "number", default: 4, min: 1, max: 8, apply: "restart", backend: "startup",
+        help: "Valheim keeps these copies alongside your world. PlayBound restore points are separate." },
+    ],
+  },
+  "project-zomboid": {
+    slug: "project-zomboid",
+    settings: [
+      ...managedSlots("project-zomboid", 32, "config-file").settings,
+      { key: "skillRecoveryJournal", label: "Skill Recovery Journal", type: "boolean",
+        default: false, apply: "restart", backend: "config-file",
+        help: "Install the Steam Workshop journal and both dependencies in this room’s private cache. Turning it off disables the mod on restart. Back up your world first." },
+    ],
+  },
   "red-eclipse": {
     slug: "red-eclipse",
     settings: [
@@ -1734,6 +1768,7 @@ export const SERVER_SETTING_PROFILES: Readonly<Record<string, ServerSettingProfi
 };
 
 export function serverSettingSlug(slug: string, editionSlug?: string | null): string {
+  if (slug === "minecraft" && (editionSlug === "java" || editionSlug === "bedrock")) return "minecraft-" + editionSlug;
   if (slug === "quake-ii-enhanced" && editionSlug === "original") return "quake-ii-original";
   return slug === "team-fortress-2" && editionSlug === "open-fortress" ? "open-fortress" : slug;
 }

@@ -42,3 +42,21 @@ test("Zomboid occupancy requires a fresh native player-list response", () => {
   assert.equal(parseZomboidPlayers("Chat: Players connected (0):"), null);
   assert.equal(parseZomboidPlayers("SERVER STARTED"), null);
 });
+
+test("the reviewed Workshop set is reversible and never overwrites a custom selection", t => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-pz-workshop-"));
+  t.after(() => fs.rmSync(home, {recursive:true, force:true}));
+  fs.writeFileSync(path.join(home, "ProjectZomboid64.json"), JSON.stringify({vmArgs:[],classpath:[],mainClass:"server"}));
+  const run = (enabled, steam=true) => prepareZomboidStaging(home,home,32801,4,"Test",steam,enabled);
+  const ini = path.join(home, "Server/PlayBound.ini");
+  assert.throws(() => run("custom"), /Invalid Workshop/);
+  assert.throws(() => run(true, false), /needs Steam/);
+  run(true);
+  run(true);
+  assert.match(fs.readFileSync(ini,"utf8"), /^WorkshopItems=3077900375;2896041179;2503622437$/m);
+  run(false);
+  assert.doesNotMatch(fs.readFileSync(ini,"utf8"), /SkillRecoveryJournal/);
+  fs.appendFileSync(ini, "Mods=Other\n");
+  assert.throws(() => run(true), /Review existing/);
+  assert.match(fs.readFileSync(ini,"utf8"), /Mods=Other/);
+});

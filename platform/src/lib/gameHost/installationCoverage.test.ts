@@ -50,15 +50,20 @@ it("covers every offered base recipe and fails closed when an agent lacks a hand
 
 it("classifies all current agent recipes without mistaking inherited object keys for games", () => {
   const recipeSource = source("../../../game-host/recipes.js") + source("../../../game-host/dedicatedRecipes.js");
-  const slugs = [...recipeSource.matchAll(/^\s{2,4}(?:"([a-z0-9-]+)"|([a-z0-9]+)): \{/gm)].map((match) => match[1] || match[2]);
+  const slugs = [...recipeSource.matchAll(/^\s{2,6}(?:"([a-z0-9-]+)"|([a-z0-9]+)): \{/gm)].map((match) => match[1] || match[2]);
   // Only actual recipe declarations have a port range; other configuration
   // maps in these files are deliberately excluded from the inventory.
   const recipeSlugs = slugs.filter((slug) => new RegExp(`(?:"${slug}"|${slug}): \\{\\s*(?://[^\\n]*\\n\\s*)*portStart:`).test(recipeSource));
   const rows = buildInstallationCoverage({ targets: INSTALLATION_UPDATE_KEYS.map((key) => ({ key, name: key, installed: true, rollbackAvailable: false })), jobs: [], gameSlugs: [...recipeSlugs, "constructor"] });
   for (const slug of recipeSlugs) {
-    const normalized = slug === "0-ad" ? "0ad" : slug === "open-fortress" ? "team-fortress-2:open-fortress" : slug;
+    const normalized = slug === "minecraft-java" ? "minecraft:java" : slug === "minecraft-bedrock" ? "minecraft:bedrock" : slug === "0-ad" ? "0ad" : slug === "open-fortress" ? "team-fortress-2:open-fortress" : slug;
     expect(rows.find((row) => row.id === normalized), slug).toBeDefined();
-    expect(rows.find((row) => row.id === normalized)?.category, slug).not.toBe("review");
+    const category = rows.find((row) => row.id === normalized)?.category;
+    if (["enshrouded", "minecraft:bedrock"].includes(normalized)) {
+      expect(category, slug).toBe("review");
+    } else {
+      expect(category, slug).not.toBe("review");
+    }
   }
   expect(rows.find((row) => row.id === "constructor")).toMatchObject({ name: "Constructor", category: "review" });
 });

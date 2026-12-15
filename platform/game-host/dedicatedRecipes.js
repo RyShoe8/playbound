@@ -27,13 +27,14 @@ import { palBinary, preparePalworld, savePalworld, waitForPalworld } from "./pal
  */
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { prepareZomboidStaging, firstZomboidConsoleInput, zomboidStartupProbe } from "./projectZomboidStaging.js";
+import { requirePrivateWorkshop, prepareZomboidStaging, firstZomboidConsoleInput, zomboidStartupProbe } from "./projectZomboidStaging.js";
 import { setTimeout as sleep } from "node:timers/promises";
 import { prepareBedrock, bedrockConsoleCount } from "./bedrockRuntime.js";
 import { queryMinecraftJava } from "./minecraftJavaQuery.js";
 import { readCapturedLogFile } from "./managedLogs.js";
 import { isLinuxPortBound } from "./portReadiness.js";
 import { arkBinary, prepareArkRoom } from "./arkEvolvedStaging.js";
+import { prepareEnshrouded, waitForEnshrouded } from "./enshroudedStaging.js";
 import { waitForValheim } from "./valheimReadiness.js";
 import { waitForSatisfactory } from "./satisfactoryReadiness.js";
 import { networkInterfaces } from "node:os";
@@ -860,8 +861,12 @@ export function createDedicatedRecipes(deps) {
           const steam = process.env.PLAYBOUND_ZOMBOID_STEAM_STAGING === "1";
           if (steam) requirePrivateOrOutboundStaging("Project Zomboid");
           else requirePrivateStaging("Project Zomboid");
+          if (ctx.settings?.skillRecoveryJournal) {
+            if (!ctx.customerOwned || !ctx.managed) throw Error("Workshop needs an isolated managed room");
+            requirePrivateWorkshop(path.join(GAMES_ROOT, "project-zomboid"));
+          }
           return prepareZomboidStaging(serverDir("zomboid-servers", ctx), path.join(GAMES_ROOT, "project-zomboid"),
-            port, managedPlayerLimit(ctx), serverName(ctx, "PlayBound"), steam);
+            port, managedPlayerLimit(ctx), serverName(ctx, "PlayBound"), steam, ctx.settings?.skillRecoveryJournal);
         },
       },
     } : {}),
@@ -886,6 +891,31 @@ export function createDedicatedRecipes(deps) {
           return ["-unattended", "-Port=" + port, "-ReliablePort=" + (port + 1),
             "-ini:Game:[/Script/Engine.GameSession]:MaxPlayers=" + managedPlayerLimit(ctx)];
         },
+      },
+    } : {}),
+    ...(process.env.PLAYBOUND_ENSHROUDED_STAGING === "1" ? {
+      enshrouded: {
+        portStart: 33637, portEnd: 33652, protocol: "udp",
+        binaries: ["/usr/bin/xvfb-run"],
+        resolveBinary: candidates => [
+          "/usr/lib/wine/wine64", fileURLToPath(new URL("./enshrouded-console.exe", import.meta.url)),
+          path.join(GAMES_ROOT, "enshrouded", "enshrouded_server.exe"),
+        ].every(file => fs.statSync(file, { throwIfNoEntry: false })?.isFile()) ? firstExisting(candidates) : null,
+        cwd: (_port, ctx) => serverDir("enshrouded-servers", ctx),
+        stdin: keepStdinOpen, shutdownCommand: "stop\n", shutdownGraceMs: 30000,
+        startupReadyTimeoutMs: 160000, waitReady: waitForEnshrouded,
+        readinessRequirement: "answer an Enshrouded Steam query",
+        prepareSpawn: (port, ctx) => {
+          requirePrivateOrOutboundStaging("Enshrouded");
+          if (!ctx.managed || !ctx.customerOwned) throw Error("Enshrouded requires a private managed room");
+          prepareEnshrouded(path.join(GAMES_ROOT, "enshrouded"), serverDir("enshrouded-servers", ctx),
+            port, serverName(ctx, "PlayBound"), managedPlayerLimit(ctx));
+        },
+        spawnEnv: (_port, ctx) => {
+          const home = serverDir("enshrouded-servers", ctx);
+          return { HOME: home, WINEPREFIX: path.join(home, ".wine"), WINEDEBUG: "-all", WINEDLLOVERRIDES: "mscoree,mshtml=" };
+        },
+        args: () => ["-a", "/usr/lib/wine/wine64", fileURLToPath(new URL("./enshrouded-console.exe", import.meta.url))],
       },
     } : {}),
     ...(process.env.PLAYBOUND_VALHEIM_STAGING === "1" ? {
@@ -920,6 +950,8 @@ export function createDedicatedRecipes(deps) {
           catch (error) { if (error.code !== "ENOENT") throw error; }
           return ["-nographics", "-batchmode", "-name", serverName(ctx, "PlayBound Valheim"),
             "-public", "0", "-port", String(port), "-world", "Dedicated", "-savedir", dir,
+            "-saveinterval", String(60 * settingNumber("valheim", ctx, "saveMinutes", 30, 5, 60)),
+            "-backups", String(settingNumber("valheim", ctx, "automaticBackups", 4, 1, 8)),
             "-password", password, "-logFile", log];
         },
       },

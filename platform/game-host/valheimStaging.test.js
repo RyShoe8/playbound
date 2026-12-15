@@ -19,6 +19,10 @@ test("Valheim staging keeps room credentials and complete chunked worlds separat
   const get = (args, key) => args[args.indexOf(key) + 1];
   assert.equal(get(args, "-public"), "0");
   assert.equal(get(args, "-port"), "32456");
+  assert.equal(get(args, "-saveinterval"), "1800");
+  const custom = recipe.args(32456, {...room, settings:{saveMinutes:15, automaticBackups:6}});
+  assert.equal(get(custom, "-saveinterval"), "900");
+  assert.equal(get(custom, "-backups"), "6");
   const log = get(args, "-logFile");
   fs.writeFileSync(log, "12/14/2026 08:48:58: Game server connected\n");
   assert.equal(get(args, "-password"), get(recipe.args(32456, room), "-password"));

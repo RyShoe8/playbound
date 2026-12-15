@@ -212,6 +212,16 @@ function typesOf(values) {
  * is why its list is one key long despite the game declaring five settings.
  */
 const RECIPE_SETTING_TYPES = {
+  "project-zomboid": { maxPlayers: "number", skillRecoveryJournal: "boolean" },
+  "minecraft-java": { maxPlayers: "number" },
+  "minecraft-bedrock": { maxPlayers: "number" },
+  "7-days-to-die": { maxPlayers: "number" },
+  "ark-survival-evolved": { maxPlayers: "number" },
+  enshrouded: { maxPlayers: "number" },
+  valheim: { saveMinutes: "number", automaticBackups: "number" },
+  palworld: { maxPlayers: "number" },
+  rust: { maxPlayers: "number" },
+  satisfactory: { maxPlayers: "number" },
   "arma-3": { maxPlayers: "number", password: "string" },
   "arma-cold-war-assault-remastered": { maxPlayers: "number", mission: "string", difficulty: "string", password: "string", voiceOverNet: "boolean", votePercent: "number", voteMissionPlayers: "number" },
   "battlefield-1942-anthology": { map: "string", gameMode: "string", botSkill: "number" },

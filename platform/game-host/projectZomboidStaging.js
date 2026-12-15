@@ -2,7 +2,23 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 
-export function prepareZomboidStaging(dir, install, port, slots, name, steam = false) {
+// Project Zomboid resolves media relative to the real depot. A symlinked
+// media tree breaks animation and world loading. Mount only steamapps
+// writable under the private room UID, leaving the game itself read-only.
+export function requirePrivateWorkshop(install) {
+  const cache = path.join(install, "steamapps");
+  const info = fs.lstatSync(cache, { throwIfNoEntry:false });
+  if (!info?.isDirectory() || info.uid !== process.getuid() || (info.mode & 0o077) !== 0 ||
+      process.getuid() === 0 || fs.realpathSync(cache) !== cache) {
+    throw Error("Zomboid Workshop needs a private steamapps mount");
+  }
+  fs.accessSync(cache, fs.constants.W_OK);
+}
+
+export function prepareZomboidStaging(dir, install, port, slots, name, steam = false, journal) {
+  if (journal !== undefined && typeof journal !== "boolean") throw Error("Invalid Workshop selection");
+  if (journal && !steam) throw Error("Skill Recovery Journal needs Steam");
+
   const configDir = path.join(dir, "Server");
   fs.mkdirSync(configDir, { recursive: true, mode: 0o700 });
   const config = path.join(configDir, "PlayBound.ini");
@@ -13,7 +29,23 @@ export function prepareZomboidStaging(dir, install, port, slots, name, steam = f
     PublicName: name, MaxPlayers: slots, DefaultPort: port, UDPPort: port + 1,
     Public: false, UPnP: false, RCONPort: 0,
   };
-  lines = lines.filter(line => !Object.hasOwn(managed, line.split("=", 1)[0]));
+  const pack = {
+    WorkshopItems: "3077900375;2896041179;2503622437",
+    Mods: "\\ChuckleberryFinnAlertSystem;\\errorMagnifier;\\SkillRecoveryJournal",
+  };
+  for (const line of lines) {
+    const match = /^(WorkshopItems|Mods)\s*=\s*(.+)$/i.exec(line.trim());
+    if (!match) continue;
+    if (journal === undefined || !Object.hasOwn(pack, match[1]) ||
+        pack[match[1]].replaceAll("\\", "") !== match[2].replaceAll("\\", "")) {
+      throw Error("Review existing Zomboid mods before changing the Workshop selection");
+    }
+  }
+  if (journal !== undefined) {
+    managed.WorkshopItems = journal ? pack.WorkshopItems : "";
+    managed.Mods = journal ? pack.Mods : "";
+  }
+  lines = lines.filter(line => !Object.hasOwn(managed, line.split("=", 1)[0].trim()));
   while (lines.length && lines.at(-1) === "") lines.pop();
   for (const [key, value] of Object.entries(managed)) lines.push(key + "=" + value);
   const temp = config + "." + randomBytes(8).toString("hex");
@@ -39,13 +71,20 @@ export function firstZomboidConsoleInput(dir) {
 }
 
 // Keep startup evidence local to this child, including split pipe writes.
-export function zomboidStartupProbe(cursor) {
+export function zomboidStartupProbe(cursor, ctx) {
+  const journal = ctx?.settings?.skillRecoveryJournal === true;
+  let journalLoaded = false;
+  let journalInitialized = false;
   const tails = new Map();
   let started = false;
   let failure = "";
   return {
     observe(stream, chunk) {
       const text = (tails.get(stream) || "") + String(chunk);
+      if (journal) {
+        if (/LOG\s*:\s*Mod\s+[^\r\n]*> loading SkillRecoveryJournal\b/.test(text)) journalLoaded = true;
+        if (/LOG\s*:\s*Lua\s+[^\r\n]*> \[SRJ\]/.test(text)) journalInitialized = true;
+      }
       const missing = /required mod "([^"\r\n]{1,128})" not found/i.exec(text);
       if (missing) failure = "Project Zomboid could not load required mod " + missing[1];
       if (/\*{3,} SERVER STARTED \*{3,}/i.test(text)) started = true;
@@ -76,6 +115,9 @@ export function zomboidStartupProbe(cursor) {
         return "Project Zomboid startup log is unavailable";
       } finally {
         if (log) await log.close();
+      }
+      if (!failure && started && journal && !(journalLoaded && journalInitialized)) {
+        return "Skill Recovery Journal did not finish loading in this room";
       }
       return failure || (started ? "" : "Project Zomboid did not finish loading its world");
     },

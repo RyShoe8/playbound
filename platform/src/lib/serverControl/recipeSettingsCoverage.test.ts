@@ -8,7 +8,21 @@
  * startup setting must change the arguments when its value changes, for party
  * rooms and managed (Community / Dedicated) rooms alike.
  */
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
+
+// Exercise private recipes without changing the agent's normal environment.
+const cleanHome = await vi.hoisted(async () => {
+  const fs = await import("node:fs");
+  const os = await import("node:os");
+  const path = await import("node:path");
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "pb-profile-test-"));
+  vi.stubEnv("HOME", home);
+  for (const game of ["MINECRAFT_JAVA", "MINECRAFT_BEDROCK", "ARK_EVOLVED", "SEVEN_DAYS", "PALWORLD",
+    "RUST", "SATISFACTORY", "ENSHROUDED", "ZOMBOID"]) vi.stubEnv("PLAYBOUND_" + game + "_STAGING", "1");
+  vi.stubEnv("PLAYBOUND_VALHEIM_STAGING", "1");
+  return () => fs.rmSync(home, { recursive: true, force: true });
+});
+afterAll(() => { vi.unstubAllEnvs(); cleanHome(); });
 import { SERVER_SETTING_PROFILES, type ServerSettingDefinition } from "./settings";
 import * as recipesModule from "../../../game-host/recipes.js";
 

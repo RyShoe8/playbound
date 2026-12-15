@@ -1167,7 +1167,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
     };
 
     const startupLog = [];
-    let startupProbe = recipe.startupProbe?.(startupLogCursor);
+    let startupProbe = recipe.startupProbe?.(startupLogCursor, ctx);
     const startupDeadline = Date.now() + startupReadyTimeout(recipe, identityProfile);
     const pushLog = (buf) => {
       for (const line of String(buf).split(/\r?\n/)) {
@@ -1715,7 +1715,7 @@ const server = http.createServer(async (req, res) => {
         const profile = managedJobs.get(serverId)?.identityProfile;
         const active = byManaged.get(serverId);
         const running = Boolean((active && rooms.has(active)) || managedJobs.get(serverId)?.status === "pending");
-        if (running && (fn === "restoreWorldBackup" || ((profile || gameSlug === "rust" || gameSlug === "palworld") && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
+        if (running && (fn === "restoreWorldBackup" || ((profile || ["rust", "palworld", "enshrouded"].includes(gameSlug)) && fn === "createWorldBackup"))) throw new Error("Stop the server before creating or restoring isolated world data.");
         return profile ? runIsolatedWorldBackup(fn,args) : runWorldBackup(fn,args);
       });
       try {

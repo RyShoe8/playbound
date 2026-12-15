@@ -33,7 +33,7 @@ const awaitingRuntime: InstallationCoverageRow[] = [
   { id: "ark-survival-ascended", name: "ARK: Survival Ascended", category: "review",
     reason: "The official Ascended Windows server started The Island in private Wine staging and initialized Steam and EOS. World recovery testing exhausted the 8100 MiB staging limit. Verify recovery with more memory, client join, customer isolation and commercial hosting authorization before rentals." },
   { id: "enshrouded", name: "Enshrouded", category: "review",
-    reason: "The official Windows server depot installed and validated in private staging. The private Wine runtime reached its running state and answered a Steam query with the configured four slots. The Windows console shutdown saved world0.ksd and exited cleanly twice. The restored world matched its backup and answered a new query. Customer isolation and a matching client join still need verification." },
+    reason: "A private managed room ran under a separate OS account with a private Wine prefix. After agent replacement the Windows console saved world0.ksd and shut down cleanly. PlayBound restored the same world by hash and reopened it with four slots. Shared-node customer provisioning and a matching client join still need verification." },
 ];
 
 const runtimeEditions: Record<string, string> = { "minecraft-java": "minecraft:java", "minecraft-bedrock": "minecraft:bedrock" };

@@ -299,6 +299,16 @@ describe("coverage of the games PlayBound hosts", () => {
    * to write is what this catches.
    */
   const READY_BUT_NOT_HOSTED: Record<string, string> = {
+    valheim: "Private staging only. Save controls use the native server flags.",
+    "minecraft-java": "Private staging EULA only.",
+    "minecraft-bedrock": "Private staging terms only.",
+    "7-days-to-die": "Native settings verified in private staging. Shared node provisioning pending.",
+    "ark-survival-evolved": "Private Island staging requires a dedicated identity and capacity reservation.",
+    palworld: "Staging only. Production RAM allocation not available on this node.",
+    rust: "Private staging only. Shared node provisioning pending.",
+    satisfactory: "Private staging only. Must claim administration before public access.",
+    enshrouded: "Private Wine staging only. Requires a private prefix and console helper.",
+    "project-zomboid": "Private staging only. Requires a separate writable Workshop mount.",
     "zero-k":
       "Assessed and found to have nothing a server can change — battles are configured in Zero-K's lobby. The profile records that; PlayBound stopped provisioning Zero-K rooms once it turned out spring-dedicated takes a start script rather than the flags the recipe passed.",
     "re-volt-rvgl":

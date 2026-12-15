@@ -33,3 +33,14 @@ test("reads only the new boot from the managed file even when output exceeds one
   await fs.appendFile(file, 'required mod "New" not found');
   assert.match(await check(), /required mod New/);
 });
+
+test("managed Journal startup requires loading and Lua evidence from this launch", async () => {
+  const probe = () => zomboidStartupProbe(null, {settings:{skillRecoveryJournal:true}});
+  const missing = probe();
+  missing.observe("stdout", "*** SERVER STARTED ***");
+  assert.match(await missing.verify({}, Date.now()), /Journal did not finish/);
+  const ready = probe();
+  ready.observe("stdout", "LOG  : Mod  f:0 st:123> loading SkillRec");
+  ready.observe("stdout", "overyJournal\nLOG : Lua  f:0 st:234> [SRJ] Initialized\n*** SERVER STARTED ***");
+  assert.equal(await ready.verify({}, Date.now()), "");
+});

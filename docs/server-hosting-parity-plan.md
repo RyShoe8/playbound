@@ -1,5 +1,17 @@
 # Dedicated hosting parity execution plan
 
+## December 15, 2026 managed settings and recovery
+
+The panel now has restart settings for both Minecraft editions, 7 Days to Die, ARK Survival Evolved, Palworld, Rust, Satisfactory, Enshrouded, Valheim and Project Zomboid. The settings are separate from the rental allowlist. Installations remain operator-only until the shared customer path passes isolation checks.
+
+### Repeating the private checks
+
+Use a fresh unprivileged identity, private temporary storage, a read-only agent checkout, and the outbound-only staging network. Do not run the staging agent on the production network. Use the managed API with a new customer-owned staging ID. Restart the agent before stopping the room to exercise process recovery.
+
+- Enshrouded requires Wine 64, Xvfb, xauth and a console helper. Run `bash tools/build-enshrouded-console.sh` in a disposable game-host checkout with the x86_64 MinGW compiler. Mount the official Windows depot read-only under `enshrouded` and set `PLAYBOUND_ENSHROUDED_STAGING=1`. Wait for the world to enter Run and respond to a Steam query. The four-slot test saved world0.ksd on console stop, created a managed snapshot, restored the original hash after moving the save aside, reopened the restored world and stopped again. Only savegame belongs in the snapshot. Keep Wine and role credentials private.
+- Project Zomboid requires `PLAYBOUND_ZOMBOID_STAGING=1` and `PLAYBOUND_ZOMBOID_STEAM_STAGING=1`. Bind a private writable directory owned by the room UID with mode 0700 at the depot's steamapps path. Mount the remaining depot read-only. A symlinked media directory failed to load the world. With `skillRecoveryJournal` enabled the server downloaded three Workshop items, initialized the journal in Lua, recovered and stopped. An existing unrelated mod selection blocks replacement. Workshop files are updated by Steam and may change upstream.
+- Valheim received a 15-minute world save interval and six automatic copies. The staging check inspected the actual server process arguments, recovered the room and stopped it. These native backups are independent of PlayBound restore points.
+
 ## December 15, 2026 private managed-room checks
 
 Minecraft Java, Minecraft Bedrock, Valheim, Palworld, Satisfactory, Project Zomboid, 7 Days to Die, Rust and ARK Survival Evolved each passed the following check in a separate staging environment.

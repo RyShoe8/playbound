@@ -12,6 +12,8 @@ describe("world-data backups", () => {
   });
 
   it("offers backups only for games with world data", () => {
+    expect(hasWorldBackups("enshrouded")).toBe(true);
+    expect(hasWorldFileBrowser("enshrouded")).toBe(false);
     expect(hasWorldBackups("rust")).toBe(true);
     expect(hasWorldFileBrowser("rust")).toBe(false);
     expect(hasWorldFileBrowser("valheim")).toBe(true);

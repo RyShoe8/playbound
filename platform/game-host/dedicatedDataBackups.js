@@ -51,6 +51,7 @@ const WORLD_SOURCES = {
   palworld: (folder) => ["palworld-servers", folder, "Pal", "Saved", "SaveGames"],
   satisfactory: (folder) => ["satisfactory-servers", folder, ".config", "Epic", "FactoryGame", "Saved", "SaveGames", "server"],
   rust: (folder) => ["rust-servers", folder, "server", "playbound"],
+  enshrouded: (folder) => ["enshrouded-servers", folder, "savegame"],
   valheim: (folder) => ["valheim-servers", folder, "worlds_local"],
   terraria: (folder) => ["terraria-servers", folder, "Worlds"],
   factorio: (folder) => ["factorio-servers", folder, "saves"],
