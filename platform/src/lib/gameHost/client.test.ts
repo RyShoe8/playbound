@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { fetchRimworldBrowser, listManagedHostRooms, s3ArchiveStatusOnHost } from "./client";
+import { fetchRimworldBrowser, listManagedHostRooms, requestManagedHostRoom, s3ArchiveStatusOnHost } from "./client";
 
 it("surfaces failed archive jobs from older agents so the UI stops polling and permits retry", async () => {
   vi.stubEnv("GAME_HOST_URL", "http://agent.test");
@@ -37,4 +37,16 @@ it("reports a missing RimWorld server install without exposing arbitrary agent e
   vi.stubGlobal("fetch", fetch);
   await expect(fetchRimworldBrowser()).rejects.toThrow("RimWorld Together is not installed");
   await expect(fetchRimworldBrowser()).rejects.toThrow("RimWorld server browser is unavailable");
+});
+
+it("keeps a managed start pending when the agent connection drops mid-response", async () => {
+  vi.stubEnv("GAME_HOST_URL", "http://agent.test");
+  vi.stubEnv("GAME_HOST_SECRET", "test-only");
+  const opts = { communityServerId: "a".repeat(24), gameSlug: "counter-strike-2", name: "PlayBound.Club Community Server" };
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("terminated", { cause: Object.assign(new Error("other side closed"), { code: "UND_ERR_SOCKET" }) })));
+  expect(await requestManagedHostRoom(opts)).toMatchObject({ status: "pending" });
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed", { cause: Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" }) })));
+  expect(await requestManagedHostRoom(opts)).toEqual({ status: "failed", error: "fetch failed" });
+  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new DOMException("The operation was aborted due to timeout", "TimeoutError")));
+  expect(await requestManagedHostRoom(opts)).toMatchObject({ status: "failed" });
 });

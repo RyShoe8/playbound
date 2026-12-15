@@ -43,7 +43,8 @@ function windowsSavedGames({ platform = process.platform, env = process.env,
     return parseSavedGames(output, env);
   } catch {
     // No raw registry output, environment values or account names in errors.
-    throw new Error("Cannot resolve Windows Saved Games folder");
+    // The code lets save reporting tell this apart from an unknown failure.
+    throw Object.assign(new Error("Cannot resolve Windows Saved Games folder"), { code: "SAVED_GAMES_UNKNOWN" });
   }
 }
 
