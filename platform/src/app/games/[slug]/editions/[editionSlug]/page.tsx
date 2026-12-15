@@ -64,7 +64,7 @@ import { GetGameCta } from "@/components/GameCommerce";
 import { bestPurchase } from "@/lib/access/offers";
 import { gameRequiresPurchase } from "@/lib/access/resolver";
 import { getStoreAffiliateMap } from "@/lib/commerce/affiliates";
-import { editionInstalledFrom } from "@/lib/editionInstalled";
+import { baseInstallSlug, editionInstalledFrom, requiresInstalledBase } from "@/lib/editionInstalled";
 import {
   EditionInstallButton,
   EditionInstallSteps,
@@ -212,7 +212,7 @@ export default async function EditionPage({
   }
 
   const tab: Tab = tabs.includes(rawTab as Tab) ? (rawTab as Tab) : "overview";
-  const action = resolveInstallAction(edition);
+  const installAction = resolveInstallAction(edition);
   const secondary = resolveSecondaryActions(edition);
   const telemetryProps = editionTelemetryProps(game, edition);
   // Activity is optional; a Mongo pool timeout must not turn an otherwise
@@ -248,10 +248,15 @@ export default async function EditionPage({
               userId: session.user.id,
               gameSlug: game.slug,
               installed: true,
+              platform: { $in: ["desktop", null] },
+              source: { $nin: ["browser", "store_redirect"] },
             })
               .select("editionSlug installedEditions")
               .lean<{ editionSlug?: string | null; installedEditions?: string[] }>();
-            return { baseOwned: Boolean(entry), editionInstalled: editionInstalledFrom(entry, edition) };
+            const baseOwned = editionInstalledFrom(entry, { slug: "official", virtual: true }) ||
+              editionInstalledFrom(entry, { slug: baseInstallSlug(game.slug) });
+            const editionInstalled = editionInstalledFrom(entry, requiresInstalledBase(game, edition) ? { slug: edition.slug } : edition);
+            return { baseOwned, editionInstalled };
           },
           { baseOwned: false, editionInstalled: false }
         )
@@ -273,6 +278,12 @@ export default async function EditionPage({
   ]);
 
   const isInstalled = installState.editionInstalled;
+  const needsBase = requiresInstalledBase(game, edition) && !installState.baseOwned;
+  const action = needsBase ? {
+    kind: "link" as const, method: installAction.method,
+    label: "Set up the base game first", href: `/games/${game.slug}`,
+    note: `Install or locate ${game.title} in PlayBound, then return to this edition.`,
+  } : installAction;
   const baseGameBuy =
     !isInstalled && !installState.baseOwned && gameRequiresPurchase(game.access) ? bestPurchase(game.access) : null;
   const storeAffiliates = baseGameBuy ? await getStoreAffiliateMap() : undefined;
@@ -408,7 +419,7 @@ export default async function EditionPage({
                 {baseGameBuy ? (
                   <GetGameCta game={game} offer={baseGameBuy} size="lg" affiliates={storeAffiliates} asBaseGame />
                 ) : null}
-                {secondary.map((alt) => (
+                {!needsBase && secondary.map((alt) => (
                   <EditionInstallButton
                     key={alt.method}
                     action={alt}

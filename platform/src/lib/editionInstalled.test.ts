@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editionInstalledFrom } from "./editionInstalled";
+import { editionInstalledFrom, requiresInstalledBase } from "./editionInstalled";
 
 const mp = { slug: "stardew-mp", isDefault: false };
 const official = { slug: "official", isDefault: true };
@@ -22,4 +22,16 @@ describe("editionInstalledFrom", () => {
     expect(editionInstalledFrom({ editionSlug: "default" }, official)).toBe(true);
     expect(editionInstalledFrom({ editionSlug: "default" }, mp)).toBe(false);
   });
+});
+
+it.each([
+  ["star-wars-knights-of-the-old-republic", "k1-community-patch", true],
+  ["openra", "combined-arms", true],
+  ["minecraft", "bedrock", true],
+  ["daggerfall", "daggerfall-unity", true],
+  ["daggerfall", "classic-dos", false],
+  ["openra", "official", false],
+  ["openra", "default", false],
+] as const)("checks the base prerequisite for %s / %s", (game, edition, required) => {
+  expect(requiresInstalledBase({ slug: game }, { slug: edition })).toBe(required);
 });

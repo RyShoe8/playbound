@@ -839,6 +839,13 @@ function bindGameCommerce(detail) {
  */
 let detailRenderToken = 0;
 
+function editionNeedsBase(game, edition) {
+  if (!edition || edition.virtual) return false;
+  const baseSlugs = ["official", "default", edition.baseInstallSlug || (edition.gameSlug === "daggerfall" ? "classic-dos" : "official")];
+  if (baseSlugs.includes(edition.editionSlug)) return false;
+  return !game?.installedEditions?.some(row => baseSlugs.includes(row.editionSlug) && row.exe);
+}
+
 async function renderGameDetailView(slug, opts = {}) {
   const renderToken = ++detailRenderToken;
   // Clear the previous game's count first: carrying it over flashes an
@@ -898,6 +905,7 @@ async function renderGameDetailView(slug, opts = {}) {
   ).catch(() => null);
 
   const editions = filterRealEditions(editionsRes?.editions);
+  const needsBaseFor = ed => editionNeedsBase(detail, ed);
   // The last game's tab may not exist on this one.
   if (state.detailActiveTab === "editions" && editions.length <= 1) state.detailActiveTab = "overview";
   // Drives whether the Editions nav entry appears for this game.
@@ -1234,7 +1242,7 @@ async function renderGameDetailView(slug, opts = {}) {
                        </div>
                        <div class="edition-choice-actions">
                          <button type="button" class="btn-secondary btn-sm" data-edition-details="${escapeHtml(ed.editionSlug)}">Details</button>
-                         <button type="button" class="btn-primary btn-sm" data-edition-install="${escapeHtml(ed.editionSlug)}">Install</button>
+                         <button type="button" class="btn-primary btn-sm" data-edition-install="${escapeHtml(ed.editionSlug)}">${needsBaseFor(ed) ? "Set up base game" : "Install"}</button>
                        </div>
                      </div>`
                      )
@@ -1314,6 +1322,8 @@ async function renderGameDetailView(slug, opts = {}) {
     if (!pick || !btn) return;
     const chosen = Boolean(pick.value);
     btn.disabled = !chosen;
+    btn.textContent = needsBaseFor(editions.find(ed => ed.editionSlug === pick.value))
+      ? "Set up the base game first" : "Install Selected Edition";
     btn.title = chosen ? "" : "Choose an edition first";
     const hint = document.getElementById("detail-edition-hint");
     if (hint) hint.hidden = chosen;
@@ -1379,6 +1389,11 @@ async function renderGameDetailView(slug, opts = {}) {
    * answered — without it, choosing an edition would reopen the chooser.
    */
   async function runInstallGated(editionSlug = null, fromPicker = false) {
+    const selected = editionSlug || selectedEditionSlug();
+    if (needsBaseFor(editions.find(e => e.editionSlug === selected))) {
+      await runInstall(null);
+      return;
+    }
     if (editionSlug) {
       await runInstall(editionSlug);
       return;
@@ -2792,6 +2807,8 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
    * at where to buy it, unless the player already has it.
    */
   const baseBuy = gameDetail?.commerce?.buy;
+  const needsBase = editionNeedsBase(gameDetail, edition);
+  const baseSetup = '<button type="button" class="btn-primary" data-setup-edition-base>Set up the base game first</button>';
   const baseOwned = Boolean(gameDetail?.installed || gameDetail?.pendingInstaller) || inLibrary(gameSlug);
   const buyBaseGameBtn =
     gameRequiresPurchase(gameDetail) && baseBuy?.url && !baseOwned
@@ -2919,7 +2936,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
           ${
             editionInstalled
               ? `<button class="btn-success" id="edition-play">Play</button>`
-              : `<button class="btn-primary" id="edition-install">Install this edition</button>
+              : needsBase ? baseSetup : `<button class="btn-primary" id="edition-install">Install this edition</button>
                  ${libraryButtonHtml("edition-library")}
                  ${buyBaseGameBtn}`
           }
@@ -3130,7 +3147,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
               editionInstalled
                 ? `<button class="btn-success" id="install-tab-play">Play Now</button>
                    <button class="btn-danger" id="install-tab-uninstall">Uninstall</button>`
-                : `<button class="btn-primary" id="install-tab-install-btn">Install Edition</button>
+                : needsBase ? baseSetup : `<button class="btn-primary" id="install-tab-install-btn">Install Edition</button>
                    <button class="btn-secondary" id="install-tab-locate-btn">Already installed? Add to Library</button>`
             }
           </div>
@@ -3228,6 +3245,7 @@ async function renderEditionDetailView(gameSlug, editionSlug, opts = {}) {
   });
 
   // ── Back Button & Base Game Links ────────────────────────────────────────
+  container.querySelectorAll("[data-setup-edition-base]").forEach(btn => btn.addEventListener("click", () => api.openGameDetail(gameSlug)));
   document.getElementById("edition-back-game")?.addEventListener("click", (e) => {
     e.preventDefault();
     api.openGameDetail(gameSlug);

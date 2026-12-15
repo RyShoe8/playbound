@@ -692,7 +692,7 @@ let context = null;
 /** Background poll after opening a Windows installer wizard */
 let installerPollTimer = null;
 let installerPollSlug = null;
-let installerPollCancel = null;
+
 let installerPollOnComplete = null;
 let installerPollGeneration = 0;
 /** Delayed full-drive BFS — only after known-path poll grace period */
@@ -3941,12 +3941,11 @@ function markInstalledFromExe(slug, entry, exe, version) {
 
 function stopInstallerPoll() {
   installerPollGeneration++;
-  installerPollCancel = null;
+  installerPollSlug = null;
   installerPollOnComplete = null;
   if (installerPollTimer) {
     clearInterval(installerPollTimer);
     installerPollTimer = null;
-    installerPollSlug = null;
   }
   if (exeScanDelayTimer) {
     clearTimeout(exeScanDelayTimer);
@@ -3973,15 +3972,10 @@ function completeInstallerPoll(slug, result) {
 /** Stop a waiting installer poll for `slug`, failing whoever awaits it. */
 function abortInstallerPoll(slug) {
   if (slug && installerPollSlug && installerPollSlug !== slug) return false;
-  const cancel = installerPollCancel;
   const cb = installerPollOnComplete;
   stopInstallerPoll();
   const err = new Error("Install cancelled");
   err.code = "INSTALL_CANCELLED";
-  if (cancel) {
-    cancel(err);
-    return true;
-  }
   if (cb) {
     cb(err);
     return true;
@@ -4032,24 +4026,11 @@ async function discoverInProductFolders(entry, isCancelled) {
   return isAllowedExecutablePath(exe) ? exe : null;
 }
 
-function startInstallerPoll(slug, entry, version, onComplete) {
-  stopInstallerPoll();
+function startInstallerPoll(slug, entry, version, onComplete, started = Date.now()) {
+  abortInstallerPoll();
   stopExeScan(slug);
   installerPollSlug = slug;
   installerPollOnComplete = typeof onComplete === "function" ? onComplete : null;
-  /*
-   * How cancelling reaches a poll that is already waiting.
-   *
-   * This waits up to ten minutes for an installer the player is driving, and
-   * an AbortController cannot touch it — there is no request to abort. Without
-   * a hook the install queue sat behind a cancelled item until the poll timed
-   * out on its own.
-   */
-  installerPollCancel = (err) => {
-    const cb = installerPollOnComplete;
-    stopInstallerPoll();
-    if (cb) cb(err);
-  };
   markPendingInstall(slug, version, {
     editionSlug: entry?.editionSlug,
     editionName: entry?.editionName,
@@ -4058,7 +4039,6 @@ function startInstallerPoll(slug, entry, version, onComplete) {
 
   const generation = installerPollGeneration;
   let discoveryInFlight = false;
-  const started = Date.now();
   const maxMs = isDarkModSlug(entry?.slug || slug) ? tdmInstallerPollMaxMs() : 10 * 60 * 1000;
   const title = entry?.title || slug;
 
@@ -4126,6 +4106,7 @@ function startInstallerPoll(slug, entry, version, onComplete) {
       stopInstallerPoll();
       // Keep the pending Library card so Play is Locate, not a vanished install.
       // Do not start a full-disk exe scan — that freezes the launcher.
+      clearPendingInstaller(slug);
       setPendingScanning(
         slug,
         false,
@@ -4143,25 +4124,22 @@ function startInstallerPoll(slug, entry, version, onComplete) {
 
 /** Resume watching pending installs after app restart. */
 function resumePendingInstallerPoll() {
-  const state = loadState();
-  for (const [slug, info] of Object.entries(state)) {
-    if (slug === "__mods__") continue;
-    if (!info || typeof info !== "object") continue;
-    if (exeOnDisk(info)) continue;
-    if (!info.pending) continue;
-    const entry = catalogEntry(slug);
-    if (!entry) continue;
-    markPendingInstall(slug, info.version);
-    startInstallerPoll(slug, entry, info.version);
-  }
   const pending = getPendingInstaller();
-  if (pending?.slug && !state[pending.slug]) {
-    const entry = catalogEntry(pending.slug);
-    if (entry) {
-      markPendingInstall(pending.slug, pending.version);
-      startInstallerPoll(pending.slug, entry, pending.version);
-    }
+  if (!pending) return;
+  const info = loadState()[pending.slug];
+  const started = Date.parse(pending.startedAt);
+  const maxMs = isDarkModSlug(pending.slug) ? tdmInstallerPollMaxMs() : 10 * 60 * 1000;
+  const elapsed = Date.now() - started;
+  // The base catalog has no executable recipe for an interrupted edition.
+  // Leave the library's Locate/Dismiss controls available for manual recovery.
+  if (!info?.pending || exeOnDisk(info) || !Number.isFinite(elapsed) || elapsed < 0 || elapsed >= maxMs ||
+      (info.editionSlug && info.editionSlug !== DEFAULT_EDITION_SLUG)) {
+    clearPendingInstaller(pending.slug);
+    if (info?.pending) setPendingScanning(pending.slug, false);
+    return;
   }
+  const entry = catalogEntry(pending.slug);
+  if (entry) startInstallerPoll(pending.slug, entry, info.version, null, started);
 }
 
 function matchUninstallDump(entry, dump) {
@@ -4495,10 +4473,19 @@ async function scanKnownInstalls() {
   return found;
 }
 
+function clearPendingMod(modSlug) {
+  const settings = loadSettings();
+  if (!modSlug || settings.pendingModSlug !== modSlug) return false;
+  delete settings.pendingModSlug;
+  delete settings.pendingModBaseSlug;
+  saveSettings(settings);
+  return true;
+}
+
 async function maybeResumePendingMod(justInstalledBaseSlug) {
   const settings = loadSettings();
   const pending = settings.pendingModSlug;
-  if (!pending) return;
+  if (!pending || (settings.pendingModBaseSlug && settings.pendingModBaseSlug !== justInstalledBaseSlug)) return;
   try {
     const install = await fetchModInstall(pending);
     if (justInstalledBaseSlug && install.baseGameSlug !== justInstalledBaseSlug) return;
@@ -4508,8 +4495,7 @@ async function maybeResumePendingMod(justInstalledBaseSlug) {
     ) {
       return;
     }
-    delete settings.pendingModSlug;
-    saveSettings(settings);
+    if (!clearPendingMod(pending)) return;
     context = { action: "install-mod", slug: pending, mod: install };
     pushContext();
     const result = await placeModFiles(pending, install, null);
@@ -4906,7 +4892,6 @@ function markInstalled(
     dir,
     editionSlug: editionSlug || DEFAULT_EDITION_SLUG,
   });
-  stopInstallerPoll();
   const state = loadState();
   const game = ensureGameInstallRecord(state[slug]);
   const ed = editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG;
@@ -4981,7 +4966,7 @@ function markPendingInstall(slug, version, editionExtra = {}) {
   syncGameInstallSummary(game);
   state[slug] = game;
   saveState(state);
-  setPendingInstaller(slug, version);
+  if (!alreadyPending) setPendingInstaller(slug, version);
   if (!alreadyPending && win && !win.isDestroyed()) {
     win.webContents.send("install-scan", {
       slug,
@@ -5014,7 +4999,7 @@ function setPendingScanning(slug, scanning, message) {
 
 function dismissPendingInstall(slug, editionSlug = null) {
   stopExeScan(slug);
-  stopInstallerPoll();
+  abortInstallerPoll(slug);
   const state = loadState();
   const game = ensureGameInstallRecord(state[slug]);
   const ed = editionSlug || game.editionSlug || DEFAULT_EDITION_SLUG;
@@ -5030,6 +5015,8 @@ function dismissPendingInstall(slug, editionSlug = null) {
   }
   saveState(state);
   clearPendingInstaller(slug);
+  const settings = loadSettings();
+  if (settings.pendingModBaseSlug === slug) clearPendingMod(settings.pendingModSlug);
   if (win && !win.isDestroyed()) {
     win.webContents.send("install-scan", { slug, phase: "dismissed" });
   }
@@ -5195,7 +5182,6 @@ async function startExeScan(slug, entry, version) {
            */
           if (!isAllowedExecutablePath(full)) continue;
           if (exeScanJob === job) exeScanJob = null;
-          stopInstallerPoll();
           markInstalledFromExe(slug, entry, full, version || "scanned");
           return;
         }
@@ -5217,7 +5203,6 @@ async function startExeScan(slug, entry, version) {
   const known = findKnownExecutable(entry);
   if (known) {
     if (exeScanJob === job) exeScanJob = null;
-    stopInstallerPoll();
     markInstalledFromExe(slug, entry, known, version || "located");
     return;
   }
@@ -5719,9 +5704,7 @@ function cancelInstallQueueItem(slug, editionSlug) {
       const state = loadState();
       const record = state[slug];
       if (record && typeof record === "object" && record.pending) {
-        delete record.pending;
-        delete record.scanning;
-        saveState(state);
+        dismissPendingInstall(slug, normEdition);
       }
     } catch (err) {
       console.warn("cancel cleanup for a missing queue item failed:", err?.message || err);
@@ -5741,6 +5724,7 @@ function cancelInstallQueueItem(slug, editionSlug) {
     console.warn("abort failed:", err);
   }
   abortInstallerPoll(task.slug);
+  if (loadState()[task.slug]?.pending) dismissPendingInstall(task.slug, task.editionSlug);
 
   if (activeInstallTask === task) {
     activeInstallTask = null;
@@ -5923,9 +5907,6 @@ async function openExternalInstallHandoff(rawUrl, slug) {
 
 async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
   editionSlug = require("./services/editionAliases").currentEditionSlug(slug, editionSlug);
-  if (slug === "mrboom" && editionSlug === "retroarch") {
-    return installSharedMrBoom(editionSlug);
-  }
   let entry = catalogEntry(slug) || bundledCatalog.find((e) => e.slug === slug);
   let editionMeta = null;
   try {
@@ -5934,6 +5915,20 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
     console.warn("resolveEditionForInstall failed:", err?.message || err);
   }
 
+  if (editionSlug && editionSlug !== DEFAULT_EDITION_SLUG && !editionMeta) {
+    throw new Error("Could not verify this edition's installation requirements. Refresh its page and try again.");
+  }
+  const baseSlug = editionMeta?.baseInstallSlug || (slug === "daggerfall" ? "classic-dos" : DEFAULT_EDITION_SLUG);
+  const baseSlugs = [DEFAULT_EDITION_SLUG, "default", baseSlug];
+  if (editionMeta && !editionMeta.virtual && !baseSlugs.includes(editionMeta.editionSlug)) {
+    const hasBase = installedEditionsPayload(slug).some(e => baseSlugs.includes(e.editionSlug) && e.exe);
+    if (!hasBase && editionSlug) throw new Error("Install or locate the base game in PlayBound before installing this edition.");
+    if (!hasBase) editionMeta = null;
+  }
+
+  if (slug === "mrboom" && editionSlug === "retroarch") {
+    return installSharedMrBoom(editionSlug);
+  }
   // Steam installs on its own schedule; record the edition whenever it lands.
   if (editionSlug && editionMeta) watchSteamEditionInstall(slug, editionMeta);
 
@@ -8223,13 +8218,19 @@ async function installModInner(slug, baseDirOverride) {
   if (!targetDir || (!baseReady && !userDataMod && !baseDirOverride)) {
     const settings = loadSettings();
     settings.pendingModSlug = slug;
+    settings.pendingModBaseSlug = install.baseGameSlug;
     saveSettings(settings);
-    await ensureCatalogEntry(install.baseGameSlug);
-    sendProgress({ phase: "installing-base" });
-    const baseResult = await installGame(install.baseGameSlug);
+    let baseResult;
+    try {
+      await ensureCatalogEntry(install.baseGameSlug);
+      sendProgress({ phase: "installing-base" });
+      baseResult = await installGame(install.baseGameSlug);
+    } catch (error) {
+      clearPendingMod(slug);
+      throw error;
+    }
     if (baseResult.status === "installed") {
-      delete settings.pendingModSlug;
-      saveSettings(settings);
+      if (!clearPendingMod(slug)) return { status: "waiting-base", baseGameSlug: install.baseGameSlug };
       return placeModFiles(slug, install, null);
     }
     if (baseResult.status === "installer-opened") {
@@ -8246,6 +8247,8 @@ async function installModInner(slug, baseDirOverride) {
     if (baseResult.status === "external") {
       return { status: "waiting-base", baseGameSlug: install.baseGameSlug, external: true };
     }
+    clearPendingMod(slug);
+    if (baseResult.status === "cancelled") return baseResult;
     throw new Error("Couldn't install the base game first.");
   }
 
@@ -11220,7 +11223,7 @@ async function finishGameUninstall(slug, state, extra = {}) {
 
 async function uninstallGame(slug, editionSlug = null) {
   stopExeScan(slug);
-  stopInstallerPoll();
+  abortInstallerPoll(slug);
   clearLaunchTracking(slug);
   const current = loadState();
   if (!current[slug]) return { status: "not-installed" };
@@ -16907,15 +16910,7 @@ function createWindow() {
   });
   win.on("focus", () => {
     void syncLibraryNow({ quiet: true });
-    const pending = getPendingInstaller();
-    if (pending?.slug) {
-      const entry = catalogEntry(pending.slug);
-      if (entry) {
-        invalidateUninstallCache(entry);
-        const known = findKnownExecutable(entry);
-        if (known) markInstalledFromExe(pending.slug, entry, known, pending.version || "located");
-      }
-    }
+    // The active installer poll already checks the correct edition and expires on its original deadline.
   });
   win.webContents.once("did-finish-load", () => {
     resumePendingInstallerPoll();
@@ -17293,6 +17288,16 @@ if (gotLock) {
    */
   app.on("will-quit", () => {
     globalShortcut.unregisterAll();
+  });
+
+  require("electron").autoUpdater?.on("before-quit-for-update", () => {
+    isAppQuitting = true;
+    if (installerPollSlug) {
+      const slug = installerPollSlug;
+      stopExeScan(slug);
+      abortInstallerPoll(slug);
+      clearPendingInstaller(slug);
+    }
   });
 
   app.on("before-quit", () => {

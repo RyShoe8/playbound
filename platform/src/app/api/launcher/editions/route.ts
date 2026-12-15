@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 import { getGame, listGames } from "@/lib/catalog";
 import { listEditionsForGames } from "@/lib/editions";
+import { baseInstallSlug, requiresInstalledBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 import { absoluteMediaUrl } from "@/lib/launcherInstall";
@@ -81,6 +82,8 @@ export async function GET(req: Request) {
           editionType: edition.type,
           isDefault: edition.isDefault,
           virtual: edition.virtual,
+          baseInstallSlug: baseInstallSlug(game.slug),
+          requiresInstalledBase: requiresInstalledBase(game, edition),
 
           shortDescription: edition.shortDescription || game.tagline,
           description: edition.description || "",

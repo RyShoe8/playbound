@@ -9,6 +9,7 @@ import { editionUpdateSchema } from "@/lib/editionPayload";
 import { requireAdminSession } from "@/lib/requireAdmin";
 import { isNewGameAssignment, notifyCatalogItemAssigned, resolveGameOwnerUserId } from "@/lib/gameOwnerAssignment";
 import { getEditionById, isVirtualId, parseSeedEditionId } from "@/lib/editions";
+import { requiresInstalledBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { requestDiscordProvision } from "@/lib/discordProvision";
 import { getGame } from "@/lib/catalog";
@@ -40,7 +41,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     return NextResponse.json({
-      edition: { ...edition, installAction: resolveInstallAction(edition) },
+      edition: { ...edition, requiresInstalledBase: requiresInstalledBase({ slug: edition.gameSlug }, edition), installAction: resolveInstallAction(edition) },
     });
   } catch (err) {
     console.error("Get edition error:", err);

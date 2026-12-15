@@ -36,3 +36,49 @@ test("Daggerfall editions that bring no game files go through the base-game offe
   assert.match(offer, /requestDaggerfallBaseChoice\(name\)/);
   assert.doesNotMatch(offer, /dialog\.showMessageBox/);
 });
+
+test("cancelling an installer search settles its waiter exactly once", () => {
+  const vm = require("node:vm");
+  const events = [];
+  const ctx = vm.createContext({ events, clearInterval, clearTimeout });
+  vm.runInContext(`
+    let installerPollGeneration = 0, installerPollSlug = "kotor", installerPollTimer = null, exeScanDelayTimer = null;
+    let installerPollOnComplete = err => events.push(err.code);
+    ${functionBody("stopInstallerPoll")}
+    ${functionBody("abortInstallerPoll")}
+    abortInstallerPoll("another-game");
+    abortInstallerPoll("kotor");
+    abortInstallerPoll("kotor");
+  `, ctx);
+  assert.deepEqual(events, ["INSTALL_CANCELLED"]);
+});
+
+test("startup never repeats an expired search or searches for an edition using the base recipe", () => {
+  const vm = require("node:vm");
+  for (const [editionSlug, age, resumes] of [["official", 600001, false], ["k1-community-patch", 10, false], ["official", 1000, true]]) {
+    const started = new Date(Date.now() - age).toISOString();
+    const calls = [];
+    vm.runInNewContext(functionBody("resumePendingInstallerPoll") + ";resumePendingInstallerPoll()", {
+      getPendingInstaller: () => ({slug: "kotor", startedAt: started}),
+      loadState: () => ({kotor: {pending: true, editionSlug}}),
+      exeOnDisk: () => false, isDarkModSlug: () => false, DEFAULT_EDITION_SLUG: "official",
+      clearPendingInstaller: () => {}, setPendingScanning: () => {}, catalogEntry: () => ({}),
+      startInstallerPoll: (...args) => calls.push(args)
+    });
+    assert.equal(calls.length, resumes ? 1 : 0);
+    if (resumes) assert.equal(calls[0][4], Date.parse(started));
+  }
+});
+
+test("the edition picker requires an executable for the original game", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const renderer = fs.readFileSync(path.join(__dirname, "../renderer/views/detail.js"), "utf8");
+  const predicate = renderer.slice(renderer.indexOf("function editionNeedsBase("), renderer.indexOf("async function renderGameDetailView("));
+  const needsBase = require("node:vm").runInNewContext(predicate + ";editionNeedsBase");
+  const edition = { gameSlug: "openra", editionSlug: "combined-arms", isStandalone: true };
+  assert.equal(needsBase({ installed: true, installedEditions: [{ editionSlug: "other", exe: "/other" }] }, edition), true);
+  assert.equal(needsBase({ installedEditions: [{ editionSlug: "official", pending: true }] }, edition), true);
+  assert.equal(needsBase({ installedEditions: [{ editionSlug: "official", exe: "/openra" }] }, edition), false);
+  assert.equal(needsBase({}, { gameSlug: "daggerfall", editionSlug: "classic-dos" }), false);
+});

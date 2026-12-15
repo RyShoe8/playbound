@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getGame } from "@/lib/catalog";
 import { listEditionsForGame } from "@/lib/editions";
+import { requiresInstalledBase } from "@/lib/editionInstalled";
 import { resolveInstallAction } from "@/lib/editionInstall";
 import { requestIncludesTesting } from "@/lib/requestIncludesTesting";
 
@@ -34,6 +35,7 @@ export async function GET(
       game: { slug: game.slug, title: game.title },
       editions: publicEditions.map((edition) => ({
         ...edition,
+        requiresInstalledBase: requiresInstalledBase(game, edition),
         // Precomputed so clients (including the launcher) don't reimplement
         // method-to-action mapping.
         installAction: resolveInstallAction(edition),

@@ -30,16 +30,14 @@ test("main.js tracks installerPollOnComplete at module scope", () => {
   assert.match(MAIN, /let installerPollOnComplete = null;/);
 });
 
-test("markInstalled notifies completeInstallerPoll before stopping the poll", () => {
+test("markInstalled settles only the matching installer poll", () => {
   const body = fn("markInstalled");
   assert.match(
     body,
     /completeInstallerPoll\(slug,/,
     "markInstalled must complete the waiting installer poll when an exe is registered"
   );
-  const completeIdx = body.indexOf("completeInstallerPoll(slug,");
-  const stopIdx = body.indexOf("stopInstallerPoll();");
-  assert.ok(completeIdx > 0 && stopIdx > 0 && completeIdx < stopIdx, "completeInstallerPoll must run before stopInstallerPoll");
+  assert.doesNotMatch(body, /stopInstallerPoll\(\)/, "registering another game must leave the active poll alone");
 });
 
 test("completeInstallerPoll fires onComplete and cleans up", () => {

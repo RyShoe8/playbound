@@ -1,3 +1,4 @@
+import { requiresInstalledBase } from "@/lib/editionInstalled";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MessagesSquare } from "lucide-react";
@@ -93,7 +94,7 @@ export function EditionCard({
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-          <EditionInstallButton action={action} telemetryProps={telemetryProps} size="md" />
+          {!requiresInstalledBase(game, edition) && <EditionInstallButton action={action} telemetryProps={telemetryProps} size="md" />}
           {discord && (
             <Link
               href={withOutboundUtm(discord, {

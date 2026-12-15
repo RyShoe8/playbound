@@ -23,3 +23,12 @@ export function editionInstalledFrom(
   // Older launcher records used "default" for the game's own build.
   return isDefault && named.includes("default");
 }
+
+/** A named retail build may also be the original game. */
+export function baseInstallSlug(gameSlug: string): string {
+  return gameSlug === "daggerfall" ? "classic-dos" : "official";
+}
+
+export function requiresInstalledBase(game: { slug: string }, edition: { slug: string; virtual?: boolean }): boolean {
+  return !edition.virtual && !["official", "default", baseInstallSlug(game.slug)].includes(edition.slug);
+}
