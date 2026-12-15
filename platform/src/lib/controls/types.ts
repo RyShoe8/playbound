@@ -100,6 +100,8 @@ export type ControlSchemeBlock = {
 
 export type GameControls = {
   schemes: ControlSchemeBlock[];
+  /** Reviewed listing that makes no claim about native gamepad support. */
+  unlistedControllerSource?: string;
   /** Anything that applies across every scheme: remapping, config file paths. */
   notes?: string;
 };

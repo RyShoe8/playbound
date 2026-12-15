@@ -425,7 +425,8 @@ export function AdminGamesTable({
                         // checked reads Unknown, so gaps stop looking resolved.
                         const answered = typeof g.hasControllerSupport === "boolean" ||
                           (g.controls?.schemes ?? []).some((s) => s?.scheme === "controller" && typeof s.supported === "boolean");
-                        const label = ctrl ? "Yes" : answered ? "No" : "Unknown";
+                        const unlisted = g.controls?.unlistedControllerSource;
+                        const label = ctrl ? "Yes" : answered ? "No" : unlisted ? "Unlisted" : "Unknown";
                         return (
                           <span
                             title={
@@ -435,7 +436,9 @@ export function AdminGamesTable({
                                   : "Controller / Flightstick Support enabled"
                                 : answered
                                   ? "Marked as not supporting controllers"
-                                  : "Nobody has recorded controller support for this game yet"
+                                  : unlisted
+                                    ? `Native controller support isn't listed at ${unlisted}`
+                                    : "Nobody has recorded controller support for this game yet"
                             }
                             className={`inline-block rounded px-2 py-0.5 text-[11px] font-bold ${
                               ctrl

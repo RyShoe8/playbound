@@ -17,10 +17,19 @@ describe("Ready-game control documentation", () => {
   });
 
   it("keeps generic shooter inputs out of games whose defaults remain unknown", () => {
-    for (const slug of ["tung", "resident-evil-containment"]) {
-      expect(bundled[slug].schemes).toEqual([]);
-      expect(bundled[slug].notes.length).toBeGreaterThan(0);
-    }
+    expect(bundled.tung.schemes).toEqual([]);
+    expect(gameControlsSchema.parse(bundled.tung).unlistedControllerSource).toContain("/4341400/");
+  });
+
+  it.each([
+    ["unfortunate-spacemen", "controller"],
+    ["resident-evil-containment", "controller"],
+    ["unmech3", "flightstick"],
+  ])("documents the input device without guessing buttons for %s", (slug, scheme) => {
+    const controls = gameControlsSchema.parse(bundled[slug]);
+    expect(controls.schemes.find(s => s.scheme === scheme)).toMatchObject({
+      supported: true, bindings: [], sourceUrl: expect.stringMatching(/^https:/),
+    });
   });
 
   it("keeps native wheel calibration separate from a fabricated universal button map", () => {
