@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 
-const CODES = new Set(["ENOSPC", "EACCES", "EPERM", "ENOENT", "EIO", "EBUSY", "ETIMEDOUT", "ECONNRESET", "ENOTFOUND", "INVALID_RESPONSE", "SAVE_PATH_UNKNOWN"]);
+const CODES = new Set(["ENOSPC", "EACCES", "EPERM", "ENOENT", "EIO", "EBUSY", "ETIMEDOUT", "ECONNRESET", "ENOTFOUND", "INVALID_RESPONSE", "SAVE_PATH_UNKNOWN", "SAVED_GAMES_UNKNOWN"]);
 const FAILURES = new Set(["unsafe-path", "too-large"]);
 const BLOCKED = new Set(["SAVE_GAME_RUNNING", "SAVE_OPERATION_BUSY"]);
 

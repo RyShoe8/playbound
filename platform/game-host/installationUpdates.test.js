@@ -378,3 +378,10 @@ for (const [game, target] of Object.entries(INSTALLATION_TARGETS)) {
     assert.equal(verifyInstallation(current, game).buildId, "100");
   });
 }
+
+test("pre-activation failures name a system error code but never its path", async () => {
+  const { failureCode } = await import("./installationUpdateWorker.js");
+  assert.equal(failureCode(Object.assign(new Error("ENOENT: no such file, open '/srv/games/x'"), { code: "ENOENT" })), " (ENOENT)");
+  assert.equal(failureCode(new Error("plain")), "");
+  assert.equal(failureCode({ code: "/srv/private path" }), "");
+});
