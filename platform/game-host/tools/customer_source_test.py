@@ -1,4 +1,6 @@
 import importlib.util
+import hashlib
+from unittest.mock import patch
 import json
 from pathlib import Path
 import tempfile
@@ -12,6 +14,29 @@ spec.loader.exec_module(module)
 class NativeSourceContract(unittest.TestCase):
     def setUp(self):
         self.value = {'name': 'Private server', 'maxPlayers': 16, 'map': 'de_dust2', 'botFill': 4, 'rconPassword': 'fixture-password'}
+
+    def test_cs2_private_defaults_are_pinned_and_never_copy_operator_config(self):
+        name = 'user_keys_default.vcfg'
+        content = b'fixture\r\n'
+        pins = {name: hashlib.sha256(content).hexdigest()}
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(module.CS2_DEFAULTS, pins, clear=True):
+            root = Path(temporary)
+            src = root/'depot'
+            src.mkdir()
+            (src/name).write_bytes(content)
+            (src/'server.cfg').write_text('operator')
+            module.seed_cs2(root, src)
+            cfg = root/'private-cfg'
+            self.assertEqual(list(cfg.iterdir()), [cfg/name])
+            self.assertEqual((cfg/name).read_bytes(), content)
+            (src/name).write_bytes(b'changed')
+            with self.assertRaises(ValueError):
+                module.seed_cs2(root, src)
+            (src/name).unlink()
+            (src/name).symlink_to(cfg/name)
+            with self.assertRaises(OSError):
+                module.seed_cs2(root, src)
+            self.assertEqual((cfg/name).read_bytes(), content)
 
     def test_secret_stays_in_private_cfg_and_bots_survive_map_changes(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -72,6 +72,8 @@ const { injectPlayboundAdmin, listTes3mpAccounts, claimTes3mpAdmin, requestTes3m
   "./tes3mp/injectPlayboundAdmin.cjs"
 );
 
+import { privateRoomScope } from "./privateRoomScope.js";
+const roomScope = privateRoomScope(process.env);
 const SECRET = process.env.GAME_HOST_SECRET || "";
 const PUBLIC_IP = process.env.GAME_HOST_PUBLIC_IP || "";
 const PORT = Number(process.env.GAME_HOST_PORT || 8741);
@@ -1201,6 +1203,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
      * A finished match comes back. A binary that cannot run does not â€” see
      * shouldRestartRoom, which draws that line on how long the process lived.
      */
+    let initialReady = false;
     const attachExitHandler = (proc) => {
       proc.on("exit", (code) => {
         console.log(`[${gameSlug}:${port}] exited ${code}`);
@@ -1217,6 +1220,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
         }
 
         const decision = shouldRestartRoom({
+          initialReady,
           restarts: room.restarts || 0,
           uptimeMs: Date.now() - (room.processStartedAt || room.createdAt || Date.now()),
         });
@@ -1224,7 +1228,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
           console.log(`[${gameSlug}:${port}] not restarting â€” ${decision.reason}`);
           stopRoom(room);
           if (communityServerId) {
-            const tail = startupLog.slice(-3).join(" | ");
+            const tail = startupLog.slice(-3).map(line => redactLogLine(line)).join(" | ");
             managedJobs.set(communityServerId, {
               status: "failed",
               error: `${gameSlug} exited with code ${code ?? "unknown"}${tail ? `: ${tail}` : ""}`,
@@ -1327,7 +1331,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
       }
       if (child.exitCode !== null || child.signalCode !== null) {
         stopRoom(room);
-        const tail = startupLog.slice(-3).join(" | ");
+        const tail = startupLog.slice(-3).map(line => redactLogLine(line)).join(" | ");
         const detail = tail ? `: ${tail}` : "";
         lastError = `${gameSlug} dedicated process exited during startup stabilization${detail}`;
         continue;
@@ -1336,6 +1340,7 @@ async function startRoomReserved({ gameSlug, partyId, communityServerId, name, e
 
     if (communityServerId) persistManagedRooms();
     else persistPartyRooms();
+    initialReady = true;
     // Commands some recipes need once the game is up (ET's Omni-bot fill).
     // Best effort and off the start path: a missed command costs bots, not the room.
     if (typeof recipe.afterStartCommands === "function" && room.rcon && room.rconPassword) {
@@ -1493,6 +1498,10 @@ function publicRoom(room) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://127.0.0.1:${PORT}`);
 
+  if (roomScope && !roomScope.route(req.method, url.pathname, byManaged.get(roomScope.id))) {
+    json(res, 403, { error: "Unavailable in a private room" });
+    return;
+  }
   if (req.method === "GET" && url.pathname === "/health") {
     const { versions: gameVersions, cachedAt: gameVersionsCachedAt } = getCachedGameVersions();
     json(res, 200, {
@@ -1617,6 +1626,10 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST" && url.pathname === "/managed") {
       const body = await readBody(req);
+      if (roomScope && !roomScope.start(body)) {
+        json(res, 403, { error: "Private room assignment mismatch" });
+        return;
+      }
       const communityServerId = String(body.communityServerId || "").trim();
       const gameSlug = String(body.gameSlug || "").trim();
       if (!/^[a-zA-Z0-9_-]{6,80}$/.test(communityServerId) || !recipes[gameSlug]) {
@@ -1704,6 +1717,10 @@ const server = http.createServer(async (req, res) => {
       const serverId = worldBackupMatch[1].toLowerCase();
       const body = await readBody(req);
       const gameSlug = String(body.gameSlug || "");
+      if (roomScope && gameSlug !== roomScope.game) {
+        json(res, 403, { error: "Private world assignment mismatch" });
+        return;
+      }
       if (!isWorldBackupGame(gameSlug)) {
         json(res, 400, { error: "This game has no world-data backups" });
         return;
@@ -2208,18 +2225,26 @@ function shutdown() {
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
-Promise.resolve().then(() => stopOrphanedPartyRooms()).then(() => recoverManagedRooms()).then(() => {
+async function prepareAgentState() {
+  if (!roomScope) return stopOrphanedPartyRooms();
+  roomScope.checkState(partyRegistry.read(), managedRegistry.read(), managedJobs);
+}
+
+Promise.resolve().then(prepareAgentState).then(() => recoverManagedRooms()).then(() => {
   const checkUpdates = () => {
     if (!shuttingDown) void installationUpdates.tick().catch(() => console.error("Installation update coordinator needs inspection"));
   };
-  checkUpdates();
-  setInterval(checkUpdates, 15_000).unref();
+
   const checkDailyReleases = () => {
     if (!shuttingDown) void dailyInstallationUpdates.tick().catch(() => console.error("Daily installation update state needs inspection"));
     if (!shuttingDown) void installationFailureReporter.tick().catch(() => console.error("Installation failure telemetry delivery will retry"));
   };
-  checkDailyReleases();
-  setInterval(checkDailyReleases, 60_000).unref();
+  if (!roomScope) {
+    checkUpdates();
+    setInterval(checkUpdates, 15_000).unref();
+    checkDailyReleases();
+    setInterval(checkDailyReleases, 60_000).unref();
+  }
   server.listen(PORT, BIND_ADDRESS, () => {
     console.log(`PlayBound game-host listening on :${PORT} ip=${PUBLIC_IP || "unset"}`);
     console.log("installed:", listInstalled());

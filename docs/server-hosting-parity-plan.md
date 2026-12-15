@@ -1,5 +1,15 @@
 # Dedicated hosting parity execution plan
 
+## December 15, 2026 private agent acceptance
+
+Set PLAYBOUND_PRIVATE_ROOM_ID to one lowercase 24-character hexadecimal managed ID and PLAYBOUND_PRIVATE_ROOM_GAME to its runtime slug. Both GAME_HOST_BIND_ADDRESS and GAME_HOST_PUBLIC_IP must be 127.0.0.1. Allocate a unique agent secret, OS user, private state and log directories, private home and network namespace per room. The request filter alone cannot isolate two tenants. The private agent refuses mismatched persisted rooms, leaves party processes alone and disables fleet update jobs. Use the ordinary host to maintain the immutable game installations.
+
+Run platform/game-host/tools/check-private-minecraft.py with minecraft-java or minecraft-bedrock inside a disposable DynamicUser unit. Mount the agent under /srv/pb-agent, the approved server under /srv/games/<runtime> and Java under /srv/jre, all read-only. Use private temporary storage, strict system protection, a 2600 MiB cap and a five-minute lifetime. Java needs existing staging EULA acceptance. Bedrock needs outbound Minecraft services and fails on loopback alone. Never run this against a customer world.
+
+Two simultaneous Java instances in distinct user and network namespaces passed authorization checks, agent recovery and graceful shutdown. Each removed level.dat from its own test world, restored its hash through the managed backup API, reopened and reported zero of four slots. Bedrock passed the same sequence with outbound signaling. Private staging remains separate from checkout and shared-node enrollment.
+
+CS2 build 27215354 requires Valve's user_keys_default.vcfg in the private configuration overlay. The publisher stages seven digest-checked defaults separately from the depot. Review changed digests against a clean upstream installation before replacing the versioned defaults. Never copy the operator's entire cfg folder. A read-only staging depot with private cfg passed native status over RCON before and after agent replacement, reported zero of four players and stopped. The engine logged a missing USRLOCAL write path for user convars. Recheck that warning under the final isolated runtime. Customer publication still requires reconciling the depot inventory, enough storage for a separate verified copy and a restore test.
+
 ## December 15, 2026 managed settings and recovery
 
 The panel now has restart settings for both Minecraft editions, 7 Days to Die, ARK Survival Evolved, Palworld, Rust, Satisfactory, Enshrouded, Valheim and Project Zomboid. The settings are separate from the rental allowlist. Installations remain operator-only until the shared customer path passes isolation checks.

@@ -27,6 +27,7 @@ const MIN_HEALTHY_MS = 15_000;
 
 function shouldRestartRoom({
   deliberate = false,
+  initialReady = true,
   restarts = 0,
   uptimeMs = 0,
   maxRestarts = MAX_RESTARTS,
@@ -34,6 +35,9 @@ function shouldRestartRoom({
 } = {}) {
   if (deliberate) {
     return { restart: false, reason: "the room was stopped on purpose" };
+  }
+  if (!initialReady) {
+    return { restart: false, reason: "startup never reached readiness" };
   }
   if (restarts >= maxRestarts) {
     return { restart: false, reason: `already restarted ${restarts} times` };

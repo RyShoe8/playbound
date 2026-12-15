@@ -1,0 +1,36 @@
+/** Private one-room agent. A per-instance credential is never fleet authority. */
+const supported = new Set(["minecraft-java","minecraft-bedrock","7-days-to-die","ark-survival-evolved",
+  "project-zomboid","rust","valheim","satisfactory","enshrouded","palworld","counter-strike-2"]);
+
+export function privateRoomScope(env) {
+  const id = env.PLAYBOUND_PRIVATE_ROOM_ID;
+  const game = env.PLAYBOUND_PRIVATE_ROOM_GAME;
+  if (id === undefined && game === undefined) return null;
+  if (!/^[a-f0-9]{24}$/.test(id || "") || !supported.has(game) ||
+      env.GAME_HOST_BIND_ADDRESS !== "127.0.0.1" || env.GAME_HOST_PUBLIC_IP !== "127.0.0.1") {
+    throw new Error("Invalid private room assignment");
+  }
+  return {
+    route(method, pathname, activeRoomId) {
+      if (game === "counter-strike-2" && method === "POST" && activeRoomId &&
+          pathname === "/rooms/" + activeRoomId + "/rcon") return true;
+      if (pathname === "/managed") return method === "GET" || method === "POST";
+      const room = "/managed/" + id;
+      if (method === "DELETE") return pathname === room;
+      if (method === "GET") return pathname === room + "/players" || pathname === room + "/logs";
+      return method === "POST" && pathname === room + "/world-backups";
+    },
+    start(body) {
+      return body?.communityServerId === id && body.gameSlug === game && body.customerOwned === true &&
+        body.identityProfile === undefined && !body.editionSlug && !body.mod;
+    },
+    checkState(parties, managed, jobs) {
+      if (parties.length || managed.length > 1 || managed.some(r =>
+        r.communityServerId !== id || r.gameSlug !== game || r.customerOwned !== true ||
+        r.identityProfile || r.editionSlug) || [...jobs.keys()].some(key => key !== id)) {
+        throw new Error("Private room state belongs to another assignment");
+      }
+    },
+    id, game,
+  };
+}

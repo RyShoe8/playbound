@@ -68,3 +68,7 @@ test("always explains itself", () => {
     assert.ok(shouldRestartRoom(input).reason.length > 10, JSON.stringify(input));
   }
 });
+
+test("waiting for upstream login does not count as a healthy run", () => {
+  assert.equal(shouldRestartRoom({ uptimeMs: 120000, initialReady: false }).restart, false);
+});

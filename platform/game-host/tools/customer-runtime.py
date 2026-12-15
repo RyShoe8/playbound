@@ -499,6 +499,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
             *(['--ro-bind','/usr/local/libexec/playbound-customer-rimworld-bootstrap','/rimworld-bootstrap.py','--ro-bind','/usr/local/libexec/playbound-customer-rimworld','/rimworld-contract.py'] if GAME=='rimworld-together' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-ss14','/ss14-bootstrap.py'] if GAME=='space-station-14' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-dst','/dst-bootstrap.py'] if GAME=='dont-starve-together' else []),
+            *(['--ro-bind','/usr/local/libexec/playbound-cs2-defaults-v1','/cs2-defaults'] if GAME=='counter-strike-2' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-source','/source-bootstrap.py'] if GAME in ('team-fortress-2','counter-strike-2','counter-strike-source','open-fortress') else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-trackmania','/trackmania-bootstrap.py'] if GAME=='trackmania' else []),
             *(['--ro-bind','/usr/local/libexec/playbound-customer-unturned','/unturned-bootstrap.py'] if GAME=='unturned' else []),
