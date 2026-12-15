@@ -173,7 +173,16 @@ function createSaveOperations({ saveData, cloudSaves, contextFor, loadSettings, 
     saveSettings(settings);
   }
   async function list(slug, edition = "official") {
-    const op = await prepare(slug, edition);
+    let op;
+    try { op = await prepare(slug, edition); }
+    catch (error) {
+      // Listing is read-only. If Windows will not say where Saved Games is,
+      // still show the history; backup and restore keep failing closed.
+      if (error?.code !== "SAVED_GAMES_UNKNOWN") throw error;
+      const snapshots = await saveData.list(slug, edition, {});
+      return { supported: true, saveDir: null, saveDirExists: false, saveDirUnknown: true, restoreNotice: null,
+        snapshots: snapshots.map(s => ({ id: s.id, createdAt: s.createdAt || null, files: s.files ?? null, bytes: s.bytes ?? null, reason: s.reason || null })) };
+    }
     if (!locations.supportsCloudSaves(slug, op.context)) return { supported: false, noLocalSaves: locations.noLocalSavesReason(slug), snapshots: [] };
     const snapshots = await op.data.list(slug, edition, op.ownership);
     return { supported: true, saveDir: op.saveDir, saveDirExists: Boolean(op.saveDir && fs.existsSync(op.saveDir)),

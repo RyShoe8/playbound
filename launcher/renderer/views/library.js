@@ -1728,6 +1728,7 @@ async function toggleSavesPanel(block, game, editionSlug) {
       </div>
       <div class="saves-cloud" data-state="loading">Checking cloud saves…</div>
       ${data.restoreNotice ? `<div class="saves-sub">${escapeHtml(data.restoreNotice)}</div>` : ""}
+      ${data.saveDirUnknown ? `<div class="saves-sub">Windows didn't report where your Saved Games folder is, so backups and restores are paused. Restart PlayBound and try again.</div>` : ""}
       <div class="saves-list">${rows}</div>`;
 
     void renderCloudRow(panel, game, editionSlug, () => render(snapshots));

@@ -180,8 +180,21 @@ export async function requestManagedHostRoom(opts: {
     const data = (await res.json()) as ManagedHostStatus;
     return res.ok ? data : { status: "failed", error: data.error || `Game host returned ${res.status}` };
   } catch (error) {
+    // The agent accepted the request but the connection dropped before its
+    // answer arrived (undici reports this as "terminated"). The room may be
+    // starting, so leave it pending: the next reconcile reads the agent's state.
+    if (managedStartInterrupted(error)) return { status: "pending", error: "Connection to the game host was interrupted; waiting for its state" };
     return { status: "failed", error: error instanceof Error ? error.message : "Game host unreachable" };
   }
+}
+
+/** A response cut off mid-flight, not a refused or timed-out request. */
+export function managedStartInterrupted(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const cause = (error as Error & { cause?: { code?: unknown; message?: unknown } }).cause;
+  const code = typeof cause?.code === "string" ? cause.code : "";
+  return error.message === "terminated" || /^(UND_ERR_SOCKET|ECONNRESET|EPIPE)$/.test(code) ||
+    /other side closed|socket hang up/i.test(typeof cause?.message === "string" ? cause.message : "");
 }
 
 export async function stopManagedHostRoom(communityServerId: string): Promise<{ ok: boolean; error?: string }> {
