@@ -1,5 +1,16 @@
 # Dedicated hosting parity execution plan
 
+## December 15, 2026 private managed-room checks
+
+Minecraft Java, Minecraft Bedrock, Valheim, Palworld, Satisfactory, Project Zomboid, 7 Days to Die, Rust and ARK Survival Evolved each passed the following check in a separate staging environment.
+
+1. Start a private agent under a fresh unprivileged OS identity and request a customer-owned room through the managed API.
+2. Verify the room directory belongs to that identity and has mode 0700.
+3. Restart the agent and confirm it reports the original room ID.
+4. Request removal through the managed API and confirm success.
+
+Bedrock failed on loopback alone and passed with outbound networking. Minecraft terms were accepted for staging only. These checks used one agent per private environment. They do not establish that the production panel creates those boundaries on a shared node or that players can join. Keep rental eligibility unchanged.
+
 ## December 14, 2026 private hosting verification
 
 Minecraft Java and Bedrock each ran two simultaneous rooms with separate OS users, ports and private world directories. Each room answered its native status or console query, stopped, restored its own world through PlayBound and reopened it. The Minecraft EULA approvals cover private staging. Customer provisioning and agent adoption still need acceptance through the normal hosting panel.
