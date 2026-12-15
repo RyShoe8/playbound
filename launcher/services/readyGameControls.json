@@ -427,9 +427,17 @@
             "group": "Other"
           }
         ],
-        "notes": "Check changed bindings in the game. No native gamepad layout or PlayBound remapping profile has been verified for this build.",
+        "notes": "Check changed keyboard bindings in the game.",
         "sourceUrl": "https://unfortunatespacemen.fandom.com/wiki/How_to_play_guide_for_Unfortunate_Spacemen",
         "sourceLabel": "Unfortunate Spacemen community wiki"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Steam lists partial Xbox controller support. Keep a keyboard and mouse handy for menus and chat. No button layout has been verified.",
+        "sourceUrl": "https://store.steampowered.com/app/408900/Unfortunate_Spacemen/",
+        "sourceLabel": "Steam · Partial controller support"
       }
     ]
   },
@@ -600,8 +608,17 @@
     ]
   },
   "resident-evil-containment": {
-    "schemes": [],
-    "notes": "This standalone build has its own input configuration. Its shipped key values do not identify action names reliably; defaults must be checked in the game before publishing a binding map. Do not apply the original Resident Evil or another edition's bindings."
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "The Windows build reads joystick input through WinMM. Check the game’s input settings before starting an episode. Modern pad compatibility and button assignments are untested.",
+        "sourceUrl": "https://www.moddb.com/mods/resident-evil-containment/downloads/resident-evil-containment",
+        "sourceLabel": "Containment 1.3 · REC.exe joystick input"
+      }
+    ],
+    "notes": "This standalone build has its own controls. Use its configuration rather than the original Resident Evil layout."
   },
   "bombanana": {
     "schemes": [
@@ -629,7 +646,8 @@
   },
   "tung": {
     "schemes": [],
-    "notes": "Keyboard/mouse action defaults and controller support have not been verified for this build. Use the game's input menu; PlayBound does not substitute a generic FPS map."
+    "unlistedControllerSource": "https://store.steampowered.com/app/4341400/TUNG/",
+    "notes": "TUNG’s Steam page does not list native controller support. Plan on a keyboard and mouse. A custom Steam Input layout can emulate keys, but we haven’t verified a layout for TUNG."
   },
   "baseball-9": {
     "schemes": [
@@ -746,6 +764,18 @@
         "notes": "New-save defaults in Solarus 2.1.4, using SDL button positions. Old saves can override these. The quest's pause/options menu shows and changes your actual bindings.",
         "sourceUrl": "https://gitlab.com/solarus-games/solarus/-/blob/v2.1.4/src/core/Savegame.cpp",
         "sourceLabel": "Solarus 2.1.4 save initialization"
+      }
+    ]
+  },
+  "unmech3": {
+    "schemes": [
+      {
+        "scheme": "flightstick",
+        "supported": true,
+        "bindings": [],
+        "notes": "The Windows client defines Turn (Joystick) and Throttle (Joystick). Check both axes in the input settings before playing. Stick buttons and full gamepad operation are unverified.",
+        "sourceUrl": "https://unmech3.org/Release/UnMech3_Stable_Win.zip",
+        "sourceLabel": "UnMech3 Windows client · Unity input settings"
       }
     ]
   }
