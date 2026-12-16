@@ -6458,7 +6458,6 @@
       {
         "scheme": "keyboard",
         "supported": true,
-        "verified": true,
         "bindings": [
           {
             "action": "Move / select",
@@ -6484,8 +6483,61 @@
             "action": "Pause / menu",
             "input": "Esc",
             "group": "Interface"
+          },
+          {
+            "action": "Jump",
+            "input": "Space",
+            "group": "Movement"
+          },
+          {
+            "action": "Hover",
+            "input": "Shift",
+            "group": "Movement"
+          },
+          {
+            "action": "Open radial menu",
+            "input": "E",
+            "group": "Interface"
+          },
+          {
+            "action": "Undo",
+            "input": "Ctrl + Z",
+            "group": "Building"
+          },
+          {
+            "action": "Select",
+            "input": "C",
+            "group": "Building"
+          },
+          {
+            "action": "Delete",
+            "input": "X",
+            "group": "Building"
+          },
+          {
+            "action": "Picker",
+            "input": "F",
+            "group": "Building"
+          },
+          {
+            "action": "Ruler",
+            "input": "V",
+            "group": "Building"
+          },
+          {
+            "action": "Hotbar slots",
+            "input": "1–9, 0",
+            "group": "Building"
+          },
+          {
+            "action": "Resize grabber",
+            "input": "Ctrl + Mouse Wheel",
+            "group": "Building"
           }
-        ]
+        ],
+        "sourceUrl": "https://sandustry.hunt-games.com/controls/",
+        "sourceLabel": "Sandustry shortcut bar and grabber controls",
+        "notes": "Use the picker to grab the building under your cursor. Shrink the grabber with Ctrl and the mouse wheel when a spill is right next to a machine."
       }
     ]
   },

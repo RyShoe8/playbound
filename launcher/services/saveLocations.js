@@ -215,6 +215,10 @@ function resolveManagedFbneoSaveDir(c) {
 
 /** Explain why a game has no portable save PlayBound can safely back up. */
 const NO_LOCAL_SAVES = {
+  "grid-leader": "Grid Leader reads the bundled high-score table and updates it in memory. Race results do not produce a save file.",
+  "carnage3d": "Carnage3D test_4 starts a fresh scenario. The local configuration and original GTA files are outside save sync.",
+  "sven-co-op": "Sven Co-op has no campaign save or quicksave, even when playing solo. Server plugins can manage their own progress.",
+  "no-more-room-in-hell": "The base game tracks inventory and conditions during a match. Map transitions do not create a resumable local campaign.",
   "asherons-call": "MMORPG character data and inventory are stored server-side on ACEmulator worlds; local data is launcher configs and Decal plugin settings.",
   "wolfenstein-enemy-territory": "Pure multiplayer objective shooter; local data is configs (etconfig.cfg) and demos rather than persistent save games.",
   "team-fortress-2": "Item inventory, loadouts, and stats are stored server-side on Steam / Valve servers; local data is configs, custom HUDs, and demos.",

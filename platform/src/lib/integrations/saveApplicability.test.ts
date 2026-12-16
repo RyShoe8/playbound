@@ -16,6 +16,16 @@ describe("desktop save portability", () => {
     expect(saveExclusion("asphalt-legends")).toContain("account");
     expect(saveExclusion("teeworlds")).toContain("No persistent");
   });
+  it.each([
+    ["grid-leader", "in memory"],
+    ["carnage3d", "fresh scenario"],
+    ["sven-co-op", "quicksave"],
+    ["no-more-room-in-hell", "during a match"],
+    ["microsoft-allegiance", "servers track"],
+  ])("explains which data is outside file sync for %s", (slug, detail) => {
+    expect(saveExclusion(slug)).toContain(detail);
+    expect(saveExclusion(slug + "-mod")).toBeNull();
+  });
   it.each(["minecraft", "veloren", "unfortunate-spacemen", "unknown"])(
     "keeps missing or unresolved payloads visible for %s",
     slug => expect(saveExclusion(slug)).toBeNull()

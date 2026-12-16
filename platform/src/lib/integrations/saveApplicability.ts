@@ -134,6 +134,16 @@ export function saveExclusion(slug: string): string | null {
   if (slug === "trackmania") {
     return "Sign in with the same Ubisoft account to carry race progress across platforms. Back up local track creations and replay files separately.";
   }
+  // https://github.com/jonathanopalise/grid-leader/blob/f266f20d5776f4f5517f76f0b71990db4ae3dcdf/highscoreserver.py#L13-L33
+  if (slug === "grid-leader") return "Grid Leader reads the bundled high-score table and updates it in memory. Race results do not produce a save file.";
+  // https://github.com/codenamecpp/carnage3d/tree/test_4/src (CarnageGame::StartScenario and System::SaveConfiguration)
+  if (slug === "carnage3d") return "Carnage3D test_4 starts a fresh scenario. The local configuration and original GTA files are outside save sync.";
+  // https://steamcommunity.com/app/225840/discussions/0/3803904095537563987/
+  if (slug === "sven-co-op") return "Sven Co-op has no campaign save or quicksave, even when playing solo. Server plugins can manage their own progress.";
+  // https://store.steampowered.com/news/app/224260/view/5741605105614778042
+  if (slug === "no-more-room-in-hell") return "The base game tracks inventory and conditions during a match. Map transitions do not create a resumable local campaign.";
+  // https://store.steampowered.com/news/app/700480/view/2139632606731070129
+  if (slug === "microsoft-allegiance") return "Allegiance servers track ranks and statistics. Training and local pilot preferences are outside cloud saves.";
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";
   if (sessionOnly.has(slug)) return "No persistent player progress to back up.";
   return null;
