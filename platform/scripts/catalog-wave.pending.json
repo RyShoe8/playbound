@@ -1,4 +1,776 @@
 {
-  "id": null,
-  "operations": []
+  "id": "neo-geo-arcade-controls-20261215",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "metal-slug",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move and aim",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Jump or board a vehicle",
+                  "input": "Neo Geo B",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Throw grenade",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/1613/metal-slug-super-vehicle-001",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metal-slug-x",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move and aim",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Jump or board a vehicle",
+                  "input": "Neo Geo B",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Throw grenade",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/1618",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metal-slug-3",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move and aim",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Jump or board a vehicle",
+                  "input": "Neo Geo B",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Throw grenade",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/1615/metal-slug-3",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "king-of-the-monsters-2-the-next-thing",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Punch",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Kick",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Neo Geo C",
+                  "group": "Movement"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/1295/",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-king-of-fighters-98-ultimate-match-final-edition",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Light punch",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Light kick",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy punch",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy kick",
+                  "input": "Neo Geo D",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/1289/",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sengoku-2",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Slice",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Sever",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Neo Geo C",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Change form",
+                  "input": "Neo Geo D",
+                  "group": "Interaction"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/2387/sengoku-2-model-ngm-040",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "robo-army",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Punch",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Neo Geo B",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Kick",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/2239/robo-army",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "last-resort",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire or hold to charge",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Lock or release the unit",
+                  "input": "Neo Geo B",
+                  "group": "Interaction"
+                }
+              ],
+              "sourceUrl": "https://strategywiki.org/wiki/Last_Resort/Controls",
+              "sourceLabel": "StrategyWiki - arcade controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "alpha-mission-ii",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Laser and missiles (Type A) / laser (Type B)",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Armor attack (Type A) / missiles (Type B)",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Select armor",
+                  "input": "Neo Geo C",
+                  "group": "Interaction"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/68/aso-ii-last-guardian-model-ngm-007",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shock-troopers",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire or strike up close",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Dodge",
+                  "input": "Neo Geo B",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Special attack",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Switch teammate in Team Mode",
+                  "input": "Neo Geo D",
+                  "group": "Interaction"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/2421/shock-troopers-model-ngm-238",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "garou-mark-of-the-wolves",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Light punch",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Light kick",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy punch",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy kick",
+                  "input": "Neo Geo D",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/index.php?id=932&page=detail",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-king-of-fighters-97-global-match",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Light punch",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Light kick",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy punch",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy kick",
+                  "input": "Neo Geo D",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/1288",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-king-of-fighters-2002-unlimited-match",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Light punch",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Light kick",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy punch",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy kick",
+                  "input": "Neo Geo D",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/1293",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "samurai-shodown-iv-amakusas-revenge",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Light slash",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Medium slash",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy slash",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Kick",
+                  "input": "Neo Geo D",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/?id=2306&page=detail",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-last-blade-2",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Light slash",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy slash",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Kick",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Repel",
+                  "input": "Neo Geo D",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/1354/the-last-blade-2",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ninja-masters-haoh-ninpo-cho",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Light punch",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy punch",
+                  "input": "Neo Geo B",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Light kick",
+                  "input": "Neo Geo C",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Heavy kick",
+                  "input": "Neo Geo D",
+                  "group": "Combat"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/1783/ninja-masters-haoh-ninpou-chou",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "top-hunter-roddy-and-cathy",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Directional pad or stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Punch, stretch or throw",
+                  "input": "Neo Geo A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Neo Geo B",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Switch planes",
+                  "input": "Neo Geo C",
+                  "group": "Movement"
+                }
+              ],
+              "sourceUrl": "https://www.arcade-history.com/game/2935",
+              "sourceLabel": "Arcade History - original Neo Geo controls",
+              "verified": false,
+              "notes": "These are the original arcade inputs. Check the button layout in your PC version to see which face button sends each Neo Geo input. A on the cabinet can be a different button on your pad."
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
