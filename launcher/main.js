@@ -2169,6 +2169,8 @@ async function autoUpdateInstalledEditions() {
     const game = ensureGameInstallRecord(raw);
     for (const [editionSlug, installed] of Object.entries(game.editions || {})) {
       if (activeLaunches.has(slug) || !exeOnDisk(installed) || !isPlayBoundManagedInstallDir(slug, installed.dir)) continue;
+      // Don't replace an untested build's only recovery copy with another update.
+      if (installed.rollback?.dir && fs.existsSync(installed.rollback.dir)) continue;
       let entry;
       try {
         const editionEntry = catalogEntryFromEdition(await resolveEditionForInstall(slug, editionSlug));

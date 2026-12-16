@@ -23,9 +23,10 @@ try {
   const common = { _id: 0, slug: 1, status: 1, platforms: 1, hasControllerSupport: 1,
     longDescription: 1, whyWePickedIt: 1, bestFor: 1, notFor: 1, firstPlaySteps: 1, multiplayerGamingSteps: 1 };
   const hosting = await db.collection('cataloggames').find({ slug: { $in: slugs }, status: 'testing' },
-    { projection: { ...common, installSteps: 1, 'launcherInstall.kind': 1 } }).sort({slug: 1}).toArray();
+    { projection: { ...common, controls: 1, installSteps: 1, steamAppId: 1,
+      'launcherInstall.kind': 1, 'launcherInstall.enabled': 1, 'launcherInstall.steamAppId': 1 } }).sort({slug: 1}).toArray();
   const variants = await db.collection('editions').find({ gameSlug: { $in: ['minecraft','grand-theft-auto-v-legacy'] } },
-    { projection: { ...common, gameSlug: 1 } }).sort({gameSlug: 1, slug: 1}).toArray();
+    { projection: { ...common, gameSlug: 1, installMethod: 1, isStandalone: 1, developerName: 1 } }).sort({gameSlug: 1, slug: 1}).toArray();
   for (const row of [...hosting, ...variants]) {
     for (const field of ['firstPlaySteps', 'multiplayerGamingSteps', 'installSteps']) {
       if (row[field]?.some(step => step.command && !/^steam:\/\/(?:install|run)\/\d+$/.test(step.command))) {
