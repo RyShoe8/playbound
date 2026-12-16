@@ -17,6 +17,9 @@ describe("desktop save portability", () => {
     expect(saveExclusion("teeworlds")).toContain("No persistent");
   });
   it.each([
+    ["the-simpsons-arcade-game", "Mr. Plow Edition"],
+    ["skylance", "high score in memory"],
+    ["openage", "fresh test world"],
     ["grid-leader", "in memory"],
     ["carnage3d", "fresh scenario"],
     ["sven-co-op", "quicksave"],

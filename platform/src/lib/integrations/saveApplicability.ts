@@ -144,6 +144,12 @@ export function saveExclusion(slug: string): string | null {
   if (slug === "no-more-room-in-hell") return "The base game tracks inventory and conditions during a match. Map transitions do not create a resumable local campaign.";
   // https://store.steampowered.com/news/app/700480/view/2139632606731070129
   if (slug === "microsoft-allegiance") return "Allegiance servers track ranks and statistics. Training and local pilot preferences are outside cloud saves.";
+  // https://github.com/cheviman/simpsons-port/blob/v1.0.6/ports/sdl2/main.c
+  if (slug === "the-simpsons-arcade-game") return "The Arcade Game keeps cabinet settings in simpsons.nv. Saved runs and high scores belong to the separate Mr. Plow Edition.";
+  // https://github.com/eaglesoftware777/neogeosdk/blob/v1.7.7/games/skylance/scenes/sky_sortie.c
+  if (slug === "skylance") return "The Sky Lance v2 preview holds the high score in memory. RetroArch save states are separate from game saves.";
+  // https://github.com/SFTtech/openage/tree/v0.6.0/libopenage/gamestate
+  if (slug === "openage") return "The openage engine preview starts a fresh test world. Converted Age of Empires assets are game data, not saved sessions.";
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";
   if (sessionOnly.has(slug)) return "No persistent player progress to back up.";
   return null;
