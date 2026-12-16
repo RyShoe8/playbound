@@ -50,7 +50,7 @@ const inventory = unstable_cache(async (title: string, platform: CopyPlatform) =
     console.warn(`[physical-copies] eBay search for "${title}" failed:`, err instanceof Error ? err.message : err);
     return [];
   }
-}, ["ebay-physical-v4"], { revalidate: 900 });
+}, ["ebay-physical-v5"], { revalidate: 900 });
 
 type Medium = "launcher" | "website";
 

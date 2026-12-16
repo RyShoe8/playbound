@@ -47,7 +47,7 @@ export function isPhysicalCopy(title: string, target: string, platform: CopyPlat
   if (target === "starcraft" && /broodwar|wingsofliberty|heartoftheswarm|legacyofthevoid/.test(normalized)) return false;
   if (target === "rollercoastertycoon" && /corkscrewfollies|addedattractions|loopylandscapes|wackyworlds|timetwister/.test(normalized)) return false;
   if (/\b(expansion|add[ -]?on|requires (?:the )?(?:original|base) game)\b/i.test(title)) return false;
-  return !/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|strategy guide|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title);
+  return !/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|strategy guide|construction set|level editor|bonus disc|making of|demo disc|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title);
 }
 
 export const isPhysicalPcCopy = (title: string, target: string) => isPhysicalCopy(title, target, "pc");

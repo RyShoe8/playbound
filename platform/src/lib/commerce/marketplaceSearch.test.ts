@@ -86,6 +86,7 @@ it.each([
   ["StarCraft", "1999 PC GAME STARCRAFT expansion set BROOD WAR"],
   ["RollerCoaster Tycoon", "RollerCoaster Tycoon: Corkscrew Follies (PC) DISC ONLY"],
   ["RollerCoaster Tycoon", "Loopy Landscapes RollerCoaster Tycoon PC"],
+  ["The Elder Scrolls III: Morrowind", "The Elder Scrolls III: Morrowind PC, 2003 Disc Only TES Construction Set"],
   ["Example", "Example PC expansion set"],
 ])("rejects non-base listings for %s (%s)", (game, title) => {
   expect(isPhysicalCopy(title, gameTarget(game))).toBe(false);
