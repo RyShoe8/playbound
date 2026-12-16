@@ -1,5 +1,5 @@
 {
-  "id": "pc-controls-and-requirements-20261216",
+  "id": "pc-controls-and-requirements-20261216-preserve-joystick",
   "operations": [
     {
       "kind": "game",
@@ -282,7 +282,18 @@
       "kind": "game",
       "key": "planetside-2",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "Limited PC joystick support. Check Enable Joystick in Settings and review infantry, vehicle and aircraft bindings separately. Do not assume the console layout carries over to PC.",
+              "sourceUrl": "https://planetside.fandom.com/wiki/Settings",
+              "sourceLabel": "PlanetSide 2 settings · Enable Joystick"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
@@ -340,6 +351,14 @@
                   "group": "Multiplayer"
                 }
               ]
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "Limited PC joystick support. Check Enable Joystick in Settings and review infantry, vehicle and aircraft bindings separately. Do not assume the console layout carries over to PC.",
+              "sourceUrl": "https://planetside.fandom.com/wiki/Settings",
+              "sourceLabel": "PlanetSide 2 settings · Enable Joystick"
             }
           ]
         }
