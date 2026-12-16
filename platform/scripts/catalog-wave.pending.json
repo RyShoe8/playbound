@@ -1,4 +1,206 @@
 {
-  "id": null,
-  "operations": []
+  "id": "hosting-controller-support-20261215",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "7-days-to-die",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ark-survival-ascended",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ark-survival-evolved",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "enshrouded",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "grand-theft-auto-v-legacy",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "minecraft",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "palworld",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "project-zomboid",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "rust",
+      "expected": {
+        "hasControllerSupport": null,
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W / A / S / D"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space"
+                },
+                {
+                  "action": "Inventory",
+                  "input": "Tab"
+                },
+                {
+                  "action": "Map",
+                  "input": "Hold G"
+                },
+                {
+                  "action": "Use",
+                  "input": "E"
+                },
+                {
+                  "action": "Open console",
+                  "input": "F1"
+                }
+              ],
+              "notes": "Default PC bindings.",
+              "sourceUrl": "https://rust.fandom.com/wiki/Controls"
+            }
+          ],
+          "unlistedControllerSource": "https://store.steampowered.com/app/252490/",
+          "notes": "The PC store page does not list native gamepad support. A Steam Input layout can map keyboard and mouse actions. Keep a keyboard nearby for text entry."
+        }
+      },
+      "set": {
+        "hasControllerSupport": true,
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W / A / S / D"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space"
+                },
+                {
+                  "action": "Inventory",
+                  "input": "Tab"
+                },
+                {
+                  "action": "Map",
+                  "input": "Hold G"
+                },
+                {
+                  "action": "Use",
+                  "input": "E"
+                },
+                {
+                  "action": "Open console",
+                  "input": "F1"
+                }
+              ],
+              "notes": "Default PC bindings.",
+              "sourceUrl": "https://rust.fandom.com/wiki/Controls"
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://rust.facepunch.com/news/printed_and_polished",
+              "bindings": [
+                {
+                  "action": "Navigate inventory and crafting",
+                  "input": "Stick cursor"
+                },
+                {
+                  "action": "Navigate menus with directional buttons",
+                  "input": "D-pad (enable in Gamepad options)"
+                }
+              ],
+              "notes": "Enable Steam Input for Rust and select the official layout. Check Steam's controller layout for your current bindings."
+            }
+          ],
+          "notes": "Use Facepunch's Steam Input layout for core gameplay. Keep a keyboard nearby for text and actions without gamepad bindings."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "satisfactory",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "valheim",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    }
+  ]
 }
