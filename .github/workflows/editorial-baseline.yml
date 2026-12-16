@@ -31,6 +31,7 @@ jobs:
       - name: Save non-sensitive editorial snapshot
         run: |
           git add docs/catalog-reviews/editorial-baseline-20261204.json
+          git add docs/catalog-reviews/hosting-editorial.json
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name='playbound-catalog-wave[bot]' -c user.email='playbound-catalog-wave@users.noreply.github.com' commit -m 'Snapshot game and edition editorial fields [skip ci]'
           git pull --rebase origin main
