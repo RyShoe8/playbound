@@ -1,4 +1,137 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-official-galleries-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "super-sidekicks",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/super-sidekicks/store-media-repair-shot-1.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/super-sidekicks/store-media-repair-shot-2.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/super-sidekicks/store-media-repair-shot-1.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/super-sidekicks/store-media-repair-shot-2.webp",
+          "https://images.gog-statics.com/26ae5cab5588740b565e645a817edaad6845e2d858228598c00936828e17a191.jpg",
+          "https://images.gog-statics.com/cfdf504124a117685b58c66a0b763a4962e19d04fb2689d51bf17e05e24e092d.jpg",
+          "https://images.gog-statics.com/381e0c2bb003f1e7a6b6c3cccacaa58b1b5211e3f5a5f556014fe41304a7a69c.jpg",
+          "https://images.gog-statics.com/633e28e26a2e32ddce9d19d389d48b899b8eb8975460f9969c38fe22a7c346b8.jpg",
+          "https://images.gog-statics.com/c146902031c9189534ae32f8b18c490138e85de892a23ad185f856f963ac01ca.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "soccer-brawl",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/soccer-brawl/store-media-repair-shot-1.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/soccer-brawl/store-media-repair-shot-2.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/soccer-brawl/store-media-repair-shot-1.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/soccer-brawl/store-media-repair-shot-2.webp",
+          "https://images.gog-statics.com/cbecd3093ea8451c4af5c2257a49e532c4487130c906717bd7224dced93d3b95.jpg",
+          "https://images.gog-statics.com/1fb291cb648b8bff859d53b8734177e225e51d9b0b6015109d0e92bec98c6030.jpg",
+          "https://images.gog-statics.com/1dc5de474c74a5dca7778aec582271139308d4e70b32de7eec3f344581c03462.jpg",
+          "https://images.gog-statics.com/a5b3d6827c02d7ac47c0136e59a4d441eab2b564b46d309bf4fb5fd5061efa98.jpg",
+          "https://images.gog-statics.com/c75d3b90ae69da0347008015b5d35f8362a0006a8fdbcb0e9f7b5679507c6b15.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "medal-of-honor-allied-assault",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/medal-of-honor-allied-assault/store-media-repair-shot-1.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/medal-of-honor-allied-assault/store-media-repair-shot-1.webp",
+          "https://images.gog-statics.com/32d381a9705b2aa015e9213b66f095e2b26ccf5989172a2513de61e1df019856.jpg",
+          "https://images.gog-statics.com/786d8495f7452db30d7780921a87987725eb81d1c62650a3bbc129efb5fad6ff.jpg",
+          "https://images.gog-statics.com/018771d46078316b46eca55fa0bc250e1d288c9fe6eabfe34460379005aa6573.jpg",
+          "https://images.gog-statics.com/b383eb527752119324847a8a31fc7bfe8476b62b839f853261daacc515d40168.jpg",
+          "https://images.gog-statics.com/ac0e17047d27f0c46e5f0bdae664678f70b6cf54d6a8271c83e64091e44d7c27.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "theme-hospital",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/theme-hospital/store-media-repair-shot-1.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/theme-hospital/store-media-repair-shot-1.webp",
+          "https://images.gog-statics.com/6cf57c26b6508ffb0c7915b457566e016df8bc445aca881b0f9b6e89922462a8.jpg",
+          "https://images.gog-statics.com/5f8d86a99851f67a56ba712c361b0c7413b57cb6c5177f3adbbdee741a461263.jpg",
+          "https://images.gog-statics.com/1625c8f17419a660df62e11f016b507b58745a7a82a9de35c4c43a1c9683fc78.jpg",
+          "https://images.gog-statics.com/b74afef14ad206b44ab99293b025663a315ba9cc5d97b25461f17eec85153a9a.jpg",
+          "https://images.gog-statics.com/ca602bffb173cbeba43845dbb8d8a9045fadbcea3bbe9c392bc06e0754793eaf.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pokemmo",
+      "expected": {
+        "screenshots": []
+      },
+      "set": {
+        "screenshots": [
+          "https://pokemmo.com/build/images/screenshot/a.debf11f5.png",
+          "https://pokemmo.com/build/images/screenshot/b.3a233486.png",
+          "https://pokemmo.com/build/images/screenshot/c.b5d935d8.png",
+          "https://pokemmo.com/build/images/screenshot/e.ed0aa85b.png",
+          "https://pokemmo.com/build/images/screenshot/d.4080dd9c.png"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "glest-and-glest-advanced-engine",
+      "expected": {
+        "coverImage": null,
+        "screenshots": []
+      },
+      "set": {
+        "coverImage": "https://glest.org/images/galeria/pantallas/s06.jpg",
+        "screenshots": [
+          "https://glest.org/images/galeria/pantallas/s05.jpg",
+          "https://glest.org/images/galeria/pantallas/s04.jpg",
+          "https://glest.org/images/galeria/pantallas/s03.jpg",
+          "https://glest.org/images/galeria/pantallas/s02.jpg",
+          "https://glest.org/images/galeria/pantallas/s01.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "little-fighter-2-official-website",
+      "expected": {
+        "coverImage": null,
+        "screenshots": []
+      },
+      "set": {
+        "coverImage": "https://lf2.net/lf2_pic/1.gif",
+        "screenshots": [
+          "https://lf2.net/lf2_pic/2.gif",
+          "https://lf2.net/lf2_pic/3.gif",
+          "https://lf2.net/lf2_pic/4.gif",
+          "https://lf2.net/lf2_pic/5.gif",
+          "https://lf2.net/lf2_pic/6.gif"
+        ]
+      }
+    }
+  ]
 }
