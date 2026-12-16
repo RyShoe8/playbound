@@ -10197,5 +10197,730 @@
     "schemes": [],
     "unlistedControllerSource": "https://store.steampowered.com/app/2348440/",
     "notes": "Steam does not list native controller support. Plan on mouse and keyboard for the first-person view and settlement management."
+  },
+  "7-days-to-die": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Look",
+            "input": "Mouse"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Interact",
+            "input": "E"
+          },
+          {
+            "action": "Toggle crouch",
+            "input": "Left Ctrl"
+          }
+        ],
+        "notes": "Default on-foot controls with Xbox button labels.",
+        "sourceUrl": "https://www.holy.gg/en/post/7-days-to-die-controls-pc-keyboard-mouse-xbox-playstation-controller"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Jump",
+            "input": "A"
+          },
+          {
+            "action": "Interact",
+            "input": "Y"
+          }
+        ],
+        "notes": "Default on-foot controls with Xbox button labels.",
+        "sourceUrl": "https://www.holy.gg/en/post/7-days-to-die-controls-pc-keyboard-mouse-xbox-playstation-controller"
+      }
+    ]
+  },
+  "ark-survival-ascended": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Ride or dismount",
+            "input": "E"
+          },
+          {
+            "action": "Open inventory",
+            "input": "I"
+          }
+        ],
+        "notes": "Default PC bindings.",
+        "sourceUrl": "https://www.shortcutposters.com/games/ark-survival-ascended/"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump",
+            "input": "A"
+          },
+          {
+            "action": "Ride or dismount",
+            "input": "Y"
+          },
+          {
+            "action": "Open inventory",
+            "input": "B"
+          }
+        ],
+        "notes": "Xbox button labels.",
+        "sourceUrl": "https://www.shortcutposters.com/games/ark-survival-ascended/"
+      }
+    ]
+  },
+  "ark-survival-evolved": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Ride or dismount",
+            "input": "E"
+          },
+          {
+            "action": "Tame options",
+            "input": "Hold E"
+          },
+          {
+            "action": "Inventory",
+            "input": "I"
+          },
+          {
+            "action": "Open target inventory",
+            "input": "F"
+          },
+          {
+            "action": "Crafting",
+            "input": "V"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Transfer highlighted stack",
+            "input": "T"
+          }
+        ],
+        "notes": "Survival Evolved. Hold the use key while looking at a tame to open its radial menu.",
+        "sourceUrl": "https://ark.wiki.gg/wiki/Hotkeys"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://ark.wiki.gg/wiki/Controls",
+        "notes": "Default Xbox-style layout on foot.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Jump",
+            "input": "A"
+          },
+          {
+            "action": "Use or mount",
+            "input": "Y"
+          },
+          {
+            "action": "Interaction wheel",
+            "input": "Hold Y"
+          },
+          {
+            "action": "Inventory",
+            "input": "B"
+          }
+        ]
+      }
+    ]
+  },
+  "dayz": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Interact",
+            "input": "F"
+          },
+          {
+            "action": "Inventory",
+            "input": "Tab"
+          },
+          {
+            "action": "Raise weapon",
+            "input": "Hold right mouse"
+          },
+          {
+            "action": "Speak to nearby survivors",
+            "input": "Hold Caps Lock"
+          }
+        ],
+        "notes": "Default PC bindings.",
+        "sourceUrl": "https://dayz.wiki.gg/wiki/Game_Controls"
+      }
+    ],
+    "unlistedControllerSource": "https://store.steampowered.com/app/221100/",
+    "notes": "The PC store page does not list native gamepad support. A Steam Input layout can map keyboard and mouse actions. Keep a keyboard nearby for text entry."
+  },
+  "enshrouded": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump or open glider",
+            "input": "Space"
+          },
+          {
+            "action": "Evade",
+            "input": "Ctrl"
+          },
+          {
+            "action": "Sneak",
+            "input": "C"
+          },
+          {
+            "action": "Action bar slots",
+            "input": "1–8"
+          }
+        ],
+        "notes": "Preset A, general gameplay. Press jump while falling to deploy an equipped glider.",
+        "sourceUrl": "https://allthings.how/enshrouded-1-0-controls-and-default-keybinds/"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump or open glider",
+            "input": "A"
+          },
+          {
+            "action": "Evade",
+            "input": "B"
+          },
+          {
+            "action": "Use item",
+            "input": "X"
+          },
+          {
+            "action": "Block or parry",
+            "input": "LB"
+          },
+          {
+            "action": "Quick item wheel",
+            "input": "RB"
+          },
+          {
+            "action": "Lock on",
+            "input": "Right stick click"
+          }
+        ],
+        "notes": "Preset A, general gameplay. Press jump while falling to deploy an equipped glider.",
+        "sourceUrl": "https://allthings.how/enshrouded-1-0-controls-and-default-keybinds/"
+      }
+    ]
+  },
+  "grand-theft-auto-v-legacy": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://docs.fivem.net/docs/game-references/controls/",
+        "notes": "On foot in Legacy. FiveM servers may add their own keys.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Look",
+            "input": "Mouse"
+          },
+          {
+            "action": "Sprint",
+            "input": "Left Shift"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Enter or leave vehicle",
+            "input": "F"
+          },
+          {
+            "action": "Interact",
+            "input": "E"
+          },
+          {
+            "action": "Phone",
+            "input": "Up arrow"
+          },
+          {
+            "action": "Change camera",
+            "input": "V"
+          }
+        ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://docs.fivem.net/docs/game-references/controls/",
+        "notes": "Standard layout on foot. Keep a keyboard handy for community server menus and chat.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Sprint",
+            "input": "A / Cross"
+          },
+          {
+            "action": "Jump",
+            "input": "X / Square"
+          },
+          {
+            "action": "Enter or leave vehicle",
+            "input": "Y / Triangle"
+          },
+          {
+            "action": "Interact",
+            "input": "D-pad right"
+          },
+          {
+            "action": "Phone",
+            "input": "D-pad up"
+          },
+          {
+            "action": "Pause",
+            "input": "Menu / Options"
+          }
+        ]
+      }
+    ]
+  },
+  "minecraft": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://www.minecraft.net/en-us/article/minecraft-controls",
+        "notes": "Java and Bedrock on PC.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Look",
+            "input": "Mouse"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Inventory",
+            "input": "E"
+          },
+          {
+            "action": "Mine",
+            "input": "Left mouse"
+          },
+          {
+            "action": "Use or place",
+            "input": "Right mouse"
+          },
+          {
+            "action": "Select hotbar slot",
+            "input": "1–9"
+          },
+          {
+            "action": "Drop item",
+            "input": "Q"
+          },
+          {
+            "action": "Chat",
+            "input": "T"
+          }
+        ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://www.minecraft.net/en-us/article/minecraft-controls",
+        "notes": "Minecraft for Windows (Bedrock) only. Java Edition needs a separate input mapping or a compatible mod.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Jump",
+            "input": "A / Cross"
+          },
+          {
+            "action": "Inventory",
+            "input": "Y / Triangle"
+          },
+          {
+            "action": "Craft",
+            "input": "X / Square"
+          },
+          {
+            "action": "Mine",
+            "input": "RT / R2"
+          },
+          {
+            "action": "Use or place",
+            "input": "LT / L2"
+          },
+          {
+            "action": "Change hotbar slot",
+            "input": "LB or RB / L1 or R1"
+          }
+        ]
+      }
+    ],
+    "notes": "Bedrock supports a controller on Windows. Vanilla Java uses keyboard and mouse."
+  },
+  "palworld": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Sprint",
+            "input": "Shift"
+          },
+          {
+            "action": "Roll",
+            "input": "Ctrl"
+          },
+          {
+            "action": "Attack or use tool",
+            "input": "Left mouse"
+          },
+          {
+            "action": "Aim",
+            "input": "Right mouse"
+          },
+          {
+            "action": "Reload",
+            "input": "R"
+          },
+          {
+            "action": "Throw capture sphere",
+            "input": "Q"
+          },
+          {
+            "action": "Summon selected Pal",
+            "input": "E"
+          },
+          {
+            "action": "Select another Pal",
+            "input": "1 / 3"
+          },
+          {
+            "action": "Use partner skill",
+            "input": "F"
+          }
+        ],
+        "notes": "On foot. The bumper you use decides whether you throw an empty sphere or send your own Pal into the field.",
+        "sourceUrl": "https://palworld.wiki.gg/wiki/How_to_Play%3A_Guide_for_Palworld"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump",
+            "input": "A"
+          },
+          {
+            "action": "Sprint",
+            "input": "Left stick click"
+          },
+          {
+            "action": "Roll",
+            "input": "B"
+          },
+          {
+            "action": "Attack or use tool",
+            "input": "RT"
+          },
+          {
+            "action": "Aim",
+            "input": "LT"
+          },
+          {
+            "action": "Reload",
+            "input": "X"
+          },
+          {
+            "action": "Throw capture sphere",
+            "input": "RB"
+          },
+          {
+            "action": "Summon selected Pal",
+            "input": "LB"
+          },
+          {
+            "action": "Select another Pal",
+            "input": "D-pad left / right"
+          },
+          {
+            "action": "Use partner skill",
+            "input": "X"
+          }
+        ],
+        "notes": "On foot. The bumper you use decides whether you throw an empty sphere or send your own Pal into the field.",
+        "sourceUrl": "https://palworld.wiki.gg/wiki/How_to_Play%3A_Guide_for_Palworld"
+      }
+    ]
+  },
+  "project-zomboid": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Walk",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Aim",
+            "input": "Hold right mouse"
+          },
+          {
+            "action": "Interact",
+            "input": "E"
+          },
+          {
+            "action": "Attack",
+            "input": "Left mouse"
+          }
+        ],
+        "notes": "Build 42. Check the selected preset in the Controller menu before using the combat triggers.",
+        "sourceUrl": "https://projectzom.com/controls.html"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Walk",
+            "input": "Left stick"
+          },
+          {
+            "action": "Aim",
+            "input": "Right stick"
+          },
+          {
+            "action": "Interact",
+            "input": "A"
+          }
+        ],
+        "notes": "Build 42. Check the selected preset in the Controller menu before using the combat triggers.",
+        "sourceUrl": "https://projectzom.com/controls.html"
+      }
+    ]
+  },
+  "rust": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Inventory",
+            "input": "Tab"
+          },
+          {
+            "action": "Map",
+            "input": "Hold G"
+          },
+          {
+            "action": "Use",
+            "input": "E"
+          },
+          {
+            "action": "Open console",
+            "input": "F1"
+          }
+        ],
+        "notes": "Default PC bindings.",
+        "sourceUrl": "https://rust.fandom.com/wiki/Controls"
+      }
+    ],
+    "unlistedControllerSource": "https://store.steampowered.com/app/252490/",
+    "notes": "The PC store page does not list native gamepad support. A Steam Input layout can map keyboard and mouse actions. Keep a keyboard nearby for text entry."
+  },
+  "satisfactory": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Interact",
+            "input": "E"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Dismantle mode",
+            "input": "F"
+          }
+        ],
+        "notes": "On foot in the default PC layout.",
+        "sourceUrl": "https://satisfactory.wiki.gg/wiki/Controls"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          }
+        ],
+        "notes": "Choose Controller under Options → Controls → General, then apply. The game displays separate layouts for building, dismantling and driving.",
+        "sourceUrl": "https://satisfactory.wiki.gg/wiki/Controller"
+      }
+    ]
+  },
+  "valheim": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Interact or pick up",
+            "input": "E"
+          },
+          {
+            "action": "Attack",
+            "input": "Left mouse"
+          },
+          {
+            "action": "Block",
+            "input": "Right mouse"
+          }
+        ],
+        "notes": "Default PC bindings.",
+        "sourceUrl": "https://valheim.gamecore.wiki/en/tutorials/controls/"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Jump",
+            "input": "B"
+          },
+          {
+            "action": "Interact or pick up",
+            "input": "A"
+          }
+        ],
+        "notes": "Classic PC layout with Xbox button labels. Other in-game layouts move jump and interact.",
+        "sourceUrl": "https://valheim.gamecore.wiki/en/tutorials/controls/"
+      }
+    ]
   }
 }

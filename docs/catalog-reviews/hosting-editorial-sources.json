@@ -1,0 +1,94 @@
+{
+  "7-days-to-die": [
+    "https://store.steampowered.com/app/251570/7_Days_to_Die/",
+    "https://7daystodie.com/",
+    "https://support.7daystodie.com/hc/en-us/articles/50318172509972-V3-0-Dead-Hot-Summer-Release-Note"
+  ],
+  "ark-survival-ascended": [
+    "https://store.steampowered.com/app/2399830/",
+    "https://www.curseforge.com/ark-survival-ascended"
+  ],
+  "ark-survival-evolved": [
+    "https://store.steampowered.com/app/346110/",
+    "https://steamcommunity.com/app/346110/workshop/",
+    "https://store.steampowered.com/news/posts/?appids=346110&enddate=1711245947&feed=steam_community_announcements"
+  ],
+  "dayz": [
+    "https://store.steampowered.com/app/221100/DayZ/",
+    "https://dayz.com/faq",
+    "https://forums.dayz.com/topic/263334-experimental-update-126-change-log/",
+    "https://forums.dayz.com/topic/247524-experimental-update-107/"
+  ],
+  "enshrouded": [
+    "https://store.steampowered.com/app/1203620/Enshrouded/",
+    "https://enshrouded.zendesk.com/hc/en-us/articles/19191581489309-Server-Roles-Configuration",
+    "https://enshrouded.com/en-US/news/enshrouded-thralls-of-twilight-update",
+    "https://enshrouded.com/en-US/news/release-trailer-changelog-everything-you-need-to-wait-for-tomorrow"
+  ],
+  "grand-theft-auto-v-legacy": [
+    "https://support.rockstargames.com/articles/259ZyI1It8EACcCuOk5u4z/migrating-your-online-profile-from-gtav-legacy-to-gtav-enhanced-on-pc",
+    "https://support.rockstargames.com/articles/5enLtosoA4nuxfZ8Y03Fo9/how-to-access-heists-in-gta-online",
+    "https://www.rockstargames.com/gta-online/contact-missions/cluckin-bell-farm-raid",
+    "https://www.rockstargames.com/newswire/article/25k44k95aa452a/the-criminal-enterprises-coming-july-26-to-gta-online",
+    "https://docs.fivem.net/docs/getting-started/installing-fivem/",
+    "https://support.cfx.re/hc/en-us/articles/8016804120604-Could-not-find-game-executable-error-when-launching-FiveM"
+  ],
+  "minecraft": [
+    "https://www.minecraft.net/en-us/article/java-or-bedrock-edition",
+    "https://help.minecraft.net/hc/en-us/articles/32899741198989",
+    "https://help.minecraft.net/hc/en-us/articles/24122512131213"
+  ],
+  "palworld": [
+    "https://store.steampowered.com/app/1623730/",
+    "https://docs.palworldgame.com/getting-started/connect-server/",
+    "https://docs.palworldgame.com/settings-and-operation/configuration/"
+  ],
+  "project-zomboid": [
+    "https://projectzomboid.com/blog/the-game/",
+    "https://projectzomboid.com/blog/news/2016/04/community-watch/",
+    "https://projectzomboid.com/blog/news/2026/12/build-42-23-released/",
+    "https://projectzomboid.com/blog/status-and-build-history/"
+  ],
+  "rust": [
+    "https://store.steampowered.com/app/252490/Rust/",
+    "https://wiki.facepunch.com/rust/item/sleepingbag",
+    "https://wiki.facepunch.com/rust/item/cupboard.tool",
+    "https://rust.facepunch.com/news/printed_and_polished/"
+  ],
+  "satisfactory": [
+    "https://www.satisfactorygame.com/",
+    "https://satisfactory.wiki.gg/wiki/Multiplayer",
+    "https://satisfactory.wiki.gg/wiki/Production_line",
+    "https://satisfactory.wiki.gg/wiki/Coal-Powered_Generator"
+  ],
+  "valheim": [
+    "https://www.valheimgame.com/faq/",
+    "https://www.valheimgame.com/support/crossplay-faq/",
+    "https://store.steampowered.com/app/892970/Valheim/"
+  ],
+  "grand-theft-auto-v-legacy/fivem": [
+    "https://fivem.net/",
+    "https://docs.fivem.net/docs/getting-started/installing-fivem/",
+    "https://support.cfx.re/hc/en-us/articles/8017221737244-FiveM-system-requirements",
+    "https://support.cfx.re/hc/en-us/articles/29505015645852-How-to-find-community-created-servers-in-FiveM-and-RedM",
+    "https://servers.fivem.net/"
+  ],
+  "minecraft/bedrock": [
+    "https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc",
+    "https://www.minecraft.net/en-us/article/java-or-bedrock-edition",
+    "https://help.minecraft.net/hc/en-us/articles/24122512131213",
+    "https://help.minecraft.net/hc/en-us/articles/32899440702477",
+    "https://help.minecraft.net/hc/en-us/articles/35930809028749",
+    "https://www.minecraft.net/en-us/realms",
+    "https://www.minecraft.net/en-us/article/how-play-minecraft-server"
+  ],
+  "minecraft/java": [
+    "https://www.minecraft.net/en-us/download",
+    "https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc",
+    "https://www.minecraft.net/en-us/article/how-play-minecraft-server",
+    "https://help.minecraft.net/hc/en-us/articles/32899741198989",
+    "https://help.minecraft.net/hc/en-us/articles/360034754852",
+    "https://www.minecraft.net/en-us/realms",
+    "https://www.minecraft.net/en-us/article/java-or-bedrock-edition"
+  ]
+}
