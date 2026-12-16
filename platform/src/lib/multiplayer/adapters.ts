@@ -181,6 +181,16 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
 
 // Only clients with direct addressing. NetBird cannot forward LAN broadcasts.
 const optionalLan = new Map<string, string[]>([
+  // https://github.com/widelands/widelands/blob/master/src/ui/fsmenu/netsetup_lan.cc
+  ["widelands", [
+    "Match Widelands versions and add-ons. In Multiplayer, open the LAN screen, enter a player name and host a game. Send the host's NetBird IPv4 address to the party.",
+    "Guests enter a player name and type the host's NetBird address in the LAN hostname field. Choose Join Game even if the list is empty, then pick a starting position.",
+  ]],
+  // https://github.com/dxx-rebirth/dxx-rebirth#multiplayer
+  ["descent", [
+    "Use D1X-Rebirth on every PC with the same Descent mission. Host a UDP game and share your NetBird IPv4 address and game port (default 42424).",
+    "Choose Join Game Manually in the multiplayer menu. Enter the host's NetBird address and matching port instead of waiting for the game to appear in the local list.",
+  ]],
   // https://swat4docs.gitlab.io/docs/nav/hostserver.html
   ["swat-4-gold-edition", ["Use the same maps and launch either SWAT 4 or The Stetchkov Syndicate together. The leader hosts a LAN game and shares their NetBird IPv4 address and game port (normally 10480).","In Join Game, choose Direct IP and enter the leader's NetBird address and game port."]],
   // https://www.pcgamingwiki.com/wiki/Jedi_Academy
