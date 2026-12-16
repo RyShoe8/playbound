@@ -10,6 +10,10 @@ export function privateRoomScope(env) {
       env.GAME_HOST_BIND_ADDRESS !== "127.0.0.1" || env.GAME_HOST_PUBLIC_IP !== "127.0.0.1") {
     throw new Error("Invalid private room assignment");
   }
+  // The panel sends the public edition slug alongside the resolved runtime.
+  // A legacy private agent may have saved only the runtime name.
+  const edition = game === "minecraft-java" ? "java" : game === "minecraft-bedrock" ? "bedrock" : null;
+  const matchesEdition = value => value == null || value === "" || value === edition;
   return {
     route(method, pathname, activeRoomId) {
       if (game === "counter-strike-2" && method === "POST" && activeRoomId &&
@@ -22,12 +26,12 @@ export function privateRoomScope(env) {
     },
     start(body) {
       return body?.communityServerId === id && body.gameSlug === game && body.customerOwned === true &&
-        body.identityProfile === undefined && !body.editionSlug && !body.mod;
+        body.identityProfile === undefined && matchesEdition(body.editionSlug) && !body.mod;
     },
     checkState(parties, managed, jobs) {
       if (parties.length || managed.length > 1 || managed.some(r =>
         r.communityServerId !== id || r.gameSlug !== game || r.customerOwned !== true ||
-        r.identityProfile || r.editionSlug) || [...jobs.keys()].some(key => key !== id)) {
+        r.identityProfile || r.mod || !matchesEdition(r.editionSlug)) || [...jobs.keys()].some(key => key !== id)) {
         throw new Error("Private room state belongs to another assignment");
       }
     },

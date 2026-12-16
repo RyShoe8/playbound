@@ -36,6 +36,22 @@ test("only the active CS2 room accepts console commands", () => {
   assert.equal(privateRoomScope(env).route("POST", url, "active"), false);
 });
 
+test("panel edition routing survives recovery without crossing Minecraft runtimes", () => {
+  for (const edition of ["java", "bedrock"]) {
+    const gameSlug = "minecraft-" + edition;
+    const room = privateRoomScope({...env, PLAYBOUND_PRIVATE_ROOM_GAME:gameSlug});
+    const request = { communityServerId:id, gameSlug, editionSlug:edition, customerOwned:true };
+    assert.equal(room.start(request), true);
+    room.checkState([], [request], new Map());
+    for (const mismatch of [edition === "java" ? "bedrock" : "java", "official", false]) {
+      const wrong = {...request, editionSlug:mismatch};
+      assert.equal(room.start(wrong), false);
+      assert.throws(() => room.checkState([], [wrong], new Map()));
+    }
+    assert.throws(() => room.checkState([], [{...request,mod:"other"}], new Map()));
+  }
+});
+
 test("private recovery refuses mixed or reassigned state", () => {
   const room = privateRoomScope(env);
   const saved = {communityServerId:id, gameSlug:game, customerOwned:true};
