@@ -1,4 +1,537 @@
 {
-  "id": null,
-  "operations": []
+  "id": "client-hardware-wave-b-20261215",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "deponia",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "2.5 GHz single-core or 2 GHz dual-core",
+            "gpuText": "OpenGL 2.0 compatible",
+            "ramMB": 2048,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 5120,
+            "apis": [
+              "opengl"
+            ],
+            "vramMB": 512
+          },
+          "recommended": {
+            "cpuText": "2.5 GHz single-core or 2 GHz dual-core",
+            "gpuText": "OpenGL 2.0 compatible",
+            "ramMB": 4096,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 5120,
+            "apis": [
+              "opengl"
+            ],
+            "vramMB": 512
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/214340/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "1.8 GHz",
+            "gpuText": "512 MB video adapter",
+            "ramMB": 2048,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 1024,
+            "vramMB": 512
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/409160/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fishing-planet",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Core i3-10100 / Ryzen 3 3100",
+            "gpuText": "GTX 1050 / RX 570",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 14336
+          },
+          "recommended": {
+            "cpuText": "Core i7-12700 / Ryzen 7 7700",
+            "gpuText": "RTX 4060 / RX 7700 XT",
+            "ramMB": 16384,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 14336
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/380600/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "moonring",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "gpuText": "Pixel shader support",
+            "ramMB": 4096,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 800
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/2373630/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "nam",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "1 GHz",
+            "gpuText": "DirectX-compatible",
+            "ramMB": 512,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 100
+          },
+          "recommended": {
+            "cpuText": "1.5 GHz",
+            "gpuText": "DirectX-compatible",
+            "ramMB": 1024,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 100
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/329650/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sven-co-op",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "1 GHz x86",
+            "gpuText": "OpenGL 2.1 immediate mode",
+            "ramMB": 512,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 2048,
+            "apis": [
+              "opengl"
+            ],
+            "vramMB": 64
+          },
+          "recommended": {
+            "cpuText": "2 GHz dual-core x86",
+            "gpuText": "OpenGL 2.1 with pixel shaders",
+            "ramMB": 2048,
+            "os": [
+              "windows"
+            ],
+            "apis": [
+              "opengl"
+            ],
+            "vramMB": 256
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/225840/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metropolis-1998",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Sixth-generation Intel or AMD",
+            "ramMB": 1024,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 100
+          },
+          "recommended": {
+            "cpuText": "Intel or AMD at 3 GHz",
+            "ramMB": 4096,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 100
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/2287430/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "poco",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "2 GHz",
+            "ramMB": 2048,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 1024
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/3454610/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "terror-of-hemasaurus",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Dual-core 2 GHz",
+            "gpuText": "GeForce 8800",
+            "ramMB": 2048,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 500
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/1016180/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "verde-station",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "1.8 GHz",
+            "gpuText": "512 MB video adapter",
+            "ramMB": 2048,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 2048,
+            "vramMB": 512
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/324120/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "warfork",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Single-core 2.4 GHz",
+            "gpuText": "GeForce 8300 / Radeon HD 2400",
+            "ramMB": 1024,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 600,
+            "apis": [
+              "opengl"
+            ],
+            "notes": "OpenGL 3.0 or later."
+          },
+          "recommended": {
+            "cpuText": "Dual-core 2.4 GHz",
+            "gpuText": "GeForce 9800 / Radeon HD 3800",
+            "ramMB": 2048,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 600,
+            "apis": [
+              "opengl"
+            ]
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/671610/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "poppy-playtime",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Core i5",
+            "gpuText": "GTX 1060 / RX 580",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 20480
+          },
+          "recommended": {
+            "cpuText": "Core i5",
+            "gpuText": "GTX 1060 / RX 580",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 20480
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/1721470/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "witchbrook",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Quad-core",
+            "gpuText": "DirectX 11 graphics",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 2048,
+            "apis": [
+              "dx11"
+            ],
+            "vramMB": 4096
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/1846700/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "trackmania",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Core i5-2500K / FX-6100",
+            "gpuText": "GTX 660 / R9 270X",
+            "ramMB": 4096,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 3072
+          },
+          "recommended": {
+            "cpuText": "Core i5-4690K / Ryzen 5 1500X",
+            "gpuText": "GTX 970 / RX 480",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 3072
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/2225070/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "umamusume-pretty-derby",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Core i3-4360 / A8-7650K",
+            "gpuText": "GTX 750 Ti / R7 250X",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 11264
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/3224770/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "party-jousting",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "1.6 GHz",
+            "gpuText": "Shader Model 3.0",
+            "ramMB": 512,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 250,
+            "vramMB": 128
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/437900/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-forgotten-city",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Quad-core 3 GHz",
+            "gpuText": "GTX 750 Ti / R7 265",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 26624,
+            "vramMB": 2048
+          },
+          "recommended": {
+            "cpuText": "Quad-core 3.2 GHz",
+            "gpuText": "GTX 1060 / RX 580",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 26624
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/874260/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    }
+  ]
 }
