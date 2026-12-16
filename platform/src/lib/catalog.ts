@@ -128,6 +128,13 @@ function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
   if (fromDoc?.enabled && fromDoc?.kind) {
     const merged: LauncherInstall = { ...fromDoc };
     if (merged.kind === "external") {
+      // Only upgrade the original experience link. An explicit custom client,
+      // alternative store or disabled acquisition must keep its own settings.
+      if (game.slug === "volleyball-legends" &&
+          merged.url === "https://www.roblox.com/games/73956553001240/Volleyball-Legends" &&
+          !merged.exeHint && !merged.knownExePaths?.length && !merged.steamAppId) {
+        Object.assign(merged, launcherInstallBySlug["volleyball-legends"]);
+      }
       if (placeholderInstallers.has(game.slug) && seed?.kind === "direct-installer" &&
           /^https?:\/\/(?:www\.)?example\.com\/?$/i.test(merged.url ?? "") &&
           !merged.knownExePaths?.length && !merged.exeHint && !merged.steamAppId) {

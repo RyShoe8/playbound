@@ -104,3 +104,30 @@ test("RetroArch gameplay belongs to a live child using the selected core and ROM
     assert.equal(await presenceGame(active), null);
   }
 });
+
+test("GOG gameplay requires the exact product and live primary process", async t => {
+  const fs = require("node:fs/promises"), path = require("node:path");
+  const { verifiedGogLaunch } = require("./gogPresence");
+  const root = await fs.mkdtemp(path.join(require("node:os").tmpdir(),"pb-gog-"));
+  t.after(() => fs.rm(root,{recursive:true,force:true}));
+  const id = "2012333384", exe = path.join(root, "lastresort.exe");
+  await fs.writeFile(exe, "");
+  const write = (fields = {}) => fs.writeFile(path.join(root,"goggame-" + id + ".info"),
+    JSON.stringify({gameId:id,playTasks:[{isPrimary:true,type:"FileTask",path:"lastresort.exe",...fields}]}));
+  assert.equal(await verifiedGogLaunch(id, exe, []), false);
+  await write();
+  assert.equal(await verifiedGogLaunch("1630900859", exe, []), false);
+  assert.equal(await verifiedGogLaunch(id, exe, []), true);
+  for (const fields of [{path:"../lastresort.exe"},{isPrimary:false},{arguments:"other"},{path:"wrong.exe"}]) {
+    await write(fields);
+    assert.equal(await verifiedGogLaunch(id, exe, []), false);
+  }
+  const child = {pid:42, exitCode:null, signalCode:null};
+  const launch = { verifiedGog:false, child };
+  const active = new Map([["last-resort",launch]]);
+  assert.equal(await presenceGame(active),null);
+  launch.verifiedGog = true;
+  assert.equal(await presenceGame(active),"last-resort");
+  child.exitCode = 0;
+  assert.equal(await presenceGame(active),null);
+});

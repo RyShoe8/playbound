@@ -1,4 +1,13 @@
 import { describe, it, expect } from "vitest";
+
+it("keeps native PoolSim rooms and ARK hosting alongside optional local play", () => {
+  expect(hostModesFor("panzer-marshal")).toEqual(["couch"]);
+  expect(defaultHostMode("panzer-marshal")).toBe("couch");
+  expect(defaultHostMode("poolsim")).toBeNull();
+  expect(hostModeOptions("poolsim").map(o => o.mode)).toEqual(["native", "couch"]);
+  expect(hostModeOptions("ark-survival-ascended").find(o => o.mode === "couch")?.hint).toContain("second pad");
+  expect(defaultHostMode("ark-survival-ascended")).not.toBe("couch");
+});
 import {
   findOrphanedAdapters,
   getConnectArgsTemplate,

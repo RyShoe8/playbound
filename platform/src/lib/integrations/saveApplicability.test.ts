@@ -3,6 +3,7 @@ import { saveExclusion } from "./saveApplicability";
 
 describe("desktop save portability", () => {
   it("distinguishes sandboxed progress from an account or a single match", () => {
+    expect(saveExclusion("volleyball-legends")).toContain("Roblox");
     expect(saveExclusion("baseball-9")).toContain("sandbox");
     expect(saveExclusion("monster-hunter-frontier")).toContain("community server");
     expect(saveExclusion("umamusume-pretty-derby")).toContain("Data Link");

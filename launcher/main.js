@@ -8930,7 +8930,11 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
    * opening a browser tab.
    */
   if (slug === "volleyball-legends") {
-    await safeOpenExternal("roblox://experiences/start?placeId=73956553001240");
+    try {
+      await safeOpenExternal("roblox://placeId=73956553001240", { skipUtm: true });
+    } catch {
+      await safeOpenExternal("https://www.roblox.com/games/start?placeId=73956553001240", { skipUtm: true });
+    }
     const settings = loadSettings();
     if (!settings.recentlyPlayed) settings.recentlyPlayed = {};
     settings.recentlyPlayed[slug] = { lastPlayed: new Date().toISOString() };
@@ -10266,6 +10270,9 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   }
   exePath = ensureUnixExecutable(exePath);
   const isJar = /\.jar$/i.test(exePath);
+  const gogId = catalogEntry(slug)?.gogPresenceId;
+  const verifiedGog = gogId ? process.platform === "win32" && !opts.custom &&
+    await require("./services/main/gogPresence").verifiedGogLaunch(gogId, exePath, args) : undefined;
   const EARLY_WATCH_MS = 2000;
   const BOOTSTRAP_GRACE_MS = Math.max(0, Number(opts.bootstrapGraceMs) || 0);
   const successImages = Array.isArray(opts.successImages)
@@ -10346,6 +10353,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
     child,
     custom: Boolean(opts.custom),
     managedRom: opts.managedRom,
+    verifiedGog,
     gameplayClients,
     executable: exePath,
     inputMode: opts.inputMode,
@@ -15453,7 +15461,7 @@ ipcMain.handle("get-playing-game", () => playingGameSlug());
 ipcMain.handle("presence-heartbeat", async (_event, payload = {}) => {
   try {
     const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
-    const reported = payload.gameId && clientTargets(payload.gameId, catalogEntry(payload.gameId)?.gameplayClients) && payload.status === "playing"
+    const reported = payload.gameId && (catalogEntry(payload.gameId)?.gogPresenceId || clientTargets(payload.gameId, catalogEntry(payload.gameId)?.gameplayClients)) && payload.status === "playing"
       ? { ...payload, gameId: playingSlug, status: playingSlug ? "playing" : "online" } : payload;
     const body = {
       ...presenceFields(reported, playingSlug),

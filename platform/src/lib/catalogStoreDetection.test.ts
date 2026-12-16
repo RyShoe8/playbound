@@ -7,6 +7,15 @@ const read = (slug: string, overrides = {}) =>
   toGame({ slug, title: slug, launcherInstall: { ...recipe, ...overrides } }).launcherInstall;
 
 describe("store detection on external catalog records", () => {
+  it("installs Roblox for the exact Volleyball Legends listing and preserves custom paths", () => {
+    const url = "https://www.roblox.com/games/73956553001240/Volleyball-Legends";
+    expect(read("volleyball-legends", { url })).toMatchObject({
+      kind: "direct-installer", url: "https://setup.rbxcdn.com/RobloxPlayerInstaller.exe",
+      exeHint: "RobloxPlayerBeta",
+    });
+    expect(read("volleyball-legends", { url, exeHint: "custom.exe" })?.kind).toBe("external");
+    expect(read("volleyball-legends", { url: url + "-other" })?.kind).toBe("external");
+  });
   it.each([
     ["thief-gold", "THIEF.EXE"],
     ["star-wars-knights-of-the-old-republic", "swkotor.exe"],
@@ -87,4 +96,10 @@ it("sends exact game clients independently of installer and store hints", async 
   });
   expect(entry("battlefield-1942-anthology")?.gameplayClients).toEqual(["BF1942.exe"]);
   expect(entry("unknown")?.gameplayClients).toBeUndefined();
+  const last = (url: string) => toLauncherCatalogEntry({
+    slug: "last-resort", title: "Last Resort", tagline: "", sizeMB: 10, art: {from:"#000",to:"#fff"},
+    launcherInstall: {kind:"external", enabled:true, url},
+  });
+  expect(last("https://www.gog.com/en/game/last_resort").gogPresenceId).toBe("2012333384");
+  expect(last("https://www.gog.com/en/game/other").gogPresenceId).toBeUndefined();
 });

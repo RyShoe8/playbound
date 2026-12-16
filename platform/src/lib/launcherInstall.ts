@@ -1,3 +1,4 @@
+import { gogPresenceProduct } from "./gogPresence";
 import { windowsGameplayClients } from "./gameplayClients";
 import type { LaunchFixes } from "@/lib/launchFixes";
 
@@ -173,6 +174,7 @@ export type LauncherInstall = {
 export type LauncherCatalogEntry = {
   /** Reviewed Windows game images for presence only. Never an install or launch path. */
   gameplayClients?: string[];
+  gogPresenceId?: string;
   slug: string;
   title: string;
   blurb: string;
@@ -395,6 +397,8 @@ export function toLauncherCatalogEntry(input: {
     hasServerBrowser: hasServerBrowser(input),
     isMultiplayer: supportsMultiplayer(input),
   };
+  const gogId = gogPresenceProduct(input.slug, li);
+  if (gogId) entry.gogPresenceId = gogId;
   const clients = windowsGameplayClients(input.slug);
   if (clients?.length && li.enabled) entry.gameplayClients = clients;
   const cover = absoluteMediaUrl(input.coverImage, input.origin || "https://playbound.club");

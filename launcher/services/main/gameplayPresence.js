@@ -39,6 +39,11 @@ function runnerActive(image) {
 async function presenceGame(launches, probe = runnerActive) {
   for (const [slug, launch] of launches) {
     if (launch.custom) continue;
+    if (launch.verifiedGog !== undefined) {
+      if (launch.verifiedGog && launch.child?.pid > 0 && launch.child.exitCode === null &&
+          launch.child.signalCode == null && !launch.child.killed) return slug;
+      continue;
+    }
     const [image] = gameImages(slug, launch.gameplayClients);
     if (image) {
       if (await probe(image) && launches.get(slug) === launch) return slug;

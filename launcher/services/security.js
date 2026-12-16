@@ -294,6 +294,8 @@ function createSecurity({ isPackaged, getApiBase }) {
     if (proto === "mailto:") return u.toString();
     // Steam install / run deep links from catalog external recipes.
     if (proto === "steam:") return u.toString();
+    // Only the reviewed Volleyball Legends experience. No launchData or arbitrary actions.
+    if (u.href === "roblox://placeId=73956553001240") return u.href;
     if (/^playnite:\/\/playbound-library\/manage\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(u.href)) return u.href;
     // GOG catalog recipes may open one numeric product page in Galaxy. Keep
     // this narrower than allowing the protocol wholesale: shell.openExternal

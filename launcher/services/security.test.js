@@ -256,6 +256,10 @@ for (const packaged of [true, false]) {
   check("allows https", Boolean(sec.assertOpenExternalUrl("https://example.com")));
   check("allows mailto", Boolean(sec.assertOpenExternalUrl("mailto:a@b.com")));
   check("allows steam", Boolean(sec.assertOpenExternalUrl("steam://install/1234")));
+  check("allows Volleyball Legends", sec.assertOpenExternalUrl("roblox://placeId=73956553001240") === "roblox://placeId=73956553001240");
+  for (const link of ["roblox://placeId=1", "roblox://placeId=73956553001240&launchData=test", "roblox://placeId=73956553001240?x=1"]) {
+    check("rejects unrelated Roblox launches", throws(() => sec.assertOpenExternalUrl(link)));
+  }
   check("allows Steam uninstall handoff", Boolean(sec.assertOpenExternalUrl("steam://uninstall/1234")));
   check(
     "allows a GOG Galaxy product page",

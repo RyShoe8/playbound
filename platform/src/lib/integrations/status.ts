@@ -1,3 +1,4 @@
+import { gogPresenceProduct } from "../gogPresence";
 import { hasCheckins } from "../gameCheckins";
 import { isNonDedicatedCatalogGame } from "../gameHost/nonDedicatedCatalog";
 import { windowsGameplayClients } from "../gameplayClients";
@@ -239,6 +240,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("live", "Live player count", "servers/registry.ts (code)")
     : dedicated && hasHostedOccupancy(slug)
       ? e("live", "Reported occupancy on public PlayBound rooms only. No global count.", "communityHosting/playerQuery")
+    : desktop && gogPresenceProduct(slug, recipe) && installPlatforms.some(p => p.platform === "windows" && p.status === "live")
+      ? e("live", "Signed-in Windows launcher sessions matching the GOG product manifest and running primary game process only.", "Presence / GOG play task")
     : verifiedClient
       ? e("live", (slug === "minecraft" ? "Bedrock only. " : "") + "PlayBound launcher only. Signed-in Windows players running a recognized game executable. No server occupancy or global count.", "Presence / gameplayClients")
     : launcherCounter

@@ -1,4 +1,6 @@
 export const LOCAL_COUCH_GAMES = new Set([
+  // Standalone scenarios support multiple local humans when AI is unchecked.
+  "panzer-marshal",
   "alpha-mission-ii",
   "boll-deluxe",
   "crimzon-clover-world-ignition",
@@ -35,6 +37,8 @@ export const LOCAL_COUCH_GAMES = new Set([
 
 /** Games with local simultaneous play alongside their online host modes. */
 export const ONLINE_COUCH_GAMES = new Set([
+  "ark-survival-ascended",
+  "poolsim",
   "opentyrian-2000",
   "bombsquad",
   "brawlhalla",

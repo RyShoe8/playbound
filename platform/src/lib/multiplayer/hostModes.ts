@@ -369,6 +369,11 @@ export function couchPayloadFromDoc(
 /** Picker options, in display order, with copy explaining the tradeoff. */
 export function hostModeOptions(gameSlug: string, editionSlug?: string | null): HostModeOption[] {
   const availableModes = new Set(hostModesFor(gameSlug, editionSlug));
+  const couchHint: Record<string, string> = {
+    "panzer-marshal": "Open a standalone scenario. Turn AI off for both sides and take turns on the host’s screen. The campaign is single-player.",
+    poolsim: "Choose Pass & Play on the host’s device and take turns shooting. For separate tables and devices, use an online invitation instead.",
+    "ark-survival-ascended": "Start a local world with two controllers connected. Press Start on the second pad to join in split screen. For separate copies, use a server instead.",
+  };
   const credentialHint: Record<string, string> = {
     unturned: "Internet hosting requires a Steam game-server login token for this server. The admin smoke test can run without one, but players cannot join that LAN test over the Internet.",
     "dont-starve-together": "Requires a private Klei cluster token for this room before it can start.",
@@ -397,7 +402,7 @@ export function hostModeOptions(gameSlug: string, editionSlug?: string | null): 
       mode: "couch" as const,
       available: availableModes.has("couch"),
       label: "Stream local play",
-      hint: "Connect online multiplayer for local co-op games: the game runs on your PC; friends join with the link (keyboard & mouse by default, pads optional) ± game view.",
+      hint: couchHint[gameSlug] || "Connect online multiplayer for local co-op games: the game runs on your PC; friends join with the link (keyboard & mouse by default, pads optional) ± game view.",
     },
     {
       mode: "dedicated" as const,

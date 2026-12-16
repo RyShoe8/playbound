@@ -112,6 +112,10 @@ export function saveExclusion(slug: string): string | null {
   }
   // TR-E inspected CityRT's desktop shell and Baseball 9's Play Games PC route.
   // The mobile sandbox can contain offline progress. Never promise provider sync.
+  // https://create.roblox.com/docs/cloud-services/data-stores
+  if (slug === "volleyball-legends") {
+    return "Volleyball Legends runs inside Roblox. The experience manages persistent stats on its servers. Never sync a shared Roblox installation or sign-in files.";
+  }
   if (slug === "baseball-9") {
     return "Local progress is inside the mobile app or Google Play Games sandbox. Back up your team in game.";
   }

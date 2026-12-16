@@ -46,7 +46,7 @@ export function GameCheckin({ slug }: { slug: string }) {
       <h2 className="font-semibold">Playing outside PlayBound?</h2>
       <p aria-live="polite" className="mt-1 text-sm text-muted-foreground">
         {error ? "Couldn’t refresh check-ins. Try again." :
-          snapshot.count + (snapshot.count === 1 ? " player checked in" : " players checked in") + " in the last 15 minutes."}
+          snapshot.count + (snapshot.count === 1 ? " player" : " players") + " checked in over the last 15 minutes."}
       </p>
       {snapshot.signedIn ? <>
         <p className="mt-2 text-xs text-muted-foreground">
