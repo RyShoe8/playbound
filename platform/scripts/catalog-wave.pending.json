@@ -1,4 +1,794 @@
 {
-  "id": null,
-  "operations": []
+  "id": "documented-game-bindings-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "core-keeper",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://core-keeper.run-digital.com/en/guide/controls/",
+              "sourceLabel": "Core Keeper Wikidom",
+              "notes": "Keep a potion on your hotbar. Select its slot and use it just like any other item. The off-hand button does something different.",
+              "bindings": [
+                {
+                  "action": "Open backpack",
+                  "input": "Tab",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Cycle slots",
+                  "input": "Mouse wheel",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Map",
+                  "input": "M",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Close menu",
+                  "input": "Esc",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Interact",
+                  "input": "E",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Use held item",
+                  "input": "Right click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Use off-hand",
+                  "input": "Space",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Hold out torch",
+                  "input": "Left Shift",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Attack",
+                  "input": "Left click",
+                  "group": "Combat"
+                }
+              ]
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://core-keeper.run-digital.com/en/guide/controls/",
+              "sourceLabel": "Core Keeper Wikidom",
+              "notes": "Keep a potion on your hotbar. Select its slot and use it just like any other item. The off-hand button does something different.",
+              "bindings": [
+                {
+                  "action": "Open backpack",
+                  "input": "X",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Cycle slots",
+                  "input": "RB / LB",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Map",
+                  "input": "Y",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Close menu",
+                  "input": "B",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Interact",
+                  "input": "A",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Use held item",
+                  "input": "LT",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Use off-hand",
+                  "input": "B",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Hold out torch",
+                  "input": "Press left stick",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Attack",
+                  "input": "RT",
+                  "group": "Combat"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "terraria",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://terraria.wiki.gg/wiki/Key_bindings",
+              "sourceLabel": "Official Terraria Wiki",
+              "notes": "Equip your hook in the grapple slot first. Quick Heal uses a healing item from your inventory, so you can leave your tool selected.",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "A / D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump or hold to fly",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Use equipped hook",
+                  "input": "E",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Use tool or attack",
+                  "input": "Left click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Quick heal",
+                  "input": "H",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Open inventory",
+                  "input": "Esc",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Pick hotbar slot",
+                  "input": "1 - 0",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Interact",
+                  "input": "Right click",
+                  "group": "Interaction"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "risk-of-rain-2",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://antewise.com/risk-of-rain-2/graphics-and-performance/",
+              "sourceLabel": "Antewise PC controls",
+              "notes": "Ping the teleporter before you hit it. Your teammates can see where it is and finish shopping before the fight starts.",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W A S D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Toggle sprint",
+                  "input": "Left Ctrl",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Interact",
+                  "input": "E",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Use equipment",
+                  "input": "Q",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Primary",
+                  "input": "Left click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Secondary",
+                  "input": "Right click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Utility",
+                  "input": "Left Shift",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Special",
+                  "input": "R",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Ping",
+                  "input": "Middle click",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Run info",
+                  "input": "Tab",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fallout-4-game-of-the-year-edition",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://github.com/ViableDahlia/commonwealth-guides/blob/main/FO4-HOTKEYS.md",
+              "sourceLabel": "Commonwealth Guides, default PC keys",
+              "notes": "These are the base game keys. A mod that adds hotkeys can change what happens when you press them.",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W A S D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Sprint",
+                  "input": "Left Shift",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Sneak",
+                  "input": "Left Ctrl",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Toggle walking",
+                  "input": "Caps Lock",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Look",
+                  "input": "Mouse",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Attack",
+                  "input": "Left click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Aim",
+                  "input": "Right click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Reload",
+                  "input": "R",
+                  "group": "Combat"
+                },
+                {
+                  "action": "V.A.T.S.",
+                  "input": "Q",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Pip-Boy",
+                  "input": "Tab",
+                  "group": "Inventory"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-elder-scrolls-v-skyrim-special-edition",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://assets.ctfassets.net/rporu91m20dc/1poliwondakI2QwKQMY2QI/b79ecee4541dd1ba7c7a85b453f0e9b2/manual_skyrim-le_pc_en-us.pdf#page=4",
+              "sourceLabel": "Bethesda PC gameplay controls",
+              "notes": "Hold the shout key longer to use more words of an unlocked shout. Pick the shout in your magic menu first.",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W A S D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Sprint",
+                  "input": "Left Alt",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Sneak",
+                  "input": "Left Ctrl",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Right hand",
+                  "input": "Left click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Left hand",
+                  "input": "Right click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Ready or put away",
+                  "input": "R",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Shout or power",
+                  "input": "Z",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Activate",
+                  "input": "E",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Map",
+                  "input": "M",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Journal",
+                  "input": "J",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Skills and inventory menu",
+                  "input": "Tab",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dink-smallwood-hd",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://dink.games/how-to-play",
+              "sourceLabel": "Dink Smallwood HD web controls",
+              "notes": "Face the thing you want to examine before you press Space. Try it on signs and barrels as well as people.",
+              "bindings": [
+                {
+                  "action": "Walk or push",
+                  "input": "Arrow keys",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Attack or use held item",
+                  "input": "Ctrl",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cast selected magic",
+                  "input": "Shift",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Talk or examine",
+                  "input": "Space",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Inventory",
+                  "input": "Enter",
+                  "group": "Inventory"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "megaglest",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://github.com/MegaGlest/megaglest-source/blob/develop/docs/README.txt",
+              "sourceLabel": "MegaGlest project README",
+              "notes": "Press G to find your selection again. If A rotates the view instead of issuing an attack order, hit F to leave free camera mode.",
+              "bindings": [
+                {
+                  "action": "Pan",
+                  "input": "Arrow keys",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Center selection",
+                  "input": "G",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Reset view",
+                  "input": "Space",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Toggle free camera",
+                  "input": "F",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Select",
+                  "input": "Left click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Add to selection",
+                  "input": "Shift + left click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Remove from selection",
+                  "input": "Ctrl + left click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Give contextual order",
+                  "input": "Right click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Assign group",
+                  "input": "Ctrl + number",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Recall group",
+                  "input": "Number",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Find idle harvester",
+                  "input": "I",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Attack order",
+                  "input": "A",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Stop",
+                  "input": "S",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Chat",
+                  "input": "Enter",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Switch team or all chat",
+                  "input": "H",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Network status",
+                  "input": "N",
+                  "group": "Multiplayer"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-sims-4",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://www.carls-sims-4-guide.com/controls.php",
+              "sourceLabel": "Carl's Sims 4 Guide",
+              "notes": "Pause before placing a queue of actions. Hit 1 to watch things play out at normal speed, especially if someone just set fire to dinner.",
+              "bindings": [
+                {
+                  "action": "Pause",
+                  "input": "~",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Normal speed",
+                  "input": "1",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Fast speed",
+                  "input": "2",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Ultra speed",
+                  "input": "3",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Live mode",
+                  "input": "F1",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Buy mode",
+                  "input": "F2",
+                  "group": "Building"
+                },
+                {
+                  "action": "Build mode",
+                  "input": "F3",
+                  "group": "Building"
+                },
+                {
+                  "action": "Change camera style",
+                  "input": "Ctrl + Shift + Tab",
+                  "group": "Camera"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "loria",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://steamcommunity.com/app/946660/discussions/0/3570700856108479230/",
+              "sourceLabel": "Loria developer shortcut guide",
+              "notes": "Tap a group number twice to jump straight to that squad. F8 will find a worker with nothing better to do.",
+              "bindings": [
+                {
+                  "action": "Queue an order",
+                  "input": "Hold Shift",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Cancel order",
+                  "input": "Esc",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Change selection",
+                  "input": "Shift + click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Assign group",
+                  "input": "Ctrl + number",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Select group",
+                  "input": "0 - 9",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Cycle subgroup",
+                  "input": "Tab",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Find idle worker",
+                  "input": "F8",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Pan",
+                  "input": "Arrow keys",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Center on selection",
+                  "input": "Space",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Follow unit",
+                  "input": "Enter",
+                  "group": "Camera"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "star-wars-jedi-knight-jedi-academy",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://github.com/dpiers/Jedi-Academy/blob/master/base/default.cfg",
+              "sourceLabel": "Jedi Academy single-player default.cfg",
+              "notes": "Single-player layout. You can use Pull without cycling away from your selected Force power. Hit F2, then F to go right back to the power you had selected.",
+              "bindings": [
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Crouch",
+                  "input": "C",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Attack",
+                  "input": "Left click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Alternate attack",
+                  "input": "Right click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle saber style",
+                  "input": "Middle click",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle weapons",
+                  "input": "Mouse wheel",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Force pull",
+                  "input": "F2",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Next or previous power",
+                  "input": "E / Q",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Use selected power",
+                  "input": "F",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Use",
+                  "input": "R",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Datapad",
+                  "input": "Tab",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Quick save",
+                  "input": "F12",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Quick load",
+                  "input": "F9",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
