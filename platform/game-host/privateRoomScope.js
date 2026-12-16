@@ -25,7 +25,7 @@ export function privateRoomScope(env) {
       if (pathname === "/managed") return method === "GET" || method === "POST";
       const room = "/managed/" + id;
       if (method === "DELETE") return pathname === room;
-      if (method === "GET") return pathname === room + "/players" || pathname === room + "/logs";
+      if (method === "GET") return (game === "valheim" && pathname === room + "/join-password") || pathname === room + "/players" || pathname === room + "/logs";
       return method === "POST" && pathname === room + "/world-backups";
     },
     start(body) {

@@ -5,6 +5,17 @@ import { withLogLock } from "./managedLogs.js";
 
 const relay = "/usr/local/libexec/playbound-customer-rimworld-console";
 
+export async function factorioOccupancy(room, logDir, send = sendFactorioCommand) {
+  try {
+    const match = /^Online players: (\d+)$/.exec(await send(room, "/players online", logDir));
+    const players = match ? Number(match[1]) : NaN;
+    return Number.isSafeInteger(players) ? { players, bots: 0 } : null;
+  } catch {
+    // An unavailable console is never evidence that a room is empty.
+    return null;
+  }
+}
+
 export async function sendFactorioCommand(room, command, logDir, spawnFile = execFile) {
   const players = command === "/players online";
   if (!players && command !== "/server-save") throw new Error("Unsupported Factorio console command");

@@ -244,6 +244,9 @@ class AssetDescriptorTests(unittest.TestCase):
         (published/'tf/cfg/unreviewed.cfg').write_bytes(self.data)
         with self.assertRaises(ValueError):self.reader.open_assets(published,game='team-fortress-2')
 
+    def test_cs2_uses_verified_cache_after_cold_restore(self):
+        self.assertIn('counter-strike-2', self.reader.CACHED_FAMILIES)
+
     def test_root_owned_asset_cache_skips_unchanged_bytes_but_rechecks_changed_file(self):
         source=self.root/'cached-source';source.mkdir()
         (source/'srcds_linux64').write_bytes(self.data)

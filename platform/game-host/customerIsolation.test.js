@@ -164,6 +164,7 @@ test("sandbox hides other customer state, host processes and agent files", { ski
     fs.writeFileSync(config, "sv_register 0\n");
     const input = { gameSlug: "teeworlds", customerOwned: true, communityServerId: id, binary: "/usr/games/teeworlds-server", args: ["-f", config, "sv_port 8322"], home };
     const plan = customerIsolationLaunch(input);
+    assert.ok(!plan.args.some((arg,i) => arg === "--ro-bind" && plan.args[i+1] === "/usr"));
     assert.ok(!plan.args.includes("--die-with-parent"));
     assert.ok(!plan.args.includes("--new-session"));
     assert.ok(plan.args.includes("--disable-userns"));

@@ -22,6 +22,7 @@ type Server = {
   gameTitle: string;
   editionSlug: string | null;
   slots: number;
+  roomLimit?: number | null;
   online: boolean;
   runtimeState: string;
   players: number | null;
@@ -80,6 +81,32 @@ async function api(path: string, init?: RequestInit) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
   return data;
+}
+
+function ValheimPassword({base}: {base:string}) {
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!value) return;
+    const timer = setTimeout(() => setValue(""), 30000);
+    return () => clearTimeout(timer);
+  }, [value]);
+  async function toggle() {
+    if (value) { setValue(""); return; }
+    setBusy(true);
+    setFailed(false);
+    try { setValue((await api(base + "/join-password", {method:"POST"})).password); }
+    catch { setFailed(true); }
+    finally { setBusy(false); }
+  }
+  return <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+    <button type="button" disabled={busy} className="rounded-lg border border-border px-3 py-2 font-semibold hover:bg-secondary" onClick={toggle}>
+      {busy ? "Loading…" : value ? "Hide join password" : "Show join password"}
+    </button>
+    {value && <code className="select-all break-all rounded bg-secondary p-2">{value}</code>}
+    {failed && <span role="alert">Password unavailable. Check that the server is online and try again.</span>}
+  </div>;
 }
 
 function uptime(since: string | null) {
@@ -251,7 +278,7 @@ export function ServerControl({ serverId }: { serverId: string }) {
       {notice ? <p className="rounded-lg border border-border bg-secondary/50 p-3 text-sm" role="status">{notice}</p> : null}
 
       <div id="server-tab-panel" role="tabpanel" aria-labelledby={`server-tab-${tab}`}>
-      {tab === "Overview" ? <><Overview server={server} control={control} loadedAt={loadedAt} /><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tabs.filter((name) => name !== "Overview").map((name) => <button key={name} type="button" className="rounded-xl border border-border bg-card p-4 text-left hover:bg-secondary" onClick={() => chooseTab(name)}><strong className="block">{name}</strong><span className="text-sm text-muted-foreground">{({ Settings: "Name, visibility, and game rules", Files: "Saved worlds, downloads, and file history", Maps: "Starting map and rotation", Lobby: "Choose tracks and start a Re-Volt race", Bots: "Fill empty slots with AI players", Players: "See and moderate connected players", Console: "Run advanced game commands", Backups: "Protect your setup and saved world", Access: "Share management with your team", Maintenance: "Schedule configuration backups or empty-server restarts", Activity: "See who changed what" } as Record<string, string>)[name]}</span></button>)}</div></> : null}
+      {tab === "Overview" ? <><Overview server={server} control={control} loadedAt={loadedAt} />{running && control.role === "owner" && server.gameSlug === "valheim" && <ValheimPassword key={base} base={base} />}<div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{tabs.filter((name) => name !== "Overview").map((name) => <button key={name} type="button" className="rounded-xl border border-border bg-card p-4 text-left hover:bg-secondary" onClick={() => chooseTab(name)}><strong className="block">{name}</strong><span className="text-sm text-muted-foreground">{({ Settings: "Name, visibility, and game rules", Files: "Saved worlds, downloads, and file history", Maps: "Starting map and rotation", Lobby: "Choose tracks and start a Re-Volt race", Bots: "Fill empty slots with AI players", Players: "See and moderate connected players", Console: "Run advanced game commands", Backups: "Protect your setup and saved world", Access: "Share management with your team", Maintenance: "Schedule configuration backups or empty-server restarts", Activity: "See who changed what" } as Record<string, string>)[name]}</span></button>)}</div></> : null}
       {tab === "Settings" || tab === "Bots" ? (
         <SettingsTab
           key={`${serverId}|${tab}`}
@@ -349,7 +376,7 @@ function Overview({ server, control, loadedAt }: { server: Server; control: Cont
 
       <section className="space-y-1 rounded-xl border border-border bg-card p-4 text-sm">
         <p><span className="text-muted-foreground">Visibility:</span> {server.visibility === "public" ? "Public — listed in Multiplayer" : server.visibility === "unlisted" ? "Unlisted — join by link or invite" : "Hidden — not password protected"}</p>
-        <p><span className="text-muted-foreground">Size:</span> {server.slots} slots</p>
+        <p><span className="text-muted-foreground">Size:</span> {server.slots} slots{server.roomLimit ? ` · Room limit ${server.roomLimit}` : ""}</p>
         {server.description ? <p><span className="text-muted-foreground">Description:</span> {server.description}</p> : null}
         {control.capabilities.liveApply ? (
           <p className="text-xs text-muted-foreground">This game takes most changes live, without disconnecting anyone.</p>
@@ -877,7 +904,7 @@ function WorldDataSection({
   canRestore: boolean;
   run: (w: () => Promise<unknown>, done?: string) => Promise<void>;
 }) {
-  const [data, setData] = useState<{ supported: boolean; backups: WorldBackupRow[]; retention: number } | null>(null);
+  const [data, setData] = useState<{ supported: boolean; configurationOnly: boolean; requiresStop: boolean; backups: WorldBackupRow[]; retention: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const load = useCallback(async () => {
     try {
@@ -894,20 +921,24 @@ function WorldDataSection({
   if (problem) return <p className="text-xs text-destructive">World data: {problem}</p>;
   if (!data?.supported) return null;
   const stopped = status !== "running" && status !== "pending";
+  const config = data.configurationOnly;
+  const stopFirst = data.requiresStop && !stopped;
   return (
     <section className="space-y-3 border-t border-border pt-4">
-      <h3 className="font-semibold">World data</h3>
+      <h3 className="font-semibold">{config ? "Server configuration" : "World data"}</h3>
       <p className="text-xs text-muted-foreground">
-        A world backup saves this server&apos;s saved games and player data on the host. Up to {data.retention} are kept; the oldest goes first.
-        Restoring replaces the current world, so the server must be stopped. The current world is backed up first.
+        {config ? "Save this room’s CS2 configuration without copying the game installation." : "Save this server’s worlds and player data."}{" "}
+        Keep up to {data.retention} backups. Restoring replaces the current {config ? "configuration" : "world"} and saves a copy first.
+        {stopFirst ? " Stop the server before creating or restoring a backup." : !stopped ? " Stop the server before restoring a backup." : ""}
       </p>
       {canCreate ? (
         <button
           type="button"
-          className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground"
-          onClick={() => void run(async () => { await api(`${base}/world-backups`, { method: "POST", body: JSON.stringify({ action: "create" }) }); await load(); }, "World data backed up.")}
+          className="rounded-lg bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={stopFirst}
+          onClick={() => void run(async () => { await api(`${base}/world-backups`, { method: "POST", body: JSON.stringify({ action: "create" }) }); await load(); }, config ? "Configuration backed up." : "World data backed up.")}
         >
-          Back up world data
+          {config ? "Back up configuration" : "Back up world data"}
         </button>
       ) : null}
       {data.backups.length ? (
@@ -915,7 +946,7 @@ function WorldDataSection({
           {data.backups.map((b) => (
             <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 text-sm">
               <span>
-                <span className="font-medium">{b.kind === "before-restore" ? "Before a restore" : "World backup"}</span>{" "}
+                <span className="font-medium">{b.kind === "before-restore" ? "Before a restore" : config ? "Configuration backup" : "World backup"}</span>{" "}
                 <span className="text-xs text-muted-foreground">{new Date(b.createdAt).toLocaleString()}</span>
                 <span className="block text-xs text-muted-foreground">{formatBytes(b.bytes)} · {b.files.toLocaleString()} files</span>
               </span>
@@ -926,8 +957,8 @@ function WorldDataSection({
                   disabled={!stopped}
                   title={stopped ? undefined : "Stop the server first"}
                   onClick={() => {
-                    if (!window.confirm("Restore this world? The current world is saved first, so you can undo this.")) return;
-                    void run(async () => { await api(`${base}/world-backups`, { method: "POST", body: JSON.stringify({ action: "restore", backupId: b.id }) }); await load(); }, "World data restored.");
+                    if (!window.confirm(config ? "Restore this configuration? Your current settings will be saved first." : "Restore this world? The current world is saved first, so you can undo this.")) return;
+                    void run(async () => { await api(`${base}/world-backups`, { method: "POST", body: JSON.stringify({ action: "restore", backupId: b.id }) }); await load(); }, config ? "Configuration restored." : "World data restored.");
                   }}
                 >
                   Restore
@@ -937,7 +968,7 @@ function WorldDataSection({
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No world backups yet.</p>
+        <p className="text-sm text-muted-foreground">No {config ? "configuration" : "world"} backups yet.</p>
       )}
     </section>
   );

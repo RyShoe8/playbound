@@ -429,6 +429,29 @@ def barotrauma_binds(asset_directory,data):
     return result
 
 
+def system_mounts(game):
+    # Avoid triggering unrelated Rogly automounts in /usr/local. Other engines
+    # still use reviewed executables at fixed paths inside that directory.
+    paths = ('/usr/bin','/usr/lib','/usr/lib64','/usr/share')
+    if game == 'counter-strike-2':
+        return [arg for path in paths for arg in ('--ro-bind', path, path)]
+    if game in ('bzflag','openttd','luanti','hedgewars','teeworlds','factorio'):
+        return ['--perms','0555','--dir','/usr',
+                *[arg for path in (*paths, '/usr/games') for arg in ('--ro-bind', path, path)]]
+    return ['--ro-bind','/usr','/usr']
+
+
+def namespace_prefix(memory, seccomp_fd):
+    # ARMA's mapped content and network-thread stacks exceed 2 GiB of virtual
+    # space with FDF. This does not raise the independently enforced RAM cap.
+    return ['/usr/bin/prlimit', '--as=' + str(max(16 * 1024 ** 3 if GAME == 'core-keeper' else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
+            *(['--seccomp', str(seccomp_fd)] if seccomp_fd is not None else []),
+            '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
+            *system_mounts(GAME),
+            '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64', '--symlink', 'usr/bin', '/bin',
+            ]
+
+
 def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccomp_fd=None, dns_fd=None, assets=(), asset_directory=None, identity_fd=None, python_directory=None, dependency_directory=None, identity_files=()):
     if GAME == 'arma-cold-war-assault-remastered' and asset_directory is None:
         raise ValueError('Pinned ARMA engine and content required')
@@ -485,12 +508,7 @@ def command(data, fd, port, memory, engine_fd=None, native_settings=None, seccom
     if GAME == 'battle-for-wesnoth': game_args = ['-c','/server/server.cfg','-p',str(port)]
     if GAME == 'openttd': game_args = ['-D','0.0.0.0:'+str(port),'-c','/server/server.cfg']
     if GAME == 'luanti': game_args = ['--port',str(port),'--world','/server/world','--gameid','minetest','--config','/server/server.cfg','--logfile','/server/minetest.log']
-    # ARMA's mapped content and network-thread stacks exceed 2 GiB of virtual
-    # space with FDF. This does not raise the independently enforced RAM cap.
-    return ['/usr/bin/prlimit', '--as=' + str(max(16 * 1024 ** 3 if GAME == 'core-keeper' else 128 * 1024 ** 3 if GAME == 'unvanquished' else 4 * 1024 ** 3 if GAME == 'arma-cold-war-assault-remastered' else 1024 ** 3, memory * (3 if GAME in ('openra','openhv','earth-2140-trilogy') else 2) * 1024 ** 2)), '--nofile=1024', '--core=0', '--', '/usr/bin/bwrap',
-            *(['--seccomp', str(seccomp_fd)] if seccomp_fd is not None else []),
-            '--unshare-user', '--unshare-pid', '--unshare-ipc', '--unshare-uts', '--unshare-cgroup', '--disable-userns', '--cap-drop', 'ALL', '--die-with-parent',
-            '--ro-bind', '/usr', '/usr', '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64', '--symlink', 'usr/bin', '/bin',
+    return [*namespace_prefix(memory, seccomp_fd),
             *(['--perms', '0555', '--ro-bind-data', str(engine_fd), '/engine.jar' if GAME in ('ysoccer','mindustry') else '/python/bin/python3.14' if GAME=='bombsquad' else target] if engine_fd is not None else []),
             *(['--ro-bind','/proc/self/fd/'+str(asset_directory),'/game-data/data' if GAME=='xonotic' else '/game-data'] if asset_directory is not None else []),
             *[part for descriptor,target in assets for part in ['--perms','0444','--ro-bind-data',str(descriptor),target]],
@@ -564,6 +582,8 @@ def verify_supervisor_scope(scope):
 # 32-bit engines that open sockets through the socketcall multiplexer. They run inside
 # the enforced per-UID AppArmor profile, which keeps Unix sockets to same-label peers.
 GUARDED_X86_GAMES = ('counter-strike-source', 'open-fortress', 'battlefield-1942-anthology', 'goldeneye-source', 'deus-ex-goty-edition')
+# Steam datagram pairs require the same enforced per-UID peer policy as private displays.
+GUARDED_PAIR_GAMES = ('core-keeper','re-volt-rvgl','counter-strike-2')
 # Native engines that need AF_UNIX stream sockets (Daemon's singleton socket), admitted
 # only inside the same enforced per-UID AppArmor profile.
 GUARDED_STREAM_GAMES = ('unvanquished',)
@@ -965,7 +985,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             if GAME=='bombsquad':python_directory=trusted_module('pb_assets','playbound-customer-xonotic-assets').open_assets(game='bombsquad-python')
             if GAME in ('hurry-curry','assaultcube','freedoom'): assets = trusted_module('pb_assets','playbound-customer-game-assets').seal_assets(game=GAME)
             syscalls = trusted_module('pb_syscalls', 'playbound-customer-seccomp')
-            if GAME in ('core-keeper','re-volt-rvgl') or GAME in GUARDED_X86_GAMES or GAME in GUARDED_STREAM_GAMES:
+            if GAME in GUARDED_PAIR_GAMES or GAME in GUARDED_X86_GAMES or GAME in GUARDED_STREAM_GAMES:
                 display_entry_fd = os.open('/usr/local/libexec/playbound-customer-display-entry', os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
                 display_source_fd = os.open('/usr/local/libexec/playbound-customer-seccomp', os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
             else:
@@ -980,7 +1000,7 @@ def run_runtime(identities, resources, server_id, pid, identity, extra, text):
             arguments = command(root / 'data', fd, port, memory, engine_fd, json.loads(text) if GAME != 'teeworlds' else None, seccomp_fd, dns_fd, assets, asset_directory, identity_fd, python_directory, dependency_directory, identity_files)
             delimiter = arguments.index('--',arguments.index('/usr/bin/bwrap'))
             expected_command = arguments[delimiter+1:]
-            if GAME in ('core-keeper','re-volt-rvgl') or GAME in GUARDED_X86_GAMES or GAME in GUARDED_STREAM_GAMES:
+            if GAME in GUARDED_PAIR_GAMES or GAME in GUARDED_X86_GAMES or GAME in GUARDED_STREAM_GAMES:
                 arguments = private_display_handoff(arguments, account['uid'], display_entry_fd, display_source_fd, guarded_x86=GAME in GUARDED_X86_GAMES, guarded_streams=GAME in GUARDED_STREAM_GAMES)
             child = subprocess.Popen(arguments, user=account['uid'], group=account['gid'], extra_groups=[], env=ENV, cwd='/', stdin=subprocess.PIPE if GAME in ('terraria','rimworld-together') else subprocess.DEVNULL, pass_fds=inherited)
             wrapper_identity = game_identity(child.pid)

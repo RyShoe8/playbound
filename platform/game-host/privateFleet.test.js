@@ -13,6 +13,20 @@ test("requires distinct endpoint, assignment, runtime, credential and socket", (
   assert.throws(()=>privateFleet([row],row.secret));
 });
 
+test("reserves companion ports regardless of assignment order and rejects overflow", () => {
+  for (const [game,span] of [["7-days-to-die",4],["ark-survival-evolved",3],["valheim",3],
+    ["rust",3],["palworld",3],["satisfactory",2],["project-zomboid",2]]) {
+    const first = {...row,game};
+    const collision = {...second,port:first.port+span-1};
+    assert.throws(()=>privateFleet([first,collision]), /Overlapping/);
+    assert.throws(()=>privateFleet([collision,first]), /Overlapping/);
+    assert.doesNotThrow(()=>privateFleet([first,{...collision,host:"192.0.2.2"}]));
+    assert.doesNotThrow(()=>privateFleet([first,{...second,port:first.port+span}]));
+    assert.throws(()=>privateFleet([{...first,port:65537-span}]));
+    assert.throws(()=>privateFleet([{...first,internalPort:65537-span}]));
+  }
+});
+
 test("two workers can share an internal port without sharing a game endpoint or process", async () => {
   const broker = privateFleet([row,second],null,async r=>({status:200,data:{rooms:[room(r)],jobs:{[r.id]:{status:"running",room:room(r)}}}}));
   const inv=await broker.list([], {});
@@ -75,6 +89,7 @@ test("only one concurrent customer can claim a prepared room and it cannot be re
     assert.equal(await broker.claim({...claim,...wrong}),null);
   const claims = await Promise.all([broker.claim(claim),make().claim(claim)]);
   assert.deepEqual(claims.filter(Boolean),[row.id]);
+  assert.equal(make().slotLimit(row.id),8);
   assert.equal(await make().claim(claim),null);
   assert.deepEqual(await make().capacity(),[]);
   assert.equal((await broker.route(row.id,"POST","/managed",{...request(row),settings:{maxPlayers:12}})).status,403);
@@ -85,4 +100,16 @@ test("a graceful shutdown can outlast inventory reads and finish before the web 
   const stop = workerTimeoutMs("DELETE", "/managed/" + row.id);
   assert.ok(stop > 45000 && stop < 60000);
   assert.equal(workerTimeoutMs("POST", "/managed/" + row.id + "/world-backups"), 115000);
+});
+
+test("Valheim reports the fixed pool cap even when the player count is unknown", async t => {
+  const state = fs.mkdtempSync(path.join(os.tmpdir(),"pb-valheim-pool-"));
+  t.after(()=>fs.rmSync(state,{recursive:true,force:true}));
+  const worker = {...row,game:"valheim",pool:true,region:"us-central",maxSlots:10};
+  fs.writeFileSync(path.join(state,row.id+".claimed"),"");
+  for (const players of [null,0,3]) {
+    const broker = privateFleet([worker],null,async()=>({status:200,data:{players,maxPlayers:null}}),state);
+    const reply = await broker.route(row.id,"GET","/managed/"+row.id+"/players");
+    assert.deepEqual(reply.data,{players,maxPlayers:10});
+  }
 });

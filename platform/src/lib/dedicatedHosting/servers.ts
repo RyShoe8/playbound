@@ -153,7 +153,7 @@ export async function createServer(
   const assignment = privateRuntime ? await claimPrivateHostRoom(privateRuntime, sub.regionKey, slots) : null;
   if (privateRuntime && !assignment) return fail("No private server is available for this game and size in your region. Your slots are unchanged.", 503);
   const server = await CommunityServer.create({
-    ...(assignment ? { _id: new Types.ObjectId(assignment) } : {}),
+    ...(assignment ? { _id: new Types.ObjectId(assignment.id), privateWorkerMaxSlots: assignment.maxSlots } : {}),
     // Permanent identity: never derived from the editable name.
     slug: `${gameSlug}-${randomBytes(4).toString("hex")}`,
     name,
@@ -208,6 +208,7 @@ export async function updateServer(
   if (input.slots !== undefined) {
     const slots = Number(input.slots);
     if (slots !== server.allocatedSlots) {
+      if (server.privateWorkerMaxSlots && slots > server.privateWorkerMaxSlots) return fail(`This room supports up to ${server.privateWorkerMaxSlots} players.`);
       if (server.slotsHeld || server.desiredState === "running") return fail("Stop the server before changing its size.", 409);
       const sub = await DedicatedSubscription.findById(server.dedicatedSubscriptionId).lean();
       const tier = await getTier(sub?.tier || "basic");
@@ -272,13 +273,13 @@ async function applyLiveStateNow(server: { _id: unknown; gameSlug: string; bans?
 /** Ask the agent for this server's room, with its slot count as the enforced player cap. */
 export async function launchRoom(server: {
   _id: unknown; gameSlug: string; editionSlug?: string | null; mod?: string | null; name: string;
-  profileKey: string; allocatedSlots: number; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
+  profileKey: string; allocatedSlots: number; privateWorkerMaxSlots?: number | null; dedicatedSubscriptionId?: unknown; settings?: Record<string, unknown> | null;
 }) {
   if (isPendingDedicatedProfile(server.profileKey)) {
     return { status: "failed" as const, error: "This game is planned for Dedicated Basic but is not ready to host yet." };
   }
   const catalogGame = await CatalogGame.findOne({ slug: server.gameSlug }).select("maxPlayers").lean();
-  if (server.allocatedSlots > runtimeSlotCap(server.profileKey) || (server.profileKey === "valheim:base" && server.allocatedSlots !== 10)) {
+  if (server.allocatedSlots > Math.min(runtimeSlotCap(server.profileKey), server.privateWorkerMaxSlots ?? Infinity) || (server.profileKey === "valheim:base" && server.allocatedSlots !== 10)) {
     return { status: "failed" as const, error: "Choose a supported server size before starting this game." };
   }
   if (!server.editionSlug && catalogGame?.maxPlayers && server.allocatedSlots > catalogGame.maxPlayers) {

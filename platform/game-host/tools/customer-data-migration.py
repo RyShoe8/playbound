@@ -98,7 +98,9 @@ def walk(source_fd, owner, destination=None, depth=0, prefix='', budget=None):
             raise ValueError('Too many data entries')
         relative = prefix + name
         info = os.stat(name, dir_fd=source_fd, follow_symlinks=False)
-        if GAME == 'rimworld-together' and relative == 'playbound-console.fifo' and stat.S_ISFIFO(info.st_mode) and info.st_uid == owner:
+        if (GAME in ('rimworld-together', 'factorio') and relative == 'playbound-console.fifo'
+                and stat.S_ISFIFO(info.st_mode) and info.st_uid == owner
+                and info.st_nlink == 1 and not info.st_mode & 0o077):
             continue  # transient console pipe; the bootstrap recreates it on every start
         if GAME in ('goldeneye-source', 'deus-ex-goty-edition') and relative == 'wineprefix' and stat.S_ISDIR(info.st_mode) and info.st_uid == owner:
             continue  # disposable Wine prefix (dosdevices links point at /); rebuilt on the next start

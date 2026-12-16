@@ -153,6 +153,7 @@ export async function restoreBackup(userId: string, serverId: string, backupId: 
     const game = tierGame(tier, server.profileKey);
     const catalogGame = await CatalogGame.findOne({ slug: server.gameSlug }).select("maxPlayers").lean();
     if (server.slotsHeld || server.desiredState === "running") notes.push(`Size kept at ${server.allocatedSlots} slots: stop the server to restore ${snap.slots}.`);
+    else if (snap.slots > (server.privateWorkerMaxSlots ?? Infinity)) notes.push(`Size kept at ${server.allocatedSlots} slots because the backup exceeds this room’s player limit.`);
     else if (!game || !allowedSlotSizes(tier, game, sub?.slotCapacity || 0, catalogGame?.maxPlayers).includes(snap.slots)) notes.push(`Size kept at ${server.allocatedSlots} slots: ${snap.slots} is no longer offered.`);
     else server.allocatedSlots = snap.slots;
   }

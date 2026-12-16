@@ -107,6 +107,26 @@ class DataCheckpoint(unittest.TestCase):
             self.scan()
         self.assertEqual(outside.read_text(), 'must not copy')
 
+    def test_factorio_excludes_only_the_private_bootstrap_pipe(self):
+        previous = module.GAME
+        module.select_game('factorio')
+        try:
+            pipe = self.source / 'playbound-console.fifo'
+            os.mkfifo(pipe, 0o600)
+            destination = self.base / 'copy'
+            destination.mkdir(mode=0o700)
+            self.scan(destination)
+            self.assertFalse((destination / pipe.name).exists())
+            pipe.chmod(0o666)
+            with self.assertRaises(ValueError):
+                self.scan()
+            pipe.chmod(0o600)
+            os.mkfifo(self.source / 'other.fifo', 0o600)
+            with self.assertRaises(ValueError):
+                self.scan()
+        finally:
+            module.select_game(previous)
+
     def test_rimworld_console_pipe_is_transient_and_other_games_still_reject_it(self):
         pipe = self.source / 'playbound-console.fifo'
         os.mkfifo(pipe, 0o600)

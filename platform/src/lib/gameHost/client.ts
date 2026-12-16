@@ -139,9 +139,19 @@ export async function availablePrivateWorkers(): Promise<Array<{game:string; reg
   } catch { return []; }
 }
 
+export async function getValheimJoinPassword(id: string): Promise<string | null> {
+  if (!/^[a-f0-9]{24}$/.test(id)) return null;
+  try {
+    const response = await hostFetch("/managed/" + id + "/join-password", {method:"GET", cache:"no-store"});
+    if (!response?.ok) return null;
+    const data = await response.json();
+    return typeof data?.password === "string" && /^[a-f0-9]{32}$/.test(data.password) ? data.password : null;
+  } catch { return null; }
+}
+
 /** Claim a fresh, pre-isolated worker before a paid server is saved. No retry
  * after a lost response: the operator must reconcile its one-use marker. */
-export async function claimPrivateHostRoom(gameSlug: string, regionKey: string, slots: number): Promise<string | null> {
+export async function claimPrivateHostRoom(gameSlug: string, regionKey: string, slots: number): Promise<{id: string; maxSlots: number} | null> {
   try {
     const res = await hostFetch("/managed/enroll", {
       method: "POST", body: JSON.stringify({ gameSlug, regionKey, slots }),
@@ -149,7 +159,10 @@ export async function claimPrivateHostRoom(gameSlug: string, regionKey: string, 
     if (!res || res.status !== 201) return null;
     const data: unknown = await res.json();
     if (!data || typeof data !== "object" || !("id" in data) || typeof data.id !== "string" || !/^[a-f0-9]{24}$/.test(data.id)) return null;
-    return data.id;
+    // Older agents only guarantee the requested allocation.
+    const maxSlots = "maxSlots" in data ? data.maxSlots : slots;
+    if (typeof maxSlots !== "number" || !Number.isInteger(maxSlots) || maxSlots < slots || maxSlots > 64) return null;
+    return { id: data.id, maxSlots };
   } catch { return null; }
 }
 

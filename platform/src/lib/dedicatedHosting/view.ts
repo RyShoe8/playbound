@@ -15,6 +15,7 @@ export function customerServerView(s: Record<string, unknown>) {
     editionSlug: (s.editionSlug as string | null) || null,
     profileKey: String(s.profileKey),
     slots: Number(s.allocatedSlots) || 0,
+    roomLimit: Number(s.privateWorkerMaxSlots) || null,
     online: s.desiredState === "running",
     runtimeState: String(s.runtimeState || "stopped"),
     health: String(s.health || "unknown"),

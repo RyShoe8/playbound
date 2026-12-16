@@ -41,7 +41,8 @@ test("isolated engine implementations cannot claim automatic enrollment or safe 
   assert.equal(hostingReadiness("hurry-curry").identityProfile,"hurry-curry-unix-v1");
   assert.match(hostingReadiness("hurry-curry").reason,/UID-aware controls/);
   assert.match(hostingReadiness("luanti").contentReason,/GHSA/);
-  assert.equal(hostingReadiness("counter-strike-2").isolation,"blocked");
+  assert.equal(hostingReadiness("counter-strike-2").isolation,"operator_rollout");
+  assert.match(hostingReadiness("counter-strike-2").reason,/AppArmor/);
 });
 
 test("Factorio is operator rollout after protected-restore acceptance, with its memory floor stated",()=>{
@@ -77,7 +78,7 @@ test("games that passed protected-restore acceptance are operator rollout, never
 test("DST candidate stays blocked before cluster acceptance",()=>{assert.equal(hostingReadiness("dont-starve-together").isolation,"blocked");assert.equal(hostingReadiness("dont-starve-together").executableContentEnabled,false);});
 
 test("new native family candidates cannot claim accepted isolation",()=>{
-  for(const game of ["dont-starve-together","counter-strike-2","unturned"]){
+  for(const game of ["dont-starve-together","unturned"]){
     const value=hostingReadiness(game);
     assert.equal(value.isolation,"blocked",game);
     assert.equal(value.identityProfile,`${game}-unix-v1`);

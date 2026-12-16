@@ -16,6 +16,13 @@ CONFIG = 'sv_name Fixture\nsv_port 8322\nsv_register 0\nsv_map dm1\nsv_gametype 
 
 
 class RuntimeBoundaries(unittest.TestCase):
+    def test_native_system_mounts_skip_unrelated_rogly_depots(self):
+        for game in ('bzflag','openttd','luanti','hedgewars','teeworlds','factorio','counter-strike-2'):
+            mounts = module.system_mounts(game)
+            self.assertIn('/usr/bin', mounts)
+            self.assertNotIn('/usr/local', mounts)
+            self.assertNotIn(('--ro-bind','/usr'), list(zip(mounts,mounts[1:])))
+
     def setUp(self):
         module.select_game('teeworlds')
 
@@ -331,6 +338,9 @@ class RuntimeBoundaries(unittest.TestCase):
                 if game=='trackmania':self.assertIn('/server/runtime/Packs',command)
                 self.assertEqual('/cs2-defaults' in command, game == 'counter-strike-2')
                 if game == 'counter-strike-2':
+                    self.assertIn(game, module.GUARDED_PAIR_GAMES)
+                    self.assertNotIn('/usr', command)
+                    self.assertIn('/usr/lib', command)
                     for prefix in ('/game-data', '/runtime'):
                         for leaf in ('cfg','logs'):
                             slot = command.index(prefix+'/game/csgo/'+leaf)
@@ -719,7 +729,8 @@ class RuntimeBoundaries(unittest.TestCase):
                     module.config_bytes('{"maxPlayers":4,"secure.trusted_mods":"payload"}',port)
             import json
             command=module.command(Path('/fixture/data'),7,port,1536,8,json.loads(settings))
-            self.assertEqual(command[command.index('--perms')+4],executable)
+            mount = command.index('--ro-bind-data')
+            self.assertEqual(command[mount-2:mount+3], ['--perms','0555','--ro-bind-data','8',executable])
             self.assertEqual(command[command.index('--',command.index('/usr/bin/bwrap'))+1],executable)
             for bad in ['{"exec":"/bin/sh"}', '{"maxPlayers":"4","scoreLimit":3}', '{"maxPlayers":201,"scoreLimit":3}']:
                 with self.assertRaises(ValueError):module.config_bytes(bad,port)
@@ -768,7 +779,7 @@ class RuntimeBoundaries(unittest.TestCase):
 
     def test_reviewed_engine_bind_uses_only_inherited_sealed_descriptor(self):
         command = module.command(Path('/fixture/data'), 7, 8322, 1536, 8)
-        index = command.index('--perms')
+        index = command.index('--ro-bind-data') - 2
         self.assertEqual(command[index:index + 5], ['--perms', '0555', '--ro-bind-data', '8', '/usr/games/teeworlds-server'])
         self.assertLess(index, command.index('--proc'))
         self.assertNotIn('/opt/playbound-host/games', ' '.join(command))

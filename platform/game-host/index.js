@@ -51,7 +51,8 @@ import { createManagedConsoleInput, hasManagedConsole, consoleIdentity, writeMan
 import { processMetrics } from "./processMetrics.js";
 import { createPortReservations, isLinuxPortBound, startupReadyTimeout } from "./portReadiness.js";
 import { queryRoomOccupancy } from "./playerQueries.js";
-import { sendFactorioCommand } from "./factorioConsole.js";
+import { valheimJoinPassword } from "./valheimReadiness.js";
+import { factorioOccupancy, sendFactorioCommand } from "./factorioConsole.js";
 import { spawnRimworld, sendRimworldCommand, queryRimworldBrowser } from "./rimworldControl.js";
 import { spawnAniv, waitForAniv, anivStatus, queryAnivLogs, retainAnivLogs } from "./anivControl.js";
 import { isWorldBackupGame } from "./dedicatedDataBackups.js";
@@ -1543,7 +1544,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST" && url.pathname === "/managed/enroll") {
       const body = await readBody(req);
       const id = privateFleet ? await privateFleet.claim(body) : null;
-      json(res, id ? 201 : 409, id ? { id } : { error: "No prepared private room is available for this game and region." });
+      json(res, id ? 201 : 409, id ? { id, maxSlots: privateFleet.slotLimit(id) } : { error: "No prepared private room is available for this game and region." });
       return;
     }
     const assigned = privateFleet && url.pathname.match(/^\/managed\/([a-f0-9]{24})(?:\/|$)/i);
@@ -1627,13 +1628,24 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === "GET" && roomScope?.game === "valheim" &&
+        url.pathname === "/managed/" + roomScope.id + "/join-password") {
+      res.setHeader("Cache-Control", "no-store");
+      const room = rooms.get(byManaged.get(roomScope.id));
+      const password = await valheimJoinPassword(room, roomScope.id);
+      if (!password) json(res,409,{error:"Start the private Valheim server first."});
+      else json(res,200,{password});
+      return;
+    }
     const playerQueryMatch = url.pathname.match(/^\/managed\/([a-zA-Z0-9_-]{6,80})\/players$/);
     if (req.method === "GET" && playerQueryMatch) {
       const roomId = byManaged.get(playerQueryMatch[1]);
       const room = roomId ? rooms.get(roomId) : null;
       if (!room) { json(res, 404, { error: "Managed room not found" }); return; }
       // Each game's own local query; null means unknown, never empty.
-      const occupancy = await queryRoomOccupancy(room);
+      const occupancy = room.gameSlug === "factorio" && room.identityProfile === "factorio-unix-v1"
+        ? await factorioOccupancy(room, MANAGED_LOG_DIR)
+        : await queryRoomOccupancy(room);
       // Fall back to the configured slot limit when the query protocol does
       // not report a cap (e.g. TCP-counting games like Hedgewars, or TES3MP
       // before the config-read was added).
@@ -1750,7 +1762,10 @@ const server = http.createServer(async (req, res) => {
         json(res, 403, { error: "Private world assignment mismatch" });
         return;
       }
-      if (!isWorldBackupGame(gameSlug)) {
+      // CS2 snapshots belong only to the isolated identity, never a shared installation.
+      const privateConfig = gameSlug === "counter-strike-2" &&
+        managedJobs.get(serverId)?.identityProfile === "counter-strike-2-unix-v1";
+      if (!isWorldBackupGame(gameSlug) && !privateConfig) {
         json(res, 400, { error: "This game has no world-data backups" });
         return;
       }
@@ -2232,7 +2247,8 @@ const retainLogs = async () => {
   retainingLogs = true;
   try {
     const result = await retainManagedLogs(MANAGED_LOG_DIR, process.env.HOME || "/var/lib/playbound-host");
-    await retainAnivLogs();
+    // Only the shared agent can invoke the host-wide ANEURISM helper.
+    if (!roomScope) await retainAnivLogs();
     if (result.failed) console.warn("Managed log retention could not access one or more private log files");
   } catch { console.warn("Managed log retention unavailable"); }
   finally { retainingLogs = false; }

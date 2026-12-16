@@ -233,7 +233,7 @@ print('guarded-streams-passed')
                 module.sealed_filter()
 
     @unittest.skipUnless(os.getuid() == 0 and Path('/usr/bin/bwrap').exists(), 'Root native namespace fixture')
-    def test_each_native_command_applies_the_filter_and_retains_private_data_access(self):
+    def test_each_native_namespace_applies_default_filter_and_retains_private_data_access(self):
         code = '''import ctypes, errno, json, os, socket
 from pathlib import Path
 status=Path('/proc/self/status').read_text()
@@ -282,10 +282,23 @@ print(json.dumps({'filterApplied':True,'dangerousCallsDenied':True,'privateWrite
                 config = os.memfd_create('config-fixture', os.MFD_CLOEXEC)
                 descriptor = module.sealed_filter()
                 try:
-                    command = runtime.command(data, config, runtime.NATIVE_GAMES[game][1], 1024,
-                                              native_settings={'maxPlayers':4,'scoreLimit':3,'name':'Private fixture','mode':3,'difficulty':1,'skill':3,'botFill':0,'map':'random/mainland'}, seccomp_fd=descriptor,
-                                              assets=[(config,'/game-data/packages/maps/official/fixture.cgz')] if game=='assaultcube' else [(config,'/game-data/game.so')] if game=='medal-of-honor-allied-assault' else [(config,'/game-data/zandronum.pk3')] if game=='freedoom' else ())
-                    delimiter = len(command) - 1 - command[::-1].index('--')
+                    if game in ('bzflag','openttd','luanti','hedgewars','teeworlds'):
+                        command = runtime.command(data, config, runtime.NATIVE_GAMES[game][1], 1024,
+                                                  native_settings={'maxPlayers':4,'scoreLimit':3},
+                                                  seccomp_fd=descriptor)
+                        delimiter = len(command) - 1 - command[::-1].index('--')
+                    else:
+                        # Exercise the common syscall boundary independently of proprietary
+                        # game mounts. Dedicated AppArmor handoffs have separate acceptance tests.
+                        # Never bind the host's live automount tree in a syscall fixture.
+                        mounts = runtime.system_mounts(game)
+                        if mounts == ['--ro-bind', '/usr', '/usr']:
+                            mounts = runtime.system_mounts('teeworlds')
+                        with patch.object(runtime, 'system_mounts', return_value=mounts):
+                            command = runtime.namespace_prefix(1024, descriptor)
+                        command.extend(['--proc','/proc','--dev','/dev','--tmpfs','/tmp',
+                                        '--bind',str(data),'/server','--'])
+                        delimiter = len(command) - 1
                     result = subprocess.run([*command[:delimiter+1], '/usr/bin/python3', '-I', '-c', code],
                         user=65534, group=65534, extra_groups=[], pass_fds=(config,descriptor),
                         env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8'}, cwd='/', capture_output=True, text=True, timeout=10, check=True)

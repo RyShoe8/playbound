@@ -11,7 +11,7 @@ export async function GET(req: Request, ctx: Ctx) {
   const { id } = await ctx.params;
   const result = await listWorldData(userId, id);
   if ("error" in result) return NextResponse.json({ error: result.error }, { status: result.status });
-  return NextResponse.json({ supported: result.supported, backups: result.backups, retention: result.retention }, { headers: { "cache-control": "no-store" } });
+  return NextResponse.json({ supported: result.supported, ...(result.supported && { configurationOnly: result.configurationOnly, requiresStop: result.requiresStop }), backups: result.backups, retention: result.retention }, { headers: { "cache-control": "no-store" } });
 }
 
 /** POST — { action: "create" } backs up the world now; { action: "restore", backupId } puts one back (server stopped). */

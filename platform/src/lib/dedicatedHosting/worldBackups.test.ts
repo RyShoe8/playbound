@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { WORLD_BACKUP_GAMES, hasWorldBackups, hasWorldFileBrowser, isStoppedForRestore } from "./worldBackups";
+import { WORLD_BACKUP_GAMES, hasWorldBackups, hasWorldFileBrowser, isStoppedForRestore, snapshotPolicy } from "./worldBackups";
 
 describe("world-data backups", () => {
   it("lists exactly the games the host agent can back up", () => {
@@ -20,8 +20,16 @@ describe("world-data backups", () => {
     expect(hasWorldBackups("freeciv")).toBe(true);
     expect(hasWorldBackups("morrowind")).toBe(true);
     expect(hasWorldBackups("hurry-curry")).toBe(true);
-    expect(hasWorldBackups("counter-strike-2")).toBe(false);
+    expect(hasWorldBackups("counter-strike-2")).toBe(true);
+    expect(hasWorldFileBrowser("counter-strike-2")).toBe(false);
     expect(hasWorldBackups("constructor")).toBe(false);
+  });
+
+  it("describes private configuration and stopped-only snapshots in the panel", () => {
+    expect(snapshotPolicy("counter-strike-2")).toEqual({ configurationOnly:true, requiresStop:true });
+    for (const game of ["factorio","rust","palworld","enshrouded"])
+      expect(snapshotPolicy(game)).toEqual({ configurationOnly:false, requiresStop:true });
+    expect(snapshotPolicy("valheim").requiresStop).toBe(false);
   });
 
   it("only allows a restore when the server is fully stopped", () => {

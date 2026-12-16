@@ -1,3 +1,5 @@
+import {constants} from "node:fs";
+import {open} from "node:fs/promises";
 import path from "node:path";
 import { isSameProcess } from "./managedRegistry.js";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -43,5 +45,21 @@ export async function queryValheimLog(room) {
   try {
     const { lines } = await readCapturedLogFile(logfile, [], false);
     return valheimLogOccupancy(lines, Date.now(), Number(room.processStartedAt) || 0);
+  } catch { return null; }
+}
+
+// Called only by the assigned single-room agent, never exported in inventory.
+export async function valheimJoinPassword(room, id, home = process.env.HOME || "/var/lib/playbound-host") {
+  if (!/^[a-f0-9]{24}$/.test(id) || room?.communityServerId !== id ||
+      room.gameSlug !== "valheim" || room.customerOwned !== true || process.platform !== "linux") return null;
+  try {
+    const file = await open(path.join(home, "valheim-servers", "pb-" + id, "join-password"),
+      constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      const st = await file.stat();
+      if (!st.isFile() || st.uid !== process.getuid() || st.nlink !== 1 || st.size !== 32 || st.mode & 0o077) return null;
+      const value = await file.readFile("utf8");
+      return /^[a-f0-9]{32}$/.test(value) ? value : null;
+    } finally { await file.close(); }
   } catch { return null; }
 }

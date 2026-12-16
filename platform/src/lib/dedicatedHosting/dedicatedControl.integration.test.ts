@@ -12,12 +12,14 @@ const rooms = new Map<string, { roomId: string; host: string; port: number; comm
 const sent: string[] = [];
 const launches: Array<{ communityServerId: string; customerOwned?: boolean; settings?: Record<string, unknown> }> = [];
 let spawns = 0;
+vi.mock("@/lib/friendsAuth", () => ({getFriendsUserId:vi.fn()}));
 vi.mock("@/lib/db", () => ({ default: async () => undefined }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/lib/mailer", () => ({ sendMail: vi.fn(async () => undefined) }));
 vi.mock("@/lib/gameHost/client", () => ({
+  getValheimJoinPassword: vi.fn(async () => "a".repeat(32)),
   availablePrivateWorkers: vi.fn(async () => [{game:"minecraft-java",region:"us-central",maxSlots:6},{game:"minecraft-bedrock",region:"other",maxSlots:12}]),
-  claimPrivateHostRoom: vi.fn(async () => String(new Types.ObjectId())),
+  claimPrivateHostRoom: vi.fn(async () => ({id:String(new Types.ObjectId()), maxSlots:10})),
   requestManagedHostRoom: vi.fn(async (opts: { communityServerId: string; customerOwned?: boolean; settings?: Record<string, unknown> }) => {
     launches.push(opts);
     // Every spawn gets a new room id, as the real agent does.
@@ -115,6 +117,15 @@ describe("customer Server Control", () => {
     expect(result.status).toBe(503);
     expect(await CommunityServer.countDocuments({gameSlug:"minecraft"})).toBe(0);
     expect(launches).toHaveLength(0);
+  });
+  it("keeps the assigned worker limit even if another larger worker is available", async () => {
+    const result = await createServer(ids.owner, {profileKey:"minecraft:java", slots:4, name:"Private"});
+    if ("error" in result) throw Error(result.error);
+    const id = String(result.server._id);
+    expect(result.server.privateWorkerMaxSlots).toBe(10);
+    expect(await updateServer(ids.owner,id,{slots:6})).toMatchObject({status:200});
+    expect(await updateServer(ids.owner,id,{slots:12})).toMatchObject({error:expect.stringContaining("10 players")});
+    expect((await CommunityServer.findById(id).lean())?.allocatedSlots).toBe(6);
   });
   it.each(privateCases)("provisions, restricts and stops %s with the paid subscription", async profileKey => {
     const [game, edition] = profileKey.split(":");
@@ -262,6 +273,25 @@ describe("customer Server Control", () => {
     const result = await applyControlSettings(ids.owner, serverId, { timelimit: 15 });
     expect(result).toMatchObject({ outcome: "queued" });
     expect((await CommunityServer.findById(serverId).lean())?.settings).toMatchObject({ timelimit: 15 });
+  });
+
+  it("returns Valheim credentials only to the owner on explicit request", async () => {
+    const { getValheimJoinPassword } = await import("@/lib/gameHost/client");
+    const { POST } = await import("@/app/api/hosting/servers/[id]/join-password/route");
+    const call = () => POST(new Request("https://example.org/", {method:"POST"}), {params: Promise.resolve({id:serverId})});
+    const { getFriendsUserId } = await import("@/lib/friendsAuth");
+    vi.mocked(getFriendsUserId).mockResolvedValueOnce(ids.owner);
+    expect((await call()).status).toBe(404);
+    await CommunityServer.updateOne({_id:serverId},{$set:{gameSlug:"valheim",profileKey:"valheim:base"}});
+    for (const id of [ids.admin, ids.mod, ids.stranger]) {
+      vi.mocked(getFriendsUserId).mockResolvedValueOnce(id);
+      expect((await call()).status).toBe(404);
+    }
+    expect(getValheimJoinPassword).not.toHaveBeenCalled();
+    vi.mocked(getFriendsUserId).mockResolvedValueOnce(ids.owner);
+    const response = await call();
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(await response.json()).toEqual({password:"a".repeat(32)});
   });
 
   it("offers the two isolated Factorio controls only to an authorized operator", async () => {

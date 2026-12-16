@@ -43,6 +43,7 @@ const CommunityServerSchema = new Schema({
   dedicatedSubscriptionId: { type: Schema.Types.ObjectId, ref: "DedicatedSubscription", default: null, index: true },
   /** Slots this server uses while online; the entitlement counts it only while allocated. */
   allocatedSlots: { type: Number, default: 0, min: 0 },
+  privateWorkerMaxSlots: { type: Number, min: 2, max: 64 },
   /** True while `allocatedSlots` is charged against the subscription. */
   slotsHeld: { type: Boolean, default: false },
   visibility: { type: String, enum: ["public", "unlisted", "private"], default: "public" },

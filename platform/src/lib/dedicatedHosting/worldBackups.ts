@@ -26,7 +26,8 @@ export const WORLD_BACKUP_GAMES = [
 ] as const;
 
 export function hasWorldBackups(recipeSlug: string): boolean {
-  return (WORLD_BACKUP_GAMES as readonly string[]).includes(recipeSlug);
+  // The isolated CS2 helper snapshots private configuration, not a shared world.
+  return recipeSlug === "counter-strike-2" || (WORLD_BACKUP_GAMES as readonly string[]).includes(recipeSlug);
 }
 
 async function recipeFor(server: { profileKey: string; gameSlug: string; editionSlug?: string | null }): Promise<string> {
@@ -36,12 +37,19 @@ async function recipeFor(server: { profileKey: string; gameSlug: string; edition
 
 // Rust keeps private player tokens and admin configuration alongside its world.
 export function hasWorldFileBrowser(recipeSlug: string): boolean {
-  return !["rust", "enshrouded"].includes(recipeSlug) && hasWorldBackups(recipeSlug);
+  return !["counter-strike-2", "rust", "enshrouded"].includes(recipeSlug) && hasWorldBackups(recipeSlug);
 }
 
 /** A server that is running, starting, or wanted running must not have its world swapped underneath it. */
 export function isStoppedForRestore(server: { desiredState?: string | null; runtimeState?: string | null; slotsHeld?: unknown }): boolean {
   return server.desiredState !== "running" && !["running", "pending"].includes(String(server.runtimeState || "")) && !server.slotsHeld;
+}
+
+export function snapshotPolicy(recipe: string) {
+  return {
+    configurationOnly: recipe === "counter-strike-2",
+    requiresStop: ["counter-strike-2", "factorio", "rust", "palworld", "enshrouded"].includes(recipe),
+  };
 }
 
 export async function listWorldData(userId: string, serverId: string) {
@@ -53,7 +61,7 @@ export async function listWorldData(userId: string, serverId: string) {
   const result = await worldBackupOnHost(serverId, { action: "list", gameSlug: recipe });
   // A host that cannot answer is reported, not shown as "no backups".
   if (!result.ok) return { error: result.error, status: 503 } satisfies Fail;
-  return { supported: true as const, backups: result.backups || [], retention, status: 200 as const };
+  return { supported: true as const, ...snapshotPolicy(recipe), backups: result.backups || [], retention, status: 200 as const };
 }
 
 export async function createWorldDataBackup(userId: string, serverId: string) {
@@ -61,8 +69,8 @@ export async function createWorldDataBackup(userId: string, serverId: string) {
   if ("error" in auth) return auth;
   const recipe = await recipeFor(auth.server);
   if (!hasWorldBackups(recipe)) return { error: "This game has no world data to back up.", status: 400 } satisfies Fail;
-  if (["rust", "palworld", "enshrouded"].includes(recipe) && !isStoppedForRestore(auth.server)) {
-    return { error: "Stop the server before backing up its world and player data.", status: 409 } satisfies Fail;
+  if (snapshotPolicy(recipe).requiresStop && !isStoppedForRestore(auth.server)) {
+    return { error: "Stop the server before creating a backup.", status: 409 } satisfies Fail;
   }
   const result = await worldBackupOnHost(serverId, { action: "create", gameSlug: recipe, retention: Math.max(1, await retentionFor(auth.server)) });
   if (!result.ok) return { error: result.error, status: 409 } satisfies Fail;

@@ -12,7 +12,7 @@ OPENRA_BINARIES = {'openra':'OpenRA.Server','openhv':'OpenHV.Server','combined-a
 SOURCE_EMPTY_DIRS = {'counter-strike-source':('cstrike/cfg','cstrike/logs'), 'team-fortress-2': ('tf/cfg','tf/logs'), 'counter-strike-2': ('game/csgo/cfg','game/csgo/logs')}
 ROOT = Path('/usr/local/libexec/playbound-isolated-xonotic-data-086')
 CACHE_ROOT = Path('/var/lib/playbound-customer-runtime/asset-verification-cache')
-CACHED_FAMILIES = frozenset(('red-eclipse', 'open-fortress', 'team-fortress-2', 'goldeneye-source', 'arma-cold-war-assault-remastered'))
+CACHED_FAMILIES = frozenset(('red-eclipse', 'open-fortress', 'team-fortress-2', 'counter-strike-2', 'goldeneye-source', 'arma-cold-war-assault-remastered'))
 
 
 def asset_stamp(info):

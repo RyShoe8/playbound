@@ -48,6 +48,13 @@ export function loadPrivateFleet(env) {
   return privateFleet(JSON.parse(fs.readFileSync(filename, "utf8")), env.GAME_HOST_SECRET, request, state);
 }
 
+// Reserve the entire recipe span per public IP. This does not expose admin
+// ports. Ingress must still forward only the game's public listeners.
+const reservedSpan = new Map([
+  ["7-days-to-die",4], ["valheim",3], ["ark-survival-evolved",3], ["palworld",3],
+  ["rust",3], ["project-zomboid",2], ["satisfactory",2],
+]);
+
 // An operator provisions one empty marker for a fresh worker. Consume it once,
 // even if the caller disconnects. Deleting a customer record can never put a
 // used world back in the pool. Lost replies require operator reconciliation.
@@ -65,14 +72,18 @@ export function privateFleet(rows, fleetSecret, send = request, state = null) {
     if (row.pool != null && (row.pool !== true || !state || typeof row.region !== "string" ||
         !/^[a-z0-9-]{1,48}$/.test(row.region) || !Number.isInteger(row.maxSlots) ||
         row.maxSlots < 2 || row.maxSlots > 64)) throw new Error("Invalid private pool");
-    const endpoint = host + ":" + port;
+    const span = reservedSpan.get(game) ?? 1;
     if (!scope || game === "counter-strike-2" || assignments.has(id) || secrets.has(secret) ||
         typeof secret !== "string" || !/^[a-f0-9]{64}$/.test(secret) || !net.isIPv4(host) ||
-        ![port,internalPort].every(p => Number.isInteger(p) && p >= 1024 && p <= 65535) ||
-        endpoints.has(endpoint)) throw new Error("Invalid or duplicate private assignment");
+        ![port,internalPort].every(p => Number.isInteger(p) && p >= 1024 && p + span - 1 <= 65535) ||
+        (row.pool && game === "valheim" && row.maxSlots !== 10)) throw new Error("Invalid or duplicate private assignment");
     assignments.set(id, { ...row, scope, socket: "/run/playbound-private/" + id + "/agent.sock" });
     secrets.add(secret);
-    endpoints.add(endpoint);
+    for (let offset = 0; offset < span; offset++) {
+      const endpoint = host + ":" + (port + offset);
+      if (endpoints.has(endpoint)) throw new Error("Overlapping private room ports");
+      endpoints.add(endpoint);
+    }
   }
   function project(row, room) {
     if (room.communityServerId !== row.id || room.gameSlug !== row.game || room.port !== row.internalPort ||
@@ -97,6 +108,7 @@ export function privateFleet(rows, fleetSecret, send = request, state = null) {
       return (await available(null,null,2)).map(({game,region,maxSlots}) => ({game,region,maxSlots}));
     },
     has: id => assignments.has(id),
+    slotLimit: id => assignments.get(id)?.maxSlots,
     async claim({gameSlug, regionKey, slots}) {
       if (!gameSlug || !regionKey || !Number.isInteger(slots) || slots < 2) return null;
       const choices = await available(gameSlug, regionKey, slots);
@@ -152,6 +164,11 @@ export function privateFleet(rows, fleetSecret, send = request, state = null) {
         const response = await send(row,method,path,body);
         if (path === "/managed" && response.data.room)
           response.data.room = project(row,response.data.room);
+        // Vanilla Valheim has a fixed ten-seat pool. A native log summary
+        // supplies only the player count. Never infer an unknown count.
+        if (row.pool && row.game === "valheim" && path.endsWith("/players") &&
+            response.status === 200 && response.data.maxPlayers == null)
+          response.data.maxPlayers = row.maxSlots;
         return response;
       } catch {
         return { status:503, data:{error:"Private agent unavailable"} };

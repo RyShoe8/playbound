@@ -27,10 +27,11 @@ try:
  for r in rows:
   claim=dict(gameSlug=r['game'],regionKey='staging',slots=4)
   call('/managed/enroll',dict(claim,slots=6),expect=409)
-  assert call('/managed/enroll',claim,expect=201)['id']==r['id']
+  assert call('/managed/enroll',claim,expect=201)=={'id':r['id'],'maxSlots':r['maxSlots']}
   req=dict(communityServerId=r['id'],gameSlug=r['game'],editionSlug='java',customerOwned=True,name='Staging',settings=dict(maxPlayers=r['port']-34997))
   call(body=dict(req,editionSlug='bedrock'),expect=403)
   call(body=dict(req,customerOwned=False),expect=403)
+  call(body=dict(req,settings=dict(maxPlayers=r['maxSlots']+1)),expect=403)
   call(body=req,expect=202)
  for _ in range(120):
   inv=call()

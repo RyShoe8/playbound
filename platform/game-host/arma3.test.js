@@ -18,10 +18,15 @@ test("Arma 3 isolates rooms, caps slots and refuses absent CWR dependencies", t 
     fs.writeFileSync(path.join(folder, "fixture"), "");
   }
   fs.writeFileSync(recipe.binaries[0], "", { mode: 0o700 });
+  // Windows stat exposes the writable bit for every class, regardless of
+  // POSIX mode. Check the exclusive creation request on every OS.
+  const writes = t.mock.method(fs, "writeFileSync");
   recipe.prepareSpawn(2402, ctx);
   const config = recipe.args(2402, ctx).find(arg => arg.startsWith("-config=")).slice(8);
   assert.match(fs.readFileSync(config, "utf8"), /maxPlayers=8;/);
-  assert.equal(fs.statSync(config).mode & 0o777, 0o600);
+  const configWrite = writes.mock.calls.find(call => call.arguments[1] === fs.readFileSync(config, "utf8"));
+  assert.deepEqual(configWrite?.arguments[2], { flag: "wx", mode: 0o600 });
+  if (process.platform !== "win32") assert.equal(fs.statSync(config).mode & 0o777, 0o600);
   assert.equal(recipe.args(2402, ctx).join(" ").includes("private"), false);
   assert.throws(() => recipe.prepareSpawn(2402, { ...ctx, editionSlug: "cold-war-rearmed-iii" }));
   assert.throws(() => recipe.prepareSpawn(2402, { ...ctx, customerOwned: true }));
