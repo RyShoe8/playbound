@@ -49,6 +49,17 @@ describe("computeGameIntegrations", () => {
     expect(counter("demo").status).toBe("todo");
   });
 
+  it("requires a usable base profile and documented bindings before crediting mapped controls", () => {
+    const mapped = { base: true, editionSlugs: [] };
+    const input = { game: game({ controls: { schemes: [{ scheme: "keyboard", supported: true, bindings: [{ action: "Jump", input: "Space" }] }] } }), editions: [], modCount: 0 };
+    const check = (base: boolean) => computeGameIntegrations({
+      ...input, controlProfiles: { base, editionSlugs: ["other"] },
+    }, none).systems.controls;
+    expect(check(false).status).toBe("todo");
+    expect(check(true)).toMatchObject({ status: "live", source: "ControlProfile" });
+    expect(computeGameIntegrations({ ...input, game: game(), controlProfiles: mapped }, none).systems.controls.status).toBe("todo");
+  });
+
   it("marks multiplayer systems not applicable for a single-player game", () => {
     const r = computeGameIntegrations({ game: game(), editions: [], modCount: 0 }, none);
     for (const s of ["multiplayer", "party", "lan", "couch", "dedicatedServer"] as const) {

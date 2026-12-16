@@ -1,3 +1,4 @@
+import { activatableControlProfileCoverage } from "@/lib/controlProfiles/service";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { toGame } from "@/lib/catalog";
@@ -22,10 +23,11 @@ export async function loadIntegrationReports(opts: { slug?: string } = {}): Prom
   await dbConnect();
   // The registry lookups read the catalog overlay; make sure it is current.
   await refreshCatalogIntegrations();
-  const [docs, editions, modCounts] = await Promise.all([
+  const [docs, editions, modCounts, coverage] = await Promise.all([
     CatalogGame.find(opts.slug ? { slug: opts.slug } : {}).select(SKIP).sort({ title: 1 }).lean(),
     opts.slug ? listAllEditionsForGame(opts.slug) : listAllEditions(true),
     modCountsByGame({ includeUnpublished: true }),
+    activatableControlProfileCoverage().catch(() => ({}) as Record<string, never>),
   ]);
   const editionsByGame = new Map<string, Edition[]>();
   for (const edition of editions) {
@@ -41,7 +43,7 @@ export async function loadIntegrationReports(opts: { slug?: string } = {}): Prom
       integrations: parseCatalogIntegrations(lean.integrations),
     };
     return computeGameIntegrations(
-      { game, editions: editionsByGame.get(game.slug) ?? [], modCount: modCounts.get(game.slug) ?? 0 },
+      { game, controlProfiles: coverage[game.slug], editions: editionsByGame.get(game.slug) ?? [], modCount: modCounts.get(game.slug) ?? 0 },
       codeRegistries
     );
   });

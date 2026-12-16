@@ -47,6 +47,7 @@ export type IntegrationInput = {
   game: Game & { status?: string; integrations?: CatalogIntegrations | null };
   editions: Edition[];
   modCount: number;
+  controlProfiles?: import("@/lib/launcherEnhancements").ControlProfileCoverage;
 };
 
 const COUCH_TAGS = /hot[-\s]?seat|split[-\s]?screen|local (co[-\s]?op|multiplayer)|couch/i;
@@ -75,7 +76,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const desktop = isDesktopInstallGame(game);
   const adapter = reg.adapter(slug);
   const enhancementKeys = new Set(
-    deriveGameEnhancements({ game, editions, controlProfiles: null }).map((x) => x.key)
+    deriveGameEnhancements({ game, editions, controlProfiles: input.controlProfiles }).map((x) => x.key)
   );
   const systems = {} as Record<IntegrationSystem, IntegrationEntry>;
 
@@ -150,9 +151,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     ? e("todo", controller ? "Controller supported, no bindings documented" : "No bindings documented", "controls")
     : controller
       ? e("live", `Bindings documented, controller supported${autoConfig}`, "controls")
-      : controllerAnswered
-        ? e("live", "Bindings documented, no controller support", "controls / hasControllerSupport")
-        : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
+      : input.controlProfiles?.base && enhancementKeys.has("controller_profile")
+        ? e("live", "Bindings documented. Verified PlayBound Controls mapping on Windows via keyboard and mouse.", "ControlProfile")
+        : controllerAnswered
+          ? e("live", "Bindings documented, no native controller support", "controls / hasControllerSupport")
+          : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
 
   const couch = reg.canUseCouch(slug);
   // Multiplayer type
