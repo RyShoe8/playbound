@@ -1,4 +1,107 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-runtime-specs-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "1942",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "Intel Pentium 4 or later with SSE2",
+            "gpuText": "OpenGL 2.x or Direct3D 11 GPU",
+            "ramMB": 32,
+            "notes": "Windows 10. PlayBound uses the PUAE core. The game targets a PAL OCS Amiga and also runs on ECS and AGA. The Windows figures are for RetroArch only. PUAE emulation needs additional resources."
+          },
+          "recommended": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "Intel Core series or AMD equivalent",
+            "gpuText": "Intel HD 4000 or later for OpenGL, or a Direct3D 11 capable GPU",
+            "ramMB": 512,
+            "notes": "RetroArch frontend only. Shader requirements vary by preset."
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/1118310/RetroArch/",
+            "verifiedAt": "2026-12-16"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "deadeus",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "Intel Pentium 4 or later with SSE2",
+            "gpuText": "OpenGL 2.x or Direct3D 11 GPU",
+            "ramMB": 32,
+            "notes": "Windows 10. Windows requirements for the RetroArch frontend. Deadeus is a Game Boy game. These figures exclude the emulation core and are not a performance guarantee."
+          },
+          "recommended": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "Intel Core series or AMD equivalent",
+            "gpuText": "Intel HD 4000 or later for OpenGL, or a Direct3D 11 capable GPU",
+            "ramMB": 512,
+            "notes": "RetroArch frontend only. Shader requirements vary by preset."
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/1118310/RetroArch/",
+            "verifiedAt": "2026-12-16"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "stalker-lost-alpha",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "2 GHz",
+            "gpuText": "GeForce 9800 GT or Radeon HD 3000 series",
+            "ramMB": 2048,
+            "storageMB": 20480,
+            "notes": "Lost Alpha for Windows. Leave extra space to extract the download."
+          },
+          "recommended": {
+            "os": [
+              "windows"
+            ],
+            "cpuText": "Intel Core i5 or i7 at 3.5 GHz or AMD equivalent",
+            "gpuText": "GeForce GT 700 series or Radeon HD 7000 series",
+            "ramMB": 8192
+          },
+          "provenance": {
+            "source": "community",
+            "sourceUrl": "https://www.pcgamingwiki.com/wiki/S.T.A.L.K.E.R.%3A_Lost_Alpha#System_requirements",
+            "verifiedAt": "2026-12-16"
+          }
+        }
+      }
+    }
+  ]
 }
