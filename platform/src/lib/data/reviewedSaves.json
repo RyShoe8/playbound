@@ -116,5 +116,46 @@
       "**/*.arktribe"
     ],
     "notice": "Local Ascended maps, survivors and tribes in SavedArksLocal. Reinstall matching mods before loading. Large saves can exceed the backup limit."
+  },
+  "ultimate-chicken-horse": {
+    "win32": "%HOME%/AppData/LocalLow/Clever Endeavour Games/Ultimate Chicken Horse",
+    "darwin": "%HOME%/Library/Application Support/Clever Endeavour Games/Ultimate Chicken Horse",
+    "linux": {
+      "ancestor": "{exeDir}",
+      "marker": "UltimateChickenHorse.x86_64",
+      "child": "UltimateChickenHorse_Data",
+      "maxParents": 0
+    },
+    "files": [
+      "saveData.uch"
+    ],
+    "notice": "Only saveData.uch is backed up. Let Steam Cloud finish syncing before restoring a different copy.",
+    "source": "https://cleverendeavourgames.freshdesk.com/support/solutions/articles/32000028894-how-can-i-manually-transfer-my-save-file-between-computers-"
+  },
+  "lincity-ng": {
+    "win32": "%APPDATA%/lincity-ng",
+    "darwin": "%HOME%/Library/Application Support/lincity-ng",
+    "linux": "%XDG_DATA_HOME%/lincity-ng",
+    "files": [
+      "quicksave.scn.gz",
+      "9_currentGameNG.scn.gz",
+      "?_Y*_Tech*_Cash*_P*.gz"
+    ],
+    "notice": "Current LinCity-NG numbered cities, autosave and quicksave. Custom data directories and old .lincity-ng folders are excluded.",
+    "source": "https://raw.githubusercontent.com/lincity-ng/lincity-ng/1e74e55179e863516e76cef32fa98b3969711fcb/src/lincity-ng/MainMenu.cpp"
+  },
+  "chris-sawyers-locomotion": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "Locomotion.exe",
+      "child": ".",
+      "maxParents": 0
+    },
+    "files": [
+      "Single Player Saved Games/*.SV5",
+      "Two Player Saved Games/*.SV5"
+    ],
+    "notice": "Original Locomotion SV5 saves in the install folder. OpenLoco and Windows VirtualStore saves use separate paths.",
+    "source": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1af726921f61ed088c74d7e01f558f85ecf749d7/data/manifest.yaml"
   }
 }

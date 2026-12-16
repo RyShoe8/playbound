@@ -8,6 +8,9 @@ const { createSaveData } = require("./SaveData");
 const definitions = require("../../platform/src/lib/data/reviewedSaves.json");
 
 const examples = {
+  "ultimate-chicken-horse": [["saveData.uch"],"other.uch"],
+  "lincity-ng": [["quicksave.scn.gz","9_currentGameNG.scn.gz","1_Y00011_Tech003_Cash+452K_P01234.gz"],"config.xml"],
+  "chris-sawyers-locomotion": [["Single Player Saved Games/Rail.SV5","Two Player Saved Games/Friends.SV5"],"Data/GAME.CFG"],
   "lovers-in-a-dangerous-spacetime": [["save.dat"],"settings.dat"],
   "valheim": [["worlds_local/Test.db","worlds_local/Test.fwl","worlds_local/Test/Test_main.db2","worlds_local/Test/1.chunk","characters_local/Viking.fch"],"characters_cloud/Other.fch"],
   "all-walls-must-fall": [["run.sav"],"config.ini"],
@@ -22,7 +25,7 @@ const examples = {
   "ark-survival-ascended": [["TheIsland_WP/TheIsland_WP.ark","TheIsland_WP/LocalPlayer.arkprofile","TheIsland_WP/123.arktribe"],"GameUserSettings.ini"],
 };
 
-for (const [slug, { files, notice, ...dirs }] of Object.entries(definitions)) {
+for (const [slug, { files, notice, source: _source, ...dirs }] of Object.entries(definitions)) {
   for (const [platform, directory] of Object.entries(dirs)) {
     test(slug + " filtered restore on " + platform, async t => {
       const [take, exclude] = examples[slug];

@@ -1,7 +1,7 @@
 import definitions from "./data/reviewedSaves.json";
 import type { LauncherInstall } from "./launcherInstall";
 
-const verified = "Ludusavi manifest 1af726921f61ed088c74d7e01f558f85ecf749d7. Synthetic filtered snapshot and restore tested. No in-game restore test.";
+const manifest = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1af726921f61ed088c74d7e01f558f85ecf749d7/data/manifest.yaml";
 
 // Resolve after the installer, including external store fallbacks. Never create
 // an installer, modify a cached seed or replace an admin's platform choices.
@@ -9,7 +9,8 @@ export function withSaveDefaults(slug: string, recipe: LauncherInstall): Launche
   if (!recipe.enabled || !recipe.kind || !Object.hasOwn(definitions, slug)) return recipe;
   const { fixes } = recipe;
   if (fixes && (!Object.keys(fixes).length || Object.hasOwn(fixes, "saves"))) return recipe;
-  const { files, notice, ...directories } = definitions[slug as keyof typeof definitions];
+  const { files, notice, source, ...directories } = { source: manifest, ...definitions[slug as keyof typeof definitions] };
+  const verified = source + " - Synthetic filtered snapshot and restore tested. No in-game restore test.";
   const saves = Object.fromEntries(Object.entries(directories).map(([platform, directory]) =>
     [platform, { path: { directory, files, notice }, verified }]));
   return { ...recipe, fixes: { ...fixes, saves } };
