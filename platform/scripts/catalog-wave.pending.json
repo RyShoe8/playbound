@@ -1,4 +1,22 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review-20261216-rsf-car-menu",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "richard-burns-rally-rally-sim-fans",
+      "expected": {
+        "screenshots": [
+          "/games/richard-burns-rally-rally-sim-fans/cockpit.webp",
+          "/games/richard-burns-rally-rally-sim-fans/menu.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "/games/richard-burns-rally-rally-sim-fans/cockpit.webp",
+          "/games/richard-burns-rally-rally-sim-fans/menu.webp",
+          "https://raw.githubusercontent.com/mika-n/NGPCarMenu/48e91a3eca9cbb8282f0bd7ec7a755fa6736af6c/misc/NGPCarMenu_SelectCarMenu.png"
+        ]
+      }
+    }
+  ]
 }
