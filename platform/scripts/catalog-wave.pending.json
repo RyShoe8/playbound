@@ -1,5 +1,5 @@
 {
-  "id": "catalog-control-guides-20261216",
+  "id": "catalog-control-guides-20261216-reviewed",
   "operations": [
     {
       "kind": "game",
@@ -282,7 +282,18 @@
       "kind": "game",
       "key": "baseball-9",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [],
+              "notes": "Use the Android/iOS game's on-screen batting and pitching controls. Google Play Games on PC manages its own input mapping. Native Xbox, PlayStation and generic USB controller support has not been established.",
+              "sourceUrl": "https://play.google.com/store/apps/details?id=us.kr.baseballnine",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
@@ -291,7 +302,7 @@
               "scheme": "touch",
               "sourceUrl": "https://baseball9.io/",
               "sourceLabel": "Baseball 9 touch controls",
-              "notes": "Pick the kind of hit before the pitch. Once the ball leaves the pitcher's hand, timing the swing is up to you.",
+              "notes": "Use the Android/iOS game's on-screen batting and pitching controls. Google Play Games on PC manages its own input mapping. Native Xbox, PlayStation and generic USB controller support has not been established. Pick the kind of hit before the pitch. Once the ball leaves the pitcher's hand, timing the swing is up to you. Original store listing: https://play.google.com/store/apps/details?id=us.kr.baseballnine",
               "supported": true,
               "bindings": [
                 {
@@ -330,6 +341,48 @@
       },
       "set": {
         "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "librecorsa",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "os": [
+              "windows",
+              "macos",
+              "linux"
+            ],
+            "cpuText": "4 logical cores, such as an 8th-gen Core i5 or Ryzen 3 3000",
+            "gpuText": "WebGL 2 graphics such as Intel UHD 620 or AMD Vega",
+            "ramMB": 8192,
+            "vramMB": 2048,
+            "storageMB": 500,
+            "notes": "Low preset. Use 64-bit Windows 10/11 or Linux, or macOS 13+. Browser play needs WebAssembly and hardware acceleration. Allow up to 1 GB for cache."
+          },
+          "recommended": {
+            "os": [
+              "windows",
+              "macos",
+              "linux"
+            ],
+            "cpuText": "6 cores and 8 threads, Core i5-12400, Ryzen 5 5600 or Apple M1 and up",
+            "gpuText": "GTX 1650, RX 5500 XT, Arc A380, Apple M1 Pro or M2 and up",
+            "ramMB": 16384,
+            "vramMB": 4096,
+            "storageMB": 2048,
+            "notes": "High preset. Allow 4 to 6 GB of graphics memory and 2 to 4 GB free space. The optional mod converter needs another 800 MB. Use macOS 14+ on Mac."
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://librecorsa.org/download",
+            "verifiedAt": "2026-12-16"
+          }
+        }
       }
     }
   ]
