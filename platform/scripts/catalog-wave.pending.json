@@ -1,4 +1,616 @@
 {
-  "id": null,
-  "operations": []
+  "id": "steam-population-hardware-and-genres-20261215",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "all-walls-must-fall",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 628290,
+          "label": "All Walls Must Fall"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "chris-sawyers-locomotion",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 356430,
+          "label": "Chris Sawyer's Locomotion"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dangerous-land",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2348440,
+          "label": "Dangerous Land"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "defilade",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 5246700,
+          "label": "Defilade"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist",
+      "expected": {
+        "integrations.playerCounter": null,
+        "genres": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 409160,
+          "label": "Dr. Langeskov"
+        },
+        "genres": [
+          "Adventure"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "fallout-4-game-of-the-year-edition",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 377160,
+          "label": "Fallout 4"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "gothic-2-gold-edition",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 39510,
+          "label": "Gothic II Gold"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "grand-theft-auto-v-legacy",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 271590,
+          "label": "Grand Theft Auto V Legacy"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "kenshi",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 233860,
+          "label": "Kenshi"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metropolis-1998",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2287430,
+          "label": "Metropolis 1998"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "microlandia",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 4094120,
+          "label": "Microlandia"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "moonring",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2373630,
+          "label": "Moonring"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "nam",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 329650,
+          "label": "NAM"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "poco",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 3454610,
+          "label": "Poco"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "poppy-playtime",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1721470,
+          "label": "Poppy Playtime"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "shooting-game-kari",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2088520,
+          "label": "Shooting Game KARI"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "daggerfall",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1812390,
+          "label": "The Elder Scrolls II: Daggerfall"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-elder-scrolls-v-skyrim-special-edition",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 489830,
+          "label": "Skyrim Special Edition"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tes-arena",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1812290,
+          "label": "The Elder Scrolls: Arena"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-forgotten-city",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 874260,
+          "label": "The Forgotten City"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-sims-4",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 1222670,
+          "label": "The Sims 4"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tinywind",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 4827130,
+          "label": "TinyWind"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "tyr",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 2445260,
+          "label": "Tyr"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "umamusume-pretty-derby",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 3224770,
+          "label": "Umamusume: Pretty Derby"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "verde-station",
+      "expected": {
+        "integrations.playerCounter": null
+      },
+      "set": {
+        "integrations.playerCounter": {
+          "provider": "steam-concurrent",
+          "appId": 324120,
+          "label": "Verde Station"
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "villagers-and-heroes",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Core 2 Duo 2 GHz or AMD equivalent",
+            "gpuText": "DirectX 9.0c compatible",
+            "ramMB": 4096,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 8192
+          },
+          "recommended": {
+            "cpuText": "Core 2 Duo 2.2 GHz / Athlon 64 X2 2.6 GHz",
+            "gpuText": "DirectX 9.0c compatible",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 8192
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/263540/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sephiria",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Ryzen 5 1400",
+            "gpuText": "GeForce GTX 750",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 2048,
+            "apis": [
+              "dx11"
+            ]
+          },
+          "recommended": {
+            "cpuText": "Ryzen 5 1700X",
+            "gpuText": "GeForce GTX 760",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 2048,
+            "apis": [
+              "dx11"
+            ]
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/2436940/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "megaglest",
+      "expected": {
+        "hardwareRequirements": null,
+        "genres": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Core i3-3217U / Athlon X4",
+            "gpuText": "GeForce GTX 250 / Intel 5200 / Radeon HD 4850",
+            "ramMB": 4096,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 700
+          },
+          "recommended": {
+            "cpuText": "Core i5 / Phenom II X4",
+            "gpuText": "GeForce 650 Ti / Radeon HD 7850",
+            "ramMB": 8192,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 700
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/578870/",
+            "verifiedAt": "2026-12-15"
+          }
+        },
+        "genres": [
+          "Strategy"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "earth-2140-trilogy",
+      "expected": {
+        "hardwareRequirements": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "Intel or AMD single-core",
+            "gpuText": "DirectX 9.0c 3D graphics",
+            "ramMB": 512,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 700,
+            "vramMB": 128
+          },
+          "recommended": {
+            "cpuText": "2 GHz Intel or AMD single-core",
+            "gpuText": "DirectX 9.0c 3D graphics",
+            "ramMB": 1024,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 800,
+            "vramMB": 128
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/253860/",
+            "verifiedAt": "2026-12-15"
+          }
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "monday-night-combat",
+      "expected": {
+        "hardwareRequirements": null,
+        "genres": null
+      },
+      "set": {
+        "hardwareRequirements": {
+          "min": {
+            "cpuText": "2 GHz",
+            "gpuText": "GeForce 7800 / Radeon X1900 with Shader Model 3.0",
+            "ramMB": 1024,
+            "os": [
+              "windows"
+            ],
+            "storageMB": 2048,
+            "vramMB": 512
+          },
+          "provenance": {
+            "source": "developer",
+            "sourceUrl": "https://store.steampowered.com/app/63200/",
+            "verifiedAt": "2026-12-15"
+          }
+        },
+        "genres": [
+          "Shooter",
+          "Strategy"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cube-2-sauerbraten",
+      "expected": {
+        "genres": null
+      },
+      "set": {
+        "genres": [
+          "FPS",
+          "Shooter"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "deponia",
+      "expected": {
+        "genres": null
+      },
+      "set": {
+        "genres": [
+          "Adventure",
+          "Puzzle"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "glest-and-glest-advanced-engine",
+      "expected": {
+        "genres": null
+      },
+      "set": {
+        "genres": [
+          "Strategy"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "minecraft",
+      "expected": {
+        "genres": null
+      },
+      "set": {
+        "genres": [
+          "Sandbox",
+          "Survival",
+          "Adventure"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sensible-world-of-soccer",
+      "expected": {
+        "genres": null
+      },
+      "set": {
+        "genres": [
+          "Sports",
+          "Simulation"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "x-com-ufo-defense",
+      "expected": {
+        "genres": null
+      },
+      "set": {
+        "genres": [
+          "Strategy",
+          "Tactics"
+        ]
+      }
+    }
+  ]
 }
