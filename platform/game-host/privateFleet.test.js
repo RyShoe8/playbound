@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {privateFleet} from "./privateFleet.js";
+import {privateFleet, workerTimeoutMs} from "./privateFleet.js";
 
 const row = {id:"a".repeat(24),game:"minecraft-java",host:"192.0.2.1",port:30001,internalPort:32930,secret:"b".repeat(64)};
 const second = {...row,id:"c".repeat(24),port:30002,secret:"d".repeat(64)};
@@ -78,4 +78,11 @@ test("only one concurrent customer can claim a prepared room and it cannot be re
   assert.equal(await make().claim(claim),null);
   assert.deepEqual(await make().capacity(),[]);
   assert.equal((await broker.route(row.id,"POST","/managed",{...request(row),settings:{maxPlayers:12}})).status,403);
+});
+
+test("a graceful shutdown can outlast inventory reads and finish before the web deadline", () => {
+  assert.equal(workerTimeoutMs("GET", "/managed"), 6000);
+  const stop = workerTimeoutMs("DELETE", "/managed/" + row.id);
+  assert.ok(stop > 45000 && stop < 60000);
+  assert.equal(workerTimeoutMs("POST", "/managed/" + row.id + "/world-backups"), 115000);
 });

@@ -5,11 +5,18 @@ import fs from "node:fs";
 import { privateRoomScope } from "./privateRoomScope.js";
 
 // Operator-owned endpoints only. A game process must never receive fleet credentials.
+// Managed games get up to 45 seconds to save their world and exit. Keep
+// inventory reads short so an offline worker cannot hold up reconciliation.
+export function workerTimeoutMs(method, path) {
+  if (method === "DELETE") return 55_000;
+  return path.endsWith("/world-backups") ? 115_000 : 6_000;
+}
+
 function request(room, method, path, body) {
   return new Promise((resolve, reject) => {
     const req = http.request({
       socketPath: room.socket, method, path, agent: false,
-      signal: AbortSignal.timeout(path.endsWith("/world-backups") ? 115000 : 6000),
+      signal: AbortSignal.timeout(workerTimeoutMs(method, path)),
       headers: { authorization: "Bearer " + room.secret, "content-type": "application/json" },
     }, res => {
       const chunks = [];

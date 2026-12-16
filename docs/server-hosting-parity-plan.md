@@ -6,6 +6,14 @@ The VPS staging check ran two Java workers with separate UIDs, network namespace
 
 To reproduce on a disposable Linux node, use a root-owned directory with mode 0700 containing the game-host checkout as agent/ and a readable staging Java server under java/. Provide Java at /opt/playbound-host/jre and existing staging acceptance. Run bash agent/tools/check-private-fleet.sh. It requires systemd-socket-activate, systemd-socket-proxyd and unused IDs 40261–40263. Discard the staging directory and its temporary credentials after testing. Never point the test at live worlds.
 
+### December 15 private staging results
+
+The Bedrock worker passed enrollment, a broker restart, logs, a foreign backup denial, stop and backup/restore. The three Steam masters below were restored from the approved Rogly catalog into temporary storage and mounted read-only. Each passed those same checks with a single private worker. These checks exercised the management API inside staging. Public ingress, billing and player joins were outside this run.
+
+- Valheim registered with Steam. Both occupancy probes remained inconclusive. Preserve unknown occupancy when the server gives no reliable answer.
+- Project Zomboid ran offline in a loopback namespace. The first shutdown exceeded the six-second proxy deadline. With a 55-second worker deadline and a 60-second web deadline, graceful shutdown, backup and restore passed.
+- Satisfactory needs writable per-worker FactoryGame/Saved and FactoryGame/Intermediate paths. Keep the server saves and backup directory on the same filesystem for atomic restore. In the loopback namespace, claim the server before opening player access. Loading the private PBCheckpoint fixture required an explicit enableAdvancedGameSettings=false and a request timeout longer than eight seconds. QueryServerState reported PBWorld running, SaveGame succeeded, then the panel stopped, backed up and restored the room.
+
 ### Enrollment contract
 
 1. Prepare a clean worker with a dedicated OS identity, mount namespace, private network, persistent state and resource limits. Use the reviewed read-only game build. Keep the agent secret outside world data. Expose only tested game ports through the node's ingress. Verify required UDP, TCP and auxiliary ports and exclude administration endpoints. A configured address alone does not set up forwarding.

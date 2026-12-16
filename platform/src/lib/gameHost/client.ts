@@ -225,7 +225,7 @@ export function managedStartInterrupted(error: unknown): boolean {
 
 export async function stopManagedHostRoom(communityServerId: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await hostFetch(`/managed/${encodeURIComponent(communityServerId)}`, { method: "DELETE" });
+    const res = await hostFetch(`/managed/${encodeURIComponent(communityServerId)}`, { method: "DELETE" }, 60_000);
     if (!res) return { ok: false, error: "Game host is not configured" };
     const data = (await res.json()) as { ok?: boolean; error?: string };
     return res.ok ? { ok: true } : { ok: false, error: data.error || `Game host returned ${res.status}` };
