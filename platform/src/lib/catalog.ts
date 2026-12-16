@@ -86,12 +86,27 @@ function retailClient(game: Game) {
   if (desktop.length && desktop.every(p => client.systems.includes(p))) return client;
 }
 
+const desktopHints = new Map<string, string[]>([
+  ["hearthstone", ["%PROGRAMFILES(X86)%\\Hearthstone\\Hearthstone.exe", "%PROGRAMFILES%\\Hearthstone\\Hearthstone.exe", "Hearthstone.exe"]],
+  ["league-of-legends", ["/Applications/League of Legends.app"]],
+  ["disciples-2-gold", ["Disciple.exe", "Discipl2.exe"]],
+  ["vintage-story", ["/Applications/Vintagestory.app", "/Applications/Vintage Story.app", "~/.local/share/vintagestory/Vintagestory", "~/ApplicationData/vintagestory/Vintagestory"]],
+]);
+const placeholderInstallers = new Set(["cube-2-sauerbraten", "glest-and-glest-advanced-engine", "megaglest"]);
+
 function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
   const fromDoc = doc?.launcherInstall as LauncherInstall | null | undefined;
   const seed = seedBySlug.get(game.slug)?.launcherInstall || launcherInstallBySlug[game.slug];
   if (fromDoc?.enabled && fromDoc?.kind) {
     const merged: LauncherInstall = { ...fromDoc };
     if (merged.kind === "external") {
+      if (placeholderInstallers.has(game.slug) && seed?.kind === "direct-installer" &&
+          /^https?:\/\/(?:www\.)?example\.com\/?$/i.test(merged.url ?? "") &&
+          !merged.knownExePaths?.length && !merged.exeHint && !merged.steamAppId) {
+        Object.assign(merged, seed);
+      }
+      const hints = desktopHints.get(game.slug);
+      if (hints) merged.knownExePaths = Array.from(new Set([...(merged.knownExePaths ?? []), ...hints]));
       // Empty CMS defaults can shadow curated store detection. Keep the
       // destination and all explicit hints, including third-party overrides.
       if (seed?.kind === "external" && !merged.knownExePaths?.length && !merged.exeHint &&

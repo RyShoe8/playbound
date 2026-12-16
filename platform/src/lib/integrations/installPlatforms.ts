@@ -108,7 +108,7 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
       ? present(recipe.exeHint) || Boolean(recipe.knownExePaths?.length || recipe.registryTitles?.length)
       : platform === "macos"
         ? /\.app(?:\||$)/i.test(recipe.exeHint ?? "") || Boolean(recipe.knownExePaths?.some((p) => p.includes(".app")))
-        : Boolean(recipe.knownExePaths?.some((p) => p.startsWith("/") && !p.includes(".app")));
+        : Boolean(recipe.knownExePaths?.some((p) => (p.startsWith("/") || p.startsWith("~/")) && !p.includes(".app")));
     return hints
       ? { status: "live", detail: "Install through the store/publisher (purchase if required); installed-copy detection configured, with Locate fallback" }
       : { status: "todo", detail: "Store/publisher install handoff exists; verify installed-copy detection for this platform (Locate is available)" };

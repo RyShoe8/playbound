@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { checkInstallPlatforms, desktopRecipeVerdict } from "./installPlatforms";
 
 describe("checkInstallPlatforms", () => {
+  it("recognizes launcher-expanded Linux home paths, excluding app bundles", () => {
+    const recipe = { kind: "external", url: "https://www.vintagestory.at/" };
+    expect(desktopRecipeVerdict({ ...recipe, knownExePaths: ["~/.local/share/vintagestory/Vintagestory"] }, "linux")?.status).toBe("live");
+    expect(desktopRecipeVerdict({ ...recipe, knownExePaths: ["~/Applications/Vintagestory.app"] }, "linux")?.status).toBe("todo");
+  });
   it("recognizes a Linux Steam override without replacing the Windows installer", () => {
     const recipe = { kind: "direct-installer", url: "https://publisher.example/game.msi", urlLinux: "https://store.steampowered.com/app/230410/Warframe/" };
     expect(desktopRecipeVerdict(recipe, "linux")?.detail).toContain("Steam");

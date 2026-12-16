@@ -42,6 +42,17 @@ describe("store detection on external catalog records", () => {
     expect(toGame({ slug: "x-com-ufo-defense", title: "X-COM", platforms: ["Windows"], website }).launcherInstall)
       .toMatchObject({ url: website, steamAppId: "7760" });
   });
+  it.each(["cube-2-sauerbraten", "glest-and-glest-advanced-engine", "megaglest"])(
+    "repairs only placeholder URLs for %s", slug => {
+      const repaired = read(slug, { url: "https://example.com" });
+      expect(repaired?.kind).toBe("direct-installer");
+      expect(repaired?.fileName).toMatch(/\.exe$/);
+      expect(read(slug)?.url).toBe(recipe.url);
+    });
+  it("adds platform hints without dropping user-defined paths", () => {
+    expect(read("vintage-story", { knownExePaths: ["custom.exe"] })?.knownExePaths)
+      .toEqual(expect.arrayContaining(["custom.exe", "/Applications/Vintagestory.app", "~/.local/share/vintagestory/Vintagestory"]));
+  });
   it("never borrows a PC app ID for mobile", () => {
     expect(read("warframe-mobile")?.steamAppId).toBeFalsy();
   });
