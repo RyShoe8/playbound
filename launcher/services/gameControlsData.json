@@ -1,4 +1,55 @@
 {
+  "fountains": {
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1841240/ss_367995988e636fe6ca29d2abfdc38f86437ad7da.1920x1080.jpg",
+        "sourceLabel": "FOUNTAINS | Steam gameplay HUD",
+        "notes": "The two icons above the health bar show your equipped tools. Check those slots after swapping gear. These prompts use PlayStation labels and cover only the visible shortcuts.",
+        "bindings": [
+          {
+            "action": "Use the first equipped tool",
+            "input": "L1",
+            "group": "Combat"
+          },
+          {
+            "action": "Use the second equipped tool",
+            "input": "R1",
+            "group": "Combat"
+          },
+          {
+            "action": "Cycle consumables",
+            "input": "D-pad Left / Right",
+            "group": "Inventory"
+          }
+        ]
+      }
+    ]
+  },
+  "2045-drone-aces": {
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://img.itch.zone/aW1hZ2UvNTIxNDIyOC8zMzI3NDU0Ni5qcGc=/original/kwjdSg.jpg",
+        "sourceLabel": "2045: Drone Aces | Two-player HUD",
+        "notes": "Player two uses the orange HUD on the right. Check the two ability meters under the score. These shortcuts use Xbox button labels and cover the abilities shown in co-op.",
+        "bindings": [
+          {
+            "action": "Evade",
+            "input": "B",
+            "group": "Flight"
+          },
+          {
+            "action": "Nova",
+            "input": "Y",
+            "group": "Combat"
+          }
+        ]
+      }
+    ]
+  },
   "old-school-runescape": {
     "schemes": [
       {

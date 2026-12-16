@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { hardwarePatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave } from "../../scripts/insert-catalog-wave";
+import { controlsPatch, hardwarePatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave } from "../../scripts/insert-catalog-wave";
 
 const pendingPath = resolve(process.cwd(), "scripts/catalog-wave.pending.json");
 const workflowPath = resolve(process.cwd(), "../.github/workflows/apply-catalog-wave.yml");
@@ -11,6 +11,19 @@ const operation = {
 };
 
 describe("one-use catalog wave", () => {
+  it("guards null controls at the parent and leaves existing notes alone", () => {
+    const schemes = [{ scheme: "controller", bindings: [{ action: "Evade", input: "B" }] }];
+    const op = { kind: "game" as const, key: "demo", set: { "controls.schemes": schemes, title: "New" },
+      expected: { "controls.schemes": [], title: "Old" } };
+    const current = { controls: null, title: "Old" };
+    const patch = controlsPatch(op, current);
+    expect(expectedFilter(patch.expected, current)).toEqual({ controls: null, title: "Old" });
+    expect(catalogFieldUpdate(patch.set)).toEqual({ $set: { controls: { schemes }, title: "New" } });
+    expect(controlsPatch(op, { controls: { notes: "Keep" } })).toBe(op);
+    expect(controlsPatch(op, {})).toBe(op);
+    expect(() => controlsPatch({ ...op, set: { ...op.set, "controls.notes": "Extra" } }, current)).toThrow(/multiple fields/);
+  });
+
   it("initializes only an explicitly null hardware parent with a whole-parent write guard", () => {
     const min = { os: ["windows"] };
     const op = { kind: "game" as const, key: "demo", set: { "hardwareRequirements.min": min }, expected: { "hardwareRequirements.min": null } };

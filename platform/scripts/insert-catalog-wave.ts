@@ -188,6 +188,22 @@ export function hardwarePatch(op: Operation, current: Record<string, unknown>): 
   return { ...op, expected: { ...expected, hardwareRequirements: null }, set: { ...set, hardwareRequirements: { min: op.set[key] } } };
 }
 
+// The editor displays an empty list for both null controls and an object
+// without schemes. Only the former needs a guarded parent initialization.
+export function controlsPatch(op: Operation, current: Record<string, unknown>): Operation {
+  const key = "controls.schemes";
+  const schemes = op.set[key];
+  if (op.kind !== "game" || current.controls !== null || !Array.isArray(schemes) ||
+      !isEmptyValue(op.expected[key])) return op;
+  const set = { ...op.set }, expected = { ...op.expected };
+  delete set[key];
+  delete expected[key];
+  if (Object.keys(set).some(k => k === "controls" || k.startsWith("controls."))) {
+    throw new Error("Review all controls together when initializing multiple fields under null");
+  }
+  return { ...op, expected: { ...expected, controls: null }, set: { ...set, controls: { schemes } } };
+}
+
 export function catalogFieldUpdate(fields: Fields) {
   if (fields["integrations.playerCounter"] !== null) return { $set: fields };
   const rest = { ...fields };
@@ -250,7 +266,7 @@ async function main() {
       stale.push(`${op.kind}:${op.key} changed since review at [${changed.join(", ")}]; stored ${JSON.stringify(stored)}`);
       continue;
     }
-    pending.push({ op: hardwarePatch(op, current), current });
+    pending.push({ op: controlsPatch(hardwarePatch(op, current), current), current });
   }
   if (stale.length > 0) {
     for (const line of stale) console.error(`Error: ${line}`);

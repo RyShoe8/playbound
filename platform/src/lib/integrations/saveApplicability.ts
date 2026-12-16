@@ -82,9 +82,6 @@ const accountProgress = new Set([
 const sessionOnly = new Set([
   // https://github.com/TeamForbiddenLLC/warfork-qfusion/blob/HEAD/source/game/g_gametypes.cpp#L105-L116
   "warfork",
-  // Development simulation constructs a fresh game. Original AoE saves are separate.
-  // https://github.com/SFTtech/openage/blob/HEAD/libopenage/gamestate/game.cpp#L28-L49
-  "openage",
   // https://www.bzflag.org/getting-started/
   "bzflag",
   // https://assault.cubers.net/docs/introduction.html (bot matches and network play)
@@ -150,6 +147,8 @@ export function saveExclusion(slug: string): string | null {
   if (slug === "skylance") return "The Sky Lance v2 preview holds the high score in memory. RetroArch save states are separate from game saves.";
   // https://github.com/SFTtech/openage/tree/v0.6.0/libopenage/gamestate
   if (slug === "openage") return "The openage engine preview starts a fresh test world. Converted Age of Empires assets are game data, not saved sessions.";
+  // https://www.pcgamingwiki.com/wiki/Dr._Langeskov,_The_Tiger,_and_The_Terribly_Cursed_Emerald:_A_Whirlwind_Heist
+  if (slug === "dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist") return "Plan to play the heist in one sitting. The game has no save function. Its local settings do not resume the story.";
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";
   if (sessionOnly.has(slug)) return "No persistent player progress to back up.";
   return null;

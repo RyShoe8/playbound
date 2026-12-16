@@ -20,6 +20,7 @@ describe("desktop save portability", () => {
     ["the-simpsons-arcade-game", "Mr. Plow Edition"],
     ["skylance", "high score in memory"],
     ["openage", "fresh test world"],
+    ["dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist", "one sitting"],
     ["grid-leader", "in memory"],
     ["carnage3d", "fresh scenario"],
     ["sven-co-op", "quicksave"],
