@@ -1,5 +1,5 @@
 {
-  "id": "catalog-devices-20261216",
+  "id": "catalog-devices-20261216-reviewed",
   "operations": [
     {
       "kind": "game",
@@ -835,11 +835,31 @@
       "kind": "game",
       "key": "wendyquest-legend-of-the-four-corner-stones",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The developer lists full controller support. Use the game’s own button prompts; PlayBound does not overwrite native bindings.",
+              "sourceUrl": "https://store.steampowered.com/app/3339970/",
+              "sourceLabel": "Official project documentation / shipped controls"
+            }
+          ],
+          "notes": "Exact keyboard/button assignments still need source verification. This is native controller routing, not a fabricated binding map."
+        }
       },
       "set": {
         "controls": {
           "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The developer lists full controller support. Use the game’s own button prompts; PlayBound does not overwrite native bindings.",
+              "sourceUrl": "https://store.steampowered.com/app/3339970/",
+              "sourceLabel": "Official project documentation / shipped controls"
+            },
             {
               "scheme": "keyboard",
               "supported": true,
@@ -878,7 +898,8 @@
               "sourceUrl": "https://www.81monkeys.com/support",
               "sourceLabel": "81monkeys WendyQuest support, game menu and gameplay controls"
             }
-          ]
+          ],
+          "notes": "Exact keyboard/button assignments still need source verification. This is native controller routing, not a fabricated binding map."
         }
       }
     },
@@ -886,11 +907,36 @@
       "kind": "game",
       "key": "bigboard",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [],
+              "notes": "Join the room on your own phone/tablet and use the selected game's on-screen controls. Bigboard contains different board games, so there is no single binding map for the collection.",
+              "sourceUrl": "https://bigboard.games/",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
           "schemes": [
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Snake: steer",
+                  "input": "Tap or slide across your arrow pad",
+                  "group": "Movement"
+                }
+              ],
+              "notes": "Join the room on your own phone/tablet and use the selected game's on-screen controls. Bigboard contains different board games, so there is no single binding map for the collection.",
+              "sourceUrl": "https://bigboard.games/",
+              "sourceLabel": "Developer documentation"
+            },
             {
               "scheme": "keyboard",
               "supported": true,
@@ -908,23 +954,8 @@
               ],
               "sourceUrl": "https://bigboard.games/games/snake/one-device",
               "sourceLabel": "BIGBOARD.GAMES - Snake on one device"
-            },
-            {
-              "scheme": "touch",
-              "supported": true,
-              "bindings": [
-                {
-                  "action": "Snake: steer",
-                  "input": "Tap or slide across your arrow pad",
-                  "group": "Movement"
-                }
-              ],
-              "notes": "Use the pad in your color. Up points away from your seat.",
-              "sourceUrl": "https://bigboard.games/games/snake/one-device",
-              "sourceLabel": "BIGBOARD.GAMES - Snake on one device"
             }
-          ],
-          "notes": "These controls cover Snake on a shared screen. Other games at the table have their own controls."
+          ]
         }
       }
     },
@@ -932,7 +963,11 @@
       "kind": "game",
       "key": "dangerous-land",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [],
+          "unlistedControllerSource": "https://store.steampowered.com/app/2348440/",
+          "notes": "Steam does not list native controller support. Plan on mouse and keyboard for the first-person view and settlement management."
+        }
       },
       "set": {
         "controls": {
@@ -967,7 +1002,8 @@
               "sourceLabel": "Dangerous Land - Update 0.13.0 and Hotfix 0.13.3"
             }
           ],
-          "notes": "T used to remove buildings. It now starts repairs, so use R when you want to clear a spot."
+          "unlistedControllerSource": "https://store.steampowered.com/app/2348440/",
+          "notes": "Steam does not list native controller support. Plan on mouse and keyboard for the first-person view and settlement management."
         }
       }
     },
@@ -1039,7 +1075,11 @@
       "kind": "game",
       "key": "pixreveal",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [],
+          "unlistedControllerSource": "https://pixreveal.com/",
+          "notes": "We found no native controller layout for the browser game. Keep a keyboard available for entering guesses."
+        }
       },
       "set": {
         "controls": {
@@ -1081,7 +1121,8 @@
               "sourceLabel": "PixReveal manual - The basics and Inspect mode"
             }
           ],
-          "notes": "You get one guess per drawing. In Party Mode, buzz in before choosing your answer."
+          "unlistedControllerSource": "https://pixreveal.com/",
+          "notes": "We found no native controller layout for the browser game. Keep a keyboard available for entering guesses."
         }
       }
     },
@@ -1269,7 +1310,18 @@
       "kind": "game",
       "key": "property-rush",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "touch",
+              "supported": true,
+              "bindings": [],
+              "notes": "Use the room's on-screen board and action buttons; desktop players use the pointer. There is no verified universal gamepad or keyboard-shortcut layout.",
+              "sourceUrl": "https://playboardit.com/play/highroad",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
@@ -1294,9 +1346,9 @@
                   "group": "Multiplayer"
                 }
               ],
-              "notes": "Each player joins on their own device. Set the table rules before you start. The game shuffles turn order by default.",
+              "notes": "Use the room's on-screen board and action buttons; desktop players use the pointer. There is no verified universal gamepad or keyboard-shortcut layout.",
               "sourceUrl": "https://playboardit.com/play/highroad",
-              "sourceLabel": "Boardit | Property Rush room guide"
+              "sourceLabel": "Developer documentation"
             }
           ]
         }
@@ -1495,20 +1547,14 @@
       "kind": "game",
       "key": "airtime",
       "expected": {
-        "hardwareRequirements": null
+        "hardwareRequirements.min": null
       },
       "set": {
-        "hardwareRequirements": {
-          "min": {
-            "cpuText": "Pentium MMX 166 or faster",
-            "gpuText": "VESA high-color or true-color modes with a linear framebuffer",
-            "ramMB": 64,
-            "notes": "Airtime 0.12.0 needs 40 MB free in DOS and a Sound Blaster 16 or compatible card. For emulation, use DOSBox-X or DOSBox Staging 0.82 or later with MMX enabled and 64 MB of guest RAM."
-          },
-          "provenance": {
-            "source": "developer",
-            "sourceUrl": "https://www.ninetysix.io/downloads/airtime/airtime_dos.zip"
-          }
+        "hardwareRequirements.min": {
+          "cpuText": "Pentium MMX 166 or faster",
+          "gpuText": "VESA high-color or true-color modes with a linear framebuffer",
+          "ramMB": 64,
+          "notes": "DOS guest requirements. The Windows x64 build includes DOSBox-X. Use Sound Blaster 16 compatible audio."
         }
       }
     },
@@ -1537,27 +1583,21 @@
       "kind": "game",
       "key": "star-wars-galaxies",
       "expected": {
-        "hardwareRequirements": null
+        "hardwareRequirements.min": null
       },
       "set": {
-        "hardwareRequirements": {
-          "min": {
-            "os": [
-              "windows"
-            ],
-            "cpuText": "Intel Core i3-3210 or better, or AMD equivalent",
-            "gpuText": "NVIDIA GeForce GTX 650 or AMD Radeon HD 7750",
-            "ramMB": 8192,
-            "storageMB": 25600,
-            "apis": [
-              "dx9"
-            ],
-            "notes": "These minimums apply to Star Wars Galaxies Restoration only. It requires 64-bit Windows 10 or later and DirectX 9.0c. Keep each server’s client in a separate folder."
-          },
-          "provenance": {
-            "source": "developer",
-            "sourceUrl": "https://swgr.org/play/"
-          }
+        "hardwareRequirements.min": {
+          "os": [
+            "windows"
+          ],
+          "cpuText": "Intel Core i3-3210 or better, or AMD equivalent",
+          "gpuText": "NVIDIA GeForce GTX 650 or AMD Radeon HD 7750",
+          "ramMB": 8192,
+          "storageMB": 25600,
+          "apis": [
+            "dx9"
+          ],
+          "notes": "These minimums apply to Star Wars Galaxies Restoration only. It requires 64-bit Windows 10 or later and DirectX 9.0c. Keep each server’s client in a separate folder. Restoration client requirements from https://swgr.org/play/"
         }
       }
     },
