@@ -1802,7 +1802,8 @@
         ]
       }
     ],
-    "notes": "Servers can add actions, and all client keybindings can be reviewed or changed in Options."
+    "notes": "Servers can add actions, and all client keybindings can be reviewed or changed in Options. Steam does not list gamepad support. Keep a keyboard handy for chat and a mouse for inventory and interaction menus.",
+    "unlistedControllerSource": "https://store.steampowered.com/app/1255460/"
   },
   "marathon-2": {
     "schemes": [
@@ -2086,7 +2087,8 @@
         ]
       }
     ],
-    "notes": "The desktop client is designed for keyboard and mouse; the mobile touch layout is a separate platform interface."
+    "notes": "The desktop client is designed for keyboard and mouse; the mobile touch layout is a separate platform interface. Steam does not list native gamepad support for the PC client. Mobile touch controls are separate.",
+    "unlistedControllerSource": "https://store.steampowered.com/app/263540/"
   },
   "brawlhalla": {
     "schemes": [
@@ -2520,6 +2522,14 @@
             "group": "Interface"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Steam lists partial controller support. Keep a mouse and keyboard nearby for the launcher, chat and any skills or menus your layout does not cover.",
+        "sourceUrl": "https://store.steampowered.com/app/212500/",
+        "sourceLabel": "Steam · Partial Controller Support"
       }
     ]
   },
@@ -2640,7 +2650,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://store.steampowered.com/app/2948190/",
+    "notes": "Steam does not list native gamepad support. Plan on mouse and keyboard for sailing and port menus."
   },
   "star-trek-online": {
     "schemes": [
@@ -3241,6 +3253,14 @@
             "group": "Interaction"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Albion has a native gamepad interface. Connect your pad before loading in and try targeting and ability selection outside a fight. Keep a keyboard handy for typing in chat.",
+        "sourceUrl": "https://albiononline.com/news/controller-support-begins",
+        "sourceLabel": "Albion Online controller guide"
       }
     ]
   },
@@ -3440,7 +3460,8 @@
         ]
       }
     ],
-    "notes": "Counter-Strike 2 is designed for keyboard and mouse and does not provide a complete native controller layout."
+    "notes": "Counter-Strike 2 is designed for keyboard and mouse and does not provide a complete native controller layout. Steam does not list native controller support for CS2. A Steam Input layout can send mouse and keyboard commands. Check it in practice before joining a match.",
+    "unlistedControllerSource": "https://store.steampowered.com/app/730/"
   },
   "valorant": {
     "schemes": [
@@ -3595,7 +3616,8 @@
         ]
       }
     ],
-    "notes": "Legacy, default, and custom hotkey presets can substantially change these bindings."
+    "notes": "Legacy, default, and custom hotkey presets can substantially change these bindings. Valve previously offered experimental controller input. The current Steam listing does not confirm it. Check the client before relying on an older gamepad guide.",
+    "unlistedControllerSource": "https://store.steampowered.com/app/570/"
   },
   "genshin-impact": {
     "schemes": [
@@ -4242,7 +4264,8 @@
         ]
       }
     ],
-    "notes": "PixReveal is browser-based and primarily pointer-driven."
+    "notes": "PixReveal is browser-based and primarily pointer-driven. We found no native controller layout for the browser game. Keep a keyboard available for entering guesses.",
+    "unlistedControllerSource": "https://pixreveal.com/"
   },
   "openarena": {
     "schemes": [
@@ -4287,6 +4310,14 @@
             "group": "Interface"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "The desktop engine supports joystick input through in_joystick. Connect your device before starting, enable joystick input and check the axes and button assignments. A modern twin-stick layout is not guaranteed.",
+        "sourceUrl": "https://github.com/OpenArena/engine/blob/master/code/sdl/sdl_input.c",
+        "sourceLabel": "OpenArena engine · SDL joystick input"
       }
     ]
   },
@@ -4718,7 +4749,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://tinywind.io/",
+    "notes": "We found no documented gamepad layout for the browser version. Check your sailing controls before leaving port."
   },
   "unvanquished": {
     "schemes": [
@@ -4768,6 +4801,14 @@
             "group": "Interface"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "The Daemon engine has optional gamepad input. Enable in_joystick and restart the game before checking your bindings. Check both alien and human actions before joining a server.",
+        "sourceUrl": "https://github.com/DaemonEngine/Daemon/blob/master/src/engine/sys/sdl_input.cpp",
+        "sourceLabel": "Daemon engine · game controller input"
       }
     ]
   },
@@ -4814,6 +4855,14 @@
             "group": "Multiplayer"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Hedgewars supports assigning joystick buttons, axes and D-pad directions to team controls. Set up each team before starting a match. Keep the mouse handy for the front end.",
+        "sourceUrl": "https://www.hedgewars.org/kb/ConfigurationFiles",
+        "sourceLabel": "Hedgewars knowledge base · Controller input"
       }
     ]
   },
@@ -6353,7 +6402,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://www.gog.com/en/game/theme_hospital",
+    "notes": "GOG does not list gamepad support for the original PC release. Use a mouse to lay out rooms and move staff. Source ports can have different controls."
   },
   "ultima-7-complete": {
     "schemes": [
@@ -7316,7 +7367,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://locomalito.com/games/8bit-killer",
+    "notes": "Locomalito does not list native gamepad controls for this Windows release. Use mouse and keyboard unless you have a custom layout."
   },
   "openage": {
     "schemes": [
@@ -7532,7 +7585,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://unknown-horizons.org/",
+    "notes": "We found no documented gamepad layout. Plan on using the mouse to select ships and place buildings."
   },
   "stalker-lost-alpha": {
     "schemes": [
@@ -7754,7 +7809,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://bauxite.itch.io/meteorite",
+    "notes": "The developer lists keyboard and mouse. A player reported that a pad handled movement and jumping only. Keep the mouse available for aiming."
   },
   "metal-slug-awakening": {
     "schemes": [
@@ -8394,7 +8451,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://panzermarshal.com/",
+    "notes": "We found no documented native gamepad layout for the browser version. Use the pointer to select units and destination hexes."
   },
   "poco": {
     "schemes": [
@@ -9080,7 +9139,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://www.widelands.org/wiki/",
+    "notes": "We found no documented native gamepad layout. Use the mouse for flags, roads and building placement."
   },
   "mekorama": {
     "schemes": [
@@ -10082,5 +10143,59 @@
       }
     ],
     "notes": "Local 2-player co-op / versus with controller support. Online multiplayer uses PlayBound Connect Couch Mode."
+  },
+  "star-wars-jedi-knight-ii": {
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "The PC version has an Enable Joystick option. Turn it on, then assign your controls. This is legacy joystick input. Keep a keyboard handy for Force powers and check your axes before the first mission.",
+        "sourceUrl": "https://cdn.akamai.steamstatic.com/steam/apps/6030/manuals/Jedi_Outcast_Manual.pdf",
+        "sourceLabel": "Jedi Outcast PC manual · Enable Joystick"
+      }
+    ]
+  },
+  "planetside-2": {
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Limited PC joystick support. Check Enable Joystick in Settings and review infantry, vehicle and aircraft bindings separately. Do not assume the console layout carries over to PC.",
+        "sourceUrl": "https://planetside.fandom.com/wiki/Settings",
+        "sourceLabel": "PlanetSide 2 settings · Enable Joystick"
+      }
+    ]
+  },
+  "wreckage": {
+    "schemes": [],
+    "unlistedControllerSource": "https://www.moddb.com/mods/wreckage/downloads/wreckage-standalone",
+    "notes": "We could not confirm a native pad layout for standalone Wreckage. The original Crysis controls may differ from this build."
+  },
+  "sport-animals": {
+    "schemes": [],
+    "unlistedControllerSource": "https://store.steampowered.com/app/3950190/",
+    "notes": "Steam does not list controller support. Check movement and ball controls before joining a match with a custom layout."
+  },
+  "hypersomnia": {
+    "schemes": [],
+    "unlistedControllerSource": "https://store.steampowered.com/app/2660970/",
+    "notes": "Steam does not list a native controller layout. Plan on mouse aiming and keyboard movement."
+  },
+  "shadow-warrior-classic-complete": {
+    "schemes": [],
+    "unlistedControllerSource": "https://www.gog.com/en/game/shadow_warrior_complete",
+    "notes": "The GOG Classic Complete release does not list native gamepad support. A DOSBox or PlayBound keyboard mapping is separate from support in other releases."
+  },
+  "hand-to-hand-wizardry": {
+    "schemes": [],
+    "unlistedControllerSource": "https://vfs-gdpg.itch.io/hand-to-hand-wizardry",
+    "notes": "The developer page does not list native gamepad controls. Plan on mouse and keyboard for the playtest."
+  },
+  "dangerous-land": {
+    "schemes": [],
+    "unlistedControllerSource": "https://store.steampowered.com/app/2348440/",
+    "notes": "Steam does not list native controller support. Plan on mouse and keyboard for the first-person view and settlement management."
   }
 }
