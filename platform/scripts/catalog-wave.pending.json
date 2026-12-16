@@ -1,15 +1,34 @@
 {
-  "id": "catalog-gallery-runtime-20261216-interaction",
+  "id": "catalog-gallery-runtime-20261216-interaction2",
   "operations": [
     {
       "kind": "game",
       "key": "ironwolf",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The developer confirms full Xbox and PlayStation support in the free non-VR edition. Use native input: the game displays matching controller glyphs. Do not apply VR motion-controller bindings or a keyboard emulation profile. Individual action bindings should follow the current in-game prompts.",
+              "sourceUrl": "https://store.steampowered.com/oldnews/?appgroupname=IronWolf+VR&appids=552080&feed=steam_community_announcements&headlines=0&l=french",
+              "sourceLabel": "Ionized Studios: September 14, 2023 controller-support announcement"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
           "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The developer confirms full Xbox and PlayStation support in the free non-VR edition. Use native input: the game displays matching controller glyphs. Do not apply VR motion-controller bindings or a keyboard emulation profile. Individual action bindings should follow the current in-game prompts.",
+              "sourceUrl": "https://store.steampowered.com/oldnews/?appgroupname=IronWolf+VR&appids=552080&feed=steam_community_announcements&headlines=0&l=french",
+              "sourceLabel": "Ionized Studios: September 14, 2023 controller-support announcement"
+            },
             {
               "scheme": "keyboard",
               "supported": true,
