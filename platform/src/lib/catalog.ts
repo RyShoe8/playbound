@@ -142,6 +142,10 @@ function resolveLauncherInstall(game: Game, doc?: LeanGame): Game {
           !merged.knownExePaths?.length && !merged.exeHint && !merged.steamAppId) {
         Object.assign(merged, seed);
       }
+      if (game.slug === "starcraft" && merged.kind === "external" && !merged.steamAppId &&
+          !merged.urlLinux && !merged.urlLinuxArm64 && merged.url === "https://download.battle.net/en-us/desktop") {
+        merged.urlLinux = "https://lutris.net/games/starcraft/";
+      }
       const native = nativePackages.get(game.slug);
       if (native && !merged.steamAppId) {
         if (!merged.urlMac && !merged.urlMacX64) {

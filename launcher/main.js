@@ -17,6 +17,7 @@ app.commandLine.appendSwitch(
   "PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests,WebRtcHideLocalIpsWithMdns"
 );
 
+const starcraftLutris = require("./services/starcraftLutris");
 const { selectDownloadUrl, isPortableArchive } = require("./services/downloadSelection");
 const { sourceForgeRedirect } = require("./services/sourceForgeDownload");
 const flatpakInstall = require("./services/flatpakInstall");
@@ -3897,6 +3898,12 @@ function watchSteamEditionInstall(slug, edition) {
 }
 
 function markInstalledFromExe(slug, entry, exe, version) {
+  if (version === "lutris" && starcraftLutris.applies(entry)) {
+    markInstalled(slug, { version, exe, dir: path.dirname(exe), importedExisting: true,
+      editionSlug: entry.editionSlug, editionName: entry.editionName, editionType: entry.editionType });
+    void syncAllInstalledGames({force:true});
+    return {status:"installed", exe, version, editionSlug:entry.editionSlug};
+  }
   rememberLocatedRoot(exe);
   const dir = resolveInstallDir(entry, exe);
   markInstalled(slug, {
@@ -4084,7 +4091,20 @@ function startInstallerPoll(slug, entry, version, onComplete) {
   const DEEP_EVERY_N_TICKS = 8; // ~12s between deep checks at a 1.5s tick
   let tick = 0;
 
+  let nextLutrisCheck = started + 30000;
   const tryKnownPath = ({ deep }) => {
+    if (version === "lutris" && starcraftLutris.applies(entry)) {
+      if (!discoveryInFlight && Date.now() >= nextLutrisCheck) {
+        nextLutrisCheck = Date.now() + 30000;
+        discoveryInFlight = true;
+        void starcraftLutris.discover().then(found => {
+          if (!found || generation !== installerPollGeneration) return;
+          markInstalledFromExe(slug, entry, found.exe, version);
+        }).catch(err => console.warn("Lutris detection failed:", err.message))
+          .finally(() => { discoveryInFlight = false; });
+      }
+      return false;
+    }
     let known = findKnownPathOnly(entry);
     if (!known) {
       known = findExeInSlugGamesDir(entry);
@@ -5959,7 +5979,9 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
   if (editionMeta) {
     const fromEdition = catalogEntryFromEdition(editionMeta);
     if (fromEdition) {
+      const baseLutris = starcraftLutris.applies(entry) && editionMeta.editionSlug === DEFAULT_EDITION_SLUG;
       entry = { ...(entry || {}), ...fromEdition };
+      if (baseLutris && entry.kind === "external" && !entry.urlLinux) entry.urlLinux = "https://lutris.net/games/starcraft/";
     } else if (!entry?.kind || (entry.kind === "external" && !entry.knownExePaths?.length)) {
       // Use an edition's own hand-off only when its parent game has no
       // installable or detectable PlayBound recipe. A game-level package is the one
@@ -6036,6 +6058,16 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
   entry = require("./services/downloadSelection").nativePackageRoute(entry);
   const platformSteam = require("./services/downloadSelection").platformSteamRoute(entry);
   if (platformSteam) entry = { ...entry, kind: "external", url: platformSteam.url, steamAppId: platformSteam.appId };
+  if (slug === "starcraft" && starcraftLutris.applies({...entry, editionSlug: editionSlug || entry.editionSlug})) {
+    const route = {...entry, editionSlug: editionSlug || entry.editionSlug || DEFAULT_EDITION_SLUG};
+    const found = await starcraftLutris.discover();
+    if (found) return markInstalledFromExe(slug, route, found.exe, "lutris");
+    sendProgress({phase:"external-handoff", slug, title:entry.title,
+      message:"Use the Battle.net installer in Lutris, then install StarCraft inside Battle.net. PlayBound will check for the game."});
+    await openExternalInstallHandoff(route.urlLinux, slug);
+    startInstallerPoll(slug, route, "lutris");
+    return {status:"installer-opened", editionSlug:route.editionSlug};
+  }
   if (entry.kind === "external") {
     sendProgress({ phase: "external-handoff", slug, title: entry.title || slug,
       message: `Opening the store for ${entry.title || slug}… PlayBound will watch for the completed install.` });
@@ -7719,6 +7751,12 @@ async function locateGameExecutable(slug, opts = {}) {
   const entry = (await ensureCatalogEntry(slug)) || catalogEntry(slug);
   if (!entry) throw new Error(`Unknown game: ${slug}`);
 
+  if (slug === "starcraft" && starcraftLutris.applies(entry)) {
+    const found = await starcraftLutris.discover();
+    if (found) return markInstalledFromExe(slug, {...entry, editionSlug: DEFAULT_EDITION_SLUG}, found.exe, "lutris");
+    if (opts?.scanOnly) return {status:"not-found"};
+    throw new Error("Open the native Linux version of Lutris. Install StarCraft in its Battle.net prefix using the default game folder, then try Locate again.");
+  }
   if (!opts?.skipScan) {
     const known = findKnownExecutable(entry) || await discoverPostInstallerExecutable(entry);
     if (known) {
@@ -8682,8 +8720,12 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   const steamLaunchId = importedSteamId || detectedEditionId || (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId ? steamRoute.appId : null);
   const epicLaunchUrl = info.store === "epic" ? require("./services/epicLauncher").installedEpicLaunchUrl(info) : null;
   const eaLaunchUrl = info.store === "ea" ? require("./services/eaInventory").installedEaLaunchUrl(info) : null;
-  if ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch) {
-    if (epicLaunchUrl || eaLaunchUrl) {
+  const viaLutris = process.platform === "linux" && slug === "starcraft" && info.version === "lutris";
+  if (viaLutris || ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch)) {
+    if (viaLutris) {
+      if (opts?.modLaunch) throw new Error("This Lutris installation only launches the base game.");
+      await starcraftLutris.launch(info.exe);
+    } else if (epicLaunchUrl || eaLaunchUrl) {
       // Constructed only from the validated installed record; general external links
       // still cannot invoke storefront launch commands.
       await shell.openExternal(epicLaunchUrl || eaLaunchUrl);
@@ -10809,7 +10851,9 @@ async function confirmAndUninstallGame(slug, editionSlug = null) {
     cancelId: 1,
     title: "Uninstall game",
     message: editionSlug ? `Uninstall ${title} — ${editionSlug}?` : `Uninstall ${title}?`,
-    detail: steamManaged
+    detail: target.version === "lutris" && slug === "starcraft"
+      ? "Removes the library entry only. Use Battle.net inside Lutris to uninstall StarCraft."
+      : steamManaged
       ? "Steam will open its uninstall confirmation. PlayBound will also remove the game from this library."
       : systemManaged
       ? "Removes the PlayBound library entry. The Linux system package and your saves remain installed; use your software manager to remove the package."

@@ -40,6 +40,7 @@ type Recipe = {
 };
 
 export type InstallCheckGame = {
+  slug?: string;
   platforms?: string[] | null;
   launcherInstall?: Recipe | null;
   browserPlayable?: boolean | null;
@@ -227,7 +228,11 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     // Keep explicit disabled recipes disabled, just as the endpoint does.
     const effectiveRecipe = game.launcherInstall ?? (hasDestination(game.website)
       ? { enabled: true, kind: "external", url: game.website } : null);
-    const fromGame = desktopRecipeVerdict(effectiveRecipe, platform);
+    const fromGame = platform === "linux" && game.slug === "starcraft" &&
+      effectiveRecipe?.enabled && effectiveRecipe.kind === "external" && !effectiveRecipe.steamAppId &&
+      effectiveRecipe.urlLinux === "https://lutris.net/games/starcraft/"
+      ? { status: "live" as const, detail: "Native Lutris required. Detects Battle.net and StarCraft in the same default Wine game folder and uses Lutris to launch it." }
+      : desktopRecipeVerdict(effectiveRecipe, platform);
     if (fromGame) candidates.push({ ...fromGame, source: game.launcherInstall ? "launcherInstall" : "website install fallback" });
     for (const edition of editionsFor(platform)) {
       if (edition.installMethod === "steam" && /^\d+$/.test(edition.installConfig?.steam?.appId ?? "")) {

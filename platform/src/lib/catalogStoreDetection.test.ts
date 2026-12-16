@@ -1,12 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/db", () => ({ default: vi.fn() }));
 import { toGame } from "./catalog";
+import { checkInstallPlatforms } from "./integrations/installPlatforms";
 
 const recipe = { kind: "external", enabled: true, url: "https://www.gog.com/", knownExePaths: [] };
 const read = (slug: string, overrides = {}) =>
   toGame({ slug, title: slug, launcherInstall: { ...recipe, ...overrides } }).launcherInstall;
 
 describe("store detection on external catalog records", () => {
+  it("routes StarCraft on Linux without changing custom destinations or other titles", () => {
+    const url = "https://download.battle.net/en-us/desktop";
+    const launcherInstall = read("starcraft", {url});
+    expect(launcherInstall).toMatchObject({url, urlLinux:"https://lutris.net/games/starcraft/"});
+    expect(read("starcraft", {url, urlLinux:"https://example.org/custom"})?.urlLinux).toBe("https://example.org/custom");
+    expect(read("starcraft")?.urlLinux).toBeFalsy();
+    const check = (slug:string) => checkInstallPlatforms({slug, platforms:["linux"],launcherInstall})[0];
+    expect(check("starcraft").detail).toContain("Lutris");
+    expect(check("starcraft-ii").status).toBe("todo");
+  });
   it("recognizes the separate NORCO Act One app and the Epic title without altering custom destinations", () => {
     const url = "https://www.gog.com/en/game/norco_act_one";
     expect(read("norco-act-one", { url })).toMatchObject({
