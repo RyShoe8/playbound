@@ -72,8 +72,10 @@ const { injectPlayboundAdmin, listTes3mpAccounts, claimTes3mpAdmin, requestTes3m
   "./tes3mp/injectPlayboundAdmin.cjs"
 );
 
-import { privateRoomScope } from "./privateRoomScope.js";
+import { privateRoomScope, needsPrivateAgent } from "./privateRoomScope.js";
+import { loadPrivateFleet } from "./privateFleet.js";
 const roomScope = privateRoomScope(process.env);
+const privateFleet = loadPrivateFleet(process.env);
 const SECRET = process.env.GAME_HOST_SECRET || "";
 const PUBLIC_IP = process.env.GAME_HOST_PUBLIC_IP || "";
 const PORT = Number(process.env.GAME_HOST_PORT || 8741);
@@ -1534,6 +1536,24 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    if (req.method === "GET" && url.pathname === "/managed/capacity") {
+      json(res, 200, { workers: privateFleet ? await privateFleet.capacity() : [] });
+      return;
+    }
+    if (req.method === "POST" && url.pathname === "/managed/enroll") {
+      const body = await readBody(req);
+      const id = privateFleet ? await privateFleet.claim(body) : null;
+      json(res, id ? 201 : 409, id ? { id } : { error: "No prepared private room is available for this game and region." });
+      return;
+    }
+    const assigned = privateFleet && url.pathname.match(/^\/managed\/([a-f0-9]{24})(?:\/|$)/i);
+    if (assigned && privateFleet.has(assigned[1].toLowerCase())) {
+      const body = req.method === "POST" ? await readBody(req) : undefined;
+      const result = await privateFleet.route(assigned[1].toLowerCase(), req.method, url.pathname, body);
+      res.setHeader("Cache-Control", "no-store");
+      json(res, result.status, result.data);
+      return;
+    }
     if (req.method === "GET" && url.pathname === "/updates") {
       json(res, 200, { ...installationUpdates.snapshot(), daily: dailyInstallationUpdates.snapshot() });
       return;
@@ -1575,12 +1595,11 @@ const server = http.createServer(async (req, res) => {
           managedJobs.set(room.communityServerId, { status: "running", gameSlug: room.gameSlug, at: Date.now() });
         }
       }
-      json(res, 200, {
-        rooms: [...rooms.values()].filter((r) => r.communityServerId).map((r) => ({
-          ...publicRoom(r), resources: roomMetrics(r),
-        })),
-        jobs: Object.fromEntries(managedJobs),
-      });
+      const inventory = [...rooms.values()].filter(r => r.communityServerId)
+        .map(r => ({ ...publicRoom(r), resources: roomMetrics(r) }));
+      const jobs = Object.fromEntries(managedJobs);
+      const assignment = roomScope && { id:roomScope.id, game:roomScope.game, ready:Boolean(resolveRecipe(roomScope.game)?.binary) };
+      json(res, 200, privateFleet ? await privateFleet.list(inventory, jobs) : { rooms: inventory, jobs, ...(assignment ? {assignment} : {}) });
       return;
     }
 
@@ -1626,6 +1645,16 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === "POST" && url.pathname === "/managed") {
       const body = await readBody(req);
+      const assignedId = String(body.communityServerId || "").trim().toLowerCase();
+      if (privateFleet?.has(assignedId)) {
+        const result = await privateFleet.route(assignedId, req.method, url.pathname, body);
+        json(res, result.status, result.data);
+        return;
+      }
+      if (!roomScope && body.customerOwned && needsPrivateAgent(String(body.gameSlug || "").trim())) {
+        json(res, 503, { error: "This server needs its own enrolled private agent before starting." });
+        return;
+      }
       if (roomScope && !roomScope.start(body)) {
         json(res, 403, { error: "Private room assignment mismatch" });
         return;
@@ -2226,6 +2255,8 @@ process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
 async function prepareAgentState() {
+  if (privateFleet && (managedRegistry.read().some(r => privateFleet.has(r.communityServerId)) ||
+      [...managedJobs.keys()].some(id => privateFleet.has(id)))) throw new Error("Duplicate private room assignment");
   if (!roomScope) return stopOrphanedPartyRooms();
   roomScope.checkState(partyRegistry.read(), managedRegistry.read(), managedJobs);
 }
@@ -2244,6 +2275,12 @@ Promise.resolve().then(prepareAgentState).then(() => recoverManagedRooms()).then
     setInterval(checkUpdates, 15_000).unref();
     checkDailyReleases();
     setInterval(checkDailyReleases, 60_000).unref();
+  }
+  if (roomScope && process.env.PLAYBOUND_PRIVATE_SOCKET === "1") {
+    // The service manager owns the parent directory and its group membership.
+    const socket = "/run/playbound-private/" + roomScope.id + "/agent.sock";
+    server.listen(socket, () => fs.chmodSync(socket, 0o660));
+    return;
   }
   server.listen(PORT, BIND_ADDRESS, () => {
     console.log(`PlayBound game-host listening on :${PORT} ip=${PUBLIC_IP || "unset"}`);

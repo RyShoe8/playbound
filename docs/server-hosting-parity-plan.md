@@ -1,5 +1,19 @@
 # Dedicated hosting parity execution plan
 
+## December 15, 2026 private fleet enrollment
+
+The VPS staging check ran two Java workers with separate UIDs, network namespaces, state, temporary storage and secrets. One shared agent claimed them, rejected oversize requests, restarted with no unclaimed workers left, read both sets of logs and occupancy, and rejected a foreign backup request. Native Minecraft status through two private test ingress ports returned the correct distinct limits (four and five). Both workers stopped and restored a backup. This did not include Internet ingress, a client login, a live subscription or commercial EULA acceptance.
+
+To reproduce on a disposable Linux node, use a root-owned directory with mode 0700 containing the game-host checkout as agent/ and a readable staging Java server under java/. Provide Java at /opt/playbound-host/jre and existing staging acceptance. Run bash agent/tools/check-private-fleet.sh. It requires systemd-socket-activate, systemd-socket-proxyd and unused IDs 40261–40263. Discard the staging directory and its temporary credentials after testing. Never point the test at live worlds.
+
+### Enrollment contract
+
+1. Prepare a clean worker with a dedicated OS identity, mount namespace, private network, persistent state and resource limits. Use the reviewed read-only game build. Keep the agent secret outside world data. Expose only tested game ports through the node's ingress. Verify required UDP, TCP and auxiliary ports and exclude administration endpoints. A configured address alone does not set up forwarding.
+2. Use PLAYBOUND_PRIVATE_SOCKET=1 with the room assignment below. Mount only /run/playbound-private/<id> into that worker. The directory must be owned by the worker with the fleet service's group and setgid (2750). Only the fleet service may access all worker sockets. Set the applicable game recipe flag on its isolated worker only.
+3. Set PLAYBOUND_PRIVATE_FLEET_FILE on the shared agent to a root-owned 0640 JSON file readable by the fleet service. Each array entry has id (fresh 24 lowercase hexadecimal characters), game (runtime), host (advertised IPv4), port, internalPort, secret (unique 32 random bytes encoded as lowercase hex), pool set to true, region and maxSlots. Keep the parent directory root-controlled. Never reuse an ID or secret. CS2 and Factorio use the separate native identity path.
+4. Prepare the fleet service's persistent GAME_HOST_STATE_DIR/enrollment directory and create one empty <id>.available marker per verified unused worker. The agent claims it exclusively and records <id>.claimed before acknowledging the caller. Missing markers, stale workers and insufficient capacity fail closed. If a handoff fails, reconcile the assignment with its exact database ID. Never reset an old marker or hand an old world to another customer. Decommission and provision a fresh identity after deletion.
+5. The admin tier picker checks publication and capacity. Do not enroll Testing games. Verify commercial hosting authorization, the customer's login, network reachability, role permissions, resource limits, backup and recovery before enabling a rental. No production worker pool or tier changes were made by this test.
+
 ## December 15, 2026 private agent acceptance
 
 Set PLAYBOUND_PRIVATE_ROOM_ID to one lowercase 24-character hexadecimal managed ID and PLAYBOUND_PRIVATE_ROOM_GAME to its runtime slug. Both GAME_HOST_BIND_ADDRESS and GAME_HOST_PUBLIC_IP must be 127.0.0.1. Allocate a unique agent secret, OS user, private state and log directories, private home and network namespace per room. The request filter alone cannot isolate two tenants. The private agent refuses mismatched persisted rooms, leaves party processes alone and disables fleet update jobs. Use the ordinary host to maintain the immutable game installations.

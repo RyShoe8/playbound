@@ -2,6 +2,10 @@
 const supported = new Set(["minecraft-java","minecraft-bedrock","7-days-to-die","ark-survival-evolved",
   "project-zomboid","rust","valheim","satisfactory","enshrouded","palworld","counter-strike-2"]);
 
+export function needsPrivateAgent(game) {
+  return supported.has(game) && game !== "counter-strike-2";
+}
+
 export function privateRoomScope(env) {
   const id = env.PLAYBOUND_PRIVATE_ROOM_ID;
   const game = env.PLAYBOUND_PRIVATE_ROOM_GAME;

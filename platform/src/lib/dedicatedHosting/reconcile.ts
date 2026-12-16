@@ -71,6 +71,9 @@ export async function reconcileDedicatedServers(now = new Date()) {
   let stopped = 0;
   for (const server of servers) {
     const id = String(server._id);
+    // An unreachable private worker may still own a running process.
+    // Preserve its slots and desired state until we have an authoritative reply.
+    if (agent.jobs[id]?.unreachable) continue;
     const room = rooms.get(id);
     const sub = subById.get(String(server.dedicatedSubscriptionId));
     const runnable = Boolean(sub && (RUNNABLE_STATUSES as readonly string[]).includes(String(sub.status)));

@@ -136,3 +136,16 @@ describe("ready published hosting catalog", () => {
       .editions.map((edition) => edition.slug)).toEqual(["combined-arms", "ra2"]);
   });
 });
+
+it("never offers a generic Minecraft server or leaks a Testing edition into paid hosting", () => {
+  const game = { slug:"minecraft", title:"Minecraft", status:"published" };
+  const editions = ["java","bedrock","other"].map(slug => ({gameSlug:game.slug, slug, isDefault:slug==="java"}));
+  for (const slug of ["java","bedrock"]) {
+    const ready = new Set(["minecraft-" + slug]);
+    expect(readyPublishedHostableCatalog([{...game,status:"testing"}], editions, [], ready).games).toEqual([]);
+    const eligible = readyPublishedHostableCatalog([game], editions, [], ready);
+    expect(hostableProfileStubs([], eligible.editions, eligible.games.map(g=>g.slug))).toEqual([
+      { key:"minecraft:"+slug, gameSlug:"minecraft", editionSlug:slug, recipeSlug:"minecraft-"+slug }
+    ]);
+  }
+});

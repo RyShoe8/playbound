@@ -202,6 +202,18 @@ describe("PlayBound Dedicated Basic slot pool", () => {
     expect((await CommunityServer.findById(id).lean())?.runtimeState).toBe("stopped");
   });
 
+  it("holds slots until the private worker confirms a requested stop", async () => {
+    const id = await make("xonotic:base", 8);
+    await startServer(userId, id);
+    await CommunityServer.updateOne({ _id:id }, { $set:{ desiredState:"stopped" } });
+    const { listManagedHostRooms } = await import("@/lib/gameHost/client");
+    vi.mocked(listManagedHostRooms).mockResolvedValueOnce({ ok:true, rooms:[], jobs:{ [id]:{ status:"pending", unreachable:true } } });
+    await reconcileDedicatedServers();
+    expect(await used()).toBe(8);
+    await reconcileDedicatedServers();
+    expect(await used()).toBe(0);
+  });
+
   it("recovers a crashed server without changing its identity", async () => {
     const id = await make("xonotic:base", 8);
     await startServer(userId, id);

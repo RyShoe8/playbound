@@ -167,10 +167,28 @@ export function slotCapEnforced(recipeSlug: string): boolean {
   return PLAYER_LIMIT_RECIPES.has(recipeSlug);
 }
 
+const privateRuntimeCaps = new Map<string,number>([
+  ["valheim:base",10], ["satisfactory:base",16], ["enshrouded:base",16], ["project-zomboid:base",32],
+  ["palworld:base",32], ["minecraft:java",64], ["minecraft:bedrock",64], ["rust:base",64],
+  ["ark-survival-evolved:base",64], ["7-days-to-die:base",64],
+]);
+
+export function privateProfileRuntime(key: string) {
+  if (!privateRuntimeCaps.has(key)) return null;
+  return key.startsWith("minecraft:") ? key.replace(":", "-") : key.split(":")[0];
+}
+
+// Limits shared by create, resize, restore, and the package picker. Vanilla
+// Valheim has a fixed ten-player ceiling and cannot enforce a smaller one.
+export function runtimeSlotCap(key: string) {
+  return key === "minecraft:base" ? 0 : privateRuntimeCaps.get(key) ?? Infinity;
+}
+
 /** Any whole number of purchased slots is valid, up to the game's verified cap. */
 export function allowedSlotSizes(tier: HostingTier, _game: TierGame, purchasedSlots: number, gameMaxPlayers?: number | null): number[] {
   const cap = gameMaxPlayers && gameMaxPlayers > 0 ? gameMaxPlayers : purchasedSlots;
-  const max = Math.min(tier.maxSlotsSold, purchasedSlots, cap);
+  const max = Math.min(tier.maxSlotsSold, purchasedSlots, cap, runtimeSlotCap(_game.profileKey));
+  if (_game.profileKey === "valheim:base") return max >= 10 ? [10] : [];
   return Array.from({ length: Math.max(0, Math.floor(max)) }, (_, i) => i + 1);
 }
 

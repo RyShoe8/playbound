@@ -95,6 +95,7 @@ export type GameHostRoom = {
 };
 
 export type ManagedHostStatus = {
+  unreachable?: boolean;
   status: "pending" | "recovering" | "running" | "failed" | "stopped";
   error?: string;
   room?: GameHostRoom;
@@ -125,6 +126,31 @@ export async function sendRvglLobbyControl(roomId: string, input: unknown): Prom
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not control lobby" };
   }
+}
+
+/** Private capacity belongs to paid hosting, never the public /health list. */
+export async function availablePrivateWorkers(): Promise<Array<{game:string; region:string; maxSlots:number}>> {
+  try {
+    const res = await hostFetch("/managed/capacity", {method:"GET"}, 8000);
+    if (!res?.ok) return [];
+    const { workers } = await res.json();
+    return Array.isArray(workers) ? workers.filter(w => typeof w?.game === "string" &&
+      typeof w.region === "string" && Number.isInteger(w.maxSlots) && w.maxSlots >= 2) : [];
+  } catch { return []; }
+}
+
+/** Claim a fresh, pre-isolated worker before a paid server is saved. No retry
+ * after a lost response: the operator must reconcile its one-use marker. */
+export async function claimPrivateHostRoom(gameSlug: string, regionKey: string, slots: number): Promise<string | null> {
+  try {
+    const res = await hostFetch("/managed/enroll", {
+      method: "POST", body: JSON.stringify({ gameSlug, regionKey, slots }),
+    });
+    if (!res || res.status !== 201) return null;
+    const data: unknown = await res.json();
+    if (!data || typeof data !== "object" || !("id" in data) || typeof data.id !== "string" || !/^[a-f0-9]{24}$/.test(data.id)) return null;
+    return data.id;
+  } catch { return null; }
 }
 
 export async function listManagedHostRooms(): Promise<

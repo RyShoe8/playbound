@@ -17,11 +17,11 @@ import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
 import CatalogGame from "@/lib/models/CatalogGame";
 import Edition from "@/lib/models/Edition";
 import { customerIdentityProfile } from "@/lib/gameHost/customerIdentity";
-import { listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } from "@/lib/gameHost/client";
+import { availablePrivateWorkers, claimPrivateHostRoom, listManagedHostRooms, requestManagedHostRoom, stopManagedHostRoom } from "@/lib/gameHost/client";
 import { allocateSlots, releaseSlots, RUNNABLE_STATUSES } from "./entitlement";
 import { authorizeServer, recordActivity } from "./access";
 import { applyLiveState } from "./liveControl";
-import { allowedSlotSizes, getTier, OPENRA_HOSTED_EDITIONS, slotCapEnforced, tierGame, type HostingTier } from "./tier";
+import { allowedSlotSizes, getTier, OPENRA_HOSTED_EDITIONS, privateProfileRuntime, runtimeSlotCap, slotCapEnforced, tierGame, type HostingTier } from "./tier";
 import { getHostableGame } from "@/lib/gameHost/catalog";
 import { isPendingDedicatedProfile } from "./pendingGames";
 import { customerRuntimeAllocation } from "./runtimeAllocation";
@@ -81,6 +81,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
     .filter((game): game is NonNullable<typeof game> => Boolean(game))]
     .filter((game, index, all) => all.findIndex((other) => other.profileKey === game.profileKey) === index)
     .filter((g) => g.profileKey !== "re-volt-rvgl:base" && g.enabled && g.newServerCreationEnabled && !isPendingDedicatedProfile(g.profileKey) && (!g.supportedRegions.length || g.supportedRegions.includes(regionKey)));
+  const capacity = games.some(g => privateProfileRuntime(g.profileKey)) ? await availablePrivateWorkers() : [];
   const profiles = await CommunityServerProfile.find({ key: { $in: games.map((g) => g.profileKey) } })
     .select({ key: 1, gameSlug: 1, editionSlug: 1, recipeSlug: 1, blockedReason: 1, verification: 1 })
     .lean();
@@ -95,6 +96,9 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
     const [gameSlug, edition] = g.profileKey.split(":");
     const profile = byKey.get(g.profileKey);
     const slug = profile?.gameSlug || gameSlug;
+    const privateGame = privateProfileRuntime(g.profileKey);
+    const limit = privateGame ? Math.max(0, ...capacity.filter(w => w.game === privateGame && w.region === regionKey)
+      .map(w => w.maxSlots)) : Infinity;
     return {
       profileKey: g.profileKey,
       gameSlug: slug,
@@ -102,7 +106,7 @@ export async function offeredGames(tier: HostingTier, regionKey: string, purchas
       editionTitle: editionNames.get(`${slug}:${profile?.editionSlug ?? edition}`) || (edition === "base" ? null : edition?.replace(/-/g, " ")),
       editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition),
       capEnforced: slotCapEnforced(profileRecipeSlug({ gameSlug: slug, editionSlug: profile?.editionSlug ?? (edition === "base" ? null : edition), recipeSlug: profile?.recipeSlug })),
-      sizes: allowedSlotSizes(tier, g, purchasedSlots, edition === "base" ? gameCaps.get(slug) : null).filter(n => n >= 2),
+      sizes: allowedSlotSizes(tier, g, Math.min(purchasedSlots, limit), edition === "base" ? gameCaps.get(slug) : null).filter(n => n >= 2),
     };
   }).filter((g) => g.sizes.length).sort((a, b) => a.gameTitle.localeCompare(b.gameTitle, undefined, { sensitivity: "base" }) || (a.editionTitle || "").localeCompare(b.editionTitle || ""));
 }
@@ -142,7 +146,14 @@ export async function createServer(
   }
   const profile = await CommunityServerProfile.findOne({ key: game.profileKey }).lean();
   const [, edition] = game.profileKey.split(":");
+  const privateRuntime = privateProfileRuntime(game.profileKey);
+  if (privateRuntime && (profile?.mod || (profile && profileRecipeSlug(profile) !== privateRuntime))) {
+    return fail("The server profile does not match this game's private runtime.", 409);
+  }
+  const assignment = privateRuntime ? await claimPrivateHostRoom(privateRuntime, sub.regionKey, slots) : null;
+  if (privateRuntime && !assignment) return fail("No private server is available for this game and size in your region. Your slots are unchanged.", 503);
   const server = await CommunityServer.create({
+    ...(assignment ? { _id: new Types.ObjectId(assignment) } : {}),
     // Permanent identity: never derived from the editable name.
     slug: `${gameSlug}-${randomBytes(4).toString("hex")}`,
     name,
@@ -267,6 +278,9 @@ export async function launchRoom(server: {
     return { status: "failed" as const, error: "This game is planned for Dedicated Basic but is not ready to host yet." };
   }
   const catalogGame = await CatalogGame.findOne({ slug: server.gameSlug }).select("maxPlayers").lean();
+  if (server.allocatedSlots > runtimeSlotCap(server.profileKey) || (server.profileKey === "valheim:base" && server.allocatedSlots !== 10)) {
+    return { status: "failed" as const, error: "Choose a supported server size before starting this game." };
+  }
   if (!server.editionSlug && catalogGame?.maxPlayers && server.allocatedSlots > catalogGame.maxPlayers) {
     return { status: "failed" as const, error: `This game supports at most ${catalogGame.maxPlayers} players. Stop this server and reduce its slots.` };
   }

@@ -9,6 +9,7 @@
  * default resource estimate. A community profile is optional for paid hosting;
  * it is created separately when an operator configures Community Hosting.
  */
+import { profileRecipeSlug } from "@/lib/communityHosting/profileRecipe";
 import dbConnect from "@/lib/db";
 import Edition from "@/lib/models/Edition";
 import CatalogGame from "@/lib/models/CatalogGame";
@@ -19,8 +20,9 @@ import { OPENRA_HOSTED_EDITIONS } from "./tier";
 import { editions as seedEditions } from "@/lib/data/editions";
 
 /** Every game the admin can put on a tier: hostable everywhere, plus the paid-plan-only games. */
+const privateCatalog = ["minecraft", "7-days-to-die", "ark-survival-evolved", "project-zomboid", "rust", "valheim", "satisfactory", "enshrouded", "palworld"];
 function tierSlugs(): string[] {
-  return [...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress" && slug !== "quake-ii-original"), "rimworld", "quake-ii-enhanced"];
+  return [...privateCatalog, ...HOSTABLE_SLUGS.filter((slug) => !HOSTABLE_SLUG_ALIASES[slug]), ...Object.keys(DEDICATED_ONLY_GAMES).filter(slug => slug !== "rimworld-together" && slug !== "open-fortress" && slug !== "quake-ii-original"), "rimworld", "quake-ii-enhanced"];
 }
 
 export type EditionRef = { gameSlug: string; slug: string; name?: string; features?: string[]; isDefault?: boolean };
@@ -44,14 +46,16 @@ export function readyGameHostSlugs(
 export function readyPublishedHostableCatalog(
   games: CatalogGameRef[], editions: EditionRef[], stored: StoredProfileRef[], readySlugs: ReadonlySet<string>
 ): { games: CatalogGameRef[]; editions: EditionRef[] } {
-  const eligibleGames = games.filter((game) => !isNonDedicatedCatalogGame(game.slug, game.title) && normalizeStatus(game) === "published" && (readySlugs.has(game.slug) || editions.some(e => e.gameSlug === game.slug && readySlugs.has(getPartyHostableGame(game.slug, e.slug)?.slug || ""))));
+  const minecraft = (e: EditionRef) => e.gameSlug === "minecraft" && ["java", "bedrock"].includes(e.slug)
+    && readySlugs.has(profileRecipeSlug({ gameSlug:e.gameSlug, editionSlug:e.slug }));
+  const eligibleGames = games.filter((game) => !isNonDedicatedCatalogGame(game.slug, game.title) && normalizeStatus(game) === "published" && (game.slug === "minecraft" ? editions.some(minecraft) : readySlugs.has(game.slug) || editions.some(e => e.gameSlug === game.slug && readySlugs.has(getPartyHostableGame(game.slug, e.slug)?.slug || ""))));
   const allowed = new Set(eligibleGames.map((game) => game.slug));
   const storedKeys = new Set(stored.map((profile) => profile.key));
-  const eligibleEditions = editions.filter((edition) => allowed.has(edition.gameSlug) &&
+  const eligibleEditions = editions.filter((edition) => allowed.has(edition.gameSlug) && (edition.gameSlug === "minecraft" ? minecraft(edition) :
     readySlugs.has(getPartyHostableGame(edition.gameSlug, edition.slug)?.slug || edition.gameSlug) &&
     (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced"].includes(edition.gameSlug) || Boolean(getPartyHostableGame(edition.gameSlug, edition.slug))) &&
     !edition.isDefault && edition.slug !== "official" && edition.slug !== "base" &&
-    (edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && ["hx-coop", "playbound-hx-coop"].includes(edition.slug)) || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc")));
+    (edition.features?.includes("Dedicated Servers") || storedKeys.has(`${edition.gameSlug}:${edition.slug}`) || (edition.gameSlug === "openra" && OPENRA_HOSTED_EDITIONS.has(edition.slug)) || (edition.gameSlug === "rimworld" && edition.slug === "rimworld-together") || (edition.gameSlug === "deus-ex-goty-edition" && ["hx-coop", "playbound-hx-coop"].includes(edition.slug)) || (edition.gameSlug === "soldier-of-fortune-platinum-edition" && edition.slug === "openmerc"))));
   return { games: eligibleGames, editions: eligibleEditions };
 }
 export type ProfileStub = {
@@ -70,9 +74,13 @@ export function hostableProfileStubs(stored: StoredProfileRef[], editions: Editi
     const key = `${gameSlug}:${editionSlug || "base"}`;
     if (storedKeys.has(key) || storedPairs.has(`${gameSlug}:${editionSlug || ""}`)) return;
     storedKeys.add(key);
-    stubs.push({ key, gameSlug, editionSlug, recipeSlug: getPartyHostableGame(gameSlug, editionSlug)?.slug || gameSlug });
+    stubs.push({ key, gameSlug, editionSlug, recipeSlug: profileRecipeSlug({ gameSlug, editionSlug }) });
   };
   for (const slug of slugs) {
+    if (slug === "minecraft") {
+      for (const e of editions) if (e.gameSlug === slug && ["java", "bedrock"].includes(e.slug)) add(slug, e.slug);
+      continue;
+    }
     if (!["rimworld", "deus-ex-goty-edition", "quake-ii-enhanced"].includes(slug)) add(slug, null);
     // "official"/"base" editions are the base game, already added above.
     for (const edition of editions) if (edition.gameSlug === slug && edition.slug !== "official" && edition.slug !== "base" && (!["deus-ex-goty-edition", "soldier-of-fortune-platinum-edition", "quake-ii-enhanced"].includes(slug) || getPartyHostableGame(slug, edition.slug))) add(slug, edition.slug);

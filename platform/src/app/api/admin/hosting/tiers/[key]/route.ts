@@ -4,12 +4,12 @@ import { z } from "zod";
 import dbConnect from "@/lib/db";
 import { requireAdminSession, requireAdminViewSession } from "@/lib/requireAdmin";
 import CommunityServerProfile from "@/lib/models/CommunityServerProfile";
-import { getTier, preservedPackagePrices, saveTier, slotCapEnforced, HOSTING_TIER_KEYS, retainLowerTierSelections, type HostingTierKey } from "@/lib/dedicatedHosting/tier";
+import { privateProfileRuntime, getTier, preservedPackagePrices, saveTier, slotCapEnforced, HOSTING_TIER_KEYS, retainLowerTierSelections, type HostingTierKey } from "@/lib/dedicatedHosting/tier";
 import { HOSTING_TIER_TAG } from "@/lib/dedicatedHosting/publicTier";
 import { HOSTING_INVENTORY_TAG } from "@/lib/dedicatedHosting/inventory";
 import { getEffectiveEnvelope } from "@/lib/communityHosting/reconcile";
 import { hostableProfileStubs, loadHostableEditionRefs, loadHostableCatalogRefs, readyPublishedHostableCatalog } from "@/lib/dedicatedHosting/hostableProfiles";
-import { fetchGameHostHealth } from "@/lib/gameHost/client";
+import { availablePrivateWorkers, fetchGameHostHealth } from "@/lib/gameHost/client";
 import { lastIdleTestReading } from "@/lib/gameHost/spawnTestSamples";
 import { basicSalesBlockers } from "@/lib/dedicatedHosting/salesReadiness";
 
@@ -83,9 +83,11 @@ export async function GET(_req: Request, ctx: Ctx) {
   const [editionRefs, catalogRefs, health] = await Promise.all([loadHostableEditionRefs(), loadHostableCatalogRefs(), fetchGameHostHealth()]);
   const readySlugs = new Set(health.configured ? Object.entries(health.health.gameStatus || {})
     .filter(([, status]) => status.ready).map(([slug]) => slug) : []);
+  const workers = await availablePrivateWorkers();
+  for (const w of workers) if (tier.regions.some(r=>r.key===w.region)) readySlugs.add(w.game);
   const eligible = readyPublishedHostableCatalog(catalogRefs, editionRefs, profiles, readySlugs);
   const eligibleKeys = new Set([
-    ...eligible.games.map((game) => `${game.slug}:base`),
+    ...eligible.games.filter(game => game.slug !== "minecraft").map((game) => `${game.slug}:base`),
     ...eligible.editions.map((edition) => `${edition.gameSlug}:${edition.slug}`),
   ]);
   const stubs = hostableProfileStubs(profiles, eligible.editions, eligible.games.map((game) => game.slug));
@@ -160,10 +162,16 @@ export async function PUT(req: Request, ctx: Ctx) {
     ]);
     const ready = new Set(health.configured ? Object.entries(health.health.gameStatus || {})
       .filter(([, status]) => status.ready).map(([slug]) => slug) : []);
+    const workers = newSelections.some(g => privateProfileRuntime(g.profileKey)) ? await availablePrivateWorkers() : [];
+    for (const w of workers) ready.add(w.game);
     const eligible = readyPublishedHostableCatalog(catalogRefs, editionRefs, stored, ready);
-    const keys = new Set([...eligible.games.map((game) => `${game.slug}:base`),
+    const keys = new Set([...eligible.games.filter(game => game.slug !== "minecraft").map((game) => `${game.slug}:base`),
       ...eligible.editions.map((edition) => `${edition.gameSlug}:${edition.slug}`)]);
-    const ineligible = newSelections.find((game) => !keys.has(game.profileKey));
+    const ineligible = newSelections.find((game) => {
+      const runtime = privateProfileRuntime(game.profileKey);
+      return !keys.has(game.profileKey) || (runtime && !workers.some(w => w.game === runtime &&
+        (game.supportedRegions.length ? game.supportedRegions : parsed.data.regions.map(r => r.key)).includes(w.region)));
+    });
     if (ineligible) return NextResponse.json({ error: `${ineligible.profileKey} must be published and VPS-ready before subscription enrollment` }, { status: 409 });
   }
   const inheritedGames = await retainLowerTierSelections(key as HostingTierKey, { ...previous, ...parsed.data, packages });

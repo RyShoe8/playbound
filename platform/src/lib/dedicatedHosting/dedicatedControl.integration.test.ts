@@ -16,6 +16,8 @@ vi.mock("@/lib/db", () => ({ default: async () => undefined }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/lib/mailer", () => ({ sendMail: vi.fn(async () => undefined) }));
 vi.mock("@/lib/gameHost/client", () => ({
+  availablePrivateWorkers: vi.fn(async () => [{game:"minecraft-java",region:"us-central",maxSlots:6},{game:"minecraft-bedrock",region:"other",maxSlots:12}]),
+  claimPrivateHostRoom: vi.fn(async () => String(new Types.ObjectId())),
   requestManagedHostRoom: vi.fn(async (opts: { communityServerId: string; customerOwned?: boolean; settings?: Record<string, unknown> }) => {
     launches.push(opts);
     // Every spawn gets a new room id, as the real agent does.
@@ -41,7 +43,7 @@ import User from "@/lib/models/User";
 import DedicatedSubscription from "@/lib/models/DedicatedSubscription";
 import CommunityServer from "@/lib/models/CommunityServer";
 import ServerActivity from "@/lib/models/ServerActivity";
-import { createServer, startServer, stopServer, deleteServer, updateServer } from "./servers";
+import { offeredGames, createServer, startServer, stopServer, deleteServer, updateServer } from "./servers";
 import { applyControlSettings, getControl, kickPlayer, listPlayers, runConsole } from "./control";
 import { grantAccess, revokeAccess } from "./access";
 import { authorizeServer } from "./access";
@@ -60,12 +62,17 @@ async function user(name: string) {
   return String(u._id);
 }
 
+const privateCases = [
+  "minecraft:java", "minecraft:bedrock", "7-days-to-die:base", "ark-survival-evolved:base",
+  "palworld:base", "project-zomboid:base", "rust:base", "satisfactory:base", "enshrouded:base", "valheim:base",
+  "factorio:base", "counter-strike-2:base",
+];
 beforeAll(async () => {
   mongo = await MongoMemoryServer.create();
   await mongoose.connect(mongo.getUri(), { dbName: "dedicated-control-test" });
   const tier = await getTier();
   await saveTier("basic", {
-    games: [...tier.games, { ...tier.games[0], profileKey: "openarena:base" }, { ...tier.games[0], profileKey: "teeworlds:base" }].map((g) => ({ ...g, enabled: true })),
+    games: [...tier.games, ...privateCases.map(profileKey => ({...tier.games[0], profileKey})), { ...tier.games[0], profileKey: "openarena:base" }, { ...tier.games[0], profileKey: "teeworlds:base" }].map((g) => ({ ...g, enabled: true })),
   });
   ids.owner = await user("Owner");
   ids.admin = await user("Admin");
@@ -94,6 +101,38 @@ beforeEach(async () => {
 });
 
 describe("customer Server Control", () => {
+  it("offers only the sizes and editions with private capacity in this region", async () => {
+    const games = await offeredGames(await getTier(), "us-central", 16);
+    expect(games.filter(g => g.gameSlug === "minecraft")).toMatchObject([
+      { profileKey:"minecraft:java", sizes:[2,3,4,5,6] }
+    ]);
+    expect(games.some(g => g.gameSlug === "valheim")).toBe(false);
+  });
+  it("fails closed on exhausted private capacity without allocating subscription slots", async () => {
+    const { claimPrivateHostRoom } = await import("@/lib/gameHost/client");
+    vi.mocked(claimPrivateHostRoom).mockResolvedValueOnce(null);
+    const result = await createServer(ids.owner, {profileKey:"minecraft:bedrock", slots:4, name:"Test"});
+    expect(result.status).toBe(503);
+    expect(await CommunityServer.countDocuments({gameSlug:"minecraft"})).toBe(0);
+    expect(launches).toHaveLength(0);
+  });
+  it.each(privateCases)("provisions, restricts and stops %s with the paid subscription", async profileKey => {
+    const [game, edition] = profileKey.split(":");
+    const slots = game === "valheim" ? 10 : 8;
+    const result = await createServer(ids.owner, {profileKey, slots, name:"Private test"});
+    if ("error" in result) throw Error(result.error);
+    const id = String(result.server._id);
+    expect(await startServer(ids.stranger, id)).toHaveProperty("error");
+    expect(launches).toHaveLength(0);
+    expect(await startServer(ids.owner, id)).toMatchObject({ok:true});
+    expect(launches.at(-1)).toMatchObject({communityServerId:id, customerOwned:true,
+      gameSlug:game === "minecraft" ? "minecraft-" + edition : game, editionSlug:edition === "base" ? null : edition,
+      settings:{maxPlayers:slots}});
+    expect(await stopServer(ids.stranger, id)).toHaveProperty("error");
+    expect(rooms.has(id)).toBe(true);
+    expect(await stopServer(ids.owner, id)).toMatchObject({ok:true});
+    expect(rooms.has(id)).toBe(false);
+  });
   it("claims a stopped server's scheduled configuration backup once across concurrent workers", async () => {
     const now = new Date("2026-10-15T06:15:00Z");
     expect(await saveMaintenance(ids.owner, serverId, { enabled: true, action: "configuration-backup", hourUTC: 6, daysUTC: [4] })).toMatchObject({ ok: true });
