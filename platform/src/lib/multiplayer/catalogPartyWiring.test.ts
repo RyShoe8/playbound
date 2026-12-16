@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { getMultiplayerAdapter, getVirtualLanConfig, getOfficialPartySteps } from "./adapters";
 import { couchOnlyGameSlugs, hostModesFor, resolvedHostMode } from "./hostModes";
-import { COUCH_PARTY_SLUGS } from "./partyAdapterSlugs";
+import { COUCH_PARTY_SLUGS, guidedPartySlugs, isPartyAdapterSlug } from "./partyAdapterSlugs";
 import { partyMaxPlayersBySlug } from "@/lib/data/partyMaxPlayers";
 
 describe("curated online services and local co-op", () => {
+  it.each([...guidedPartySlugs])("offers %s with actual native steps and no managed-room prompts", slug => {
+    expect(isPartyAdapterSlug(slug)).toBe(true);
+    expect(getOfficialPartySteps(slug, null).length).toBeGreaterThan(0);
+    expect(getOfficialPartySteps(slug, "couch")).toEqual([]);
+    expect(getOfficialPartySteps(slug, "dedicated")).toEqual([]);
+  });
+
   it("supplies native lobby instructions only for the active connection mode", () => {
     expect(getOfficialPartySteps("ballisticng", null).length).toBeGreaterThan(0);
     for (const mode of ["couch", "self", "public", "dedicated"] as const) {

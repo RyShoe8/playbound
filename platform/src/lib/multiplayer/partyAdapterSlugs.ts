@@ -123,42 +123,61 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
 import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
 export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES]);
 
-/**
- * Start Party eligibility, catalog first: `integrations.party.enabled` decides
- * when set; otherwise any non-official catalog adapter or couch mode counts;
- * otherwise the lists above.
- */
-const guidedPartySlugs = new Set([
+export const guidedPartySlugs: ReadonlySet<string> = new Set([
   "7-days-to-die",
   "among-us",
   "ark-survival-ascended",
   "ark-survival-evolved",
   "arma-3",
   "dayz",
+  "defilade",
+  "descent",
   "diablo-hellfire",
+  "drift-legends-2",
+  "eden-daoc-net-fight-for-your-realm",
   "enshrouded",
   "eve-online",
+  "fishing-planet",
   "fistful-of-frags",
   "goose-goose-duck",
   "grand-theft-auto-v-legacy",
   "hearthstone",
   "marvel-rivals",
+  "mechwarrior-living-legends",
+  "microsoft-allegiance",
   "minecraft",
+  "monster-hunter-frontier",
   "no-more-room-in-hell",
   "omega-strikers",
   "openspades",
   "palworld",
+  "pokemon-dawn-of-darkness",
+  "poolsim",
+  "populous-reincarnated",
   "project-reality-bf2",
   "project-zomboid",
   "risk-of-rain-2",
   "rust",
   "ryzom",
+  "s-t-a-l-k-e-r-clear-sky",
   "satisfactory",
+  "seven-kingdoms-ancient-adversaries",
+  "sky-children-of-the-light",
+  "sport-animals",
+  "star-conflict",
   "star-trek-online",
+  "star-wars-empire-at-war-gold-pack",
   "star-wars-jedi-knight-ii",
   "star-wars-jedi-knight-jedi-academy",
+  "steel-legions",
+  "supreme-commander-gold-edition",
   "sven-co-op",
+  "swat-4-gold-edition",
+  "the-ur-quan-masters",
+  "theotown",
   "ultimate-chicken-horse",
+  "umamusume-pretty-derby",
+  "unmech3",
   "unreal-tournament",
   "valheim",
   "villagers-and-heroes",
@@ -167,6 +186,11 @@ const guidedPartySlugs = new Set([
   "widelands"
 ]);
 
+/**
+ * Start Party eligibility, catalog first: `integrations.party.enabled` decides
+ * when set; otherwise any non-official catalog adapter or couch mode counts;
+ * otherwise the lists above.
+ */
 export function isPartyAdapterSlug(slug: string | null | undefined): boolean {
   if (!slug) return false;
   const key = slug.toLowerCase();
