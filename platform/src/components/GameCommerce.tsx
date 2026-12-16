@@ -12,7 +12,7 @@ import { TelemetryAnchor } from "@/components/TelemetryAnchor";
 import { useGameTier } from "@/components/AccessTiersProvider";
 import { cn } from "@/lib/utils";
 import { SaleBadge } from "@/components/SaleBadge";
-import type { PhysicalCopy } from "@/lib/commerce/marketplaceSearch";
+import { ebaySearchLink, type PhysicalCopy } from "@/lib/commerce/marketplaceSearch";
 import { useDevice } from "@/hooks/useDevice";
 
 export type { StoreAffiliateMap };
@@ -184,14 +184,16 @@ export function GameCommerce({
   marketplaceOnly?: boolean;
 }) {
   // Same device detection as the site's platform filter.
-  const copies = useDevice().type === "macos" ? macCopies : pcCopies;
+  const mac = useDevice().type === "macos";
+  const copies = mac ? macCopies : pcCopies;
+  const search = game.title?.trim() ? ebaySearchLink(game, mac ? "mac" : "pc", affiliates) : null;
   const paid = gameRequiresPurchase(game.access);
   const buy = marketplaceOnly ? null : bestPurchase(game.access);
   const sources = marketplaceOnly ? [] : activeOffers(game.access).slice().sort((a, b) => a.priceCents - b.priceCents);
   const tier = useGameTier(game.slug);
   const required = marketplaceOnly ? [] : tier.requires.filter((r) => r.slug && r.slug !== game.slug);
 
-  if ((!paid || marketplaceOnly) && !copies.length && !buy && !sources.length && !required.length) return null;
+  if ((!paid || marketplaceOnly) && !copies.length && !search && !buy && !sources.length && !required.length) return null;
 
   const sale = offerSale(buy, game.access);
 
@@ -298,7 +300,7 @@ export function GameCommerce({
         </ul>
       ) : null}
 
-      {copies.length > 0 && <div className="mt-4 border-t border-border pt-4">
+      {copies.length > 0 ? <div className="mt-4 border-t border-border pt-4">
         <h3 className="text-sm font-semibold">Physical copies · eBay</h3>
         {copies.slice(0, 2).map(copy => <TelemetryAnchor
           key={copy.id} href={copy.url} target="_blank"
@@ -315,7 +317,20 @@ export function GameCommerce({
           {!paid ? " This game is available to play free. A marketplace purchase is optional." : ""}
           {copies.some(c => c.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}
         </p>
-      </div>}
+      </div> : search && (
+        <div className="mt-4 border-t border-border pt-4">
+          <TelemetryAnchor href={search.url} target="_blank" event="purchase_clicked"
+            properties={{ gameSlug: game.slug, retailer: "eBay", affiliate: search.affiliate, surface: "physical_search" }}
+            rel={search.affiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-5 text-sm font-semibold hover:border-primary">
+            Search eBay for {mac ? "Mac" : "PC"} copies <ExternalLink className="size-4" />
+          </TelemetryAnchor>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {paid ? "" : "This game is free to play. Buying a copy is optional. "}Check availability, edition and activation on eBay.
+            {search.affiliate && " PlayBound may earn a commission from qualifying purchases."}
+          </p>
+        </div>
+      )}
       {paid && !marketplaceOnly ? <p className="mt-4 text-xs text-muted-foreground">
         Buy this game from a store above. Already own it? Use Add to Library and
         the PlayBound launcher will find it on your PC.

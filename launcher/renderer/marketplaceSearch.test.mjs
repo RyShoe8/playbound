@@ -88,3 +88,17 @@ test("a Mac launcher shows the Mac listings, others the PC ones", () => {
     delete globalThis.window.playbound.platform;
   }
 });
+
+test("search remains available to owners when eBay inventory is unavailable", () => {
+  const commerce = { requiresPurchase: false, ebaySearch: { pc: { url: "https://www.ebay.com/sch/i.html?_nkw=Example+PC", affiliate: true }, mac: { url: "https://www.ebay.com/sch/i.html?_nkw=Example+Mac" } } };
+  const prior = window.playbound.platform;
+  try {
+    for (const [os, label] of [["windows","PC"],["linux","PC"],["macos","Mac"]]) {
+      window.playbound.platform = { getOS: () => os };
+      const html = buildGameCommerceHtml({ title:"Example", commerce }, {owned:true});
+      assert.ok(html.includes("Search eBay for " + label + " copies"));
+      assert.ok(html.includes("Example+" + label));
+      assert.doesNotMatch(html, /Includes listed US shipping/);
+    }
+  } finally { window.playbound.platform = prior; }
+});

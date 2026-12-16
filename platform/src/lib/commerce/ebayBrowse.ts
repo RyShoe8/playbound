@@ -21,7 +21,13 @@ export function ebayBrowseConfigured(env: NodeJS.ProcessEnv = process.env) {
 let cachedToken: { value: string; expiresAt: number } | null = null;
 
 /** Application token (client credentials). eBay issues them for two hours; reuse until 5 min before expiry. */
-async function appToken(fetchImpl: typeof fetch, now = Date.now()): Promise<string> {
+let pendingToken: Promise<string> | undefined;
+function appToken(fetchImpl: typeof fetch): Promise<string> {
+  // Both platform searches start together. Share the credential exchange.
+  return pendingToken ??= requestToken(fetchImpl).finally(() => { pendingToken = undefined; });
+}
+
+async function requestToken(fetchImpl: typeof fetch, now = Date.now()): Promise<string> {
   if (cachedToken && cachedToken.expiresAt > now) return cachedToken.value;
   const id = process.env.EBAY_CLIENT_ID!.trim();
   const secret = process.env.EBAY_CLIENT_SECRET!.trim();
@@ -35,7 +41,11 @@ async function appToken(fetchImpl: typeof fetch, now = Date.now()): Promise<stri
     cache: "no-store",
     signal: AbortSignal.timeout(3000),
   });
-  if (!response.ok) throw new Error(`eBay token request returned HTTP ${response.status}`);
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null);
+    const code = detail?.error === "invalid_client" ? " (invalid_client, check production App ID and Cert ID)" : "";
+    throw new Error(`eBay token request returned HTTP ${response.status}${code}`);
+  }
   const body = (await response.json()) as { access_token?: string; expires_in?: number };
   if (!body.access_token) throw new Error("eBay token response had no access_token");
   cachedToken = { value: body.access_token, expiresAt: now + Math.max(60, (body.expires_in ?? 7200) - 300) * 1000 };
@@ -97,7 +107,7 @@ export async function searchEbayBrowse(game: string, platform: CopyPlatform = "p
       "x-ebay-c-enduserctx": "contextualLocation=country%3DUS",
     },
     cache: "no-store",
-    signal: AbortSignal.timeout(3000),
+    signal: AbortSignal.timeout(5500),
   });
   if (response.status === 401) cachedToken = null;
   if (!response.ok) throw new Error(`eBay Browse search returned HTTP ${response.status}`);
@@ -107,3 +117,5 @@ export async function searchEbayBrowse(game: string, platform: CopyPlatform = "p
   console.info(`[physical-copies] eBay Browse "${game}" (${platform}): ${items.length} results, ${kept.length} shown`);
   return kept;
 }
+
+export { appToken as ebayApplicationToken };

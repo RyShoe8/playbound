@@ -352,11 +352,11 @@ export async function GamePageFrame({
                 <GameEnhancementChips game={game} editions={editions} />
               </Suspense>
             </div>
-            <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2 [&>:is(a,button)]:h-11 [&>:is(a,button)]:px-5 [&>:is(a,button)]:text-[15px] [&>:is(a,button)>svg]:size-[18px]">
               <Suspense fallback={<GameHeroActionsFallback game={game} choosable={choosable} />}>
                 <GameHeroActions game={game} choosable={choosable} />
               </Suspense>
-              <ShareButtons url={`${SITE_URL}/games/${game.slug}`} title={game.title} text={game.tagline} kind="game" slug={game.slug} tone="onImage" />
+              <ShareButtons url={`${SITE_URL}/games/${game.slug}`} title={game.title} text={game.tagline} kind="game" slug={game.slug} tone="onImage" className="[&>button]:h-11 [&>button]:px-5 [&>button]:text-[15px] [&>button>svg]:size-[18px]" />
             </div>
           </div>
 
