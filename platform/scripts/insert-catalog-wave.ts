@@ -171,6 +171,18 @@ export async function validateWaveValues(wave: Wave): Promise<void> {
   if (problems.length) throw new Error(`Catalog wave schema validation failed before writes:\n${problems.join("\n")}`);
 }
 
+// Optional integration children must be absent when cleared. A literal null
+// invalidates the strict integration schema, hiding unrelated sibling settings.
+export function catalogFieldUpdate(fields: Fields) {
+  if (fields["integrations.playerCounter"] !== null) return { $set: fields };
+  const rest = { ...fields };
+  delete rest["integrations.playerCounter"];
+  return {
+    ...(Object.keys(rest).length ? { $set: rest } : {}),
+    $unset: { "integrations.playerCounter": 1 as const },
+  };
+}
+
 async function main() {
   const command = process.argv[2];
   if ((command !== "--check" && command !== "--apply") || process.argv.length !== 3) {
@@ -232,7 +244,7 @@ async function main() {
 
   for (const { op, current } of pending) {
     const filter = { ...filterFor(op), ...expectedFilter(op.expected, current) };
-    const update = { $set: op.set };
+    const update = catalogFieldUpdate(op.set);
     const options = { upsert: false, runValidators: true, timestamps: false };
     const result = op.kind === "game"
       ? await CatalogGame.updateOne(filter, update, options)
