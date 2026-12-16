@@ -42,11 +42,33 @@ export { collections,  };
 
 type LeanGame = Record<string, unknown>;
 
+// Client app IDs only. Never infer an install ID from a population counter:
+// a mobile title can reference its desktop sibling there.
+const externalSteamClients = new Map([
+  ["ballisticng", "473770"],
+  ["barotrauma", "602960"],
+  ["factorio", "427520"],
+  ["necesse", "1169040"],
+]);
+
 function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
   const fromDoc = doc?.launcherInstall as LauncherInstall | null | undefined;
   const seed = seedBySlug.get(game.slug)?.launcherInstall || launcherInstallBySlug[game.slug];
   if (fromDoc?.enabled && fromDoc?.kind) {
     const merged: LauncherInstall = { ...fromDoc };
+    if (merged.kind === "external") {
+      // Empty CMS defaults can shadow curated store detection. Keep the
+      // destination and all explicit hints, including third-party overrides.
+      if (seed?.kind === "external" && !merged.knownExePaths?.length && !merged.exeHint &&
+          seed.knownExePaths?.length && seed.knownExePaths.every(name => /^[a-z0-9_. -]+\.exe$/i.test(name))) {
+        merged.knownExePaths = [...seed.knownExePaths];
+      }
+      const steamId = externalSteamClients.get(game.slug);
+      if (steamId && !merged.steamAppId && (!game.steamAppId || String(game.steamAppId) === steamId) &&
+          !/^(?:steam:|https?:\/\/store\.steampowered\.com\/app\/)/i.test(merged.url ?? "")) {
+        merged.steamAppId = steamId;
+      }
+    }
     if (!merged.connectArgs?.length && seed?.connectArgs?.length) {
       merged.connectArgs = seed.connectArgs;
     }

@@ -102,7 +102,7 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
     if (!present(recipe.url)) return { status: "failed", detail: "External install has no destination" };
     const steam = /^\d+$/.test(recipe.steamAppId ?? "") ||
       /^https?:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(recipe.url ?? "") ||
-      /^steam:\/\/(?:install|run|rungameid)\/\d+/i.test(recipe.url ?? "");
+      /^steam:\/\/(?:install|store|run|rungameid)\/\d+/i.test(recipe.url ?? "");
     if (steam) return { status: "live", detail: "Install through Steam (purchase if required); detect the installed copy from Steam's library" };
     const hints = platform === "windows"
       ? present(recipe.exeHint) || Boolean(recipe.knownExePaths?.length || recipe.registryTitles?.length)
