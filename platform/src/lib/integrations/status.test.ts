@@ -199,6 +199,20 @@ it("requires a configured Windows edition for publisher-only clients", () => {
   expect(check([{ ...riot, status: "archived" }])).toBe("todo");
 });
 
+it("limits the session-only Glest result to the original 3.2.2 Windows installer", () => {
+  const slug = "glest-and-glest-advanced-engine";
+  const classic = {
+    enabled: true, kind: "direct-installer" as const, exeHint: "glest.exe",
+    url: "https://sourceforge.net/projects/glest/files/glest%20installer%20win32/3.2.2/glest_3.2.2.exe/download",
+  };
+  const check = (changes: Partial<Game> = {}, editions: Edition[] = []) =>
+    computeGameIntegrations({game:game({slug, launcherInstall:classic, ...changes}), editions, modCount:0},none).systems.cloudSaves;
+  expect(check()).toMatchObject({status:"na", detail:expect.stringContaining("Classic Glest 3.2.2")});
+  expect(check({launcherInstall:{...classic,url:"https://example.org/gae.exe"}}).status).toBe("todo");
+  expect(check({platforms:["Windows","Linux"]}).status).toBe("todo");
+  expect(check({}, [{slug:"gae",isDefault:true} as Edition]).status).toBe("todo");
+});
+
 it("reports the classic Quake II server only when the Original edition is present", () => {
   const slug = "quake-ii-enhanced";
   const check = (editions: Edition[]) => computeGameIntegrations({

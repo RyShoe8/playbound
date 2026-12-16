@@ -136,7 +136,19 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : e("na", desktop ? "None recorded" : "Not a desktop install");
 
   // Cloud saves
-  const exclusion = saveExclusion(slug);
+  // sources21-0.json traces classic Glest's New Game and BattleEnd flows.
+  // The combined catalog title also names GAE, which has its own save system.
+  const installer = game.launcherInstall;
+  const classicGlest = slug === "glest-and-glest-advanced-engine" &&
+    installer?.enabled && installer.kind === "direct-installer" &&
+    installer.url === "https://sourceforge.net/projects/glest/files/glest%20installer%20win32/3.2.2/glest_3.2.2.exe/download" &&
+    installer.exeHint === "glest.exe" && !installer.urlLinux && !installer.urlMac &&
+    !installer.urlLinuxArm64 && !installer.urlMacX64 &&
+    game.platforms?.length === 1 && game.platforms[0].toLowerCase() === "windows" &&
+    editions.every(ed => ed.virtual);
+  const exclusion = classicGlest
+    ? "Classic Glest 3.2.2 ends each match at the results screen. There is no resumable match to sync. Glest Advanced Engine is a separate release."
+    : saveExclusion(slug);
   systems.cloudSaves = !desktop
     ? e("na", "Not a desktop install")
     : enhancementKeys.has("cloud_saves")
