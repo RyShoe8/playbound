@@ -70,6 +70,11 @@ function resolveControlsForGame(slug, catalogEntry = null, editionSlug = null) {
   // Standalone engines can have an existing controls record under their
   // original game slug. Do not substitute the DOS interface for the remake.
   if (slug === "simcity-2000" && editionSlug === "opensc2k") return getGameControls(editionSlug);
+  if (slug === "minecraft" && ["java", "minecraft-java"].includes(editionSlug)) {
+    const controls = getGameControls(slug);
+    return { schemes: (controls?.schemes || []).filter(row => row.scheme === "keyboard"),
+      notes: "Vanilla Java Edition uses keyboard and mouse. Bedrock gamepad bindings do not apply." };
+  }
   // 1. Entry controls if available
   if (catalogEntry?.controls && Array.isArray(catalogEntry.controls.schemes) &&
       (catalogEntry.controls.schemes.length > 0 || catalogEntry.controls.notes)) {

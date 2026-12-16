@@ -13892,7 +13892,7 @@ ipcMain.on("gamepad-bridge-frame", (_event, frame) => gamepadBridge.applyInputFr
 ipcMain.handle("get-controller-support", (_event, slug, editionSlug = null) => {
   try {
     const { controllerSupportFor } = require("./services/gameControllerConfig");
-    const known = controllerSupportFor(slug);
+    const known = controllerSupportFor(slug, editionSlug);
     const game = loadState()[slug];
     const installed = editionSlug ? game?.editions?.[editionSlug] : game;
     return known.kind !== "unknown" ? known : require("./services/storeControllerSupport").storeControllerSupport(installed) || known;
