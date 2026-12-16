@@ -14,6 +14,17 @@ const supported = new Set([
   "poolsim", "property-rush", "tinywind", "warframe-mobile", "zeldamon",
 ]);
 
+// These clients have usable acquisition routes but no reliable process or
+// server count. Admins can check in during an internal catalog play session.
+const internalSessions = new Set([
+  "frontline-zero", "pokemon-redstone", "eden-daoc-net-fight-for-your-realm",
+  "mechwarrior-living-legends", "populous-reincarnated",
+]);
+
+export function hasInternalCheckins(slug: string, status?: string) {
+  return (status === "draft" || status === "watchlist") && internalSessions.has(slug) && supported.has(slug);
+}
+
 export function hasCheckins(slug: string) {
   return supported.has(slug);
 }

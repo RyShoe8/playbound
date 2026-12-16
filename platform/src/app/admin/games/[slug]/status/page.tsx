@@ -1,3 +1,5 @@
+import { GameCheckin } from "@/components/GameCheckin";
+import { hasInternalCheckins } from "@/lib/gameCheckins";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -37,6 +39,9 @@ export default async function AdminGameStatusPage({ params }: { params: Promise<
           <Link href="/admin/games/integrations" prefetch={false} className="btn-secondary whitespace-nowrap">All games</Link>
         </div>
       </div>
+      {hasInternalCheckins(slug, report.catalogStatus) && report.systems.install.status === "live" && (
+        <GameCheckin key={slug} slug={slug} internal />
+      )}
       <GameIntegrationStatus report={report} />
       {runs.length > 0 && (
         <section className="space-y-3">

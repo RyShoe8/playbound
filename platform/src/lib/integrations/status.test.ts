@@ -41,6 +41,15 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it("labels internal counts honestly and requires a working install", () => {
+    const counter = (over: Partial<Game>) => computeGameIntegrations({
+      game: game({slug:"frontline-zero", status:"draft", features:["Multiplayer"], ...over}),
+      editions:[], modCount:0,
+    },none).systems.playerCounter;
+    expect(counter({}).detail).toContain("Admin-only");
+    expect(counter({launcherInstall:undefined,website:undefined}).status).toBe("todo");
+  });
+
   it("offers check-ins for the published PDoD revival without counting patcher launches", () => {
     const counter = (status: "draft" | "published") => computeGameIntegrations({
       game: game({ status, slug: "pokemon-dawn-of-darkness", features: ["Multiplayer"] }),

@@ -3,7 +3,7 @@ import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
 import { getPresenceViewer } from "@/lib/presenceAuth";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
-import { activeCheckins, checkinChange, hasCheckins } from "@/lib/gameCheckins";
+import { activeCheckins, checkinChange, hasCheckins, hasInternalCheckins } from "@/lib/gameCheckins";
 
 type Context = { params: Promise<{ slug: string }> };
 type Row = { _id: string; slug: string; expiresAt: Date };
@@ -21,15 +21,19 @@ async function handle(req: Request, context: Context) {
   const user = viewer?.id;
   if (writing && !user) return new Response(null, { status: 401 });
   const db = await dbConnect();
-  const allowed = viewer?.includeTesting ? ["published", "testing", "ready"] : ["published"];
+  const internal = new URL(req.url).searchParams.get("scope") === "admin";
+  if (internal && (!viewer?.adminSession || !user)) {
+    return new Response(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  }
+  const allowed = internal ? ["draft", "watchlist"] : viewer?.includeTesting ? ["published", "testing", "ready"] : ["published"];
   const game = await CatalogGame.findOne({ slug, status: { $in: allowed } }).select("status").lean();
-  if (!game || !game.status || !allowed.includes(game.status)) {
+  if (!game || !game.status || !allowed.includes(game.status) || (internal && !hasInternalCheckins(slug, game.status))) {
     return new Response(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
   }
   // Preview traffic must never appear publicly, even during a release.
   const preview = game.status !== "published";
-  const scope = preview ? "preview:" + slug : slug;
-  const identity = preview && user ? "preview:" + user : user;
+  const scope = internal ? "admin:" + slug : preview ? "preview:" + slug : slug;
+  const identity = internal && user ? "admin:" + user : preview && user ? "preview:" + user : user;
   const rows = db.connection.collection<Row>("gamecheckins");
   const now = new Date();
   if (writing && user && identity) {

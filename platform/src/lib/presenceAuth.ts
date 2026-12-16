@@ -14,7 +14,7 @@ export async function getPresenceUserId(req?: Request): Promise<string | null> {
 export async function getPresenceViewer(req?: Request) {
   try {
     const session = await getServerSession(authOptions);
-    if (session?.user?.id) return { id: session.user.id, includeTesting: canAccessTesting(session.user) };
+    if (session?.user?.id) return { id: session.user.id, adminSession: session.user.role === "admin", includeTesting: canAccessTesting(session.user) };
   } catch (err) {
     // Let Next's own control-flow errors through — see unstable_rethrow.
     unstable_rethrow(err);

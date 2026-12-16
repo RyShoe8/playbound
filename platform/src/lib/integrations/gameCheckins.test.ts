@@ -77,6 +77,30 @@ it.each(["ready","testing"])("isolates %s activity and blocks both reads and wri
   expect(db.countDocuments.mock.calls.at(-1)?.[0].slug).toBe("battle-drones");
   db.user.mockResolvedValue({id:"player",includeTesting:false});
 });
+it.each(["watchlist","draft"])("isolates %s admin sessions from testers and release counts", async status => {
+  const target = context("frontline-zero");
+  const url = origin + "/api/games/frontline-zero/checkin?scope=admin";
+  const start = () => new Request(url,{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({action:"start"})});
+  const admin = { id:"admin1", adminSession:true, includeTesting:true };
+  db.game.mockResolvedValue({status});
+  db.user.mockResolvedValueOnce({id:"tester",includeTesting:true});
+  expect((await POST(start(),target)).status).toBe(404);
+  db.user.mockResolvedValueOnce(admin);
+  expect((await POST(post("start"),target)).status).toBe(404);
+  db.user.mockResolvedValueOnce(admin);
+  expect((await GET(new Request(url),target)).status).toBe(200);
+  expect(db.updateOne).not.toHaveBeenCalled();
+  db.user.mockResolvedValueOnce(admin);
+  expect((await POST(start(),target)).status).toBe(200);
+  expect(db.updateOne).toHaveBeenCalledWith({_id:"admin:admin1"},{$set:expect.objectContaining({slug:"admin:frontline-zero"})},{upsert:true});
+  db.game.mockResolvedValue({status:"published"});
+  db.user.mockResolvedValueOnce(admin);
+  expect((await POST(start(),target)).status).toBe(404);
+  expect(db.updateOne).toHaveBeenCalledTimes(1);
+  await GET(new Request(origin),target);
+  expect(db.countDocuments.mock.calls.at(-1)?.[0].slug).toBe("frontline-zero");
+});
+
 it.each(["watchlist","playtest","draft"])("keeps %s inaccessible even to testers", async status => {
   db.game.mockResolvedValueOnce({status});
   db.user.mockResolvedValueOnce({id:"player",includeTesting:true});

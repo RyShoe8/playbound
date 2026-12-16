@@ -1,5 +1,5 @@
 import { gogPresenceProduct } from "../gogPresence";
-import { hasCheckins } from "../gameCheckins";
+import { hasCheckins, hasInternalCheckins } from "../gameCheckins";
 import { isNonDedicatedCatalogGame } from "../gameHost/nonDedicatedCatalog";
 import { windowsGameplayClients } from "../gameplayClients";
 import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
@@ -261,6 +261,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       ? e("live", (slug === "minecraft" ? "Bedrock only. " : "") + "PlayBound launcher only. Signed-in Windows players running a recognized game executable. No server occupancy or global count.", "Presence / gameplayClients")
     : launcherCounter
       ? e("live", "PlayBound launcher only. Counts signed-in players with a recent gameplay heartbeat. No global count.", "Presence / liveActivity")
+    : hasInternalCheckins(slug, game.status) && systems.install.status === "live"
+      ? e("live", "Admin-only voluntary check-ins during internal play sessions. No public count, Steam total or automatic tracking.", "GameCheckin / admin status")
     : hasCheckins(slug) && ["published", "ready", "testing"].includes(game.status ?? "") && systems.install.status === "live"
       ? e("live", (game.status === "published" ? "" : "Private tester preview. ") + "Voluntary PlayBound player check-ins over the past 15 minutes. No automatic telemetry or global count.", "GameCheckin")
     : game.steamAppId
