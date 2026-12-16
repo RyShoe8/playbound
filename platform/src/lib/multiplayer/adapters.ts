@@ -192,6 +192,12 @@ const optionalLan = new Map<string, string[]>([
     "Match game versions. In Super Melee, set the remote side to Net. The leader waits for an incoming connection and shares their NetBird IPv4 address and port.",
     "The other player enters that address in Host, matches the port and selects Connect to remote host."
   ]],
+  // https://steamcommunity.com/app/265630/discussions/0/3176729019413931607/
+  ["fistful-of-frags", [
+    "Enable the developer console in Keyboard settings under Advanced. The host chooses Create Server, selects a map and sets a password before starting.",
+    "Share the host's NetBird IPv4 address and password privately. Guests open the console and run connect <host-ip> using that address. Include :port for a custom server port.",
+    "If the server limits LAN clients to the same subnet, use the public server browser together instead."
+  ]],
   ["jazz-jackrabbit-2-collection", [
     "Use matching JJ2+ builds. Start a network game and share the host's NetBird IPv4 address and game port privately.",
     "Join by IP in JJ2+. If the server is missing from the list, launch JJ2+ with -connect followed by the address and port, for example -connect <address>:<port>."
@@ -1835,6 +1841,25 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
       inGameJoinPrompt: true,
     },
     notes: "Direct IP / LAN multiplayer connection.",
+  },
+
+  // DOS release. https://www.dosbox.com/wiki/Connectivity
+  "syndicate-wars": {
+    gameSlug: "syndicate-wars",
+    title: "Syndicate Wars",
+    tier: "tier1_improved",
+    adapterType: "virtual-lan",
+    protocol: "custom",
+    client: { inGameJoinPrompt: true },
+    virtualLan: {
+      requiresBroadcast: false,
+      inGameSteps: [
+        "Use the same DOS release. In each DOSBox configuration set ipx=true under [ipx]. Restart DOSBox and run the network command before the game starts.",
+        "Host runs IPXNET STARTSERVER 22133 at the DOSBox prompt and shares their NetBird IPv4 address in the party.",
+        "Guests run IPXNET CONNECT <host-ip> 22133 with that address. Check IPXNET STATUS, then launch Syndicate Wars on each PC and join the same IPX network game."
+      ],
+    },
+    notes: "Manual IPX over UDP with DOSBox. Connect supplies the private route. No automatic edits to the GOG configuration.",
   },
 
   "dungeon-keeper-gold": {

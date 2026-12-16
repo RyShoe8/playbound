@@ -1,4 +1,28 @@
 {
+  "s-t-a-l-k-e-r-shadow-of-chernobyl": {
+    "win32": "%DOCUMENTS%/Stalker-SHOC/savedgames",
+    "files": [
+      "*.sav",
+      "*.dds"
+    ],
+    "notice": "Classic GOG Windows saves and slot previews in Documents. Steam, Enhanced Edition and custom save paths use separate folders."
+  },
+  "s-t-a-l-k-e-r-clear-sky": {
+    "win32": "%DOCUMENTS%/Stalker-STCS/savedgames",
+    "files": [
+      "*.sav",
+      "*.dds"
+    ],
+    "notice": "Classic GOG Windows saves and slot previews in Documents. Steam, Enhanced Edition and custom save paths use separate folders."
+  },
+  "s-t-a-l-k-e-r-call-of-pripyat": {
+    "win32": "%DOCUMENTS%/Stalker-COP/savedgames",
+    "files": [
+      "*.sav",
+      "*.dds"
+    ],
+    "notice": "Classic GOG Windows saves and slot previews in Documents. Steam, Enhanced Edition and custom save paths use separate folders."
+  },
   "the-elder-scrolls-v-skyrim-special-edition": {
     "win32": "%DOCUMENTS%/My Games/Skyrim Special Edition/Saves",
     "files": ["*.ess", "*.skse"],

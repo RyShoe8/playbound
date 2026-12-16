@@ -10,6 +10,30 @@ const definitions = require("../../platform/src/lib/data/reviewedSaves.json");
 const skyrim = definitions["the-elder-scrolls-v-skyrim-special-edition"];
 const cases = { ...definitions, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
+  "s-t-a-l-k-e-r-shadow-of-chernobyl": [
+    [
+      "quicksave.sav",
+      "quicksave.dds",
+      "Second slot.sav"
+    ],
+    "user.ltx"
+  ],
+  "s-t-a-l-k-e-r-clear-sky": [
+    [
+      "quicksave.sav",
+      "quicksave.dds",
+      "Second slot.sav"
+    ],
+    "user.ltx"
+  ],
+  "s-t-a-l-k-e-r-call-of-pripyat": [
+    [
+      "quicksave.sav",
+      "quicksave.dds",
+      "Second slot.sav"
+    ],
+    "user.ltx"
+  ],
   "skyrim-gog": [["Save1.ess","Save1.skse"],"steam_api.ini"],
   "the-elder-scrolls-v-skyrim-special-edition": [["Save1.ess","Save1.skse","Autosave1.ess"],"Skyrim.ini"],
   theotown: [["default/region.json","default/0_2.city","My second town/7_4.city"],"default/plugin.lua"],

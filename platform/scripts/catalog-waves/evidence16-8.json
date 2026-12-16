@@ -1,0 +1,17 @@
+{
+  "star-conflict": {
+    "supported": false,
+    "sourceUrl": "https://www.pcgamingwiki.com/wiki/Star_Conflict#Input",
+    "reason": "PCGamingWiki explicitly marks controller support for the PC game as No native support. The older Star Conflict wiki FAQ that describes Xbox controls identifies itself as outdated."
+  },
+  "dota-2": {
+    "supported": false,
+    "sourceUrl": "https://www.dota2.com/controllerfaq",
+    "reason": "Valve requires Steam Input to be enabled for Dota 2's experimental gamepad controls. That mode does not provide independent native PC gamepad support."
+  },
+  "populous-reincarnated": {
+    "supported": false,
+    "sourceUrl": "https://www.pcgamingwiki.com/wiki/Populous:_The_Beginning#Input",
+    "reason": "Populous Reincarnated provides matchmaking for the original PC game Populous: The Beginning. PCGamingWiki lists the Matchmaker on that game's page and explicitly marks controller support as No native support."
+  }
+}

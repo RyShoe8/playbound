@@ -9,6 +9,11 @@ const manifest = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest
 // an installer, modify a cached seed or replace an admin's platform choices.
 export function withSaveDefaults(slug: string, recipe: LauncherInstall): LauncherInstall {
   if (!recipe.enabled || !recipe.kind || !Object.hasOwn(definitions, slug)) return recipe;
+  if (slug.startsWith("s-t-a-l-k-e-r-")) {
+    const product = "stalker_" + slug.slice("s-t-a-l-k-e-r-".length).replaceAll("-", "_");
+    const match = /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z]{2}\/)?game\/([^/?#]+)\/?(?:[?#].*)?$/i.exec(recipe.url ?? "");
+    if (match?.[1] !== product) return recipe;
+  }
   const { fixes } = recipe;
   if (fixes && (!Object.keys(fixes).length || Object.hasOwn(fixes, "saves"))) return recipe;
   const { files, notice, source, ...directories } = { source: manifest, ...definitions[slug as keyof typeof definitions] };

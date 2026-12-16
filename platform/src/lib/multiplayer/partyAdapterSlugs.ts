@@ -77,6 +77,7 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
   "deus-ex-goty-edition",
   "soldier-of-fortune-platinum-edition",
   "openciv3",
+  "syndicate-wars",
   "dungeon-keeper-gold",
   "heroes-of-might-and-magic-3-complete",
   "ground-control-anthology",

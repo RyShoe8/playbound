@@ -12,6 +12,16 @@ describe("curated online services and local co-op", () => {
     expect(getOfficialPartySteps(slug, "dedicated")).toEqual([]);
   });
 
+  it("uses the same DOSBox tunnel port on both peers and retains the Frags server browser", () => {
+    expect(isPartyAdapterSlug("syndicate-wars")).toBe(true);
+    expect(hostModesFor("syndicate-wars")).toContain("self");
+    const instructions = getVirtualLanConfig("syndicate-wars")?.inGameSteps?.join(" ");
+    expect(instructions).toContain("IPXNET STARTSERVER 22133");
+    expect(instructions).toContain("IPXNET CONNECT <host-ip> 22133");
+    expect(hostModesFor("fistful-of-frags")).toContain("self");
+    expect(getOfficialPartySteps("fistful-of-frags", null).join(" ")).toContain("server browser");
+  });
+
   it("keeps shared-screen Jazz and edition-specific Minecraft instructions available", () => {
     expect(hostModesFor("jazz-jackrabbit-2-collection")).toEqual(["self", "couch"]);
     expect(getVirtualLanConfig("jazz-jackrabbit-2-collection")?.inGameSteps?.join(" ")).toContain("JJ2+");

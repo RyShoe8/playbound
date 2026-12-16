@@ -8,7 +8,8 @@ import { toLauncherCatalogEntry } from "./launcherInstall";
 const definitions = { ...local, ...steam };
 const recipe = { enabled: true, kind: "external" as const, steamAppId: "2990" };
 test.each(Object.keys(definitions))("%s sends valid per-platform rules to the launcher", slug => {
-  const launcherInstall = withSaveDefaults(slug, { ...recipe, steamAppId: slug === "the-elder-scrolls-v-skyrim-special-edition" ? "489830" : recipe.steamAppId, fixes: null });
+  const url = slug.startsWith("s-t-a-l-k-e-r-") ? "https://www.gog.com/en/game/stalker_" + slug.slice("s-t-a-l-k-e-r-".length).replaceAll("-", "_") : undefined;
+  const launcherInstall = withSaveDefaults(slug, { ...recipe, url, steamAppId: slug === "the-elder-scrolls-v-skyrim-special-edition" ? "489830" : recipe.steamAppId, fixes: null });
   const fixes = launchFixesSchema.parse(launcherInstall.fixes);
   expect(Object.keys(fixes.saves || {}).length).toBeGreaterThan(0);
   expect(toLauncherCatalogEntry({ slug, title: slug, tagline: slug, sizeMB: 0, art: { from: '#000', to: '#fff' }, launcherInstall })?.fixes).toEqual(fixes);
@@ -34,4 +35,12 @@ test("Skyrim Special Edition separates GOG and Steam folders and skips ambiguous
   expect(JSON.stringify(gog.fixes)).toContain("Skyrim Special Edition GOG/Saves");
   expect(JSON.stringify(gog.fixes)).toContain("GOG save slots");
   expect(resolve("https://www.gog.com/en/game/the_elder_scrolls_v_skyrim_special_edition_other").fixes).toBeUndefined();
+});
+
+test("keeps GOG classic saves separate from other editions and titles", () => {
+  const slug = "s-t-a-l-k-e-r-clear-sky";
+  for (const url of ["https://store.steampowered.com/app/20510/", "https://www.gog.com/en/game/stalker_clear_sky_enhanced", "https://www.gog.com/en/game/stalker_call_of_pripyat"]) {
+    expect(withSaveDefaults(slug, { ...recipe, url }).fixes).toBeUndefined();
+  }
+  expect(JSON.stringify(withSaveDefaults(slug, { ...recipe, url: "https://www.gog.com/en/game/stalker_clear_sky?ref=game" }).fixes)).toContain("Stalker-STCS/savedgames");
 });

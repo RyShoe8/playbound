@@ -6,6 +6,7 @@
  */
 export const partyMaxPlayersBySlug: Readonly<Record<string, number>> = {
   "bang-average-football": 4,
+  "syndicate-wars": 8,
   tinywind: 2,
   "the-ur-quan-masters": 2,
   bombanana: 3,
