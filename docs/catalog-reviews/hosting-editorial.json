@@ -1,0 +1,343 @@
+{
+  "hosting": [
+    {
+      "slug": "7-days-to-die",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "A promising house can be a terrible fortress. Every doorway and staircase becomes part of the defense when the horde arrives, and replacing a failed wall under pressure is much harder than arguing over its placement in daylight. Between attacks, players can split up for trader jobs, salvage and construction. Server settings let a group choose how quickly its next deadline arrives.",
+      "whyWePickedIt": "The recurring siege gives every supply run a purpose and every teammate a job. Next morning the damage shows exactly what the group should change.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install 7 Days to Die from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/251570"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "ark-survival-ascended",
+      "platforms": [
+        "Windows"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "This is a separate purchase and a separate multiplayer population from Survival Evolved. Friends choosing a server should agree on the edition first. Once on the island, scouting a good tame is the easy part. Keeping the area clear, getting supplies to the site and bringing the animal back through dangerous territory turns a single capture into a group operation.",
+      "whyWePickedIt": "The draw is the way an individual creature changes the group’s possibilities. A new mount opens routes, hauling capacity and building sites that were previously out of reach.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install ARK: Survival Ascended from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/2399830"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "ark-survival-evolved",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "The first tame changes your whole relationship with the map. A trip that was too dangerous on foot becomes a supply route, and a creature that gathers materials efficiently can change the scale of your building projects. Breeding and raising creatures stretch those plans across several sessions. Discuss server rates up front because they determine whether a group project lasts an evening or a week.",
+      "whyWePickedIt": "A tribe can specialize in scouting, taming, breeding or building and still work toward the same expedition. Long-running worlds give those investments a history.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install ARK: Survival Evolved from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/346110"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "dayz",
+      "platforms": [
+        "Windows"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "The map does not owe you a fair fight. A loaded rifle is little comfort when your hands are bloody, your bandages are gone and the rain has soaked your clothes. Meeting a friend can take longer than either of you expected. That journey gives a familiar landmark or the first glimpse of their jacket real weight.",
+      "whyWePickedIt": "For groups that enjoy finding their own objectives, simply getting two people and their supplies back to camp can carry a whole evening.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install DayZ from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/221100"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "enshrouded",
+      "platforms": [
+        "Windows"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "The base and the expedition feed each other. Rescue a craftsperson and suddenly the empty workshop has a purpose. Head into the Shroud for supplies and the clock puts a price on every detour. Back in the clear, the group can spend an entire night turning a rough shelter into a village cut directly into the landscape.",
+      "whyWePickedIt": "It gives exploration-minded players and detail-obsessed builders something useful to bring back to the same settlement after every outing.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install Enshrouded from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/1203620"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "grand-theft-auto-v-legacy",
+      "platforms": [
+        "Windows"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "In the original campaign, three protagonists see the same city from radically different angles. The freeways, hillside estates and service alleys become familiar enough that a shortcut can matter more than the car you stole. FiveM gives that geography another life. A community can build racing, roleplay or freeroam around the same streets and decide what players are expected to do there. Read the rules before joining a roleplay server, and check its client requirements before choosing a PC build.",
+      "whyWePickedIt": "FiveM lets communities turn a familiar city into their own multiplayer setting. Separate its server browser and community rules from Rockstar’s GTA Online when choosing where to play.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install Grand Theft Auto V Legacy from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/271590"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "minecraft",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "Spend your first sunset punching a tree and the next one arguing about where the front door goes. Minecraft gets a lot of mileage out of letting players choose what counts as progress. One person wants diamonds. Another needs a hillside full of sheep. The third is laying rail between settlements that do not exist yet. A persistent world lets all three plans run into each other.\n\nChoose the edition before inviting friends. Java runs on Windows, macOS and Linux and has its own dedicated server and mod ecosystem. Bedrock uses different world files and a different server program. On PC, Bedrock runs on Windows. Agree on the edition and version before anyone spends an evening building the wrong world.",
+      "whyWePickedIt": "Few games support a group with wildly different schedules this well. A returning player can walk through the world and see what everyone else has been doing.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Download the official Minecraft Launcher from minecraft.net/download, sign in with the Microsoft account that owns the game, then install Java Edition or Minecraft for Windows (Bedrock).",
+          "command": null
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "palworld",
+      "platforms": [
+        "Windows"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "A good Pal pulls double duty. Out in the world its attacks and partner skill change how you travel and fight. Back at base its work suitability determines whether your carefully assembled production line actually produces anything. A room full of hungry workers is a very effective argument for farming before building another assembly line.",
+      "whyWePickedIt": "There is room for the friend who optimizes the base and the one who comes home with a ridiculous new mount. Both move the group forward.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install Palworld from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/1623730"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "project-zomboid",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "One player watches the intersection while another climbs through a kitchen window. Nobody remembered to clear the broken glass. That is the scale at which Zomboid gets interesting. Long-term survival depends on mundane decisions about clean water, food, medicine and how much noise a trip is worth. A shared safehouse gives the carpenter and the scavenger something to lose together.",
+      "whyWePickedIt": "Groups can divide the work in ways that really change the outcome. The boring job today is often the reason everyone survives tomorrow.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install Project Zomboid from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/108600"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "rust",
+      "platforms": [
+        "Windows",
+        "macOS"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "The first bag of scrap feels like a fortune because you still have to get it home. A shotgun trap, an unlocked airlock, or a stranger waiting outside your front door can undo a beautifully planned monument run. Server choice matters enormously here. A short wipe and a small team cap create a different rhythm from a long-running map full of clans.",
+      "whyWePickedIt": "Few survival games give a group so much to argue about on the walk home. Pick the wipe schedule and group size before committing to a base.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install Rust from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/252490"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "satisfactory",
+      "platforms": [
+        "Windows"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "Someone will eventually ask why the heavy modular frames stopped. Walk the line and the answer may be halfway across the map, where a refinery has filled its output buffer. The fun is that you can see the problem. Belts, lifts, pipes and trains make both the failure and the solution physical. Multiplayer lets one builder expand the power grid while another redesigns the production floor.",
+      "whyWePickedIt": "Factory building becomes a shared place you can walk through. Everyone has a project, and the minute the power trips every project becomes the same project.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install Satisfactory from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/526870"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    },
+    {
+      "slug": "valheim",
+      "platforms": [
+        "Windows",
+        "macOS",
+        "Linux"
+      ],
+      "hasControllerSupport": null,
+      "launcherInstall": {
+        "kind": "external"
+      },
+      "longDescription": "A beehive outside the kitchen, a chimney that actually draws smoke, a dock long enough for the next boat. Little improvements turn a Valheim clearing into somewhere you want to come back to. Then the map gives you a reason to leave. The good ore is across the water. Someone needs to chop timber, someone needs to cook, and whoever packed the boat forgot to bring portal materials. The expedition starts before a single monster shows up.\n\nFood shapes how the group fights. A shield user can lean into health while the person drawing a bow wants the stamina to keep moving. When a troll comes through the trees, those choices suddenly matter. The bosses open the way to new tools and biomes, but your crew decides how long to stay and what to build along the way. A persistent world makes room for both the weekend expedition and the friend who logs in on Tuesday just to put a roof on the docks.",
+      "whyWePickedIt": "A shared settlement gives builders, explorers, cooks and boss hunters a reason to keep the same world going even when their schedules barely overlap.",
+      "installSteps": [
+        {
+          "platform": "all",
+          "text": "Install Valheim from your Steam library on a supported platform. Use the account that owns the game.",
+          "command": "steam://install/892970"
+        }
+      ],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": [],
+      "bestFor": [],
+      "notFor": [],
+      "status": "testing"
+    }
+  ],
+  "variants": [
+    {
+      "gameSlug": "grand-theft-auto-v-legacy",
+      "slug": "fivem",
+      "status": "active",
+      "platforms": [],
+      "hasControllerSupport": null,
+      "longDescription": "",
+      "whyWePickedIt": "",
+      "bestFor": [],
+      "notFor": [],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": []
+    },
+    {
+      "gameSlug": "minecraft",
+      "slug": "bedrock",
+      "status": "active",
+      "platforms": [],
+      "hasControllerSupport": null,
+      "longDescription": "",
+      "whyWePickedIt": "",
+      "bestFor": [],
+      "notFor": [],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": []
+    },
+    {
+      "gameSlug": "minecraft",
+      "slug": "java",
+      "status": "active",
+      "platforms": [],
+      "hasControllerSupport": null,
+      "longDescription": "",
+      "whyWePickedIt": "",
+      "bestFor": [],
+      "notFor": [],
+      "firstPlaySteps": [],
+      "multiplayerGamingSteps": []
+    }
+  ]
+}
