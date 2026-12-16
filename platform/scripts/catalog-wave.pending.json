@@ -1,4 +1,65 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-controller-review-20261216b",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "free-online-party-games-to-play-in-your-browser-with-friends-gaming-couch",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": true
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ultima-v-lazarus",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-ultima-6-project-a-dungeon-siege-tm-mod",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "theia-the-crimson-eclipse",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "defilade",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    },
+    {
+      "kind": "game",
+      "key": "earth-2140-trilogy",
+      "expected": {
+        "hasControllerSupport": null
+      },
+      "set": {
+        "hasControllerSupport": false
+      }
+    }
+  ]
 }

@@ -117,6 +117,10 @@ export function saveExclusion(slug: string): string | null {
   if (slug === "umamusume-pretty-derby") {
     return "Trainer progress belongs to your account. Use Data Link in the game to continue on another device.";
   }
+  // https://www.ubisoft.com/en-us/help/article/000104647
+  if (slug === "trackmania") {
+    return "Sign in with the same Ubisoft account to carry race progress across platforms. Back up local track creations and replay files separately.";
+  }
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";
   if (sessionOnly.has(slug)) return "No persistent player progress to back up.";
   return null;
