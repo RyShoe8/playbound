@@ -144,6 +144,7 @@ const { CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BASE, DEFAULT_EDI
 const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor, steamBaseDir } = require("./services/main/steam");
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
+const { gameImages, presenceGame, presenceFields } = require("./services/main/gameplayPresence");
 const { hintProcessNames, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs, probeImagesRunning, saveContextFor: buildSaveContext, snapshotSavesAfterPlay } = require("./services/main/processes");
 const { collectGameUninstallDirs, findUninstallerBinary, healFormerGamesDirsFromInstalls, isBaseGameInstallDir, isCatalogKnownInstallDir, isPlayBoundManagedInstallDir, isPlayBoundManagedModDir, isProtectedSaveDirectory, isUnsafeUninstallDir, listModSlugsForBaseGame, playBoundGamesRoots, rememberFormerGamesDir, removeDirWithRetries, removeFileWithRetries, resolveEditionUninstallDir, sameFsPath } = require("./services/main/uninstall");
 const { MANUAL_DOWNLOAD_URL, UPDATE_FAILURE_LIMIT, clearStaleUpdaterCache, clearUpdateFailures, isCacheCorruptionError, manualDownloadMessage, recordUpdateFailure, updateBreakerTripped } = require("./services/main/updater");
@@ -10314,6 +10315,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
         ...(wrapDos ? ["dosbox-staging.exe", "dosbox.exe"] : []),
         ...hintProcessNames(entryExeHint(entry)),
         ...extraWatch,
+        ...gameImages(slug),
         ...successImages,
       ].filter(Boolean)
     ),
@@ -15366,7 +15368,7 @@ function schedulePresenceRetry() {
 async function beatLauncherPresence() {
   const settings = loadSettings();
   if (!settings.launcherToken) return;
-  const playingSlug = playingGameSlug();
+  const playingSlug = await presenceGame(activeLaunches);
   const installingSlug = activeInstallTask?.slug || null;
   const body = {
     status: playingSlug ? "playing" : installingSlug ? "installing" : "online",
@@ -15425,11 +15427,10 @@ ipcMain.handle("get-playing-game", () => playingGameSlug());
 
 ipcMain.handle("presence-heartbeat", async (_event, payload = {}) => {
   try {
-    const playingSlug = playingGameSlug();
+    const playingSlug = await presenceGame(activeLaunches);
     const body = {
-      status: payload.status || (playingSlug ? "playing" : "online"),
+      ...presenceFields(payload, playingSlug),
       page: payload.page || "/launcher",
-      gameId: payload.gameId || playingSlug,
       sessionId: presenceSessionId,
     };
     const path = presenceSessionId ? "/api/presence/heartbeat" : "/api/presence/start";
