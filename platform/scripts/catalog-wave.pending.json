@@ -1,4 +1,113 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-install-routes-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "minecraft",
+      "expected": {
+        "launcherInstall.knownExePaths": null
+      },
+      "set": {
+        "launcherInstall.knownExePaths": [
+          "%PROGRAMFILES(X86)%\\Minecraft Launcher\\MinecraftLauncher.exe",
+          "%PROGRAMFILES%\\Minecraft Launcher\\MinecraftLauncher.exe",
+          "/Applications/Minecraft.app",
+          "~/Applications/Minecraft.app",
+          "/usr/bin/minecraft-launcher"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "dink-smallwood-hd",
+      "expected": {
+        "launcherInstall.knownExePaths": null
+      },
+      "set": {
+        "launcherInstall.knownExePaths": [
+          "%LOCALAPPDATA%\\DinkSmallwoodHD\\dink.exe",
+          "/Applications/Dink Smallwood HD.app",
+          "~/Applications/Dink Smallwood HD.app",
+          "~/.local/share/flatpak/exports/bin/com.rtsoft.DinkSmallwoodHD",
+          "/var/lib/flatpak/exports/bin/com.rtsoft.DinkSmallwoodHD"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "mechwarrior-living-legends",
+      "expected": {
+        "launcherInstall.exeHint": null,
+        "launcherInstall.knownExePaths": null
+      },
+      "set": {
+        "launcherInstall.exeHint": "MWLLLauncher.exe",
+        "launcherInstall.knownExePaths": [
+          "C:\\Games\\MWLL\\MWLLLauncher.exe",
+          "%GAMES%\\MWLL\\MWLLLauncher.exe"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "flatout-2",
+      "expected": {
+        "launcherInstall.urlLinux": null
+      },
+      "set": {
+        "launcherInstall.urlLinux": "https://store.steampowered.com/app/2990/"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sandustry",
+      "expected": {
+        "launcherInstall.exeHint": null,
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.urlMac": null,
+        "launcherInstall.knownExePaths": null
+      },
+      "set": {
+        "launcherInstall.exeHint": "Sandustry.exe",
+        "launcherInstall.urlLinux": "https://store.steampowered.com/app/2764460/",
+        "launcherInstall.urlMac": "https://store.steampowered.com/app/2764460/",
+        "launcherInstall.knownExePaths": [
+          "%PROGRAMFILES(X86)%\\GOG Galaxy\\Games\\Sandustry\\Sandustry.exe",
+          "C:\\GOG Games\\Sandustry\\Sandustry.exe"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "outrun",
+      "expected": {
+        "launcherInstall.kind": "external",
+        "launcherInstall.url": "https://github.com/ZgzInfinity/OutRun",
+        "launcherInstall.exeHint": null
+      },
+      "set": {
+        "launcherInstall.kind": "direct-zip",
+        "launcherInstall.url": "https://github.com/ZgzInfinity/OutRun/releases/download/v5.0-Windows/outrun-5.0-W64.zip",
+        "launcherInstall.exeHint": "Outrun.exe|OutRun"
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-simpsons-arcade-game",
+      "expected": {
+        "launcherInstall.kind": "external",
+        "launcherInstall.url": "https://github.com/cheviman/simpsons-port",
+        "launcherInstall.urlMac": null,
+        "launcherInstall.urlLinux": null,
+        "launcherInstall.exeHint": null
+      },
+      "set": {
+        "launcherInstall.kind": "direct-zip",
+        "launcherInstall.url": "https://github.com/cheviman/simpsons-port/releases/download/v1.0.6/simpsons-windows-x64.zip",
+        "launcherInstall.urlMac": "https://github.com/cheviman/simpsons-port/releases/download/v1.0.6/simpsons-arcade-macos-universal.zip",
+        "launcherInstall.urlLinux": "https://github.com/cheviman/simpsons-port/releases/download/v1.0.6/simpsons-linux-x64.tar.gz",
+        "launcherInstall.exeHint": "The Simpsons Arcade Game.exe|The Simpsons Arcade Game.app"
+      }
+    }
+  ]
 }

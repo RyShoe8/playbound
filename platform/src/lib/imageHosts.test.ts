@@ -32,3 +32,11 @@ describe("optimizable image hosts", () => {
     expect(canOptimizeImage("/games/openra/cover.webp")).toBe(true);
   });
 });
+
+it("limits optimized artwork to reviewed paths even on shared hosts", () => {
+  expect(canOptimizeImage("https://images.igdb.com/igdb/image/upload/t_original/co2hqh.jpg")).toBe(true);
+  expect(canOptimizeImage("https://github.com/user-attachments/assets/984bc926-10c5-4b91-a1ec-0dd9cb3817c9")).toBe(true);
+  expect(canOptimizeImage("https://github.com/user-attachments/assets/other")).toBe(false);
+  expect(canOptimizeImage("https://raw.githubusercontent.com/codenamecpp/carnage3d/main/screenshots/test.png")).toBe(true);
+  expect(canOptimizeImage("https://raw.githubusercontent.com/other/repo/main/screenshots/test.png")).toBe(false);
+});
