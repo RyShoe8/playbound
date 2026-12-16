@@ -1,4 +1,273 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review31-a",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "project-reality-bf2",
+      "expected": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W, A, S, D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Sprint",
+                  "input": "Left Shift",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Crouch",
+                  "input": "Hold Left Ctrl",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Toggle prone",
+                  "input": "Z",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Pick up kit",
+                  "input": "G",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Enter / leave vehicle or emplacement",
+                  "input": "E",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Fire",
+                  "input": "Left Mouse",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Alternate fire / toggle sights",
+                  "input": "Right Mouse",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Reload",
+                  "input": "R",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle weapons",
+                  "input": "F",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Select weapon",
+                  "input": "1–9",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Change seat",
+                  "input": "F1–F8",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Kit, squad and map menus",
+                  "input": "Caps Lock / Home",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Toggle map overlay",
+                  "input": "M",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Cycle minimap zoom",
+                  "input": "N",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Scoreboard",
+                  "input": "Tab",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Main / secondary radio menu",
+                  "input": "Q / T",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Local voice",
+                  "input": "V / H",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Squad radio",
+                  "input": "B / Numpad 0",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "All / team / squad text chat",
+                  "input": "J / K / L",
+                  "group": "Multiplayer"
+                }
+              ],
+              "notes": "Use V or H to talk to players nearby. Use B for squad radio even when your squad is spread out. Check the PR Mumble tab in launcher options to change voice shortcuts.",
+              "sourceUrl": "https://www.realitymod.org/manual/en/set-up.html",
+              "sourceLabel": "Project Reality: BF2 | Official player manual, Default Game Controls"
+            }
+          ]
+        }
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W, A, S, D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Sprint",
+                  "input": "Left Shift",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Crouch",
+                  "input": "Hold Left Ctrl",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Toggle prone",
+                  "input": "Z",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Pick up kit",
+                  "input": "G",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Enter / leave vehicle or emplacement",
+                  "input": "E",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Fire",
+                  "input": "Left Mouse",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Alternate fire / toggle sights",
+                  "input": "Right Mouse",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Reload",
+                  "input": "R",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle weapons",
+                  "input": "F",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Select weapon",
+                  "input": "1–9",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Change seat",
+                  "input": "F1–F8",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Kit, squad and map menus",
+                  "input": "Caps Lock / Home",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Toggle map overlay",
+                  "input": "M",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Cycle minimap zoom",
+                  "input": "N",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Scoreboard",
+                  "input": "Tab",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Main / secondary radio menu",
+                  "input": "Q / T",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Local voice",
+                  "input": "V / H",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "Squad radio",
+                  "input": "B / Numpad 0",
+                  "group": "Multiplayer"
+                },
+                {
+                  "action": "All / team / squad text chat",
+                  "input": "J / K / L",
+                  "group": "Multiplayer"
+                }
+              ],
+              "notes": "Use V or H to talk to players nearby. Use B for squad radio even when your squad is spread out. Check the PR Mumble tab in launcher options to change voice shortcuts.",
+              "sourceUrl": "https://www.realitymod.org/manual/en/set-up.html",
+              "sourceLabel": "Project Reality: BF2 | Official player manual, Default Game Controls"
+            },
+            {
+              "scheme": "flightstick",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Helicopter cockpit views",
+                  "input": "Map 6, 7, 8 and 9 to the POV hat",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Jet cockpit views",
+                  "input": "Map 7, 8 and 9 to the POV hat",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Face forward again",
+                  "input": "1 or select another aircraft weapon",
+                  "group": "Camera"
+                }
+              ],
+              "notes": "Flying with a stick? Set up the hat before takeoff. The helicopter has four view shortcuts and the jet has three. These are optional mappings from the manual. Keep the keyboard and mouse handy for infantry and squad commands. Standard gamepad support is unconfirmed.",
+              "sourceUrl": "https://github.com/realitymod/Manual/blob/master/en/operating_vehicles.md",
+              "sourceLabel": "Project Reality team | Operating Vehicles, Helicopters and Fixed Wing Aircraft"
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
