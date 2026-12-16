@@ -1,6 +1,20 @@
-// Reviewed in docs/cloud-save-rollout-inventory.json. Only explicit outcomes
+// Reviewed in the rollout inventory or against sources below. Only explicit outcomes
 // qualify. Missing rules and unresolved research still require review.
 const accountProgress = new Set([
+  // https://villagersandheroes.com/forums/threads/how-to-play-cross-platform-if-you-are-a-steam-player.7709/
+  "villagers-and-heroes",
+  // https://forums.pokemmo.com/index.php?%2Ftopic%2F54946-basic-questions-of-a-newie-please-help-this-newie%2F=&comment=1094471&do=findComment
+  "pokemmo",
+  // https://www.worldofseabattle.com/steam-news
+  "world-of-sea-battle",
+  // https://wiki.facepunch.com/rust/Getting-Started_w-Server
+  "rust",
+  // https://community.bistudio.com/wiki/DayZ%3AServer_Configuration
+  "dayz",
+  // https://help.steampowered.com/en/faqs/view/041C-3EFA-3DF8-681C
+  "team-fortress-2",
+  // https://help.steampowered.com/en/faqs/view/3204-9FB1-967F-1AC6
+  "counter-strike-2",
   "aneurism-iv",
   "albion-online",
   "apex-legends",
@@ -58,6 +72,12 @@ const accountProgress = new Set([
   "marvel-rivals",
 ]);
 const sessionOnly = new Set([
+  // https://www.bzflag.org/getting-started/
+  "bzflag",
+  // https://wiki.unvanquished.net/wiki/Gameplay
+  "unvanquished",
+  // https://wiki.mechlivinglegends.net/index.php?title=Score
+  "mechwarrior-living-legends",
   "8bit-killer",
   "mrboom",
   "red-eclipse",

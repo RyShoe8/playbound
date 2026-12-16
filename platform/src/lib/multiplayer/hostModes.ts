@@ -203,6 +203,7 @@ function isPeerHostedGame(gameSlug: string): boolean {
 export function canSelfHost(gameSlug: string): boolean {
   const adapter = getMultiplayerAdapter(gameSlug);
   if (adapter.selfHost) return adapter.selfHost.verified;
+  if (adapter.adapterType === "official" && adapter.virtualLan?.inGameSteps?.length) return true;
   if (isPeerHostedGame(gameSlug)) return true;
   /*
    * Checked against the adapter's canonical slug as well as the caller's, so
@@ -286,6 +287,8 @@ export function defaultHostMode(gameSlug: string, editionSlug?: string | null): 
   const modes = hostModesFor(gameSlug, editionSlug);
   if (modes.includes("public")) return "public";
   if (modes.includes("dedicated")) return "dedicated";
+  const adapter = getMultiplayerAdapter(gameSlug);
+  if (adapter.adapterType === "official" && adapter.virtualLan?.inGameSteps?.length) return null;
   if (modes.includes("self")) return "self";
   // Preserve native lobbies unless the host explicitly chose streaming.
   if (ONLINE_COUCH_GAMES.has(gameSlug) && gameSlug !== "stardew-valley") return null;
@@ -374,7 +377,7 @@ export function hostModeOptions(gameSlug: string, editionSlug?: string | null): 
   return [
     {
       mode: "native" as const,
-      available: availableModes.has("couch") && defaultHostMode(gameSlug, editionSlug) === null,
+      available: (availableModes.has("couch") || availableModes.has("self")) && defaultHostMode(gameSlug, editionSlug) === null,
       label: "In-game lobby",
       hint: "Launch your own copies and join through the game.",
     },

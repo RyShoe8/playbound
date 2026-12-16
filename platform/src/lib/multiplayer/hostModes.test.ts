@@ -3,6 +3,7 @@ import {
   findOrphanedAdapters,
   getConnectArgsTemplate,
   getDefaultGamePort,
+  getOfficialPartySteps,
   getHostedInGameSteps,
   getMultiplayerAdapter,
   MULTIPLAYER_ADAPTERS,
@@ -23,6 +24,18 @@ import {
   resolvedHostMode,
 } from "./hostModes";
 import { lanPayloadFromDoc } from "@/lib/virtualLan/provision";
+
+it.each(["swat-4-gold-edition","star-wars-jedi-knight-jedi-academy","unreal-tournament","supreme-commander-gold-edition","seven-kingdoms-ancient-adversaries","s-t-a-l-k-e-r-clear-sky"])("keeps %s native until LAN is selected", slug => {
+  expect(defaultHostMode(slug)).toBeNull();
+  expect(hostModeOptions(slug).filter(x => x.available).map(x => x.mode)).toEqual(["native", "self"]);
+  expect(lanPayloadFromDoc(slug, null).enabled).toBe(false);
+  expect(getOfficialPartySteps(slug, null)).toHaveLength(2);
+  expect(getOfficialPartySteps(slug, "self")).toEqual([]);
+  const lan = lanPayloadFromDoc(slug, "self");
+  expect(lan.enabled).toBe(true);
+  expect(lan.requiresHostReady).toBe(false);
+  expect(lan.steps.join(" ")).toContain("NetBird");
+});
 
 describe("host mode configuration", () => {
   it("keeps native lobbies selectable alongside streaming without storing a new host mode", () => {

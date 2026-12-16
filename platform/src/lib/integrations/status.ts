@@ -28,6 +28,7 @@ import {
 export type AdapterInfo = {
   /** False when the game has no entry and the default ("official") was returned. */
   registered: boolean;
+  optionalLan?: boolean;
   adapterType: "playbound-native" | "managed-server" | "direct-ip" | "virtual-lan" | "official";
   notes?: string;
 };
@@ -184,7 +185,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   }
 
   // LAN
-  if (adapter.adapterType === "virtual-lan") {
+  if (adapter.adapterType === "virtual-lan" || adapter.optionalLan) {
     systems.lan = e("live", "Virtual LAN over Connect", "MULTIPLAYER_ADAPTERS.virtualLan (code)");
   } else if (LAN_TAGS.test(tagText) && !managed) {
     systems.lan = e("todo", "Tagged LAN, but no virtual LAN wiring", "tags");

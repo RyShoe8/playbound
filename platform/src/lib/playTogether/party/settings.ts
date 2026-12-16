@@ -177,7 +177,7 @@ export async function setPartyHostMode(
   if (!slug) return { error: "Pick a game first", status: 400 };
   // Native lobbies use the existing null default. Never persist a UI sentinel.
   const hostMode = requestedMode === "native" && defaultHostMode(slug, doc.editionSlug) === null &&
-    isValidHostMode(slug, "couch", doc.editionSlug) ? null : requestedMode;
+    (isValidHostMode(slug, "couch", doc.editionSlug) || isValidHostMode(slug, "self", doc.editionSlug)) ? null : requestedMode;
   if (hostMode !== null && !isValidHostMode(slug, hostMode, doc.editionSlug)) {
     return { error: "That hosting option is not available for this game", status: 400 };
   }

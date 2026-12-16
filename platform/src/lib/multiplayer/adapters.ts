@@ -179,9 +179,26 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
   minecraft: ["Minecraft", ...minecraftPartySteps()],
 };
 
+// Only clients with direct addressing. NetBird cannot forward LAN broadcasts.
+const optionalLan = new Map<string, string[]>([
+  // https://swat4docs.gitlab.io/docs/nav/hostserver.html
+  ["swat-4-gold-edition", ["Use the same maps and launch either SWAT 4 or The Stetchkov Syndicate together. The leader hosts a LAN game and shares their NetBird IPv4 address and game port (normally 10480).","In Join Game, choose Direct IP and enter the leader's NetBird address and game port."]],
+  // https://www.pcgamingwiki.com/wiki/Jedi_Academy
+  ["star-wars-jedi-knight-jedi-academy", ["Start the multiplayer client with matching mods. The leader creates a non-dedicated LAN server and shares their NetBird IPv4 address and port.","Open the multiplayer console and enter /connect address:port using the leader's NetBird details."]],
+  // https://www.pcgamingwiki.com/wiki/Ut1999
+  ["unreal-tournament", ["Use matching Unreal Tournament (1999) builds. The leader starts a multiplayer game and shares their NetBird IPv4 address and port (normally 7777).","Choose Multiplayer > Open Location and enter the leader's NetBird address and port."]],
+  // https://www.pcgamingwiki.com/wiki/Supreme_Commander%3A_Forged_Alliance
+  ["supreme-commander-gold-edition", ["Everyone must launch the same game. For Forged Alliance, the leader hosts under Multiplayer > LAN and shares their NetBird IPv4 address.","Use Direct Connect with the leader's NetBird address. Match the host's patch, map and mods before readying up."]],
+  // https://7kfans.com/play.html
+  ["seven-kingdoms-ancient-adversaries", ["Use matching 7KAA builds. One player creates a multiplayer game and shares their NetBird IPv4 address.","Choose a direct connection and enter the leader's NetBird address. Choose your kingdom before the leader starts."]],
+  // https://device.report/m/d80f930b4afb24c5f45e3a770cbe71fe5c16822777d1ec27ed042e2a4cd52867
+  ["s-t-a-l-k-e-r-clear-sky", ["Match patches and mods. The leader creates a local multiplayer game with Public Server off and shares their NetBird IPv4 address and port.","In Multiplayer choose Direct IP and enter the leader's NetBird details. Enter the server password if prompted."]],
+]);
+
 const guidedParties = Object.fromEntries(
   Object.entries(nativeLobbies).map(([gameSlug, [title, ...inGameSteps]]) => [gameSlug, {
     gameSlug, title,
+    ...(optionalLan.has(gameSlug) && { virtualLan: { inGameSteps: optionalLan.get(gameSlug) } }),
     tier: "tier3_official", adapterType: "official", protocol: "official",
     client: { inGameJoinPrompt: true, inGameSteps },
   } satisfies GameMultiplayerAdapter])
@@ -3268,7 +3285,7 @@ export function getMultiplayerTier(gameSlug: string): MultiplayerTier {
  */
 export function getVirtualLanConfig(gameSlug: string): VirtualLanConfig | null {
   const adapter = getMultiplayerAdapter(gameSlug);
-  if (adapter.adapterType === "official") return null;
+  if (adapter.adapterType === "official") return adapter.virtualLan ?? null;
   if (adapter.adapterType === "virtual-lan" || adapter.adapterType === "direct-ip") {
     return adapter.virtualLan || {};
   }
@@ -3310,13 +3327,14 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
 }
 
 export function isVirtualLanGame(gameSlug: string): boolean {
-  return getMultiplayerAdapter(gameSlug).adapterType === "virtual-lan";
+  const adapter = getMultiplayerAdapter(gameSlug);
+  return adapter.adapterType === "virtual-lan" || (adapter.adapterType === "official" && !!adapter.virtualLan?.inGameSteps?.length);
 }
 
 /** Every game Connect reaches by putting the party on one shared segment. */
 export function listVirtualLanGames(): GameMultiplayerAdapter[] {
   const slugs = new Set([...Object.keys(MULTIPLAYER_ADAPTERS), ...catalogIntegrationEntries().map(([slug]) => slug)]);
-  return [...slugs].map(getMultiplayerAdapter).filter((a) => a.adapterType === "virtual-lan");
+  return [...slugs].filter(isVirtualLanGame).map(getMultiplayerAdapter);
 }
 
 /**
