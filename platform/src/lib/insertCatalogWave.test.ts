@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave } from "../../scripts/insert-catalog-wave";
+import { hardwarePatch, catalogFieldUpdate, expectedFilter, isEmptyValue, parseWave } from "../../scripts/insert-catalog-wave";
 
 const pendingPath = resolve(process.cwd(), "scripts/catalog-wave.pending.json");
 const workflowPath = resolve(process.cwd(), "../.github/workflows/apply-catalog-wave.yml");
@@ -11,6 +11,16 @@ const operation = {
 };
 
 describe("one-use catalog wave", () => {
+  it("initializes only an explicitly null hardware parent with a whole-parent write guard", () => {
+    const min = { os: ["windows"] };
+    const op = { kind: "game" as const, key: "demo", set: { "hardwareRequirements.min": min }, expected: { "hardwareRequirements.min": null } };
+    const current = { hardwareRequirements: null };
+    const patch = hardwarePatch(op, current);
+    expect(expectedFilter(patch.expected, current)).toEqual({ hardwareRequirements: null });
+    expect(catalogFieldUpdate(patch.set)).toEqual({ $set: { hardwareRequirements: { min } } });
+    expect(hardwarePatch(op, { hardwareRequirements: { recommended: min } })).toBe(op);
+    expect(hardwarePatch(op, {})).toBe(op);
+  });
   it("unsets only a cleared optional player counter and preserves unrelated edits", () => {
     const clear = { "integrations.playerCounter": null };
     expect(catalogFieldUpdate(clear)).toEqual({ $unset: { "integrations.playerCounter": 1 } });
