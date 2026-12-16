@@ -115,7 +115,7 @@ const saveReviewNotes = new Map<string, string>([
   ["unfortunate-spacemen", "Rank and XP use Steam Stats. Match the local progression and loadout filenames to the signed-in player before syncing."],
   ["wings-of-dawn", "Verify the campaign filename and active FreeSpace Open pilot directory. Keep other campaigns and shared pilot settings local."],
   ["shock-troopers", "Identify the active UserDefault.xml and separate progression from preferences before enabling backups."],
-  ["earth-2140-trilogy", "Check the save slots for the installed edition. Keep classic DOS saves separate from HD saves."],
+  ["earth-2140-trilogy", "Only the native Windows save folder is covered. Check for a disabled install recipe or an explicit override before enabling backups."],
   ["slapshot-rebound", "Check whether practice records are stored locally. Steam-linked match stats alone do not identify a safe backup file."],
 ]);
 
@@ -149,6 +149,12 @@ export function saveExclusion(slug: string): string | null {
     return "Trainer progress belongs to your account. Use Data Link in the game to continue on another device.";
   }
   // https://www.ubisoft.com/en-us/help/article/000104647
+  // https://store.steampowered.com/app/3715020/Ye_Guild_Clerk/
+  if (slug === "ye-guild-clerk") return "The developer recommends one sitting because this build has no save function. Finish your five days before closing the game.";
+  // https://bfmeladder.com/changelog?lang=en
+  if (slug === "bfme-arena") return "Arena tracks rank and match history on the signed-in ladder account. Single-player campaigns belong to the individual Battle for Middle-earth games.";
+  // https://store.steampowered.com/app/2530670/
+  if (slug === "ironwolf") return "The free non-VR client runs individual submarine missions. The persistent OpenWorld and submarine upgrades belong to the separate VR game.";
   // https://ue4luchador.itch.io/bastante-bueno-lucha-libre
   if (slug === "bastante-bueno-lucha-libre") return "This prototype is local one-on-one wrestling. Each match starts fresh. Controller and display preferences stay on the host PC.";
   // https://store.steampowered.com/app/437900/

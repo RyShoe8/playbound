@@ -155,6 +155,7 @@ const examples = {
   "populous-the-beginning": [["SAVGAM00.HDR","slot.L00","slot.L78"],"options.ini"],
   "metal-slug-3": [["UserDefault.xml"],"other.xml"],
   "x-com-ufo-defense": [["GAME_1/SAVEINFO.DAT","GAME_2/SAVEINFO.DAT","GAME_3/SAVEINFO.DAT","GAME_4/SAVEINFO.DAT","GAME_5/SAVEINFO.DAT","GAME_6/SAVEINFO.DAT","GAME_7/SAVEINFO.DAT","GAME_8/SAVEINFO.DAT","GAME_9/SAVEINFO.DAT","GAME_10/SAVEINFO.DAT","GAME_10/UNITREF.DAT","GAME_1/LIGLOB.DAT"],"MISSDAT/SAVEINFO.DAT"],
+  "earth-2140-trilogy": [["slot.001","slot2"],"../game.ini"],
   "fistful-of-frags": [["fixture.sav","completed.dat"],"nested/ignore.cfg"],
   "crimzon-clover-world-ignition": [["bkeep0000.dat","arcadescore0000.dat","novicescore0002.dat"],"keyboardSetting.dat"],
   "the-king-of-fighters-98-ultimate-match-final-edition": [["~options.bin"],"other.bin"],

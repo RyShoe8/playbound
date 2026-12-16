@@ -1,4 +1,12 @@
 {
+  "earth-2140-trilogy": {
+    "win32": "%APPDATA%/Earth 2140/save",
+    "files": [
+      "*"
+    ],
+    "notice": "Native Windows Earth 2140 only. Backs up files directly inside the Windows save directory. DOS saves, OpenE2140 data and game.ini are separate. Restore using the same game build.",
+    "source": "https://www.pcgamingwiki.com/wiki/Earth_2140#Save_game_data_location"
+  },
   "fistful-of-frags": {
     "win32": {
       "ancestor": "{exeDir}",
