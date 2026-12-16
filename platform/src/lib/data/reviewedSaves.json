@@ -1,4 +1,25 @@
 {
+  "dink-smallwood-hd": {
+    "win32": "%LOCALAPPDATA%/DinkSmallwoodHD/dink",
+    "files": [
+      "save1.dat",
+      "save2.dat",
+      "save3.dat",
+      "save4.dat",
+      "save5.dat",
+      "save6.dat",
+      "save7.dat",
+      "save8.dat",
+      "save9.dat",
+      "save10.dat",
+      "quicksave.dat",
+      "autosave.dat",
+      "autosavedb.dat",
+      "continue_state.dat"
+    ],
+    "notice": "Dink HD on Windows. Includes base-game slots, quicksave, autosave and resume state. Use the same game version for resume states. DMODs and preferences stay local.",
+    "source": "https://raw.githubusercontent.com/SethRobinson/RTDink/9bb96cd355387a753d2cce560eeff0c64c1ef674/source/dink/dink.cpp"
+  },
   "xonotic": {
     "win32": {
       "requires": "xonotic-campaign",

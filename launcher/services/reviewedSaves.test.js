@@ -52,6 +52,7 @@ for (const platform of ["win32", "linux", "darwin"]) {
 }
 const cases = { ...ordinary, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
+  "dink-smallwood-hd": [["save1.dat","save2.dat","save3.dat","save4.dat","save5.dat","save6.dat","save7.dat","save8.dat","save9.dat","save10.dat","quicksave.dat","autosave.dat","autosavedb.dat","continue_state.dat"],"save.dat"],
   "nam": [["GAME0.SAV","GAME9.SAV"],"NAM.CFG"],
   "arma-3": [["Player.vars.Arma3Profile","Saved/a3/Missions_F_Oldman/Campaign/Missions/Oldman.Tanoa/continue.Arma3Save"],"Player.Arma3Profile"],
   "sensible-world-of-soccer": [["ARSENAL.CAR"],"ENGLISH.CFG"],
