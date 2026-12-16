@@ -6,6 +6,8 @@ import type { HostingTier } from "./tier";
 describe("planned Dedicated games", () => {
   it("shows all blocked games with a requirement and excludes Witchbrook", () => {
     expect(PENDING_DEDICATED_GAMES.map((game) => game.gameSlug)).toEqual([
+      "unreal-tournament", "openspades", "fistful-of-frags", "no-more-room-in-hell",
+      "arma-3", "project-reality-bf2", "star-wars-jedi-knight-jedi-academy", "monster-hunter-frontier", "s-t-a-l-k-e-r-call-of-pripyat", "s-t-a-l-k-e-r-shadow-of-chernobyl", "renegade-x",
       "aneurism-iv", "risk-of-rain-2", "starbound", "stardew-valley",
     ]);
     expect(PENDING_DEDICATED_GAMES.every((game) => game.requirement.length > 30)).toBe(true);

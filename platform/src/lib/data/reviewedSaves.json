@@ -1,4 +1,23 @@
 {
+  "fistful-of-frags": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "sdk/hl2_win64.exe",
+      "child": "fof/fof_scripts/saves",
+      "maxParents": 1
+    },
+    "linux": {
+      "ancestor": "{exeDir}",
+      "marker": "sdk/hl2.sh",
+      "child": "fof/fof_scripts/saves",
+      "maxParents": 1
+    },
+    "files": [
+      "*.*"
+    ],
+    "notice": "Steam client only. Syncs files in the Fistful of Frags save folder. Close the game and let Steam Cloud finish before restoring. Server data and game settings are separate.",
+    "source": "https://steamdb.info/app/265630/ufs/"
+  },
   "beyond-all-reason": {
     "win32": {
       "requires": "spring-pairs",

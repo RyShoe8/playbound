@@ -1,5 +1,17 @@
 import { describe, it, expect } from "vitest";
 
+it("keeps LAN discovery opt-in for Among Us and Trackmania", () => {
+  for (const slug of ["among-us", "trackmania"]) {
+    expect(hostModesFor(slug)).toContain("self");
+    expect(getMultiplayerAdapter(slug).virtualLan?.requiresBroadcast).toBe(true);
+    expect(lanPayloadFromDoc(slug, "self")).toMatchObject({ enabled:true, requiresHostReady:false });
+    expect(lanPayloadFromDoc(slug, null).enabled).toBe(false);
+  }
+  expect(defaultHostMode("among-us")).toBeNull();
+  expect(getOfficialPartySteps("among-us", null).join(" ")).toContain("code");
+  expect(hostModesFor("trackmania")).toContain("dedicated");
+});
+
 it("keeps native PoolSim rooms and ARK hosting alongside optional local play", () => {
   expect(hostModesFor("panzer-marshal")).toEqual(["couch"]);
   expect(defaultHostMode("panzer-marshal")).toBe("couch");

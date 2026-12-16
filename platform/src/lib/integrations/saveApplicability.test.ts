@@ -4,6 +4,10 @@ import { saveExclusion } from "./saveApplicability";
 describe("desktop save portability", () => {
   it("distinguishes sandboxed progress from an account or a single match", () => {
     expect(saveExclusion("volleyball-legends")).toContain("Roblox");
+    expect(saveExclusion("bastante-bueno-lucha-libre")).toContain("one-on-one");
+    expect(saveExclusion("party-jousting")).toContain("Round scores");
+    expect(saveExclusion("populous-reincarnated")).toContain("PopRe account");
+    expect(saveExclusion("populous-the-beginning")).toBeNull();
     expect(saveExclusion("baseball-9")).toContain("sandbox");
     expect(saveExclusion("monster-hunter-frontier")).toContain("community server");
     expect(saveExclusion("umamusume-pretty-derby")).toContain("Data Link");

@@ -187,6 +187,11 @@ const nativeLobbies: Record<string, [string, ...string[]]> = {
 
 // Only clients with direct addressing. NetBird cannot forward LAN broadcasts.
 const optionalLan = new Map<string, string[]>([
+  ["among-us", [
+    "Everyone: use the same game version and wait for PlayBound Connect before opening Local.",
+    "Host: in Local, choose Create Game and stay in the lobby.",
+    "Friends: open Local and select the host's name. If discovery fails, switch to an online party and share a private code in the same region.",
+  ]],
   // https://wiki.uqm.stack.nl/Netplay_howto
   ["the-ur-quan-masters", [
     "Match game versions. In Super Melee, set the remote side to Net. The leader waits for an incoming connection and shares their NetBird IPv4 address and port.",
@@ -237,7 +242,7 @@ const optionalLan = new Map<string, string[]>([
 const guidedParties = Object.fromEntries(
   Object.entries(nativeLobbies).map(([gameSlug, [title, ...inGameSteps]]) => [gameSlug, {
     gameSlug, title,
-    ...(optionalLan.has(gameSlug) && { virtualLan: { inGameSteps: optionalLan.get(gameSlug) } }),
+    ...(optionalLan.has(gameSlug) && { virtualLan: { inGameSteps: optionalLan.get(gameSlug), ...(gameSlug === "among-us" && {requiresBroadcast:true}) } }),
     tier: "tier3_official", adapterType: "official", protocol: "official",
     client: { inGameJoinPrompt: true, inGameSteps },
   } satisfies GameMultiplayerAdapter])
@@ -651,6 +656,10 @@ export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
   },
   trackmania: {
     gameSlug: "trackmania", title: "Trackmania", tier: "tier3_official",
+    virtualLan: { requiresBroadcast: true, inGameSteps: [
+      "Host: use an account with local server access. In Local, choose Local Network, create a server and select the tracks.",
+      "Friends: wait for Connect, then open Local Network and select the host's server. Check that your access level allows local network play.",
+    ] },
     adapterType: "official", protocol: "official",
     client: { inGameJoinPrompt: true, inGameSteps: ["Find the PlayBound Trackmania room in-game after its dedicated-server account has been configured"] },
   },

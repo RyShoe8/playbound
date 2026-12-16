@@ -6,6 +6,9 @@ const supported = new Set([
   // The revival's downloadable client is a patcher. Its process lifetime
   // cannot tell us whether someone is in the game. https://pdod.dev/
   "pokemon-dawn-of-darkness",
+  // Community clients can outlive a match or use a shared game executable.
+  // Count only explicit sessions, never the parent Steam game or patcher.
+  "eden-daoc-net-fight-for-your-realm", "mechwarrior-living-legends", "populous-reincarnated",
   // Steel Legions uses a Java micro-client, so a Java process is ambiguous.
   "steel-legions",
   "poolsim", "property-rush", "tinywind", "warframe-mobile", "zeldamon",

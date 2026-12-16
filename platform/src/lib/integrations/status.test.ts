@@ -190,11 +190,25 @@ it("requires a configured Windows edition for publisher-only clients", () => {
   expect(check([{ ...riot, status: "archived" }])).toBe("todo");
 });
 
+it("reports the classic Quake II server only when the Original edition is present", () => {
+  const slug = "quake-ii-enhanced";
+  const check = (editions: Edition[]) => computeGameIntegrations({
+    game: game({slug, tags:["Dedicated Servers"]}), editions, modCount:0,
+  }, {...none, dedicatedServer: (gameSlug, edition) => gameSlug === slug && edition === "original"
+    ? {title:"Quake II Original",protocol:"udp",port:27981} : null}).systems.dedicatedServer;
+  const original = {gameSlug:slug,slug:"original"} as Edition;
+  expect(check([original]).detail).toContain("Original edition only on UDP 27981");
+  expect(check([{...original,status:"archived"}])).toHaveProperty("status","todo");
+  expect(check([{...original,slug:"quake-ii-rtx"}])).toHaveProperty("status","todo");
+});
+
 it("keeps real hosting gaps visible and separates service-only worlds", () => {
   const check = (slug: string, pending = false) => computeGameIntegrations({
     game: game({ slug, tags: ["Dedicated Servers"] }), editions: [], modCount: 0,
   }, { ...none, adapter: () => ({ registered: true, adapterType: "official" }),
     pendingDedicated: () => pending ? "Needs testing" : null }).systems.dedicatedServer.status;
+  expect(check("hawken-hawkening")).toBe("na");
+  expect(check("hawken-hawkening", true)).toBe("blocked");
   expect(check("planetside-2")).toBe("na");
   expect(check("planetside-2", true)).toBe("blocked");
   expect(check("openspades")).toBe("todo");

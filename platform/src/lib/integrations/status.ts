@@ -42,7 +42,7 @@ export type RegistryLookups = {
   inPartyList(slug: string): boolean;
   canUseCouch(slug: string): boolean;
   /** Port/protocol when PlayBound can run a dedicated server for this game. */
-  dedicatedServer(slug: string): { title: string; port: number; protocol: string } | null;
+  dedicatedServer(slug: string, editionSlug?: string): { title: string; port: number; protocol: string } | null;
   pendingDedicated(slug: string): string | null;
   savedWorlds(slug: string): boolean;
   hasPlayerCounter(slug: string): boolean;
@@ -207,21 +207,31 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Dedicated server
   const dedicated = reg.dedicatedServer(slug);
   const pending = reg.pendingDedicated(slug);
+  // Classic Quake II uses q2ded. Enhanced and RTX do not speak that protocol.
+  const original = slug === "quake-ii-enhanced" && editions.some(ed => ed.slug === "original" && ed.gameSlug === slug)
+    ? reg.dedicatedServer(slug, "original") : null;
   if (dedicated) {
     systems.dedicatedServer = e("live", `PlayBound server on ${dedicated.protocol.toUpperCase()} ${dedicated.port}${reg.savedWorlds(slug) ? ", saved worlds" : ""}`, "HOSTABLE_GAMES (code)");
   } else if (pending) {
     systems.dedicatedServer = e("blocked", pending, "PENDING_DEDICATED_GAMES (code)");
+  } else if (original) {
+    systems.dedicatedServer = e("live", `Original edition only on ${original.protocol.toUpperCase()} ${original.port}. Enhanced and RTX clients cannot join this server.`, "Original edition / getPartyHostableGame");
   } else if (adapter.registered && adapter.adapterType === "official" && isNonDedicatedCatalogGame(slug) &&
       ["dragons-dogma-online", "final-fantasy-xi", "star-wars-galaxies"].includes(slug)) {
     systems.dedicatedServer = e("na", adapter.notes ?? "This catalog client joins a community-operated world through its own launcher.", "Official adapter / nonDedicatedCatalog");
   } else if (adapter.registered && adapter.adapterType === "direct-ip" && slug === "starcraft" && isNonDedicatedCatalogGame(slug)) {
     systems.dedicatedServer = e("na", "StarCraft uses peer-hosted matches over LAN or Battle.net. A match does not require a PlayBound rental.", "StarCraft adapter / nonDedicatedCatalog");
   } else if (adapter.registered && adapter.adapterType === "official" &&
-      ["planetside-2", "project-celeste", "pokemon-blaze-online", "pokemmo"].includes(slug) &&
+      ["hawken-hawkening", "planetside-2", "project-celeste", "pokemon-blaze-online", "pokemmo"].includes(slug) &&
       isNonDedicatedCatalogGame(slug)) {
     systems.dedicatedServer = e("na", "Players join the operator's service. No rentable server package for this client.", "Official adapter / nonDedicatedCatalog");
   } else if (adapter.adapterType === "managed-server" || DEDICATED_TAGS.test(tagText)) {
-    systems.dedicatedServer = e("todo", "Has a dedicated server, not hosted by PlayBound", "tags / adapter");
+    const remaining: Record<string, string> = {
+      "marathon-2": "Aleph One offers a standalone network hub. A player must still gather the game. Verify hub selection, session ownership and party joins before offering this as hosting.",
+      "zero-k": "The standalone engine requires a battle script. Wire the lobby, match settings, game and map revisions before starting a room.",
+      "beyond-all-reason": "The current party flow uses a custom battle. Verify a compatible lobby host, engine, game and map set for managed battles.",
+    };
+    systems.dedicatedServer = e("todo", remaining[slug] ?? "Has a dedicated server, not hosted by PlayBound", "tags / adapter");
   } else {
     systems.dedicatedServer = e("na", multiplayer ? "No dedicated server binary known" : "Single-player");
   }

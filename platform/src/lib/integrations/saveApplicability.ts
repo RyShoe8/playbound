@@ -149,6 +149,12 @@ export function saveExclusion(slug: string): string | null {
     return "Trainer progress belongs to your account. Use Data Link in the game to continue on another device.";
   }
   // https://www.ubisoft.com/en-us/help/article/000104647
+  // https://ue4luchador.itch.io/bastante-bueno-lucha-libre
+  if (slug === "bastante-bueno-lucha-libre") return "This prototype is local one-on-one wrestling. Each match starts fresh. Controller and display preferences stay on the host PC.";
+  // https://store.steampowered.com/app/437900/
+  if (slug === "party-jousting") return "Party Jousting is a shared-screen elimination game. Round scores belong to the current party. There is no campaign to move between machines.";
+  // https://www.popre.net/
+  if (slug === "populous-reincarnated") return "The Matchmaker uses a PopRe account. Keep credentials local. Campaign saves belong to the separate Populous: The Beginning installation.";
   if (slug === "trackmania") {
     return "Sign in with the same Ubisoft account to carry race progress across platforms. Back up local track creations and replay files separately.";
   }

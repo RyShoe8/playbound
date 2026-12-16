@@ -29,8 +29,8 @@ export const codeRegistries: RegistryLookups = {
   },
   inPartyList: (slug) => isPartyAdapterSlug(slug),
   canUseCouch: (slug) => canUseCouch(slug),
-  dedicatedServer(slug) {
-    const hosted = getPartyHostableGame(slug) ?? (Object.hasOwn(DEDICATED_ONLY_GAMES, slug) ? DEDICATED_ONLY_GAMES[slug] : null);
+  dedicatedServer(slug, editionSlug) {
+    const hosted = getPartyHostableGame(slug, editionSlug) ?? (Object.hasOwn(DEDICATED_ONLY_GAMES, slug) ? DEDICATED_ONLY_GAMES[slug] : null);
     return hosted ? { title: hosted.title, port: hosted.defaultPort, protocol: hosted.protocol } : null;
   },
   pendingDedicated(slug) {
