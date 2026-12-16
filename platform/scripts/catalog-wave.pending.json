@@ -1,4 +1,67 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review35-b",
+  "operations": [
+    {
+      "key": "monday-night-combat",
+      "kind": "game",
+      "expected": {
+        "website": "https://example.com",
+        "launcherInstall.url": "https://example.com",
+        "hasControllerSupport": null,
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Activate Juice when full",
+                "input": "Left Ctrl",
+                "group": "Combat"
+              },
+              {
+                "action": "Melee attack",
+                "input": "C",
+                "group": "Combat"
+              }
+            ],
+            "sourceUrl": "https://mondaynightcombat.fandom.com/wiki/Juice",
+            "sourceLabel": "Monday Night Combat Wiki | Juice and melee controls on PC"
+          }
+        ]
+      },
+      "set": {
+        "website": "https://store.steampowered.com/app/63200/",
+        "launcherInstall.url": "https://store.steampowered.com/app/63200/",
+        "hasControllerSupport": true,
+        "controls.schemes": [
+          {
+            "scheme": "keyboard",
+            "supported": true,
+            "bindings": [
+              {
+                "action": "Activate Juice when full",
+                "input": "Left Ctrl",
+                "group": "Combat"
+              },
+              {
+                "action": "Melee attack",
+                "input": "C",
+                "group": "Combat"
+              }
+            ],
+            "sourceUrl": "https://mondaynightcombat.fandom.com/wiki/Juice",
+            "sourceLabel": "Monday Night Combat Wiki | Juice and melee controls on PC"
+          },
+          {
+            "scheme": "controller",
+            "supported": true,
+            "bindings": [],
+            "notes": "Steam lists partial controller support for the Windows release. Keep a keyboard and mouse handy for any prompts the pad cannot handle. Check your in-game layout before joining a match.",
+            "sourceUrl": "https://store.steampowered.com/app/63200/",
+            "sourceLabel": "Monday Night Combat on Steam | Partial Controller Support"
+          }
+        ]
+      }
+    }
+  ]
 }
