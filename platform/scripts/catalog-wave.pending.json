@@ -1,4 +1,142 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review34-a",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "fountains",
+      "expected": {
+        "controls.schemes": []
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "controller",
+            "supported": true,
+            "sourceUrl": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1841240/ss_367995988e636fe6ca29d2abfdc38f86437ad7da.1920x1080.jpg",
+            "sourceLabel": "FOUNTAINS | Steam gameplay HUD",
+            "notes": "The two icons above the health bar show your equipped tools. Check those slots after swapping gear. These prompts use PlayStation labels and cover only the visible shortcuts.",
+            "bindings": [
+              {
+                "action": "Use the first equipped tool",
+                "input": "L1",
+                "group": "Combat"
+              },
+              {
+                "action": "Use the second equipped tool",
+                "input": "R1",
+                "group": "Combat"
+              },
+              {
+                "action": "Cycle consumables",
+                "input": "D-pad Left / Right",
+                "group": "Inventory"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "2045-drone-aces",
+      "expected": {
+        "controls.schemes": []
+      },
+      "set": {
+        "controls.schemes": [
+          {
+            "scheme": "controller",
+            "supported": true,
+            "sourceUrl": "https://img.itch.zone/aW1hZ2UvNTIxNDIyOC8zMzI3NDU0Ni5qcGc=/original/kwjdSg.jpg",
+            "sourceLabel": "2045: Drone Aces | Two-player HUD",
+            "notes": "Player two uses the orange HUD on the right. Check the two ability meters under the score. These shortcuts use Xbox button labels and cover the abilities shown in co-op.",
+            "bindings": [
+              {
+                "action": "Evade",
+                "input": "B",
+                "group": "Flight"
+              },
+              {
+                "action": "Nova",
+                "input": "Y",
+                "group": "Combat"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "ultima-7-complete",
+      "expected": {
+        "launcherInstall.knownExePaths": []
+      },
+      "set": {
+        "launcherInstall.knownExePaths": [
+          "/Applications/Ultima VII™   - The Black Gate + The Forge of Virtue.app",
+          "/Applications/Ultima VII™   - Serpent Isle + The Silver Seed.app",
+          "/Applications/Ultima VII™  - The Black Gate + The Forge of Virtue.app",
+          "/Applications/Ultima VII™  - Serpent Isle + The Silver Seed.app",
+          "/Applications/Ultima VII™   - The Black Gate + The Forge of Virtue.app",
+          "/Applications/Ultima VII™   - Serpent Isle + The Silver Seed.app",
+          "/Applications/Ultima VII™  - The Black Gate + The Forge of Virtue.app",
+          "/Applications/Ultima VII™  - Serpent Isle + The Silver Seed.app",
+          "/Applications/Ultima VII™ - The Black Gate + The Forge of Virtue.app",
+          "/Applications/Ultima VII™ - Serpent Isle + The Silver Seed.app"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "metropolis-1998",
+      "expected": {
+        "launcherInstall.url": "https://www.yesboxstudios.com",
+        "launcherInstall.note": null,
+        "installSteps": [
+          {
+            "platform": "all",
+            "text": "Alternatively, download Metropolis 1998 directly from the official site at https://www.yesboxstudios.com. Always download from the official source — third-party mirrors of free games are a common malware vector.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Metropolis 1998 is also on Steam and is free there. Open the store page and press Play Game to add it to your library.",
+            "command": "steam://install/2287430"
+          },
+          {
+            "platform": "windows",
+            "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. Metropolis 1998 needs roughly 100 MB of free disk space.",
+            "command": null
+          }
+        ]
+      },
+      "set": {
+        "launcherInstall.url": "https://store.steampowered.com/app/2728140/",
+        "launcherInstall.note": "Install the free Metropolis 1998 Demo through Steam on Windows. The full game is listed separately.",
+        "installSteps": [
+          {
+            "platform": "windows",
+            "text": "Open Steam and sign in on your Windows PC. The playable build is the free demo. You can leave the full game on your wishlist.",
+            "command": null
+          },
+          {
+            "platform": "windows",
+            "text": "Select Install in PlayBound and confirm Metropolis 1998 Demo in Steam. If Steam opens the store page, choose Download Demo.",
+            "command": "steam://install/2728140"
+          },
+          {
+            "platform": "windows",
+            "text": "Once Steam finishes, launch Metropolis 1998 Demo from your library. Press F1 in the game to check your controls.",
+            "command": null
+          }
+        ]
+      }
+    }
+  ]
 }
