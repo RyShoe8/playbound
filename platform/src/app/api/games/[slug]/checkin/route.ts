@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import CatalogGame from "@/lib/models/CatalogGame";
-import { getPresenceUserId } from "@/lib/presenceAuth";
+import { getPresenceViewer } from "@/lib/presenceAuth";
 import { checkRateLimit } from "@/lib/discussion/rateLimit";
 import { activeCheckins, checkinChange, hasCheckins } from "@/lib/gameCheckins";
 
@@ -17,16 +17,25 @@ async function handle(req: Request, context: Context) {
       req.headers.get("content-type")?.split(";")[0] !== "application/json")) {
     return new Response(null, { status: 403 });
   }
-  const user = await getPresenceUserId(req);
+  const viewer = await getPresenceViewer(req);
+  const user = viewer?.id;
   if (writing && !user) return new Response(null, { status: 401 });
   const db = await dbConnect();
-  if (!await CatalogGame.exists({ slug, status: "published" })) return new Response(null, { status: 404 });
+  const allowed = viewer?.includeTesting ? ["published", "testing", "ready"] : ["published"];
+  const game = await CatalogGame.findOne({ slug, status: { $in: allowed } }).select("status").lean();
+  if (!game || !game.status || !allowed.includes(game.status)) {
+    return new Response(null, { status: 404, headers: { "Cache-Control": "private, no-store" } });
+  }
+  // Preview traffic must never appear publicly, even during a release.
+  const preview = game.status !== "published";
+  const scope = preview ? "preview:" + slug : slug;
+  const identity = preview && user ? "preview:" + user : user;
   const rows = db.connection.collection<Row>("gamecheckins");
   const now = new Date();
-  if (writing && user) {
+  if (writing && user && identity) {
     const action = (await req.json().catch(() => null))?.action;
     if (action !== "start" && action !== "stop") return new Response(null, { status: 400 });
-    const change = checkinChange(user, slug, now);
+    const change = checkinChange(identity, scope, now);
     if (action === "stop") {
       await rows.deleteOne(change.removal);
     } else {
@@ -41,12 +50,12 @@ async function handle(req: Request, context: Context) {
       await rows.updateOne(change.identity, { $set: change.data }, { upsert: true });
     }
   }
-  const filter = activeCheckins(slug, now);
+  const filter = activeCheckins(scope, now);
   const [count, own] = await Promise.all([
     rows.countDocuments(filter),
-    user ? rows.findOne({ ...filter, _id: user }) : null,
+    identity ? rows.findOne({ ...filter, _id: identity }) : null,
   ]);
-  return NextResponse.json({ count, signedIn: !!user, until: own?.expiresAt.getTime() ?? null },
+  return NextResponse.json({ count, ...(preview ? { preview: true } : {}), signedIn: !!user, until: own?.expiresAt.getTime() ?? null },
     { headers: { "Cache-Control": "private, no-store" } });
 }
 

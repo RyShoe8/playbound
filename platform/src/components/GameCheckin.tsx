@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type Snapshot = { count: number; signedIn: boolean; until: number | null };
+type Snapshot = { preview?: boolean; count: number; signedIn: boolean; until: number | null };
 
 export function GameCheckin({ slug }: { slug: string }) {
   const [snapshot, setSnapshot] = useState<Snapshot>();
@@ -43,7 +43,7 @@ export function GameCheckin({ slug }: { slug: string }) {
   if (!snapshot) return null;
   return (
     <section className="rounded-2xl border border-border bg-card p-4">
-      <h2 className="font-semibold">Playing outside PlayBound?</h2>
+      <h2 className="font-semibold">{snapshot.preview ? "Private playtest check-ins" : "Playing outside PlayBound?"}</h2>
       <p aria-live="polite" className="mt-1 text-sm text-muted-foreground">
         {error ? "Couldn’t refresh check-ins. Try again." :
           snapshot.count + (snapshot.count === 1 ? " player" : " players") + " checked in over the last 15 minutes."}
@@ -51,6 +51,7 @@ export function GameCheckin({ slug }: { slug: string }) {
       {snapshot.signedIn ? <>
         <p className="mt-2 text-xs text-muted-foreground">
           {snapshot.until ? "Your check-in ends at " + new Date(snapshot.until).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) + "." :
+            snapshot.preview ? "Only testers and admins see this total. Your check-in lasts 15 minutes and replaces your other preview check-in." :
             "Add yourself to the count for 15 minutes. Only the total is public. This replaces any other game check-in."}
         </p>
         <button type="button" disabled={busy} onClick={() => void refresh(snapshot.until ? "stop" : "start")}

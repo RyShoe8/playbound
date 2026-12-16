@@ -2,12 +2,12 @@ import { beforeEach, expect, it, vi } from "vitest";
 const db = vi.hoisted(() => ({
   createIndex: vi.fn(), updateOne: vi.fn(), deleteOne: vi.fn(),
   countDocuments: vi.fn().mockResolvedValue(2), findOne: vi.fn(),
-  exists: vi.fn().mockResolvedValue(true), user: vi.fn().mockResolvedValue("player"),
+  game: vi.fn().mockResolvedValue({status:"published"}), user: vi.fn().mockResolvedValue({id:"player",includeTesting:false}),
   rate: vi.fn().mockResolvedValue({ok:true}),
 }));
 vi.mock("@/lib/db", () => ({default: async () => ({connection:{collection:()=>db}})}));
-vi.mock("@/lib/models/CatalogGame", () => ({default:{exists: db.exists}}));
-vi.mock("@/lib/presenceAuth", () => ({getPresenceUserId: db.user}));
+vi.mock("@/lib/models/CatalogGame", () => ({default:{findOne: () => ({select: () => ({lean: db.game})})}}));
+vi.mock("@/lib/presenceAuth", () => ({getPresenceViewer: db.user}));
 vi.mock("@/lib/discussion/rateLimit", () => ({checkRateLimit: db.rate}));
 import { GET, POST } from "@/app/api/games/[slug]/checkin/route";
 
@@ -31,7 +31,7 @@ it("refuses anonymous, cross-origin, invalid, throttled and non-public starts", 
   expect((await POST(post("start","https://example.org"), context())).status).toBe(403);
   expect((await POST(post("start"), context("other"))).status).toBe(404);
   expect((await POST(post("unknown"), context())).status).toBe(400);
-  db.exists.mockResolvedValueOnce(null);
+  db.game.mockResolvedValueOnce(null);
   expect((await POST(post("start"), context())).status).toBe(404);
   db.rate.mockResolvedValueOnce({ok:false});
   expect((await POST(post("start"), context())).status).toBe(429);
@@ -49,4 +49,37 @@ it("keeps one entry per account and an old tab can only stop its own game", asyn
   expect(update.$set.expiresAt.getTime() - db.countDocuments.mock.calls[0][0].expiresAt.$gt.getTime()).toBe(900000);
   await POST(post("stop"), context("pixreveal"));
   expect(db.deleteOne).toHaveBeenCalledWith({_id:"player", slug:"pixreveal"});
+});
+it.each(["battle-drones", "bigboard", "property-rush", "zeldamon", "steel-legions"])("supports private check-ins for %s", async slug => {
+  db.game.mockResolvedValue({status:slug === "steel-legions" ? "testing" : "ready"});
+  db.user.mockResolvedValue({id:"player",includeTesting:true});
+  expect((await POST(post("start"), context(slug))).status).toBe(200);
+  expect(db.updateOne.mock.calls[0][1].$set.slug).toBe(`preview:${slug}`);
+  db.user.mockResolvedValue({id:"player",includeTesting:false});
+});
+it.each(["ready","testing"])("isolates %s activity and blocks both reads and writes without tester access", async status => {
+  const c = context("battle-drones");
+  db.game.mockResolvedValue({status});
+  expect((await GET(new Request(origin), c)).status).toBe(404);
+  expect((await POST(post("start"), c)).status).toBe(404);
+  expect(db.updateOne).not.toHaveBeenCalled();
+  expect(db.countDocuments).not.toHaveBeenCalled();
+  db.user.mockResolvedValue({id:"player",includeTesting:true});
+  const preview = await POST(post("start"), c);
+  expect(await preview.json()).toMatchObject({preview:true});
+  expect(db.updateOne.mock.calls[0][0]).toEqual({_id:"preview:player"});
+  expect(db.updateOne.mock.calls[0][1].$set.slug).toBe("preview:battle-drones");
+  expect(db.countDocuments.mock.calls[0][0].slug).toBe("preview:battle-drones");
+  await POST(post("stop"), c);
+  expect(db.deleteOne).toHaveBeenCalledWith({_id:"preview:player",slug:"preview:battle-drones"});
+  db.game.mockResolvedValue({status:"published"});
+  await GET(new Request(origin), c);
+  expect(db.countDocuments.mock.calls.at(-1)?.[0].slug).toBe("battle-drones");
+  db.user.mockResolvedValue({id:"player",includeTesting:false});
+});
+it.each(["watchlist","playtest","draft"])("keeps %s inaccessible even to testers", async status => {
+  db.game.mockResolvedValueOnce({status});
+  db.user.mockResolvedValueOnce({id:"player",includeTesting:true});
+  expect((await POST(post("start"), context("battle-drones"))).status).toBe(404);
+  expect(db.updateOne).not.toHaveBeenCalled();
 });

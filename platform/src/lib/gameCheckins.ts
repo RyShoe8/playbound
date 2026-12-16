@@ -6,6 +6,8 @@ const supported = new Set([
   // The revival's downloadable client is a patcher. Its process lifetime
   // cannot tell us whether someone is in the game. https://pdod.dev/
   "pokemon-dawn-of-darkness",
+  // Steel Legions uses a Java micro-client, so a Java process is ambiguous.
+  "steel-legions",
   "poolsim", "property-rush", "tinywind", "warframe-mobile", "zeldamon",
 ]);
 
