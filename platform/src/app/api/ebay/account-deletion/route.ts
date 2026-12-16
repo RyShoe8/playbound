@@ -1,9 +1,6 @@
 import { createHash, createPublicKey, verify, type KeyObject } from "node:crypto";
 import { ebayApplicationToken } from "@/lib/commerce/ebayBrowse";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 // eBay signs the exact registered URL, without the challenge query string.
 const endpoint = "https://playbound.club/api/ebay/account-deletion";
 const headers = { "Cache-Control": "no-store" };
