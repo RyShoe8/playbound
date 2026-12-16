@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { physicalCopyLink, parsePhysicalCopies } from "./marketplaceSearch";
+import { isPhysicalCopy, gameTarget, physicalCopyLink, parsePhysicalCopies } from "./marketplaceSearch";
 import { toLauncherCommerce } from "@/lib/launcherCommerce";
 import { FREE_ACCESS } from "@/lib/access/types";
 
@@ -77,4 +77,20 @@ describe("eBay physical listings", () => {
     expect(parsePhysicalCopies(card(8, "3.99", "Free delivery", "Doom II PC"), "Doom")).toEqual([]);
     expect(parsePhysicalCopies(card(9, "3.99", "Free delivery", "Freedoom PC"), "Doom")).toEqual([]);
   });
+});
+
+it.each([
+  ["StarCraft", "StarCraft II: Wings of Liberty (Microsoft Windows, 2010) Star Craft Disc Only"],
+  ["StarCraft", "StarCraft 2 PC - Star Craft Disc Only"],
+  ["StarCraft", "StarCraft Brood War PC CD-ROM"],
+  ["StarCraft", "1999 PC GAME STARCRAFT expansion set BROOD WAR"],
+  ["RollerCoaster Tycoon", "RollerCoaster Tycoon: Corkscrew Follies (PC) DISC ONLY"],
+  ["RollerCoaster Tycoon", "Loopy Landscapes RollerCoaster Tycoon PC"],
+  ["Example", "Example PC expansion set"],
+])("rejects non-base listings for %s (%s)", (game, title) => {
+  expect(isPhysicalCopy(title, gameTarget(game))).toBe(false);
+});
+it("still matches a numbered game and a base game with a split title", () => {
+  expect(isPhysicalCopy("StarCraft II PC", gameTarget("StarCraft II"))).toBe(true);
+  expect(isPhysicalCopy("Star Craft PC CD-ROM Blizzard 1998", gameTarget("StarCraft"))).toBe(true);
 });

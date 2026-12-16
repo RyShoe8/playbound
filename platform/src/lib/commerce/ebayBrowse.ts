@@ -107,7 +107,7 @@ export async function searchEbayBrowse(game: string, platform: CopyPlatform = "p
       "x-ebay-c-enduserctx": "contextualLocation=country%3DUS",
     },
     cache: "no-store",
-    signal: AbortSignal.timeout(3000),
+    signal: AbortSignal.timeout(5500),
   });
   if (response.status === 401) cachedToken = null;
   if (!response.ok) throw new Error(`eBay Browse search returned HTTP ${response.status}`);

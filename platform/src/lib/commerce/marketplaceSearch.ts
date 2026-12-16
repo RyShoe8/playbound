@@ -17,7 +17,9 @@ function matchesGame(title: string, target: string) {
     let found = "";
     for (let j = i; j < parts.length && found.length < target.length; j++) {
       found += parts[j];
-      if (found === target && !/^(?:[0-9]{1,3}|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(parts[j + 1] || "")) return true;
+      // The seller may repeat a shortened title later ("StarCraft II ... Star Craft").
+      // A later occurrence must not undo the first title's sequel marker.
+      if (found === target) return !/^(?:[0-9]{1,3}|ii|iii|iv|v|vi|vii|viii|ix|x)$/.test(parts[j + 1] || "");
     }
   }
   return false;
@@ -40,7 +42,12 @@ const PLATFORM_WORDS: Record<CopyPlatform, RegExp> = {
 export function isPhysicalCopy(title: string, target: string, platform: CopyPlatform = "pc") {
   if (!target || !matchesGame(title, target)) return false;
   if (!PLATFORM_WORDS[platform].test(title)) return false;
-  return !/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|expansion pack|strategy guide|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title);
+  // Some standalone expansion discs omit the word "expansion" entirely.
+  const normalized = words(title).join("");
+  if (target === "starcraft" && /broodwar|wingsofliberty|heartoftheswarm|legacyofthevoid/.test(normalized)) return false;
+  if (target === "rollercoastertycoon" && /corkscrewfollies|addedattractions|loopylandscapes|wackyworlds|timetwister/.test(normalized)) return false;
+  if (/\b(expansion|add[ -]?on|requires (?:the )?(?:original|base) game)\b/i.test(title)) return false;
+  return !/\b(key|code|digital|download|account|steam|guide|manual only|case only|box only|empty box|artwork only|strategy guide|no (disc|game|cd)|replacement|repro|poster|soundtrack|lot|choose|pick|xbox|playstation|ps[1-5]|nintendo|switch)\b/i.test(title);
 }
 
 export const isPhysicalPcCopy = (title: string, target: string) => isPhysicalCopy(title, target, "pc");
