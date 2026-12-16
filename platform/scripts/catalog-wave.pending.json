@@ -1,4 +1,19 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-review35-c",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "carnage3d",
+      "expected": {
+        "launcherInstall.exeHint": null,
+        "launcherInstall.note": null,
+        "launcherInstall.url": "https://github.com/codenamecpp/carnage3d"
+      },
+      "set": {
+        "launcherInstall.exeHint": "Carnage3D.exe",
+        "launcherInstall.note": "Bring your own GTA 1 full or demo data. On Windows, extract bin_windows.zip and keep the build folder intact. Configure the data path before playing. Use Locate to select build/bin/Carnage3D.exe. For source builds, follow the project README.",
+        "launcherInstall.url": "https://github.com/codenamecpp/carnage3d/releases/tag/test_4"
+      }
+    }
+  ]
 }
