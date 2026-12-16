@@ -107,3 +107,5 @@ export async function searchEbayBrowse(game: string, platform: CopyPlatform = "p
   console.info(`[physical-copies] eBay Browse "${game}" (${platform}): ${items.length} results, ${kept.length} shown`);
   return kept;
 }
+
+export { appToken as ebayApplicationToken };
