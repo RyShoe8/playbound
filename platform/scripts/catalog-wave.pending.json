@@ -1,4 +1,704 @@
 {
-  "id": null,
-  "operations": []
+  "id": "gameplay-inputs-dec16-b",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "flatout-2",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://cdn.akamai.steamstatic.com/steam/apps/2990/manuals/manual_en.pdf?t=1447350951#page=2",
+              "sourceLabel": "FlatOut 2 PC manual",
+              "bindings": [
+                {
+                  "action": "Accelerate",
+                  "input": "Enter",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Steer",
+                  "input": "Left / Right arrows",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Brake or hold to reverse",
+                  "input": "Down arrow",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Handbrake",
+                  "input": "Space",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Nitro or stunt launch",
+                  "input": "Ctrl",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Reset car",
+                  "input": "R",
+                  "group": "Vehicle"
+                },
+                {
+                  "action": "Look back",
+                  "input": "Page Down",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Change view",
+                  "input": "C",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Player list",
+                  "input": "L",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Pause",
+                  "input": "Esc",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ],
+          "notes": "Yes, Enter is the accelerator. Save Ctrl for the straightaway. In the stunt events it sends the driver through the windshield instead."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "sensible-world-of-soccer",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://www.abandonwaredos.com/docawd.php?idg=3299&sf=sensibleworldofsoccermanual.txt&sg=Sensible+World+of+Soccer+96%2F97&st=manual",
+              "sourceLabel": "Sensible World of Soccer 96/97 manual",
+              "bindings": [
+                {
+                  "action": "Run",
+                  "input": "Stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Pass toward a teammate",
+                  "input": "Tap Fire",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Kick harder",
+                  "input": "Hold Fire",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Curve a shot",
+                  "input": "Steer sideways after contact",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Chip",
+                  "input": "Pull back after contact",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Drive low",
+                  "input": "Push forward after contact",
+                  "group": "Interaction"
+                }
+              ]
+            }
+          ],
+          "notes": "Classic one-button joystick layout. The important bit happens just after you kick. Keep pushing toward goal for a low drive or pull back to lift the ball."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-simpsons-arcade-game",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://github.com/cheviman/simpsons-decomp",
+              "sourceLabel": "Konami arcade control reference",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Arcade stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Jump button",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Strike",
+                  "input": "Attack button",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Join after credit",
+                  "input": "Start",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ],
+          "notes": "On the original four-player cabinet, the station picks your character. In order from the left you get Marge, Homer, Bart and Lisa. Map the two arcade actions to your favorite buttons."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "xeno-crisis",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://steamcdn-a.akamaihd.net/steam/apps/464260/manuals/Xeno_Crisis_Steam_manual.pdf?t=1570184718#page=5",
+              "sourceLabel": "Bitmap Bureau PC manual",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Left stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Aim and fire",
+                  "input": "Right stick",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Fire in a fixed direction",
+                  "input": "Face buttons",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Grenade",
+                  "input": "Left shoulder",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Pause",
+                  "input": "Start",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ],
+          "notes": "Move and shoot independently. Keep the right stick trained on the swarm while you walk toward the next ammo pickup."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "omega-strikers",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://progameguides.com/omega-strikers/does-omega-strikers-have-controller-support/",
+              "sourceLabel": "Pro Game Guides default controls",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W A S D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Strike",
+                  "input": "Left click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Primary ability",
+                  "input": "Right click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Secondary ability",
+                  "input": "Space",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Special",
+                  "input": "R",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Scoreboard",
+                  "input": "Tab",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Settings",
+                  "input": "Esc",
+                  "group": "Interface"
+                }
+              ]
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://progameguides.com/omega-strikers/does-omega-strikers-have-controller-support/",
+              "sourceLabel": "Pro Game Guides default controls",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Left stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Strike",
+                  "input": "LT",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Primary ability",
+                  "input": "RT",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Secondary ability",
+                  "input": "LB",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Special",
+                  "input": "RB",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Scoreboard",
+                  "input": "Back",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Settings",
+                  "input": "Start",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ],
+          "notes": "The keyboard column uses the WASD preset. In MOBA mode your mouse also handles movement. Check the current preset before changing individual keys."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "jazz-jackrabbit-2-collection",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://files.bachsau.com/Manuals/Jazz2.pdf#page=13",
+              "sourceLabel": "Jazz Jackrabbit 2 manual",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "A / D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Look up",
+                  "input": "W",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Duck",
+                  "input": "S",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Run",
+                  "input": "Hold J while moving",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "G",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire",
+                  "input": "H",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle weapon",
+                  "input": "F",
+                  "group": "Inventory"
+                }
+              ]
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://files.bachsau.com/Manuals/Jazz2.pdf#page=13",
+              "sourceLabel": "Jazz Jackrabbit 2 manual",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Stick left or right",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Look up",
+                  "input": "Stick up",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Duck",
+                  "input": "Stick down",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Run",
+                  "input": "Button 4",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Jump",
+                  "input": "Button 3",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire",
+                  "input": "Button 1",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Cycle weapon",
+                  "input": "Button 2",
+                  "group": "Inventory"
+                }
+              ]
+            }
+          ],
+          "notes": "These are the original joystick button numbers and the second keyboard layout for local Party Mode. Player two can join on the same keyboard without taking over the arrow keys."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "gothic-2-gold-edition",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://www.magicgameworld.com/gothic-ii-pc-keyboard-controls-key-bindings/",
+              "sourceLabel": "Gothic II PC keyboard guide",
+              "bindings": [
+                {
+                  "action": "Strafe",
+                  "input": "A / D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Turn",
+                  "input": "Q / E",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Change pace",
+                  "input": "Shift",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Draw last weapon",
+                  "input": "Space",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Melee weapon",
+                  "input": "1",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Ranged weapon",
+                  "input": "2",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Last spell",
+                  "input": "3",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Assigned spell",
+                  "input": "4 - 0",
+                  "group": "Combat"
+                },
+                {
+                  "action": "Character",
+                  "input": "C",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Journal",
+                  "input": "L / N",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Map",
+                  "input": "M",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Open inventory",
+                  "input": "Tab",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Use or equip",
+                  "input": "Ctrl or left click",
+                  "group": "Inventory"
+                }
+              ]
+            }
+          ],
+          "notes": "M only helps when you own the right map. If you get lost before then, open your log and check the last directions you were given."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "kenshi",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://kenshi.wiki/controls",
+              "sourceLabel": "Kenshi Wiki controls",
+              "bindings": [
+                {
+                  "action": "Pan",
+                  "input": "W A S D",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Rotate",
+                  "input": "Q / E",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Free rotation",
+                  "input": "Drag middle mouse",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Default action",
+                  "input": "Right click",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Stop action",
+                  "input": "R",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Highlight items",
+                  "input": "Left Alt",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Character stats",
+                  "input": "C",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Map",
+                  "input": "M",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Inventory",
+                  "input": "I",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Technology",
+                  "input": "T",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Crafting queue",
+                  "input": "Y",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ],
+          "notes": "Orders go to the characters you have selected. If someone insists on finishing a job while the squad runs for its life, select them and press R."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "vector-pinball",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://github.com/dozingcat/Vector-Pinball/blob/master/app/src/main/java/com/dozingcatsoftware/bouncy/FieldViewManager.java",
+              "sourceLabel": "Vector Pinball input source",
+              "bindings": [
+                {
+                  "action": "Left flipper",
+                  "input": "Z",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Right flipper",
+                  "input": "Slash",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Both flippers",
+                  "input": "Space or Enter",
+                  "group": "Interaction"
+                }
+              ]
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://github.com/dozingcat/Vector-Pinball/blob/master/app/src/main/java/com/dozingcatsoftware/bouncy/FieldViewManager.java",
+              "sourceLabel": "Vector Pinball input source",
+              "bindings": [
+                {
+                  "action": "Left flipper",
+                  "input": "L1 or D-pad left",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Right flipper",
+                  "input": "R1 or D-pad right",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Both flippers",
+                  "input": "Both shoulder buttons",
+                  "group": "Interaction"
+                }
+              ]
+            }
+          ],
+          "notes": "Press a flipper to launch a waiting ball. Hold the button to keep that flipper raised and catch a slow ball before lining up the next shot."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "visual-pinball-x",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "touch",
+              "supported": true,
+              "sourceUrl": "https://github.com/vpinball/vpinball/blob/master/src/input/InputManager.cpp",
+              "sourceLabel": "Visual Pinball X input manager",
+              "bindings": [
+                {
+                  "action": "Add credit",
+                  "input": "Top left corner",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Menu",
+                  "input": "Top right edge",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Start",
+                  "input": "Bottom left corner",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Plunger",
+                  "input": "Bottom right corner",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Left flipper",
+                  "input": "Lower left side above Start",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Right flipper",
+                  "input": "Lower right side above plunger",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Nudge left or right",
+                  "input": "Upper half below menu strip",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Center nudge",
+                  "input": "Between flipper zones",
+                  "group": "Interaction"
+                }
+              ]
+            }
+          ],
+          "notes": "Touch layout for a portrait playfield. Start and the plunger sit in the bottom corners. Tap higher up the sides for flippers, and higher still to nudge."
+        }
+      }
+    }
+  ]
 }
