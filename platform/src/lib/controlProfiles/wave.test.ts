@@ -11,6 +11,14 @@ for (let i = 1; i <= 6; i++) {
 }
 
 describe("PlayBound Controls preview wave", () => {
+  it("maps the 8Bit Killer readme actions without invented weapon slots or jump", () => {
+    const profile = testingControlProfiles.find(p => p.gameSlug === "8bit-killer")!;
+    expect(profile.actions.slice(4).map(a => [a.id, a.output.button ?? a.output.vk])).toEqual([
+      ["fire", "left"], ["status", "Space"], ["use", "right"], ["display", "Enter"],
+    ]);
+    expect(profile.status).toBe("testing");
+  });
+
   it("contains only catalog-documented games without native controller support", () => {
     expect(testingControlProfiles).toHaveLength(16);
     for (const profile of testingControlProfiles) {

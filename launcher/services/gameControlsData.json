@@ -7328,11 +7328,12 @@
       {
         "scheme": "keyboard",
         "supported": true,
-        "verified": true,
+        "sourceUrl": "https://locomalito.com/files/8bit-killer.zip",
+        "sourceLabel": "Locomalito | Windows readme.txt",
         "bindings": [
           {
             "action": "Move",
-            "input": "W, A, S, D",
+            "input": "Q, W, E, A, S, D or arrow keys",
             "group": "Movement"
           },
           {
@@ -7346,23 +7347,18 @@
             "group": "Combat"
           },
           {
-            "action": "Jump",
-            "input": "Space",
-            "group": "Movement"
-          },
-          {
-            "action": "Use / open",
-            "input": "E",
+            "action": "Activate",
+            "input": "Right Mouse",
             "group": "Interaction"
           },
           {
-            "action": "Switch weapons",
-            "input": "1–5 / Mouse Wheel",
-            "group": "Combat"
+            "action": "Status screen",
+            "input": "Space",
+            "group": "Interface"
           },
           {
-            "action": "Pause",
-            "input": "Esc",
+            "action": "Change screen mode",
+            "input": "Enter",
             "group": "Interface"
           }
         ]
