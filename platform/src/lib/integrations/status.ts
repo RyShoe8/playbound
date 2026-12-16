@@ -211,6 +211,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     systems.dedicatedServer = e("live", `PlayBound server on ${dedicated.protocol.toUpperCase()} ${dedicated.port}${reg.savedWorlds(slug) ? ", saved worlds" : ""}`, "HOSTABLE_GAMES (code)");
   } else if (pending) {
     systems.dedicatedServer = e("blocked", pending, "PENDING_DEDICATED_GAMES (code)");
+  } else if (adapter.registered && adapter.adapterType === "official" && isNonDedicatedCatalogGame(slug) &&
+      ["dragons-dogma-online", "final-fantasy-xi", "star-wars-galaxies"].includes(slug)) {
+    systems.dedicatedServer = e("na", adapter.notes ?? "This catalog client joins a community-operated world through its own launcher.", "Official adapter / nonDedicatedCatalog");
+  } else if (adapter.registered && adapter.adapterType === "direct-ip" && slug === "starcraft" && isNonDedicatedCatalogGame(slug)) {
+    systems.dedicatedServer = e("na", "StarCraft uses peer-hosted matches over LAN or Battle.net. A match does not require a PlayBound rental.", "StarCraft adapter / nonDedicatedCatalog");
   } else if (adapter.registered && adapter.adapterType === "official" &&
       ["planetside-2", "project-celeste", "pokemon-blaze-online", "pokemmo"].includes(slug) &&
       isNonDedicatedCatalogGame(slug)) {

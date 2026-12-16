@@ -198,6 +198,14 @@ it("keeps real hosting gaps visible and separates service-only worlds", () => {
   expect(check("planetside-2")).toBe("na");
   expect(check("planetside-2", true)).toBe("blocked");
   expect(check("openspades")).toBe("todo");
+  for (const slug of ["final-fantasy-xi", "dragons-dogma-online", "star-wars-galaxies"]) {
+    expect(check(slug)).toBe("na");
+    expect(check(slug, true)).toBe("blocked");
+    expect(computeGameIntegrations({ game: game({ slug, tags: ["Dedicated Servers"] }), editions: [], modCount: 0 }, none).systems.dedicatedServer.status).toBe("todo");
+  }
+  expect(check("starcraft")).toBe("todo");
+  expect(computeGameIntegrations({ game: game({ slug: "starcraft", tags: ["Dedicated Servers"] }), editions: [], modCount: 0 },
+    { ...none, adapter: () => ({ registered: true, adapterType: "direct-ip" }) }).systems.dedicatedServer.status).toBe("na");
 });
 
 it("tracks the ECWolf client for solo sessions, without counting retail Steam launches", () => {

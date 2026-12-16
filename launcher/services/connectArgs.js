@@ -199,6 +199,8 @@ const CLIENT_CONNECT_ARGS = {
 
   // Source / Valve Engines
   "team-fortress-2": ["+connect", "{host}:{port}"],
+  "fistful-of-frags": ["+connect", "{host}:{port}"],
+  "no-more-room-in-hell": ["+connect", "{host}:{port}"],
   "counter-strike-2": ["+connect", "{host}:{port}"],
   "counter-strike-source": ["+connect", "{host}:{port}"],
   // These dedicated clients join from their own multiplayer/address menus.

@@ -26,6 +26,7 @@ import {
   fetchHorizonXiPlayerCount,
   fetchHorizonXiServers,
 } from "./providers/horizonxi";
+import { fetchSteamServerList } from "./providers/steam-server-list";
 import { fetchTeamFortress2Servers } from "./providers/team-fortress-2";
 import { fetchSpaceStation14Servers } from "./providers/space-station-14";
 import { fetchStarCraftServers } from "./providers/starcraft";
@@ -202,6 +203,19 @@ const providers: Record<string, ServerProvider> = {
   "team-fortress-2": {
     slug: "team-fortress-2",
     fetchServers: fetchTeamFortress2Servers,
+  },
+  // Steam lists game AppIDs here, not the dedicated server depot IDs.
+  "fistful-of-frags": {
+    slug: "fistful-of-frags",
+    fetchServers: () => fetchSteamServerList({ appId: 265630, label: "Fistful of Frags", defaultGameDir: "fof", includeConcurrentTotal: true }),
+  },
+  "no-more-room-in-hell": {
+    slug: "no-more-room-in-hell",
+    fetchServers: () => fetchSteamServerList({ appId: 224260, label: "No More Room in Hell", defaultGameDir: "nmrih", includeConcurrentTotal: true }),
+  },
+  "counter-strike-source": {
+    slug: "counter-strike-source",
+    fetchServers: () => fetchSteamServerList({ appId: 240, label: "Counter-Strike: Source", defaultGameDir: "cstrike", includeConcurrentTotal: true }),
   },
   // Steam concurrent only
   "villagers-and-heroes": {

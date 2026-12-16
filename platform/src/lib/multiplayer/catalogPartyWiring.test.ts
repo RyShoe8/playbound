@@ -12,6 +12,11 @@ describe("curated online services and local co-op", () => {
     expect(getOfficialPartySteps(slug, "dedicated")).toEqual([]);
   });
 
+  it.each(["fistful-of-frags", "no-more-room-in-hell", "counter-strike-source"])("offers public server selection for %s", slug => {
+    expect(hostModesFor(slug)).toContain("public");
+    if (slug !== "counter-strike-source") expect(hostModesFor(slug)).not.toContain("dedicated");
+  });
+
   it("uses the same DOSBox tunnel port on both peers and retains the Frags server browser", () => {
     expect(isPartyAdapterSlug("syndicate-wars")).toBe(true);
     expect(hostModesFor("syndicate-wars")).toContain("self");

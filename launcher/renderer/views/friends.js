@@ -2940,7 +2940,8 @@ async function fillPartyOnlineCount(slot, force = false) {
   try {
     const data = await loadPartyServers(slug, force);
     const servers = Array.isArray(data?.servers) ? data.servers : [];
-    const players = servers.reduce((n, s) => n + (Number(s.players) || 0), 0);
+    const totals = servers.filter(s => String(s.id).startsWith("steam-concurrent:"));
+    const players = (totals.length ? totals : servers).reduce((n, s) => n + (Number(s.players) || 0), 0);
     const text =
       !players && servers.every((s) => s.players == null)
         ? ""
@@ -3090,7 +3091,8 @@ async function fillPartyPublicServerPicker(slot, force = false) {
   const listEl = el.querySelector(".party-public-server-list");
   try {
     const data = await loadPartyServers(slug, force);
-    const servers = Array.isArray(data?.servers) ? data.servers : [];
+    const rowsFromApi = Array.isArray(data?.servers) ? data.servers : [];
+    const servers = rowsFromApi.filter(s => s.port > 0 && s.gameType !== "steam-concurrent" && !String(s.id).startsWith("steam-concurrent:"));
     const players = servers.reduce((n, s) => n + (Number(s.players) || 0), 0);
     const sorted = [...servers].sort((a, b) => (b.players || 0) - (a.players || 0));
 

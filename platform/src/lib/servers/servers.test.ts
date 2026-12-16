@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { isUpstreamTimeout } from "./errors";
-import { mapSteamServerListRows } from "./providers/steam-server-list";
+import { fetchSteamServerList, mapSteamServerListRows } from "./providers/steam-server-list";
 import { parseOsrsWorlds, osrsWorldsToServers } from "./providers/old-school-runescape";
 
 describe("isUpstreamTimeout", () => {
@@ -9,6 +9,33 @@ describe("isUpstreamTimeout", () => {
     expect(isUpstreamTimeout({ code: 23, message: "timeout" })).toBe(true);
     expect(isUpstreamTimeout(new Error("Steam GetServerList returned 403"))).toBe(false);
     expect(isUpstreamTimeout(new DOMException("The operation was aborted", "AbortError"))).toBe(false);
+  });
+});
+
+describe("Source community rooms", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  it("uses game ports, rejects other games and deduplicates by join endpoint", () => {
+    const servers = mapSteamServerListRows([
+      { addr: "192.0.2.3:27016", gameport: 27015, appid: 265630, password: 1 },
+      { addr: "192.0.2.3:27015", appid: 265630 },
+      { addr: "192.0.2.4:27015", appid: 224260 },
+      { addr: "192.0.2.5:27015", gameport: 70000 },
+    ], "fof", 265630);
+    expect(servers).toHaveLength(1);
+    expect(servers[0]).toMatchObject({ id: "192.0.2.3:27015", port: 27015, protected: true });
+  });
+
+  it("keeps rooms available when Steam's separate total fails first", async () => {
+    vi.stubEnv("STEAM_WEB_API_KEY", "stub");
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (url.includes("GetNumberOfCurrentPlayers")) throw new Error("count unavailable");
+      await new Promise(resolve => setTimeout(resolve, 5));
+      return Response.json({ response: { servers: [{ addr: "192.0.2.4:27015", appid: 224260 }] } });
+    });
+    const rows = await fetchSteamServerList({ appId: 224260, label: "No More Room in Hell", defaultGameDir: "nmrih", includeConcurrentTotal: true });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].gameType).toBe("nmrih");
   });
 });
 
