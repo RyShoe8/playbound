@@ -1,4 +1,127 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-gallery-runtime-20261216b",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "wild-rift",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wild-rift/shot-c7e9688677588d2a.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wild-rift/shot-9a6205590c45b44e.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wild-rift/shot-c7e9688677588d2a.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/wild-rift/shot-9a6205590c45b44e.webp",
+          "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/7f/a3/e0/7fa3e0fa-db16-3322-248c-c7fd067d39af/6D_ASO_Screenshots-Hwei-2208-1242.jpg/1920x1080bb.jpg",
+          "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5e/be/12/5ebe124d-0516-c8b0-9537-9e23a4bac4f9/6D_ASO_Screenshots-Rank_Millo-2208-1242.jpg/1920x1080bb.jpg",
+          "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/87/3b/3e/873b3ee7-0e9b-4233-0a86-8a635f94b40a/Copy_of_1.2208-1242-Jinx_.jpg/1920x1080bb.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openage",
+      "expected": {
+        "screenshots": [
+          "https://openage.sft.lol/pics/openagevideostill.png",
+          "https://blog.openage.dev/images/news/2022-11/presenter_test_full.png"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://openage.sft.lol/pics/openagevideostill.png",
+          "https://blog.openage.dev/images/news/2022-11/presenter_test_full.png",
+          "https://blog.openage.dev/images/news/2023-10/openage_terrain_chunks.png",
+          "https://blog.openage.dev/images/news/2023-08/openage_modpack_units.png"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "volleyball-legends",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/volleyball-legends/shot-5a9086c91031ac5b.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/volleyball-legends/shot-5a9086c91031ac5b.webp",
+          "https://playbound.club/api/gallery/volleyball-legends/131508899534160",
+          "https://playbound.club/api/gallery/volleyball-legends/86739252417401",
+          "https://playbound.club/api/gallery/volleyball-legends/82725902294083"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "initial-unity",
+      "expected": {
+        "hardwareRequirements.min": null
+      },
+      "set": {
+        "hardwareRequirements.min": {
+          "os": [
+            "windows"
+          ],
+          "arch": [
+            "x64"
+          ],
+          "notes": "Applies to Reborn V313. The listed 2.1 GB is the approximate download size."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "yarntown",
+      "expected": {
+        "hardwareRequirements.min": null
+      },
+      "set": {
+        "hardwareRequirements.min": {
+          "os": [
+            "windows",
+            "macos",
+            "linux"
+          ],
+          "gpuText": "OpenGL 3.0+ or OpenGL ES 2.0+",
+          "notes": "Either graphics API is sufficient. The 32-bit and 64-bit downloads are for Windows only."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-legend-of-zelda-book-of-mudora",
+      "expected": {
+        "hardwareRequirements.min": null
+      },
+      "set": {
+        "hardwareRequirements.min": {
+          "os": [
+            "windows",
+            "macos",
+            "linux"
+          ],
+          "notes": "The author lists Solarus 2.0.4 for v1.5. The Solarus directory lists 2.0.0. Neither identifies a minimum engine version."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "bfme-arena",
+      "expected": {
+        "hardwareRequirements.min": null
+      },
+      "set": {
+        "hardwareRequirements.min": {
+          "os": [
+            "windows"
+          ],
+          "notes": "The launcher supports BFME, BFME II and Rise of the Witch-king. Arena lists no shared hardware minimum."
+        }
+      }
+    }
+  ]
 }
