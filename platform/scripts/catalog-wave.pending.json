@@ -1,4 +1,342 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-gamepad-inputs-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "hypersomnia",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://github.com/TeamHypersomnia/Hypersomnia/blob/master/GUIDE.md",
+              "sourceLabel": "Hypersomnia developer controls guide",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "W A S D",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Sprint",
+                  "input": "Shift",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Dash",
+                  "input": "Space",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Walk quietly",
+                  "input": "Left Ctrl",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Pick up",
+                  "input": "E",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Drop held item",
+                  "input": "G",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Stow held item",
+                  "input": "H",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Swap to previous item",
+                  "input": "Q",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Open shop",
+                  "input": "B",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Toggle inventory cursor",
+                  "input": "Tilde",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Change team",
+                  "input": "M",
+                  "group": "Multiplayer"
+                }
+              ]
+            }
+          ],
+          "notes": "Shift and Space both spend stamina. Save enough for a dash back to cover. If you get stuck dragging inventory around instead of aiming, tap the tilde key again."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "pinball-fx",
+      "expected": {
+        "controls": null
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://steamcommunity.com/app/2328760/discussions/0/5276582961028014356/",
+              "sourceLabel": "Pinball FX Steam community Xbox layout",
+              "bindings": [
+                {
+                  "action": "Left flipper",
+                  "input": "LB",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Right flipper",
+                  "input": "RB",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Launch ball",
+                  "input": "A",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Control plunger strength",
+                  "input": "Pull back right stick and release",
+                  "group": "Interaction"
+                }
+              ]
+            }
+          ],
+          "notes": "This is the bumper layout for Xbox pads. Pick it in the controls menu if you use triggers instead. Pull the stick partway back for a softer plunge when a table calls for a skill shot."
+        }
+      }
+    },
+    {
+      "kind": "game",
+      "key": "cataclysm-dda",
+      "expected": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/master/data/raw/keybindings.json",
+              "sourceLabel": "Cataclysm DDA default keybindings",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Arrow keys",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Wait one turn",
+                  "input": "Period",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Examine",
+                  "input": "e",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Open",
+                  "input": "o",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Close",
+                  "input": "c",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Pick up",
+                  "input": "g",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Smash",
+                  "input": "s",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Inventory",
+                  "input": "i",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Apply item",
+                  "input": "a",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Craft",
+                  "input": "&",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Keybindings",
+                  "input": "?",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Sleep",
+                  "input": "$",
+                  "group": "Interface"
+                }
+              ]
+            }
+          ],
+          "notes": "A turn is precious when the street is full of zombies. Press ? in the screen you are using to check its shortcuts. Uppercase and lowercase keys do different things."
+        }
+      },
+      "set": {
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "keyboard",
+              "supported": true,
+              "sourceUrl": "https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/master/data/raw/keybindings.json",
+              "sourceLabel": "Cataclysm DDA default keybindings",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Arrow keys",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Wait one turn",
+                  "input": "Period",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Examine",
+                  "input": "e",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Open",
+                  "input": "o",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Close",
+                  "input": "c",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Pick up",
+                  "input": "g",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Smash",
+                  "input": "s",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Inventory",
+                  "input": "i",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Apply item",
+                  "input": "a",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Craft",
+                  "input": "&",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Keybindings",
+                  "input": "?",
+                  "group": "Interface"
+                },
+                {
+                  "action": "Sleep",
+                  "input": "$",
+                  "group": "Interface"
+                }
+              ]
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "sourceUrl": "https://raw.githubusercontent.com/CleverRaven/Cataclysm-DDA/master/data/raw/keybindings.json",
+              "sourceLabel": "Cataclysm DDA gamepad defaults",
+              "notes": "Enable joystick in the graphical build. These are the default play controls with Xbox button names. Menus use their own bindings.",
+              "bindings": [
+                {
+                  "action": "Move",
+                  "input": "Left stick",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Pan view",
+                  "input": "Right stick",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Peek",
+                  "input": "Press right stick",
+                  "group": "Camera"
+                },
+                {
+                  "action": "Wait one turn",
+                  "input": "RT",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Smash",
+                  "input": "X",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Grab",
+                  "input": "B",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Throw",
+                  "input": "Y",
+                  "group": "Interaction"
+                },
+                {
+                  "action": "Eat",
+                  "input": "D-pad up",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Drop",
+                  "input": "D-pad down",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Wear",
+                  "input": "D-pad left",
+                  "group": "Inventory"
+                },
+                {
+                  "action": "Wield",
+                  "input": "D-pad right",
+                  "group": "Inventory"
+                }
+              ]
+            }
+          ],
+          "notes": "A turn is precious when the street is full of zombies. Press ? in the screen you are using to check its shortcuts. Uppercase and lowercase keys do different things."
+        }
+      }
+    }
+  ]
 }
