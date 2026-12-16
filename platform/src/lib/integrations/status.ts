@@ -1,3 +1,4 @@
+import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
 import { supportsController } from "@/lib/controller/support";
 /**
  * Compute a game's integration report from what exists today.
@@ -211,6 +212,8 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   // Player counter
   systems.playerCounter = reg.hasPlayerCounter(slug)
     ? e("live", "Live player count", "servers/registry.ts (code)")
+    : dedicated && hasHostedOccupancy(slug)
+      ? e("live", "Reported occupancy on public PlayBound rooms only. No global count.", "communityHosting/playerQuery")
     : game.steamAppId
       ? e("todo", `Steam app ${game.steamAppId} has no counter yet`, "steamAppId")
       : multiplayer

@@ -40,6 +40,15 @@ function game(over: Partial<Game> = {}): Game {
 }
 
 describe("computeGameIntegrations", () => {
+  it("limits hosted-only counters to supported room queries", () => {
+    const reg = { ...none, dedicatedServer: () => ({ title: "Hosted", port: 1234, protocol: "udp" }) };
+    const counter = (slug: string) => computeGameIntegrations({
+      game: game({ slug, features: ["Multiplayer"] }), editions: [], modCount: 0,
+    }, reg).systems.playerCounter;
+    expect(counter("assaultcube").status).toBe("live");
+    expect(counter("demo").status).toBe("todo");
+  });
+
   it("marks multiplayer systems not applicable for a single-player game", () => {
     const r = computeGameIntegrations({ game: game(), editions: [], modCount: 0 }, none);
     for (const s of ["multiplayer", "party", "lan", "couch", "dedicatedServer"] as const) {

@@ -1,3 +1,4 @@
+import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
 import { activityTotals } from "./populationSummary";
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
@@ -715,7 +716,13 @@ export async function getPlayerCountForGame(
 ): Promise<{ players: number; servers: number }> {
   await ensureCatalogIntegrations();
   const provider = providerFor(slug);
-  if (!provider) return { players: 0, servers: 0 };
+  if (!provider) {
+    if (!hasHostedOccupancy(slug)) return { players: 0, servers: 0 };
+    // Discovery applies public visibility and community enablement. Reuse
+    // the caller's batch (including an empty batch) without another poll.
+    const rooms = await listServersForGame(slug, hostedSnapshot);
+    return activityTotals(rooms.servers);
+  }
   const summary = await loadSummaries().then(rows => rows.get(slug)).catch(() => undefined);
   if (summary?.playerCount) return summary.playerCount;
   const hosted = hostedSnapshot

@@ -1,3 +1,4 @@
+import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
 import { PLAY_END_MATCH } from "./admin/gameplayEvents";
 /**
  * Shared live-activity snapshots for public UI.
@@ -462,7 +463,7 @@ async function computeCatalogLiveStats(): Promise<CatalogLiveStats> {
   // serverless Mongo pool during cold cache refreshes.
   const hostedSnapshot = listAllJoinableCommunityServers(games);
   const multiplayer = games.filter(
-    (g) => g.launchMethods.includes("server") || hasServerProvider(g.slug)
+    (g) => g.launchMethods.includes("server") || hasServerProvider(g.slug) || hasHostedOccupancy(g.slug)
   );
 
   const [settled, platformByGame, editionCountBySlug, externalEntries] = await Promise.all([
