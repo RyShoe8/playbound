@@ -8,7 +8,16 @@ const manifest = "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest
 // Resolve after the installer, including external store fallbacks. Never create
 // an installer, modify a cached seed or replace an admin's platform choices.
 export function withSaveDefaults(slug: string, recipe: LauncherInstall): LauncherInstall {
-  if (!recipe.enabled || !recipe.kind || !Object.hasOwn(definitions, slug)) return recipe;
+  if (!recipe.enabled || !recipe.kind) return recipe;
+  if (slug === "freetrain" || slug === "openciv3") {
+    if (recipe.fixes && (!Object.keys(recipe.fixes).length || Object.hasOwn(recipe.fixes, "saves"))) return recipe;
+    const notice = "Choose your saved world in Library > Cloud Saves. PlayBound backs up only the file linked to the active slot. Restore creates a separate copy. Only open saves you trust.";
+    const rule = {path:{directory:{requires:"picked-world" as const,game:slug as "freetrain" | "openciv3"}, notice},
+      verified: "Native file selection with format checks and isolated restore tests. No automatic folder scan."};
+    const saves = slug === "freetrain" ? {win32:rule} : {win32:rule,linux:rule,darwin:rule};
+    return {...recipe, fixes:{...recipe.fixes, saves}};
+  }
+  if (!Object.hasOwn(definitions, slug)) return recipe;
   if (slug.startsWith("s-t-a-l-k-e-r-")) {
     const product = "stalker_" + slug.slice("s-t-a-l-k-e-r-".length).replaceAll("-", "_");
     const match = /^https:\/\/(?:www\.)?gog\.com\/(?:[a-z]{2}\/)?game\/([^/?#]+)\/?(?:[?#].*)?$/i.exec(recipe.url ?? "");

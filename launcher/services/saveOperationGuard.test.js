@@ -7,7 +7,7 @@ test("running and starting games reject every save mutation before touching file
   let running = true;
   const guard = createSaveOperationGuard({ isRunning: () => running });
   let called = false;
-  for (const operation of ["snapshot", "restore", "upload", "download", "after-play"]) {
+  for (const operation of ["choose-world", "snapshot", "restore", "upload", "download", "after-play"]) {
     await assert.rejects(guard.wrap(operation, () => { called = true; })(null, "game"), { code: "SAVE_GAME_RUNNING" });
   }
   running = false;

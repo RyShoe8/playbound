@@ -2,7 +2,14 @@ import type { LauncherInstall } from "./launcherInstall";
 
 /** Query capability keeps CDN variants separate without user-specific caching. */
 export function installerRecipeForClient(recipe: LauncherInstall, request: Request): LauncherInstall {
-  const capability = new URL(request.url).searchParams.get("installCapabilities");
+  const params = new URL(request.url).searchParams;
+  const capability = params.get("installCapabilities");
+  if (params.get("worldPicker") !== "1" && recipe.fixes?.saves &&
+      Object.values(recipe.fixes.saves).some(value => value?.path?.directory?.requires === "picked-world")) {
+    const fixes = {...recipe.fixes};
+    delete fixes.saves;
+    recipe = {...recipe, fixes};
+  }
   if (capability === "platform-routes-v2") return recipe;
   if (capability === "platform-routes-v1") {
     if (!recipe.fixes?.macUnrealAssets) return recipe;

@@ -303,6 +303,7 @@ function savePathCandidates(value, ctx) {
   if (!value || typeof value !== "object") return [];
   if (value.directory !== undefined) {
     // Luanti's adapter owns the sanitized payload; this is not a file filter.
+    if (value.directory?.requires === "picked-world") return [];
     if (value.directory?.requires === "luanti-worlds") {
       if (Object.keys(value).some(key => !["directory", "notice"].includes(key))) return [];
       return savePathCandidates(value.directory, ctx);

@@ -142,6 +142,13 @@ const luantiWorldSaveSelector = z.object({
     distribution: z.literal("luanti-5.18.1-win64-zip"),
   }).strict(),
 }).strict();
+const pickedWorldSavePath = z.object({
+  directory: z.object({
+    requires: z.literal("picked-world"),
+    game: z.enum(["freetrain","openciv3"]),
+  }).strict(),
+  notice: z.string().trim().max(300),
+}).strict();
 const luantiWorldSavePath = z.object({
   directory: luantiWorldSaveSelector,
   notice: z.string().trim().max(300).optional(),
@@ -250,7 +257,7 @@ const savePath = z.union([pathOrPaths, z.object({
   parents: pathOrPaths,
   child: shortText.refine(v => !/[:\0]/.test(v) && v.split(/[\\/]/).every(part => part && part !== "." && part !== ".."), "Use a relative child directory without traversal"),
   newestChildMatching: regexText.refine(v => v.length > 0, "A directory pattern is required").optional(),
-}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, campaignSavePath, sauerbratenSavePath, ut99SavePath, springSavePath, filteredSavePath]);
+}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, pickedWorldSavePath, luantiWorldSavePath, campaignSavePath, sauerbratenSavePath, ut99SavePath, springSavePath, filteredSavePath]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [

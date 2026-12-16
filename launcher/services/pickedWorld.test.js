@@ -1,0 +1,132 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const {createSaveOperations} = require("./saveOperations");
+const {createSaveData} = require("./SaveData");
+const {createCloudSaves} = require("./CloudSaves");
+const {readWorld} = require("./pickedWorld");
+const game = turnNumber => JSON.stringify({turnNumber, players:[{}],unitPrototypes:[{}],
+  map:{tilesWide:10,tilesTall:4,tiles:[{}]}});
+const train = Buffer.from("UC\0" + "FreeTrain.Core".padEnd(128,"-"));
+
+async function fixture(t, slug) {
+  const root = await fs.mkdtemp(path.join(require("os").tmpdir(),"pb-pick-"));
+  t.after(()=>fs.rm(root,{recursive:true,force:true}));
+  const file = path.join(root, slug === "freetrain" ? "My railroad.ftgd" : "My civilization.json");
+  await fs.writeFile(file,slug === "freetrain" ? train : game(1));
+  await fs.writeFile(path.join(root,"settings.json"),"SIBLING_SECRET");
+  const saveData = createSaveData({snapshotRoot:path.join(root,"history")});
+  let settings = {launcherToken:"first"};
+  const context = {platform:"win32",fixes:{saves:{win32:{
+    path:{directory:{requires:"picked-world",game:slug},notice:"pick"}, verified:"fixture"}}}};
+  const blobs = new Map(), remotes = new Map();
+  const response = body=>({ok:true,json:async()=>body});
+  const oldFetch = global.fetch;
+  t.after(()=>{global.fetch=oldFetch;});
+  global.fetch=async (url,init)=>{
+    if (init?.method==="PUT") { blobs.set(url,init.body);return response({}); }
+    return {ok:true,arrayBuffer:async()=>blobs.get(url)};
+  };
+  const cloudSaves=createCloudSaves({saveData,fsp:fs,path,tempDir:()=>root,apiBase:()=>"https://mock.invalid",
+    authedFetch:async (url,init={})=>{
+      const key=url.split("/download")[0];
+      const snapshotId=remotes.get(key);
+      if (init.method==="POST") {
+        const id=JSON.parse(init.body).snapshotId;
+        remotes.set(key,id);
+        return response({uploadUrl:"https://mock.invalid/"+id});
+      }
+      if (url.includes("/download")) return response({snapshotId,downloadUrl:"https://mock.invalid/"+snapshotId});
+      return response({snapshots:snapshotId?[{snapshotId,uploadedAt:new Date().toISOString()}]:[]});
+    },
+    zipDir:async(src,dest)=>{
+      const files={};
+      for(const name of await fs.readdir(src))files[name]=(await fs.readFile(path.join(src,name))).toString("base64");
+      assert.equal(Object.keys(files).length,2);
+      assert.ok(Object.keys(files).every(k=>k===".playbound-snapshot.json" || /^world\.(json|ftgd)$/.test(k)));
+      for (const bytes of Object.values(files)) {
+        assert.ok(!Buffer.from(bytes,"base64").includes("SIBLING_SECRET"));
+        assert.ok(!Buffer.from(bytes,"base64").includes(path.basename(file)));
+      }
+      await fs.writeFile(dest,JSON.stringify(files));
+    },
+    unzip:async(src,dest)=>{
+      for (const [name,bytes] of Object.entries(JSON.parse(await fs.readFile(src,"utf8"))))
+        await fs.writeFile(path.join(dest,name),Buffer.from(bytes,"base64"));
+    }});
+  const picker={pick:async()=>file,destination:async()=>root,tempDir:()=>root};
+  const ops=createSaveOperations({saveData,cloudSaves,contextFor:()=>context,worldPicker:picker,
+    loadSettings:()=>structuredClone(settings),saveSettings:s=>{settings=s;}});
+  return {ops,file,root,picker,remotes,switchUser:()=>{settings.launcherToken="second";}};
+}
+
+for (const slug of ["openciv3","freetrain"]) test(slug+" isolates snapshots and recovers copies locally and across devices",async t=>{
+  const {ops,file,root,picker,remotes,switchUser}=await fixture(t,slug);
+  const choose=action=>ops.choose(slug,"official",action);
+  const original=await fs.readFile(file);
+  assert.equal((await ops.list(slug)).world.name,null);
+  await assert.rejects(choose(file),/Invalid world slot/);
+  await choose("pick");
+  await ops.captureLaunch(slug);
+  const result=await ops.afterPlay(slug);
+  assert.equal(result.cloudStatus,"uploaded");
+  assert.equal(remotes.size,1);
+  const [snap]=(await ops.list(slug)).snapshots;
+  await choose(2);
+  assert.equal((await ops.list(slug)).snapshots.length,0);
+  assert.equal((await ops.syncStatus(slug)).remote,null);
+  await assert.rejects(ops.restore(slug,"official",snap.id));
+  await choose(1);
+  await fs.writeFile(file,"do not replace");
+  const local=await ops.restore(slug,"official",snap.id);
+  assert.deepEqual(await fs.readFile(path.join(root,local.copyName)),original);
+  await choose("unlink");
+  assert.equal((await ops.syncStatus(slug)).decision.action,"download");
+  // A new device has no local snapshot directory or linked file.
+  await fs.rm(path.join(root,"history"),{recursive:true,force:true});
+  assert.equal((await ops.list(slug)).snapshots.length,0);
+  const cloud=await ops.download(slug);
+  assert.deepEqual(await fs.readFile(path.join(root,cloud.copyName)),original);
+  assert.notEqual(cloud.copyName,local.copyName);
+  assert.equal(await fs.readFile(file,"utf8"),"do not replace");
+  assert.equal(await fs.readFile(path.join(root,"settings.json"),"utf8"),"SIBLING_SECRET");
+  picker.destination=async()=>null;
+  assert.equal((await ops.restore(slug,"official",snap.id)).status,"cancelled");
+  await fs.writeFile(file,original);
+  await choose("pick");
+  await ops.captureLaunch(slug);
+  await choose(3);
+  await assert.rejects(ops.afterPlay(slug),/changed/);
+  await choose(1);
+  await ops.captureLaunch(slug);
+  switchUser();
+  await assert.rejects(ops.afterPlay(slug),/changed/);
+  assert.equal((await ops.list(slug)).world.name,null);
+  assert.equal((await ops.list(slug)).snapshots.length,0);
+  assert.ok(!(await fs.readdir(root)).some(n=>n.startsWith("pb-world-")));
+});
+test("cancelled and stale pickers never link or upload another account's world",async t=>{
+  const {ops,picker,switchUser,file,remotes}=await fixture(t,"openciv3");
+  picker.pick=async()=>null;
+  assert.equal((await ops.choose("openciv3","official","pick")).status,"cancelled");
+  picker.pick=async()=>{switchUser();return file;};
+  await assert.rejects(ops.choose("openciv3","official","pick"),/changed/);
+  assert.equal((await ops.list("openciv3")).world.name,null);
+  assert.equal((await ops.upload("openciv3")).status,"no-saves");
+  assert.equal(remotes.size,0);
+});
+
+test("reject unrelated JSON, incorrect formats, hard links and incomplete saves",async t=>{
+  const {file,root,ops}=await fixture(t,"openciv3");
+  const linked=path.join(root,"hardlink.json");
+  await fs.link(file,linked);
+  await assert.rejects(readWorld("openciv3",file));
+  await fs.unlink(linked);
+  await fs.writeFile(file,'{"settings":true}');
+  await assert.rejects(ops.choose("openciv3","official","pick"),/OpenCiv3/);
+  await assert.rejects(readWorld("freetrain",file));
+  const other=path.join(root,"bad.ftgd");
+  await fs.writeFile(other,"UC");
+  await assert.rejects(readWorld("freetrain",other));
+});

@@ -1,5 +1,17 @@
 import { expect, test } from "vitest";
 import { withSaveDefaults } from "./catalogSaveDefaults";
+import { installerRecipeForClient } from "./launcherRecipeCompatibility";
+
+test.each(["freetrain","openciv3"])("%s requires explicit file selection and hides it from older launchers",slug=>{
+  const recipe = withSaveDefaults(slug,{enabled:true,kind:"direct-zip"});
+  expect(launchFixesSchema.safeParse(recipe.fixes).success).toBe(true);
+  const url = "https://playbound.club/api/launcher/catalog?installCapabilities=platform-routes-v2";
+  expect(installerRecipeForClient(recipe,new Request(url)).fixes?.saves).toBeUndefined();
+  expect(installerRecipeForClient(recipe,new Request(url+"&worldPicker=1")).fixes?.saves).toMatchObject({
+    win32:{path:{directory:{requires:"picked-world",game:slug}}}
+  });
+  expect(withSaveDefaults(slug,{enabled:true,kind:"external",fixes:{saves:false}}).fixes?.saves).toBe(false);
+});
 import local from "./data/reviewedSaves.json";
 import steam from "./data/steamSaveDefaults.json";
 import { launchFixesSchema } from "./launchFixes";

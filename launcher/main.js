@@ -1916,7 +1916,7 @@ async function refreshRemoteCatalog(force = false) {
      * CDN bypass its cache, which cost every signed-in player 3–15 s per
      * refresh for a response identical to the anonymous, cached one (~0.35 s).
      */
-    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2`, {
+    const res = await fetch(`${getApiBase()}/api/launcher/catalog?installCapabilities=platform-routes-v2&worldPicker=1`, {
       headers: catalogReadHeaders(),
       signal: AbortSignal.timeout(catalogRequestTimeoutMs(requestedTestingCatalog)),
     });
@@ -2336,7 +2336,7 @@ async function ensureCatalogEntry(slug, forceRemote = false) {
     return existing;
   }
   try {
-    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2`, {
+    const res = await apiFetch(`${getApiBase()}/api/games/${encodeURIComponent(slug)}/install?installCapabilities=platform-routes-v2&worldPicker=1`, {
       headers: launcherApiHeaders(),
     });
     if (!res.ok) return existing || null;
@@ -12199,6 +12199,22 @@ function assertNativeSaveClosed(slug, runtime) {
 }
 const saveOperations = require("./services/saveOperations").createSaveOperations({
   saveData, cloudSaves, contextFor: saveContextFor, loadSettings, saveSettings,
+  worldPicker: {
+    tempDir: () => app.getPath("temp"),
+    async pick(extensions) {
+      const result = await dialog.showOpenDialog(win, {
+        title: "Choose the saved world to back up", properties: ["openFile"],
+        filters: [{name:"Saved world", extensions}],
+      });
+      return result.canceled ? null : result.filePaths[0];
+    },
+    async destination() {
+      const result = await dialog.showOpenDialog(win, {
+        title: "Choose a folder for the recovered copy", properties: ["openDirectory","createDirectory"],
+      });
+      return result.canceled ? null : result.filePaths[0];
+    },
+  },
   openPath: dir => shell.openPath(dir),
   assertNativeSaveClosed,
   beforeNativeSaveCheck: async (slug, runtime) => {
@@ -12266,6 +12282,9 @@ for (const [channel, method] of Object.entries({
       : saveOperations[method](slug, edition);
   });
 }
+handleSaveOperation("choose-world", async (_event, slug, edition, action) => {
+  return saveOperations.choose(slug, edition || DEFAULT_EDITION_SLUG, action);
+});
 ipcMain.handle("uninstall-mod", (_event, slug) => uninstallMod(slug));
 ipcMain.handle("create-shortcut", (_event, slug) => createGameShortcut(slug));
 ipcMain.handle("get-openciv3-display", async () => {
