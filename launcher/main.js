@@ -3833,7 +3833,7 @@ function notifyInstallDetected(slug) {
  * record points at a dedicated-server binary.
  */
 function recordSteamEditionInstalls(slug, editions) {
-  if (process.platform !== "win32" || !slug || !Array.isArray(editions)) return 0;
+  if (!slug || !Array.isArray(editions)) return 0;
   let recorded = 0;
   let roots = null;
   for (const edition of editions) {
@@ -3845,9 +3845,10 @@ function recordSteamEditionInstalls(slug, editions) {
     try {
       roots = roots || steamLibraryRoots();
       const steam = steamAppState(appId, roots);
-      if (!steam.installed || !steam.contentDir) continue;
+      if (!steam.installed || !steam.contentDir || !isAllowedExecutablePath(steam.contentDir)) continue;
       const exe = findExecutable(steam.contentDir, steamEditions.editionExeHint(edition));
       if (!exe || steamEditions.isDedicatedServerExe(exe) || !isAllowedExecutablePath(exe)) continue;
+      if (!pathUnderRoot(fs.realpathSync(exe), fs.realpathSync(steam.contentDir))) continue;
       const recipe = edition.installConfig?.playbound_installer || {};
       markInstalledFromExe(slug, {
         slug,
@@ -8671,7 +8672,11 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   // executable in a fresh PlayBound Wine prefix after a Linux store install.
   const steamRoute = require("./services/downloadSelection").platformSteamRoute(entry);
   const importedSteamId = info.custom && info.store === "steam" && /^\d+$/.test(String(info.storeId || "")) ? String(info.storeId) : null;
-  const steamLaunchId = importedSteamId || (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId ? steamRoute.appId : null);
+  // A detected Steam edition may use a different app from its parent.
+  // Use the installed copy's manifest so Steam selects its Mac or Linux runtime.
+  const detectedEditionId = process.platform !== "win32" && info.version === "steam" &&
+    !join?.host && !info.launchArgs?.length && steamAppIdFromLibraryPath(info.exe);
+  const steamLaunchId = importedSteamId || detectedEditionId || (process.platform === "linux" && steamRoute && steamAppIdFromLibraryPath(info.exe) === steamRoute.appId ? steamRoute.appId : null);
   const epicLaunchUrl = info.store === "epic" ? require("./services/epicLauncher").installedEpicLaunchUrl(info) : null;
   const eaLaunchUrl = info.store === "ea" ? require("./services/eaInventory").installedEaLaunchUrl(info) : null;
   if ((steamLaunchId || epicLaunchUrl || eaLaunchUrl) && !opts?.modLaunch) {

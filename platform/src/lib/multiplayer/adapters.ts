@@ -114,7 +114,57 @@ export interface GameMultiplayerAdapter {
   notes?: string;
 }
 
+/** Native services still need join guidance, without pretending a server was provisioned. */
+const nativeServerPartySteps: Record<string, string[]> = {
+  "among-us": ["Choose one region and have one player create a private online room.","Share the code in party chat. Everyone joins by code in that region."],
+  "goose-goose-duck": ["Have one player create a private game.","Send the room code to the party and use it to join."],
+  "marvel-rivals": ["Open the friends panel and add your teammates using their in-game names.","Invite them to your team and agree on a mode before queuing."],
+  "eve-online": ["Share the solar system and a meeting station in party chat.","Invite the other pilots to your fleet and confirm the destination before undocking."],
+  "hearthstone": ["Add your opponent as a Battle.net friend in the same region.","Challenge them from the friends list and agree on a format."],
+  "star-trek-online": ["Meet on the same map and check the instance number.","Invite the other captains to your team before starting a mission."],
+  "omega-strikers": ["Invite teammates from the in-game friends list.","Wait for everyone to join the group before queuing."],
+  "warframe-mobile": ["Check that cross-platform play is enabled when mixing devices.","Invite the other Tenno to your squad before selecting a mission."],
+  "diablo-hellfire": ["For multiplayer, launch the original Diablo game on matching versions.","Agree on a connection method in Multiplayer. The retail Hellfire expansion has no standard multiplayer menu."],
+  "ultimate-chicken-horse": ["Host an online lobby and share the invitation code privately.","Use the code to join the same lobby before choosing a level."],
+  "star-wars-jedi-knight-ii": ["Launch Jedi Outcast multiplayer with the same patch and mods.","Share the server address and join the same server from the multiplayer browser."],
+  "star-wars-jedi-knight-jedi-academy": ["Start Jedi Academy multiplayer on matching versions.","Select the same server in the browser and check that everyone has the required maps."],
+  "arma-3": ["Share the server address and required mod preset.","Use the Arma 3 launcher to join the same server with the matching mods."],
+  "risk-of-rain-2": ["Have one player create a multiplayer lobby.","Invite the group through the platform friends list. Match crossplay settings and mods."],
+  "no-more-room-in-hell": ["Choose an open server with enough free slots.","Share the server name and map, then join from the in-game server browser."],
+  "sven-co-op": ["Choose a server with enough free slots for the group.","Share the server name and map and join it from the server browser."],
+  "fistful-of-frags": ["Choose a server and share its name and map.","Find it in the server browser and join the same match."],
+  "warfork": ["Choose a server and share its name and game type.","Open the in-game browser and join that server."],
+  "openspades": ["Share the same server listing with your party.","Open the server browser and check the map before joining."],
+  "project-reality-bf2": ["Start the same Project Reality release and join the same server.","Check the server rules before joining the same squad."],
+  "widelands": ["Use the same version and matching add-ons. One player hosts a game in the Internet lobby.","Share the room name and join it from the lobby. Pick starting positions before launching."],
+  "unreal-tournament": ["Agree on a game version and share the server address with the party.","Use Open Location in the original Unreal Tournament client to enter the address."],
+  "ryzom": ["Share your character names and agree on a meeting place.","Invite the other characters to your team once everyone is in the same area."],
+  "villagers-and-heroes": ["Choose characters on the same server.","Meet in the same zone and invite the other players to a group."],
+  dayz: ["Share the server name, region and address with the party. Check that everyone is on the same branch.", "Find the same server in the DayZ launcher and let it set up the required mods before joining."],
+  "grand-theft-auto-v-legacy": ["Enter GTA Online on the Legacy version. Have the host create an invite-only session.", "Use the in-game friends list to invite the party. Enhanced and Legacy use separate sessions."],
+  "7-days-to-die": ["Launch the same game version and install the server's required mods.", "Open Join a Game. Use Connect to IP with the host and port shared in your party."],
+  "ark-survival-evolved": ["Launch ARK: Survival Evolved and select the map used by the server.", "In Join ARK, find the host's session under Unofficial. Share its exact session name with the party."],
+  "ark-survival-ascended": ["Launch ARK: Survival Ascended on the same build as the host.", "Open Join Game, choose Unofficial and search for the session name. Allow time for the server's required mods to download."],
+  "enshrouded": ["Have the host share the server name and access password privately with the party.", "Open Play, then Join, and search for that server. Use the password for your assigned role."],
+  "palworld": ["Share the dedicated server address and game port with the party.", "Open Join Multiplayer Game and enter the address and port. For a player-hosted co-op world, use the host's invitation code instead."],
+  "project-zomboid": ["Use the same Project Zomboid branch as the server. Open Join and add the server to Favorites using its address and port.", "Use your own character account credentials and the server password if required. Accept the server's Workshop downloads before entering the world."],
+  "rust": ["Copy the host and port shared by your party.", "On PC, open the F1 console and enter client.connect followed by that address and port."],
+  "satisfactory": ["Open Server Manager, select Add Server, and enter the host's address and port.", "Select that server and choose Join Game. Use the player password if the factory is private."],
+  "valheim": ["Open Start Game, select your character, and choose Join Game.", "Add the server by its address and port, or enter the join code from a crossplay host. Use the world password when prompted."],
+};
+
+// A named native join flow is a registered party adapter. Do not claim a
+// managed server or relay for games whose lobby lives in the client.
+const guidedParties = Object.fromEntries(
+  [...Object.keys(nativeServerPartySteps), "minecraft"].map(gameSlug => [gameSlug, {
+    gameSlug, title: gameSlug.split("-").map(part => part[0].toUpperCase() + part.slice(1)).join(" "),
+    tier: "tier3_official", adapterType: "official", protocol: "official",
+    client: { inGameJoinPrompt: true, inGameSteps: gameSlug === "minecraft" ? minecraftPartySteps() : nativeServerPartySteps[gameSlug] },
+  } satisfies GameMultiplayerAdapter])
+);
+
 export const MULTIPLAYER_ADAPTERS: Record<string, GameMultiplayerAdapter> = {
+  ...guidedParties,
   "blastlane-racers": {
     gameSlug: "blastlane-racers",
     title: "Blastlane Racers",
@@ -3216,21 +3266,6 @@ export function getHostedInGameSteps(gameSlug: string): string[] {
   return adapter.client?.inGameSteps || [];
 }
 
-/** Native services still need join guidance, without pretending a server was provisioned. */
-const nativeServerPartySteps: Record<string, string[]> = {
-  dayz: ["Share the server name, region and address with the party. Check that everyone is on the same branch.", "Find the same server in the DayZ launcher and let it set up the required mods before joining."],
-  "grand-theft-auto-v-legacy": ["Enter GTA Online on the Legacy version. Have the host create an invite-only session.", "Use the in-game friends list to invite the party. Enhanced and Legacy use separate sessions."],
-  "7-days-to-die": ["Launch the same game version and install the server's required mods.", "Open Join a Game. Use Connect to IP with the host and port shared in your party."],
-  "ark-survival-evolved": ["Launch ARK: Survival Evolved and select the map used by the server.", "In Join ARK, find the host's session under Unofficial. Share its exact session name with the party."],
-  "ark-survival-ascended": ["Launch ARK: Survival Ascended on the same build as the host.", "Open Join Game, choose Unofficial and search for the session name. Allow time for the server's required mods to download."],
-  "enshrouded": ["Have the host share the server name and access password privately with the party.", "Open Play, then Join, and search for that server. Use the password for your assigned role."],
-  "palworld": ["Share the dedicated server address and game port with the party.", "Open Join Multiplayer Game and enter the address and port. For a player-hosted co-op world, use the host's invitation code instead."],
-  "project-zomboid": ["Use the same Project Zomboid branch as the server. Open Join and add the server to Favorites using its address and port.", "Use your own character account credentials and the server password if required. Accept the server's Workshop downloads before entering the world."],
-  "rust": ["Copy the host and port shared by your party.", "On PC, open the F1 console and enter client.connect followed by that address and port."],
-  "satisfactory": ["Open Server Manager, select Add Server, and enter the host's address and port.", "Select that server and choose Join Game. Use the player password if the factory is private."],
-  "valheim": ["Open Start Game, select your character, and choose Join Game.", "Add the server by its address and port, or enter the join code from a crossplay host. Use the world password when prompted."],
-};
-
 function minecraftPartySteps(edition?: string | null): string[] {
   if (edition === "bedrock" || edition === "minecraft-bedrock") return ["Launch Minecraft for Windows (Bedrock Edition) on PC.", "Open Play, then Servers. Add the host's address and Bedrock port as separate fields, save, and join."];
   if (edition === "java" || edition === "minecraft-java") return ["Launch Java Edition using the server's Minecraft version and mod loader.", "Choose Multiplayer, then Direct Connection. Enter the server address, including the port supplied by the host."];
@@ -3247,7 +3282,7 @@ export function getOfficialPartySteps(gameSlug: string, hostMode: PartyHostMode 
     return ["Open FiveM with your licensed GTA V installation. Share the same server listing or cfx.re join link.", "Join through FiveM. Complete that server's entry requirements and wait for its resources to load."];
   }
   if (adapter.client?.inGameSteps?.length) return adapter.client.inGameSteps;
-  return nativeServerPartySteps[gameSlug] ?? [];
+  return [];
 }
 
 export function isVirtualLanGame(gameSlug: string): boolean {

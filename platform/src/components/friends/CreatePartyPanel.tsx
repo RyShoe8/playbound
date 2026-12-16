@@ -174,8 +174,8 @@ export function CreatePartyPanel({
             Where the game runs
           </label>
           <PremiumSelect
-            value={hostMode ?? ""}
-            onChange={(e) => setHostMode(e.target.value as PartyHostMode)}
+            value={hostMode ?? "native"}
+            onChange={(e) => setHostMode(e.target.value === "native" ? null : e.target.value as PartyHostMode)}
           >
             {modeOptions.map((opt) => (
               <option key={opt.mode} value={opt.mode}>
@@ -184,7 +184,7 @@ export function CreatePartyPanel({
             ))}
           </PremiumSelect>
           <p className="text-xs text-muted-foreground">
-            {modeOptions.find((o) => o.mode === hostMode)?.hint}
+            {modeOptions.find((o) => o.mode === (hostMode ?? "native"))?.hint}
           </p>
         </div>
       ) : null}

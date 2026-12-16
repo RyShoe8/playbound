@@ -84,10 +84,10 @@ describe("checkInstallPlatforms", () => {
     expect(rows.map((r) => r.status)).toEqual(["live", "failed"]);
   });
 
-  it("keeps non-Windows Steam edition registration and GOG handoff-only records under review", () => {
-    const [mac] = checkInstallPlatforms({ platforms: ["macOS"] }, [{ name: "Steam", installMethod: "steam", installConfig: { steam: { appId: "123" } } }]);
-    expect(mac.status).toBe("todo");
-    expect(mac.detail).toMatch(/edition-specific automatic detection/);
+  it("detects Steam editions on Mac and Linux but keeps GOG handoff-only records under review", () => {
+    const [mac, linux] = checkInstallPlatforms({ platforms: ["macOS", "Linux"] }, [{ name: "Steam", installMethod: "steam", installConfig: { steam: { appId: "123" } } }]);
+    expect([mac.status, linux.status]).toEqual(["live","live"]);
+    expect(mac.detail).toMatch(/library detection/);
     const [gog] = checkInstallPlatforms({ platforms: ["Windows"] }, [{ name: "GOG", installMethod: "gog", installConfig: { gog: { productUrl: "https://www.gog.com/en/game/example" } } }]);
     expect(gog.status).toBe("todo");
     expect(gog.detail).toMatch(/purchase\/install handoff/);

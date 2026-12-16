@@ -109,3 +109,10 @@ describe("catalog integrations", () => {
     expect(r.systems.playerCounter.source).toBe("catalog integrations");
   });
 });
+
+it("keeps provider-managed progress distinct from launcher backups and unreviewed games", () => {
+  const check = (slug:string) => computeGameIntegrations({game:game({slug}),editions:[],modCount:0},none).systems.cloudSaves;
+  expect(check("albion-online").status).toBe("na");
+  expect(check("8bit-killer").status).toBe("na");
+  expect(check("demo").status).toBe("todo");
+});

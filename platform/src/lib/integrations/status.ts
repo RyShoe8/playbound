@@ -9,6 +9,7 @@ import { supportsController } from "@/lib/controller/support";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
+import { saveExclusion } from "./saveApplicability";
 import { hasControls } from "@/lib/controls/types";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { deriveGameEnhancements } from "@/lib/launcherEnhancements";
@@ -128,11 +129,14 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : e("na", desktop ? "None recorded" : "Not a desktop install");
 
   // Cloud saves
+  const exclusion = saveExclusion(slug);
   systems.cloudSaves = !desktop
     ? e("na", "Not a desktop install")
     : enhancementKeys.has("cloud_saves")
       ? e("live", "Save location known; launcher backs saves up", "fixes.saves / launcher saveLocations")
-      : e("todo", "No save location recorded", "fixes.saves");
+      : exclusion
+        ? e("na", exclusion, "cloud-save-rollout-inventory")
+        : e("todo", "No save location recorded", "fixes.saves");
 
   // Controls. Documented bindings alone are not a controller answer: most
   // control batches recorded only the keyboard scheme, which used to show
@@ -149,8 +153,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
         ? e("live", "Bindings documented, no controller support", "controls / hasControllerSupport")
         : e("todo", "Bindings documented, controller support not recorded", "hasControllerSupport");
 
+  const couch = reg.canUseCouch(slug);
   // Multiplayer type
-  if (!multiplayer && !adapter.registered) {
+  if (couch && !adapter.registered) {
+    systems.multiplayer = e("live", "Shared screen via PlayBound Connect", "couchGames");
+  } else if (!multiplayer && !adapter.registered) {
     systems.multiplayer = e("na", "Single-player", "features / tags");
   } else if (adapter.registered) {
     systems.multiplayer = e("live", `Adapter: ${adapter.adapterType}`, "MULTIPLAYER_ADAPTERS (code)");
@@ -160,8 +167,9 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const managed = adapter.registered && adapter.adapterType !== "official";
 
   // Party
-  const couch = reg.canUseCouch(slug);
-  if (reg.inPartyList(slug) || managed || couch) {
+  if (game.integrations?.party?.enabled === false) {
+    systems.party = e("blocked", "Party disabled by catalog configuration", "catalog integrations");
+  } else if (reg.inPartyList(slug) || managed || couch) {
     systems.party = e("live", couch && !managed ? "Party via couch streaming" : "Start Party available", "PARTY_ADAPTER_SLUGS (code)");
   } else if (multiplayer) {
     systems.party = adapter.registered

@@ -216,9 +216,7 @@ export function checkInstallPlatforms(game: InstallCheckGame, editions: InstallC
     if (fromGame) candidates.push({ ...fromGame, source: game.launcherInstall ? "launcherInstall" : "website install fallback" });
     for (const edition of editionsFor(platform)) {
       if (edition.installMethod === "steam" && /^\d+$/.test(edition.installConfig?.steam?.appId ?? "")) {
-        candidates.push({ status: platform === "windows" ? "live" : "todo", detail: platform === "windows"
-          ? `Steam install and library detection (${edition.name} edition; purchase if required)`
-          : `Steam install available (${edition.name}); edition-specific automatic detection currently requires Windows, so verify Locate on this platform`, source: "edition installConfig.steam" });
+        candidates.push({ status: "live", detail: `Steam install and library detection (${edition.name} edition; purchase if required)`, source: "edition installConfig.steam" });
       }
       if (edition.installMethod === "gog" || edition.installMethod === "epic") {
         const url = edition.installMethod === "gog" ? edition.installConfig?.gog?.productUrl : edition.installConfig?.epic?.productSlug;

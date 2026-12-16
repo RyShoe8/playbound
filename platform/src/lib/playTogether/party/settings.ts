@@ -167,7 +167,7 @@ export async function setPartyGame(
 export async function setPartyHostMode(
   partyId: string,
   leaderId: string,
-  hostMode: string
+  requestedMode: string
 ): Promise<{ party: PartyPayload; status: 200 } | { error: string; status: 400 | 403 | 404 }> {
   const loaded = await loadPartyAsLeader(partyId, leaderId, "Only the leader can change where the game is hosted");
   if ("error" in loaded) return loaded;
@@ -175,7 +175,10 @@ export async function setPartyHostMode(
 
   const slug = String(doc.gameSlug || "");
   if (!slug) return { error: "Pick a game first", status: 400 };
-  if (!isValidHostMode(slug, hostMode, doc.editionSlug)) {
+  // Native lobbies use the existing null default. Never persist a UI sentinel.
+  const hostMode = requestedMode === "native" && defaultHostMode(slug, doc.editionSlug) === null &&
+    isValidHostMode(slug, "couch", doc.editionSlug) ? null : requestedMode;
+  if (hostMode !== null && !isValidHostMode(slug, hostMode, doc.editionSlug)) {
     return { error: "That hosting option is not available for this game", status: 400 };
   }
   if (doc.hostMode !== hostMode) {

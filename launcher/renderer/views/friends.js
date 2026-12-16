@@ -2055,7 +2055,7 @@ function buildPartyViewHtml(party) {
                */
               party.hostMode === "self"
                 ? party.leaderUsername || "Party leader"
-                : party.hostModes.find((o) => o.mode === party.hostMode)?.label ||
+                : party.hostModes.find((o) => o.mode === (party.hostMode || "native"))?.label ||
                   (party.hostMode === "public" ? "Public server" : "PlayBound server")
             )}</p>`
           : ""
@@ -2105,7 +2105,7 @@ function buildPartyViewHtml(party) {
            ${hostModes
              .map(
                (o) =>
-                 `<option value="${escapeHtml(o.mode)}"${party.hostMode === o.mode ? " selected" : ""}>${escapeHtml(
+                 `<option value="${escapeHtml(o.mode)}"${(party.hostMode || "native") === o.mode ? " selected" : ""}>${escapeHtml(
                    o.label
                  )}</option>`
              )

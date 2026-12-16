@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setCatalogIntegrations } from "./overlay";
 import { getMultiplayerAdapter } from "@/lib/multiplayer/adapters";
+import { codeRegistries } from "./registries";
 import { isPartyAdapterSlug, isCouchPartySlug } from "@/lib/multiplayer/partyAdapterSlugs";
 import { canUseCouch, canSelfHost, couchCapableGameSlugs } from "@/lib/multiplayer/hostModes";
 import { getHostableGame } from "@/lib/gameHost/catalog";
@@ -30,6 +31,8 @@ describe("catalog integrations override the code registries", () => {
         },
       ],
     ]);
+    expect(codeRegistries.adapter("brand-new-game").registered).toBe(true);
+    expect(codeRegistries.inPartyList("brand-new-game")).toBe(true);
     const adapter = getMultiplayerAdapter("brand-new-game");
     expect(adapter).toMatchObject({ adapterType: "virtual-lan", tier: "tier2_automated_server" });
     expect(isPartyAdapterSlug("brand-new-game")).toBe(true);
@@ -49,6 +52,7 @@ describe("catalog integrations override the code registries", () => {
       ["stardew-like", { dedicatedServerPending: "Needs a licensed install" }],
     ]);
     expect(isPartyAdapterSlug("openttd")).toBe(false);
+    expect(codeRegistries.inPartyList("openttd")).toBe(false);
     expect(isPendingDedicatedGame("stardew-like")).toBe(true);
   });
 

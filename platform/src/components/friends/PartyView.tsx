@@ -507,7 +507,7 @@ export function PartyView({
                     Server Hosting
                   </label>
                   <PremiumSelect
-                    value={party.hostMode || ""}
+                    value={party.hostMode || "native"}
                     onChange={(e) => void setHostMode(party.id, e.target.value)}
                   >
                     {party.hostModes.map((o) => (
@@ -703,7 +703,7 @@ export function PartyView({
                     */}
                     {party.hostMode === "self"
                       ? party.leaderUsername || "Party leader"
-                      : party.hostModes.find((o) => o.mode === party.hostMode)?.label ||
+                      : party.hostModes.find((o) => o.mode === (party.hostMode || "native"))?.label ||
                         (party.hostMode === "public" ? "Public server" : "PlayBound server")}
                   </p>
                 ) : null}

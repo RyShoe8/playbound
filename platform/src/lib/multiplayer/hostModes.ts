@@ -149,38 +149,7 @@ const CLIENT_HOSTING_VERIFIED: ReadonlySet<string> = new Set<string>([
  * and are online games — findHostModeConfigProblems rejects both if they are
  * added back here.
  */
-const LOCAL_COUCH_GAMES = new Set([
-  // Developer's Steam page: 1–4 players, shared-screen PvP/co-op only.
-  "bang-average-football",
-  // v1.4 is controller-only local 1v1; no native online mode or AI opponent.
-  "bastante-bueno-lucha-libre",
-  "2045-drone-aces",
-  "streets-of-rage-remake",
-  "metal-slug-remake",
-  "hurrican",
-  "openseek",
-  "pixreveal",
-  "the-spike-cross",
-  "x-men-arcade-remake",
-  "tmnt-rescue-palooza",
-  "relic-hunters-zero-remix",
-  "lovers-in-a-dangerous-spacetime",
-  "hindstrike",
-  "hindstrike-homebrew-retroarch",
-  // Pinball is hotseat: players take turns on one machine, which is couch play.
-  "visual-pinball-x",
-]);
-
-/** Games with local simultaneous play alongside their online host modes. */
-const ONLINE_COUCH_GAMES = new Set([
-  "blastlane-racers",
-  "ballisticng",
-  "double-dragon-trilogy",
-  // RVGL supports 2–4 player split-screen with separate pads (or shared keyboard).
-  "re-volt-rvgl",
-  // Stardew Valley supports local split-screen co-op alongside online farms.
-  "stardew-valley",
-]);
+import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
 
 /**
  * Every couch-only game, for labelling a picker before a game is chosen.
@@ -211,7 +180,7 @@ export function canUseCouch(gameSlug: string): boolean {
 }
 
 export interface HostModeOption {
-  mode: PartyHostMode;
+  mode: PartyHostMode | "native";
   available: boolean;
   label: string;
   hint: string;
@@ -318,6 +287,8 @@ export function defaultHostMode(gameSlug: string, editionSlug?: string | null): 
   if (modes.includes("public")) return "public";
   if (modes.includes("dedicated")) return "dedicated";
   if (modes.includes("self")) return "self";
+  // Preserve native lobbies unless the host explicitly chose streaming.
+  if (ONLINE_COUCH_GAMES.has(gameSlug) && gameSlug !== "stardew-valley") return null;
   return modes[0] ?? null;
 }
 
@@ -402,6 +373,12 @@ export function hostModeOptions(gameSlug: string, editionSlug?: string | null): 
   };
   return [
     {
+      mode: "native" as const,
+      available: availableModes.has("couch") && defaultHostMode(gameSlug, editionSlug) === null,
+      label: "In-game lobby",
+      hint: "Launch your own copies and join through the game.",
+    },
+    {
       mode: "public" as const,
       available: availableModes.has("public"),
       label: "Public server",
@@ -416,7 +393,7 @@ export function hostModeOptions(gameSlug: string, editionSlug?: string | null): 
     {
       mode: "couch" as const,
       available: availableModes.has("couch"),
-      label: "Online multiplayer",
+      label: "Stream local play",
       hint: "Connect online multiplayer for local co-op games: the game runs on your PC; friends join with the link (keyboard & mouse by default, pads optional) ± game view.",
     },
     {

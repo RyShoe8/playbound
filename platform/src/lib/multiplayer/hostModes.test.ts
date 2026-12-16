@@ -25,6 +25,11 @@ import {
 import { lanPayloadFromDoc } from "@/lib/virtualLan/provision";
 
 describe("host mode configuration", () => {
+  it("keeps native lobbies selectable alongside streaming without storing a new host mode", () => {
+    expect(hostModeOptions("double-dragon-trilogy").map(o => o.mode)).toEqual(["native", "couch"]);
+    expect(defaultHostMode("double-dragon-trilogy")).toBeNull();
+    expect(isValidHostMode("double-dragon-trilogy", "native")).toBe(false);
+  });
   it("offers LAN-capable games a party network and only ready dedicated recipes a VPS room", () => {
     for (const slug of ["battlefield-1942-anthology", "aneurism-iv", "stardew-valley", "starbound", "necesse", "dont-starve-together", "factorio", "terraria", "vintage-story", "counter-strike-source", "barotrauma", "unturned"]) {
       expect(hostModesFor(slug)).toContain("self");
@@ -120,9 +125,9 @@ describe("host mode configuration", () => {
     expect(publicLobbyPortFor("teeworlds")).toEqual({ port: 8303, protocol: "udp" });
   });
 
-  it("gives a VPS-only game just the dedicated mode", () => {
+  it("keeps YSoccer dedicated by default and offers local streaming separately", () => {
     // YSoccer runs a KryoNet dedicated server and its client only connects.
-    expect(hostModesFor("ysoccer")).toEqual(["dedicated"]);
+    expect(hostModesFor("ysoccer")).toEqual(["couch", "dedicated"]);
     expect(canSelfHost("ysoccer")).toBe(false);
   });
 
@@ -155,7 +160,8 @@ describe("host mode configuration", () => {
 
   it("only offers a picker when there is a real choice", () => {
     // One option is not a choice; the UI hides the control in that case.
-    expect(hostModeOptions("ysoccer").length).toBe(1);
+    expect(hostModeOptions("streets-of-rage-remake").length).toBe(1);
+    expect(hostModeOptions("ysoccer").length).toBe(2);
     expect(hostModeOptions("warzone-2100").length).toBe(3);
   });
 

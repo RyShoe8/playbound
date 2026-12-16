@@ -120,42 +120,60 @@ export const PARTY_ADAPTER_SLUGS: ReadonlySet<string> = new Set<string>([
  * fails if the two drift. These games are local co-op on paper, so their feature tags never say
  * "online"; without this list neither client offers them a Start Party button.
  */
-export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set<string>([
-  "bang-average-football",
-  "ballisticng",
-  "bastante-bueno-lucha-libre",
-  "blastlane-racers",
-  "2045-drone-aces",
-  "double-dragon-trilogy",
-  "re-volt-rvgl",
-  "stardew-valley",
-  "streets-of-rage-remake",
-  "metal-slug-remake",
-  "hurrican",
-  "openseek",
-  "pixreveal",
-  "the-spike-cross",
-  "x-men-arcade-remake",
-  "tmnt-rescue-palooza",
-  "relic-hunters-zero-remix",
-  "lovers-in-a-dangerous-spacetime",
-  "hindstrike",
-  "hindstrike-homebrew-retroarch",
-  "visual-pinball-x",
-]);
+import { LOCAL_COUCH_GAMES, ONLINE_COUCH_GAMES } from "./couchGames";
+export const COUCH_PARTY_SLUGS: ReadonlySet<string> = new Set([...LOCAL_COUCH_GAMES, ...ONLINE_COUCH_GAMES]);
 
 /**
  * Start Party eligibility, catalog first: `integrations.party.enabled` decides
  * when set; otherwise any non-official catalog adapter or couch mode counts;
  * otherwise the lists above.
  */
+const guidedPartySlugs = new Set([
+  "7-days-to-die",
+  "among-us",
+  "ark-survival-ascended",
+  "ark-survival-evolved",
+  "arma-3",
+  "dayz",
+  "diablo-hellfire",
+  "enshrouded",
+  "eve-online",
+  "fistful-of-frags",
+  "goose-goose-duck",
+  "grand-theft-auto-v-legacy",
+  "hearthstone",
+  "marvel-rivals",
+  "minecraft",
+  "no-more-room-in-hell",
+  "omega-strikers",
+  "openspades",
+  "palworld",
+  "project-reality-bf2",
+  "project-zomboid",
+  "risk-of-rain-2",
+  "rust",
+  "ryzom",
+  "satisfactory",
+  "star-trek-online",
+  "star-wars-jedi-knight-ii",
+  "star-wars-jedi-knight-jedi-academy",
+  "sven-co-op",
+  "ultimate-chicken-horse",
+  "unreal-tournament",
+  "valheim",
+  "villagers-and-heroes",
+  "warfork",
+  "warframe-mobile",
+  "widelands"
+]);
+
 export function isPartyAdapterSlug(slug: string | null | undefined): boolean {
   if (!slug) return false;
   const key = slug.toLowerCase();
   const cfg = catalogIntegrations(key);
   if (cfg?.party) return cfg.party.enabled;
   if (cfg?.multiplayer && cfg.multiplayer.adapterType !== "official") return true;
-  return PARTY_ADAPTER_SLUGS.has(key);
+  return PARTY_ADAPTER_SLUGS.has(key) || guidedPartySlugs.has(key);
 }
 
 /** Couch party eligibility, catalog first. */
