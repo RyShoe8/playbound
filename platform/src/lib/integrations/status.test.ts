@@ -146,6 +146,14 @@ it("keeps provider-managed progress distinct from launcher backups and unreviewe
   expect(check("albion-online").status).toBe("na");
   expect(check("8bit-killer").status).toBe("na");
   expect(check("demo").status).toBe("todo");
+  expect(check("tyr")).toMatchObject({status: "na", detail: expect.stringContaining("SLVR")});
+  expect(check("tyr-mod").status).toBe("todo");
+  for (const slug of ["castlevania-revamped", "norco-act-one", "gemrb", "openciv3",
+    "marble-blast", "dont-starve-together", "veloren", "unfortunate-spacemen",
+    "wings-of-dawn", "shock-troopers", "earth-2140-trilogy", "slapshot-rebound"]) {
+    expect(check(slug).status).toBe("todo");
+    expect(check(slug).detail).not.toEqual(check("demo").detail);
+  }
 });
 
 it("restricts the PlayBound-only count to trackable multiplayer installs", () => {

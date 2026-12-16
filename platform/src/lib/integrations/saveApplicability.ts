@@ -102,6 +102,27 @@ const sessionOnly = new Set([
   "sport-animals"
 ]);
 
+// These games still need work. Never use these notes to infer support or
+// bypass a missing file rule. Reviewed against the catalog builds only.
+const saveReviewNotes = new Map<string, string>([
+  ["castlevania-revamped", "Original saves are locked to the device. Verify the separate Performance Edition and its portable format before enabling transfers."],
+  ["norco-act-one", "The demo and full game share a Windows save directory. Verify which slots belong to Act One before restoring either game."],
+  ["gemrb", "Read the selected game's SavePath and SaveDir from its GemRB configuration. Keep every game and campaign separate."],
+  ["openciv3", "The player chooses a save location. Identify the selected OpenCiv3 save before syncing. Other JSON files may share its folder."],
+  ["marble-blast", "Identify Gold or PlatinumQuest first. Gold keeps scores in a script alongside preferences. Only sync validated progress fields."],
+  ["dont-starve-together", "Verify a complete world snapshot across the surface and caves. Keep cluster tokens and server credentials local."],
+  ["veloren", "Verify the local world database and its matching map and terrain. Exclude account data and remote characters."],
+  ["unfortunate-spacemen", "Rank and XP use Steam Stats. Match the local progression and loadout filenames to the signed-in player before syncing."],
+  ["wings-of-dawn", "Verify the campaign filename and active FreeSpace Open pilot directory. Keep other campaigns and shared pilot settings local."],
+  ["shock-troopers", "Identify the active UserDefault.xml and separate progression from preferences before enabling backups."],
+  ["earth-2140-trilogy", "Check the save slots for the installed edition. Keep classic DOS saves separate from HD saves."],
+  ["slapshot-rebound", "Check whether practice records are stored locally. Steam-linked match stats alone do not identify a safe backup file."],
+]);
+
+export function saveReviewNote(slug: string): string {
+  return saveReviewNotes.get(slug) ?? "No save location recorded";
+}
+
 export function saveExclusion(slug: string): string | null {
   // https://docs.librecorsa.org/playing/downloads/ — credentials share the same browser profile.
   if (slug === "librecorsa") {
@@ -149,6 +170,8 @@ export function saveExclusion(slug: string): string | null {
   if (slug === "openage") return "The openage engine preview starts a fresh test world. Converted Age of Empires assets are game data, not saved sessions.";
   // https://www.pcgamingwiki.com/wiki/Dr._Langeskov,_The_Tiger,_and_The_Terribly_Cursed_Emerald:_A_Whirlwind_Heist
   if (slug === "dr-langeskov-the-tiger-and-the-terribly-cursed-emerald-a-whirlwind-heist") return "Plan to play the heist in one sitting. The game has no save function. Its local settings do not resume the story.";
+  // https://www.playtyr.com/dev-blog/685256480243319635
+  if (slug === "tyr") return "Tyr tracks unlocks, tank progress and SLVR on its servers. Use the same account to keep playing. Local backups cannot undo a server wipe.";
   if (accountProgress.has(slug)) return "Progress belongs to the account or server. No client world to sync.";
   if (sessionOnly.has(slug)) return "No persistent player progress to back up.";
   return null;

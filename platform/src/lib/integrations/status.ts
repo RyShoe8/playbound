@@ -14,7 +14,7 @@ import { supportsController } from "@/lib/controller/support";
 import type { Game } from "@/lib/data/types";
 import type { Edition } from "@/lib/editionTypes";
 import { editorialReadiness, ensureDerivedGameFields } from "@/lib/enrich";
-import { saveExclusion } from "./saveApplicability";
+import { saveExclusion, saveReviewNote } from "./saveApplicability";
 import { hasControls } from "@/lib/controls/types";
 import { supportsMultiplayer } from "@/lib/multiplayer/support";
 import { deriveGameEnhancements } from "@/lib/launcherEnhancements";
@@ -143,7 +143,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
       ? e("live", "Save location known; launcher backs saves up", "fixes.saves / launcher saveLocations")
       : exclusion
         ? e("na", exclusion, "cloud-save-rollout-inventory")
-        : e("todo", "No save location recorded", "fixes.saves");
+        : e("todo", saveReviewNote(slug), "fixes.saves");
 
   // Controls. Documented bindings alone are not a controller answer: most
   // control batches recorded only the keyboard scheme, which used to show
