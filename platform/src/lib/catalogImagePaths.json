@@ -26,5 +26,17 @@
   {
     "hostname": "github.com",
     "pathname": "/user-attachments/assets/2ecc61af-4399-4572-8276-f3a145798e6c"
+  },
+  {
+    "hostname": "sc2.sourceforge.net",
+    "pathname": "/screenshots/*"
+  },
+  {
+    "hostname": "blog.openage.dev",
+    "pathname": "/images/news/2022-11/presenter_test_full.png"
+  },
+  {
+    "hostname": "img.itch.zone",
+    "pathname": "/*/original/*"
   }
 ]

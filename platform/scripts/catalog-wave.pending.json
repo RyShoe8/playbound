@@ -1,4 +1,80 @@
 {
-  "id": null,
-  "operations": []
+  "id": "catalog-galleries-20261216",
+  "operations": [
+    {
+      "kind": "game",
+      "key": "asherons-call",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/asherons-call/shot-1786799467041.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/asherons-call/shot-1786799468368.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/asherons-call/shot-1786799467041.webp",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/asherons-call/shot-1786799468368.webp",
+          "https://images.igdb.com/igdb/image/upload/t_original/sc87px.jpg",
+          "https://images.igdb.com/igdb/image/upload/t_original/sc87py.jpg",
+          "https://images.igdb.com/igdb/image/upload/t_original/sc87pz.jpg",
+          "https://images.igdb.com/igdb/image/upload/t_original/sc87q0.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "the-ur-quan-masters",
+      "expected": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/the-ur-quan-masters/shot-1788827233377-hykcq.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/the-ur-quan-masters/shot-1788827233943-u2c24.webp"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/the-ur-quan-masters/shot-1788827233377-hykcq.png",
+          "https://mt8u2b96lweefbpb.public.blob.vercel-storage.com/games/the-ur-quan-masters/shot-1788827233943-u2c24.webp",
+          "https://sc2.sourceforge.net/screenshots/thraddash.png",
+          "https://sc2.sourceforge.net/screenshots/melee3.png",
+          "https://sc2.sourceforge.net/screenshots/pluto.png",
+          "https://sc2.sourceforge.net/screenshots/yehat.png"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "theia-the-crimson-eclipse",
+      "expected": {
+        "screenshots": [
+          "https://img.itch.zone/aW1nLzEzMzM0OTEwLnBuZw==/original/ZBDRKn.png",
+          "https://img.itch.zone/aW1nLzEzMzM0OTEyLnBuZw==/original/SmIL5p.png"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://img.itch.zone/aW1hZ2UvMjI0ODY4Mi8xMzMyNTY5MC5qcGc=/original/ech46B.jpg",
+          "https://img.itch.zone/aW1hZ2UvMjI0ODY4Mi8xMzMyNTY5My5qcGc=/original/sAVqye.jpg",
+          "https://img.itch.zone/aW1hZ2UvMjI0ODY4Mi8xMzMyNTY4OC5wbmc=/original/QYzuyh.png",
+          "https://img.itch.zone/aW1hZ2UvMjI0ODY4Mi8xMzMyNTY5NC5qcGc=/original/m%2FmL%2FI.jpg",
+          "https://img.itch.zone/aW1hZ2UvMjI0ODY4Mi8xMzMyNTY5OC5qcGc=/original/Xjks%2Br.jpg",
+          "https://img.itch.zone/aW1hZ2UvMjI0ODY4Mi8xMzMyNTY5Ni5qcGc=/original/Bq%2FAYv.jpg"
+        ]
+      }
+    },
+    {
+      "kind": "game",
+      "key": "openage",
+      "expected": {
+        "screenshots": [
+          "https://openage.sft.lol/pics/openagevideostill.png"
+        ]
+      },
+      "set": {
+        "screenshots": [
+          "https://openage.sft.lol/pics/openagevideostill.png",
+          "https://blog.openage.dev/images/news/2022-11/presenter_test_full.png"
+        ]
+      }
+    }
+  ]
 }
