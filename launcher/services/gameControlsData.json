@@ -1802,7 +1802,8 @@
         ]
       }
     ],
-    "notes": "Servers can add actions, and all client keybindings can be reviewed or changed in Options."
+    "notes": "Servers can add actions, and all client keybindings can be reviewed or changed in Options. Steam does not list gamepad support. Keep a keyboard handy for chat and a mouse for inventory and interaction menus.",
+    "unlistedControllerSource": "https://store.steampowered.com/app/1255460/"
   },
   "marathon-2": {
     "schemes": [
@@ -2086,7 +2087,8 @@
         ]
       }
     ],
-    "notes": "The desktop client is designed for keyboard and mouse; the mobile touch layout is a separate platform interface."
+    "notes": "The desktop client is designed for keyboard and mouse; the mobile touch layout is a separate platform interface. Steam does not list native gamepad support for the PC client. Mobile touch controls are separate.",
+    "unlistedControllerSource": "https://store.steampowered.com/app/263540/"
   },
   "brawlhalla": {
     "schemes": [
@@ -2520,6 +2522,14 @@
             "group": "Interface"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Steam lists partial controller support. Keep a mouse and keyboard nearby for the launcher, chat and any skills or menus your layout does not cover.",
+        "sourceUrl": "https://store.steampowered.com/app/212500/",
+        "sourceLabel": "Steam · Partial Controller Support"
       }
     ]
   },
@@ -2640,7 +2650,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://store.steampowered.com/app/2948190/",
+    "notes": "Steam does not list native gamepad support. Plan on mouse and keyboard for sailing and port menus."
   },
   "star-trek-online": {
     "schemes": [
@@ -3241,6 +3253,14 @@
             "group": "Interaction"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Albion has a native gamepad interface. Connect your pad before loading in and try targeting and ability selection outside a fight. Keep a keyboard handy for typing in chat.",
+        "sourceUrl": "https://albiononline.com/news/controller-support-begins",
+        "sourceLabel": "Albion Online controller guide"
       }
     ]
   },
@@ -3440,7 +3460,8 @@
         ]
       }
     ],
-    "notes": "Counter-Strike 2 is designed for keyboard and mouse and does not provide a complete native controller layout."
+    "notes": "Counter-Strike 2 is designed for keyboard and mouse and does not provide a complete native controller layout. Steam does not list native controller support for CS2. A Steam Input layout can send mouse and keyboard commands. Check it in practice before joining a match.",
+    "unlistedControllerSource": "https://store.steampowered.com/app/730/"
   },
   "valorant": {
     "schemes": [
@@ -3595,7 +3616,8 @@
         ]
       }
     ],
-    "notes": "Legacy, default, and custom hotkey presets can substantially change these bindings."
+    "notes": "Legacy, default, and custom hotkey presets can substantially change these bindings. Valve previously offered experimental controller input. The current Steam listing does not confirm it. Check the client before relying on an older gamepad guide.",
+    "unlistedControllerSource": "https://store.steampowered.com/app/570/"
   },
   "genshin-impact": {
     "schemes": [
@@ -4242,7 +4264,8 @@
         ]
       }
     ],
-    "notes": "PixReveal is browser-based and primarily pointer-driven."
+    "notes": "PixReveal is browser-based and primarily pointer-driven. We found no native controller layout for the browser game. Keep a keyboard available for entering guesses.",
+    "unlistedControllerSource": "https://pixreveal.com/"
   },
   "openarena": {
     "schemes": [
@@ -4287,6 +4310,14 @@
             "group": "Interface"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "The desktop engine supports joystick input through in_joystick. Connect your device before starting, enable joystick input and check the axes and button assignments. A modern twin-stick layout is not guaranteed.",
+        "sourceUrl": "https://github.com/OpenArena/engine/blob/master/code/sdl/sdl_input.c",
+        "sourceLabel": "OpenArena engine · SDL joystick input"
       }
     ]
   },
@@ -4718,7 +4749,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://tinywind.io/",
+    "notes": "We found no documented gamepad layout for the browser version. Check your sailing controls before leaving port."
   },
   "unvanquished": {
     "schemes": [
@@ -4768,6 +4801,14 @@
             "group": "Interface"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "The Daemon engine has optional gamepad input. Enable in_joystick and restart the game before checking your bindings. Check both alien and human actions before joining a server.",
+        "sourceUrl": "https://github.com/DaemonEngine/Daemon/blob/master/src/engine/sys/sdl_input.cpp",
+        "sourceLabel": "Daemon engine · game controller input"
       }
     ]
   },
@@ -4814,6 +4855,14 @@
             "group": "Multiplayer"
           }
         ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Hedgewars supports assigning joystick buttons, axes and D-pad directions to team controls. Set up each team before starting a match. Keep the mouse handy for the front end.",
+        "sourceUrl": "https://www.hedgewars.org/kb/ConfigurationFiles",
+        "sourceLabel": "Hedgewars knowledge base · Controller input"
       }
     ]
   },
@@ -6353,7 +6402,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://www.gog.com/en/game/theme_hospital",
+    "notes": "GOG does not list gamepad support for the original PC release. Use a mouse to lay out rooms and move staff. Source ports can have different controls."
   },
   "ultima-7-complete": {
     "schemes": [
@@ -7316,7 +7367,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://locomalito.com/games/8bit-killer",
+    "notes": "Locomalito does not list native gamepad controls for this Windows release. Use mouse and keyboard unless you have a custom layout."
   },
   "openage": {
     "schemes": [
@@ -7532,7 +7585,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://unknown-horizons.org/",
+    "notes": "We found no documented gamepad layout. Plan on using the mouse to select ships and place buildings."
   },
   "stalker-lost-alpha": {
     "schemes": [
@@ -7754,7 +7809,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://bauxite.itch.io/meteorite",
+    "notes": "The developer lists keyboard and mouse. A player reported that a pad handled movement and jumping only. Keep the mouse available for aiming."
   },
   "metal-slug-awakening": {
     "schemes": [
@@ -8394,7 +8451,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://panzermarshal.com/",
+    "notes": "We found no documented native gamepad layout for the browser version. Use the pointer to select units and destination hexes."
   },
   "poco": {
     "schemes": [
@@ -9080,7 +9139,9 @@
           }
         ]
       }
-    ]
+    ],
+    "unlistedControllerSource": "https://www.widelands.org/wiki/",
+    "notes": "We found no documented native gamepad layout. Use the mouse for flags, roads and building placement."
   },
   "mekorama": {
     "schemes": [
@@ -10082,5 +10143,784 @@
       }
     ],
     "notes": "Local 2-player co-op / versus with controller support. Online multiplayer uses PlayBound Connect Couch Mode."
+  },
+  "star-wars-jedi-knight-ii": {
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "The PC version has an Enable Joystick option. Turn it on, then assign your controls. This is legacy joystick input. Keep a keyboard handy for Force powers and check your axes before the first mission.",
+        "sourceUrl": "https://cdn.akamai.steamstatic.com/steam/apps/6030/manuals/Jedi_Outcast_Manual.pdf",
+        "sourceLabel": "Jedi Outcast PC manual · Enable Joystick"
+      }
+    ]
+  },
+  "planetside-2": {
+    "schemes": [
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [],
+        "notes": "Limited PC joystick support. Check Enable Joystick in Settings and review infantry, vehicle and aircraft bindings separately. Do not assume the console layout carries over to PC.",
+        "sourceUrl": "https://planetside.fandom.com/wiki/Settings",
+        "sourceLabel": "PlanetSide 2 settings · Enable Joystick"
+      }
+    ]
+  },
+  "wreckage": {
+    "schemes": [],
+    "unlistedControllerSource": "https://www.moddb.com/mods/wreckage/downloads/wreckage-standalone",
+    "notes": "We could not confirm a native pad layout for standalone Wreckage. The original Crysis controls may differ from this build."
+  },
+  "sport-animals": {
+    "schemes": [],
+    "unlistedControllerSource": "https://store.steampowered.com/app/3950190/",
+    "notes": "Steam does not list controller support. Check movement and ball controls before joining a match with a custom layout."
+  },
+  "hypersomnia": {
+    "schemes": [],
+    "unlistedControllerSource": "https://store.steampowered.com/app/2660970/",
+    "notes": "Steam does not list a native controller layout. Plan on mouse aiming and keyboard movement."
+  },
+  "shadow-warrior-classic-complete": {
+    "schemes": [],
+    "unlistedControllerSource": "https://www.gog.com/en/game/shadow_warrior_complete",
+    "notes": "The GOG Classic Complete release does not list native gamepad support. A DOSBox or PlayBound keyboard mapping is separate from support in other releases."
+  },
+  "hand-to-hand-wizardry": {
+    "schemes": [],
+    "unlistedControllerSource": "https://vfs-gdpg.itch.io/hand-to-hand-wizardry",
+    "notes": "The developer page does not list native gamepad controls. Plan on mouse and keyboard for the playtest."
+  },
+  "dangerous-land": {
+    "schemes": [],
+    "unlistedControllerSource": "https://store.steampowered.com/app/2348440/",
+    "notes": "Steam does not list native controller support. Plan on mouse and keyboard for the first-person view and settlement management."
+  },
+  "7-days-to-die": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Look",
+            "input": "Mouse"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Interact",
+            "input": "E"
+          },
+          {
+            "action": "Toggle crouch",
+            "input": "Left Ctrl"
+          }
+        ],
+        "notes": "Default on-foot controls with Xbox button labels.",
+        "sourceUrl": "https://www.holy.gg/en/post/7-days-to-die-controls-pc-keyboard-mouse-xbox-playstation-controller"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Jump",
+            "input": "A"
+          },
+          {
+            "action": "Interact",
+            "input": "Y"
+          }
+        ],
+        "notes": "Default on-foot controls with Xbox button labels.",
+        "sourceUrl": "https://www.holy.gg/en/post/7-days-to-die-controls-pc-keyboard-mouse-xbox-playstation-controller"
+      }
+    ]
+  },
+  "ark-survival-ascended": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Ride or dismount",
+            "input": "E"
+          },
+          {
+            "action": "Open inventory",
+            "input": "I"
+          }
+        ],
+        "notes": "Default PC bindings.",
+        "sourceUrl": "https://www.shortcutposters.com/games/ark-survival-ascended/"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump",
+            "input": "A"
+          },
+          {
+            "action": "Ride or dismount",
+            "input": "Y"
+          },
+          {
+            "action": "Open inventory",
+            "input": "B"
+          }
+        ],
+        "notes": "Xbox button labels.",
+        "sourceUrl": "https://www.shortcutposters.com/games/ark-survival-ascended/"
+      }
+    ]
+  },
+  "ark-survival-evolved": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Ride or dismount",
+            "input": "E"
+          },
+          {
+            "action": "Tame options",
+            "input": "Hold E"
+          },
+          {
+            "action": "Inventory",
+            "input": "I"
+          },
+          {
+            "action": "Open target inventory",
+            "input": "F"
+          },
+          {
+            "action": "Crafting",
+            "input": "V"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Transfer highlighted stack",
+            "input": "T"
+          }
+        ],
+        "notes": "Survival Evolved. Hold the use key while looking at a tame to open its radial menu.",
+        "sourceUrl": "https://ark.wiki.gg/wiki/Hotkeys"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://ark.wiki.gg/wiki/Controls",
+        "notes": "Default Xbox-style layout on foot.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Jump",
+            "input": "A"
+          },
+          {
+            "action": "Use or mount",
+            "input": "Y"
+          },
+          {
+            "action": "Interaction wheel",
+            "input": "Hold Y"
+          },
+          {
+            "action": "Inventory",
+            "input": "B"
+          }
+        ]
+      }
+    ]
+  },
+  "dayz": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Interact",
+            "input": "F"
+          },
+          {
+            "action": "Inventory",
+            "input": "Tab"
+          },
+          {
+            "action": "Raise weapon",
+            "input": "Hold right mouse"
+          },
+          {
+            "action": "Speak to nearby survivors",
+            "input": "Hold Caps Lock"
+          }
+        ],
+        "notes": "Default PC bindings.",
+        "sourceUrl": "https://dayz.wiki.gg/wiki/Game_Controls"
+      }
+    ],
+    "unlistedControllerSource": "https://store.steampowered.com/app/221100/",
+    "notes": "The PC store page does not list native gamepad support. A Steam Input layout can map keyboard and mouse actions. Keep a keyboard nearby for text entry."
+  },
+  "enshrouded": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump or open glider",
+            "input": "Space"
+          },
+          {
+            "action": "Evade",
+            "input": "Ctrl"
+          },
+          {
+            "action": "Sneak",
+            "input": "C"
+          },
+          {
+            "action": "Action bar slots",
+            "input": "1–8"
+          }
+        ],
+        "notes": "Preset A, general gameplay. Press jump while falling to deploy an equipped glider.",
+        "sourceUrl": "https://allthings.how/enshrouded-1-0-controls-and-default-keybinds/"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump or open glider",
+            "input": "A"
+          },
+          {
+            "action": "Evade",
+            "input": "B"
+          },
+          {
+            "action": "Use item",
+            "input": "X"
+          },
+          {
+            "action": "Block or parry",
+            "input": "LB"
+          },
+          {
+            "action": "Quick item wheel",
+            "input": "RB"
+          },
+          {
+            "action": "Lock on",
+            "input": "Right stick click"
+          }
+        ],
+        "notes": "Preset A, general gameplay. Press jump while falling to deploy an equipped glider.",
+        "sourceUrl": "https://allthings.how/enshrouded-1-0-controls-and-default-keybinds/"
+      }
+    ]
+  },
+  "grand-theft-auto-v-legacy": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://docs.fivem.net/docs/game-references/controls/",
+        "notes": "On foot in Legacy. FiveM servers may add their own keys.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Look",
+            "input": "Mouse"
+          },
+          {
+            "action": "Sprint",
+            "input": "Left Shift"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Enter or leave vehicle",
+            "input": "F"
+          },
+          {
+            "action": "Interact",
+            "input": "E"
+          },
+          {
+            "action": "Phone",
+            "input": "Up arrow"
+          },
+          {
+            "action": "Change camera",
+            "input": "V"
+          }
+        ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://docs.fivem.net/docs/game-references/controls/",
+        "notes": "Standard layout on foot. Keep a keyboard handy for community server menus and chat.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Sprint",
+            "input": "A / Cross"
+          },
+          {
+            "action": "Jump",
+            "input": "X / Square"
+          },
+          {
+            "action": "Enter or leave vehicle",
+            "input": "Y / Triangle"
+          },
+          {
+            "action": "Interact",
+            "input": "D-pad right"
+          },
+          {
+            "action": "Phone",
+            "input": "D-pad up"
+          },
+          {
+            "action": "Pause",
+            "input": "Menu / Options"
+          }
+        ]
+      }
+    ]
+  },
+  "minecraft": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "sourceUrl": "https://www.minecraft.net/en-us/article/minecraft-controls",
+        "notes": "Java and Bedrock on PC.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Look",
+            "input": "Mouse"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Inventory",
+            "input": "E"
+          },
+          {
+            "action": "Mine",
+            "input": "Left mouse"
+          },
+          {
+            "action": "Use or place",
+            "input": "Right mouse"
+          },
+          {
+            "action": "Select hotbar slot",
+            "input": "1–9"
+          },
+          {
+            "action": "Drop item",
+            "input": "Q"
+          },
+          {
+            "action": "Chat",
+            "input": "T"
+          }
+        ]
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "sourceUrl": "https://www.minecraft.net/en-us/article/minecraft-controls",
+        "notes": "Minecraft for Windows (Bedrock) only. Java Edition needs a separate input mapping or a compatible mod.",
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Jump",
+            "input": "A / Cross"
+          },
+          {
+            "action": "Inventory",
+            "input": "Y / Triangle"
+          },
+          {
+            "action": "Craft",
+            "input": "X / Square"
+          },
+          {
+            "action": "Mine",
+            "input": "RT / R2"
+          },
+          {
+            "action": "Use or place",
+            "input": "LT / L2"
+          },
+          {
+            "action": "Change hotbar slot",
+            "input": "LB or RB / L1 or R1"
+          }
+        ]
+      }
+    ],
+    "notes": "Bedrock supports a controller on Windows. Vanilla Java uses keyboard and mouse."
+  },
+  "palworld": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Sprint",
+            "input": "Shift"
+          },
+          {
+            "action": "Roll",
+            "input": "Ctrl"
+          },
+          {
+            "action": "Attack or use tool",
+            "input": "Left mouse"
+          },
+          {
+            "action": "Aim",
+            "input": "Right mouse"
+          },
+          {
+            "action": "Reload",
+            "input": "R"
+          },
+          {
+            "action": "Throw capture sphere",
+            "input": "Q"
+          },
+          {
+            "action": "Summon selected Pal",
+            "input": "E"
+          },
+          {
+            "action": "Select another Pal",
+            "input": "1 / 3"
+          },
+          {
+            "action": "Use partner skill",
+            "input": "F"
+          }
+        ],
+        "notes": "On foot. The bumper you use decides whether you throw an empty sphere or send your own Pal into the field.",
+        "sourceUrl": "https://palworld.wiki.gg/wiki/How_to_Play%3A_Guide_for_Palworld"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Jump",
+            "input": "A"
+          },
+          {
+            "action": "Sprint",
+            "input": "Left stick click"
+          },
+          {
+            "action": "Roll",
+            "input": "B"
+          },
+          {
+            "action": "Attack or use tool",
+            "input": "RT"
+          },
+          {
+            "action": "Aim",
+            "input": "LT"
+          },
+          {
+            "action": "Reload",
+            "input": "X"
+          },
+          {
+            "action": "Throw capture sphere",
+            "input": "RB"
+          },
+          {
+            "action": "Summon selected Pal",
+            "input": "LB"
+          },
+          {
+            "action": "Select another Pal",
+            "input": "D-pad left / right"
+          },
+          {
+            "action": "Use partner skill",
+            "input": "X"
+          }
+        ],
+        "notes": "On foot. The bumper you use decides whether you throw an empty sphere or send your own Pal into the field.",
+        "sourceUrl": "https://palworld.wiki.gg/wiki/How_to_Play%3A_Guide_for_Palworld"
+      }
+    ]
+  },
+  "project-zomboid": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Walk",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Aim",
+            "input": "Hold right mouse"
+          },
+          {
+            "action": "Interact",
+            "input": "E"
+          },
+          {
+            "action": "Attack",
+            "input": "Left mouse"
+          }
+        ],
+        "notes": "Build 42. Check the selected preset in the Controller menu before using the combat triggers.",
+        "sourceUrl": "https://projectzom.com/controls.html"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Walk",
+            "input": "Left stick"
+          },
+          {
+            "action": "Aim",
+            "input": "Right stick"
+          },
+          {
+            "action": "Interact",
+            "input": "A"
+          }
+        ],
+        "notes": "Build 42. Check the selected preset in the Controller menu before using the combat triggers.",
+        "sourceUrl": "https://projectzom.com/controls.html"
+      }
+    ]
+  },
+  "rust": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Inventory",
+            "input": "Tab"
+          },
+          {
+            "action": "Map",
+            "input": "Hold G"
+          },
+          {
+            "action": "Use",
+            "input": "E"
+          },
+          {
+            "action": "Open console",
+            "input": "F1"
+          }
+        ],
+        "notes": "Default PC bindings.",
+        "sourceUrl": "https://rust.fandom.com/wiki/Controls"
+      }
+    ],
+    "unlistedControllerSource": "https://store.steampowered.com/app/252490/",
+    "notes": "The PC store page does not list native gamepad support. A Steam Input layout can map keyboard and mouse actions. Keep a keyboard nearby for text entry."
+  },
+  "satisfactory": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Interact",
+            "input": "E"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Dismantle mode",
+            "input": "F"
+          }
+        ],
+        "notes": "On foot in the default PC layout.",
+        "sourceUrl": "https://satisfactory.wiki.gg/wiki/Controls"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          }
+        ],
+        "notes": "Choose Controller under Options → Controls → General, then apply. The game displays separate layouts for building, dismantling and driving.",
+        "sourceUrl": "https://satisfactory.wiki.gg/wiki/Controller"
+      }
+    ]
+  },
+  "valheim": {
+    "schemes": [
+      {
+        "scheme": "keyboard",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "W / A / S / D"
+          },
+          {
+            "action": "Jump",
+            "input": "Space"
+          },
+          {
+            "action": "Interact or pick up",
+            "input": "E"
+          },
+          {
+            "action": "Attack",
+            "input": "Left mouse"
+          },
+          {
+            "action": "Block",
+            "input": "Right mouse"
+          }
+        ],
+        "notes": "Default PC bindings.",
+        "sourceUrl": "https://valheim.gamecore.wiki/en/tutorials/controls/"
+      },
+      {
+        "scheme": "controller",
+        "supported": true,
+        "bindings": [
+          {
+            "action": "Move",
+            "input": "Left stick"
+          },
+          {
+            "action": "Look",
+            "input": "Right stick"
+          },
+          {
+            "action": "Jump",
+            "input": "B"
+          },
+          {
+            "action": "Interact or pick up",
+            "input": "A"
+          }
+        ],
+        "notes": "Classic PC layout with Xbox button labels. Other in-game layouts move jump and interact.",
+        "sourceUrl": "https://valheim.gamecore.wiki/en/tutorials/controls/"
+      }
+    ]
   }
 }
