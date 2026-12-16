@@ -8697,10 +8697,11 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       partyId: join?.partyId || opts?.partyId, version: info.version,
       editionSlug: info.editionSlug || edSlug,
     });
+    const storeExe = (process.platform === "win32" && !info.custom && gameImages(slug, entry?.gameplayClients)[0]) || info.exe;
     const tracked = process.platform === "win32" && entry && !info.custom
-      ? storePresence.watch(slug, entry.gameplayClients, info.exe) : null;
+      ? storePresence.watch(slug, entry.gameplayClients, storeExe) : null;
     const stop = require("./services/storeLaunchWatch").watchStoreLaunch({
-      isRunning: () => !!info.exe && confirmedStoreProcess(probeImagesRunning([normalizeProcessImageName(info.exe)])),
+      isRunning: () => !!storeExe && confirmedStoreProcess(probeImagesRunning([normalizeProcessImageName(storeExe)])),
       onStart: () => {
         tracked?.start();
         void telemetry.editionLaunched(storeInfo);
@@ -9064,6 +9065,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
   }
 
   let retroArchSaveLaunch = null;
+  let managedRom = null;
   const isRom =
     require("./services/ManagedRetroArch").isRetroImage(launchPath) || /\.zip$/i.test(launchPath);
   if (isRom) {
@@ -9082,6 +9084,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       throw new Error(runtime.error || `Could not prepare RetroArch core for ${ext}.`);
     }
     const romFile = launchPath;
+    managedRom = { core, file: path.basename(romFile).toLowerCase() };
     launchPath = runtime.binary;
     const skyLanceOwn = slug === "skylance"
       ? await require("./services/sklyanceRetroArch").prepareSklyanceRetroArch(managedRetroArch.root(), path.dirname(romFile))
@@ -9371,7 +9374,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     // over the base game's executable or modify its installed app bundle.
     if (opts.modLaunch.executable) launchPath = opts.modLaunch.executable;
   }
-  let spawnOpts = { inputMode: opts?.inputMode, env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch };
+  let spawnOpts = { inputMode: opts?.inputMode, env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch, managedRom };
   if (swos) spawnOpts.cwd = swos.cwd;
   if (opts?.modLaunch?.executable) spawnOpts.cwd = path.dirname(opts.modLaunch.executable);
 
@@ -10331,7 +10334,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
         ...(wrapDos ? ["dosbox-staging.exe", "dosbox.exe"] : []),
         ...hintProcessNames(entryExeHint(entry)),
         ...extraWatch,
-        ...gameImages(slug),
+        ...gameImages(slug, process.platform === "win32" ? entry?.gameplayClients : undefined),
         ...successImages,
       ].filter(Boolean)
     ),
@@ -10339,6 +10342,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
 
   activeLaunches.set(slug, {
     child,
+    managedRom: opts.managedRom,
     gameplayClients: process.platform === "win32" ? entry?.gameplayClients : undefined,
     executable: exePath,
     inputMode: opts.inputMode,

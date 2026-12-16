@@ -231,7 +231,7 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     : dedicated && hasHostedOccupancy(slug)
       ? e("live", "Reported occupancy on public PlayBound rooms only. No global count.", "communityHosting/playerQuery")
     : verifiedClient
-      ? e("live", "PlayBound launcher only. Signed-in Windows players running a recognized game executable. No server occupancy or global count.", "Presence / gameplayClients")
+      ? e("live", (slug === "minecraft" ? "Bedrock only. " : "") + "PlayBound launcher only. Signed-in Windows players running a recognized game executable. No server occupancy or global count.", "Presence / gameplayClients")
     : launcherCounter
       ? e("live", "PlayBound launcher only. Counts signed-in players with a recent gameplay heartbeat. No global count.", "Presence / liveActivity")
     : game.steamAppId

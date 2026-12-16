@@ -67,3 +67,32 @@ test("a failed process lookup never establishes a store session", () => {
   assert.equal(confirmedStoreProcess({ running: true, certain: false }), false);
   assert.equal(confirmedStoreProcess({ running: true, certain: true }), true);
 });
+
+const catalog = require("../../../platform/src/lib/data/gameplayClients.json");
+test("publisher and store handoffs require their game client", async () => {
+  for (const key of ["minecraft", "dragons-dogma-online", "project-reality-bf2", "valorant"]) {
+    const gameplayClients = catalog[key];
+    assert.deepEqual(gameImages(key, gameplayClients), gameplayClients);
+    const active = new Map([[key, { executable: "Launcher.exe", gameplayClients }]]);
+    assert.equal(await presenceGame(active, () => false), null);
+    assert.equal(await presenceGame(active, image => image === gameplayClients[0]), key);
+    assert.deepEqual(gameImages(key, ["Launcher.exe"]), []);
+  }
+});
+
+test("RetroArch gameplay belongs to a live child using the selected core and ROM", async () => {
+  for (const [key, file] of [["soccer-brawl", "socbrawl.zip"], ["super-sidekicks", "ssideki.zip"]]) {
+    const gameplayClients = catalog[key];
+    const child = { exitCode: null };
+    const launch = { executable: "RetroArch.exe", gameplayClients, child };
+    const active = new Map([[key, launch]]);
+    assert.equal(createStorePresence(() => {}).watch(key, gameplayClients, launch.executable), null);
+    assert.equal(await presenceGame(active), null);
+    launch.managedRom = { core: "fbneo", file: "wrong.zip" };
+    assert.equal(await presenceGame(active), null);
+    launch.managedRom.file = file;
+    assert.equal(await presenceGame(active), key);
+    child.exitCode = 0;
+    assert.equal(await presenceGame(active), null);
+  }
+});

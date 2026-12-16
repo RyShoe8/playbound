@@ -80,6 +80,11 @@ const accountProgress = new Set([
   "marvel-rivals",
 ]);
 const sessionOnly = new Set([
+  // https://github.com/TeamForbiddenLLC/warfork-qfusion/blob/HEAD/source/game/g_gametypes.cpp#L105-L116
+  "warfork",
+  // Development simulation constructs a fresh game. Original AoE saves are separate.
+  // https://github.com/SFTtech/openage/blob/HEAD/libopenage/gamestate/game.cpp#L28-L49
+  "openage",
   // https://www.bzflag.org/getting-started/
   "bzflag",
   // https://assault.cubers.net/docs/introduction.html (bot matches and network play)

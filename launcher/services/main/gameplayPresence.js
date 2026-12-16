@@ -6,24 +6,46 @@ const { execFile } = require("node:child_process");
 const frontier = "monster-hunter-frontier";
 const runner = "mhf-iel-cli.exe";
 
-function gameImages(slug) {
+const handoffs = new Map(Object.entries({
+  "valorant": "VALORANT-Win64-Shipping.exe",
+  "dragons-dogma-online": "DDO.exe",
+  "project-reality-bf2": "PRBF2.exe",
+  "minecraft": "Minecraft.Windows.exe"
+}));
+const managedTitles = new Set(["soccer-brawl", "super-sidekicks"]);
+
+function gameImages(slug, clients) {
+  const image = handoffs.get(slug);
+  if (image && matchesClient(clients, image)) return [image];
   return slug === frontier ? [runner] : [];
 }
 
-function runnerActive() {
+function runnerActive(image) {
   if (process.platform !== "win32") return false;
   return new Promise(resolve => {
-    execFile("tasklist", ["/FI", "IMAGENAME eq " + runner, "/FO", "CSV", "/NH"],
+    execFile("tasklist", ["/FI", "IMAGENAME eq " + image, "/FO", "CSV", "/NH"],
       { windowsHide: true, timeout: 3000, encoding: "utf8" },
-      (error, stdout) => resolve(!error && /^"mhf-iel-cli\.exe",/im.test(stdout)));
+      (error, stdout) => resolve(!error && stdout.toLowerCase().startsWith('"' + image.toLowerCase() + '",')));
   });
 }
 
 async function presenceGame(launches, probe = runnerActive) {
   for (const [slug, launch] of launches) {
+    const [image] = gameImages(slug, launch.gameplayClients);
+    if (image) {
+      if (await probe(image) && launches.get(slug) === launch) return slug;
+      continue;
+    }
+    if (launch.gameplayClients && managedTitles.has(slug)) {
+      // A different RetroArch session can outlive the game we launched.
+      const expected = require("../retroArchNetplay").getNetplayConfig(slug);
+      if (!expected || launch.managedRom?.core !== expected.core ||
+          launch.managedRom.file !== expected.romFile || launch.child?.exitCode !== null ||
+          launch.child.signalCode != null) continue;
+    }
     if (launch.gameplayClients && !matchesClient(launch.gameplayClients, launch.executable)) continue;
-    if (slug !== frontier) return slug;
-    if (await probe() && launches.get(slug) === launch) return slug;
+    return slug;
+
   }
   return null;
 }
@@ -50,7 +72,7 @@ function createStorePresence(notify) {
   return {
     current: () => sessions.values().next().value || null,
     watch(slug, clients, exe) {
-      if (!matchesClient(clients, exe)) return null;
+      if (managedTitles.has(slug) || !matchesClient(clients, exe)) return null;
       const key = Symbol();
       return {
         start() {

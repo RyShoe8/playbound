@@ -1,5 +1,41 @@
 [
   {
+    "hostname": "poolsim.com",
+    "pathname": "/help-guide/cuesim/table.webp"
+  },
+  {
+    "hostname": "poolsim.com",
+    "pathname": "/help-guide/cuesim/view-tv.webp"
+  },
+  {
+    "hostname": "poolsim.com",
+    "pathname": "/help-guide/cuesim/match.webp"
+  },
+  {
+    "hostname": "dwrhhrhtsklskquipcci.supabase.co",
+    "pathname": "/storage/v1/object/public/blog-images/inline/tierbattle.webp"
+  },
+  {
+    "hostname": "dwrhhrhtsklskquipcci.supabase.co",
+    "pathname": "/storage/v1/object/public/blog-images/inline/bluffalo.webp"
+  },
+  {
+    "hostname": "dwrhhrhtsklskquipcci.supabase.co",
+    "pathname": "/storage/v1/object/public/blog-images/inline/canvas-chaos.webp"
+  },
+  {
+    "hostname": "static.simonwillison.net",
+    "pathname": "/static/2026/battledrones-v8.jpg"
+  },
+  {
+    "hostname": "static.simonwillison.net",
+    "pathname": "/static/2026/agent-v-agent.jpg"
+  },
+  {
+    "hostname": "static.simonwillison.net",
+    "pathname": "/static/2026/battledrones-v5.jpg"
+  },
+  {
     "hostname": "images.igdb.com",
     "pathname": "/igdb/image/upload/**"
   },

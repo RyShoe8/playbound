@@ -1,4 +1,35 @@
 {
+  "arma-3": {
+    "win32": "%DOCUMENTS%/Arma 3",
+    "files": [
+      "*.vars.Arma3Profile",
+      "Saved/**/*.Arma3Save"
+    ],
+    "notice": "Default Windows profile only. Includes scenario variables and single-player mission saves. Other Profiles, custom profile paths, editor projects and server data are excluded.",
+    "source": "https://community.bistudio.com/wiki/Profile"
+  },
+  "sensible-world-of-soccer": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "ENGLISH.EXE",
+      "child": ".",
+      "maxParents": 1
+    },
+    "files": [
+      "*.CAR"
+    ],
+    "notice": "GOG 96/97 DOSBox career files only, stored alongside ENGLISH.EXE. Custom mounts, tactics and emulator state are excluded.",
+    "source": "https://community.swosunited.com/forum/pc/18127-save-career-and-transfer-to-another-pc"
+  },
+  "megaglest": {
+    "win32": "%APPDATA%/megaglest/saved",
+    "linux": "%HOME%/.megaglest/saved",
+    "files": [
+      "megaglest-saved_????????_??????.xml"
+    ],
+    "notice": "Default MegaGlest saved matches only. Custom data roots, replays and save thumbnails are excluded.",
+    "source": "https://github.com/MegaGlest/megaglest-source/blob/3.13.0/source/glest_game/game/game.cpp#L6444-L6542"
+  },
   "descent": {
     "win32": {
       "ancestor": "{exeDir}",

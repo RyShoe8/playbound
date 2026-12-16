@@ -119,10 +119,10 @@ function probeImagesRunning(imageNames) {
       try {
         const out = execFileSync(
           "tasklist",
-          ["/FI", `IMAGENAME eq ${image}`, "/NH"],
+          ["/FI", `IMAGENAME eq ${image}`, "/FO", "CSV", "/NH"],
           { encoding: "utf8", windowsHide: true, timeout: 5000 }
         );
-        if (out.toLowerCase().includes(image.toLowerCase())) {
+        if (out.toLowerCase().startsWith('"' + image.toLowerCase() + '",')) {
           return { running: true, certain: true };
         }
       } catch {

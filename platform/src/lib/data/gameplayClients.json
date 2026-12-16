@@ -1,4 +1,25 @@
 {
+  "valorant": [
+    "VALORANT-Win64-Shipping.exe"
+  ],
+  "dragons-dogma-online": [
+    "DDO.exe"
+  ],
+  "project-reality-bf2": [
+    "PRBF2.exe"
+  ],
+  "minecraft": [
+    "Minecraft.Windows.exe"
+  ],
+  "soccer-brawl": [
+    "retroarch.exe"
+  ],
+  "super-sidekicks": [
+    "retroarch.exe"
+  ],
+  "reticulating-splines": [
+    "ReticulatingSplines.exe"
+  ],
   "battlefield-1942-anthology": [
     "BF1942.exe"
   ],
