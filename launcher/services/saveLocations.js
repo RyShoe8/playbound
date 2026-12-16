@@ -213,14 +213,7 @@ function resolveManagedFbneoSaveDir(c) {
   return path.join(preferredParent, "saves", "fbneo");
 }
 
-/**
- * Games with no local saves to protect.
- *
- * Recorded rather than left absent so nobody adds them later assuming an
- * oversight. In each of these, progress lives on someone else's server: there
- * is nothing on disk that restoring could bring back, and pretending otherwise
- * would be a worse promise than saying nothing.
- */
+/** Explain why a game has no portable save PlayBound can safely back up. */
 const NO_LOCAL_SAVES = {
   "asherons-call": "MMORPG character data and inventory are stored server-side on ACEmulator worlds; local data is launcher configs and Decal plugin settings.",
   "wolfenstein-enemy-territory": "Pure multiplayer objective shooter; local data is configs (etconfig.cfg) and demos rather than persistent save games.",
@@ -244,10 +237,8 @@ const NO_LOCAL_SAVES = {
   warframe: "Account progress is server-side.",
   "villagers-and-heroes": "Account progress is server-side.",
   "asphalt-legends": "Live-service account progress is server-side.",
-  xonotic: "Keeps configs and demos, not save games.",
+  librecorsa: "LibreCorsa stores progress alongside your driver identity key in its browser profile. PlayBound leaves that profile private. Use the in-game export options for your identity key and best laps.",
   unvanquished: "Keeps configs and demos, not save games.",
-  "beyond-all-reason": "Matches are server-side; local data is replays and settings.",
-  "zero-k": "Matches are server-side; local data is replays and settings.",
 };
 
 /**
@@ -313,6 +304,16 @@ function savePathCandidates(value, ctx) {
       return savePathCandidates(value.directory, ctx);
     }
     require("./filteredSaves").validateFilter(value);
+    if (value.directory?.requires === "xonotic-campaign") {
+      const roots = {
+        "win32": "%SAVEDGAMES%/xonotic/data/data",
+        "linux": "%HOME%/.xonotic/data/data",
+        "darwin": "%HOME%/Library/Application Support/xonotic/data/data"
+      };
+      if (ctx.slug !== "xonotic" || !roots[ctx.platform] || roots[ctx.platform] !== value.directory.path ||
+          (ctx.launchArgs || []).some(arg => /^-(?:userdir|nohome|game|basedir|mygames|savedgames)(?:=|$)/i.test(arg))) return [];
+      return expandPath(value.directory.path, ctx);
+    }
     return savePathCandidates(value.directory, ctx);
   }
   if (value.steamAccount !== undefined) {
@@ -451,6 +452,7 @@ function saveDirFor(gameSlug, ctx = defaultContext()) {
     if (!rule || !rule.verified) return null;
     const c = { ...defaultContext(), ...ctx };
     const pathContext = {
+      slug: gameSlug, launchArgs: Array.isArray(c.launchArgs) ? c.launchArgs : [],
       platform: c.platform || process.platform, installDir: c.installDir, exeDir: c.exeDir || c.installDir,
       actualExeDir: c.exeDir,
       executable: c.executable,

@@ -146,6 +146,14 @@ const luantiWorldSavePath = z.object({
   directory: luantiWorldSaveSelector,
   notice: z.string().trim().max(300).optional(),
 }).strict();
+const campaignSavePath = z.object({
+  directory: z.object({
+    requires: z.literal("xonotic-campaign"),
+    path: z.enum(["%SAVEDGAMES%/xonotic/data/data","%HOME%/.xonotic/data/data","%HOME%/Library/Application Support/xonotic/data/data"]),
+  }).strict(),
+  files: z.tuple([z.literal("campaign.cfg")]),
+  notice: z.string().trim().max(300).optional(),
+}).strict();
 const filteredSavePath = z.object({
   directory: z.union([pathOrPaths, ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, juliusSavePath, syndwarsSavePath, bioCrisisSavePath, solarusSavePath]),
   notice: z.string().trim().max(300).optional(),
@@ -221,7 +229,7 @@ const savePath = z.union([pathOrPaths, z.object({
   parents: pathOrPaths,
   child: shortText.refine(v => !/[:\0]/.test(v) && v.split(/[\\/]/).every(part => part && part !== "." && part !== ".."), "Use a relative child directory without traversal"),
   newestChildMatching: regexText.refine(v => v.length > 0, "A directory pattern is required").optional(),
-}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, filteredSavePath]);
+}).strict(), ancestorSavePath, preferredRootSavePath, capabilitySavePath, steamAccountSavePath, steamAccountRootSavePath, verifiedLaunchRootSavePath, effectiveRetroArchSavePath, luantiWorldSavePath, campaignSavePath, filteredSavePath]);
 
 /** The config writers the launcher knows. Keep in step with launcher/services/launchFixes/writers.js. */
 export const LAUNCH_FIX_WRITERS = [

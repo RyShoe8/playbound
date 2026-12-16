@@ -9,7 +9,27 @@ function validRelative(value) {
   return typeof value === "string" && value.length > 0 && value.length <= 250 &&
     !/[\\:\0]/.test(value) && value.split("/").every(p => p && p !== "." && p !== "..");
 }
+// CampaignSaveCvar emits one set statement per milestone. Reject scripts,
+// duplicate keys and local customizations before replacing anything.
+function campaignProgress(text) {
+  const seen = new Set(), lines = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const match = /^set (g_campaign[A-Za-z0-9_-]{0,64}_(index|won)) (0|[1-9][0-9]{0,4})$/.exec(line);
+    if (!match || (match[2] === "won" && match[3] !== "1") || seen.has(match[1].toLowerCase())) {
+      throw new Error("Unexpected Xonotic campaign data");
+    }
+    seen.add(match[1].toLowerCase());
+    lines.push("set " + match[1] + " " + match[3] + "\n");
+  }
+  return lines.join("");
+}
+
 function validateFilter(filter) {
+  if (filter?.directory?.requires === "xonotic-campaign" &&
+      (filter.files?.length !== 1 || filter.files[0] !== "campaign.cfg" || filter.xml || filter.quakeCvars || filter.jsonFields)) {
+    throw new Error("Invalid Xonotic campaign filter");
+  }
   if (!filter || !Array.isArray(filter.files) || !filter.files.length || filter.files.length > 50 ||
       filter.files.some(p => !validRelative(p))) throw new Error("Invalid filtered save paths");
   if (filter.xml !== undefined && (!Array.isArray(filter.xml) || filter.xml.length > 10)) throw new Error("Invalid save XML rules");
@@ -249,7 +269,12 @@ async function copyFiltered(from, to, filter) {
       if (transformedFiles.has(rel.toLowerCase())) throw new Error("Ambiguous projected save filenames");
       transformedFiles.add(rel.toLowerCase());
     }
-    if (quake) {
+    if (filter.directory?.requires === "xonotic-campaign") {
+      if (rel !== "campaign.cfg") throw new Error("Unexpected Xonotic campaign filename");
+      const projected = campaignProgress(await readQuakeConfig(source));
+      if (!projected) continue;
+      await fs.writeFile(dest, projected, "ascii");
+    } else if (quake) {
       const projected = projectQuakeCvars(await readQuakeConfig(source), quake);
       if (!projected) continue; // Fresh configs contain only preferences, not a save.
       await fs.writeFile(dest, projected, "latin1");
@@ -294,6 +319,12 @@ async function restoreFiltered(from, target, filter, assertCurrent = () => {}) {
       }
     }
     const existing = await selectedFiles(target, filter);
+    if (filter.directory?.requires === "xonotic-campaign") {
+      for (const file of existing) {
+        if (file !== "campaign.cfg") throw new Error("Unexpected Xonotic campaign filename");
+        campaignProgress(await readQuakeConfig(path.join(target, file)));
+      }
+    }
     // Merge all projected configs before mutating any destination. An absent
     // incoming config must not delete a settings/credential-bearing local file.
     for (const rel of incoming) {

@@ -8,7 +8,49 @@ const { createSaveData } = require("./SaveData");
 const definitions = require("../../platform/src/lib/data/reviewedSaves.json");
 
 const skyrim = definitions["the-elder-scrolls-v-skyrim-special-edition"];
-const cases = { ...definitions, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
+const { xonotic, ...ordinary } = definitions;
+for (const platform of ["win32", "linux", "darwin"]) {
+  test("Xonotic campaign progress only on " + platform, async t => {
+    const { copyFiltered, restoreFiltered } = require("./filteredSaves");
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "pb-campaign-"));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const filter = { directory: xonotic[platform], files: xonotic.files };
+    const ctx = { platform, home: root, savedGames: root,
+      fixes: { saves: { [platform]: { path: filter, verified: "Fixture" } } } };
+    const dir = saveDirFor("xonotic", ctx);
+    assert.equal(dir, path.join(root, filter.directory.path.split("/").slice(1).join("/")));
+    assert.equal(saveDirFor("xonotic", { ...ctx, launchArgs: ["-userdir", root] }), null);
+    assert.equal(saveDirFor("other", ctx), null);
+    fs.mkdirSync(dir, { recursive: true });
+    const file = path.join(dir, "campaign.cfg"), backup = path.join(root, "snapshot");
+    const valid = "set g_campaignxonotic25_index 17\nset g_campaignxonotic25_won 1\n";
+    fs.writeFileSync(file, valid);
+    fs.writeFileSync(path.join(dir, "config.cfg"), "private");
+    const saves = createSaveData({ snapshotRoot: path.join(root, "history") });
+    const options = policyFor("xonotic", ctx);
+    const snap = await saves.snapshot("xonotic", "official", dir, options);
+    assert.equal(snap.files, 1);
+    fs.writeFileSync(file, "set g_campaignxonotic25_index 3\n");
+    await saves.restore("xonotic", "official", dir, snap.id, options);
+    assert.equal(fs.readFileSync(file, "utf8"), valid);
+    await copyFiltered(dir, backup, filter);
+    assert.deepEqual(fs.readdirSync(backup), ["campaign.cfg"]);
+    fs.writeFileSync(file, "set g_campaignxonotic25_index 2\n");
+    await restoreFiltered(backup, dir, filter);
+    assert.equal(fs.readFileSync(file, "utf8"), valid);
+    const snapshot = path.join(backup, "campaign.cfg");
+    for (const extra of ["exec other.cfg", "set g_campaignx_index 1; quit", "set g_campaignxonotic25_won 1"]) {
+      fs.writeFileSync(snapshot, valid + extra);
+      await assert.rejects(restoreFiltered(backup, dir, filter), /Unexpected Xonotic/);
+      assert.equal(fs.readFileSync(file, "utf8"), valid);
+    }
+    fs.writeFileSync(snapshot, valid);
+    fs.writeFileSync(file, "exec local.cfg");
+    await assert.rejects(restoreFiltered(backup, dir, filter), /Unexpected Xonotic/);
+    assert.equal(fs.readFileSync(file, "utf8"), "exec local.cfg");
+  });
+}
+const cases = { ...ordinary, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
   "nam": [["GAME0.SAV","GAME9.SAV"],"NAM.CFG"],
   "arma-3": [["Player.vars.Arma3Profile","Saved/a3/Missions_F_Oldman/Campaign/Missions/Oldman.Tanoa/continue.Arma3Save"],"Player.Arma3Profile"],

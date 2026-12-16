@@ -106,6 +106,10 @@ const sessionOnly = new Set([
 ]);
 
 export function saveExclusion(slug: string): string | null {
+  // https://docs.librecorsa.org/playing/downloads/ — credentials share the same browser profile.
+  if (slug === "librecorsa") {
+    return "Progress shares a browser profile with the driver identity key. Use LibreCorsa's own key and lap exports. PlayBound does not sync that profile.";
+  }
   // TR-E inspected CityRT's desktop shell and Baseball 9's Play Games PC route.
   // The mobile sandbox can contain offline progress. Never promise provider sync.
   if (slug === "baseball-9") {

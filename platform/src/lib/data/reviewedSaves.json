@@ -1,4 +1,23 @@
 {
+  "xonotic": {
+    "win32": {
+      "requires": "xonotic-campaign",
+      "path": "%SAVEDGAMES%/xonotic/data/data"
+    },
+    "linux": {
+      "requires": "xonotic-campaign",
+      "path": "%HOME%/.xonotic/data/data"
+    },
+    "darwin": {
+      "requires": "xonotic-campaign",
+      "path": "%HOME%/Library/Application Support/xonotic/data/data"
+    },
+    "files": [
+      "campaign.cfg"
+    ],
+    "notice": "Default Xonotic campaign progress only. Custom user directories, other game modes and modified campaign configs are excluded.",
+    "source": "https://github.com/Xonotic/xonotic-data.pk3dir/blob/xonotic-v0.8.6/qcsrc/server/campaign.qc#L135-L235"
+  },
   "nam": {
     "win32": {
       "ancestor": "{exeDir}",

@@ -9,6 +9,8 @@ describe("desktop save portability", () => {
     expect(saveExclusion("trackmania")).toContain("Ubisoft account");
     expect(saveExclusion("trackmania")).toContain("replay files separately");
     expect(saveExclusion("trackmania-nations-forever")).toBeNull();
+    expect(saveExclusion("librecorsa")).toContain("identity key");
+    expect(saveExclusion("xonotic")).toBeNull();
     expect(saveExclusion("cityrt")).toContain("browser");
     expect(saveExclusion("asphalt-legends")).toContain("account");
     expect(saveExclusion("teeworlds")).toContain("No persistent");
