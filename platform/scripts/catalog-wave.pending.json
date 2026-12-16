@@ -1,5 +1,5 @@
 {
-  "id": "catalog-hunts-20261216",
+  "id": "catalog-hunts-20261216-merged",
   "operations": [
     {
       "kind": "game",
@@ -463,7 +463,18 @@
       "kind": "game",
       "key": "bombanana",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The developer lists full Xbox and PlayStation support through Steam Input. Keep the official Steam Input layout; roles use different actions, so a generic shooter profile would be misleading. Role-specific bindings still need confirmation.",
+              "sourceUrl": "https://store.steampowered.com/app/4656000/BOMBANANA/",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
@@ -491,6 +502,14 @@
               "notes": "Use the emote wheel to signal teammates when your role can't speak.",
               "sourceUrl": "https://gemelog.jp/en/games/bombanana/first-switches/",
               "sourceLabel": "Gemelog, BOMBANANA! PC control prompts from versions 1.0.1 and 1.1.0"
+            },
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The developer lists full Xbox and PlayStation support through Steam Input. Keep the official Steam Input layout; roles use different actions, so a generic shooter profile would be misleading. Role-specific bindings still need confirmation.",
+              "sourceUrl": "https://store.steampowered.com/app/4656000/BOMBANANA/",
+              "sourceLabel": "Developer documentation"
             }
           ]
         }
@@ -887,6 +906,11 @@
             "platform": "windows",
             "text": "Run the downloaded installer and follow the prompts. If Windows SmartScreen warns about an unrecognised publisher, that is normal for open-source projects without a paid code-signing certificate — choose More info, then Run anyway.",
             "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Launch the game and look at the settings menu before your first session — resolution and control defaults are worth checking. Monster Hunter Frontier needs roughly 15.0 GB of free disk space.",
+            "command": null
           }
         ],
         "faq": [
@@ -905,10 +929,6 @@
           {
             "q": "Do I need an account to play Monster Hunter Frontier?",
             "a": "No account is required to download or play."
-          },
-          {
-            "q": "Does Monster Hunter Frontier have multiplayer?",
-            "a": "Yes. Monster Hunter Frontier has multiplayer. Its multiplayer runs through the game's own online service or menus, so PlayBound Connect parties and PlayBound dedicated servers are not available for it. The game can run its own dedicated servers. There is no subscription and no paid multiplayer tier."
           }
         ],
         "launcherInstall.kind": "external",
@@ -1030,6 +1050,11 @@
           {
             "platform": "windows",
             "text": "Open MHF Launcher, select your server and follow its account and client setup instructions. Only use game files you’re authorized to access. Finish any updates before choosing your hunter.",
+            "command": null
+          },
+          {
+            "platform": "all",
+            "text": "Before your first hunt, check the resolution and control preset in the game settings. Make sure everyone in your party can see the same quest board.",
             "command": null
           }
         ],
