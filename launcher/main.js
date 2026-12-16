@@ -6031,6 +6031,7 @@ async function installGameInner(slug, targetDir, editionSlug, selectedAddons) {
 
   require("./services/installAddons").assertRequiredArchitecture(entry);
 
+  entry = require("./services/downloadSelection").nativePackageRoute(entry);
   const platformSteam = require("./services/downloadSelection").platformSteamRoute(entry);
   if (platformSteam) entry = { ...entry, kind: "external", url: platformSteam.url, steamAppId: platformSteam.appId };
   if (entry.kind === "external") {

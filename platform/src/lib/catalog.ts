@@ -86,6 +86,20 @@ function retailClient(game: Game) {
   if (desktop.length && desktop.every(p => client.systems.includes(p))) return client;
 }
 
+// Keep curated Windows handoffs intact. These projects also publish
+// universal Mac bundles and stable Flathub packages.
+const nativePackages = new Map(Object.entries({
+  "cataclysm-dda": {
+    "app": "Cataclysm.app",
+    "linux": "org.cataclysmdda.CataclysmDDA",
+    "mac": "CleverRaven/Cataclysm-DDA/releases/download/0.I-1/cdda-osx-with-graphics-universal-2026-09-19-2324.dmg"
+  },
+  "srb2": {
+    "app": "Sonic Robo Blast 2.app",
+    "linux": "org.srb2.SRB2",
+    "mac": "STJr/SRB2/releases/download/SRB2_release_2.2.15/SRB2-2.2.15-macOS-Installer.dmg"
+  }
+}));
 const desktopHints = new Map<string, string[]>([
   ["hearthstone", ["%PROGRAMFILES(X86)%\\Hearthstone\\Hearthstone.exe", "%PROGRAMFILES%\\Hearthstone\\Hearthstone.exe", "Hearthstone.exe"]],
   ["league-of-legends", ["/Applications/League of Legends.app"]],
@@ -104,6 +118,17 @@ function attachLauncherInstall(game: Game, doc?: LeanGame): Game {
           /^https?:\/\/(?:www\.)?example\.com\/?$/i.test(merged.url ?? "") &&
           !merged.knownExePaths?.length && !merged.exeHint && !merged.steamAppId) {
         Object.assign(merged, seed);
+      }
+      const native = nativePackages.get(game.slug);
+      if (native && !merged.steamAppId) {
+        if (!merged.urlMac && !merged.urlMacX64) {
+          merged.urlMac = "https://github.com/" + native.mac;
+          merged.knownExePaths = [...new Set([...(merged.knownExePaths ?? []),
+            "/Applications/" + native.app, "~/Applications/" + native.app])];
+        }
+        if (!merged.urlLinux && !merged.urlLinuxArm64) {
+          merged.urlLinux = "https://dl.flathub.org/repo/appstream/" + native.linux + ".flatpakref";
+        }
       }
       const hints = desktopHints.get(game.slug);
       if (hints) merged.knownExePaths = Array.from(new Set([...(merged.knownExePaths ?? []), ...hints]));

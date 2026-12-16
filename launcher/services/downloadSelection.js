@@ -106,4 +106,24 @@ function isPortableArchive(name) {
   return /\.(zip|7z|rar|tar|tar\.gz|tar\.xz|tar\.bz2|tgz)$/i.test(String(name || ""));
 }
 
-module.exports = { selectDownloadUrl, platformSteamRoute, assertInstallableOnPlatform, downloadFileName, isPortableArchive };
+// Some titles use a publisher handoff on Windows but offer managed
+// packages elsewhere. Never interpret an arbitrary store URL as a file.
+function nativePackageRoute(entry, platform = process.platform, arch = process.arch) {
+  if (entry?.kind !== "external" || entry.steamAppId) return entry;
+  const url = selectDownloadUrl(entry, platform, arch);
+  if (platform === "linux" && require("./flatpakInstall").flatpakAppId(url, platform)) {
+    return { ...entry, kind: "direct-zip" };
+  }
+  if (platform !== "darwin" || !entry.urlMac) return entry;
+  const apps = {
+    "cataclysm-dda": ["CleverRaven/Cataclysm-DDA", "Cataclysm.app"],
+    srb2: ["STJr/SRB2", "Sonic Robo Blast 2.app"],
+  };
+  if (!Object.hasOwn(apps, entry.slug)) return entry;
+  const [repo, exeHint] = apps[entry.slug];
+  const prefix = "https://github.com/" + repo + "/releases/download/";
+  if (!url.startsWith(prefix) || !/^[A-Za-z0-9_-][\w.-]*\/[\w.-]+\.dmg$/.test(url.slice(prefix.length))) return entry;
+  return { ...entry, kind: "direct-zip", exeHint, checksumMd5: undefined, knownExePaths: [exeHint] };
+}
+
+module.exports = { nativePackageRoute, selectDownloadUrl, platformSteamRoute, assertInstallableOnPlatform, downloadFileName, isPortableArchive };

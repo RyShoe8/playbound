@@ -98,6 +98,9 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   if (platformUrl && /^https:\/\/store\.steampowered\.com\/app\/\d+(?:\/|$)/i.test(platformUrl)) {
     return { status: "live", detail: "Platform-specific Steam install and library detection; Linux launch uses Steam's selected compatibility runtime" };
   }
+  if (platform === "linux" && /^https:\/\/dl\.flathub\.org\/repo\/appstream\/[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_-]*){2,}\.flatpakref$/.test(platformUrl || recipe.urlLinuxArm64 || "")) {
+    return { status: "live", detail: "Install through Flathub; requires Flatpak. Detects existing packages and preserves saved data on uninstall" };
+  }
   if (kind === "external") {
     if (!present(recipe.url)) return { status: "failed", detail: "External install has no destination" };
     const steam = /^\d+$/.test(recipe.steamAppId ?? "") ||
@@ -141,9 +144,6 @@ export function desktopRecipeVerdict(recipe: Recipe | null | undefined, platform
   if (present(osUrl)) {
     if (platform === "linux" && /^https:\/\/packages\.debian\.org\/stable\/[a-z0-9][a-z0-9+.-]{1,79}$/.test(osUrl!)) {
       return { status: "live", detail: "Debian/Ubuntu package installation with system authentication; other distributions require their software manager and Locate" };
-    }
-    if (platform === "linux" && /^https:\/\/dl\.flathub\.org\/repo\/appstream\/[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_-]*){2,}\.flatpakref$/.test(osUrl!)) {
-      return { status: "live", detail: "Install through Flathub; requires Flatpak. Detects existing packages and preserves saved data on uninstall" };
     }
     const profiles = recipe.fixes?.compatibility as Record<string, { preferredRunners?: string[] }> | undefined;
     const runtime = profiles?.[platform === "macos" ? "darwin" : "linux"];

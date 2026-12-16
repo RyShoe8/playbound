@@ -135,3 +135,9 @@ describe("checkInstallPlatforms", () => {
     expect(rows.map((r) => r.status)).toEqual(["live", "live", "failed"]);
   });
 });
+
+it("uses an explicit Linux Flatpak before the base Windows store handoff", () => {
+  const recipe = { kind: "external", url: "https://example.org/", urlLinux:"https://dl.flathub.org/repo/appstream/org.srb2.SRB2.flatpakref" };
+  expect(desktopRecipeVerdict(recipe, "linux")?.detail).toContain("Flatpak");
+  expect(desktopRecipeVerdict(recipe, "windows")?.status).toBe("todo");
+});
