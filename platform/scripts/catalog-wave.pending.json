@@ -1,98 +1,6 @@
 {
-  "id": "catalog-bindings-20261216",
+  "id": "catalog-bindings-20261216-reviewed",
   "operations": [
-    {
-      "kind": "game",
-      "key": "cityrt",
-      "expected": {
-        "controls": null
-      },
-      "set": {
-        "controls": {
-          "schemes": [
-            {
-              "scheme": "keyboard",
-              "supported": true,
-              "bindings": [
-                {
-                  "action": "Lay roads",
-                  "input": "T",
-                  "group": "Building"
-                },
-                {
-                  "action": "Paint zones",
-                  "input": "Z",
-                  "group": "Building"
-                },
-                {
-                  "action": "Place housing",
-                  "input": "Y",
-                  "group": "Building"
-                },
-                {
-                  "action": "Choose district style",
-                  "input": "Ctrl + 1–9",
-                  "group": "Building"
-                },
-                {
-                  "action": "Speed up time",
-                  "input": "2 or 3",
-                  "group": "Interface"
-                },
-                {
-                  "action": "Pause",
-                  "input": "Esc",
-                  "group": "Interface"
-                }
-              ],
-              "notes": "Start by dragging a street from an existing road. Paint the tiles beside it, then drag the housing card to size your first home.",
-              "sourceUrl": "https://cityrt.com/en/how",
-              "sourceLabel": "CityRT • How to Play"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "kind": "game",
-      "key": "ironwolf",
-      "expected": {
-        "controls": null
-      },
-      "set": {
-        "controls": {
-          "schemes": [
-            {
-              "scheme": "keyboard",
-              "supported": true,
-              "bindings": [
-                {
-                  "action": "Show pointer",
-                  "input": "Hold F",
-                  "group": "Camera"
-                },
-                {
-                  "action": "Interact or grab",
-                  "input": "Left Mouse",
-                  "group": "Interaction"
-                }
-              ],
-              "notes": "Keep F held while you point at an object. Wait for the pointer to turn into a cog before clicking.",
-              "sourceUrl": "https://steamcommunity.com/app/552080/discussions/0/3808407060881399262/",
-              "sourceLabel": "Ionized Studios • Non-VR interaction guide (developer reply)"
-            },
-            {
-              "scheme": "controller",
-              "supported": true,
-              "bindings": [],
-              "notes": "The free non-VR edition switches its button prompts to match your Xbox or PlayStation controller.",
-              "sourceUrl": "https://steamcommunity.com/app/552080/allnews/?l=english",
-              "sourceLabel": "Ionized Studios • Free Edition and controller support"
-            }
-          ]
-        }
-      }
-    },
     {
       "kind": "game",
       "key": "little-fighter-2-official-website",
@@ -445,11 +353,30 @@
       "kind": "game",
       "key": "sephiria",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "Native full controller support. Use the game’s button prompts and controller settings; PlayBound preserves native bindings.",
+              "sourceUrl": "https://store.steampowered.com/app/2436940/Sephiria/",
+              "sourceLabel": "Developer Steam listing"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
           "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "Native full controller support. Use the game’s button prompts and controller settings; PlayBound preserves native bindings.",
+              "sourceUrl": "https://store.steampowered.com/app/2436940/Sephiria/",
+              "sourceLabel": "Developer Steam listing"
+            },
             {
               "scheme": "keyboard",
               "supported": true,
@@ -463,20 +390,6 @@
               "sourceUrl": "https://steamcommunity.com/games/2436940/announcements/detail/529847413482979969",
               "sourceLabel": "TEAM HORAY · Sephiria 0.7.37",
               "notes": "The potion shortcut uses the backtick key, usually just below Esc on a US keyboard."
-            },
-            {
-              "scheme": "controller",
-              "supported": true,
-              "bindings": [
-                {
-                  "action": "Quick Cast 1",
-                  "input": "Right Trigger",
-                  "group": "Combat"
-                }
-              ],
-              "sourceUrl": "https://steamcommunity.com/games/2436940/announcements/detail/689765787249936240",
-              "sourceLabel": "TEAM HORAY · Sephiria 1.0.26",
-              "notes": "Version 1.0.26 assigns the first quick cast to RT. To bind more spells, open Options and choose Gamepad."
             }
           ]
         }
@@ -705,11 +618,30 @@
       "kind": "game",
       "key": "resident-evil",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The current GOG release supports modern controllers. Use its native layout and in-game options. SHATTERED and Bio-Crisis are separate editions with their own settings; these base-game controls must not be assumed to apply to either.",
+              "sourceUrl": "https://www.gog.com/en/game/resident_evil",
+              "sourceLabel": "Developer documentation"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
           "schemes": [
+            {
+              "scheme": "controller",
+              "supported": true,
+              "bindings": [],
+              "notes": "The current GOG release supports modern controllers. Use its native layout and in-game options. SHATTERED and Bio-Crisis are separate editions with their own settings; these base-game controls must not be assumed to apply to either.",
+              "sourceUrl": "https://www.gog.com/en/game/resident_evil",
+              "sourceLabel": "Developer documentation"
+            },
             {
               "scheme": "keyboard",
               "supported": true,
@@ -763,50 +695,6 @@
               "sourceUrl": "https://retrogamer.biz/wp-content/uploads/2016/06/Resident-Evil-Manual.pdf#page=8",
               "sourceLabel": "Resident Evil PC manual · Mission Controls",
               "notes": "Forward follows the direction your character faces. Release X before pressing C to examine something in front of you."
-            },
-            {
-              "scheme": "controller",
-              "supported": true,
-              "bindings": [
-                {
-                  "action": "Move / turn",
-                  "input": "D-pad",
-                  "group": "Movement"
-                },
-                {
-                  "action": "Run",
-                  "input": "B + Forward",
-                  "group": "Movement"
-                },
-                {
-                  "action": "Check / open / confirm",
-                  "input": "A",
-                  "group": "Interaction"
-                },
-                {
-                  "action": "Ready weapon",
-                  "input": "Right Shoulder",
-                  "group": "Combat"
-                },
-                {
-                  "action": "Attack",
-                  "input": "Hold Right Shoulder and press A",
-                  "group": "Combat"
-                },
-                {
-                  "action": "Status / inventory",
-                  "input": "C",
-                  "group": "Inventory"
-                },
-                {
-                  "action": "Control options",
-                  "input": "X",
-                  "group": "Interface"
-                }
-              ],
-              "sourceUrl": "https://retrogamer.biz/wp-content/uploads/2016/06/Resident-Evil-Manual.pdf#page=8",
-              "sourceLabel": "Resident Evil PC manual · Mission Controls",
-              "notes": "The original PC manual uses Microsoft SideWinder labels. C is a face button on that pad. Check Control Options for the mapping on a modern controller."
             }
           ]
         }
@@ -1859,11 +1747,31 @@
       "kind": "game",
       "key": "richard-burns-rally-rally-sim-fans",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "wheel",
+              "supported": true,
+              "bindings": [],
+              "notes": "Bind steering, throttle and brake in the main menu > Options > Controls. Calibrate the actual wheel and pedals first. H-shifter and wheel buttons use RBRControls; preserve the user’s device-specific bindings.",
+              "sourceUrl": "https://rallysimfans.hu/rbr/downloads/dokumentum/RBR_instructions_2024.pdf",
+              "sourceLabel": "Official project documentation / shipped controls"
+            }
+          ],
+          "notes": "Device-specific axis identifiers must not be guessed. Online rallies use Rallysimfans; they are not simultaneous dedicated-server races."
+        }
       },
       "set": {
         "controls": {
           "schemes": [
+            {
+              "scheme": "wheel",
+              "supported": true,
+              "bindings": [],
+              "notes": "Bind steering, throttle and brake in the main menu > Options > Controls. Calibrate the actual wheel and pedals first. H-shifter and wheel buttons use RBRControls; preserve the user’s device-specific bindings.",
+              "sourceUrl": "https://rallysimfans.hu/rbr/downloads/dokumentum/RBR_instructions_2024.pdf",
+              "sourceLabel": "Official project documentation / shipped controls"
+            },
             {
               "scheme": "keyboard",
               "supported": true,
@@ -1909,7 +1817,7 @@
               "sourceLabel": "RallySimFans - RBR installation guide, Keyboard shortcut guide"
             }
           ],
-          "notes": "These are RallySimFans stage and camera shortcuts. Set up steering and pedals in the game before your first stage."
+          "notes": "Device-specific axis identifiers must not be guessed. Online rallies use Rallysimfans; they are not simultaneous dedicated-server races."
         }
       }
     },
@@ -2890,11 +2798,46 @@
       "kind": "game",
       "key": "unmech3",
       "expected": {
-        "controls": null
+        "controls": {
+          "schemes": [
+            {
+              "scheme": "flightstick",
+              "supported": true,
+              "bindings": [],
+              "notes": "The Windows client defines Turn (Joystick) and Throttle (Joystick). Check both axes in the input settings before playing. Stick buttons and full gamepad operation are unverified.",
+              "sourceUrl": "https://unmech3.org/Release/UnMech3_Stable_Win.zip",
+              "sourceLabel": "UnMech3 Windows client · Unity input settings"
+            }
+          ]
+        }
       },
       "set": {
         "controls": {
           "schemes": [
+            {
+              "scheme": "flightstick",
+              "supported": true,
+              "bindings": [
+                {
+                  "action": "Turn",
+                  "input": "Axis 1",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Throttle",
+                  "input": "Axis 4",
+                  "group": "Movement"
+                },
+                {
+                  "action": "Fire selected weapon or group",
+                  "input": "Joystick button 0",
+                  "group": "Combat"
+                }
+              ],
+              "notes": "The Windows client defines Turn (Joystick) and Throttle (Joystick). Check both axes in the input settings before playing. Stick buttons and full gamepad operation are unverified.",
+              "sourceUrl": "https://unmech3.org/Release/UnMech3_Stable_Win.zip",
+              "sourceLabel": "UnMech3 Windows client · Unity input settings"
+            },
             {
               "scheme": "keyboard",
               "supported": true,
@@ -2986,30 +2929,6 @@
                 }
               ],
               "notes": "For a quick stop, press 1. The 0 key sets full throttle.",
-              "sourceUrl": "https://unmech3.org/Release/UnMech3_Stable_Win.zip",
-              "sourceLabel": "UnMech3 0.51.8 · Windows build input settings (ZIP)"
-            },
-            {
-              "scheme": "flightstick",
-              "supported": true,
-              "bindings": [
-                {
-                  "action": "Turn",
-                  "input": "Axis 1",
-                  "group": "Movement"
-                },
-                {
-                  "action": "Throttle",
-                  "input": "Axis 4",
-                  "group": "Movement"
-                },
-                {
-                  "action": "Fire selected weapon or group",
-                  "input": "Joystick button 0",
-                  "group": "Combat"
-                }
-              ],
-              "notes": "The Windows build names joystick inputs by number. Check which lever moves axis 4 before you start.",
               "sourceUrl": "https://unmech3.org/Release/UnMech3_Stable_Win.zip",
               "sourceLabel": "UnMech3 0.51.8 · Windows build input settings (ZIP)"
             }
