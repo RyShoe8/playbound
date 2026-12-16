@@ -72,6 +72,26 @@ describe("searchEbayBrowse", () => {
     expect((calls[1].init?.headers as Record<string, string>).authorization).toBe("Bearer tok");
   });
 
+  it("shares one failed credential exchange between platforms and retries on a later request", async () => {
+    vi.stubEnv("EBAY_CLIENT_ID", "app-id");
+    vi.stubEnv("EBAY_CLIENT_SECRET", "cert-id");
+    const fetchImpl = vi.fn(async () => Response.json({ error: "invalid_client", error_description: "private" }, { status: 401 }));
+    const replies = await Promise.allSettled([
+      searchEbayBrowse("Example", "pc", fetchImpl),
+      searchEbayBrowse("Example", "mac", fetchImpl),
+    ]);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    for (const reply of replies) {
+      expect(reply.status).toBe("rejected");
+      if (reply.status === "rejected") {
+        expect(reply.reason.message).toContain("invalid_client");
+        expect(reply.reason.message).not.toContain("private");
+      }
+    }
+    await expect(searchEbayBrowse("Example", "pc", fetchImpl)).rejects.toThrow(/HTTP 401/);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
   it("throws on an error response so the caller logs it", async () => {
     vi.stubEnv("EBAY_CLIENT_ID", "app-id");
     vi.stubEnv("EBAY_CLIENT_SECRET", "cert-id");

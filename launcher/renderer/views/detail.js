@@ -734,12 +734,16 @@ export function buildGameCommerceHtml(detail, { owned = false } = {}) {
   const mac = window.playbound?.platform?.getOS?.() === "macos";
   const list = mac && Array.isArray(c?.physicalCopiesMac) ? c.physicalCopiesMac : c?.physicalCopies;
   const copies = Array.isArray(list) ? list.slice(0, 2) : [];
-  if (!c?.requiresPurchase && !copies.length) return "";
+  const search = c?.ebaySearch?.[mac ? "mac" : "pc"];
+  if (!c?.requiresPurchase && !copies.length && !search?.url) return "";
   const copiesHtml = copies.length
     ? `<h3>Physical copies · eBay</h3>${copies.map(copy =>
       `<button type="button" class="detail-commerce-source physical-copy" data-commerce-url="${escapeHtml(copy.url)}"><span>${escapeHtml(copy.title)}</span><strong>${escapeHtml(formatCents(copy.priceCents))}</strong></button>`
     ).join("")}<p class="detail-commerce-note">Includes listed US shipping. Check condition, edition and activation before buying.${!c.requiresPurchase ? " This game is available to play free. A marketplace purchase is optional." : ""}${copies.some(c => c.affiliate) ? " PlayBound may earn a commission from qualifying purchases." : ""}</p>`
-    : "";
+    : search?.url
+      ? `<button type="button" class="detail-commerce-source physical-copy" data-commerce-url="${escapeHtml(search.url)}">Search eBay for ${mac ? "Mac" : "PC"} copies</button>
+        <p class="detail-commerce-note">${c.requiresPurchase ? "" : "This game is free to play. Buying a copy is optional. "}Check availability, edition and activation on eBay.${search.affiliate ? " PlayBound may earn a commission from qualifying purchases." : ""}</p>`
+      : "";
   if (owned) {
     // Like the website's marketplace-only box: no store price for a game you
     // already have, but the eBay physical copies stay (collectors, gifts).

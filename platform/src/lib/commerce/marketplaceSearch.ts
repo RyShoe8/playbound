@@ -74,7 +74,19 @@ export function physicalCopyLink(
   slug: string, item: Listing, affiliates: StoreAffiliateMap = {},
   medium: OutboundUtmMedium = "website"
 ): PhysicalCopy {
-  const url = new URL("https://www.ebay.com/itm/" + item.id);
+  return { ...item, ...trackedEbayLink(new URL("https://www.ebay.com/itm/" + item.id), slug, affiliates, medium) };
+}
+
+export function ebaySearchLink(game: { slug: string; title: string }, platform: CopyPlatform,
+  affiliates: StoreAffiliateMap = {}, medium: OutboundUtmMedium = "website") {
+  const url = new URL("https://www.ebay.com/sch/i.html");
+  url.searchParams.set("_nkw", game.title.replace(/[™®©]/g, "").trim() + (platform === "mac" ? " Mac game" : " PC game"));
+  url.searchParams.set("_sacat", "139973");
+  url.searchParams.set("LH_BIN", "1");
+  return trackedEbayLink(url, game.slug, affiliates, medium);
+}
+
+function trackedEbayLink(url: URL, slug: string, affiliates: StoreAffiliateMap, medium: OutboundUtmMedium) {
   const stamp = affiliates.eBay;
   const affiliate = Boolean(stamp?.template?.trim() || ebayCampaignId(stamp?.id));
   if (affiliate) {
@@ -86,7 +98,6 @@ export function physicalCopyLink(
     url.searchParams.set("customid", `playbound-${medium}-${slug}`.slice(0, 256));
   }
   return {
-    ...item,
     affiliate,
     url: withStoreAffiliate(withOutboundUtm(url.toString(), {
       campaign: "game_get", content: slug, medium,
