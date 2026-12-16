@@ -1,41 +1,4 @@
 {
-  "id": "catalog-review28-c",
-  "operations": [
-    {
-      "kind": "game",
-      "key": "hindstrike-homebrew-retroarch",
-      "expected": {
-        "faq": [
-          {
-            "q": "Where do I find my mission password?",
-            "a": "Look at the bottom of the Game Over screen. Write down the four digits, then choose Enter Code from the title screen to return."
-          },
-          {
-            "q": "Is there a Windows installer?",
-            "a": "The original game runs on the Super Nintendo. On Windows you’ll need a compatible SNES emulator and your own copy of the game."
-          }
-        ]
-      },
-      "set": {
-        "faq": [
-          {
-            "q": "Where do I find my mission password?",
-            "a": "Look at the bottom of the Game Over screen. Write down the four digits, then choose Enter Code from the title screen to return."
-          },
-          {
-            "q": "Is there a Windows installer?",
-            "a": "The original game runs on the Super Nintendo. On Windows you’ll need a compatible SNES emulator and your own copy of the game."
-          },
-          {
-            "q": "Who made Hind Strike?",
-            "a": "BubbleZap released it in 2015 as a homebrew game for the Super Nintendo."
-          },
-          {
-            "q": "Why does the whole map turn when I steer?",
-            "a": "The view follows the nose of your helicopter. The game uses the SNES Mode 7 effect to turn the terrain underneath you. Watch a road junction as you bank and you’ll see it swing around the center of the screen."
-          }
-        ]
-      }
-    }
-  ]
+  "id": null,
+  "operations": []
 }
