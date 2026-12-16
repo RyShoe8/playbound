@@ -1,3 +1,4 @@
+import { activityTotals } from "./populationSummary";
 import { catalogIntegrationEntries, catalogIntegrations } from "@/lib/integrations/overlay";
 import { ensureCatalogIntegrations } from "@/lib/integrations/overlayLoader";
 import { fetchSrb2Servers, fetchSrb2PlayerCount, fetchSrb2KartServers, fetchSrb2KartPlayerCount } from "./providers/srb2";
@@ -597,9 +598,7 @@ async function loadSnapshot(slug: string): Promise<SnapshotRow | null> {
   });
 }
 
-function sumServers(servers: readonly GameServer[]): Totals {
-  return { players: servers.reduce((sum, s) => sum + (Number(s.players) || 0), 0), servers: servers.length };
-}
+
 
 /**
  * Fetch one provider live and store the result. Only the cron calls this: a
@@ -620,7 +619,7 @@ export async function refreshServerListSnapshot(slug: string): Promise<{ slug: s
     const stored = servers.slice(0, MAX_SERVERS * 5);
     await ServerListSnapshot.updateOne(
       { slug },
-      { $set: { servers: stored, playerCount, totals: playerCount ?? sumServers(servers), error: null, fetchedAt, okAt: fetchedAt } },
+      { $set: { servers: stored, playerCount, totals: playerCount ?? activityTotals(servers), error: null, fetchedAt, okAt: fetchedAt } },
       { upsert: true }
     );
     return { slug, ok: true, servers: servers.length };
@@ -725,8 +724,5 @@ export async function getPlayerCountForGame(
   if (summary?.totals && hosted.length === 0) return summary.totals;
   const result = await listServersForGame(slug, hosted);
   const servers = result.servers ?? [];
-  return {
-    players: servers.reduce((sum, s) => sum + (Number(s.players) || 0), 0),
-    servers: servers.length,
-  };
+  return activityTotals(servers);
 }

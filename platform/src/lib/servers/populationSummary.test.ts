@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { populationSummary } from "./populationSummary";
+import { activityTotals, populationSummary } from "./populationSummary";
 import type { GameServer, ServerListResult } from "./types";
 
 const row = (id: string, players: number | null) => ({ id, players, name: id } as GameServer);
@@ -8,6 +8,11 @@ const summary = (servers: GameServer[], extra: Partial<ServerListResult> = {}) =
 });
 
 describe("public population summary", () => {
+  it("uses the same population for cached and uncached stats and counts only real servers", () => {
+    expect(activityTotals([row("steam-concurrent:1", 20), row("hosted", 3)])).toEqual({players: 20, servers: 1});
+    expect(activityTotals([row("steam-concurrent:2", 0)])).toEqual({players: 0, servers: 0});
+    expect(activityTotals([row("a", null), row("b", 5)])).toEqual({players: 5, servers: 2});
+  });
   it("does not add overlapping hosted rooms to Steam concurrency", () => {
     const value = summary([row("steam-concurrent:630", 20), row("hosted-room", 3)]);
     expect(value.playerCount).toBe(20);
