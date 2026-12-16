@@ -68,10 +68,18 @@ test("a failed process lookup never establishes a store session", () => {
   assert.equal(confirmedStoreProcess({ running: true, certain: true }), true);
 });
 
-const catalog = require("../../../platform/src/lib/data/gameplayClients.json");
+test("edition clients require real game images and exclude local imports", async () => {
+  const { clientTargets } = require("./gameplayPresence");
+  assert.deepEqual(clientTargets("valorant"), ["VALORANT-Win64-Shipping.exe"]);
+  assert.deepEqual(clientTargets("dragons-dogma-online"), ["DDO.exe"]);
+  assert.equal(clientTargets("other"), undefined);
+  assert.equal(await presenceGame(new Map([["valorant", { custom: true }]])), null);
+});
+
+const clientFixtures = require("../../../platform/src/lib/data/gameplayClients.json");
 test("publisher and store handoffs require their game client", async () => {
   for (const key of ["minecraft", "dragons-dogma-online", "project-reality-bf2", "valorant"]) {
-    const gameplayClients = catalog[key];
+    const gameplayClients = clientFixtures[key];
     assert.deepEqual(gameImages(key, gameplayClients), gameplayClients);
     const active = new Map([[key, { executable: "Launcher.exe", gameplayClients }]]);
     assert.equal(await presenceGame(active, () => false), null);
@@ -82,7 +90,7 @@ test("publisher and store handoffs require their game client", async () => {
 
 test("RetroArch gameplay belongs to a live child using the selected core and ROM", async () => {
   for (const [key, file] of [["soccer-brawl", "socbrawl.zip"], ["super-sidekicks", "ssideki.zip"]]) {
-    const gameplayClients = catalog[key];
+    const gameplayClients = clientFixtures[key];
     const child = { exitCode: null };
     const launch = { executable: "RetroArch.exe", gameplayClients, child };
     const active = new Map([[key, launch]]);

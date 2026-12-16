@@ -144,7 +144,7 @@ const { CATALOG_LIVE_STATS_TTL_MS, CATALOG_TTL_MS, DEFAULT_API_BASE, DEFAULT_EDI
 const { ensureSteamRunning, isDiscordUrl, parseDiscordInviteCode, steamAppIdFor, steamBaseDir } = require("./services/main/steam");
 const { epicStoreOpenUrl } = require("./services/epicLauncher");
 const { SOLARUS_REPAIR_SLUGS, elevationRemembered, findDirContainingFile, flattenWadFiles, flightGearAddonLaunchArgs, isAuriePatched, isBaseGameReady, isExecutableLocked, isFlightGearAircraftMod, listUninstallRegistryDump, looksLikeElevationRefusal, maybeRepairWolfensteinEtInstall, maybeRepairZeldaMudoraInstall, modUsesUserDataFolder, persistEditionExe, prepareClassicDosInstall, rememberElevation, removeEditionModPatch, resolveInsideGameDir, resolveModTargetDir, runAuriePatcher } = require("./services/main/gameFixes");
-const { confirmedStoreProcess, createStorePresence, gameImages, presenceGame, presenceFields } = require("./services/main/gameplayPresence");
+const { clientTargets, confirmedStoreProcess, createStorePresence, gameImages, presenceGame, presenceFields } = require("./services/main/gameplayPresence");
 const { hintProcessNames, isAnyImageRunning, killGameImageNames, killProcessesUnderDirs, probeImagesRunning, saveContextFor: buildSaveContext, snapshotSavesAfterPlay } = require("./services/main/processes");
 const { collectGameUninstallDirs, findUninstallerBinary, healFormerGamesDirsFromInstalls, isBaseGameInstallDir, isCatalogKnownInstallDir, isPlayBoundManagedInstallDir, isPlayBoundManagedModDir, isProtectedSaveDirectory, isUnsafeUninstallDir, listModSlugsForBaseGame, playBoundGamesRoots, rememberFormerGamesDir, removeDirWithRetries, removeFileWithRetries, resolveEditionUninstallDir, sameFsPath } = require("./services/main/uninstall");
 const { MANUAL_DOWNLOAD_URL, UPDATE_FAILURE_LIMIT, clearStaleUpdaterCache, clearUpdateFailures, isCacheCorruptionError, manualDownloadMessage, recordUpdateFailure, updateBreakerTripped } = require("./services/main/updater");
@@ -8697,9 +8697,9 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
       partyId: join?.partyId || opts?.partyId, version: info.version,
       editionSlug: info.editionSlug || edSlug,
     });
-    const storeExe = (process.platform === "win32" && !info.custom && gameImages(slug, entry?.gameplayClients)[0]) || info.exe;
-    const tracked = process.platform === "win32" && entry && !info.custom
-      ? storePresence.watch(slug, entry.gameplayClients, storeExe) : null;
+    const targets = process.platform === "win32" && !info.custom ? clientTargets(slug, entry?.gameplayClients) : undefined;
+    const storeExe = (targets && gameImages(slug, targets)[0]) || info.exe;
+    const tracked = targets ? storePresence.watch(slug, targets, storeExe) : null;
     const stop = require("./services/storeLaunchWatch").watchStoreLaunch({
       isRunning: () => !!storeExe && confirmedStoreProcess(probeImagesRunning([normalizeProcessImageName(storeExe)])),
       onStart: () => {
@@ -9374,7 +9374,7 @@ async function playGameInner(slug, join = null, editionSlug = null, opts = null)
     // over the base game's executable or modify its installed app bundle.
     if (opts.modLaunch.executable) launchPath = opts.modLaunch.executable;
   }
-  let spawnOpts = { inputMode: opts?.inputMode, env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch, managedRom };
+  let spawnOpts = { inputMode: opts?.inputMode, env: launchEnv, editionSlug: info.editionSlug || edSlug, retroArchSaveLaunch, managedRom, custom: info.custom };
   if (swos) spawnOpts.cwd = swos.cwd;
   if (opts?.modLaunch?.executable) spawnOpts.cwd = path.dirname(opts.modLaunch.executable);
 
@@ -10326,6 +10326,8 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
   const extraWatch = Array.isArray(opts.extraWatchImages)
     ? opts.extraWatchImages.map(normalizeProcessImageName).filter(Boolean)
     : [];
+  const gameplayClients = process.platform === "win32" && !opts.custom
+    ? clientTargets(slug, entry?.gameplayClients) : undefined;
   const imageNames = [
     ...new Set(
       [
@@ -10334,7 +10336,7 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
         ...(wrapDos ? ["dosbox-staging.exe", "dosbox.exe"] : []),
         ...hintProcessNames(entryExeHint(entry)),
         ...extraWatch,
-        ...gameImages(slug, process.platform === "win32" ? entry?.gameplayClients : undefined),
+        ...gameImages(slug, gameplayClients),
         ...successImages,
       ].filter(Boolean)
     ),
@@ -10342,8 +10344,9 @@ async function spawnTrackedExe(slug, exePath, args = [], opts = {}) {
 
   activeLaunches.set(slug, {
     child,
+    custom: Boolean(opts.custom),
     managedRom: opts.managedRom,
-    gameplayClients: process.platform === "win32" ? entry?.gameplayClients : undefined,
+    gameplayClients,
     executable: exePath,
     inputMode: opts.inputMode,
     editionSlug: opts.editionSlug,
@@ -15450,7 +15453,7 @@ ipcMain.handle("get-playing-game", () => playingGameSlug());
 ipcMain.handle("presence-heartbeat", async (_event, payload = {}) => {
   try {
     const playingSlug = (await presenceGame(activeLaunches)) || storePresence.current();
-    const reported = payload.gameId && catalogEntry(payload.gameId)?.gameplayClients && payload.status === "playing"
+    const reported = payload.gameId && clientTargets(payload.gameId, catalogEntry(payload.gameId)?.gameplayClients) && payload.status === "playing"
       ? { ...payload, gameId: playingSlug, status: playingSlug ? "playing" : "online" } : payload;
     const body = {
       ...presenceFields(reported, playingSlug),

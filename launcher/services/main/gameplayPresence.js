@@ -14,6 +14,13 @@ const handoffs = new Map(Object.entries({
 }));
 const managedTitles = new Set(["soccer-brawl", "super-sidekicks"]);
 
+// Riot and LegacyDDON ship via edition installers even without a base recipe.
+function clientTargets(slug, clients) {
+  if (clients != null) return clients;
+  if (slug === "valorant" || slug === "dragons-dogma-online") return [handoffs.get(slug)];
+  return undefined;
+}
+
 function gameImages(slug, clients) {
   const image = handoffs.get(slug);
   if (image && matchesClient(clients, image)) return [image];
@@ -31,6 +38,7 @@ function runnerActive(image) {
 
 async function presenceGame(launches, probe = runnerActive) {
   for (const [slug, launch] of launches) {
+    if (launch.custom) continue;
     const [image] = gameImages(slug, launch.gameplayClients);
     if (image) {
       if (await probe(image) && launches.get(slug) === launch) return slug;
@@ -94,4 +102,4 @@ function confirmedStoreProcess(result) {
   return result?.certain === true && result.running === true;
 }
 
-module.exports = { confirmedStoreProcess, gameImages, presenceGame, presenceFields, matchesClient, createStorePresence };
+module.exports = { clientTargets, confirmedStoreProcess, gameImages, presenceGame, presenceFields, matchesClient, createStorePresence };

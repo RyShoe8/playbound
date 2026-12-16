@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Edition } from "@/lib/editionTypes";
 import type { Game } from "@/lib/data/types";
 import { computeGameIntegrations, type RegistryLookups } from "./status";
 
@@ -158,6 +159,27 @@ it("does not turn an editorial review date into gameplay evidence", () => {
   expect(check(false).detail).toContain("No session confirmed");
   expect(check(true).detail).toBe("Tested by PlayBound");
   expect(check(true).detail).not.toContain(qualityBar.lastVerified);
+});
+
+it("requires a configured Windows edition for publisher-only clients", () => {
+  const check = (editions: Edition[]) => computeGameIntegrations({
+    game: game({ slug: "valorant", features: ["Multiplayer"], launcherInstall: undefined }), editions, modCount: 0,
+  }, none).systems.playerCounter.status;
+  const riot = { name: "Riot", installMethod: "official_download",
+    installConfig: { official_download: { url: "https://playvalorant.com/install.exe" } } } as Edition;
+  expect(check([riot])).toBe("live");
+  expect(check([])).toBe("todo");
+  expect(check([{ ...riot, status: "archived" }])).toBe("todo");
+});
+
+it("keeps real hosting gaps visible and separates service-only worlds", () => {
+  const check = (slug: string, pending = false) => computeGameIntegrations({
+    game: game({ slug, tags: ["Dedicated Servers"] }), editions: [], modCount: 0,
+  }, { ...none, adapter: () => ({ registered: true, adapterType: "official" }),
+    pendingDedicated: () => pending ? "Needs testing" : null }).systems.dedicatedServer.status;
+  expect(check("planetside-2")).toBe("na");
+  expect(check("planetside-2", true)).toBe("blocked");
+  expect(check("openspades")).toBe("todo");
 });
 
 it("tracks the ECWolf client for solo sessions, without counting retail Steam launches", () => {

@@ -1,17 +1,20 @@
 {
-  "id": "catalog-review21-a",
+  "id": "catalog-review21-b",
   "operations": [
     {
       "kind": "game",
       "key": "poolsim",
       "expected": {
-        "screenshots": []
+        "screenshots": [
+          "https://poolsim.com/og-image.png"
+        ]
       },
       "set": {
         "screenshots": [
           "https://poolsim.com/help-guide/cuesim/table.webp",
           "https://poolsim.com/help-guide/cuesim/view-tv.webp",
-          "https://poolsim.com/help-guide/cuesim/match.webp"
+          "https://poolsim.com/help-guide/cuesim/match.webp",
+          "https://poolsim.com/og-image.png"
         ]
       }
     },

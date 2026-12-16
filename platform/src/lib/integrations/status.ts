@@ -1,3 +1,4 @@
+import { isNonDedicatedCatalogGame } from "../gameHost/nonDedicatedCatalog";
 import { windowsGameplayClients } from "../gameplayClients";
 import { hasHostedOccupancy } from "@/lib/communityHosting/occupancySources";
 import { supportsController } from "@/lib/controller/support";
@@ -208,6 +209,10 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
     systems.dedicatedServer = e("live", `PlayBound server on ${dedicated.protocol.toUpperCase()} ${dedicated.port}${reg.savedWorlds(slug) ? ", saved worlds" : ""}`, "HOSTABLE_GAMES (code)");
   } else if (pending) {
     systems.dedicatedServer = e("blocked", pending, "PENDING_DEDICATED_GAMES (code)");
+  } else if (adapter.registered && adapter.adapterType === "official" &&
+      ["planetside-2", "project-celeste", "pokemon-blaze-online", "pokemmo"].includes(slug) &&
+      isNonDedicatedCatalogGame(slug)) {
+    systems.dedicatedServer = e("na", "Players join the operator's service. No rentable server package for this client.", "Official adapter / nonDedicatedCatalog");
   } else if (adapter.adapterType === "managed-server" || DEDICATED_TAGS.test(tagText)) {
     systems.dedicatedServer = e("todo", "Has a dedicated server, not hosted by PlayBound", "tags / adapter");
   } else {
@@ -219,8 +224,11 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   const recipe = game.launcherInstall;
   // The presence pipeline tracks actual gameplay in solo sessions too.
   // Keep the reviewed client requirement even for titles with a Steam ID.
-  const verifiedClient = desktop && recipe?.enabled && windowsGameplayClients(slug)?.length &&
-    installPlatforms.some(p => p.platform === "windows" && p.status === "live" && p.source === "launcherInstall");
+  const verifiedClient = desktop && windowsGameplayClients(slug)?.length &&
+    installPlatforms.some(p => p.platform === "windows" && p.status === "live" && (
+      (recipe?.enabled && p.source === "launcherInstall") ||
+      (p.source === "edition installConfig" && (slug === "valorant" || slug === "dragons-dogma-online"))
+    ));
   const launcherCounter = desktop && multiplayer && !dedicated && !game.steamAppId &&
     recipe?.enabled && recipe.kind !== "external" &&
     (recipe.exeHint?.trim() || recipe.knownExePaths?.some(path => path.trim())) &&

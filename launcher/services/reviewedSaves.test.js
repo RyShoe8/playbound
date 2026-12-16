@@ -10,6 +10,7 @@ const definitions = require("../../platform/src/lib/data/reviewedSaves.json");
 const skyrim = definitions["the-elder-scrolls-v-skyrim-special-edition"];
 const cases = { ...definitions, "skyrim-gog": { ...skyrim, win32: "%DOCUMENTS%/My Games/Skyrim Special Edition GOG/Saves" } };
 const examples = {
+  "nam": [["GAME0.SAV","GAME9.SAV"],"NAM.CFG"],
   "arma-3": [["Player.vars.Arma3Profile","Saved/a3/Missions_F_Oldman/Campaign/Missions/Oldman.Tanoa/continue.Arma3Save"],"Player.Arma3Profile"],
   "sensible-world-of-soccer": [["ARSENAL.CAR"],"ENGLISH.CFG"],
   "megaglest": [["megaglest-saved_20261216_110210.xml"],"megaglest-saved_20261216_110210.jpg"],

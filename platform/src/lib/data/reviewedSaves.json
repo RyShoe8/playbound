@@ -1,4 +1,17 @@
 {
+  "nam": {
+    "win32": {
+      "ancestor": "{exeDir}",
+      "marker": "NAM/NAM.EXE",
+      "child": "NAM",
+      "maxParents": 1
+    },
+    "files": [
+      "GAME*.SAV"
+    ],
+    "notice": "Steam DOSBox version only, with NAM/NAM.EXE in the install. Includes local save slots. Settings, mods and source ports are excluded. Layout verified against Steam depot 329655.",
+    "source": "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/1af726921f61ed088c74d7e01f558f85ecf749d7/data/manifest.yaml"
+  },
   "arma-3": {
     "win32": "%DOCUMENTS%/Arma 3",
     "files": [
