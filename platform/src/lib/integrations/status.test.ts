@@ -136,3 +136,15 @@ it("keeps provider-managed progress distinct from launcher backups and unreviewe
   expect(check("8bit-killer").status).toBe("na");
   expect(check("demo").status).toBe("todo");
 });
+
+it("restricts the PlayBound-only count to trackable multiplayer installs", () => {
+  const g = game({ features: ["Multiplayer"] });
+  const counter = (over: Partial<Game>) => computeGameIntegrations({
+    game: { ...g, ...over }, editions: [], modCount: 0,
+  }, none).systems.playerCounter;
+  const launcherInstall = { ...g.launcherInstall!, exeHint: "game.exe" };
+  expect(counter({ launcherInstall }).detail).toContain("PlayBound launcher only");
+  expect(counter({ launcherInstall: { ...launcherInstall, enabled: false } }).status).toBe("todo");
+  expect(counter({ launcherInstall, steamAppId: "123" }).status).toBe("todo");
+  expect(counter({}).status).toBe("todo");
+});

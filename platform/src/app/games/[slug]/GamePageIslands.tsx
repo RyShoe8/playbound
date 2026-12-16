@@ -297,6 +297,9 @@ export async function GameActivityAside({ gameSlug }: { gameSlug: string }) {
       topPlayers={topPlayers}
       rows={[
         { label: "Players this month", value: liveStats.playersThisMonth },
+        ...(liveStats.launcherPlayers
+          ? [{ label: "Playing via PlayBound", value: liveStats.launcherPlayers }]
+          : []),
         ...(liveStats.multiplayerPlayers > 0
           ? [{ label: "On multiplayer servers", value: liveStats.multiplayerPlayers }]
           : []),

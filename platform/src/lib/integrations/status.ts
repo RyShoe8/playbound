@@ -214,10 +214,19 @@ export function computeGameIntegrations(input: IntegrationInput, reg: RegistryLo
   }
 
   // Player counter
+  // A browser link or store page cannot report a running process.
+  const recipe = game.launcherInstall;
+  const launcherCounter = desktop && multiplayer && !dedicated && !game.steamAppId &&
+    recipe?.enabled && recipe.kind !== "external" &&
+    (recipe.exeHint?.trim() || recipe.knownExePaths?.some(path => path.trim())) &&
+    installPlatforms.some(p => p.status === "live" && p.source === "launcherInstall" &&
+      ["windows", "macos", "linux"].includes(p.platform));
   systems.playerCounter = reg.hasPlayerCounter(slug)
     ? e("live", "Live player count", "servers/registry.ts (code)")
     : dedicated && hasHostedOccupancy(slug)
       ? e("live", "Reported occupancy on public PlayBound rooms only. No global count.", "communityHosting/playerQuery")
+    : launcherCounter
+      ? e("live", "PlayBound launcher only. Counts signed-in players with a recent gameplay heartbeat. No global count.", "Presence / liveActivity")
     : game.steamAppId
       ? e("todo", `Steam app ${game.steamAppId} has no counter yet`, "steamAppId")
       : multiplayer
